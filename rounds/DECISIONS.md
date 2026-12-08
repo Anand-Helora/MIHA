@@ -46,3 +46,12 @@ Sources : `T1/*.md`, `T2/*.md`, `REPONSES_ANAND.md`. Les réponses d'Anand prime
 5. **Animations niveau 4** : entrée avec tracé des pictogrammes (pas seulement un fondu), clic animé (cote + coche), rail animé ; toujours aucune boucle infinie et respect du mode réduit.
 6. **Aucune modification de liste SharePoint sans demande** (index de `Titre` compris).
 7. **PC uniquement**, aucune mise en page téléphone.
+
+## H. Architecture de navigation (Anand, 8 décembre 2026, prioritaire sur l'ordre T7)
+Tableau blanc : https://claude.ai/artifact/N2sa2YHhJABHzA3Chw2Nft
+1. **Menu à gauche** : Locaux, Sécurité incendie, Entretien, Maintenance, Environnement (métiers), puis Documents et BIM, Éléments (transversal). La page Référentiels disparaît : types de documents, phases et disciplines vont dans Documents ; éléments et types d'éléments dans Éléments (entrée à part).
+2. **Chaque métier, Environnement compris** : écran 1 choix du pôle, écran 2 choix du site (deux écrans), puis coupe du site avec les informations du métier, puis étage, puis local ou objet. Le site reste choisi quand on change de métier.
+3. **Tableau de bord par métier** : bouton sur l'écran du choix du pôle, **plus tard**.
+4. **Menu réduit à ses icônes**. Le vrai survol n'existe pas dans Power Apps sans composant PCF tiers (activation par l'administrateur) : par défaut, info-bulle au survol et clic pour ouvrir, refermé après un choix. Question posée sur le tableau blanc.
+5. **Page de garde animée** au lancement, « comme Melina », qui couvre le chargement des référentiels. Capture de celle de Melina demandée.
+6. Recherche par code gardée en en-tête : va droit au local sans passer par pôle et site.
