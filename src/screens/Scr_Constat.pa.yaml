@@ -1,0 +1,274 @@
+Screens:
+  Scr_Constat:
+    Properties:
+      OnVisible: =Set(var_Edit,false);ClearCollect(Mes_Plateau,Helora_BU);Reset(Dropdown_Pole_3);Reset(Dropdown_Site_3);Reset(Dropdown_Bloc_3);Reset(Dropdown_Etage_3);
+    Children:
+      - ScreenContainer7_3:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =App.Theme.Colors.Lighter60
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =16
+            PaddingBottom: =16
+            PaddingLeft: =16
+            PaddingRight: =16
+            PaddingTop: =16
+            Width: =Parent.Width
+          Children:
+            - Container13_3:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Fill: =App.Theme.Colors.Primary
+                  FillPortions: =0
+                  Height: =60
+                  LayoutMinHeight: =40
+                Children:
+                  - Icon9_3:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =App.Theme.Colors.PrimaryForeground
+                        Height: =60
+                        Icon: =Icon.BackArrow
+                        OnSelect: =Set(ViewPdf,false);Set(My_Site,"");Set(My_Bloc,"");Set(My_Pole,"");Navigate('Scr_Entretien choix',ScreenTransition.UnCoverRight)
+                  - Ic_Annuler_3:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =App.Theme.Colors.PrimaryForeground
+                        Height: =53
+                        Icon: =Icon.Erase
+                        OnSelect: |-
+                          =Set(My_Level,"");
+                          Set(My_Bloc,"");
+                          Set(My_Site,"");
+                          Set(My_Pole,"");
+
+                          Reset(Dropdown_Pole_3);
+                          Reset(Dropdown_Site_3);
+                          Reset(Dropdown_Bloc_3);
+                          Reset(Dropdown_Etage_3);
+                          Set(ViewPdf,false);
+                          Navigate(Scr_Constat,ScreenTransition.Cover)
+                        Width: =63
+                        X: =1267
+                        Y: =4
+                  - Dropdown_Etage_3:
+                      Control: DropDown@0.0.45
+                      Properties:
+                        Items: =["Travaux","Incivilité"]
+                        OnChange: =Set(My_Level,Self.Selected.Value)
+                        Width: =114
+                        X: =1135
+                        Y: =16
+                  - Dropdown_Pole_3:
+                      Control: DropDown@0.0.45
+                      Properties:
+                        Height: =31
+                        Items: =Distinct(colPôles,Description)
+                        OnChange: |-
+                          =
+                          UpdateContext({ varPole: GetCodeDuPôle(Self.Selected.Value)});Reset(G_room)
+
+                          //Set(My_Pole;LookUp('Liste des pôles';Description=Self.Selected.Value).Titre);;Set(My_Site;Blank());;ResetForm(F_Room)
+                        Width: =162
+                        X: =102
+                        Y: =16
+                  - Dropdown_Site_3:
+                      Control: DropDown@0.0.45
+                      Properties:
+                        Items: |+
+                          =//If(My_Pole="";[""];Distinct(Filter('Liste des sites';Pôle.Value=My_Pole);'nom complèt'))
+
+                              Distinct(Filter(colSites, Pôle.Value = varPole),'nom complèt')
+
+
+                        OnChange: |+
+                          =//Set(My_Site;LookUp('Liste des sites';'nom complèt'=Self.Selected.Value).Title);;ResetForm(F_Room)
+                          UpdateContext({ varSite: GetCodeDuSite(Self.Selected.Value) });Reset(G_room)
+
+                        Width: =573
+                        X: =281
+                        Y: =16
+                  - Dropdown_Bloc_3:
+                      Control: DropDown@0.0.45
+                      Properties:
+                        Items: |-
+                          =//If(IsBlank(My_Site);[""];Distinct(Filter(Mes_Plateau;Site=My_Site);Bloc))
+                          Distinct(Filter(colBU, Site = varSite),Bloc)
+                        OnChange: |-
+                          =//Set(My_Bloc;Self.Selected.Value)
+                          UpdateContext({ varBloc: Self.Selected.Value });Reset(G_room)
+                        Width: =114
+                        X: =870
+                        Y: =16
+                  - Dropdown_Etage_5:
+                      Control: DropDown@0.0.45
+                      Properties:
+                        Items: =Distinct(Filter(colBU,Site=varSite && Bloc=varBloc),Etage)
+                        OnChange: |-
+                          =//Set(My_Level;Self.Selected.Value)
+                          UpdateContext({ varEtage: Self.Selected.Value })
+                        Width: =114
+                        X: =1003
+                        Y: =16
+            - Cont_Table_3:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  FillPortions: =0
+                  Height: |-
+                    =Parent.Height-Container13_3.Height-Container13_3.Y*2
+                    //350
+                  LayoutMinWidth: =350
+                Children:
+                  - Gallery5:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_ThreeTextOneImageVariant_ver5.0
+                      Properties:
+                        Height: =668
+                        Items: |-
+                          =Sort(Filter('Remarques Entretien',StartsWith(Site,varSite),StartsWith(BU,varBloc&"/"&varEtage),StartsWith('Type de remarques',Dropdown_Etage_3.Selected.Value)),Date,SortOrder.Descending)
+                          //Filter('HEL-ISE';BU=varSite&"/"&varBloc&"/"&varEtage)
+                        Width: =1334
+                        Y: =5
+                      Children:
+                        - Image9:
+                            Control: Image@2.2.3
+                            Properties:
+                              Height: =84
+                              Image: =ThisItem.Preuve_Photo
+                              OnSelect: =Select(Parent)
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Width: =84
+                              X: =16
+                              Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
+                        - Title7:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              Color: =RGBA(50, 49, 48, 1)
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =Self.Size * 1.8
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =14
+                              Text: ="constat n° :" & ThisItem.Titre
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Parent.TemplateWidth - 185
+                              X: =115
+                              Y: =7
+                        - Subtitle5:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =21
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =8
+                              Text: =ThisItem.Titre
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =734
+                              X: =Title7.X
+                              Y: =Title7.Y + Title7.Height
+                        - Body2:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =Self.Size * 1.8
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =8
+                              Text: =ThisItem.Date
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Subtitle5.Width
+                              X: =Title7.X
+                              Y: =Subtitle5.Y + Subtitle5.Height
+                        - Separator6:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              Fill: =RGBA(255, 255, 255, 1)
+                              Height: =8
+                              OnSelect: =Select(Parent)
+                              Width: =Parent.TemplateWidth
+                              Y: =Parent.TemplateHeight - Self.Height
+                        - Rectangle7:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              Fill: =App.Theme.Colors.Darker30
+                              Height: =Parent.TemplateHeight - Separator6.Height
+                              OnSelect: =Select(Parent)
+                              Visible: =ThisItem.IsSelected
+                              Width: =4
+                        - Avatar1:
+                            Control: Avatar@1.0.40
+                            Properties:
+                              Height: =33
+                              Image: =ThisItem.'Créé par'.Picture
+                              Width: =51
+                              X: =1269
+                              Y: =34
+                        - Body2_1:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =13
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =8
+                              Text: |-
+                                ="Agent(e) constatateur(trice) : " &ThisItem.'Créé par'.DisplayName
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =425
+                              X: =895
+                              Y: =72
+                        - Body2_2:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =13
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =8
+                              Text: =ThisItem.Modifié
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =425
+                              X: =895
+                              Y: =87
+      - Ic_Cancel_3:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            Height: =53
+            Icon: =Icon.CancelBadge
+            OnSelect: =Set(var_Edit,false)
+            Visible: =If(ViewPdf=true,false,var_Edit)
+            Width: =63
+            X: =1275
+            Y: =690
+

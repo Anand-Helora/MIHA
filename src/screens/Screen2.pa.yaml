@@ -1,0 +1,50 @@
+Screens:
+  Screen2:
+    Children:
+      - Gallery8:
+          Control: Gallery@2.15.0
+          Variant: VariableHeight
+          Properties:
+            Items: ='Helora - Document Management System'
+            TemplatePadding: =0
+            TemplateSize: =290
+            X: =40
+            Y: =40
+          Children:
+            - TextCanvas10:
+                Control: Text@0.0.51
+                Properties:
+                  Height: =33
+                  Text: =ThisItem.Titre
+                  Width: =404
+                  X: =24
+                  Y: =8
+            - Gallery10:
+                Control: Gallery@2.15.0
+                Variant: VariableHeight
+                Properties:
+                  Height: =225
+                  Items: =Filter('Helora - Documents Indice Management',Document.Value = TextCanvas10.Text)
+                  TemplatePadding: =0
+                  TemplateSize: =126
+                  Visible: =Test
+                  Width: =575
+                  X: =65
+                  Y: =52
+                Children:
+                  - TextCanvas15:
+                      Control: Text@0.0.51
+                      Properties:
+                        Height: =23
+                        Text: =ThisItem.Titre
+                        Width: =372
+                        X: =24
+            - ButtonCanvas5:
+                Control: Button@0.0.45
+                Properties:
+                  Height: =29
+                  OnSelect: =UpdateContext({Test:!Test})
+                  Width: =55
+                  X: =10
+                  Y: =41
+

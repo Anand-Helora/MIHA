@@ -1,0 +1,511 @@
+Screens:
+  Scr_Intendance:
+    Children:
+      - ScreenContainer3_1:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =App.Theme.Colors.Lighter60
+            Height: =Parent.Height
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =16
+            PaddingBottom: =16
+            PaddingLeft: =16
+            PaddingRight: =16
+            PaddingTop: =16
+            Width: =Parent.Width
+          Children:
+            - HeaderContainer4_3:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: =App.Theme.Colors.Primary
+                  FillPortions: =0
+                  Height: =75
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutJustifyContent: =LayoutJustifyContent.End
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                Children:
+                  - Image7_2:
+                      Control: Image@2.2.3
+                      Properties:
+                        FillPortions: =1
+                        Height: =Parent.Height
+                        Image: ='HELORA_logo+baseline_neg'
+                        LayoutMinWidth: =50
+                        OnSelect: =Navigate(Scr_Select)
+                        Width: =250
+                  - TextCanvas6_4:
+                      Control: Text@0.0.51
+                      Properties:
+                        Align: ='TextCanvas.Align'.End
+                        Fill: =App.Theme.Colors.Primary
+                        FillPortions: =1
+                        FontColor: =App.Theme.Colors.PrimaryForeground
+                        Height: =Parent.Height
+                        LayoutMinWidth: =850
+                        Size: =50
+                        Text: =
+                  - TextCanvas6_5:
+                      Control: Text@0.0.51
+                      Properties:
+                        Align: ='TextCanvas.Align'.End
+                        AlignInContainer: =AlignInContainer.Stretch
+                        AutoHeight: =true
+                        FillPortions: =1
+                        FontColor: =App.Theme.Colors.PrimaryForeground
+                        Height: =Parent.Height
+                        LayoutMinWidth: =150
+                        Size: =50
+                        Text: ="Nora"
+                  - Image6_2:
+                      Control: Image@2.2.3
+                      Properties:
+                        Height: =Parent.Height
+                        Image: =HELORA_logo_sigle_neg
+                        PaddingBottom: =10
+                        PaddingRight: =10
+                        PaddingTop: |+
+                          =10
+                  - Icon9_5:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =App.Theme.Colors.PrimaryForeground
+                        Height: =60
+                        Icon: =Icon.Home
+                        OnSelect: =Set(ViewPdf,false);Set(My_Site,"");Set(My_Bloc,"");Set(My_Pole,"");Navigate(Scr_Select,ScreenTransition.UnCoverRight)
+            - MainContainer3_1:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  DropShadow: =DropShadow.None
+                  Fill: =App.Theme.Colors.Lighter60
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =16
+                  LayoutOverflowY: =LayoutOverflow.Scroll
+                  LayoutWrap: =true
+                  PaddingBottom: =2
+                  PaddingLeft: =2
+                  PaddingRight: =2
+                  PaddingTop: =2
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                Children:
+                  - Container7_1:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        DropShadow: =DropShadow.None
+                        Fill: =App.Theme.Colors.Lighter60
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =5
+                        LayoutJustifyContent: =LayoutJustifyContent.Center
+                        LayoutMinHeight: =300
+                        LayoutMinWidth: =If(Scr_Intendance.Size = ScreenSize.Small, Parent.Width, 400)
+                        LayoutOverflowY: =LayoutOverflow.Scroll
+                        PaddingBottom: =10
+                        PaddingLeft: =5
+                        PaddingRight: =5
+                        PaddingTop: =10
+                      Children:
+                        - ImageContainer1_1:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Center
+                              DropShadow: =DropShadow.None
+                              Fill: =App.Theme.Colors.PrimaryForeground
+                              FillPortions: =1.5
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =5
+                              LayoutJustifyContent: =LayoutJustifyContent.Center
+                              LayoutMinWidth: =Container7_1.Width
+                              RadiusBottomLeft: =10
+                              RadiusBottomRight: =10
+                              RadiusTopLeft: =10
+                              RadiusTopRight: =10
+                              Width: =Parent.Width
+                            Children:
+                              - Image2_1:
+                                  Control: Image@2.2.3
+                                  Properties:
+                                    Image: =mop
+                                    ImagePosition: =ImagePosition.Fill
+                                    OnSelect: =Navigate('Scr_Entretien choix',ScreenTransition.CoverRight)
+                                    Y: |+
+                                      =0
+                        - TitleContainer1_1:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Center
+                              DropShadow: =DropShadow.None
+                              Fill: |-
+                                =App.Theme.Colors.Primary
+                                //RGBA(0; 0; 0; 0)
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinWidth: =Container7_1.Width
+                              PaddingTop: =20
+                              RadiusBottomLeft: =10
+                              RadiusBottomRight: =10
+                              RadiusTopLeft: =10
+                              RadiusTopRight: =10
+                              Width: =Parent.Width
+                            Children:
+                              - FeatureItemButton1_1:
+                                  Control: Button@0.0.45
+                                  Properties:
+                                    AccessibleLabel: ="Bouton Élément proposé"
+                                    Appearance: ='ButtonCanvas.Appearance'.Transparent
+                                    FontColor: =App.Theme.Colors.PrimaryForeground
+                                    FontSize: =20
+                                    FontWeight: =FontWeight.Bold
+                                    LayoutMinWidth: =Parent.Width
+                                    OnSelect: =Navigate('Scr_Entretien choix',ScreenTransition.CoverRight)
+                                    Text: ="Entretien et propreté"
+                                    Width: =Parent.Width
+                              - DescriptionText1_1:
+                                  Control: Text@0.0.51
+                                  Properties:
+                                    Align: ='TextCanvas.Align'.Center
+                                    FillPortions: =1
+                                    FontColor: =App.Theme.Colors.PrimaryForeground
+                                    LayoutMinWidth: =Parent.Width
+                                    Size: =16
+                                    Text: ="Type de locaux - Surfaces - Constats"
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =Parent.Width
+                  - Container22_1:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        Fill: =App.Theme.Colors.Lighter60
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =5
+                        LayoutJustifyContent: =LayoutJustifyContent.Center
+                        LayoutMinHeight: =300
+                        LayoutMinWidth: =If(Scr_Intendance.Size = ScreenSize.Small, Parent.Width, 400)
+                        LayoutOverflowY: =LayoutOverflow.Scroll
+                        PaddingBottom: =10
+                        PaddingLeft: =5
+                        PaddingRight: =5
+                        PaddingTop: =10
+                      Children:
+                        - ImageContainer21_1:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Center
+                              DropShadow: =DropShadow.None
+                              Fill: =RGBA(255, 255, 255, 1)
+                              FillPortions: =1.5
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =5
+                              LayoutJustifyContent: =LayoutJustifyContent.Center
+                              LayoutMinWidth: =Container22_1.Width
+                              RadiusBottomLeft: =10
+                              RadiusBottomRight: =10
+                              RadiusTopLeft: =10
+                              RadiusTopRight: =10
+                              Width: =Parent.Width
+                            Children:
+                              - Image51_2:
+                                  Control: Image@2.2.3
+                                  Properties:
+                                    Image: =biotech
+                                    ImagePosition: =ImagePosition.Fill
+                                    OnSelect: =Navigate(Scr_BioTech_Choix,ScreenTransition.CoverRight)
+                        - TitleContainer21_1:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Center
+                              DropShadow: =DropShadow.None
+                              Fill: =Color.Red
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinWidth: =Container22_1.Width
+                              PaddingTop: =20
+                              RadiusBottomLeft: =10
+                              RadiusBottomRight: =10
+                              RadiusTopLeft: =10
+                              RadiusTopRight: =10
+                              Width: =Parent.Width
+                            Children:
+                              - FeatureItemButton21_1:
+                                  Control: Button@0.0.45
+                                  Properties:
+                                    AccessibleLabel: ="Bouton Élément proposé"
+                                    Appearance: ='ButtonCanvas.Appearance'.Transparent
+                                    FontColor: =App.Theme.Colors.PrimaryForeground
+                                    FontSize: =20
+                                    FontWeight: =FontWeight.Bold
+                                    LayoutMinWidth: =Parent.Width
+                                    OnSelect: =Navigate(Scr_ISE,ScreenTransition.Cover)
+                                    Text: ="Bio-Technique"
+                                    Width: =Parent.Width
+                              - DescriptionText21_1:
+                                  Control: Text@0.0.51
+                                  Properties:
+                                    Align: ='TextCanvas.Align'.Center
+                                    FillPortions: =1
+                                    FontColor: =App.Theme.Colors.PrimaryForeground
+                                    LayoutMinWidth: =Parent.Width
+                                    Size: =16
+                                    Text: ="Techniques spécifiques Hospi"
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =Parent.Width
+                  - Container31_1:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        Fill: =App.Theme.Colors.Lighter60
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =5
+                        LayoutJustifyContent: =LayoutJustifyContent.Center
+                        LayoutMinHeight: =300
+                        LayoutMinWidth: =If(Scr_Intendance.Size = ScreenSize.Small, Parent.Width, 400)
+                        LayoutOverflowY: =LayoutOverflow.Scroll
+                        PaddingBottom: =10
+                        PaddingLeft: =5
+                        PaddingRight: =5
+                        PaddingTop: =10
+                      Children:
+                        - ImageContainer31_1:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Center
+                              DropShadow: =DropShadow.None
+                              Fill: =RGBA(255, 255, 255, 1)
+                              FillPortions: =1.5
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =5
+                              LayoutJustifyContent: =LayoutJustifyContent.Center
+                              LayoutMinWidth: =Container31_1.Width
+                              RadiusBottomLeft: =10
+                              RadiusBottomRight: =10
+                              RadiusTopLeft: =10
+                              RadiusTopRight: =10
+                              Width: =Parent.Width
+                            Children:
+                              - Image31_1:
+                                  Control: Image@2.2.3
+                                  Properties:
+                                    Image: ='fire-prevention'
+                        - TitleContainer31_1:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Center
+                              DropShadow: =DropShadow.None
+                              Fill: =App.Theme.Colors.Primary
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinWidth: =Container31_1.Width
+                              PaddingTop: =20
+                              RadiusBottomLeft: =10
+                              RadiusBottomRight: =10
+                              RadiusTopLeft: =10
+                              RadiusTopRight: =10
+                              Width: =Parent.Width
+                            Children:
+                              - FeatureItemButton31_1:
+                                  Control: Button@0.0.45
+                                  Properties:
+                                    AccessibleLabel: ="Bouton Élément proposé"
+                                    Appearance: ='ButtonCanvas.Appearance'.Transparent
+                                    FontColor: =App.Theme.Colors.PrimaryForeground
+                                    FontSize: =20
+                                    FontWeight: =FontWeight.Bold
+                                    LayoutMinWidth: =Parent.Width
+                                    OnSelect: =Navigate(Scr_SIPP_Main,ScreenTransition.CoverRight)
+                                    Text: ="Prévention et sécurité"
+                                    Width: =Parent.Width
+                              - DescriptionText31_1:
+                                  Control: Text@0.0.51
+                                  Properties:
+                                    Align: ='TextCanvas.Align'.Center
+                                    FillPortions: =1
+                                    FontColor: =App.Theme.Colors.PrimaryForeground
+                                    LayoutMinWidth: =Parent.Width
+                                    Size: =16
+                                    Text: ="Plan de sécurité - Listing extincteurs - Listing Hydrants Centraux Incendie"
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =Parent.Width
+                  - Container41_1:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        Fill: =App.Theme.Colors.Lighter60
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =5
+                        LayoutJustifyContent: =LayoutJustifyContent.Center
+                        LayoutMinHeight: =300
+                        LayoutMinWidth: =If(Scr_Intendance.Size = ScreenSize.Small, Parent.Width, 400)
+                        LayoutOverflowY: =LayoutOverflow.Scroll
+                        PaddingBottom: =10
+                        PaddingLeft: =5
+                        PaddingRight: =5
+                        PaddingTop: =10
+                      Children:
+                        - ImageContainer41_1:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Center
+                              DropShadow: =DropShadow.None
+                              Fill: =RGBA(255, 255, 255, 1)
+                              FillPortions: =1.5
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =5
+                              LayoutJustifyContent: =LayoutJustifyContent.Center
+                              LayoutMinWidth: =Container41_1.Width
+                              RadiusBottomLeft: =10
+                              RadiusBottomRight: =10
+                              RadiusTopLeft: =10
+                              RadiusTopRight: =10
+                              Width: =Parent.Width
+                            Children:
+                              - Image41_1:
+                                  Control: Image@2.2.3
+                                  Properties:
+                                    Image: =mechanic
+                                    ImagePosition: =ImagePosition.Fill
+                        - TitleContainer41_1:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Center
+                              DropShadow: =DropShadow.None
+                              Fill: =Color.Red
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinWidth: =Container41_1.Width
+                              PaddingTop: =20
+                              RadiusBottomLeft: =10
+                              RadiusBottomRight: =10
+                              RadiusTopLeft: =10
+                              RadiusTopRight: =10
+                              Width: =Parent.Width
+                            Children:
+                              - FeatureItemButton41_1:
+                                  Control: Button@0.0.45
+                                  Properties:
+                                    AccessibleLabel: ="Bouton Élément proposé"
+                                    Appearance: ='ButtonCanvas.Appearance'.Transparent
+                                    FontColor: =App.Theme.Colors.PrimaryForeground
+                                    FontSize: =20
+                                    FontWeight: =FontWeight.Bold
+                                    LayoutMinWidth: =Parent.Width
+                                    Text: ="Maintenance"
+                                    Width: =Parent.Width
+                              - DescriptionText41_1:
+                                  Control: Text@0.0.51
+                                  Properties:
+                                    Align: ='TextCanvas.Align'.Center
+                                    FillPortions: =1
+                                    FontColor: =App.Theme.Colors.PrimaryForeground
+                                    LayoutMinWidth: =Parent.Width
+                                    Size: =16
+                                    Text: ="GMAO - Documentation - Gestion"
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =Parent.Width
+                  - Container51_1:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        Fill: =App.Theme.Colors.Lighter60
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =5
+                        LayoutJustifyContent: =LayoutJustifyContent.Center
+                        LayoutMinHeight: =300
+                        LayoutMinWidth: =If(Scr_Intendance.Size = ScreenSize.Small, Parent.Width, 400)
+                        LayoutOverflowY: =LayoutOverflow.Scroll
+                        PaddingBottom: =10
+                        PaddingLeft: =5
+                        PaddingRight: =5
+                        PaddingTop: =10
+                      Children:
+                        - ImageContainer51_1:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Center
+                              DropShadow: =DropShadow.None
+                              Fill: =RGBA(255, 255, 255, 1)
+                              FillPortions: =1.5
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =5
+                              LayoutJustifyContent: =LayoutJustifyContent.Center
+                              LayoutMinWidth: =Container51_1.Width
+                              RadiusBottomLeft: =10
+                              RadiusBottomRight: =10
+                              RadiusTopLeft: =10
+                              RadiusTopRight: =10
+                              Width: =Parent.Width
+                            Children:
+                              - Image51_1:
+                                  Control: Image@2.2.3
+                                  Properties:
+                                    Image: ='save-the-world'
+                                    ImagePosition: =ImagePosition.Fill
+                        - TitleContainer51_1:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Center
+                              DropShadow: =DropShadow.None
+                              Fill: =Color.Red
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinWidth: =Container51_1.Width
+                              PaddingTop: =20
+                              RadiusBottomLeft: =10
+                              RadiusBottomRight: =10
+                              RadiusTopLeft: =10
+                              RadiusTopRight: =10
+                              Width: =Parent.Width
+                            Children:
+                              - FeatureItemButton51_1:
+                                  Control: Button@0.0.45
+                                  Properties:
+                                    AccessibleLabel: ="Bouton Élément proposé"
+                                    Appearance: ='ButtonCanvas.Appearance'.Transparent
+                                    FontColor: =App.Theme.Colors.PrimaryForeground
+                                    FontSize: =20
+                                    FontWeight: =FontWeight.Bold
+                                    LayoutMinWidth: =Parent.Width
+                                    OnSelect: =
+                                    Text: ="Environnement"
+                                    Width: =Parent.Width
+                              - DescriptionText51_1:
+                                  Control: Text@0.0.51
+                                  Properties:
+                                    Align: ='TextCanvas.Align'.Center
+                                    FillPortions: =1
+                                    FontColor: =App.Theme.Colors.PrimaryForeground
+                                    LayoutMinWidth: =Parent.Width
+                                    Size: =16
+                                    Text: ="Consommation - Relevés compteurs"
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =Parent.Width
+

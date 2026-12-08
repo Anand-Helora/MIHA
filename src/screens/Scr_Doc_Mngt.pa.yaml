@@ -1,0 +1,1840 @@
+Screens:
+  Scr_Doc_Mngt:
+    Properties:
+      OnVisible: |-
+        =Reset(Dropdown_Pole_4);
+        Reset(Dropdown_Site_4);
+        Reset(Dropdown_Bloc_4);
+        Reset(Dropdown_Etage_4);
+        Reset(Dropdown_Phase);
+        Reset(Dropdown_Type_Doc);
+        Reset(Dropdown_Discipline);
+        Reset(Dropdown_Technique);
+        Reset(Dropdown_projet);
+        UpdateContext({varEditIndice: false});
+        UpdateContext({varEdit: false});
+        If(varMode=true,
+        UpdateContext({varPole: Blank()});
+        UpdateContext({varSite: Blank()});
+        UpdateContext({varBloc: Blank()});
+        UpdateContext({varEtage: Blank()}));
+
+        UpdateContext({varPhase: Blank()});
+        UpdateContext({varTypeDocs: Blank()});
+        UpdateContext({varDiscipline: Blank()});
+        UpdateContext({varTechnique: Blank()});
+
+        UpdateContext({varProj: Blank()});
+
+        // Créer une table alphabétique indexée
+        UpdateContext({
+            ctx_Alphabet: Table(
+                {L: "A", I: 1}, {L: "B", I: 2}, {L: "C", I: 3}, {L: "D", I: 4}, {L: "E", I: 5},
+                {L: "F", I: 6}, {L: "G", I: 7}, {L: "H", I: 8}, {L: "I", I: 9}, {L: "J", I: 10},
+                {L: "K", I: 11}, {L: "L", I: 12}, {L: "M", I: 13}, {L: "N", I: 14}, {L: "O", I: 15},
+                {L: "P", I: 16}, {L: "Q", I: 17}, {L: "R", I: 18}, {L: "S", I: 19}, {L: "T", I: 20},
+                {L: "U", I: 21}, {L: "V", I: 22}, {L: "W", I: 23}, {L: "X", I: 24}, {L: "Y", I: 25},
+                {L: "Z", I: 26}
+            )
+        });
+
+        ClearCollect(
+            col_AllIndicesPossibles,
+            ForAll(
+                Sequence(702), // A → ZZ (26^2)
+                With(
+                    {
+                        index1: Mod(Value - 1, 26) + 1,
+                        index2: If(Value > 26, Int((Value) / 26), Blank())
+                    },
+                    {
+                        Indice:
+                        If(
+                            IsBlank(index2),
+                            LookUp(ctx_Alphabet, I = index1).L,
+                            LookUp(ctx_Alphabet, I = index2).L & LookUp(ctx_Alphabet, I = index1).L
+                        ),
+                        Index: Value
+                    }
+                )
+            )
+        )
+        ;
+    Children:
+      - ScreenContainer7_4:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =App.Theme.Colors.Lighter60
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =16
+            PaddingBottom: =16
+            PaddingLeft: =16
+            PaddingRight: =16
+            PaddingTop: =16
+            Width: =Parent.Width
+          Children:
+            - cont_Header:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Fill: =App.Theme.Colors.Primary
+                  FillPortions: =0
+                  Height: =120
+                  LayoutMinHeight: =40
+                Children:
+                  - Icon9_4:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =App.Theme.Colors.PrimaryForeground
+                        Height: =60
+                        Icon: =Icon.Home
+                        OnSelect: =Set(ViewPdf,false);Set(My_Site,"");Set(My_Bloc,"");Set(My_Pole,"");Navigate(Scr_SIPP_Main,ScreenTransition.UnCoverRight)
+                        X: =8
+                        Y: =22
+                  - Dropdown_Pole_4:
+                      Control: DropDown@0.0.45
+                      Properties:
+                        Height: =31
+                        Items: =Distinct(colPôles,Description)
+                        OnChange: |-
+                          =
+                          UpdateContext({ varPole: GetCodeDuPôle(Self.Selected.Value)});
+
+                          //Set(My_Pole;LookUp('Liste des pôles';Description=Self.Selected.Value).Titre);;Set(My_Site;Blank());;ResetForm(F_Room)
+                        Width: =162
+                        X: =94
+                        Y: =16
+                  - Dropdown_Site_4:
+                      Control: DropDown@0.0.45
+                      Properties:
+                        Items: |+
+                          =//If(My_Pole="";[""];Distinct(Filter('Liste des sites';Pôle.Value=My_Pole);'nom complèt'))
+
+                              Distinct(Filter(colSites, Pôle.Value = varPole),'nom complèt')
+
+
+                        OnChange: |+
+                          =//Set(My_Site;LookUp('Liste des sites';'nom complèt'=Self.Selected.Value).Title);;ResetForm(F_Room)
+                          UpdateContext({ varSite: GetCodeDuSite(Self.Selected.Value) });
+
+                        Width: =606
+                        X: =261
+                        Y: =16
+                  - Dropdown_Bloc_4:
+                      Control: DropDown@0.0.45
+                      Properties:
+                        Items: |-
+                          =//If(IsBlank(My_Site);[""];Distinct(Filter(Mes_Plateau;Site=My_Site);Bloc))
+                          Distinct(Filter(colBU, Site = varSite),Bloc)
+                        OnChange: |-
+                          =//Set(My_Bloc;Self.Selected.Value)
+                          UpdateContext({ varBloc: Self.Selected.Value });
+                        Width: =114
+                        X: =872
+                        Y: =16
+                  - Dropdown_Etage_4:
+                      Control: DropDown@0.0.45
+                      Properties:
+                        Items: =Distinct(Filter(colBU,Site=varSite && Bloc=varBloc),Etage)
+                        OnChange: |-
+                          =//Set(My_Level;Self.Selected.Value)
+                          UpdateContext({ varEtage: Self.Selected.Value })
+                        Width: =124
+                        X: =992
+                        Y: =16
+                  - Dropdown_Discipline:
+                      Control: DropDown@0.0.45
+                      Properties:
+                        Height: =31
+                        Items: =Distinct(colDiscAndTechniques,Discipline)
+                        OnChange: |-
+                          =
+                          UpdateContext({ varDiscipline: GetDiscipline(Self.Selected.Value)});
+
+                          //Set(My_Pole;LookUp('Liste des pôles';Description=Self.Selected.Value).Titre);;Set(My_Site;Blank());;ResetForm(F_Room)
+                        Width: =205
+                        X: =298
+                        Y: =54
+                  - Dropdown_Technique:
+                      Control: DropDown@0.0.45
+                      Properties:
+                        AccessibleLabel: =
+                        Height: =31
+                        Items: |-
+                          =
+                          Distinct(
+                             Filter(colDiscAndTechniques,
+                                 Trigramme_Discipline = varDiscipline
+                             ),
+                             Technique
+                          )
+                        OnChange: |
+                          =
+                          UpdateContext({ varTechnique: GetTechnique(Self.Selected.Value)});
+                        Width: =194
+                        X: =509
+                        Y: =54
+                  - Dropdown_Phase:
+                      Control: DropDown@0.0.45
+                      Properties:
+                        AccessibleLabel: =
+                        Height: =31
+                        Items: |-
+                          =Choices([@'Helora - Document Management System'].Phase)
+                          //Distinct(colPhase;Description)
+                        OnChange: |
+                          =UpdateContext({ varPhase: GetBIMPhase(Self.Selected.Value)});
+                        Width: =162
+                        X: =954
+                        Y: =55
+                  - Dropdown_Type_Doc:
+                      Control: DropDown@0.0.45
+                      Properties:
+                        AccessibleLabel: =
+                        Height: =31
+                        Items: =Choices([@'Helora - Document Management System'].'Type de doc')
+                        OnChange: |-
+                          =
+                          UpdateContext({ varTypeDocs: GetTypeDocs(Self.Selected.Value)});
+
+                          //Set(My_Pole;LookUp('Liste des pôles';Description=Self.Selected.Value).Titre);;Set(My_Site;Blank());;ResetForm(F_Room)
+                        Width: =198
+                        X: =94
+                        Y: =54
+                  - Hint_Pole:
+                      Control: Text@0.0.51
+                      Properties:
+                        Align: ='TextCanvas.Align'.Start
+                        FontColor: =RGBA(106, 122, 127, 1)
+                        Height: =31
+                        Text: |-
+                          ="Selectionnez un Pôle
+                          "
+                        VerticalAlign: =VerticalAlign.Middle
+                        Visible: =IsBlank(Dropdown_Pole_4.Selected.Value)
+                        Width: =135
+                        X: =94
+                        Y: =16
+                  - Hint_Site:
+                      Control: Text@0.0.51
+                      Properties:
+                        Align: ='TextCanvas.Align'.End
+                        FontColor: =RGBA(106, 122, 127, 1)
+                        Text: |-
+                          ="Sélectionnez un Site
+                          "
+                        VerticalAlign: =VerticalAlign.Middle
+                        Visible: =IsBlank(Dropdown_Site_4.Selected.Value)
+                        Width: =582
+                        X: =256
+                        Y: =15
+                  - Hint_Site_1:
+                      Control: Text@0.0.51
+                      Properties:
+                        Align: ='TextCanvas.Align'.End
+                        FontColor: =RGBA(106, 122, 127, 1)
+                        Height: =31
+                        Size: =10
+                        Text: |-
+                          ="Sélectionnez un Bloc
+                          "
+                        VerticalAlign: =VerticalAlign.Middle
+                        Visible: =IsBlank(Dropdown_Bloc_4.Selected.Value)
+                        Width: =87
+                        X: =872
+                        Y: =16
+                  - Hint_Site_2:
+                      Control: Text@0.0.51
+                      Properties:
+                        Align: ='TextCanvas.Align'.End
+                        FontColor: =RGBA(106, 122, 127, 1)
+                        Height: =33
+                        Size: =10
+                        Text: |-
+                          ="Sélectionnez un Etage
+                          "
+                        VerticalAlign: =VerticalAlign.Middle
+                        Visible: =IsBlank(Dropdown_Etage_4.Selected.Value)
+                        Width: =87
+                        X: =992
+                        Y: =16
+                  - Hint_Phase:
+                      Control: Text@0.0.51
+                      Properties:
+                        Align: ='TextCanvas.Align'.Start
+                        FontColor: =RGBA(106, 122, 127, 1)
+                        Height: =31
+                        Size: =11
+                        Text: |-
+                          ="Selectionnez une Phase
+                          "
+                        VerticalAlign: =VerticalAlign.Middle
+                        Visible: =IsBlank(Dropdown_Phase.Selected.Value)
+                        Width: =135
+                        X: =959
+                        Y: =54
+                  - Hint_Phase_1:
+                      Control: Text@0.0.51
+                      Properties:
+                        Align: ='TextCanvas.Align'.Start
+                        FontColor: =RGBA(106, 122, 127, 1)
+                        Height: =31
+                        Size: =11
+                        Text: |-
+                          ="Selectionnez une type de document
+                          "
+                        VerticalAlign: =VerticalAlign.Middle
+                        Visible: =IsBlank(Dropdown_Type_Doc.Selected.Value)
+                        Width: =171
+                        X: =94
+                        Y: =54
+                  - Hint_Discipline:
+                      Control: Text@0.0.51
+                      Properties:
+                        Align: ='TextCanvas.Align'.Start
+                        FontColor: =RGBA(106, 122, 127, 1)
+                        Height: =31
+                        Size: =11
+                        Text: |-
+                          ="Selectionnez une Discipline
+                          "
+                        VerticalAlign: =VerticalAlign.Middle
+                        Visible: =IsBlank(Dropdown_Discipline.Selected.Value)
+                        Width: =171
+                        X: =298
+                        Y: =54
+                  - Hint_Technique:
+                      Control: Text@0.0.51
+                      Properties:
+                        Align: ='TextCanvas.Align'.Start
+                        FontColor: =RGBA(106, 122, 127, 1)
+                        Height: =31
+                        Size: =11
+                        Text: |-
+                          ="Selectionnez une Technique
+                          "
+                        VerticalAlign: =VerticalAlign.Middle
+                        Visible: =IsBlank(Dropdown_Technique.Selected.Value)
+                        Width: =171
+                        X: =509
+                        Y: =54
+                  - Dropdown_projet:
+                      Control: DropDown@0.0.45
+                      Properties:
+                        Height: =33
+                        Items: |-
+                          =//If(My_Pole="";[""];Distinct(Filter('Liste des sites';Pôle.Value=My_Pole);'nom complèt'))
+
+                          Choices([@'Helora - Document Management System'].Dossier)
+                        OnChange: |+
+                          =//Set(My_Site;LookUp('Liste des sites';'nom complèt'=Self.Selected.Value).Title);;ResetForm(F_Room)
+                          UpdateContext({ varProj: Self.Selected.Value });
+
+                        Width: =231
+                        X: =711
+                        Y: =54
+                      Children:
+                        - Value3:
+                            Control: DropDownDataField@1.5.0
+                            Variant: textualColumn
+                            IsLocked: true
+                            Properties:
+                              FieldDisplayName: ="Value"
+                              FieldName: ="Value"
+                              FieldType: ="s"
+                              Order: =1
+                  - Hint_Projet:
+                      Control: Text@0.0.51
+                      Properties:
+                        Align: ='TextCanvas.Align'.End
+                        FontColor: =RGBA(106, 122, 127, 1)
+                        Height: =33
+                        Text: |-
+                          ="Sélectionnez un Projet
+                          "
+                        VerticalAlign: =VerticalAlign.Middle
+                        Visible: =IsBlank(Dropdown_projet.Selected.Value)
+                        Width: =207
+                        X: =703
+                        Y: =54
+                  - Icon9_9:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =App.Theme.Colors.PrimaryForeground
+                        Height: =60
+                        Icon: =Icon.Reload
+                        OnSelect: |-
+                          =Reset(Dropdown_Pole_4);
+                          Reset(Dropdown_Site_4);
+                          Reset(Dropdown_Bloc_4);
+                          Reset(Dropdown_Etage_4);
+                          Reset(Dropdown_Phase);
+                          Reset(Dropdown_Type_Doc);
+                          Reset(Dropdown_Discipline);
+                          Reset(Dropdown_Technique);
+                          Reset(Dropdown_projet);
+
+                          UpdateContext({varPole: Blank()});
+                          UpdateContext({varSite: Blank()});
+                          UpdateContext({varBloc: Blank()});
+                          UpdateContext({varEtage: Blank()});
+                          UpdateContext({varPhase: Blank()});
+                          UpdateContext({varTypeDocs: Blank()});
+                          UpdateContext({ varDiscipline: Blank()});
+                          UpdateContext({varTechnique: Blank()});
+
+                          UpdateContext({varProj: Blank()});
+                          UpdateContext({varEdit: false});
+                          UpdateContext({varEditIndice: false});
+                        X: =1256
+                        Y: =15
+                  - Icon9_12:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =Color.White
+                        Height: =65
+                        Icon: =Icon.Add
+                        OnSelect: |-
+                          =//On garde le document sélectionné
+                          UpdateContext(
+                              {
+                                  ctx_DocumentLookup: {
+                                      Id: GalDocs.Selected.ID,
+                                      Value: GalDocs.Selected.Titre// ou .Title selon ta colonne SharePoint
+                                  }
+                              }
+                          );
+                          // 2. Récupère les indices existants pour le document actif
+
+                          ClearCollect(IndicesActifs,Filter('Helora - Documents Indice Management',Document.Id = ctx_DocumentLookup.Id));
+
+                          // 3. Récupère le plus grand Index
+                          UpdateContext({
+                              ctx_LastUsedIndex: Max(IndicesActifs, IndiceNum)
+                          });
+
+                          UpdateContext({
+                              ctx_NextIndiceNum: Max(IndicesActifs, IndiceNum)+1
+                          });
+
+                          UpdateContext({
+                              ctx_NextIndice:
+                              If(
+                                  IsBlank(ctx_LastUsedIndex),
+                                  "A",
+                                  LookUp(
+                                      col_AllIndicesPossibles,
+                                      Index = ctx_LastUsedIndex + 1,
+                                      Indice
+                                  )
+                              )
+                          })
+
+
+
+                          ; Refresh('Helora - Document Management System');
+
+                          UpdateContext({varEditIndice: true});UpdateContext({varEdit: !varEdit});UpdateContext({varEditIndice: false}); ResetForm(Form2)
+                        Visible: =varMode
+                        Width: =75
+                        X: =1148
+                        Y: =12
+            - Cont_Table_4:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Height: |-
+                    =If(ViewPdf,0,350)
+                    //350
+                  LayoutMinWidth: =350
+                  Visible: =If(varEditIndice,false,!varEdit)
+                Children:
+                  - GalDocs:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_TwoTextVariant_ver5.0
+                      Properties:
+                        BorderThickness: =1
+                        Height: =248
+                        Items: "=Filter(\r\n 'Helora - Document Management System',\r\n \r\n IsBlank(varPole) || 'BU: Pôle'.Value = varPole,\r\n IsBlank(varSite) || 'BU: Site'.Value = varSite,\r\n IsBlank(varBloc) || 'BU: Bloc'.Value = varBloc,\r\n IsBlank(varEtage) || 'BU: Etage'.Value = varEtage,\r\n IsBlank(varDiscipline) || 'Techniques et discipline: Discipline'.Value = varDiscipline,\r\n IsBlank(varTechnique) || 'Techniques et discipline: Technique'.Value = varTechnique,\r\n IsBlank(varProj) || Dossier.Value = varProj,\r\n IsBlank(varTypeDocs) || 'Type de doc: Trigramme_Type_de_doc'.Value = varTypeDocs,\r\n IsBlank(varPhase) || Phase.Value = varPhase\r\n)\r\n"
+                        OnSelect: |+
+                          =Set(varSelectedItem, ThisItem);
+                          ResetForm(Form3)
+                        Width: =1334
+                      Children:
+                        - Title19:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              Color: =RGBA(50, 49, 48, 1)
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =Self.Size * 1.8
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =14
+                              Text: |-
+                                =ThisItem.'Type de doc'.Value &" " &ThisItem.'Techniques et discipline: Discipline'.Value & " - " & ThisItem.'Techniques et discipline: Technique'.Value & " | " & LookUp('Liste des sites',Title = ThisItem.'BU: Site'.Value,'nom complèt') & " Bloc " & ThisItem.'BU: Bloc'.Value & " niveau " & ThisItem.'BU: Etage'.Value
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Parent.TemplateWidth - 86
+                              X: =16
+                              Y: =(Parent.TemplateHeight - (Self.Size * 1.8 + Subtitle13.Size * 1.8)) / 2
+                        - Subtitle13:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =Self.Size * 1.8
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =12
+                              Text: =Substitute(ThisItem.Titre,ThisItem.Dossier.Value & "-","")
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Title19.Width
+                              X: =Title19.X
+                              Y: =Title19.Y + Title19.Height
+                        - NextArrow9:
+                            Control: Classic/Icon@2.5.0
+                            Properties:
+                              AccessibleLabel: =Self.Tooltip
+                              Color: =RGBA(166, 166, 166, 1)
+                              Height: =50
+                              Icon: =Icon.ChevronRight
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =16
+                              PaddingLeft: =16
+                              PaddingRight: =16
+                              PaddingTop: =16
+                              Tooltip: ="Afficher les détails de l'élément"
+                              Visible: =false
+                              Width: =50
+                              X: =Parent.TemplateWidth - Self.Width - 12
+                              Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
+                        - Separator13:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              Fill: =RGBA(255, 255, 255, 1)
+                              Height: =8
+                              OnSelect: =Select(Parent)
+                              Width: =Parent.TemplateWidth
+                              Y: =Parent.TemplateHeight - Self.Height
+                        - Rectangle13:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              Fill: =App.Theme.Colors.Darker30
+                              Height: =Parent.TemplateHeight - Separator13.Height
+                              OnSelect: =Select(Parent)
+                              Visible: =ThisItem.IsSelected
+                              Width: =4
+                        - Icon9_11:
+                            Control: Classic/Icon@2.5.0
+                            Properties:
+                              Color: =App.Theme.Colors.PrimaryForeground
+                              Height: =60
+                              Icon: =Icon.Add
+                              OnSelect: |-
+                                =UpdateContext({varEdit: false});UpdateContext({varEditIndice: true});Select(Parent);
+                                //On garde le document sélectionné
+                                UpdateContext(
+                                    {
+                                        ctx_DocumentLookup: {
+                                            Id: GalDocs.Selected.ID,
+                                            Value: GalDocs.Selected.Titre// ou .Title selon ta colonne SharePoint
+                                        }
+                                    }
+                                );
+                                // 2. Récupère les indices existants pour le document actif
+
+                                ClearCollect(IndicesActifs,Filter('Helora - Documents Indice Management',Document.Id = ctx_DocumentLookup.Id));
+
+
+                                // 3. Récupère le plus grand Index
+                                UpdateContext({
+                                    ctx_LastUsedIndex: Max(IndicesActifs, IndiceNum)
+                                });
+
+                                UpdateContext({
+                                    ctx_NextIndiceNum: Max(IndicesActifs, IndiceNum)+1
+                                });
+
+                                UpdateContext({
+                                    ctx_NextIndice:
+                                    If(
+                                        IsBlank(ctx_LastUsedIndex),
+                                        "A",
+                                        LookUp(
+                                            col_AllIndicesPossibles,
+                                            Index = ctx_LastUsedIndex + 1,
+                                            Indice
+                                        )
+                                    )
+                                })
+
+
+
+                                ; NewForm(Form4)
+                              Visible: =varMode
+                              X: =1258
+                              Y: =8
+                  - GalVersions:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Horizontal_TwoTextOneImageOverlayVariant_ver5.0
+                      Properties:
+                        Height: =307
+                        Items: |+
+                          =//Switch(mode;"Version";Sort(Filter('Helora - Documents Indice Management';Document.Value = GalDocs.Selected.Titre);IndiceNum;SortOrder.Descending);"Vues";Last(Filter('Helora - Documents Indice Management';Document.Value = GalDocs.Selected.Titre)).'Pièces jointes')
+
+                          Sort(Filter('Helora - Documents Indice Management',Document.Value = GalDocs.Selected.Titre),IndiceNum,SortOrder.Descending)
+                        Visible: =If(mode = "Vues",false,true)
+                        Width: =1334
+                        Y: =293
+                      Children:
+                        - Image19:
+                            Control: Image@2.2.3
+                            Properties:
+                              Height: =185
+                              Image: |+
+                                ="https://helorabe.sharepoint.com/_layouts/15/getpreview.ashx?path=" & EncodeUrl(First(ThisItem.'Pièces jointes').AbsoluteUri)
+                                //If(mode = "Vues"; "https://helorabe.sharepoint.com/_layouts/15/getpreview.ashx?path=" & ThisItem.AbsoluteUri;"https://helorabe.sharepoint.com/_layouts/15/getpreview.ashx?path=" & EncodeUrl(First(ThisItem.'Pièces jointes').AbsoluteUri)
+
+                              ImagePosition: =ImagePosition.Fill
+                              OnSelect: =Launch(EncodeUrl(First(ThisItem.'Pièces jointes').AbsoluteUri))
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Width: =Parent.TemplateWidth - 32
+                              X: =16
+                              Y: =16
+                        - Overlay2:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              Fill: =RGBA(0, 0, 0, 0.4)
+                              Height: =80
+                              OnSelect: =Select(Parent)
+                              Width: =Image19.Width
+                              X: =Image19.X
+                              Y: =201
+                        - Title18:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              Color: =App.Theme.Colors.PrimaryForeground
+                              FontWeight: =FontWeight.Semibold
+                              Height: =Self.Size * 1.8
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =20
+                              Text: =ThisItem.Indice
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Overlay2.Width - 32
+                              X: =Overlay2.X + 16
+                              Y: =201
+                        - Subtitle12:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              Color: =App.Theme.Colors.PrimaryForeground
+                              Height: =Self.Size * 1.8
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =18
+                              Text: =ThisItem.'Date Indice'
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Title18.Width
+                              X: =48
+                              Y: =204
+                        - Subtitle12_1:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              Color: =App.Theme.Colors.PrimaryForeground
+                              Height: =Self.Size * 1.8
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =18
+                              Text: =ThisItem.Description
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Title18.Width
+                              X: =32
+                              Y: =231
+                  - Toggle1:
+                      Control: Toggle@1.1.5
+                      Properties:
+                        Label: ="Vues"
+                        OnCheck: |-
+                          =UpdateContext({mode : "Vues"})
+                        OnUncheck: |-
+                          =UpdateContext({mode : "Versions"})
+                        Visible: =varMode
+                        X: =96
+                        Y: =258
+                  - TextCanvas2:
+                      Control: Text@0.0.51
+                      Properties:
+                        Align: ='TextCanvas.Align'.End
+                        Height: =20
+                        Text: ="Versions"
+                        Visible: =varMode
+                        Y: =265
+                  - GalVues_1:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Horizontal_TwoTextOneImageOverlayVariant_ver5.0
+                      Properties:
+                        Height: =306
+                        Items: |
+                          =//Switch(mode;"Version";Sort(Filter('Helora - Documents Indice Management';Document.Value = GalDocs.Selected.Titre);IndiceNum;SortOrder.Descending);"Vues";Last(Filter('Helora - Documents Indice Management';Document.Value = GalDocs.Selected.Titre)).'Pièces jointes')
+
+                          Last(Filter('Helora - Documents Indice Management',Document.Value = GalDocs.Selected.Titre)).'Pièces jointes'
+                        Visible: =If(mode = "Vues",true,false)
+                        Width: =1334
+                        Y: =293
+                      Children:
+                        - Image19_1:
+                            Control: Image@2.2.3
+                            Properties:
+                              Height: =185
+                              Image: |+
+                                ="https://helorabe.sharepoint.com/_layouts/15/getpreview.ashx?path=" & ThisItem.AbsoluteUri
+
+                              ImagePosition: =ImagePosition.Fill
+                              OnSelect: |-
+                                =//Launch(EncodeUrl(First(ThisItem.'Pièces jointes').AbsoluteUri))
+                                //Launch(ThisItem.Value)
+                                Download(ThisItem.AbsoluteUri)
+                                //-siteurl--/_layouts/download.aspx?sourceurl= ---siteurl-----Folder path----
+
+
+                                //Launch(
+                                    //"https://helorabe.sharepoint.com/_layouts/download.aspx?SourceUrl=" &
+                                    //"https://helorabe.sharepoint.com/sites/masterplan/Lists/Helora%20%20Documents%20Indice%20Management/Attachments/" &
+                                    //Last(Filter('Helora - Documents Indice Management'; Document.Value = GalDocs.Selected.Titre)).ID & "/" &
+                                  // Substitute(ThisItem.DisplayName; " "; "%20")
+                                //)
+                                //
+                                //Launch("https://helorabe.sharepoint.com/_layouts/download.aspx?SourceUrl=" & "https://helorabe.sharepoint.com/sites/masterplan/Lists/Helora%20%20Documents%20Indice%20Management/Attachments/496/H%C3%B4pitaux-Bloc%20H-BAT_H_-3-01.pdf")
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Width: =Parent.TemplateWidth - 32
+                              X: =16
+                              Y: =16
+                        - Overlay2_1:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              Fill: =RGBA(0, 0, 0, 0.4)
+                              Height: =80
+                              OnSelect: =Select(Parent)
+                              Width: =Image19_1.Width
+                              X: =Image19_1.X
+                              Y: =201
+                        - Title18_1:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              Color: =App.Theme.Colors.PrimaryForeground
+                              FontWeight: =FontWeight.Semibold
+                              Height: =Self.Size * 1.8
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =20
+                              Text: ="Indice " & Last(Filter('Helora - Documents Indice Management',Document.Value = GalDocs.Selected.Titre)).Indice
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Overlay2_1.Width - 32
+                              X: =16
+                              Y: =216
+                        - Subtitle12_2:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              Color: =App.Theme.Colors.PrimaryForeground
+                              Height: =14
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =8
+                              Text: |+
+                                =Last(Filter('Helora - Documents Indice Management',Document.Value = GalDocs.Selected.Titre)).'Date Indice'
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =214
+                              X: =16
+                              Y: =252
+                        - Subtitle12_4:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              Color: =App.Theme.Colors.PrimaryForeground
+                              Height: =77
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =9
+                              Text: =Substitute("Vue " & Right(ThisItem.DisplayName,6),".pdf","")
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =214
+                              X: =16
+                              Y: =204
+                  - ButtonCanvas7:
+                      Control: Button@0.0.45
+                      Properties:
+                        OnSelect: |-
+                          =ClearCollect(templist, GalVues_1.AllItems);
+                          ForAll(templist,Launch(ThisRecord.AbsoluteUri,{},LaunchTarget.New))
+                        Text: ="Ouvrir tout"
+                        X: =1219
+                        Y: =261
+            - Container_Plans:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Height: =If(varEdit,200,0)
+                  Visible: =varEdit
+                Children:
+                  - Form2:
+                      Control: Form@2.4.4
+                      Layout: Horizontal
+                      Properties:
+                        DataSource: ='Helora - Document Management System'
+                        DefaultMode: =FormMode.New
+                        Height: =267
+                        NumberOfColumns: =2
+                        OnFailure: |-
+                          =Notify("❌ Erreur lors de la soumission : " & Form2.Error, NotificationType.Error)
+                        OnSuccess: |-
+                          =Notify("✅ Document ajouté avec succès veuillez créer un Indice", NotificationType.Success);UpdateContext({varEdit: !varEdit});
+                        Width: =1334
+                      Children:
+                        - Titre_DataCard1:
+                            Control: TypedDataCard@1.0.8
+                            Variant: TextualEdit
+                            Properties:
+                              DataField: ="Title"
+                              Default: =ThisItem.Titre
+                              DisplayName: =DataSourceInfo([@'Helora - Document Management System'],DataSourceInfo.DisplayName,Titre)
+                              MaxLength: =DataSourceInfo([@'Helora - Document Management System'], DataSourceInfo.MaxLength, Titre)
+                              Required: =false
+                              Update: =DataCardValue3.Value
+                              Width: =667
+                              X: =0
+                              Y: =0
+                            Children:
+                              - DataCardKey3:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: ='TextCanvas.Weight'.Semibold
+                                    Width: =(Parent.Width - 48) * 0.4
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =4 + (DataCardValue3.Height / 2) - (Self.Height / 2)
+                              - DataCardValue3:
+                                  Control: TextInput@0.0.54
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DisplayMode: =Parent.DisplayMode
+                                    Mode: ="'TextInputCanvas.Mode'.TextInputModeSingleLine"
+                                    Required: =Parent.Required
+                                    ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                    Value: =varProj &"-"&varPhase&"-"&varPole&"-"&varTypeDocs&"-"&varDiscipline&"-"&varTechnique&"-"&varSite&"-"&varBloc&"-"&varEtage
+                                    Width: =(Parent.Width - 48) * 0.4
+                                    X: =DataCardKey3.X + DataCardKey3.Width
+                                    Y: =10
+                              - ErrorMessage1:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardValue3.Y + DataCardValue3.Height
+                              - StarVisible1:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: ='TextCanvas.Align'.Center
+                                    Height: =30
+                                    Text: ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey3.Y
+                        - Phase_DataCard1:
+                            Control: TypedDataCard@1.0.8
+                            Variant: ComboBoxEdit
+                            Properties:
+                              DataField: ="Phase"
+                              Default: =ThisItem.Phase
+                              DisplayName: =DataSourceInfo([@'Helora - Document Management System'],DataSourceInfo.DisplayName,Phase)
+                              Required: =false
+                              Update: =DataCardValue4.Selected
+                              Width: =667
+                              X: =1
+                              Y: =0
+                            Children:
+                              - DataCardKey4:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: ='TextCanvas.Weight'.Semibold
+                                    Width: =(Parent.Width - 48) * 0.4
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =4 + (DataCardValue4.Height / 2) - (Self.Height / 2)
+                              - DataCardValue4:
+                                  Control: ComboBox@0.0.51
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DefaultSelectedItems: =Dropdown_Phase.Selected
+                                    DisplayMode: =Parent.DisplayMode
+                                    Items: =Choices([@'Helora - Document Management System'].Phase)
+                                    Required: =Parent.Required
+                                    ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                    Width: =(Parent.Width - 48) * 0.4
+                                    X: =DataCardKey4.X + DataCardKey4.Width
+                                    Y: =10
+                              - ErrorMessage2:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardValue4.Y + DataCardValue4.Height
+                              - StarVisible2:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: ='TextCanvas.Align'.Center
+                                    Height: =20
+                                    Text: ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey4.Y
+                        - Type de doc_DataCard1:
+                            Control: TypedDataCard@1.0.8
+                            Variant: ComboBoxEdit
+                            Properties:
+                              DataField: ="Typededoc"
+                              Default: =ThisItem.'Type de doc'
+                              DisplayName: =DataSourceInfo([@'Helora - Document Management System'],DataSourceInfo.DisplayName,'Type de doc')
+                              Required: =false
+                              Update: =DataCardValue5.Selected
+                              Width: =667
+                              X: =0
+                              Y: =1
+                            Children:
+                              - DataCardKey5:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: ='TextCanvas.Weight'.Semibold
+                                    Width: =(Parent.Width - 48) * 0.4
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =4 + (DataCardValue5.Height / 2) - (Self.Height / 2)
+                              - DataCardValue5:
+                                  Control: ComboBox@0.0.51
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DefaultSelectedItems: =Dropdown_Type_Doc.Selected
+                                    DisplayMode: =Parent.DisplayMode
+                                    Items: =Choices([@'Helora - Document Management System'].'Type de doc')
+                                    Required: =Parent.Required
+                                    ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                    Width: =(Parent.Width - 48) * 0.4
+                                    X: =DataCardKey5.X + DataCardKey5.Width
+                                    Y: =10
+                              - ErrorMessage3:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardValue5.Y + DataCardValue5.Height
+                              - StarVisible3:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: ='TextCanvas.Align'.Center
+                                    Height: =20
+                                    Text: ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey5.Y
+                        - Techniques et discipline_DataCard1:
+                            Control: TypedDataCard@1.0.8
+                            Variant: ComboBoxEdit
+                            Properties:
+                              DataField: ="Techniquesetdiscipline"
+                              Default: =ThisItem.'Techniques et discipline'
+                              DisplayName: =DataSourceInfo([@'Helora - Document Management System'],DataSourceInfo.DisplayName,'Techniques et discipline')
+                              Required: =false
+                              Update: =DataCardValue6.Selected
+                              Width: =667
+                              X: =1
+                              Y: =1
+                            Children:
+                              - DataCardKey6:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: ='TextCanvas.Weight'.Semibold
+                                    Width: =(Parent.Width - 48) * 0.4
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =4 + (DataCardValue6.Height / 2) - (Self.Height / 2)
+                              - DataCardValue6:
+                                  Control: ComboBox@0.0.51
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DefaultSelectedItems: |-
+                                      ={
+                                        Id: LookUp('Helora - Disciplines et Techniques',Titre = varDiscipline & "-" & varTechnique).ID,
+                                        Value: varDiscipline & "-" & varTechnique
+                                      }
+
+                                      //[varDiscipline & "-" & varTechnique]
+                                    DisplayMode: =Parent.DisplayMode
+                                    Items: |-
+                                      =//[varDiscipline & "-" & varTechnique]
+                                      Choices([@'Helora - Document Management System'].'Techniques et discipline')
+                                    Required: =Parent.Required
+                                    ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                    Width: =(Parent.Width - 48) * 0.4
+                                    X: =DataCardKey6.X + DataCardKey6.Width
+                                    Y: =10
+                              - ErrorMessage4:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardValue6.Y + DataCardValue6.Height
+                              - StarVisible4:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: ='TextCanvas.Align'.Center
+                                    Height: =20
+                                    Text: ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey6.Y
+                        - BU_DataCard1:
+                            Control: TypedDataCard@1.0.8
+                            Variant: ComboBoxEdit
+                            Properties:
+                              DataField: ="BU"
+                              Default: =ThisItem.BU
+                              DisplayName: =DataSourceInfo([@'Helora - Document Management System'],DataSourceInfo.DisplayName,BU)
+                              Required: =false
+                              Update: =DataCardValue7.Selected
+                              Width: =667
+                              X: =0
+                              Y: =2
+                            Children:
+                              - DataCardKey7:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: ='TextCanvas.Weight'.Semibold
+                                    Width: =(Parent.Width - 48) * 0.4
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =4 + (DataCardValue7.Height / 2) - (Self.Height / 2)
+                              - DataCardValue7:
+                                  Control: ComboBox@0.0.51
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DefaultSelectedItems: |-
+                                      =
+                                      {
+                                        Id: LookUp('Helora - Business Units',Title = varSite&"/"& varBloc& "/" & varEtage).ID,
+                                        Value: varSite&"/"& varBloc& "/" & varEtage
+                                      }
+
+                                      //[varSite&"/"& varBloc& "/" & varEtage]
+                                    DisplayMode: =Parent.DisplayMode
+                                    Items: =Choices([@'Helora - Document Management System'].BU)
+                                    Required: =Parent.Required
+                                    ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                    Width: =(Parent.Width - 48) * 0.4
+                                    X: =DataCardKey7.X + DataCardKey7.Width
+                                    Y: =10
+                              - ErrorMessage5:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardValue7.Y + DataCardValue7.Height
+                              - StarVisible5:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: ='TextCanvas.Align'.Center
+                                    Height: =20
+                                    Text: ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey7.Y
+                        - Dossier_DataCard1:
+                            Control: TypedDataCard@1.0.8
+                            Variant: ComboBoxEdit
+                            Properties:
+                              DataField: ="Dossier"
+                              Default: =ThisItem.Dossier
+                              DisplayName: =DataSourceInfo([@'Helora - Document Management System'],DataSourceInfo.DisplayName,Dossier)
+                              Required: =false
+                              Update: =DataCardValue8.Selected
+                              Width: =667
+                              X: =1
+                              Y: =2
+                            Children:
+                              - DataCardKey8:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: ='TextCanvas.Weight'.Semibold
+                                    Width: =(Parent.Width - 48) * 0.4
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =4 + (DataCardValue8.Height / 2) - (Self.Height / 2)
+                              - DataCardValue8:
+                                  Control: ComboBox@0.0.51
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DefaultSelectedItems: =Dropdown_projet.Selected
+                                    DisplayMode: =Parent.DisplayMode
+                                    Items: =Choices([@'Helora - Document Management System'].Dossier)
+                                    Required: =Parent.Required
+                                    ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                    Width: =(Parent.Width - 48) * 0.4
+                                    X: =DataCardKey8.X + DataCardKey8.Width
+                                    Y: =10
+                                  Children:
+                                    - Value2:
+                                        Control: ComboBoxDataField@1.5.0
+                                        Variant: textualColumn
+                                        IsLocked: true
+                                        Properties:
+                                          FieldDisplayName: ="Value"
+                                          FieldName: ="Value"
+                                          FieldType: ="s"
+                                          Order: =1
+                              - ErrorMessage6:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardValue8.Y + DataCardValue8.Height
+                              - StarVisible6:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: ='TextCanvas.Align'.Center
+                                    Height: =20
+                                    Text: ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey8.Y
+                        - Numéro_du_local_DataCard1:
+                            Control: TypedDataCard@1.0.8
+                            Variant: TextualEdit
+                            IsLocked: true
+                            Properties:
+                              DataField: ="Num_x00e9_ro_du_local"
+                              Default: =ThisItem.Numéro_du_local
+                              DisplayName: =DataSourceInfo([@'Helora - Document Management System'],DataSourceInfo.DisplayName,Numéro_du_local)
+                              MaxLength: =DataSourceInfo([@'Helora - Document Management System'], DataSourceInfo.MaxLength, Numéro_du_local)
+                              Required: =false
+                              Update: =DataCardValue10.Value
+                              Width: =667
+                              X: =0
+                              Y: =3
+                            Children:
+                              - DataCardKey10:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: ='TextCanvas.Weight'.Semibold
+                                    Width: =(Parent.Width - 48) * 0.4
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =4 + (DataCardValue10.Height / 2) - (Self.Height / 2)
+                              - DataCardValue10:
+                                  Control: TextInput@0.0.54
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DisplayMode: =Parent.DisplayMode
+                                    Mode: ="'TextInputCanvas.Mode'.TextInputModeSingleLine"
+                                    Required: =Parent.Required
+                                    ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                    Value: =Parent.Default
+                                    Width: =(Parent.Width - 48) * 0.4
+                                    X: =DataCardKey10.X + DataCardKey10.Width
+                                    Y: =10
+                              - ErrorMessage8:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardValue10.Y + DataCardValue10.Height
+                              - StarVisible8:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: ='TextCanvas.Align'.Center
+                                    Height: =30
+                                    Text: ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey10.Y
+                  - ButtonCanvas1:
+                      Control: Button@0.0.45
+                      Properties:
+                        DisplayMode: "=\r\nIf(\r\n IsBlank(varProj) || varProj = \"\" ||\r\n IsBlank(varPhase) || varPhase = \"\" ||\r\n IsBlank(varPole) || varPole = \"\" ||\r\n IsBlank(varTypeDocs) || varTypeDocs = \"\" ||\r\n IsBlank(varDiscipline) || varDiscipline = \"\" ||\r\n IsBlank(varTechnique) || varTechnique = \"\" ||\r\n IsBlank(varSite) || varSite = \"\" ||\r\n IsBlank(varBloc) || varBloc = \"\" ||\r\n IsBlank(varEtage) || varEtage = \"\",\r\n \r\n DisplayMode.Disabled,\r\n\r\n DisplayMode.Edit\r\n)\r\n"
+                        OnSelect: |-
+                          =SubmitForm(Form2);ResetForm(Form4);UpdateContext({varEditIndice: true});
+                        Text: ="Créer"
+                        X: =1215
+                        Y: =235
+                  - TextCanvas14_1:
+                      Control: Text@0.0.51
+                      Properties:
+                        Align: ='TextCanvas.Align'.End
+                        Height: =28
+                        Text: |
+                          =//ctx_NextIndice
+                          If(Form4.Valid, "✅ Formulaire valide", "❌ Formulaire invalide")
+                        Visible: =varEditIndice
+                        Width: =241
+                        X: =1031
+                        Y: =207
+                  - ButtonCanvas2:
+                      Control: Button@0.0.45
+                      Properties:
+                        OnSelect: =Select(Icon9_9)
+                        Text: ="Annuler"
+                        X: =1104
+                        Y: =235
+            - Cont_Indices:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Visible: =varEditIndice
+                Children:
+                  - Form4:
+                      Control: Form@2.4.4
+                      Layout: Horizontal
+                      Properties:
+                        DataSource: ='Helora - Documents Indice Management'
+                        DefaultMode: =FormMode.New
+                        Height: =599
+                        NumberOfColumns: =2
+                        OnFailure: |+
+                          =Notify("❌ Erreur lors de la soumission : " & Form4.Error, NotificationType.Error)
+                        OnSuccess: |+
+                          =Notify("✅ Indice ajouté avec succès", NotificationType.Success);UpdateContext({varEdit:false});UpdateContext({varEditIndice:false});Reset(GalDocs)
+                        Width: =1325
+                        X: =8
+                      Children:
+                        - Titre_DataCard4:
+                            Control: TypedDataCard@1.0.8
+                            Variant: TextualEdit
+                            Properties:
+                              DataField: ="Title"
+                              Default: =If(IsBlank(GalDocs.Selected.Titre),Form2.LastSubmit.Titre,GalDocs.Selected.Titre)
+                              DisplayName: =DataSourceInfo([@'Helora - Documents Indice Management'],DataSourceInfo.DisplayName,Titre)
+                              Fill: =RGBA(214, 221, 224, 1)
+                              MaxLength: =DataSourceInfo([@'Helora - Documents Indice Management'], DataSourceInfo.MaxLength, Titre)
+                              Required: =false
+                              Update: =DataCardValue16.Value
+                              Width: =662
+                              X: =0
+                              Y: =0
+                            Children:
+                              - DataCardKey16:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: ='TextCanvas.Weight'.Semibold
+                                    Width: =(Parent.Width - 48) * 0.4
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =4 + (DataCardValue16.Height / 2) - (Self.Height / 2)
+                              - DataCardValue16:
+                                  Control: TextInput@0.0.54
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DisplayMode: =Parent.DisplayMode
+                                    Fill: =RGBA(214, 221, 224, 1)
+                                    Mode: ="'TextInputCanvas.Mode'.TextInputModeSingleLine"
+                                    Required: =Parent.Required
+                                    ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                    Value: |-
+                                      =If(!IsBlank(Form2.LastSubmit),
+                                      Form2.LastSubmit.Titre,GalDocs.Selected.Titre)
+                                      //ctx_DocumentLookup.Value
+                                    Width: =(Parent.Width - 48) * 0.4
+                                    X: =DataCardKey16.X + DataCardKey16.Width
+                                    Y: =10
+                              - ErrorMessage14:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardValue16.Y + DataCardValue16.Height
+                              - StarVisible14:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: ='TextCanvas.Align'.Center
+                                    Height: =30
+                                    Text: ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey16.Y
+                        - Indice_DataCard2:
+                            Control: TypedDataCard@1.0.8
+                            Variant: TextualEdit
+                            Properties:
+                              DataField: ="Indice"
+                              Default: =ctx_NextIndice
+                              DisplayName: =DataSourceInfo([@'Helora - Documents Indice Management'],DataSourceInfo.DisplayName,Indice)
+                              Fill: =RGBA(214, 221, 224, 1)
+                              MaxLength: =DataSourceInfo([@'Helora - Documents Indice Management'], DataSourceInfo.MaxLength, Indice)
+                              Required: =false
+                              Update: =DataCardValue17.Value
+                              Width: =662
+                              X: =1
+                              Y: =0
+                            Children:
+                              - DataCardKey17:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: ='TextCanvas.Weight'.Semibold
+                                    Width: =(Parent.Width - 48) * 0.4
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =4 + (DataCardValue17.Height / 2) - (Self.Height / 2)
+                              - DataCardValue17:
+                                  Control: TextInput@0.0.54
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DisplayMode: =Parent.DisplayMode
+                                    Fill: =RGBA(214, 221, 224, 1)
+                                    Mode: ="'TextInputCanvas.Mode'.TextInputModeSingleLine"
+                                    Required: =Parent.Required
+                                    ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                    Value: =ctx_NextIndice
+                                    Width: =(Parent.Width - 48) * 0.4
+                                    X: =DataCardKey17.X + DataCardKey17.Width
+                                    Y: =10
+                              - ErrorMessage15:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardValue17.Y + DataCardValue17.Height
+                              - StarVisible15:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: ='TextCanvas.Align'.Center
+                                    Height: =30
+                                    Text: ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey17.Y
+                        - Document_DataCard2:
+                            Control: TypedDataCard@1.0.8
+                            Variant: ComboBoxEdit
+                            Properties:
+                              DataField: ="Document"
+                              Default: =ThisItem.Document
+                              DisplayName: =DataSourceInfo([@'Helora - Documents Indice Management'],DataSourceInfo.DisplayName,Document)
+                              Fill: =RGBA(214, 221, 224, 1)
+                              Required: =true
+                              Update: =DataCardValue20.Selected
+                              Width: =662
+                              X: =0
+                              Y: =1
+                            Children:
+                              - DataCardKey20:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: ='TextCanvas.Weight'.Semibold
+                                    Width: =(Parent.Width - 48) * 0.4
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =4 + (DataCardValue20.Height / 2) - (Self.Height / 2)
+                              - DataCardValue20:
+                                  Control: ComboBox@0.0.51
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DefaultSelectedItems: |-
+                                      =If(
+                                          !IsBlank(Form2.LastSubmit),
+                                          [ { Id: Form2.LastSubmit.ID, Value: Form2.LastSubmit.Titre } ],
+                                          [ { Id: GalDocs.Selected.ID, Value: GalDocs.Selected.Titre } ]
+                                      )
+                                    DisplayMode: =Parent.DisplayMode
+                                    Fill: =RGBA(214, 221, 224, 1)
+                                    Items: |-
+                                      =
+
+                                      Choices([@'Helora - Documents Indice Management'].Document)
+                                    Required: =Parent.Required
+                                    ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                    Width: =(Parent.Width - 48) * 0.4
+                                    X: =DataCardKey20.X + DataCardKey20.Width
+                                    Y: =10
+                                  Children:
+                                    - Value5:
+                                        Control: ComboBoxDataField@1.5.0
+                                        Variant: textualColumn
+                                        IsLocked: true
+                                        Properties:
+                                          FieldDisplayName: ="Value"
+                                          FieldName: ="Value"
+                                          FieldType: ="s"
+                                          Order: =1
+                              - ErrorMessage18:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardValue20.Y + DataCardValue20.Height
+                              - StarVisible18:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: ='TextCanvas.Align'.Center
+                                    Height: =20
+                                    Text: ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey20.Y
+                        - Est_le_dernier_DataCard2:
+                            Control: TypedDataCard@1.0.8
+                            Variant: ToggleEdit
+                            Properties:
+                              DataField: ="Est_le_dernier"
+                              Default: =ThisItem.Est_le_dernier
+                              DisplayName: =DataSourceInfo([@'Helora - Documents Indice Management'],DataSourceInfo.DisplayName,Est_le_dernier)
+                              Fill: =RGBA(214, 221, 224, 1)
+                              Required: =false
+                              Update: =DataCardValue21.Checked
+                              Width: =662
+                              X: =1
+                              Y: =1
+                            Children:
+                              - DataCardKey21:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: ='TextCanvas.Weight'.Semibold
+                                    Width: =(Parent.Width - 48) * 0.4
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =4 + (DataCardValue21.Height / 2) - (Self.Height / 2)
+                              - DataCardValue21:
+                                  Control: Toggle@1.1.5
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =If(Parent.Required, Substitute("{0}. Obligatoire.", "{0}", Parent.DisplayName), Parent.DisplayName)
+                                    Checked: =true
+                                    DisplayMode: =DisplayMode.View
+                                    Height: =32
+                                    Label: =""
+                                    Width: =(Parent.Width - 48) * 0.4
+                                    X: =DataCardKey21.X + DataCardKey21.Width
+                                    Y: =10
+                              - ErrorMessage19:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardValue21.Y + DataCardValue21.Height
+                              - StarVisible19:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: ='TextCanvas.Align'.Center
+                                    Height: =30
+                                    Text: ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey21.Y
+                        - Pièces jointes_DataCard1:
+                            Control: TypedDataCard@1.0.8
+                            Variant: ClassicAttachmentsEdit
+                            IsLocked: true
+                            Properties:
+                              DataField: ="{Attachments}"
+                              Default: =ThisItem.'Pièces jointes'
+                              DisplayName: =DataSourceInfo([@'Helora - Documents Indice Management'],DataSourceInfo.DisplayName,'Pièces jointes')
+                              Height: =36
+                              Required: =false
+                              Update: =DataCardValue23.Attachments
+                              Width: =662
+                              X: =0
+                              Y: =2
+                            Children:
+                              - DataCardKey23:
+                                  Control: Label@2.5.1
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    AutoHeight: =true
+                                    BorderColor: =RGBA(0, 0, 0, 1)
+                                    Color: =App.Theme.Colors.Darker30
+                                    Height: =34
+                                    Text: =Parent.DisplayName
+                                    Width: =(Parent.Width - 60) * 0.4
+                                    Wrap: =false
+                                    X: =30
+                                    Y: =10 + (DataCardValue23.Height / 2) - (Self.Height / 2)
+                              - DataCardValue23:
+                                  Control: Attachments@2.3.0
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    BorderColor: =If(IsBlank(Parent.Error), Parent.BorderColor, Color.Red)
+                                    DisplayMode: =Parent.DisplayMode
+                                    Height: =102
+                                    Items: =Parent.Default
+                                    MaxAttachments: =10
+                                    PaddingBottom: =5
+                                    PaddingLeft: =If(Self.DisplayMode = DisplayMode.Edit, 5, 0)
+                                    PaddingRight: =5
+                                    PaddingTop: =5
+                                    Tooltip: =Parent.DisplayName
+                                    Width: =(Parent.Width - 60) * 0.6
+                                    X: =DataCardKey23.X + DataCardKey23.Width
+                                    Y: =10
+                              - ErrorMessage40:
+                                  Control: Label@2.5.1
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    AutoHeight: =true
+                                    BorderColor: =RGBA(0, 0, 0, 1)
+                                    Color: =RGBA(168, 0, 0, 1)
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =10
+                                    Live: =Live.Assertive
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =14
+                                    Text: =Parent.Error
+                                    Visible: =Parent.DisplayMode=DisplayMode.Edit
+                                    Width: =Parent.Width - 60
+                                    X: =30
+                                    Y: =DataCardValue23.Y + DataCardValue23.Height
+                              - StarVisible40:
+                                  Control: Label@2.5.1
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: =Align.Center
+                                    BorderColor: =RGBA(0, 0, 0, 1)
+                                    Color: =App.Theme.Colors.Darker30
+                                    Height: =DataCardKey23.Height
+                                    Text: ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Wrap: =false
+                                    Y: =DataCardKey23.Y
+                        - IndiceNum_DataCard1:
+                            Control: TypedDataCard@1.0.8
+                            Variant: TextualEdit
+                            Properties:
+                              DataField: ="IndiceNum"
+                              Default: =ctx_NextIndiceNum
+                              DisplayName: =DataSourceInfo([@'Helora - Documents Indice Management'],DataSourceInfo.DisplayName,IndiceNum)
+                              Fill: =RGBA(214, 221, 224, 1)
+                              Required: =false
+                              Update: =DataCardValue9.Value
+                              Width: =662
+                              X: =1
+                              Y: =2
+                            Children:
+                              - DataCardKey9:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: ='TextCanvas.Weight'.Semibold
+                                    Width: =(Parent.Width - 48) * 0.4
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =4 + (DataCardValue9.Height / 2) - (Self.Height / 2)
+                              - DataCardValue9:
+                                  Control: TextInput@0.0.54
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DisplayMode: =Parent.DisplayMode
+                                    Fill: =RGBA(214, 221, 224, 1)
+                                    Mode: ="'TextInputCanvas.Mode'.TextInputModeSingleLine"
+                                    Required: =Parent.Required
+                                    ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                    Value: =ctx_NextIndiceNum
+                                    Width: =(Parent.Width - 48) * 0.4
+                                    X: =DataCardKey9.X + DataCardKey9.Width
+                                    Y: =10
+                              - ErrorMessage7:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardValue9.Y + DataCardValue9.Height
+                              - StarVisible7:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: ='TextCanvas.Align'.Center
+                                    Height: =30
+                                    Text: ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey9.Y
+                        - Date Indice_DataCard2:
+                            Control: TypedDataCard@1.0.8
+                            Variant: TextualEdit
+                            Properties:
+                              DataField: ="DateIndice"
+                              Default: =ThisItem.'Date Indice'
+                              DisplayName: =DataSourceInfo([@'Helora - Documents Indice Management'],DataSourceInfo.DisplayName,'Date Indice')
+                              MaxLength: =DataSourceInfo([@'Helora - Documents Indice Management'], DataSourceInfo.MaxLength, 'Date Indice')
+                              Required: =false
+                              Update: =DataCardValue18.Value
+                              Width: =662
+                              X: =0
+                              Y: =3
+                            Children:
+                              - DataCardKey18:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: ='TextCanvas.Weight'.Semibold
+                                    Width: =(Parent.Width - 48) * 0.4
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =4 + (DataCardValue18.Height / 2) - (Self.Height / 2)
+                              - DataCardValue18:
+                                  Control: TextInput@0.0.54
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DisplayMode: =Parent.DisplayMode
+                                    Mode: ="'TextInputCanvas.Mode'.TextInputModeSingleLine"
+                                    Required: =Parent.Required
+                                    ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                    Value: =Text(Now(),"yyyy-mm-dd")
+                                    Width: =(Parent.Width - 48) * 0.4
+                                    X: =DataCardKey18.X + DataCardKey18.Width
+                                    Y: =10
+                              - ErrorMessage16:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardValue18.Y + DataCardValue18.Height
+                              - StarVisible16:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: ='TextCanvas.Align'.Center
+                                    Height: =30
+                                    Text: ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey18.Y
+                        - Description_DataCard2:
+                            Control: TypedDataCard@1.0.8
+                            Variant: TextualEdit
+                            IsLocked: true
+                            Properties:
+                              DataField: ="Description"
+                              Default: =ThisItem.Description
+                              DisplayName: =DataSourceInfo([@'Helora - Documents Indice Management'],DataSourceInfo.DisplayName,Description)
+                              MaxLength: =DataSourceInfo([@'Helora - Documents Indice Management'], DataSourceInfo.MaxLength, Description)
+                              Required: =false
+                              Update: =DataCardValue19.Value
+                              Width: =662
+                              X: =1
+                              Y: =3
+                            Children:
+                              - DataCardKey19:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: ='TextCanvas.Weight'.Semibold
+                                    Width: =(Parent.Width - 48) * 0.4
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =4 + (DataCardValue19.Height / 2) - (Self.Height / 2)
+                              - DataCardValue19:
+                                  Control: TextInput@0.0.54
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DisplayMode: =Parent.DisplayMode
+                                    Mode: ="'TextInputCanvas.Mode'.TextInputModeSingleLine"
+                                    Required: =Parent.Required
+                                    ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                    Value: =Parent.Default
+                                    Width: =(Parent.Width - 48) * 0.4
+                                    X: =DataCardKey19.X + DataCardKey19.Width
+                                    Y: =10
+                              - ErrorMessage17:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardValue19.Y + DataCardValue19.Height
+                              - StarVisible17:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: ='TextCanvas.Align'.Center
+                                    Height: =30
+                                    Text: ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey19.Y
+                  - ButtonCanvas3:
+                      Control: Button@0.0.45
+                      Properties:
+                        OnSelect: |+
+                          =UpdateIf('Helora - Documents Indice Management',Document.Value = DataCardValue20.Selected.Value,{Est_le_dernier:false});SubmitForm(Form4)
+
+                        Text: ="Créer"
+                        X: =1212
+                        Y: =536
+                  - ButtonCanvas3_1:
+                      Control: Button@0.0.45
+                      Properties:
+                        OnSelect: |-
+                          =
+
+                          Select(Icon9_9)
+                        Text: ="Annuler"
+                        X: =1097
+                        Y: =536
+

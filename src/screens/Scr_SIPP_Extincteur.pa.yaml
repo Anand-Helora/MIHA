@@ -1,0 +1,1442 @@
+Screens:
+  Scr_SIPP_Extincteur:
+    Properties:
+      OnVisible: |-
+        =Reset(Dropdown_Pole_5);Reset(Dropdown_Site_5);Reset(Dropdown_Bloc_5);Reset(Dropdown_Etage_6);UpdateContext({ varPole: Blank()});UpdateContext({varSite:Blank()});UpdateContext({varBloc:Blank()});UpdateContext({varEtage:Blank()});
+    Children:
+      - ScreenContainer7_5:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =App.Theme.Colors.Lighter60
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =16
+            PaddingBottom: =16
+            PaddingLeft: =16
+            PaddingRight: =16
+            PaddingTop: =16
+            Width: =Parent.Width
+          Children:
+            - Container13_4:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Fill: =App.Theme.Colors.Primary
+                  FillPortions: =0
+                  Height: =60
+                  LayoutMinHeight: =40
+                Children:
+                  - Dropdown_Pole_5:
+                      Control: DropDown@0.0.45
+                      Properties:
+                        Height: =31
+                        Items: =Distinct(colPôles,Description)
+                        OnChange: |-
+                          =
+                          UpdateContext({ varPole: GetCodeDuPôle(Self.Selected.Value)});Reset(G_extincteurs)
+
+                          //Set(My_Pole;LookUp('Liste des pôles';Description=Self.Selected.Value).Titre);;Set(My_Site;Blank());;ResetForm(F_Room)
+                        Width: =162
+                        X: =102
+                        Y: =16
+                  - Dropdown_Site_5:
+                      Control: DropDown@0.0.45
+                      Properties:
+                        Items: |+
+                          =//If(My_Pole="";[""];Distinct(Filter('Liste des sites';Pôle.Value=My_Pole);'nom complèt'))
+
+                              Distinct(Filter(colSites, Pôle.Value = varPole),'nom complèt')
+
+
+                        OnChange: |+
+                          =//Set(My_Site;LookUp('Liste des sites';'nom complèt'=Self.Selected.Value).Title);;ResetForm(F_Room)
+                          UpdateContext({ varSite: GetCodeDuSite(Self.Selected.Value) });Reset(G_extincteurs)
+
+                        Width: =573
+                        X: =313
+                        Y: =16
+                  - Dropdown_Bloc_5:
+                      Control: DropDown@0.0.45
+                      Properties:
+                        Items: |-
+                          =//If(IsBlank(My_Site);[""];Distinct(Filter(Mes_Plateau;Site=My_Site);Bloc))
+                          Distinct(Filter(colBU, Site = varSite),Bloc)
+                        OnChange: |-
+                          =//Set(My_Bloc;Self.Selected.Value)
+                          UpdateContext({ varBloc: Self.Selected.Value });Reset(G_extincteurs)
+                        Width: =114
+                        X: =918
+                        Y: =16
+                  - Dropdown_Etage_6:
+                      Control: DropDown@0.0.45
+                      Properties:
+                        Items: =Distinct(Filter(colBU,Site=varSite && Bloc=varBloc),Etage)
+                        OnChange: |-
+                          =//Set(My_Level;Self.Selected.Value)
+                          UpdateContext({ varEtage: Self.Selected.Value })
+                        Width: =114
+                        X: =1092
+                        Y: =16
+                  - Ic_Annuler_4:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =App.Theme.Colors.PrimaryForeground
+                        Height: =53
+                        Icon: =Icon.Erase
+                        OnSelect: |-
+                          =Set(My_Level,"");
+                          Set(My_Bloc,"");
+                          Set(My_Site,"");
+                          Set(My_Pole,"");
+
+                          Reset(Dropdown_Pole_5);
+                          Reset(Dropdown_Site_5);
+                          Reset(Dropdown_Bloc_5);
+                          Reset(Dropdown_Etage_6);
+                          Set(ViewPdf,false);
+                          Navigate(Scr_SIPP_Extincteur,ScreenTransition.Cover)
+                        Width: =63
+                        X: =1267
+                        Y: =4
+                  - Icon9_13:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =App.Theme.Colors.PrimaryForeground
+                        Height: =60
+                        Icon: =Icon.Home
+                        OnSelect: =Set(ViewPdf,false);Set(My_Site,"");Set(My_Bloc,"");Set(My_Pole,"");Navigate(Scr_SIPP_Main,ScreenTransition.UnCoverRight)
+                  - Ic_Mail:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =App.Theme.Colors.PrimaryForeground
+                        Height: =53
+                        Icon: =Icon.Mail
+                        OnSelect: |+
+                          =// Sujet identique à ta logique
+                          Set(
+                              varSubject,
+                              "NoraH - Listing Extincteurs " & varPole & "-" & varSite & "-" & varBloc &
+                              If(!IsBlank(varEtage), " - " & varEtage, "")
+                          );
+
+                          // Corps en texte brut (lisible partout). On construit lignes = "Titre | Type | Statut | Péremption | Firme | Local"
+                          Set(
+                              varBodyPlain,
+                              "Bonjour," & Char(13) & Char(10) & Char(13) & Char(10) &
+                              "Veuillez trouver ci-dessous le listing des extincteurs." & Char(13) & Char(10) &
+                              "Filtre : " & varPole & " / " & varSite & " / " & varBloc & If(!IsBlank(varEtage), " / " & varEtage, "") & Char(13) & Char(10) &
+                              Char(13) & Char(10) &
+                              "Titre | Type | Statut | Péremption | Firme | Local" & Char(13) & Char(10) &
+                              Concat(
+                                  Gal_Extincteurs.AllItems,
+                                  Coalesce(ThisRecord.Title, "") & " | " &
+                                  Coalesce(IfError(ThisRecord.'Type d''extincteur'.Value, ThisRecord.'Type d''extincteur'), "") & " | " &
+                                  Coalesce(IfError(ThisRecord.Statut.Value, ThisRecord.Statut), "") & " | " &
+                                  If(IsBlank(ThisRecord.'Date de péremption'), "NA", Text(ThisRecord.'Date de péremption', "[$-fr-BE]dd/mm/yyyy")) & " | " &
+                                  Coalesce(ThisRecord.Firme, "") & " | " &
+                                  Text(ThisRecord.Local) &
+                                  Char(13) & Char(10)
+                              ) &
+                              Char(13) & Char(10) &
+                              "— Généré depuis Power Apps"
+                          );
+
+                          // Mailto a une longueur limitée. On tronque proprement si nécessaire (seuil prudent ~1500–1800 chars).
+                          If(
+                              Len(varBodyPlain) > 1800,
+                              Set(varBodyPlain, Left(varBodyPlain, 1780) & Char(13) & Char(10) & "... (tronqué)")
+                          );
+
+                          // Lancer le mail pré-rempli
+                          Launch(
+                              "mailto:" &
+                              "anand.reckem@helora.be" &
+                              "?subject=" & Uri.EscapeDataString(varSubject) &
+                              "&body=" & Uri.EscapeDataString(varBodyPlain)
+                          )
+                        Width: =63
+                        X: =1206
+                        Y: =5
+            - Cont_Table_5:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  FillPortions: =0
+                  Height: |-
+                    =If(ViewPdf,0,350)
+                    //350
+                  LayoutMinWidth: =350
+                Children:
+                  - G_extincteurs:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_ThreeTextOneImageVariant_ver5.0
+                      Properties:
+                        Fill: =App.Theme.Colors.PrimaryForeground
+                        Height: =309
+                        Items: =Filter('Helora - Extincteurs',StartsWith(BU.Value,varSite&"/"&varBloc&"/"&varEtage))
+                        Transition: =Transition.Pop
+                        Width: =1334
+                        Y: =41
+                      Children:
+                        - Image12:
+                            Control: Image@2.2.3
+                            Properties:
+                              Height: =84
+                              Image: =ThisItem.Capture
+                              OnSelect: =Select(Parent)
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Width: =84
+                              X: =16
+                              Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
+                        - Title11:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              Color: =RGBA(50, 49, 48, 1)
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =Self.Size * 1.8
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =14
+                              Text: |-
+                                =ThisItem.'BU: Pôle'.Value &"-"& ThisItem.'BU: Site'.Value & "-" & ThisItem.'BU: Bloc'.Value & "-" & ThisItem.'BU: Etage'.Value &"-" & ThisItem.Titre
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Parent.TemplateWidth - 185
+                              X: =115
+                              Y: =(Parent.TemplateHeight - (Self.Size*1.8 + Subtitle8.Size*1.8 + 2 + Body4.Size*1.8)) / 2
+                        - Subtitle8:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =21
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =12
+                              Text: |-
+                                ="Dernier contrôle: " & ThisItem.'Date dernier contrôle'
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =264
+                              X: =460
+                              Y: =48
+                        - Body4:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =19
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =12
+                              Text: |-
+                                ="Date de péremption: " & ThisItem.'Date de péremption'
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =310
+                              X: =460
+                              Y: =73
+                        - NextArrow8:
+                            Control: Classic/Icon@2.5.0
+                            Properties:
+                              AccessibleLabel: =Self.Tooltip
+                              Color: =RGBA(166, 166, 166, 1)
+                              Height: =50
+                              Icon: =Icon.ChevronRight
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =16
+                              PaddingLeft: =16
+                              PaddingRight: =16
+                              PaddingTop: =16
+                              Tooltip: ="Afficher les détails de l'élément"
+                              Width: =50
+                              X: =Parent.TemplateWidth - Self.Width - 12
+                              Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
+                        - Separator11:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              Fill: =RGBA(255, 255, 255, 1)
+                              Height: =8
+                              OnSelect: =Select(Parent)
+                              Width: =Parent.TemplateWidth
+                              Y: =Parent.TemplateHeight - Self.Height
+                        - Rectangle12:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              Fill: =App.Theme.Colors.Darker30
+                              Height: =Parent.TemplateHeight - Separator11.Height
+                              OnSelect: =Select(Parent)
+                              Visible: =ThisItem.IsSelected
+                              Width: =4
+                        - Body4_1:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =Self.Size * 1.8
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =12
+                              Text: =DateDiff(Now(),ThisItem.'Date de péremption',"Days") & " jours restant avant péremption"
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Subtitle8.Width
+                              X: =115
+                              Y: =73
+                        - Icon10:
+                            Control: Classic/Icon@2.5.0
+                            Properties:
+                              Color: =If(Body4_2.Text = "Déclassé",Color.Red,App.Theme.Colors.Primary)
+                              Icon: =If(ThisItem.Statut.Value = "Actif", Icon.EmojiSmile,Icon.EmojiFrown)
+                              OnSelect: =Select(Parent)
+                              X: =1167
+                              Y: =22
+                        - Subtitle8_1:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =21
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =12
+                              Text: ="Dernière modification le :" & ThisItem.Modifié
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =344
+                              X: =770
+                              Y: =48
+                        - Subtitle8_2:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =21
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =12
+                              Text: |-
+                                ="Dernière modification par: " & ThisItem.'Modifié par'.DisplayName
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =344
+                              X: =770
+                              Y: =73
+                        - Body4_2:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =Self.Size * 1.8
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =12
+                              Text: =ThisItem.Statut.Value
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Subtitle8.Width
+                              X: =115
+                              Y: =48
+                  - Container6_2:
+                      Control: GroupContainer@1.5.0
+                      Variant: ManualLayout
+                      Properties:
+                        Fill: =App.Theme.Colors.Lighter60
+                        Height: =41
+                        Width: =1334
+            - BottomContainer1_3:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =App.Theme.Colors.Lighter60
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =16
+                  LayoutWrap: =true
+                  PaddingBottom: =2
+                  PaddingLeft: =2
+                  PaddingRight: =2
+                  PaddingTop: =2
+                Children:
+                  - Con_MyPdf_1:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FillPortions: =3
+                        LayoutDirection: =LayoutDirection.Vertical
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Width: =If(ViewPdf,0,500)
+                      Children:
+                        - Gallery2_1:
+                            Control: Gallery@2.15.0
+                            Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                            Properties:
+                              Items: |-
+                                =
+                                Filter('HEL-Element',StartsWith('Numéro du local GMAO',G_extincteurs.Selected.Titre))
+                              Visible: =ViewPdf
+                            Children:
+                              - Image3_1:
+                                  Control: Image@2.2.3
+                                  Properties:
+                                    Height: =72
+                                    Image: =ThisItem.Photo
+                                    OnSelect: =Select(Parent)
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    Width: =72
+                                    X: =16
+                                    Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
+                              - Title4_1:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    BorderColor: =RGBA(0, 0, 0, 1)
+                                    Color: =RGBA(50, 49, 48, 1)
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =23
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =14
+                                    Text: =ThisItem.'Type Element'
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =422
+                                    X: =103
+                                    Y: =18
+                              - Subtitle1_1:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    BorderColor: =RGBA(0, 0, 0, 1)
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =24
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =12
+                                    Text: =ThisItem.GMAO
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =185
+                                    X: =Title4_1.X
+                                    Y: =Title4_1.Y + Title4_1.Height
+                              - NextArrow2_1:
+                                  Control: Classic/Icon@2.5.0
+                                  Properties:
+                                    AccessibleLabel: =Self.Tooltip
+                                    BorderColor: =RGBA(0, 0, 0, 1)
+                                    Color: =RGBA(166, 166, 166, 1)
+                                    DisabledBorderColor: =RGBA(56, 56, 56, 1)
+                                    DisabledColor: =RGBA(119, 119, 119, 1)
+                                    Height: =50
+                                    Icon: =Icon.Information
+                                    OnSelect: |-
+                                      =Launch(ThisItem.'Lien vers l’élément')
+                                      //Select(Parent)
+                                    PaddingBottom: =16
+                                    PaddingLeft: =16
+                                    PaddingRight: =16
+                                    PaddingTop: =16
+                                    Tooltip: ="Afficher les détails de l'élément"
+                                    Width: =50
+                                    X: =Parent.TemplateWidth - Self.Width - 12
+                                    Y: =52
+                              - Separator4_1:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    Fill: =RGBA(255, 255, 255, 1)
+                                    Height: =8
+                                    OnSelect: =Select(Parent)
+                                    Width: =Parent.TemplateWidth
+                                    Y: =Parent.TemplateHeight - Self.Height
+                              - Rectangle4_1:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    Fill: =App.Theme.Colors.Darker30
+                                    Height: =Parent.TemplateHeight - Separator4_1.Height
+                                    OnSelect: =Select(Parent)
+                                    Visible: =ThisItem.IsSelected
+                                    Width: =4
+                              - Subtitle1_18:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Align: =Align.Right
+                                    BorderColor: =RGBA(0, 0, 0, 1)
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =20
+                                    Italic: =true
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =8
+                                    Text: |-
+                                      ="Garantie du " & First(Split(Text(ThisItem.'Garantie: Date de début'.Value), "T")).Value &" au " &First(Split(Text(ThisItem.'Garantie: Date de fin'.Value), "T")).Value
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =368
+                                    X: =272
+                                    Y: =36
+                              - Subtitle1_20:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Align: =Align.Right
+                                    BorderColor: =RGBA(0, 0, 0, 1)
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =16
+                                    Italic: =true
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =8
+                                    Text: |-
+                                      =Text(ThisItem.'Garantie: Firme'.Value)
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =243
+                                    X: =397
+                                    Y: =52
+                              - Subtitle1_22:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Align: =Align.Right
+                                    BorderColor: =RGBA(0, 0, 0, 1)
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =20
+                                    Italic: =true
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =8
+                                    Text: |-
+                                      =ThisItem.'Garantie: Référence'.Value
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =368
+                                    X: =272
+                                    Y: =66
+                              - Subtitle1_19:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Align: =Align.Right
+                                    BorderColor: =RGBA(0, 0, 0, 1)
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =15
+                                    Italic: =true
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =8
+                                    Text: ="Entretien du " & First(Split(Text(ThisItem.'C_Entretien:Début'.Value), "T")).Value &" au " &First(Split(Text(ThisItem.'C_Entretien:Fin'.Value), "T")).Value
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =217
+                                    X: =423
+                                    Y: =37
+                              - Subtitle1_21:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Align: =Align.Right
+                                    BorderColor: =RGBA(0, 0, 0, 1)
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =16
+                                    Italic: =true
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =8
+                                    Text: =ThisItem.'C_Entretien:Firme'.Value
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =219
+                                    X: =421
+                                    Y: =52
+                              - Subtitle1_23:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Align: =Align.Right
+                                    BorderColor: =RGBA(0, 0, 0, 1)
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =20
+                                    Italic: =true
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =8
+                                    Text: |-
+                                      ="Contrat n°: "&ThisItem.'C_Entretien:numero contrat'.Value
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =207
+                                    X: =433
+                                    Y: =68
+                              - Subtitle1_17:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Align: =Align.Right
+                                    BorderColor: =RGBA(0, 0, 0, 1)
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =20
+                                    Italic: =true
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =8
+                                    Text: |-
+                                      =ThisItem.Projet.Value & " | "& ThisItem.'Projet: Description'.Value
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =368
+                                    X: =272
+                                    Y: =36
+                              - Subtitle1_24:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Align: =Align.Right
+                                    BorderColor: =RGBA(0, 0, 0, 1)
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =20
+                                    Italic: =true
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =8
+                                    Text: |-
+                                      ="Réceptionné le "&First(Split(Text(ThisItem.'Projet: Fin'.Value), "T")).Value
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =368
+                                    X: =272
+                                    Y: =72
+                              - Subtitle1_14:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Align: =Align.Right
+                                    BorderColor: =RGBA(0, 0, 0, 1)
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =20
+                                    Italic: =true
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =8
+                                    Text: ="Project"
+                                    Underline: =true
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =368
+                                    X: =272
+                                    Y: =16
+                              - Subtitle1_16:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Align: =Align.Right
+                                    BorderColor: =RGBA(0, 0, 0, 1)
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =20
+                                    Italic: =true
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =8
+                                    Text: ="Garantie:"
+                                    Underline: =true
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =164
+                                    X: =476
+                                    Y: =18
+                              - Subtitle1_15:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Align: =Align.Right
+                                    BorderColor: =RGBA(0, 0, 0, 1)
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =20
+                                    Italic: =true
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =8
+                                    Text: ="Entretien:"
+                                    Underline: =true
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =164
+                                    X: =476
+                                    Y: =17
+                        - TextCanvas12:
+                            Control: Text@0.0.51
+                            Properties:
+                              Align: ='TextCanvas.Align'.Center
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Fill: =App.Theme.Colors.Primary
+                              FontColor: =Color.White
+                              Size: =20
+                              Text: ="Résumé " &varSite & " bloc " & varBloc & If(!IsBlank(varEtage)," étage " & varEtage,"")
+                              VerticalAlign: =VerticalAlign.Middle
+                        - galleryExtincteursParStatut:
+                            Control: Gallery@2.15.0
+                            Variant: BrowseLayout_Vertical_TwoTextVariant_ver5.0
+                            Properties:
+                              Height: =Parent.Height-TextCanvas12.Height
+                              Items: |-
+                                =AddColumns(
+                                    GroupBy(
+                                        AddColumns(Filter('Helora - Extincteurs',StartsWith(BU.Value,varSite&"/"&varBloc&"/"&varEtage)), StatutTexte, Coalesce(Statut.Value, "Sans statut")),
+                                        StatutTexte, Rows
+                                    ),
+                                    Nb, CountRows(Rows)
+                                )
+                              Width: =Parent.Width
+                              X: =40
+                              Y: =40
+                            Children:
+                              - Title12:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    BorderColor: =RGBA(0, 0, 0, 1)
+                                    Color: =RGBA(50, 49, 48, 1)
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =Self.Size * 1.8
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =14
+                                    Text: =ThisItem.StatutTexte
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =Parent.TemplateWidth - 86
+                                    X: =16
+                                    Y: =(Parent.TemplateHeight - (Self.Size * 1.8 + Subtitle9.Size * 1.8)) / 2
+                              - Subtitle9:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    BorderColor: =RGBA(0, 0, 0, 1)
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =23
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =12
+                                    Text: =ThisItem.Nb
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =290
+                                    X: =Title12.X
+                                    Y: =Title12.Y + Title12.Height
+                              - NextArrow10:
+                                  Control: Classic/Icon@2.5.0
+                                  Properties:
+                                    AccessibleLabel: =Self.Tooltip
+                                    Color: =RGBA(166, 166, 166, 1)
+                                    Height: =50
+                                    Icon: =Icon.ChevronRight
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =16
+                                    PaddingLeft: =16
+                                    PaddingRight: =16
+                                    PaddingTop: =16
+                                    Tooltip: ="Afficher les détails de l'élément"
+                                    Width: =50
+                                    X: =Parent.TemplateWidth - Self.Width - 12
+                                    Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
+                              - Separator12:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    Fill: =RGBA(255, 255, 255, 1)
+                                    Height: =8
+                                    OnSelect: =Select(Parent)
+                                    Width: =Parent.TemplateWidth
+                                    Y: =Parent.TemplateHeight - Self.Height
+                              - Rectangle14:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    Fill: =App.Theme.Colors.Darker30
+                                    Height: =Parent.TemplateHeight - Separator12.Height
+                                    OnSelect: =Select(Parent)
+                                    Visible: =ThisItem.IsSelected
+                                    Width: =4
+                  - Cont_Form_3:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FillPortions: =7
+                        LayoutDirection: =LayoutDirection.Vertical
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Visible: =If(ViewPdf,false,true)
+                        Width: =If(ViewPdf,0,500)
+                      Children:
+                        - F_Room_3:
+                            Control: Form@2.4.4
+                            Layout: Vertical
+                            Properties:
+                              DataSource: ='Helora - Extincteurs'
+                              DefaultMode: =If(var_Edit,FormMode.Edit,FormMode.View)
+                              Item: =G_extincteurs.Selected
+                            Children:
+                              - Titre_DataCard3:
+                                  Control: TypedDataCard@1.0.8
+                                  Variant: TextualEdit
+                                  IsLocked: true
+                                  Properties:
+                                    DataField: ="Title"
+                                    Default: =ThisItem.Titre
+                                    DisplayName: =DataSourceInfo([@'Helora - Extincteurs'],DataSourceInfo.DisplayName,Titre)
+                                    MaxLength: =DataSourceInfo([@'Helora - Extincteurs'], DataSourceInfo.MaxLength, Titre)
+                                    Required: =false
+                                    Update: =DataCardValue11.Value
+                                    Width: =306
+                                    X: =0
+                                    Y: =0
+                                  Children:
+                                    - DataCardKey11:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldName
+                                        Properties:
+                                          Height: =22
+                                          Text: =Parent.DisplayName
+                                          Weight: ='TextCanvas.Weight'.Semibold
+                                          Width: =Parent.Width - 48
+                                          Wrap: =false
+                                          X: =24
+                                          Y: =10
+                                    - DataCardValue11:
+                                        Control: TextInput@0.0.54
+                                        MetadataKey: FieldValue
+                                        Properties:
+                                          AccessibleLabel: =Parent.DisplayName
+                                          DisplayMode: =Parent.DisplayMode
+                                          Mode: ="'TextInputCanvas.Mode'.TextInputModeSingleLine"
+                                          Required: =Parent.Required
+                                          ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                          Value: =Parent.Default
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardKey11.Y + DataCardKey11.Height + 4
+                                    - ErrorMessage9:
+                                        Control: Text@0.0.51
+                                        MetadataKey: ErrorMessage
+                                        Properties:
+                                          Height: =30
+                                          Text: =Parent.Error
+                                          Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardValue11.Y + DataCardValue11.Height
+                                    - StarVisible9:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldRequired
+                                        Properties:
+                                          Align: ='TextCanvas.Align'.Center
+                                          Height: =30
+                                          Text: ="*"
+                                          Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =30
+                                          Y: =DataCardKey11.Y
+                              - BU_DataCard2:
+                                  Control: TypedDataCard@1.0.8
+                                  Variant: ComboBoxEdit
+                                  IsLocked: true
+                                  Properties:
+                                    DataField: ="BU"
+                                    Default: =ThisItem.BU
+                                    DisplayName: =DataSourceInfo([@'Helora - Extincteurs'],DataSourceInfo.DisplayName,BU)
+                                    Required: =false
+                                    Update: =DataCardValue12.Selected
+                                    Width: =306
+                                    X: =1
+                                    Y: =0
+                                  Children:
+                                    - DataCardKey12:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldName
+                                        Properties:
+                                          Height: =22
+                                          Text: =Parent.DisplayName
+                                          Weight: ='TextCanvas.Weight'.Semibold
+                                          Width: =Parent.Width - 48
+                                          Wrap: =false
+                                          X: =24
+                                          Y: =10
+                                    - DataCardValue12:
+                                        Control: ComboBox@0.0.51
+                                        MetadataKey: FieldValue
+                                        Properties:
+                                          AccessibleLabel: =Parent.DisplayName
+                                          DefaultSelectedItems: =[Parent.Default]
+                                          DisplayMode: =Parent.DisplayMode
+                                          Items: =Choices([@'Helora - Extincteurs'].BU)
+                                          Required: =Parent.Required
+                                          ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardKey12.Y + DataCardKey12.Height + 4
+                                    - ErrorMessage10:
+                                        Control: Text@0.0.51
+                                        MetadataKey: ErrorMessage
+                                        Properties:
+                                          Height: =30
+                                          Text: =Parent.Error
+                                          Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardValue12.Y + DataCardValue12.Height
+                                    - StarVisible10:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldRequired
+                                        Properties:
+                                          Align: ='TextCanvas.Align'.Center
+                                          Height: =20
+                                          Text: ="*"
+                                          Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =30
+                                          Y: =DataCardKey12.Y
+                              - Local_DataCard1:
+                                  Control: TypedDataCard@1.0.8
+                                  Variant: NumberEdit
+                                  IsLocked: true
+                                  Properties:
+                                    DataField: ="Local"
+                                    Default: =ThisItem.Local
+                                    DisplayName: =DataSourceInfo([@'Helora - Extincteurs'],DataSourceInfo.DisplayName,Local)
+                                    Required: =false
+                                    Update: =Value(DataCardValue13.Value)
+                                    Width: =306
+                                    X: =2
+                                    Y: =0
+                                  Children:
+                                    - DataCardKey13:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldName
+                                        Properties:
+                                          Height: =22
+                                          Text: =Parent.DisplayName
+                                          Weight: ='TextCanvas.Weight'.Semibold
+                                          Width: =Parent.Width - 48
+                                          Wrap: =false
+                                          X: =24
+                                          Y: =10
+                                    - DataCardValue13:
+                                        Control: NumberInput@2.9.12
+                                        MetadataKey: FieldValue
+                                        Properties:
+                                          AccessibleLabel: =Parent.DisplayName
+                                          DisplayMode: =Parent.DisplayMode
+                                          Max: =Blank()
+                                          Min: =Blank()
+                                          ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                          Value: =Parent.Default
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardKey13.Y + DataCardKey13.Height + 4
+                                    - ErrorMessage11:
+                                        Control: Text@0.0.51
+                                        MetadataKey: ErrorMessage
+                                        Properties:
+                                          Height: =30
+                                          Text: =Parent.Error
+                                          Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardValue13.Y + DataCardValue13.Height
+                                    - StarVisible11:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldRequired
+                                        Properties:
+                                          Align: ='TextCanvas.Align'.Center
+                                          Height: =30
+                                          Text: ="*"
+                                          Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =30
+                                          Y: =DataCardKey13.Y
+                              - Type d'extincteur_DataCard1:
+                                  Control: TypedDataCard@1.0.8
+                                  Variant: ComboBoxEdit
+                                  IsLocked: true
+                                  Properties:
+                                    DataField: ="Typedextincteur"
+                                    Default: =ThisItem.'Type d''extincteur'
+                                    DisplayName: =DataSourceInfo([@'Helora - Extincteurs'],DataSourceInfo.DisplayName,'Type d''extincteur')
+                                    Required: =false
+                                    Update: =DataCardValue14.Selected
+                                    Width: =306
+                                    X: =0
+                                    Y: =1
+                                  Children:
+                                    - DataCardKey14:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldName
+                                        Properties:
+                                          Height: =22
+                                          Text: =Parent.DisplayName
+                                          Weight: ='TextCanvas.Weight'.Semibold
+                                          Width: =Parent.Width - 48
+                                          Wrap: =false
+                                          X: =24
+                                          Y: =10
+                                    - DataCardValue14:
+                                        Control: ComboBox@0.0.51
+                                        MetadataKey: FieldValue
+                                        Properties:
+                                          AccessibleLabel: =Parent.DisplayName
+                                          DefaultSelectedItems: =[Parent.Default]
+                                          DisplayMode: =Parent.DisplayMode
+                                          Items: =Choices([@'Helora - Extincteurs'].'Type d''extincteur')
+                                          Required: =Parent.Required
+                                          ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardKey14.Y + DataCardKey14.Height + 4
+                                    - ErrorMessage12:
+                                        Control: Text@0.0.51
+                                        MetadataKey: ErrorMessage
+                                        Properties:
+                                          Height: =30
+                                          Text: =Parent.Error
+                                          Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardValue14.Y + DataCardValue14.Height
+                                    - StarVisible12:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldRequired
+                                        Properties:
+                                          Align: ='TextCanvas.Align'.Center
+                                          Height: =20
+                                          Text: ="*"
+                                          Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =30
+                                          Y: =DataCardKey14.Y
+                              - Statut_DataCard2:
+                                  Control: TypedDataCard@1.0.8
+                                  Variant: ComboBoxEdit
+                                  IsLocked: true
+                                  Properties:
+                                    DataField: ="Statut"
+                                    Default: =ThisItem.Statut
+                                    DisplayName: =DataSourceInfo([@'Helora - Extincteurs'],DataSourceInfo.DisplayName,Statut)
+                                    Required: =false
+                                    Update: =DataCardValue15.Selected
+                                    Width: =306
+                                    X: =1
+                                    Y: =1
+                                  Children:
+                                    - DataCardKey15:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldName
+                                        Properties:
+                                          Height: =22
+                                          Text: =Parent.DisplayName
+                                          Weight: ='TextCanvas.Weight'.Semibold
+                                          Width: =Parent.Width - 48
+                                          Wrap: =false
+                                          X: =24
+                                          Y: =10
+                                    - DataCardValue15:
+                                        Control: ComboBox@0.0.51
+                                        MetadataKey: FieldValue
+                                        Properties:
+                                          AccessibleLabel: =Parent.DisplayName
+                                          DefaultSelectedItems: =[Parent.Default]
+                                          DisplayMode: =Parent.DisplayMode
+                                          Items: =Choices([@'Helora - Extincteurs'].Statut)
+                                          Required: =Parent.Required
+                                          ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardKey15.Y + DataCardKey15.Height + 4
+                                    - ErrorMessage13:
+                                        Control: Text@0.0.51
+                                        MetadataKey: ErrorMessage
+                                        Properties:
+                                          Height: =30
+                                          Text: =Parent.Error
+                                          Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardValue15.Y + DataCardValue15.Height
+                                    - StarVisible13:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldRequired
+                                        Properties:
+                                          Align: ='TextCanvas.Align'.Center
+                                          Height: =20
+                                          Text: ="*"
+                                          Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =30
+                                          Y: =DataCardKey15.Y
+                              - Date installation_DataCard1:
+                                  Control: TypedDataCard@1.0.8
+                                  Variant: DateEdit
+                                  IsLocked: true
+                                  Properties:
+                                    DataField: ="Dateinstallation"
+                                    Default: =ThisItem.'Date installation'
+                                    DisplayName: =DataSourceInfo([@'Helora - Extincteurs'],DataSourceInfo.DisplayName,'Date installation')
+                                    Required: =false
+                                    Update: =DataCardValue22.SelectedDate
+                                    Width: =306
+                                    X: =2
+                                    Y: =1
+                                  Children:
+                                    - DataCardKey22:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldName
+                                        Properties:
+                                          Height: =22
+                                          Text: =Parent.DisplayName
+                                          Weight: ='TextCanvas.Weight'.Semibold
+                                          Width: =Parent.Width - 48
+                                          Wrap: =false
+                                          X: =24
+                                          Y: =10
+                                    - DataCardValue22:
+                                        Control: DatePicker@0.0.46
+                                        MetadataKey: FieldValue
+                                        Properties:
+                                          AccessibleLabel: =Parent.DisplayName
+                                          DisplayMode: =Parent.DisplayMode
+                                          EndDate: =Date(Year(Today())+100, 12, 31)
+                                          SelectedDate: =Parent.Default
+                                          StartDate: =Date(1900, 1, 1)
+                                          ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardKey22.Y + DataCardKey22.Height + 4
+                                    - ErrorMessage20:
+                                        Control: Text@0.0.51
+                                        MetadataKey: ErrorMessage
+                                        Properties:
+                                          Height: =30
+                                          Text: =Parent.Error
+                                          Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardValue22.Y + DataCardValue22.Height
+                                    - StarVisible20:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldRequired
+                                        Properties:
+                                          Align: ='TextCanvas.Align'.Center
+                                          Height: =30
+                                          Text: ="*"
+                                          Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =30
+                                          Y: =DataCardKey22.Y
+                              - Date de péremption_DataCard1:
+                                  Control: TypedDataCard@1.0.8
+                                  Variant: DateEdit
+                                  IsLocked: true
+                                  Properties:
+                                    DataField: ="Datedep_x00e9_remption"
+                                    Default: =ThisItem.'Date de péremption'
+                                    DisplayName: =DataSourceInfo([@'Helora - Extincteurs'],DataSourceInfo.DisplayName,'Date de péremption')
+                                    Required: =false
+                                    Update: =DataCardValue38.SelectedDate
+                                    Width: =306
+                                    X: =0
+                                    Y: =2
+                                  Children:
+                                    - DataCardKey38:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldName
+                                        Properties:
+                                          Height: =22
+                                          Text: =Parent.DisplayName
+                                          Weight: ='TextCanvas.Weight'.Semibold
+                                          Width: =Parent.Width - 48
+                                          Wrap: =false
+                                          X: =24
+                                          Y: =10
+                                    - DataCardValue38:
+                                        Control: DatePicker@0.0.46
+                                        MetadataKey: FieldValue
+                                        Properties:
+                                          AccessibleLabel: =Parent.DisplayName
+                                          DisplayMode: =Parent.DisplayMode
+                                          EndDate: =Date(Year(Today())+100, 12, 31)
+                                          SelectedDate: =Parent.Default
+                                          StartDate: =Date(1900, 1, 1)
+                                          ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardKey38.Y + DataCardKey38.Height + 4
+                                    - ErrorMessage45:
+                                        Control: Text@0.0.51
+                                        MetadataKey: ErrorMessage
+                                        Properties:
+                                          Height: =30
+                                          Text: =Parent.Error
+                                          Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardValue38.Y + DataCardValue38.Height
+                                    - StarVisible45:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldRequired
+                                        Properties:
+                                          Align: ='TextCanvas.Align'.Center
+                                          Height: =30
+                                          Text: ="*"
+                                          Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =30
+                                          Y: =DataCardKey38.Y
+                              - Date dernier contrôle_DataCard1:
+                                  Control: TypedDataCard@1.0.8
+                                  Variant: DateEdit
+                                  IsLocked: true
+                                  Properties:
+                                    DataField: ="Datederniercontr_x00f4_le"
+                                    Default: =ThisItem.'Date dernier contrôle'
+                                    DisplayName: =DataSourceInfo([@'Helora - Extincteurs'],DataSourceInfo.DisplayName,'Date dernier contrôle')
+                                    Required: =false
+                                    Update: =DataCardValue43.SelectedDate
+                                    Width: =306
+                                    X: =1
+                                    Y: =2
+                                  Children:
+                                    - DataCardKey43:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldName
+                                        Properties:
+                                          Height: =22
+                                          Text: =Parent.DisplayName
+                                          Weight: ='TextCanvas.Weight'.Semibold
+                                          Width: =Parent.Width - 48
+                                          Wrap: =false
+                                          X: =24
+                                          Y: =10
+                                    - DataCardValue43:
+                                        Control: DatePicker@0.0.46
+                                        MetadataKey: FieldValue
+                                        Properties:
+                                          AccessibleLabel: =Parent.DisplayName
+                                          DisplayMode: =Parent.DisplayMode
+                                          EndDate: =Date(Year(Today())+100, 12, 31)
+                                          SelectedDate: =Parent.Default
+                                          StartDate: =Date(1900, 1, 1)
+                                          ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardKey43.Y + DataCardKey43.Height + 4
+                                    - ErrorMessage46:
+                                        Control: Text@0.0.51
+                                        MetadataKey: ErrorMessage
+                                        Properties:
+                                          Height: =30
+                                          Text: =Parent.Error
+                                          Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardValue43.Y + DataCardValue43.Height
+                                    - StarVisible46:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldRequired
+                                        Properties:
+                                          Align: ='TextCanvas.Align'.Center
+                                          Height: =30
+                                          Text: ="*"
+                                          Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =30
+                                          Y: =DataCardKey43.Y
+                              - Firme_DataCard1:
+                                  Control: TypedDataCard@1.0.8
+                                  Variant: ComboBoxEdit
+                                  IsLocked: true
+                                  Properties:
+                                    DataField: ="Firme"
+                                    Default: =ThisItem.Firme
+                                    DisplayName: =DataSourceInfo([@'Helora - Extincteurs'],DataSourceInfo.DisplayName,Firme)
+                                    Required: =false
+                                    Update: =DataCardValue47.Selected
+                                    Width: =306
+                                    X: =2
+                                    Y: =2
+                                  Children:
+                                    - DataCardKey47:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldName
+                                        Properties:
+                                          Height: =22
+                                          Text: =Parent.DisplayName
+                                          Weight: ='TextCanvas.Weight'.Semibold
+                                          Width: =Parent.Width - 48
+                                          Wrap: =false
+                                          X: =24
+                                          Y: =10
+                                    - DataCardValue47:
+                                        Control: ComboBox@0.0.51
+                                        MetadataKey: FieldValue
+                                        Properties:
+                                          AccessibleLabel: =Parent.DisplayName
+                                          DefaultSelectedItems: =[Parent.Default]
+                                          DisplayMode: =Parent.DisplayMode
+                                          Items: =Choices([@'Helora - Extincteurs'].Firme)
+                                          Required: =Parent.Required
+                                          ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardKey47.Y + DataCardKey47.Height + 4
+                                    - ErrorMessage47:
+                                        Control: Text@0.0.51
+                                        MetadataKey: ErrorMessage
+                                        Properties:
+                                          Height: =30
+                                          Text: =Parent.Error
+                                          Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardValue47.Y + DataCardValue47.Height
+                                    - StarVisible47:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldRequired
+                                        Properties:
+                                          Align: ='TextCanvas.Align'.Center
+                                          Height: =20
+                                          Text: ="*"
+                                          Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =30
+                                          Y: =DataCardKey47.Y
+                              - Capture_DataCard1:
+                                  Control: TypedDataCard@1.0.8
+                                  Variant: LargePicture
+                                  IsLocked: true
+                                  Properties:
+                                    DataField: ="Capture"
+                                    Default: =ThisItem.Capture
+                                    DisplayName: =DataSourceInfo([@'Helora - Extincteurs'],DataSourceInfo.DisplayName,Capture)
+                                    Required: =false
+                                    Update: =Image13.Image
+                                    Width: =306
+                                    X: =0
+                                    Y: =3
+                                  Children:
+                                    - DataCardKey52:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldName
+                                        Properties:
+                                          Height: =34
+                                          Text: =Parent.DisplayName
+                                          Weight: ='TextCanvas.Weight'.Semibold
+                                          Width: =Parent.Width - 60
+                                          Wrap: =false
+                                          X: =30
+                                          Y: =10
+                                    - Image13:
+                                        Control: Image@2.2.3
+                                        MetadataKey: FieldValue
+                                        Properties:
+                                          BorderColor: =If(IsBlank(Parent.Error), Parent.BorderColor, Color.Red)
+                                          DisplayMode: =Parent.DisplayMode
+                                          Height: =AddPicture1.Height
+                                          Image: =If(IsBlank(AddPicture1.Media), Parent.Default, AddPicture1.Media)
+                                          Tooltip: =Parent.DisplayName
+                                          Width: =AddPicture1.Width
+                                          X: =AddPicture1.X
+                                          Y: =AddPicture1.Y
+                                    - AddPicture1:
+                                        Control: AddMedia@2.2.1
+                                        MetadataKey: AddPicture
+                                        Properties:
+                                          Height: =200
+                                          Width: =Parent.Width - 60
+                                          X: =30
+                                          Y: =DataCardKey52.Y + DataCardKey52.Height + 5
+                                    - ErrorMessage48:
+                                        Control: Text@0.0.51
+                                        MetadataKey: ErrorMessage
+                                        Properties:
+                                          Height: =10
+                                          Size: =12
+                                          Text: =Parent.Error
+                                          Visible: =Parent.DisplayMode=DisplayMode.Edit
+                                          Width: =Parent.Width - 60
+                                          X: =30
+                                          Y: =Image13.Y + Image13.Height
+                                    - StarVisible48:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldRequired
+                                        Properties:
+                                          Align: ='TextCanvas.Align'.Center
+                                          Height: =DataCardKey52.Height
+                                          Text: ="*"
+                                          Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =30
+                                          Wrap: =false
+                                          Y: =DataCardKey52.Y
+      - Ic_Edit_3:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            Height: =53
+            Icon: =Icon.Edit
+            OnSelect: =Set(var_Edit,true)
+            Visible: =If(ViewPdf=true,false,!var_Edit)
+            Width: =63
+            X: =1275
+            Y: =685
+      - Ic_Cancel_4:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            Height: =53
+            Icon: =Icon.CancelBadge
+            OnSelect: =Set(var_Edit,false)
+            Visible: =If(ViewPdf=true,false,var_Edit)
+            Width: =63
+            X: =1275
+            Y: =690
+      - Icon5_8:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            Height: =58
+            Icon: =Icon.Save
+            OnSelect: =SubmitForm(F_Room_3);Set(var_Edit,false)
+            Visible: =If(ViewPdf=true,false,var_Edit)
+            X: =1211
+            Y: =685
+

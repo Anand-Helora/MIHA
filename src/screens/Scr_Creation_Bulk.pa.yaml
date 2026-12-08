@@ -1,0 +1,955 @@
+Screens:
+  Scr_Creation_Bulk:
+    Properties:
+      Fill: =App.Theme.Colors.PrimaryForeground
+    Children:
+      - HeaderContainer4_6:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =App.Theme.Colors.Primary
+            Height: =75
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutJustifyContent: =LayoutJustifyContent.End
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            Width: =1366
+          Children:
+            - Image7_5:
+                Control: Image@2.2.3
+                Properties:
+                  Height: =Parent.Height
+                  Image: ='HELORA_logo+baseline_neg'
+                  LayoutMinWidth: =50
+                  Width: =250
+            - TextCanvas6_10:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Fill: =App.Theme.Colors.Primary
+                  FillPortions: =1
+                  FontColor: =App.Theme.Colors.PrimaryForeground
+                  Height: =Parent.Height
+                  LayoutMinWidth: =850
+                  Size: =50
+                  Text: ="Importer"
+            - TextCanvas6_11:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.End
+                  FillPortions: =1
+                  FontColor: =App.Theme.Colors.PrimaryForeground
+                  Height: =Parent.Height
+                  Size: =50
+                  Text: ="Nora"
+            - Image6_10:
+                Control: Image@2.2.3
+                Properties:
+                  Height: =Parent.Height
+                  Image: =HELORA_logo_sigle_neg
+                  PaddingBottom: =10
+                  PaddingRight: =10
+                  PaddingTop: |+
+                    =10
+      - Icon8_1:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            Height: =41
+            Icon: =Icon.Home
+            OnSelect: =Navigate(Scr_Select,ScreenTransition.UnCoverRight)
+            Width: =46
+            X: =1306
+            Y: =90
+      - ButtonCanvas6_2:
+          Control: Button@0.0.45
+          Properties:
+            OnSelect: =Launch("https://helorabe.sharepoint.com/:x:/r/sites/masterplan/_layouts/15/Doc.aspx?sourcedoc=%7BD399EACB-277C-49D6-A75B-0116EA2F2BDB%7D&file=Helo-Ise.xlsx")
+            Text: ="Ouvrir Excel"
+            Width: =123
+            Y: =95
+      - ButtonCanvas6_3:
+          Control: Button@0.0.45
+          Properties:
+            OnSelect: |-
+              =Set(loading,Blank());
+              ClearCollect(
+                  MonImport,
+                  Filter(T_Import_PwApps,Value(Value(Item_Id)) <= 2000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 2000 && Value(Item_Id) <= 4000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 4000 && Value(Item_Id) <= 6000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 6000 && Value(Item_Id) <= 8000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 8000 && Value(Item_Id) <= 10000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 10000 && Value(Item_Id) <= 12000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 12000 && Value(Item_Id) <= 14000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 14000 && Value(Item_Id) <= 16000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 16000 && Value(Item_Id) <= 18000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 18000 && Value(Item_Id) <= 20000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 20000 && Value(Item_Id) <= 22000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 22000 && Value(Item_Id) <= 24000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 24000 && Value(Item_Id) <= 26000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 26000 && Value(Item_Id) <= 28000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 28000 && Value(Item_Id) <= 30000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 30000 && Value(Item_Id) <= 32000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 32000 && Value(Item_Id) <= 34000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 34000 && Value(Item_Id) <= 36000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 36000 && Value(Item_Id) <= 38000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 38000 && Value(Item_Id) <= 40000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 40000 && Value(Item_Id) <= 42000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 42000 && Value(Item_Id) <= 44000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 44000 && Value(Item_Id) <= 46000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 46000 && Value(Item_Id) <= 48000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 48000 && Value(Item_Id) <= 50000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 50000 && Value(Item_Id) <= 52000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 52000 && Value(Item_Id) <= 54000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 54000 && Value(Item_Id) <= 56000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 56000 && Value(Item_Id) <= 58000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 58000 && Value(Item_Id) <= 60000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 60000 && Value(Item_Id) <= 62000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 62000 && Value(Item_Id) <= 64000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 64000 && Value(Item_Id) <= 66000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 66000 && Value(Item_Id) <= 68000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 68000 && Value(Item_Id) <= 70000),
+                  Filter(T_Import_PwApps,Value(Item_Id) > 70000 && Value(Item_Id) <= 72000)
+              );
+            Text: ="Load"
+            X: =723
+            Y: =97
+      - ButtonCanvas4_1:
+          Control: Button@0.0.45
+          Properties:
+            FontWeight: =FontWeight.Normal
+            OnSelect: "=ClearCollect(ma_liste_des_Site,'Liste des sites');\r\nClearCollect(ma_liste_des_orojets,'Liste des projets');\r\nSet(statut,\"En cours\");\r\n\r\nForAll(\r\n \r\n MonImport As CurrentElement, // Vérification des valeurs valides\r\n\r\n Patch(\r\n TETRIS,\r\n Defaults(TETRIS), // Utiliser les valeurs par défaut pour créer une nouvelle entrée\r\n {\r\n Titre: CurrentElement.Titre,\r\n Item_ID: Value(CurrentElement.Item_Id),\r\n QR_Code:NewQR.Image,\r\n Pôle: CurrentElement.Pôle,\r\n Code:CurrentElement.Titre&\"/0\",\r\n \r\n Code_Site:{Value:CurrentElement.Site, Id:LookUp(ma_liste_des_Site,Nom=CurrentElement.Site).ID},\r\n //Numéro_Site:LookUp('Liste des sites';Title=CurrentElement.Site;'Numero Site');\r\n Titre_HAP: CurrentElement.Titre_HAP,\r\n Site: CurrentElement.Site, // Sera changé prochainement\r\n Bloc: CurrentElement.Bloc,\r\n Etage: CurrentElement.Etage,\r\n Numéro: CurrentElement.Numéro,\r\n 'Existe?': CurrentElement.'Existe?',\r\n 'Nom local': CurrentElement.'Nom local',\r\n Service: CurrentElement.Service,\r\n 'Nom du Département': CurrentElement.'Nom du Département',\r\n BU: CurrentElement.BU,\r\n Surface: Value(Substitute(CurrentElement.Surface, \".\", \",\")),\r\n Périmètre: Value(CurrentElement.Périmètre),\r\n 'Hauteur Sous plafond': Value(Substitute(CurrentElement.'Hauteur Sous plafond', \".\", \",\")),\r\n 'Type de Sol': {Value : CurrentElement.'Type de Sol'},\r\n 'Degré de protection incendie': {Value : CurrentElement.'Degré de protection incendie'},\r\n 'Degré de protection électrique': {Value : CurrentElement.'Degré de protection électrique'},\r\n Amiante: {Value : CurrentElement.Amiante},\r\n NbFaut:Value(CurrentElement.NbFaut),\r\n NbLit:Value(CurrentElement.NbLit),\r\n Project_Info: {Value:DropdownCanvas1_1.Selected.Value, Id:LookUp(ma_liste_des_orojets,Nom=DropdownCanvas1_1.Selected.Value).ID},\r\n //Numéro_Site:LookUp('Liste des sites';Title=CurrentElement.Site;'Numero Site');\r\n 'Type de local': {Value : CurrentElement.'Type de local'}\r\n }\r\n )\r\n);Navigate(Scr_Home)"
+            Text: ="Créer"
+            X: =256
+            Y: =95
+      - T_Titre_4:
+          Control: Text@0.0.51
+          Properties:
+            Align: ='TextCanvas.Align'.End
+            BorderStyle: =BorderStyle.None
+            Height: =28
+            Text: ="Numéro Projet :"
+            VerticalAlign: =VerticalAlign.Middle
+            Width: =131
+            X: =352
+            Y: =97
+      - DropdownCanvas1_1:
+          Control: DropDown@0.0.45
+          Properties:
+            Height: =28
+            Items: =Distinct('Liste des projets',Nom)
+            OnChange: =
+            Width: =164
+            X: =495
+            Y: =97
+          Children:
+            - Value1:
+                Control: DropDownDataField@1.5.0
+                Variant: textualColumn
+                IsLocked: true
+                Properties:
+                  FieldDisplayName: ="Value"
+                  FieldName: ="Value"
+                  FieldType: ="s"
+                  Order: =1
+            - Description1:
+                Control: DropDownDataField@1.5.0
+                Variant: textualColumn
+                IsLocked: true
+                Properties:
+                  FieldDisplayName: ="Description"
+                  FieldName: ="field_4"
+                  FieldType: ="s"
+                  Order: =2
+            - Project_ID1:
+                Control: DropDownDataField@1.5.0
+                Variant: textualColumn
+                IsLocked: true
+                Properties:
+                  FieldDisplayName: ="Project_ID"
+                  FieldName: ="Title"
+                  FieldType: ="s"
+                  Order: =3
+            - NumFM1:
+                Control: DropDownDataField@1.5.0
+                Variant: textualColumn
+                IsLocked: true
+                Properties:
+                  FieldDisplayName: ="NumFM"
+                  FieldName: ="field_3"
+                  FieldType: ="s"
+                  Order: =4
+            - Statut1:
+                Control: DropDownDataField@1.5.0
+                Variant: textualColumn
+                IsLocked: true
+                Properties:
+                  FieldDisplayName: ="Statut"
+                  FieldName: ="field_5"
+                  FieldType: ="E"
+                  Order: =5
+            - Site1:
+                Control: DropDownDataField@1.5.0
+                Variant: textualColumn
+                IsLocked: true
+                Properties:
+                  FieldDisplayName: ="Site"
+                  FieldName: ="Site"
+                  FieldType: ="E"
+                  Order: =6
+            - 'Site: Lieu_dit1':
+                Control: DropDownDataField@1.5.0
+                Variant: textualColumn
+                IsLocked: true
+                Properties:
+                  FieldDisplayName: |-
+                    ="Site: Lieu_dit"
+                  FieldName: ="Site_x003a__x0020_Lieu_dit"
+                  FieldType: ="E"
+                  Order: =7
+            - 'Site: Code Site1':
+                Control: DropDownDataField@1.5.0
+                Variant: textualColumn
+                IsLocked: true
+                Properties:
+                  FieldDisplayName: |-
+                    ="Site: Code Site"
+                  FieldName: ="Site_x003a__x0020_Code_x0020_Sit"
+                  FieldType: ="E"
+                  Order: =8
+            - 'Site: rue1':
+                Control: DropDownDataField@1.5.0
+                Variant: textualColumn
+                IsLocked: true
+                Properties:
+                  FieldDisplayName: |-
+                    ="Site: rue"
+                  FieldName: ="Site_x003a__x0020_rue"
+                  FieldType: ="E"
+                  Order: =9
+            - 'Site: ville1':
+                Control: DropDownDataField@1.5.0
+                Variant: textualColumn
+                IsLocked: true
+                Properties:
+                  FieldDisplayName: |-
+                    ="Site: ville"
+                  FieldName: ="Site_x003a__x0020_ville"
+                  FieldType: ="E"
+                  Order: =10
+            - 'Site: pays1':
+                Control: DropDownDataField@1.5.0
+                Variant: textualColumn
+                IsLocked: true
+                Properties:
+                  FieldDisplayName: |-
+                    ="Site: pays"
+                  FieldName: ="Site_x003a__x0020_pays"
+                  FieldType: ="E"
+                  Order: =11
+            - 'Site: CP1':
+                Control: DropDownDataField@1.5.0
+                Variant: textualColumn
+                IsLocked: true
+                Properties:
+                  FieldDisplayName: |-
+                    ="Site: CP"
+                  FieldName: ="Site_x003a__x0020_CP"
+                  FieldType: ="E"
+                  Order: =12
+            - 'Site: nom complèt1':
+                Control: DropDownDataField@1.5.0
+                Variant: textualColumn
+                IsLocked: true
+                Properties:
+                  FieldDisplayName: |-
+                    ="Site: nom complèt"
+                  FieldName: ="Site_x003a__x0020_nom_x0020_comp"
+                  FieldType: ="E"
+                  Order: =13
+            - Project Idea Team1:
+                Control: DropDownDataField@1.5.0
+                Variant: textualColumn
+                IsLocked: true
+                Properties:
+                  FieldDisplayName: ="Project Idea Team"
+                  FieldName: ="ProjectIdeaTeam"
+                  FieldType: ="E"
+                  Order: =14
+            - Project Design Team1:
+                Control: DropDownDataField@1.5.0
+                Variant: textualColumn
+                IsLocked: true
+                Properties:
+                  FieldDisplayName: ="Project Design Team"
+                  FieldName: ="ProjectDesignTeam"
+                  FieldType: ="E"
+                  Order: =15
+            - Project Programmation Team1:
+                Control: DropDownDataField@1.5.0
+                Variant: textualColumn
+                IsLocked: true
+                Properties:
+                  FieldDisplayName: ="Project Programmation Team"
+                  FieldName: ="ProjectProgrammationTeam"
+                  FieldType: ="E"
+                  Order: =16
+            - Project Build Team1:
+                Control: DropDownDataField@1.5.0
+                Variant: textualColumn
+                IsLocked: true
+                Properties:
+                  FieldDisplayName: ="Project Build Team"
+                  FieldName: ="ProjectBuildTeam"
+                  FieldType: ="E"
+                  Order: =17
+            - Début1:
+                Control: DropDownDataField@1.5.0
+                Variant: textualColumn
+                IsLocked: true
+                Properties:
+                  FieldDisplayName: ="Début"
+                  FieldName: ="D_x00e9_but"
+                  FieldType: ="D"
+                  Order: =18
+            - Fin1:
+                Control: DropDownDataField@1.5.0
+                Variant: textualColumn
+                IsLocked: true
+                Properties:
+                  FieldDisplayName: ="Fin"
+                  FieldName: ="Fin"
+                  FieldType: ="D"
+                  Order: =19
+            - Montant initial1:
+                Control: DropDownDataField@1.5.0
+                Variant: textualColumn
+                IsLocked: true
+                Properties:
+                  FieldDisplayName: ="Montant initial"
+                  FieldName: ="Montantinitial"
+                  FieldType: ="n"
+                  Order: =20
+            - Montant Final1:
+                Control: DropDownDataField@1.5.0
+                Variant: textualColumn
+                IsLocked: true
+                Properties:
+                  FieldDisplayName: ="Montant Final"
+                  FieldName: ="MontantFinal"
+                  FieldType: ="n"
+                  Order: =21
+            - Pièces jointes1:
+                Control: DropDownDataField@1.5.0
+                Variant: textualColumn
+                IsLocked: true
+                Properties:
+                  FieldDisplayName: ="Pièces jointes"
+                  FieldName: ="{Attachments}"
+                  FieldType: ="r*"
+                  Order: =22
+      - Container6_3:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            Fill: =App.Theme.Colors.Lighter60
+            Height: =41
+            Width: =1366
+            Y: =151
+          Children:
+            - TT1_56:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  BorderStyle: =BorderStyle.None
+                  Font: =Font.'Lato Black'
+                  FontColor: =App.Theme.Colors.PrimaryForeground
+                  Height: =Parent.Height
+                  Text: ="Titre"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: ='TextCanvas.Weight'.Regular
+                  Width: =128
+            - TT1_57:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  BorderStyle: =BorderStyle.None
+                  Font: =Font.'Lato Black'
+                  FontColor: =App.Theme.Colors.PrimaryForeground
+                  Height: =Parent.Height
+                  Text: ="Pôle"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: ='TextCanvas.Weight'.Regular
+                  Width: =T_Pole_3.Width
+                  X: =T_Pole_3.X
+            - TT1_58:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  BorderStyle: =BorderStyle.None
+                  Font: =Font.'Lato Black'
+                  FontColor: =App.Theme.Colors.PrimaryForeground
+                  Height: =Parent.Height
+                  Text: ="Site"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: ='TextCanvas.Weight'.Regular
+                  Width: =T_site_3.Width
+                  X: =T_site_3.X
+            - TT1_59:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  BorderStyle: =BorderStyle.None
+                  Font: =Font.'Lato Black'
+                  FontColor: =App.Theme.Colors.PrimaryForeground
+                  Height: =Parent.Height
+                  Text: ="Bloc"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: ='TextCanvas.Weight'.Regular
+                  Width: =T_bloc_3.Width
+                  X: =T_bloc_3.X
+            - TT1_60:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Font: =Font.'Lato Black'
+                  FontColor: =App.Theme.Colors.PrimaryForeground
+                  Height: =Parent.Height
+                  Text: ="LvL"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: ='TextCanvas.Weight'.Semibold
+                  Width: =T_Etage_3.Width
+                  X: =T_Etage_3.X
+            - TT1_61:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Font: =Font.'Lato Black'
+                  FontColor: =App.Theme.Colors.PrimaryForeground
+                  Height: =Parent.Height
+                  Text: ="Nom du local"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: ='TextCanvas.Weight'.Semibold
+                  Width: =T_Nom_du_local_3.Width
+                  X: =T_Nom_du_local_3.X
+            - TT1_62:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Font: =Font.'Lato Black'
+                  FontColor: =App.Theme.Colors.PrimaryForeground
+                  Height: =Parent.Height
+                  Text: ="Service"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: ='TextCanvas.Weight'.Semibold
+                  Width: =T_Nom_Service_3.Width
+                  X: =T_Nom_Service_3.X
+            - TT1_63:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Font: =Font.'Lato Black'
+                  FontColor: =App.Theme.Colors.PrimaryForeground
+                  Height: =Parent.Height
+                  Text: ="Dpt"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: ='TextCanvas.Weight'.Semibold
+                  Width: =T_Depart_3.Width
+                  X: =T_Depart_3.X
+            - TT1_64:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Font: =Font.'Lato Black'
+                  FontColor: =App.Theme.Colors.PrimaryForeground
+                  Height: =Parent.Height
+                  Text: ="BU"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: ='TextCanvas.Weight'.Semibold
+                  Width: =Helora_BU_3.Width
+                  X: =Helora_BU_3.X
+            - TT1_65:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Font: =Font.'Lato Black'
+                  FontColor: =App.Theme.Colors.PrimaryForeground
+                  Height: =Parent.Height
+                  Text: ="S(m²)"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: ='TextCanvas.Weight'.Semibold
+                  Width: =T_surface_3.Width
+                  X: =T_surface_3.X
+            - TT1_66:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Font: =Font.'Lato Black'
+                  FontColor: =App.Theme.Colors.PrimaryForeground
+                  Height: =Parent.Height
+                  Text: ="P(m)"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: ='TextCanvas.Weight'.Semibold
+                  Width: =T_peri_3.Width
+                  X: =T_peri_3.X
+            - TT1_67:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Font: =Font.'Lato Black'
+                  FontColor: =App.Theme.Colors.PrimaryForeground
+                  Height: =Parent.Height
+                  Text: ="Hsfp"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: ='TextCanvas.Weight'.Semibold
+                  Width: =T_peri_3.Width
+                  X: =T_Hspf_3.X
+            - TT1_68:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Font: =Font.'Lato Black'
+                  FontColor: =App.Theme.Colors.PrimaryForeground
+                  Height: =Parent.Height
+                  Text: ="EI"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: ='TextCanvas.Weight'.Semibold
+                  Width: =T_RF_3.Width
+                  X: =T_RF_3.X
+            - TT1_69:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Font: =Font.'Lato Black'
+                  FontColor: =App.Theme.Colors.PrimaryForeground
+                  Height: =Parent.Height
+                  Text: ="EL"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: ='TextCanvas.Weight'.Semibold
+                  Width: =T_PROT_EL_3.Width
+                  X: =T_PROT_EL_3.X
+            - TT1_70:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Font: =Font.'Lato Black'
+                  FontColor: =App.Theme.Colors.PrimaryForeground
+                  Height: =Parent.Height
+                  Text: ="Type de sol"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: ='TextCanvas.Weight'.Semibold
+                  Width: =T_Type_sol_3.Width
+                  X: =T_Type_sol_3.X
+            - TT1_71:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Font: =Font.'Lato Black'
+                  FontColor: =App.Theme.Colors.PrimaryForeground
+                  Height: =Parent.Height
+                  Text: ="Type de sol"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: ='TextCanvas.Weight'.Semibold
+                  Width: =T_Type_sol_3.Width
+                  X: =T_Type_sol_3.X
+            - TT1_72:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Font: =Font.'Lato Black'
+                  FontColor: =App.Theme.Colors.PrimaryForeground
+                  Height: =Parent.Height
+                  Text: ="Type de local"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: ='TextCanvas.Weight'.Semibold
+                  Width: =T_Type_Local_3.Width
+                  X: =T_Type_Local_3.X
+            - TT1_73:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Font: =Font.'Lato Black'
+                  FontColor: =App.Theme.Colors.PrimaryForeground
+                  Height: =Parent.Height
+                  Text: ="Amiante"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: ='TextCanvas.Weight'.Semibold
+                  Width: =T_Amiante_3.Width
+                  X: =T_Amiante_3.X
+            - TT1_74:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Font: =Font.'Lato Black'
+                  FontColor: =App.Theme.Colors.PrimaryForeground
+                  Height: =Parent.Height
+                  Text: ="Actif"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: ='TextCanvas.Weight'.Semibold
+                  Width: =T_Amiante_3.Width
+                  X: =T_Existe_1.X
+            - TT1_75:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Font: =Font.'Lato Black'
+                  FontColor: =App.Theme.Colors.PrimaryForeground
+                  Height: =Parent.Height
+                  Text: ="#"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: ='TextCanvas.Weight'.Semibold
+                  Width: =55
+                  X: =T_Etage_3.X+T_Etage_3.Width
+      - G_import_1:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Fill: =App.Theme.Colors.PrimaryForeground
+            Height: =576
+            Items: =MonImport
+            ShowNavigation: =true
+            TemplatePadding: =0
+            TemplateSize: =118
+            Width: =1366
+            Y: =192
+          Children:
+            - T_Titre_5:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  BorderStyle: =BorderStyle.None
+                  Height: =23
+                  Text: =ThisItem.Titre
+                  Width: =129
+                  Y: =5
+            - T_Pole_3:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.Pôle),
+                        First(Filter('HEL-ISE', StartsWith(Titre, T_Titre_5.Text))).Pôle,
+                        ThisItem.Pôle
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =46
+                  X: =T_Titre_5.Width
+                  Y: =T_Titre_5.Y
+            - T_site_3:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.Site),
+                        First(Filter('HEL-ISE', StartsWith(Titre, T_Titre_5.Text))).Site,
+                        ThisItem.Site
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =54
+                  X: =T_Pole_3.X+T_Pole_3.Width
+                  Y: =T_Titre_5.Y
+            - T_bloc_3:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.Bloc),
+                        First(Filter('HEL-ISE', StartsWith(Titre, T_Titre_5.Text))).Bloc,
+                        ThisItem.Bloc
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =40
+                  X: =T_site_3.X + T_site_3.Width
+                  Y: =T_Titre_5.Y
+            - T_Etage_3:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.Etage),
+                        First(Filter('HEL-ISE', StartsWith(Titre, T_Titre_5.Text))).Etage,
+                        ThisItem.Etage
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =44
+                  X: =T_bloc_3.X + T_bloc_3.Width
+                  Y: =T_Titre_5.Y
+            - T_numéro_3:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.Numéro),
+                        First(Filter('HEL-ISE', StartsWith(Titre, T_Titre_5.Text))).Numéro,
+                        ThisItem.Numéro
+                    )
+                  Width: =66
+                  X: =T_Etage_3.X + T_Etage_3.Width
+                  Y: =T_Titre_5.Y
+            - T_Existe_1:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.'Existe?'),
+                        First(Filter('HEL-ISE', StartsWith(Titre, T_Titre_5.Text))).'Existe?',
+                        ThisItem.'Existe?'
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =66
+                  X: =T_Amiante_3.X+T_Amiante_3.Width
+                  Y: =T_Titre_5.Y
+            - T_Nom_du_local_3:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.'Nom local'),
+                        First(Filter('HEL-ISE', StartsWith(Titre, T_Titre_5.Text))).'Nom local',
+                        ThisItem.'Nom local'
+                    )
+                  Width: =151
+                  X: =T_numéro_3.X + T_numéro_3.Width
+                  Y: =T_Titre_5.Y
+            - NewQR:
+                Control: Image@2.2.3
+                Properties:
+                  Height: =60
+                  Image: ="https://quickchart.io/qr?text=" & EncodeUrl(T_Titre_5.Text)
+                  OnSelect: =Select(Parent)
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Width: =60
+                  X: =15
+                  Y: =40
+            - T_Nom_Service_3:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.Service),
+                        First(Filter('HEL-ISE', StartsWith(Titre, T_Titre_5.Text))).Service,
+                        ThisItem.Service
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =162
+                  X: =T_Nom_du_local_3.X+T_Nom_du_local_3.Width
+                  Y: =T_Titre_5.Y
+            - Helora_BU_3:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.BU),
+                        First(Filter('HEL-ISE', StartsWith(Titre, T_Titre_5.Text))).BU,
+                        ThisItem.BU
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  X: =T_Depart_3.X+T_Depart_3.Width
+                  Y: =T_Titre_5.Y
+            - T_Depart_3:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: =ThisItem.'Nom du Département'
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =66
+                  X: =T_Nom_Service_3.X+T_Nom_Service_3.Width
+                  Y: =T_Titre_5.Y
+            - T_peri_3:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |+
+                    =If(
+                        IsBlank(ThisItem.Périmètre),
+                        Text(First(Filter('HEL-ISE', StartsWith(Titre, T_Titre_5.Text))).Périmètre),
+                        Text(ThisItem.Périmètre)
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =54
+                  X: =T_surface_3.X+T_surface_3.Width
+                  Y: =T_Titre_5.Y
+            - T_Hspf_3:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.'Hauteur Sous plafond'),
+                        Text(
+                            First(
+                                Filter(
+                                    'HEL-ISE',
+                                    StartsWith(
+                                        Titre,
+                                        T_Titre_5.Text
+                                    )
+                                )
+                            ).'Hauteur Sous plafond'
+                        ),
+                        Text(ThisItem.'Hauteur Sous plafond')
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =51
+                  X: =T_peri_3.X+T_peri_3.Width
+                  Y: =T_Titre_5.Y
+            - T_surface_3:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.Surface),
+                        Text(First(Filter('HEL-ISE', StartsWith(Titre, T_Titre_5.Text))).Surface),
+                        Text(ThisItem.Surface)
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =54
+                  X: =Helora_BU_3.X + Helora_BU_3.Width
+                  Y: =T_Titre_5.Y
+            - T_RF_3:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.'Degré de protection incendie'),
+                        First(Filter('HEL-ISE', StartsWith(Titre, T_Titre_5.Text))).'Degré de protection incendie'.Value,
+                        ThisItem.'Degré de protection incendie'
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =36
+                  X: =T_Hspf_3.X+T_Hspf_3.Width
+                  Y: =T_Titre_5.Y
+            - T_PROT_EL_3:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.'Degré de protection électrique'),
+                        First(Filter('HEL-ISE', StartsWith(Titre, T_Titre_5.Text))).'Degré de protection électrique'.Value,
+                        ThisItem.'Degré de protection électrique'
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =45
+                  X: =T_RF_3.X+T_RF_3.Width
+                  Y: =T_Titre_5.Y
+            - T_Type_sol_3:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.'Type de Sol'),
+                        First(Filter('HEL-ISE', StartsWith(Titre, T_Titre_5.Text))).'Type de Sol'.Value,
+                        ThisItem.'Type de Sol'
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =84
+                  X: =T_PROT_EL_3.X+T_PROT_EL_3.Width
+                  Y: =T_Titre_5.Y
+            - T_Type_Local_3:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.'Type de local'),
+                        First(Filter('HEL-ISE', StartsWith(Titre, T_Titre_5.Text))).'Type de local'.Value,
+                        ThisItem.'Type de local'
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =66
+                  X: =T_Type_sol_3.X+T_Type_sol_3.Width
+                  Y: =T_Titre_5.Y
+            - T_Amiante_3:
+                Control: Text@0.0.51
+                Properties:
+                  Align: ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.Amiante),
+                        First(Filter('HEL-ISE', StartsWith(Titre, T_Titre_5.Text))).Amiante.Value,
+                        ThisItem.Amiante
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =56
+                  X: =T_Type_Local_3.X+T_Type_Local_3.Width
+                  Y: =T_Titre_5.Y
+            - TextCanvas3:
+                Control: Text@0.0.51
+                Properties:
+                  Text: =LookUp('Liste des sites',Title=ThisItem.Site,'Numero Site')
+                  X: =146
+                  Y: =54
+            - TextCanvas3_1:
+                Control: Text@0.0.51
+                Properties:
+                  Text: =ThisItem.Item_Id
+                  X: =276
+                  Y: =54
+            - TextCanvas3_2:
+                Control: Text@0.0.51
+                Properties:
+                  Text: =ThisItem.NbFaut
+                  X: =403
+                  Y: =54
+            - TextCanvas3_3:
+                Control: Text@0.0.51
+                Properties:
+                  Text: =ThisItem.NbLit
+                  X: =523
+                  Y: =54
+      - TextCanvas1:
+          Control: Text@0.0.51
+          Properties:
+            Text: =
+            X: =882
+            Y: =97
+      - TextCanvas1_1:
+          Control: Text@0.0.51
+          Properties:
+            Text: =statut
+            X: =978
+            Y: =95
+      - ButtonCanvas6_4:
+          Control: Button@0.0.45
+          Properties:
+            OnSelect: "=ClearCollect(ma_liste_des_Site,'Liste des sites');\r\nClearCollect(ma_liste_des_orojets,'Liste des projets');\r\nClear(Test);\r\n\r\nForAll(\r\n \r\n MonImport As CurrentElement, // Vérification des valeurs valides\r\n\r\nCollect(Test, // Utiliser les valeurs par défaut pour créer une nouvelle entrée\r\n {\r\n Titre: CurrentElement.Titre,\r\n Item_ID: Value(CurrentElement.Item_Id),\r\n QR_Code:NewQR.Image,\r\n Pôle: CurrentElement.Pôle,\r\n Code:CurrentElement.Titre&\"/0\",\r\n \r\n Code_Site:{Value:CurrentElement.Site, Id:LookUp(ma_liste_des_Site,Nom=CurrentElement.Site).ID},\r\n //Numéro_Site:LookUp('Liste des sites';Title=CurrentElement.Site;'Numero Site');\r\n Titre_HAP: CurrentElement.Titre_HAP,\r\n Site: CurrentElement.Site, // Sera changé prochainement\r\n Bloc: CurrentElement.Bloc,\r\n Etage: CurrentElement.Etage,\r\n Numéro: CurrentElement.Numéro,\r\n 'Existe?': CurrentElement.'Existe?',\r\n 'Nom local': CurrentElement.'Nom local',\r\n Service: CurrentElement.Service,\r\n 'Nom du Département': CurrentElement.'Nom du Département',\r\n BU: CurrentElement.BU,\r\n Surface: Value(Substitute(CurrentElement.Surface, \".\", \",\")),\r\n Périmètre: Value(Substitute(CurrentElement.Périmètre, \".\", \",\")),\r\n 'Hauteur Sous plafond': Value(Substitute(CurrentElement.'Hauteur Sous plafond', \".\", \",\")),\r\n 'Type de Sol': {Value : CurrentElement.'Type de Sol'},\r\n 'Degré de protection incendie': {Value : CurrentElement.'Degré de protection incendie'},\r\n 'Degré de protection électrique': {Value : CurrentElement.'Degré de protection électrique'},\r\n Amiante: {Value : CurrentElement.Amiante},\r\n NbFaut:Value(CurrentElement.NbFaut),\r\n NbLit:Value(CurrentElement.NbLit),\r\n Project_Info: {Value:DropdownCanvas1_1.Selected.Value, Id:LookUp(ma_liste_des_orojets,Nom=DropdownCanvas1_1.Selected.Value).ID},\r\n //Numéro_Site:LookUp('Liste des sites';Title=CurrentElement.Site;'Numero Site');\r\n 'Type de local': {Value : CurrentElement.'Type de local'}\r\n }\r\n )\r\n);TextCanvas1.Text=\"Patching\";\r\nForAll(\r\n Test,\r\n Patch(\r\n TETRIS, // Remplacez par le nom de votre liste SharePoint\r\n Defaults(TETRIS),\r\n {\r\n Titre: Titre,\r\n Item_ID: Item_ID,\r\n QR_Code: QR_Code,\r\n Pôle: Pôle,\r\n Code: Code,\r\n Code_Site: Code_Site,\r\n Titre_HAP: Titre_HAP,\r\n Site: Site,\r\n Bloc: Bloc,\r\n Etage: Etage,\r\n Numéro: Numéro,\r\n 'Existe?': 'Existe?',\r\n 'Nom local': 'Nom local',\r\n Service: Service,\r\n 'Nom du Département': 'Nom du Département',\r\n BU: BU,\r\n Surface: Surface,\r\n Périmètre: Périmètre,\r\n 'Hauteur Sous plafond': 'Hauteur Sous plafond',\r\n 'Type de Sol': 'Type de Sol',\r\n 'Degré de protection incendie': 'Degré de protection incendie',\r\n 'Degré de protection électrique': 'Degré de protection électrique',\r\n Amiante: Amiante,\r\n NbFaut: NbFaut,\r\n NbLit: NbLit,\r\n Project_Info: Project_Info,\r\n 'Type de local': 'Type de local'\r\n }\r\n )\r\n)"
+            Text: ="collect"
+            X: =1074
+            Y: =99
+

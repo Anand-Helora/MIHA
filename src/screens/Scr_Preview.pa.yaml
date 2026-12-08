@@ -1,0 +1,253 @@
+Screens:
+  Scr_Preview:
+    Properties:
+      Height: =794
+      OnVisible: |
+        =//UpdateContext({ToPdf : PDF(Cont_Pdf;{ExpandContainers : true}) });;Send2sharepoint.Run({file:{name : nameOfFile & ".pdf"; contentBytes : ToPdf}});;
+        UpdateContext(
+            {
+                NumeroDeRequete: Text(CountRows(
+                    AddColumns(
+                        'Heloise - Room Change Request',
+                        Vrai,
+                        true
+                    )
+                ) + 1)
+            }
+        );
+        UpdateContext({numEnForme : Switch(Len(NumeroDeRequete),1,"00"&NumeroDeRequete,2,"0"&NumeroDeRequete,NumeroDeRequete)});
+        UpdateContext({nameOfFile: "HELO-ISE-" & T_NumRaison.Text & "-" & numEnForme & ".pdf"});
+      Width: =1123
+    Children:
+      - Cont_Pdf:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            Height: =794
+            Width: =1123
+          Children:
+            - Cont_Titre_2:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =RGBA(9, 33, 98, 1)
+                  BorderThickness: =1
+                  Height: =63
+                  Width: =1123
+                Children:
+                  - Image1_6:
+                      Control: Image@2.2.3
+                      Properties:
+                        Fill: =RGBA(255, 255, 255, 1)
+                        Height: =63
+                        Image: =Helora
+                        Width: =224
+                  - Label3_4:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =RGBA(4, 69, 80, 1)
+                        Fill: =RGBA(255, 255, 255, 1)
+                        Font: =Font.'Lato Black'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =48
+                        Size: =24
+                        Text: ="Inventory Site Exploitation change"
+                        Underline: =true
+                        Width: =583
+                        X: =310
+                        Y: =7
+            - Container4_1:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =RGBA(9, 33, 98, 1)
+                  BorderThickness: =1
+                  Fill: =RGBA(0, 158, 153, 0.1)
+                  Height: =120
+                  Width: =1123
+                  Y: =74
+                Children:
+                  - L_UserMail_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =RGBA(4, 69, 80, 1)
+                        Text: ='Utilisateursd’Office365'.MyProfile().DisplayName & " | " & 'Utilisateursd’Office365'.MyProfile().Mail
+                        Width: =427
+                        X: =12
+                        Y: =5
+                  - L_Date_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Height: =0
+                        Text: |-
+                          =date
+                          //DateValue(Now())
+                        Width: =146
+                        X: =667
+                        Y: =5
+                  - Label3_3:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Color: =RGBA(4, 69, 80, 1)
+                        Height: =27
+                        Text: |-
+                          =LookUp('Liste des projets',Nom=(Substitute(L_Date_2.Text,"N° Dossier: BIM-","")),NumFM)&" | "&DropD_Raison.SelectedText.Value
+                        Width: =694
+                        X: =422
+                        Y: =79
+                  - L_UserMail_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =RGBA(4, 69, 80, 1)
+                        Text: ='Utilisateursd’Office365'.MyProfile().OfficeLocation
+                        Width: =272
+                        X: =12
+                        Y: =39
+                  - L_UserMail_3:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =RGBA(4, 69, 80, 1)
+                        Height: =27
+                        Size: =12
+                        Text: ='Utilisateursd’Office365'.MyProfile().Department
+                        Width: =479
+                        X: =12
+                        Y: =79
+                  - L_Date_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Color: =RGBA(4, 69, 80, 1)
+                        Height: =34
+                        Text: |-
+                          ="N° Dossier: "& T_NumRaison.Text
+                        Width: =516
+                        X: =601
+                        Y: =45
+                  - L_Date_3:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Color: =RGBA(4, 69, 80, 1)
+                        Text: |-
+                          ="Change ID: "& nameOfFile
+                        Width: =557
+                        X: =565
+                        Y: =5
+            - Table3:
+                Control: Table@1.0.278
+                Properties:
+                  EnableRangeSelection: ='PowerAppsOneGrid.EnableRangeSelection'.Disable
+                  EnableSorting: ='PowerAppsOneGrid.EnableSorting'.Disable
+                  Font: =Font.Arial
+                  FontSize: =18
+                  HeaderFont: =Font.Arial
+                  HeaderFontColor: =RGBA(4, 69, 80, 1)
+                  HeaderFontWeight: =FontWeight.Lighter
+                  Height: =582
+                  Items: =matable
+                  ReflowBehavior: ='PowerAppsOneGrid.ReflowBehavior'.Reflow
+                  ShowFooter: ="non"
+                  Width: =1123
+                  Y: =211
+                Children:
+                  - Nr1:
+                      Control: TableDataField@1.5.0
+                      Variant: textualColumn
+                      IsLocked: true
+                      Properties:
+                        FieldDisplayName: ="Nr"
+                        FieldName: ="Nr"
+                        FieldType: ="s"
+                        Order: =2
+                  - Service_Obsolète1:
+                      Control: TableDataField@1.5.0
+                      Variant: textualColumn
+                      IsLocked: true
+                      Properties:
+                        FieldDisplayName: ="Service_Obsolète"
+                        FieldName: ="Service_Obsolète"
+                        FieldType: ="s"
+                        Order: =3
+                  - Nom_Obsolète1:
+                      Control: TableDataField@1.5.0
+                      Variant: textualColumn
+                      IsLocked: true
+                      Properties:
+                        FieldDisplayName: ="Nom_Obsolète"
+                        FieldName: ="Nom_Obsolète"
+                        FieldType: ="s"
+                        Order: =3
+                  - Nouveau_Nom1:
+                      Control: TableDataField@1.5.0
+                      Variant: textualColumn
+                      IsLocked: true
+                      Properties:
+                        FieldDisplayName: ="Nouveau_Nom"
+                        FieldName: ="Nouveau_Nom"
+                        FieldType: ="s"
+                        Order: =4
+                  - Nouveau_Service1:
+                      Control: TableDataField@1.5.0
+                      Variant: textualColumn
+                      IsLocked: true
+                      Properties:
+                        FieldDisplayName: ="Nouveau_Service"
+                        FieldName: ="Nouveau_Service"
+                        FieldType: ="s"
+                        Order: =5
+      - Ic_Save:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            Height: =48
+            Icon: =Icon.Save
+            OnSelect: |+
+              =UpdateContext({
+                  ToPdf: PDF(Cont_Pdf, {Size: "A4", Orientation: "Landscape", ExpandContainers: true})
+
+                  //ToPdf: PDF(Cont_Pdf; {ExpandContainers: true})
+              });
+              //Set(temp;{file:{name:"HELO-ISE-" & T_NumRaison.Text & "-" & numEnForme & ".pdf";contentBytes:ToPdf}})
+              Send2sharepoint.Run({file:{name:"HELO-ISE-" & T_NumRaison.Text & "-" & numEnForme & ".pdf",contentBytes:ToPdf}});
+
+              Navigate(
+                  Scr_Loading,
+                  ScreenTransition.CoverRight,
+                  {
+                      MySite: MySite,
+                      Pole: First(data2edit).Pôle,
+                      date: Text(Now(), "yyyymmdd"),
+                      nameOfFile: "HELO-ISE-" & T_NumRaison.Text & "-" & numEnForme & ".pdf"
+                  }
+              )
+              ;
+
+
+              Office365Outlook.SendEmailV2(
+                  L_UserMail.Text,
+                  "NoReply | NoraH | Récépissé de modification de locaux n° " & nameOfFile,
+                  "Mesdames, Messieurs,<br><br> <br><br>Veuillez trouver en pièce jointe vos modifications en attente d'approbation SIPP.<br><br> Un mail de confirmation vous sera envoyé dès approbation de cette dernière.<br><br><br><br> Pour la Gestion du patrimoine,<br><br>" & "Project & Facility Management"&"<br><br>" & "BIM TEAM<br><br>NoraH<br><br><br><br><br><br>",
+                  {
+                      Attachments: Table(
+                          {
+                              Name: nameOfFile,
+                              ContentBytes: ToPdf
+                          }
+                      )
+                  }
+              )
+            Width: =49
+            X: =1062
+            Y: =9
+      - Ic_Back:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            Height: =48
+            Icon: =Icon.CancelBadge
+            OnSelect: =Navigate(Scr_modification,ScreenTransition.UnCoverRight,{EditMode:true})
+            Width: =49
+            X: =997
+            Y: =9
+

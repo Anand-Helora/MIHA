@@ -1,0 +1,138 @@
+Screens:
+  SCR_chargement Data Base:
+    Properties:
+      OnVisible: |+
+        =Set(loading,Blank());
+        ClearCollect(
+            alldata,
+            Filter('HEL-ISE',Item_ID <= 2000),
+            Filter('HEL-ISE',Item_ID > 2000 && Item_ID <= 4000),
+            Filter('HEL-ISE',Item_ID > 4000 && Item_ID <= 6000),
+            Filter('HEL-ISE',Item_ID > 6000 && Item_ID <= 8000),
+            Filter('HEL-ISE',Item_ID > 8000 && Item_ID <= 10000),
+            Filter('HEL-ISE',Item_ID > 10000 && Item_ID <= 12000),
+            Filter('HEL-ISE',Item_ID > 12000 && Item_ID <= 14000),
+            Filter('HEL-ISE',Item_ID > 14000 && Item_ID <= 16000),
+            Filter('HEL-ISE',Item_ID > 16000 && Item_ID <= 18000),
+            Filter('HEL-ISE',Item_ID > 18000 && Item_ID <= 20000),
+            Filter('HEL-ISE',Item_ID > 20000 && Item_ID <= 22000),
+            Filter('HEL-ISE',Item_ID > 22000 && Item_ID <= 24000),
+            Filter('HEL-ISE',Item_ID > 24000 && Item_ID <= 26000),
+            Filter('HEL-ISE',Item_ID > 26000 && Item_ID <= 28000),
+            Filter('HEL-ISE',Item_ID > 28000 && Item_ID <= 30000),
+            Filter('HEL-ISE',Item_ID > 30000 && Item_ID <= 32000),
+            Filter('HEL-ISE',Item_ID > 32000 && Item_ID <= 34000),
+            Filter('HEL-ISE',Item_ID > 34000 && Item_ID <= 36000),
+            Filter('HEL-ISE',Item_ID > 36000 && Item_ID <= 38000),
+            Filter('HEL-ISE',Item_ID > 38000 && Item_ID <= 40000),
+            Filter('HEL-ISE',Item_ID > 40000 && Item_ID <= 42000),
+            Filter('HEL-ISE',Item_ID > 42000 && Item_ID <= 44000),
+            Filter('HEL-ISE',Item_ID > 44000 && Item_ID <= 46000),
+            Filter('HEL-ISE',Item_ID > 46000 && Item_ID <= 48000),
+            Filter('HEL-ISE',Item_ID > 48000 && Item_ID <= 50000),
+            Filter('HEL-ISE',Item_ID > 50000 && Item_ID <= 52000),
+            Filter('HEL-ISE',Item_ID > 52000 && Item_ID <= 54000),
+            Filter('HEL-ISE',Item_ID > 54000 && Item_ID <= 56000),
+            Filter('HEL-ISE',Item_ID > 56000 && Item_ID <= 58000),
+            Filter('HEL-ISE',Item_ID > 58000 && Item_ID <= 60000),
+            Filter('HEL-ISE',Item_ID > 60000 && Item_ID <= 62000),
+            Filter('HEL-ISE',Item_ID > 62000 && Item_ID <= 64000),
+            Filter('HEL-ISE',Item_ID > 64000 && Item_ID <= 66000),
+            Filter('HEL-ISE',Item_ID > 66000 && Item_ID <= 68000),
+            Filter('HEL-ISE',Item_ID > 68000 && Item_ID <= 70000)
+        );Set(loading,true)
+    Children:
+      - Spinner2:
+          Control: Spinner@1.4.6
+          Properties:
+            Height: =288
+            SpinnerSize: ='Spinner.SpinnerSize'.Huge
+            Visible: =Not(loading)
+            Width: =340
+            X: =544
+            Y: =283
+      - Cont_Titre_4:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            Height: =63
+            Width: =1366
+          Children:
+            - Image1_8:
+                Control: Image@2.2.3
+                Properties:
+                  Fill: =RGBA(255, 255, 255, 1)
+                  Height: =63
+                  Image: =Helora
+                  Width: =224
+            - Label1_1:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  Color: =RGBA(4, 69, 80, 1)
+                  Font: =Font.'Lato Black'
+                  Size: =24
+                  Text: ="Inventory Site Exploitation"
+                  Width: =482
+                  X: =454
+                  Y: =11
+            - Label2_5:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  Color: =RGBA(4, 69, 80, 1)
+                  Fill: =RGBA(0, 158, 153, 1)
+                  Font: =Font.Georgia
+                  Height: =63
+                  Italic: =true
+                  Size: =35
+                  Text: ="NoraH"
+                  Width: =308
+                  X: =1058
+      - LB_LOAD:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            Color: =RGBA(4, 69, 80, 1)
+            Font: =Font.'Lato Black'
+            Height: =75
+            Size: =24
+            Text: =If(IsBlank(loading),"Base de données en cours de chargement","Base de données chargée")
+            Width: =602
+            X: =424
+            Y: =508
+      - Icon7:
+          Control: Classic/Icon@2.5.0
+          Properties:
+            Color: =RGBA(4, 69, 80, 1)
+            Height: =276
+            Icon: =Icon.DockCheckProperties
+            OnSelect: =Navigate(Scr_Home,ScreenTransition.CoverRight)
+            Visible: =loading
+            Width: =192
+            X: =629
+            Y: =222
+      - Label1_2:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            Color: =RGBA(4, 69, 80, 1)
+            Font: =Font.'Lato Black'
+            Size: =24
+            Text: ="Inventory Site Exploitation"
+            Width: =482
+            X: =454
+            Y: =11
+      - Label1_3:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            Color: =RGBA(4, 69, 80, 1)
+            Font: =Font.'Lato Black'
+            Height: =72
+            Size: =54
+            Text: ="Helo-ise"
+            Width: =531
+            X: =448
+            Y: =150
+

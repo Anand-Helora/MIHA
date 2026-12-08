@@ -1,0 +1,638 @@
+Screens:
+  Scr_Prisme:
+    Children:
+      - Grid1:
+          Control: GroupContainer@1.5.0
+          Variant: GridLayout
+          Properties:
+            Fill: =App.Theme.Colors.Lighter60
+            Height: =Parent.Height
+            LayoutGap: =16
+            LayoutGridColumns: =10
+            LayoutGridRows: =8
+            PaddingBottom: =16
+            PaddingLeft: =16
+            PaddingRight: =16
+            PaddingTop: =16
+            Width: =Parent.Width
+          Children:
+            - HeaderContainer2:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: =App.Theme.Colors.Primary
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGridColumnEnd: =-1
+                  LayoutGridColumnStart: =1
+                  LayoutGridRowEnd: =1
+                  LayoutGridRowStart: =1
+                  PaddingBottom: =8
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  PaddingTop: =8
+                  X: =40
+                  Y: =40
+                Children:
+                  - Icon9_14:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =App.Theme.Colors.PrimaryForeground
+                        Height: =60
+                        Icon: =Icon.Home
+                        OnSelect: =Set(ViewPdf,false);Set(My_Site,"");Set(My_Bloc,"");Set(My_Pole,"");Back();
+                        X: =8
+                        Y: =22
+                  - Image7_9:
+                      Control: Image@2.2.3
+                      Properties:
+                        FillPortions: =1
+                        Height: =Parent.Height
+                        Image: ='HELORA_logo+baseline_neg'
+                        LayoutMinWidth: =50
+                        OnSelect: =Navigate(Scr_Select)
+                        Width: =250
+                  - TextCanvas6_18:
+                      Control: ModernText@1.0.0
+                      Properties:
+                        Align: =Align.Center
+                        Color: =App.Theme.Colors.PrimaryForeground
+                        Fill: =App.Theme.Colors.Primary
+                        FillPortions: =1
+                        Height: =Parent.Height
+                        LayoutMinWidth: =850
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        RadiusBottomLeft: =0
+                        RadiusBottomRight: =0
+                        RadiusTopLeft: =0
+                        RadiusTopRight: =0
+                        Size: =50
+                        Text: ="PRISME"
+                        VerticalAlign: =VerticalAlign.Top
+                        Width: =96
+                  - TextCanvas6_19:
+                      Control: Text@0.0.51
+                      Properties:
+                        Align: ='TextCanvas.Align'.End
+                        FillPortions: =1
+                        FontColor: =App.Theme.Colors.PrimaryForeground
+                        Height: =Parent.Height
+                        Size: =50
+                        Text: =""
+            - SidebarContainer1:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: =App.Theme.Colors.Lighter80
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGridColumnEnd: =4
+                  LayoutGridColumnStart: =1
+                  LayoutGridRowEnd: =-1
+                  LayoutGridRowStart: =2
+                  PaddingBottom: =8
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  PaddingTop: =8
+                  X: =40
+                  Y: =40
+                Children:
+                  - Form3:
+                      Control: Form@2.4.4
+                      Layout: Vertical
+                      Properties:
+                        DataSource: =PRISME
+                        DefaultMode: =FormMode.New
+                        Fill: =App.Theme.Colors.Lighter60
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        NumberOfColumns: =1
+                      Children:
+                        - DataCard2:
+                            Control: TypedDataCard@1.0.8
+                            Variant: BlankCard
+                            Properties:
+                              Height: =70
+                              Width: =373
+                              X: =0
+                              Y: =0
+                            Children:
+                              - DataCardKey58_1:
+                                  Control: Text@0.0.51
+                                  Properties:
+                                    Height: =22
+                                    Text: ="Site"
+                                    Weight: ='TextCanvas.Weight'.Semibold
+                                    Width: =Parent.Width - 48
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =10
+                              - ComboBoxPhase_1:
+                                  Control: ModernCombobox@1.1.2
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DefaultSelectedItems: =Blank()
+                                    DisplayMode: =Parent.DisplayMode
+                                    FontWeight: =""
+                                    InputTextPlaceholder: ="Chercher des articles"
+                                    ItemDisplayText: =ThisItem.Value
+                                    Items: = Distinct(Filter(colSites, Pôle.Value = "PO1"),'nom complèt')
+                                    OnChange: |+
+                                      =UpdateContext({ varSite: GetCodeDuSite(Self.Selected.Value) });
+                                    Required: =Parent.Required
+                                    SelectMultiple: =false
+                                    Size: =0
+                                    ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardKey58_1.Y + DataCardKey58_1.Height + 4
+                        - DataCard3:
+                            Control: TypedDataCard@1.0.8
+                            Variant: BlankCard
+                            Properties:
+                              Height: |+
+                                =70
+                              Width: =373
+                              X: =0
+                              Y: =1
+                            Children:
+                              - DataCardKey58_2:
+                                  Control: Text@0.0.51
+                                  Properties:
+                                    Height: =22
+                                    Text: ="Bloc"
+                                    Weight: ='TextCanvas.Weight'.Semibold
+                                    Width: =Parent.Width - 48
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =10
+                              - ComboBoxPhase_2:
+                                  Control: ModernCombobox@1.1.2
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DefaultSelectedItems: =Blank()
+                                    DisplayMode: =Parent.DisplayMode
+                                    FontWeight: =""
+                                    InputTextPlaceholder: ="Chercher des articles"
+                                    ItemDisplayText: =ThisItem.Value
+                                    Items: =Distinct(Filter(colBU, Site = varSite),Bloc)
+                                    OnChange: |-
+                                      =UpdateContext({ varBloc: Self.Selected.Value });
+                                    Required: =Parent.Required
+                                    SelectMultiple: =false
+                                    Size: =0
+                                    ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardKey58_2.Y + DataCardKey58_2.Height + 4
+                        - DataCard4:
+                            Control: TypedDataCard@1.0.8
+                            Variant: BlankCard
+                            Properties:
+                              Height: =70
+                              Width: =373
+                              X: =0
+                              Y: =2
+                            Children:
+                              - DataCardKey58_3:
+                                  Control: Text@0.0.51
+                                  Properties:
+                                    Height: =22
+                                    Text: ="Etage"
+                                    Weight: ='TextCanvas.Weight'.Semibold
+                                    Width: =Parent.Width - 48
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =10
+                              - ComboBoxPhase_3:
+                                  Control: ModernCombobox@1.1.2
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DefaultSelectedItems: =Blank()
+                                    DisplayMode: =Parent.DisplayMode
+                                    FontWeight: =""
+                                    InputTextPlaceholder: ="Chercher des articles"
+                                    ItemDisplayText: =ThisItem.Value
+                                    Items: =Distinct(Filter(colBU,Site=varSite && Bloc=varBloc),Etage)
+                                    OnChange: |-
+                                      =UpdateContext({ varEtage: Self.Selected.Value });
+                                    Required: =Parent.Required
+                                    SelectMultiple: =false
+                                    Size: =0
+                                    ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardKey58_3.Y + DataCardKey58_3.Height + 4
+                        - BU_DataCard3:
+                            Control: TypedDataCard@1.0.8
+                            Variant: ComboBoxEdit
+                            IsLocked: true
+                            Properties:
+                              DataField: ="BU"
+                              Default: =ThisItem.BU
+                              DisplayName: =DataSourceInfo([@PRISME],DataSourceInfo.DisplayName,BU)
+                              Required: =false
+                              Update: =ComboBoxBU.Selected
+                              Width: =373
+                              X: =0
+                              Y: =3
+                            Children:
+                              - DataCardKey56:
+                                  Control: ModernText@1.0.0
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =22
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    RadiusBottomLeft: =0
+                                    RadiusBottomRight: =0
+                                    RadiusTopLeft: =0
+                                    RadiusTopRight: =0
+                                    Size: =14
+                                    Text: =Parent.DisplayName
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =Parent.Width - 48
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =10
+                              - ComboBoxBU:
+                                  Control: ModernCombobox@1.1.2
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DefaultSelectedItems: |-
+                                      =Filter(
+                                          Choices([@PRISME].BU),
+                                          Value = varSite & "/" & varBloc & "/" & varEtage
+                                      )
+                                    DisplayMode: =Parent.DisplayMode
+                                    FontWeight: =""
+                                    InputTextPlaceholder: ="Chercher des articles"
+                                    ItemDisplayText: =ThisItem.Value
+                                    Items: |-
+                                      =Filter(
+                                          Choices([@PRISME].BU),
+                                          Value = varSite & "/" & varBloc & "/" & varEtage
+                                      )
+                                      //Choices([@PRISME].BU)
+                                    Required: =Parent.Required
+                                    SelectMultiple: =false
+                                    Size: =0
+                                    ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardKey56.Y + DataCardKey56.Height + 4
+                              - ErrorMessage52:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =ComboBoxBU.Y + ComboBoxBU.Height
+                              - StarVisible52:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: ='TextCanvas.Align'.Center
+                                    Height: =20
+                                    Text: ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey56.Y
+                        - Type_de_Doc_DataCard1:
+                            Control: TypedDataCard@1.0.8
+                            Variant: ComboBoxEdit
+                            IsLocked: true
+                            Properties:
+                              DataField: ="Type_de_Doc"
+                              Default: =ThisItem.Type_de_Doc
+                              DisplayName: =DataSourceInfo([@PRISME],DataSourceInfo.DisplayName,Type_de_Doc)
+                              Required: =false
+                              Update: =ComboBoxTypeDoc.Selected
+                              Width: =373
+                              X: =0
+                              Y: =4
+                            Children:
+                              - DataCardKey54:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: ='TextCanvas.Weight'.Semibold
+                                    Width: =Parent.Width - 48
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =10
+                              - ComboBoxTypeDoc:
+                                  Control: ModernCombobox@1.1.2
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DefaultSelectedItems: =[Parent.Default]
+                                    DisplayMode: =Parent.DisplayMode
+                                    FontWeight: =""
+                                    InputTextPlaceholder: ="Chercher des articles"
+                                    ItemDisplayText: =ThisItem.Value
+                                    Items: =Choices([@PRISME].Type_de_Doc)
+                                    Required: =Parent.Required
+                                    SelectMultiple: =false
+                                    Size: =0
+                                    ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardKey54.Y + DataCardKey54.Height + 4
+                              - ErrorMessage50:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =ComboBoxTypeDoc.Y + ComboBoxTypeDoc.Height
+                              - StarVisible50:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: ='TextCanvas.Align'.Center
+                                    Height: =20
+                                    Text: ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey54.Y
+                        - Disc_Type_DataCard1:
+                            Control: TypedDataCard@1.0.8
+                            Variant: ComboBoxEdit
+                            IsLocked: true
+                            Properties:
+                              DataField: ="Disc_Type"
+                              Default: =ThisItem.Disc_Type
+                              DisplayName: =DataSourceInfo([@PRISME],DataSourceInfo.DisplayName,Disc_Type)
+                              Required: =false
+                              Update: =ComboBoxDisc.Selected
+                              Width: =373
+                              X: =0
+                              Y: =5
+                            Children:
+                              - DataCardKey55:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: ='TextCanvas.Weight'.Semibold
+                                    Width: =Parent.Width - 48
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =10
+                              - ComboBoxDisc:
+                                  Control: ModernCombobox@1.1.2
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DefaultSelectedItems: =[Parent.Default]
+                                    DisplayMode: =Parent.DisplayMode
+                                    FontWeight: =""
+                                    InputTextPlaceholder: ="Chercher des articles"
+                                    ItemDisplayText: =ThisItem.Value
+                                    Items: =Choices([@PRISME].Disc_Type)
+                                    Required: =Parent.Required
+                                    SelectMultiple: =false
+                                    Size: =0
+                                    ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardKey55.Y + DataCardKey55.Height + 4
+                              - ErrorMessage51:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =ComboBoxDisc.Y + ComboBoxDisc.Height
+                              - StarVisible51:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: ='TextCanvas.Align'.Center
+                                    Height: =20
+                                    Text: ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey55.Y
+                        - Phase_DataCard2:
+                            Control: TypedDataCard@1.0.8
+                            Variant: ComboBoxEdit
+                            IsLocked: true
+                            Properties:
+                              DataField: ="Phase"
+                              Default: =ThisItem.Phase
+                              DisplayName: =DataSourceInfo([@PRISME],DataSourceInfo.DisplayName,Phase)
+                              Required: =false
+                              Update: =ComboBoxPhase.Selected
+                              Width: =373
+                              X: =0
+                              Y: =6
+                            Children:
+                              - DataCardKey58:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: ='TextCanvas.Weight'.Semibold
+                                    Width: =Parent.Width - 48
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =10
+                              - ComboBoxPhase:
+                                  Control: ModernCombobox@1.1.2
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DefaultSelectedItems: =[Parent.Default]
+                                    DisplayMode: =Parent.DisplayMode
+                                    FontWeight: =""
+                                    InputTextPlaceholder: ="Chercher des articles"
+                                    ItemDisplayText: =ThisItem.Value
+                                    Items: =Choices([@PRISME].Phase)
+                                    Required: =Parent.Required
+                                    SelectMultiple: =false
+                                    Size: =0
+                                    ValidationState: =If(IsBlank(Parent.Error), "None", "Error")
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardKey58.Y + DataCardKey58.Height + 4
+                              - ErrorMessage54:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =ComboBoxPhase.Y + ComboBoxPhase.Height
+                              - StarVisible54:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: ='TextCanvas.Align'.Center
+                                    Height: =20
+                                    Text: ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey58.Y
+            - MainContainer2:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: =RGBA(255, 255, 255, 1)
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGridColumnEnd: =-1
+                  LayoutGridColumnStart: =4
+                  LayoutGridRowEnd: =-1
+                  LayoutGridRowStart: =2
+                  PaddingBottom: =8
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  PaddingTop: =8
+                  X: =40
+                  Y: =40
+                Children:
+                  - Gallery1:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                      Properties:
+                        Fill: =App.Theme.Colors.Lighter60
+                        Items: "=Filter(\r\n PRISME,\r\n \r\n IsBlank(ComboBoxBU.Selected.Value) || BU.Value = ComboBoxBU.Selected.Value,\r\n IsBlank(ComboBoxTypeDoc.Selected.Value) || Type_de_Doc.Value = ComboBoxTypeDoc.Selected.Value,\r\n IsBlank(ComboBoxDisc.Selected.Value) || Disc_Type.Value = ComboBoxDisc.Selected.Value,\r\n IsBlank(ComboBoxPhase.Selected.Value) || Phase.Value = ComboBoxPhase.Selected.Value,\r\n 'Est un dossier'=false\r\n)"
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                      Children:
+                        - Image5:
+                            Control: Image@2.2.3
+                            Properties:
+                              Height: =72
+                              Image: =ThisItem.Miniature.Small
+                              OnSelect: =Select(Parent)
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Width: =72
+                              X: =16
+                              Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
+                        - Title5:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              Color: =RGBA(50, 49, 48, 1)
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =Self.Size * 1.8
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =14
+                              Text: |-
+                                =ThisItem.Type_de_Doc.Value&" "&ThisItem.'Disc_Type: Discipline'.Value & " - " & ThisItem.'Disc_Type: Technique'.Value & " site " & ThisItem.'BU: Site'.Value & " bloc " & ThisItem.'BU: Bloc'.Value & " étage " &ThisItem.'BU: Etage'.Value
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Parent.TemplateWidth - 173
+                              X: =103
+                              Y: =29
+                        - Subtitle2:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =Self.Size * 1.8
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =12
+                              Text: |-
+                                =ThisItem.'Phase: BIM_Phase'.Value& "-" &
+                                ThisItem.'BU: Pôle'.Value & "-"
+                                & ThisItem.'BU: Site'.Value&"-"
+                                &ThisItem.'BU: Bloc'.Value & "-"
+                                &ThisItem.'BU: Etage'.Value & "-"
+                                &ThisItem.'Type_de_Doc: Trigramme_Type_de_doc'.Value & "-"
+                                &ThisItem.'Disc_Type: Trigramme_Discipline'.Value & "-"
+                                &ThisItem.'Disc_Type: Trigramme_technique'.Value &"#"
+                                &ThisItem.Indice &"_"
+                                &ThisItem.'Date de l''indice'&"_"
+                                &ThisItem.'Description de l''indice'
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Title5.Width
+                              X: =Title5.X
+                              Y: =Title5.Y + Title5.Height
+                        - NextArrow5:
+                            Control: Classic/Icon@2.5.0
+                            Properties:
+                              AccessibleLabel: =Self.Tooltip
+                              BorderColor: =RGBA(0, 0, 0, 1)
+                              Color: =RGBA(255, 255, 255, 1)
+                              DisabledBorderColor: =RGBA(56, 56, 56, 1)
+                              DisabledColor: =RGBA(119, 119, 119, 1)
+                              Height: =77
+                              Icon: =Icon.Download
+                              OnSelect: |+
+                                =Launch(ThisItem.'Lien vers l’élément')
+                              PaddingBottom: =5
+                              PaddingLeft: =5
+                              PaddingRight: =5
+                              PaddingTop: =5
+                              Tooltip: ="Afficher les détails de l'élément"
+                              Width: =85
+                              X: =815
+                              Y: =11
+                        - Separator7:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              Fill: =RGBA(255, 255, 255, 1)
+                              Height: =8
+                              OnSelect: =Select(Parent)
+                              Width: =Parent.TemplateWidth
+                              Y: =Parent.TemplateHeight - Self.Height
+                        - Rectangle8:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              Fill: =App.Theme.Colors.Darker30
+                              Height: =Parent.TemplateHeight - Separator7.Height
+                              OnSelect: =Select(Parent)
+                              Visible: =ThisItem.IsSelected
+                              Width: =4
+      - ButtonCanvas8:
+          Control: Button@0.0.45
+          Properties:
+            OnSelect: |-
+              =ResetForm(Form3);UpdateContext({ varBloc: "",varEtage:"",varSite:"" });
+            Text: ="Reset"
+            X: =97
+            Y: =692
+      - ButtonCanvas8_1:
+          Control: Button@0.0.45
+          Properties:
+            OnSelect: =Launch("https://helorabe.sharepoint.com/:f:/s/masterplan/IgDntL5SLqLORozGnXKoNbfyAfuo9Cr3BwmR3KTIrm5l00k?nav=M2IyOGFmOGUtZjBlOS00ODhiLWE2Y2ItZDFmZmUxMzNkNzQ4")
+            Text: ="Upload"
+            X: =242
+            Y: =692
+
