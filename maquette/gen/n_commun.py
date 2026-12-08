@@ -47,14 +47,14 @@ ENTETE = '''<header style="height: 56px; flex-shrink: 0; background: #073A43; di
   </header>'''
 
 RAIL = '''<nav aria-label="Menu principal" style="{{railSt}}">
+      <button class="ri" aria-expanded="{{railO}}" aria-label="{{railL}}" title="{{railL}}" onClick="{{basculeRail}}" style="{{railBtn}}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink: 0"><path d="{{railIco}}" stroke="#A3B8BA" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><sc-if value="{{railOuvert}}" hint-placeholder-val="{{ false }}"><span style="font-size: 15px; color: #A3B8BA">Réduire le menu</span></sc-if></button>
+      <div aria-hidden="true" style="height: 1px; margin: 4px 14px 8px; background: #26393C"></div>
       <sc-for list="{{rail}}" as="r" hint-placeholder-count="8">
         <sc-if value="{{r.sep}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="height: 1px; margin: 8px 14px; background: #26393C"></div></sc-if>
         <sc-if value="{{r.item}}" hint-placeholder-val="{{ true }}">
           <button class="ri" title="{{r.t}}" aria-label="{{r.aria}}" aria-current="{{r.cur}}" onClick="{{r.pick}}" style="{{r.st}}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink: 0"><path d="{{r.d}}" stroke="{{r.c}}" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><sc-if value="{{r.ouvert}}" hint-placeholder-val="{{ false }}"><span style="{{r.lab}}">{{r.t}}</span></sc-if></button>
         </sc-if>
       </sc-for>
-      <div style="flex: 1"></div>
-      <button class="ri" aria-expanded="{{railO}}" aria-label="{{railL}}" title="{{railL}}" onClick="{{basculeRail}}" style="{{railBtn}}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink: 0"><path d="{{railIco}}" stroke="#A3B8BA" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><sc-if value="{{railOuvert}}" hint-placeholder-val="{{ false }}"><span style="font-size: 15px; color: #A3B8BA">Réduire le menu</span></sc-if></button>
     </nav>'''
 
 def STATUT(pos):
@@ -121,9 +121,9 @@ JS = r'''
     } };
   });
   return { rail: rail, railO: o ? 'true' : 'false', railOuvert: o, railL: o ? 'Réduire le menu' : 'Ouvrir le menu',
-   railIco: o ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6',
+   railIco: o ? 'M15 6l-6 6 6 6' : 'M4 7h16M4 12h16M4 17h16',
    railSt: 'position: absolute; left: 0; top: 0; z-index: 4; width: ' + W + 'px; height: 712px; box-sizing: border-box; padding-top: 8px; display: flex; flex-direction: column; background: #15272A; border-right: 1px solid ' + (o ? '#3A5457' : '#26393C') + ';',
-   railBtn: 'width: 100%; height: 48px; flex-shrink: 0; margin-bottom: 8px; display: flex; align-items: center; gap: 14px; padding: 0 0 0 17px; background: transparent;',
+   railBtn: 'width: 100%; height: 48px; flex-shrink: 0; display: flex; align-items: center; gap: 14px; padding: 0 0 0 17px; background: transparent;',
    basculeRail: () => this.setState({ ouvert: !this.state.ouvert }),
    msg: this.state.msg || '', aMsg: !!this.state.msg, fermerMsg: () => this.setState({ msg: '' }) };
  }

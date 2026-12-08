@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>NoraH · Page de garde animée</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#0E1B1D}
+:focus-visible{outline:2px solid #E4EEEE;outline-offset:2px}
+.lk{border:0;background:transparent;padding:4px 0;color:#5FD0CA;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-family:inherit}
+.lk:hover{color:#9FE3DF}
+.go{height:40px;padding:0 16px;border:1px solid #5FD0CA;border-radius:4px;background:transparent;color:#E4EEEE;font-size:15px;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;box-sizing:border-box}
+.go:hover{background:#173A3C}
+</style>
+</helmet>
+<div style="position: relative; width: 1366px; height: 768px; overflow: hidden; font-family: 'Segoe UI', system-ui, sans-serif; background: #0E1B1D; color: #E4EEEE">
+  <img src="{{dessin}}" alt="" width="1366" height="768" style="position: absolute; left: 0; top: 0; display: block">
+  <h1 style="position: absolute; left: -9999px">HELORA NoraH, gestion des locaux et des sites</h1>
+  <div role="status" aria-live="polite" aria-label="{{statut}}" style="position: absolute; left: 140px; top: 596px; width: 460px">
+    <div aria-hidden="true" style="height: 4px; background: #26393C; border-radius: 2px; overflow: hidden"><div style="{{barre}}"></div></div>
+    <p style="margin: 14px 0 0; display: flex; align-items: baseline; gap: 16px; font-size: 13px; letter-spacing: 4px; color: #A3B8BA">{{etat}}<span style="letter-spacing: 0; color: #A3B8BA">{{detail}}</span></p>
+  </div>
+  <div style="position: absolute; left: 140px; top: 664px; display: flex; align-items: center; gap: 20px">
+    <sc-if value="{{pret}}" hint-placeholder-val="{{ true }}"><a class="go" href="N_Pole.dc.html">Entrer<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" stroke="#5FD0CA" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a></sc-if>
+    <button class="lk" onClick="{{rejouer}}">Rejouer l'animation</button>
+  </div>
+  <p style="position: absolute; left: 140px; top: 724px; margin: 0; font-size: 13px; letter-spacing: 2px; color: #A3B8BA">Anand Reckem - BIM Support</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":768}}'>
+class Component extends DCLogic {
+ constructor(props) { super(props); this.state = { k: 1, n: 0 }; this.t = []; }
+ componentDidMount() { this.lancer(); }
+ componentWillUnmount() { this.t.forEach(clearTimeout); }
+ lancer() {
+  this.t.forEach(clearTimeout); this.t = [];
+  let r = false; try { r = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  if (r) { this.setState({ n: 6 }); return; }
+  this.setState({ n: 0 });
+  [700, 1100, 1500, 1850, 2200, 2600].forEach((ms, i) => this.t.push(setTimeout(() => this.setState({ n: i + 1 }), ms)));
+ }
+ // Un seul SVG, comme dans Power Apps (contrôle Image plein écran) : texte à gauche,
+ // sigle au centre des cercles, et un point qui part du sigle vers chaque métier.
+ // Joué une fois au lancement, rien en boucle, mouvement réduit respecté.
+ dessin(k) {
+  const cx = 900, cy = 384, M = [
+   ['Locaux', 'M4 4h16v16H4zM12 4v7M12 15v5M12 11a4 4 0 0 1 4 4M12 15h4'],
+   ['Sécurité incendie', 'M9 9a3 3 0 0 1 6 0v12H9zM12 6V4h4l2 3M10 4h2M9 13h6'],
+   ['Entretien', 'M5,11h11l-1.5,9h-8zM4.5,11h12M14,15l6-11'],
+   ['Maintenance', 'M14.5 4.5a4.5 4.5 0 0 0-5.3 5.8L4 15.5 6.5 18l5.2-5.2a4.5 4.5 0 0 0 5.8-5.3l-2.8 2.8-2.5-.5-.5-2.5z'],
+   ['Environnement', 'M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11zM9 15a3 3 0 0 0 3 3']];
+  const F = "font-family='Segoe UI, system-ui, sans-serif'";
+  let liens = '', pts = '', bad = '', css = '';
+  M.forEach((m, i) => {
+   const bx = 1130, by = 132 + i * 126, d0 = (1.15 + i * 0.22).toFixed(2), d1 = (1.75 + i * 0.22).toFixed(2);
+   const a = Math.atan2(by - cy, bx - cx), sx = cx + Math.cos(a) * 96, sy = cy + Math.sin(a) * 96;
+   const c1x = sx + 90, c1y = sy + (by - sy) * 0.2, ex = bx - 36;
+   const path = 'M' + sx.toFixed(1) + ' ' + sy.toFixed(1) + 'C' + c1x.toFixed(1) + ' ' + c1y.toFixed(1) + ' ' + (ex - 70) + ' ' + by + ' ' + ex + ' ' + by;
+   liens += '<path class="l" style="animation-delay:' + (0.9 + i * 0.22).toFixed(2) + 's" d="' + path + '" stroke="#3A5457" stroke-width="1.5" stroke-dasharray="3 7" fill="none"/>';
+   pts += '<circle class="p" r="4" fill="#5FD0CA" style="offset-path:path(\'' + path + '\');animation-delay:' + d0 + 's"/>';
+   bad += '<g class="b" style="animation-delay:' + d1 + 's"><circle cx="' + bx + '" cy="' + by + '" r="34" fill="#15272A" stroke="#26393C" stroke-width="1.5"/>' +
+    '<g transform="translate(' + (bx - 19.2) + ' ' + (by - 19.2) + ') scale(1.6)" fill="none" stroke="#5FD0CA" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="' + m[1] + '"/></g>' +
+    '<text x="' + (bx + 50) + '" y="' + (by + 6) + '" ' + F + ' font-size="18" fill="#E4EEEE">' + m[0] + '</text></g>';
+  });
+  css = '<style>' +
+   '.r{transform-box:fill-box;transform-origin:left;animation:rx .45s cubic-bezier(.2,.7,.3,1) .1s 1 both}' +
+   '.t1{animation:up .6s cubic-bezier(.2,.7,.3,1) .2s 1 both}.t2{animation:up .6s cubic-bezier(.2,.7,.3,1) .38s 1 both}.t3{animation:up .6s cubic-bezier(.2,.7,.3,1) .56s 1 both}' +
+   '.o{transform-box:fill-box;transform-origin:center;animation:sc .9s cubic-bezier(.2,.7,.3,1) .15s 1 both}' +
+   '.s{transform-box:fill-box;transform-origin:center;animation:sc .6s cubic-bezier(.3,1.4,.5,1) .55s 1 both}' +
+   '.d{transform-box:fill-box;transform-origin:center;animation:tr 2.4s cubic-bezier(.3,0,.2,1) .6s 1 both}' +
+   '.l{animation:fa .5s ease-out 1 both}' +
+   '.p{offset-distance:0;opacity:0;animation:va .6s cubic-bezier(.4,0,.2,1) 1 both}' +
+   '.b{transform-box:fill-box;transform-origin:left center;animation:up .45s cubic-bezier(.2,.7,.3,1) 1 both}' +
+   '@keyframes rx{from{transform:scaleX(0)}}@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes sc{from{opacity:0;transform:scale(.6)}}' +
+   '@keyframes tr{from{transform:rotate(-120deg);opacity:0}}@keyframes fa{from{opacity:0}}' +
+   '@keyframes va{0%{opacity:1;offset-distance:0}90%{opacity:1}100%{opacity:0;offset-distance:100%}}' +
+   '@media (prefers-reduced-motion:reduce){.r,.t1,.t2,.t3,.o,.s,.d,.l,.b{animation:none}.p{display:none}}</style>';
+  const ring = (r, c) => '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + c + '" stroke-width="1"/>';
+  const s = "<svg xmlns='http://www.w3.org/2000/svg' width='1366' height='768' viewBox='0 0 1366 768'><!--" + k + "-->" + css +
+   '<g class="o">' + ring(170, '#1B2F32') + ring(260, '#1B2F32') + ring(360, '#172A2D') + ring(470, '#152628') + '</g>' +
+   liens +
+   '<g class="s"><circle cx="' + cx + '" cy="' + cy + '" r="78" fill="#2BB5AF"/><circle cx="' + cx + '" cy="' + cy + '" r="88" fill="none" stroke="#5FD0CA" stroke-width="2"/>' +
+   '<path d="M' + (cx - 41) + ' ' + cy + 'h41M' + (cx - 20) + ' ' + (cy - 21) + 'v42M' + (cx + 26) + ' ' + (cy - 21) + 'v42" stroke="#FFFFFF" stroke-width="9" fill="none" stroke-linecap="round"/></g>' +
+   '<circle class="d" cx="' + cx + '" cy="' + cy + '" r="104" fill="none" stroke="#5FD0CA" stroke-width="1.5" stroke-dasharray="2 9" stroke-linecap="round"/>' +
+   pts + bad +
+   '<rect class="r" x="140" y="226" width="56" height="4" rx="2" fill="#5FD0CA"/>' +
+   '<text class="t1" x="136" y="318" ' + F + ' font-size="76" font-weight="700" letter-spacing="12" fill="#FFFFFF">HELORA</text>' +
+   '<text class="t2" x="134" y="420" ' + F + ' font-size="104" font-weight="300" fill="#5FD0CA">NoraH</text>' +
+   '<g class="t3"><text x="140" y="486" ' + F + ' font-size="30" fill="#E4EEEE">Gestion des locaux et des sites</text><path d="M140 522H600" stroke="#26393C" stroke-width="1.5"/></g>' +
+   '</svg>';
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+ }
+ renderVals() {
+  const n = this.state.n, noms = ['pôles', 'sites', 'blocs et étages', 'phases', 'types de documents', 'disciplines'];
+  return { dessin: this.dessin(this.state.k), pret: n >= 6,
+   barre: 'height: 4px; width: ' + Math.round(n / 6 * 100) + '%; background: #5FD0CA; transition: width .35s cubic-bezier(.2,.7,.3,1)',
+   etat: n >= 6 ? 'PRÊT' : 'CHARGEMENT', detail: n >= 6 ? 'les 6 listes de référence sont chargées' : (n ? noms[n - 1] + ' · ' + n + ' sur 6' : ''),
+   statut: n >= 6 ? 'Listes de référence chargées' : 'Chargement : ' + n + ' listes sur 6',
+   rejouer: () => { this.setState({ k: this.state.k + 1 }); this.lancer(); } };
+ }
+}
+</script>
+</body>
+</html>

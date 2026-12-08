@@ -55,3 +55,7 @@ Tableau blanc : https://claude.ai/artifact/N2sa2YHhJABHzA3Chw2Nft
 4. **Menu réduit à ses icônes**. Le vrai survol n'existe pas dans Power Apps sans composant PCF tiers (activation par l'administrateur) : par défaut, info-bulle au survol et clic pour ouvrir, refermé après un choix. Question posée sur le tableau blanc.
 5. **Page de garde animée** au lancement, « comme Melina », qui couvre le chargement des référentiels. Capture de celle de Melina demandée.
 6. Recherche par code gardée en en-tête : va droit au local sans passer par pôle et site.
+7. **Page de garde dans l'esprit de Melina** (capture d'Anand, `T9/reference/melina_page_de_garde.png`) : HELORA + NoraH, sigle au centre de cercles, liens vers les cinq métiers, barre « CHARGEMENT », signature « Anand Reckem - BIM Support ».
+8. **Choix du pôle** : un pictogramme animé par pôle (tracé une fois).
+9. **Coupe** : bouton « Carte d'identité » qui ouvre les informations de la Liste des sites (code, catégorie, adresse, responsables, contacts, évacuation).
+10. **Menu** : composant `cmpMenu` (ouverture et fermeture au clic). L'ouverture au survol seul demanderait un composant de code (PCF) autorisé par l'administrateur.
