@@ -29,7 +29,7 @@ button,input{font-family:inherit;font-size:15px}
 .nav:hover{background:#1B2F32;border-color:#A3B8BA;color:#E4EEEE}'''
 
 ENTETE = '''<header style="height: 56px; flex-shrink: 0; background: #073A43; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 8px; position: relative; z-index: 5">
-    <a class="hd" href="N_Garde.dc.html" aria-label="NoraH, page de garde"><svg width="30" height="24" viewBox="0 0 34 28" aria-hidden="true"><path d="M2 14h22M13 3v22M30 3v22" stroke="#E4EEEE" stroke-width="3" fill="none" stroke-linecap="round"/></svg><span style="font-size: 20px; font-weight: 600">NoraH</span></a>
+    <a class="hd" href="N_Garde.dc.html" aria-label="MIHA, page de garde"><svg width="30" height="24" viewBox="0 0 34 28" aria-hidden="true"><path d="M2 14h22M13 3v22M30 3v22" stroke="#E4EEEE" stroke-width="3" fill="none" stroke-linecap="round"/></svg><span style="font-size: 20px; font-weight: 600">MIHA</span></a>
     <nav aria-label="Fil d'Ariane" style="display: flex; align-items: center; gap: 10px; margin-left: 12px; white-space: nowrap">
       <sc-for list="{{fil}}" as="f" hint-placeholder-count="2">
         <sc-if value="{{f.sep}}" hint-placeholder-val="{{ false }}"><svg width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 5h20M1 1v8M21 1v8" stroke="#E39A4B" stroke-width="1.2"/></svg></sc-if>

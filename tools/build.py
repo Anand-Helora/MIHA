@@ -1,4 +1,4 @@
-"""Générateur NoraH V3 : App.Formulas (FR), Scr_Menu, Scr_Recherche, transformation des écrans V2."""
+"""Générateur MIHA (ex-NoraH V3) : App.Formulas (FR), Scr_Menu, Scr_Recherche, transformation des écrans V2."""
 import re, os, glob, json, copy, sys
 import yaml
 sys.path.insert(0, os.path.dirname(__file__))
@@ -129,7 +129,9 @@ MENU = [  # Cle, Section, Ordre, Titre, Desc, Ico, Cible, Url, Pret
 
 def formulas_en():
     L_ = []
-    L_.append('//=========== NoraH V3 — socle design (palette, icônes, boutons SVG, menu) ===========')
+    L_.append('//=========== MIHA (ex-NoraH) : nom et signature de l\u2019application, à un seul endroit ===========')
+    L_.append('Appli = {Nom: "MIHA", Developpe: "Management de l\u2019Information Hélora Augmenté", Signature: "BIM, numérique et intelligence artificielle au service du patrimoine.", Editeur: "Helora BIM Support"};')
+    L_.append('//=========== MIHA — socle design (palette, icônes, boutons SVG, menu) ===========')
     def rec(P, V, nom):
         parts = []
         for k, v in P.items():
@@ -197,13 +199,13 @@ SEC_TITRES = {'locaux': 'Locaux', 'incendie': 'Sécurité incendie', 'entretien'
 
 
 def header(pfx, titre_fx, height=56, recherche=False, retour_menu=True, sec=None):
-    """Conteneur AutoLayout horizontal : sigle, NoraH, fil d'Ariane (cliquable vers la section), recherche, bascules, accueil."""
+    """Conteneur AutoLayout horizontal : sigle, nom de l'appli (Appli.Nom), fil d'Ariane (cliquable vers la section), recherche, bascules, accueil."""
     ch = []
     ch.append({f'{pfx}_imgSigle': C('Image@2.2.3', {
         'Image': '=HELORA_logo_sigle_neg', 'Height': '=32', 'Width': '=40', 'AlignInContainer': '=AlignInContainer.Center',
         'AccessibleLabel': '="Helora"', 'TabIndex': '=-1'})})
     ch.append({f'{pfx}_lblApp': C('Label@2.5.1', {
-        'Text': '="NoraH"', 'Color': '=gPal.Blanc', 'Font': "=Font.'Segoe UI'", 'FontWeight': '=FontWeight.Semibold',
+        'Text': '=Appli.Nom', 'Color': '=gPal.Blanc', 'Font': "=Font.'Segoe UI'", 'FontWeight': '=FontWeight.Semibold',
         'Size': '=15', 'Height': f'={height}', 'Width': '=74', 'PaddingLeft': '=8', 'TabIndex': '=-1'})})
     fil = {'Text': titre_fx, 'Color': '=gPal.SurMarque', 'Font': "=Font.'Segoe UI'", 'Size': '=11',
            'Height': f'={height}', 'FillPortions': '=1', 'LayoutMinWidth': '=200'}
@@ -332,7 +334,7 @@ def scr_menu():
             'ShowScrollbar': '=false', 'AccessibleLabel': '="Sections"'}, rail_tpl, 'Vertical')},
         {f'{P}_rectRailBord': C('Rectangle@2.3.0', {'X': '=232', 'Y': '=56', 'Width': '=1', 'Height': '=Parent.Height - 56', 'Fill': '=gPal.Trait'})},
         {f'{P}_lblVersion': C('Label@2.5.1', {
-            'Text': '="NoraH V3 · Helora BIM Support"', 'X': '=20', 'Y': '=Parent.Height - 40', 'Width': '=200', 'Height': '=28',
+            'Text': '=Appli.Nom & " · " & Appli.Editeur', 'X': '=20', 'Y': '=Parent.Height - 40', 'Width': '=200', 'Height': '=28',
             'Color': '=gPal.Encre2', 'Font': "=Font.'Segoe UI'", 'Size': '=10'})},
         {f'{P}_lblTitre': C('Label@2.5.1', {
             'Text': sec_titre, 'X': '=264', 'Y': '=80', 'Width': '=760', 'Height': '=40', 'Color': '=gPal.Encre',

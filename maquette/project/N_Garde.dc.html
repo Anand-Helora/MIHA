@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>NoraH · Page de garde animée</title>
+<title>MIHA · Page de garde animée</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -19,7 +19,7 @@ body{margin:0;background:#07212E}
 </helmet>
 <div style="position: relative; width: 1366px; height: 768px; overflow: hidden; font-family: 'Segoe UI', system-ui, sans-serif; background: #07212E; color: #FFFFFF">
   <img src="{{dessin}}" alt="" width="1366" height="768" style="position: absolute; left: 0; top: 0; display: block">
-  <h1 style="position: absolute; left: -9999px">HELORA NoraH : numérisation organisée de réalisation architecturale hospitalière. Gestion des locaux et des sites.</h1>
+  <h1 style="position: absolute; left: -9999px">HELORA MIHA : Management de l’Information Hélora Augmenté. BIM, numérique et intelligence artificielle au service du patrimoine.</h1>
   <div role="status" aria-live="polite" aria-label="{{statut}}" style="position: absolute; left: 139px; top: 596px; width: 342px">
     <div aria-hidden="true" style="height: 3px; background: #2F545F; border-radius: 2px; overflow: hidden"><div style="{{barre}}"></div></div>
     <p style="margin: 22px 0 0; display: flex; align-items: center; gap: 70px; font-size: 12px; letter-spacing: 3px; color: #8FA3AA">{{etat}}<span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 50%; background: #1F4A55"></span></p>
@@ -43,7 +43,8 @@ class Component extends DCLogic {
   this.setState({ n: 0 });
   [700, 1100, 1500, 1850, 2200, 2600].forEach((ms, i) => this.t.push(setTimeout(() => this.setState({ n: i + 1 }), ms)));
  }
- // La page de garde de Melina, reprise pour NoraH : un seul SVG plein écran (contrôle Image dans Power Apps).
+ // La page de garde de Melina, reprise pour MIHA (ex-NoraH) : un seul SVG plein écran (contrôle Image dans Power Apps).
+ // Le H centré du disque est celui d’Hélora, présent dans le nom MIHA.
  // Joué une fois au lancement, rien en boucle, mouvement réduit respecté.
  dessin(k) {
   const cx = 869, cy = 383, F = "font-family='Segoe UI, system-ui, sans-serif'";
@@ -86,7 +87,8 @@ class Component extends DCLogic {
   const ring = (r, o) => '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#2C7A78" stroke-opacity="' + o + '" stroke-width="1"/>';
   // Le sigle représente un H : une barre croisée par un premier trait, puis le second trait. Il est centré dans le disque.
   const x0 = cx - 34, g = 'M' + x0 + ' ' + cy + 'h56M' + (x0 + 28) + ' ' + (cy - 29) + 'v58M' + (x0 + 68) + ' ' + (cy - 29) + 'v58';
-  const puce = (y, t, c) => '<g class="' + c + '"><circle cx="142" cy="' + (y - 5) + '" r="2.6" fill="#3DDBAE"/><text x="157" y="' + y + '" ' + F + ' font-size="17" fill="#C3CED2">' + t + '</text></g>';
+  const ini = (l, reste) => '<tspan fill="#3DDBAE" font-weight="600">' + l + '</tspan>' + reste;
+  const ligne = (y, t, c) => '<text class="' + c + '" x="139" y="' + y + '" ' + F + ' font-size="18" fill="#C3CED2">' + t + '</text>';
   const s = '<svg xmlns="http://www.w3.org/2000/svg" width="1366" height="768" viewBox="0 0 1366 768"><!--' + k + '-->' + css +
    '<defs><radialGradient id="f" cx="' + cx + '" cy="' + cy + '" r="820" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#135658"/><stop offset=".45" stop-color="#0C3A45"/><stop offset="1" stop-color="#07212E"/></radialGradient>' +
    '<linearGradient id="d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3DDBAE"/><stop offset="1" stop-color="#189F7F"/></linearGradient></defs>' +
@@ -101,9 +103,11 @@ class Component extends DCLogic {
    pts + objets +
    '<rect class="r" x="139" y="176" width="46" height="3" rx="1.5" fill="#3DDBAE"/>' +
    '<text class="t1" x="136" y="277" ' + F + ' font-size="76" font-weight="700" letter-spacing="11" fill="#FFFFFF">HELORA</text>' +
-   '<text class="t2" x="133" y="372" ' + F + ' font-size="100" font-weight="300" fill="#3DDBAE">NoraH</text>' +
-   '<g class="t3"><text x="139" y="430" ' + F + ' font-size="27" fill="#FFFFFF">Gestion des locaux et des sites</text><path d="M139 456.5H481" stroke="#3B5964"/></g>' +
-   puce(498, 'Numérisation organisée', 't4') + puce(526, 'Réalisation architecturale', 't5') + puce(554, 'Hospitalière', 't6') +
+   '<text class="t2" x="133" y="372" ' + F + ' font-size="100" font-weight="300" letter-spacing="8" fill="#3DDBAE">MIHA</text>' +
+   // Le nom développé : les quatre initiales M, I, H, A ressortent dans la couleur du sigle.
+   '<g class="t3"><text x="139" y="426" ' + F + ' font-size="23" fill="#FFFFFF">' + ini('M', 'anagement de l’') + ini('I', 'nformation ') + ini('H', 'élora ') + ini('A', 'ugmenté') + '</text><path d="M139 452.5H655" stroke="#3B5964"/></g>' +
+   // La signature officielle, sur deux lignes.
+   ligne(494, 'BIM, numérique et intelligence artificielle', 't4') + ligne(522, 'au service du patrimoine.', 't5') +
    '</svg>';
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
  }

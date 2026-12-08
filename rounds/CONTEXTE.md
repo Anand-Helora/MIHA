@@ -1,4 +1,6 @@
-# NoraH V3 — dossier commun des tables rondes
+# MIHA (ex-NoraH V3) — dossier commun des tables rondes
+
+> Depuis le 8 décembre 2026 au soir, l'application s'appelle **MIHA** (Management de l'Information Hélora Augmenté). Les tables rondes T1 à T10 parlent encore de NoraH : ce sont des archives, on ne les réécrit pas. Les noms techniques (listes, écrans, dossiers) restent ceux d'origine. Voir `DECISIONS.md` §I.
 
 ## La mission (demande d'Anand Reckem, BIM Support, Helora)
 - NoraH V2 est une application **Power Apps canevas** interne à Helora (réseau hospitalier belge : sites Jolimont, Kennedy, Lobbes, Nivelles, etc.).

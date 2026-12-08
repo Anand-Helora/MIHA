@@ -59,3 +59,12 @@ Tableau blanc : https://claude.ai/artifact/N2sa2YHhJABHzA3Chw2Nft
 8. **Choix du pôle** : un pictogramme animé par pôle (tracé une fois).
 9. **Coupe** : bouton « Carte d'identité » qui ouvre les informations de la Liste des sites (code, catégorie, adresse, responsables, contacts, évacuation).
 10. **Menu** : composant `cmpMenu` (ouverture et fermeture au clic). L'ouverture au survol seul demanderait un composant de code (PCF) autorisé par l'administrateur.
+
+## I. Nouveau nom : MIHA (Anand, 8 décembre 2026, 18 h 16)
+Source : `rounds/T11/BRIEF_MIHA.md` (copie du brief d'Anand).
+1. **Nom** : MIHA, Management de l'Information Hélora Augmenté. **Signature** : « BIM, numérique et intelligence artificielle au service du patrimoine. » Le périmètre n'est plus seulement hospitalier : tous les pôles et tous les métiers d'Helora.
+2. **Ce qui change** : le nom affiché, en V3 seulement. Il est rangé dans la formule nommée `Appli` ({Nom, Developpe, Signature, Editeur}), et tout texte visible la lit. Un prochain changement de nom tient donc en une ligne. Également renommés : le nom et la description de l'appli dans Power Apps, et les maquettes (page de garde reprise).
+3. **Ce qui ne change pas** : V2 (production) ; noms des listes, des colonnes, des écrans, des contrôles et des flux ; identifiant de l'appli ; dossiers du dépôt (`/home/claude/norah`) ; clés techniques (`norahN` dans les maquettes).
+4. **Page de garde** : HELORA, puis MIHA, puis le nom développé (initiales M, I, H, A en vert), puis la signature sur deux lignes. Le H centré reste : c'est le H d'Hélora, présent dans MIHA.
+5. **Pas de fonction nouvelle** sur la seule base du brief : les ambitions (IA, langage naturel, tablette et téléphone, nouveaux métiers) vont dans la feuille de route.
+6. **Conflit relevé** : le brief demande ordinateur, tablette et smartphone, alors que G.7 dit « PC uniquement ». G.7 reste en vigueur tant qu'Anand n'a pas tranché.

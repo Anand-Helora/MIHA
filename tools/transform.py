@@ -28,7 +28,7 @@ SCREENS = {  # nom: (préfixe, fil d'Ariane, type d'en-tête)
 }
 FILE = lambda n: f"{ROOT}/src/screens/{re.sub(r'[^\w-]+', '_', n)}.pa.yaml"
 
-TXT = {'"Nora"': '"NoraH"', '"Inventory Site Exploitation"': '"Inventaire des locaux"',
+TXT = {'"Nora"': 'Appli.Nom', '"Inventory Site Exploitation"': '"Inventaire des locaux"',
        '"Inventory Site Exploitation change"': '"Inventaire des locaux · modification"', '"Helo-ise"': '"Heloise"',
        '"Upload"': '"Téléverser"', '"Update"': '"Mettre à jour"', '"Reset"': '"Réinitialiser"', '"Refresh"': '"Actualiser"',
        '"Load"': '"Charger"', '"Project"': '"Projet"', '"User :"': '"Utilisateur :"', '"collect"': '"Collecter"',

@@ -161,8 +161,8 @@ SITE_JS = '''
 '''
 
 if __name__ == '__main__':
-    ecrit('N_Pole.dc.html', page('NoraH · Choix du pôle', POLE_CORPS.replace('%%LIGNE%%', LIGNE), POLE_JS))
-    ecrit('N_Site.dc.html', page('NoraH · Choix du site', SITE_CORPS, SITE_JS))
+    ecrit('N_Pole.dc.html', page('MIHA · Choix du pôle', POLE_CORPS.replace('%%LIGNE%%', LIGNE), POLE_JS))
+    ecrit('N_Site.dc.html', page('MIHA · Choix du site', SITE_CORPS, SITE_JS))
 
 # ---------------------------------------------------------------- Coupe du site (commune aux métiers)
 COUPE_CORPS = f'''<div style="min-height: 768px; display: flex; flex-direction: column; {FONT}; background: #0E1B1D; color: #E4EEEE">
@@ -402,4 +402,4 @@ COUPE_JS = r'''
 '''
 
 if __name__ == '__main__':
-    ecrit('N_Coupe.dc.html', page('NoraH · Coupe du site', COUPE_CORPS, COUPE_JS))
+    ecrit('N_Coupe.dc.html', page('MIHA · Coupe du site', COUPE_CORPS, COUPE_JS))
