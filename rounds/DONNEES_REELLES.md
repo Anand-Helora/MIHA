@@ -111,3 +111,4 @@
   - CHT : T -1..5 · E 0
   - HDN : A -2..1
 - Extincteurs : les 296 sont à CHJ. Aucun autre site n'en a d'encodé.
+- **Source `TETRIS` de l'appli (vérifiée dans Studio, 8 décembre)** : elle pointe vers la liste SharePoint `/sites/masterplan/Lists/TETRIS` (6 037 éléments, créée le 28 mars 2025, dernière modification d'élément le 4 avril 2025 ; codes KEN/…, LNI/…, POL/…), et non vers HEL-ISE (57 244). L'import et la création en masse V2/V3 écrivent dans cette liste TETRIS. Question posée à Anand : doivent-ils écrire dans HEL-ISE ?
