@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>NoraH V3 · Ordre de mise en œuvre proposé</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.carte:hover{border-color:#044550}
+@keyframes trace{from{stroke-dashoffset:1000}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion: reduce){.tr{animation:none!important;stroke-dashoffset:0!important}}
+</style>
+</helmet>
+<div style="min-height: 768px; display: flex; flex-direction: column; font-family: 'Segoe UI', system-ui, sans-serif; background: #F3F6F6; color: #0F2A2F">
+  <header style="height: 72px; display: flex; align-items: center; gap: 16px; padding: 0 24px; background: #FFFFFF; border-bottom: 1px solid #D6E0E1">
+    <div style="display: flex; flex-direction: column; gap: 2px; flex: 1">
+      <h1 style="margin: 0; font-size: 22px; font-weight: 600">Ordre de mise en œuvre</h1>
+      <span style="font-size: 13px; color: #4A6166">Proposé par la table ronde T7 (plan, fiabilité, socle) · rien n'est collé dans Studio avant ta validation</span>
+    </div>
+    <span style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #4A6166"><svg width="40" height="10" viewBox="0 0 40 10" aria-hidden="true"><path d="M1 5h38M0 9l4-8M36 9l4-8" stroke="#B8610F" stroke-width="2" fill="none"/></svg>chemin critique</span>
+  </header>
+  <div style="flex: 1; display: flex; gap: 16px; padding: 16px 24px; align-items: flex-start; flex-wrap: wrap">
+    <div style="flex: 999 1 820px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+      <section aria-label="Étapes par vague" style="background: #FFFFFF; border: 1px solid #D6E0E1; border-radius: 8px; padding: 12px 14px 14px">
+        <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0 10px; font-size: 11px; font-weight: 600; color: #4A6166; margin-bottom: 6px">
+          <span>VAGUE 1</span><span>VAGUE 2</span><span>VAGUE 3</span><span>VAGUE 4</span><span>VAGUE 5</span><span>VAGUE 6</span><span>VAGUE 7</span>
+        </div>
+        <div style="position: relative">
+          <svg width="100%" height="14" viewBox="0 0 1000 14" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; left: 0; top: 37px; pointer-events: none"><path class="tr" d="M40 7H960M2 13l8-12M952 13l8-12" stroke="#B8610F" stroke-width="2" fill="none" stroke-dasharray="1000" style="animation: trace 1.1s ease-out both" vector-effect="non-scaling-stroke"/></svg>
+          <div role="list" style="position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: 88px 88px 88px; gap: 10px">
+            <sc-for list="{{cartes}}" as="c" hint-placeholder-count="12">
+              <button class="carte" role="listitem" onClick="{{c.pick}}" aria-pressed="{{c.sel}}" aria-label="{{c.aria}}" style="{{c.style}}">
+                <span style="display: flex; align-items: baseline; gap: 6px"><span style="font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums">{{c.num}}</span><span style="font-size: 12px; font-weight: 600; line-height: 1.2">{{c.titre}}</span></span>
+                <span style="font-size: 11px; color: #4A6166">{{c.apres}}</span>
+                <span style="margin-top: auto; display: flex; align-items: center; gap: 6px; font-size: 11px; color: #4A6166"><span style="display: flex; gap: 2px"><span style="{{c.r1}}"></span><span style="{{c.r2}}"></span><span style="{{c.r3}}"></span></span>risque {{c.risque}}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </section>
+      <section aria-label="Détail de l'étape" aria-live="polite" style="background: #FFFFFF; border: 1px solid #D6E0E1; border-radius: 8px; padding: 14px 18px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 28px">
+        <h2 style="grid-column: 1 / -1; margin: 0 0 4px; font-size: 16px; font-weight: 600">{{d.num}} · {{d.titre}} <span style="font-size: 12px; font-weight: 400; color: #4A6166">{{d.ecran}}</span></h2>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 11px; font-weight: 600; color: #4A6166">LIVRABLE</span>
+          <sc-for list="{{d.livrable}}" as="l" hint-placeholder-count="3"><span style="font-size: 13px; line-height: 1.4; display: flex; gap: 8px"><span style="color: #007A75">–</span>{{l}}</span></sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 11px; font-weight: 600; color: #4A6166">ACCEPTÉ SI</span>
+          <sc-for list="{{d.accepte}}" as="a" hint-placeholder-count="3"><span style="font-size: 13px; line-height: 1.4; display: flex; gap: 8px"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="flex-shrink: 0; margin-top: 4px"><rect x="1" y="1" width="10" height="10" fill="none" stroke="#4A6166" stroke-width="1.2"/></svg>{{a}}</span></sc-for>
+        </div>
+      </section>
+    </div>
+    <aside aria-label="Décisions attendues" style="flex: 1 1 320px; max-width: 360px; min-width: 300px; display: flex; flex-direction: column; gap: 12px">
+      <section style="background: #FFFFFF; border: 1px solid #D6E0E1; border-radius: 8px; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-size: 14px; font-weight: 600">Tes décisions · bloquantes</h2>
+        <sc-for list="{{bloquantes}}" as="q" hint-placeholder-count="3">
+          <div style="display: flex; gap: 10px; font-size: 13px; line-height: 1.4"><span style="width: 10px; height: 10px; margin-top: 5px; flex-shrink: 0; border: 1.5px solid #B8610F; box-sizing: border-box; background: linear-gradient(90deg, #B8610F 50%, transparent 50%)"></span><span>{{q.t}} <span style="color: #4A6166">· bloque {{q.b}}</span></span></div>
+        </sc-for>
+        <h2 style="margin: 6px 0 0; font-size: 14px; font-weight: 600">Non bloquantes</h2>
+        <sc-for list="{{libres}}" as="q" hint-placeholder-count="3">
+          <div style="display: flex; gap: 10px; font-size: 13px; line-height: 1.4"><span style="width: 10px; height: 10px; margin-top: 5px; flex-shrink: 0; border: 1.5px dashed #4A6166; box-sizing: border-box"></span><span>{{q}}</span></div>
+        </sc-for>
+      </section>
+      <section style="background: #FFFFFF; border: 1px solid #D6E0E1; border-radius: 8px; padding: 14px 18px; display: flex; flex-direction: column; gap: 8px; font-size: 12px; line-height: 1.45">
+        <h2 style="margin: 0; font-size: 14px; font-weight: 600">À chaque collage</h2>
+        <span>Version nommée avant, comparaison du YAML relu après : un seul écart sur un champ ou une source, on restaure la version, sans retouche.</span>
+        <span>Un écran qui écrit reste hors du menu tant que sa recette n'est pas verte. Recette sur la copie TETRIS ; HEL-ISE reste en lecture.</span>
+        <span style="color: #4A6166">V2 et les listes SharePoint ne sont pas touchées.</span>
+      </section>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":768}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sel: '0b' }; }
+  renderVals() {
+    const E = {
+      '0a': { titre: 'Garde-fous', ecran: 'outils, avant tout collage', col: 1, row: 2, apres: 'en premier', risque: 'faible', crit: false,
+        livrable: ['Version nommée « avant-<écran> » avant chaque collage', 'compare_collage.py : relit l\'écran collé et compte les écarts (ThisItem, DataField, sources, événements)', 'Seuil : 1 écart = restaurer'],
+        accepte: ['Comparateur testé sur Scr_Menu sans écriture', 'Les 15 colonnes réattribuées par Studio sont retrouvées'] },
+      '0b': { titre: 'Correctifs', ecran: 'écrans V3 actuels', col: 1, row: 2, apres: 'après 0a', risque: 'moyen', crit: false,
+        livrable: ['Recherche : extincteurs filtrés par Titre ou BU', 'Documents : un indice ne s\'accroche plus au mauvais document (critique)', 'ISE : agrandir le PDF ne perd plus la saisie ; Annuler vide le formulaire', 'Verrous sur les boutons qui écrivent ; erreurs affichées ; Import refusé au-delà de 2 000 lignes'],
+        accepte: ['« CHJ/A/N00 » rend 4 extincteurs (0 aujourd\'hui)', 'Créer A puis 2 indices sur B : les deux liés à B, lettres B puis C', 'Double appui sur Écrire : une seule version SharePoint'] },
+      '0c': { titre: 'Essai Data Grid', ecran: 'écran jetable', col: 1, row: 3, apres: 'en premier', risque: 'faible', crit: false,
+        livrable: ['Data Grid sur une collection, dans un écran d\'essai supprimé ensuite', 'Mesure : thème sombre, clavier, sélection, plafond de lignes, durée'],
+        accepte: ['Verdict écrit : Data Grid ou galerie pour 4, 6 et 7', 'Si échec : repli galerie (ta décision)'] },
+      '1': { titre: 'Socle', ecran: 'App.Formulas', col: 1, row: 1, apres: 'en premier', risque: 'faible', crit: true,
+        livrable: ['6 types (UDT) : TLoc, TSignal, TEtage, TAlerte, TExt…', '11 fonctions pures (UDF) : Repere, NiveauSecurite, DalleSvg, SilhouetteSvg, CoteSvg…', 'Collection colExt (296 extincteurs) ; ajouts seulement'],
+        accepte: ['Repere("CHJ/A/00/004/EXTIN01") donne BU CHJ/A/N00, local 4', 'Files : Défaut 172, Expiré 121, « 1 sur 296 »', '15 tests du socle à true dans Studio'] },
+      '2': { titre: 'Composants', ecran: 'cmpEntete, cmpCartouche, cmpBandeauLocal, cmpCoupe', col: 2, row: 1, apres: 'après 1', risque: 'moyen', crit: true,
+        livrable: ['En-tête 56 px avec repère, thème et animations', 'Cartouche 64 px (lieu, fil, actions)', 'Coupe du bloc réutilisée par 3 écrans'],
+        accepte: ['Entrée sur « CHJ/A/N00 » pose le lieu', 'La bascule change le thème', 'Repli prévu : conteneurs si un composant résiste'] },
+      '3': { titre: 'Accueil « À traiter »', ecran: 'Scr_Menu', col: 3, row: 1, apres: 'après 1, 2', risque: 'faible', crit: true,
+        livrable: ['Files Défaut, Expiré, À compléter, Modifiés', 'Bande de complétude, Reprendre, Mes sites'],
+        accepte: ['Effectifs égaux aux vues SharePoint du jour', '2 requêtes, 0 avertissement de délégation', '« Liste non lue » si la lecture échoue'] },
+      '4': { titre: 'Recherche', ecran: 'Scr_Recherche', col: 3, row: 2, apres: 'après 0c, 1, 2', risque: 'faible', crit: false,
+        livrable: ['Repère compris par Repere()', 'Onglets Locaux, Extincteurs, Documents avec effectifs', 'Data Grid (ou galerie)'],
+        accepte: ['Résultat unique + Entrée ouvre la cible', '1 requête par saisie (2 aujourd\'hui)'] },
+      '5': { titre: 'Extincteurs et coupe', ecran: 'Scr_SIPP_Extincteur', col: 4, row: 1, apres: 'après 1, 2, 3', risque: 'moyen', crit: true,
+        livrable: ['Coupe avec calque Extincteurs', 'Files Défaut, Expiré, Sans date ; fiche avec photo', 'Écriture V3 reprise telle quelle'],
+        accepte: ['Rangée A/N00 : « 4 extincteurs dont 4 en défaut »', 'Rangée A/S-3 : 15 sur 19', '109 → 60 contrôles'] },
+      '7': { titre: 'Documents', ecran: 'Scr_Doc_Mngt', col: 4, row: 2, apres: 'après 0b, 0c, 1, 2', risque: 'moyen', crit: false,
+        livrable: ['Même gabarit : Combobox, Data Grid, versions', 'Écritures V3 avec le correctif d\'indice'],
+        accepte: ['L\'ancien indice n\'est retiré qu\'après succès', '140 → 90 contrôles'] },
+      '6': { titre: 'Inventaire, fiche 360', ecran: 'Scr_ISE', col: 5, row: 1, apres: 'après 0c, 2, 5', risque: 'élevé', crit: true,
+        livrable: ['Coupe reprise, Data Grid des locaux de l\'étage', 'Fiche à 4 onglets : Identité, Éléments, Sécurité, Documents', '« Modifier » ouvre encore le formulaire V3'],
+        accepte: ['CHJ/A/N00 = effectif de la vue SharePoint', 'Sécurité de CHJ/A/N00/004 montre ses 2 extincteurs', '1 requête par étage ; 142 → 80 contrôles'] },
+      '8': { titre: 'Écrire, c\'est relire', ecran: 'Scr_ISE, puis Extincteurs', col: 6, row: 1, apres: 'après 5, 6', risque: 'élevé', crit: true,
+        livrable: ['Panneau Avant → Après', 'Bouton verrouillé pendant l\'écriture', 'Relecture de Modifié avant et après'],
+        accepte: ['A puis B écrivent le même local : B refusé, avec le nom de A', 'Mode avion : message, rien d\'écrit', 'Recette sur TETRIS, puis HEL-ISE avec ton accord'] },
+      '9': { titre: 'Écrans isolés', ecran: 'Import, Heloise, Création en masse, Constat', col: 7, row: 1, apres: 'après 2, 8 et tes réponses', risque: 'élevé', crit: true,
+        livrable: ['En-tête commun partout', 'Heloise : numéro pris après création (plus de doublon)', 'Import : bilan sur place, lignes refusées listées'],
+        accepte: ['3 demandes Heloise : numéros distincts, même numéro dans le PDF', 'Import de 10 lignes : 8 mises à jour, 2 motifs affichés'] }
+    };
+    const barre = (on) => 'width: 4px; height: 10px; background: ' + (on ? '#4A6166' : '#D6E0E1') + ';';
+    const niv = { 'faible': 1, 'moyen': 2, 'élevé': 3 };
+    const ordre = ['1', '2', '3', '5', '6', '8', '9', '0a', '0b', '0c', '4', '7'];
+    const pos = { '0a': [1, 2], '0b': [2, 2], '0c': [1, 3], '4': [3, 2], '7': [4, 2] };
+    const cartes = ordre.map(k => {
+      const e = E[k], sel = k === this.state.sel, p = pos[k] || [e.col, 1];
+      const span = k === '7' ? ' / span 2' : '';
+      const n = niv[e.risque];
+      return { num: k, titre: e.titre, apres: e.apres, risque: e.risque, sel: sel ? 'true' : 'false',
+        aria: 'Étape ' + k + ', ' + e.titre + ', ' + e.apres + ', risque ' + e.risque + (e.crit ? ', chemin critique' : ''),
+        r1: barre(n >= 1), r2: barre(n >= 2), r3: barre(n >= 3),
+        style: 'grid-column: ' + p[0] + span + '; grid-row: ' + p[1] + '; display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; text-align: left; cursor: pointer; font-family: Segoe UI, system-ui, sans-serif; color: #0F2A2F; border-radius: 6px; box-sizing: border-box; min-width: 0; ' +
+          (sel ? 'background: #E6F4F3; border: 2px solid #044550;' : e.crit ? 'background: #FFFFFF; border: 1px solid #B8610F;' : 'background: #FFFFFF; border: 1px solid #D6E0E1;'),
+        pick: () => this.setState({ sel: k }) };
+    });
+    const e = E[this.state.sel];
+    return {
+      cartes,
+      d: { num: this.state.sel, titre: e.titre, ecran: e.ecran, livrable: e.livrable, accepte: e.accepte },
+      bloquantes: [
+        { t: 'Repli en galerie si l\'essai Data Grid échoue', b: '4, 6, 7' },
+        { t: 'Fiches TEST et accord pour écrire dans HEL-ISE et les autres listes', b: 'les recettes de 7, 8, 9' },
+        { t: 'Ajouter une colonne Motif aux extincteurs', b: 'le motif saisi en 8' }
+      ],
+      libres: ['Seuil d\'échéance : 60 ou 90 jours (295 dates manquent)', 'Champs obligatoires du contrôle d\'étage', 'Type de la colonne Expiré? et code site BUI, vérifiés en 0']
+    };
+  }
+}
+</script>
+</body>
+</html>

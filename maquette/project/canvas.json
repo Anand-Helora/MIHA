@@ -1,1 +1,233 @@
-{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-08T11:05:00Z"},"title":"NoraH — maquette de modernisation","launch":{"view":"canvas"},"pages":[],"boards":{"Main.dc.html":{"x":0,"y":0,"w":1366,"h":768,"title":"1 · Accueil","expand":"fill","is_interactive":true},"Recherche.dc.html":{"x":1446,"y":0,"w":1366,"h":768,"title":"2 · Recherche par code","expand":"fill","is_interactive":true},"Inventaire.dc.html":{"x":0,"y":888,"w":1366,"h":768,"title":"3 · Inventaire des locaux","expand":"fill","is_interactive":true},"Extincteurs.dc.html":{"x":1446,"y":888,"w":1366,"h":768,"title":"4 · Extincteurs","expand":"fill","is_interactive":true},"Documents.dc.html":{"x":0,"y":1776,"w":1366,"h":768,"title":"5 · Documents du local","expand":"fill","is_interactive":true},"InventaireSombre.dc.html":{"x":1446,"y":1776,"w":1366,"h":768,"title":"6 · Inventaire, thème sombre","expand":"fill","is_interactive":true}},"order":["Main.dc.html","Recherche.dc.html","Inventaire.dc.html","Extincteurs.dc.html","Documents.dc.html","InventaireSombre.dc.html"],"notes":{"titre":{"x":0,"y":-300,"text":"NoraH — feuille technique cotée","kind":"title1","maxW":2812},"archi":{"x":2892,"y":0,"w":420,"size":"m","fill":"teal","text":"Socle commun (Power Apps)\n\nComposants : cmpEntete (marque, fil d'Ariane cliquable, recherche, thème, animations, accueil) ; cmpContexte (Pôle › Site › Bloc › Étage, libellés, Pôle et Étage facultatifs, écrit gCtx) ; cmpEtat (vide, chargement par trait de cote, erreur annoncée).\n\nTypes (UDT) : TLoc {Pole, Site, Bloc, Etage, Titre} ; TColonne {Cle, Libelle, Largeur, Align} ; TEcheance {Texte, Niveau}.\n\nFonctions (UDF) : Echeance(date) : TEcheance ; BadgeSvg(texte, niveau) ; CoteSvg(largeur, anim) ; FilAriane(TLoc).\n\nContrôles modernes : Combobox (listes), Tab list, Text input, Button, Badge, Data Grid (inventaire et recherche, après essai sur SharePoint). Galeries gardées pour les listes avec photo ou badge.\n\nAucune boucle infinie : le chargement est un trait de cote tracé une fois."},"note_inv":{"x":2892,"y":888,"w":420,"size":"m","fill":"orange","text":"Inventaire et extincteurs\n\nGabarit liste + fiche : liste 902 px, fiche 400 px, 0 défilement horizontal à 1366 px.\n\nLes colonnes de localisation (Pôle, Site, Bloc, Étage, BU) quittent le tableau : elles sont déjà dans la barre de contexte.\n\nL'édition n'est plus cachée derrière l'icône agrandir : bouton Modifier explicite, Enregistrer désactivé pendant l'écriture.\n\nExtincteurs : statut en badge, échéance calculée (« dans 43 j », « échu depuis 12 j »), onglets de statut avec effectifs réels."},"note_doc":{"x":2892,"y":1776,"w":420,"size":"m","fill":"blue","text":"Documents et thème sombre\n\nFiltres documentaires empilés à gauche, libellés ; la localisation vient de la barre de contexte.\n\nLe nom du site n'est plus répété sur chaque ligne ; l'indice courant est un badge.\n\nThème sombre : mêmes jetons gPal, aucune couleur en dur, champs de saisie clairs."}},"designSystems":[]}
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-08T11:05:00Z"
+ },
+ "title": "NoraH — maquette de modernisation",
+ "launch": {
+  "view": "canvas",
+  "page": "p2"
+ },
+ "pages": [
+  {
+   "id": "p2",
+   "name": "Proposition 2 · Relevé"
+  },
+  {
+   "id": "p1",
+   "name": "Proposition 1 · table 4"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1366,
+   "h": 768,
+   "title": "1 · Accueil",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "p1"
+  },
+  "Recherche.dc.html": {
+   "x": 1446,
+   "y": 0,
+   "w": 1366,
+   "h": 768,
+   "title": "2 · Recherche par code",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "p1"
+  },
+  "Inventaire.dc.html": {
+   "x": 0,
+   "y": 888,
+   "w": 1366,
+   "h": 768,
+   "title": "3 · Inventaire des locaux",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "p1"
+  },
+  "Extincteurs.dc.html": {
+   "x": 1446,
+   "y": 888,
+   "w": 1366,
+   "h": 768,
+   "title": "4 · Extincteurs",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "p1"
+  },
+  "Documents.dc.html": {
+   "x": 0,
+   "y": 1776,
+   "w": 1366,
+   "h": 768,
+   "title": "5 · Documents du local",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "p1"
+  },
+  "InventaireSombre.dc.html": {
+   "x": 1446,
+   "y": 1776,
+   "w": 1366,
+   "h": 768,
+   "title": "6 · Inventaire, thème sombre",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "p1"
+  },
+  "R_Accueil.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1366,
+   "h": 768,
+   "title": "1 · Accueil « À traiter »",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "p2"
+  },
+  "R_Inventaire.dc.html": {
+   "x": 1446,
+   "y": 0,
+   "w": 1366,
+   "h": 768,
+   "title": "2 · Inventaire : coupe, Data Grid, fiche 360",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "p2"
+  },
+  "R_Extincteurs.dc.html": {
+   "x": 0,
+   "y": 888,
+   "w": 1366,
+   "h": 768,
+   "title": "3 · Extincteurs : calque de la coupe, file, fiche",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "p2"
+  },
+  "R_Relecture.dc.html": {
+   "x": 1446,
+   "y": 888,
+   "w": 1366,
+   "h": 768,
+   "title": "4 · Écrire, c'est relire",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "p2"
+  },
+  "R_Recherche.dc.html": {
+   "x": 0,
+   "y": 1776,
+   "w": 1366,
+   "h": 768,
+   "title": "5 · Recherche par repère",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "p2"
+  },
+  "R_InventaireSombre.dc.html": {
+   "x": 1446,
+   "y": 1776,
+   "w": 1366,
+   "h": 768,
+   "title": "6 · Inventaire, thème sombre « espace objet »",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "p2"
+  },
+  "R_Ordre.dc.html": {
+   "x": 2892,
+   "y": 0,
+   "w": 1366,
+   "h": 768,
+   "title": "7 · Ordre de mise en œuvre (table ronde T7)",
+   "expand": "fill",
+   "is_interactive": true,
+   "page": "p2"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Recherche.dc.html",
+  "Inventaire.dc.html",
+  "Extincteurs.dc.html",
+  "Documents.dc.html",
+  "InventaireSombre.dc.html",
+  "R_Accueil.dc.html",
+  "R_Inventaire.dc.html",
+  "R_Extincteurs.dc.html",
+  "R_Relecture.dc.html",
+  "R_Recherche.dc.html",
+  "R_InventaireSombre.dc.html",
+  "R_Ordre.dc.html"
+ ],
+ "notes": {
+  "titre": {
+   "x": 0,
+   "y": -300,
+   "text": "NoraH — feuille technique cotée",
+   "kind": "title1",
+   "maxW": 2812,
+   "page": "p1"
+  },
+  "archi": {
+   "x": 2892,
+   "y": 0,
+   "w": 420,
+   "size": "m",
+   "fill": "teal",
+   "text": "Socle commun (Power Apps)\n\nComposants : cmpEntete (marque, fil d'Ariane cliquable, recherche, thème, animations, accueil) ; cmpContexte (Pôle › Site › Bloc › Étage, libellés, Pôle et Étage facultatifs, écrit gCtx) ; cmpEtat (vide, chargement par trait de cote, erreur annoncée).\n\nTypes (UDT) : TLoc {Pole, Site, Bloc, Etage, Titre} ; TColonne {Cle, Libelle, Largeur, Align} ; TEcheance {Texte, Niveau}.\n\nFonctions (UDF) : Echeance(date) : TEcheance ; BadgeSvg(texte, niveau) ; CoteSvg(largeur, anim) ; FilAriane(TLoc).\n\nContrôles modernes : Combobox (listes), Tab list, Text input, Button, Badge, Data Grid (inventaire et recherche, après essai sur SharePoint). Galeries gardées pour les listes avec photo ou badge.\n\nAucune boucle infinie : le chargement est un trait de cote tracé une fois.",
+   "page": "p1"
+  },
+  "note_inv": {
+   "x": 2892,
+   "y": 888,
+   "w": 420,
+   "size": "m",
+   "fill": "orange",
+   "text": "Inventaire et extincteurs\n\nGabarit liste + fiche : liste 902 px, fiche 400 px, 0 défilement horizontal à 1366 px.\n\nLes colonnes de localisation (Pôle, Site, Bloc, Étage, BU) quittent le tableau : elles sont déjà dans la barre de contexte.\n\nL'édition n'est plus cachée derrière l'icône agrandir : bouton Modifier explicite, Enregistrer désactivé pendant l'écriture.\n\nExtincteurs : statut en badge, échéance calculée (« dans 43 j », « échu depuis 12 j »), onglets de statut avec effectifs réels.",
+   "page": "p1"
+  },
+  "note_doc": {
+   "x": 2892,
+   "y": 1776,
+   "w": 420,
+   "size": "m",
+   "fill": "blue",
+   "text": "Documents et thème sombre\n\nFiltres documentaires empilés à gauche, libellés ; la localisation vient de la barre de contexte.\n\nLe nom du site n'est plus répété sur chaque ligne ; l'indice courant est un badge.\n\nThème sombre : mêmes jetons gPal, aucune couleur en dur, champs de saisie clairs.",
+   "page": "p1"
+  },
+  "p2_titre": {
+   "x": 0,
+   "y": -300,
+   "text": "NoraH — Relevé : on relève le bâtiment, on cote ce qui appelle une action",
+   "kind": "title1",
+   "maxW": 2812,
+   "page": "p2"
+  },
+  "p2_concept": {
+   "x": -520,
+   "y": 0,
+   "w": 440,
+   "size": "m",
+   "fill": "teal",
+   "page": "p2",
+   "text": "Concept « Relevé » (tables rondes 5 à 7, ECC)\n\nAccueil : une file de travail, pas un menu. Effectifs réels lus dans SharePoint : 172 extincteurs en défaut (150 Nok, 22 disparus), 121 expirés, 295 sans date.\n\nNavigation spatiale : la coupe du site (une colonne par bloc, une dalle par étage) remplace les listes Bloc et Étage ; le clavier garde un Combobox.\n\nLe code est l'adresse : le champ Repère de l'en-tête lit un local, un étage, un extincteur ou un document.\n\nTrois signes de dessin : la cote chaude (sélection, attention), le repère de niveau (étage actif), le trait interrompu (à compléter)."
+  },
+  "p2_grammaire": {
+   "x": -520,
+   "y": 888,
+   "w": 440,
+   "size": "m",
+   "fill": "orange",
+   "page": "p2",
+   "text": "Grammaire de sécurité (forme + mot, jamais la couleur seule)\n\nDéfaut : carré plein, rouge (Nok, Disparu).\nÉchéance : demi-carré, chaud (Expiré?, puis seuil de jours quand les dates existeront).\nÀ compléter : contour pointillé (valeur vide).\nRepère : losange (amiante, RX, produit dangereux, degrés de protection) — jamais rouge.\n\nÉcrire, c'est relire : panneau Avant → Après, bouton qui nomme l'acte, conflit détecté sur « Modifié »."
+  }
+ },
+ "designSystems": []
+}

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>NoraH · Recherche par repère</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#007A75}a:hover{color:#044550}
+.ic:hover{background:#06363F}
+.ligne:hover{background:#EEF4F4}
+.sub:hover{background:#EEF4F4}
+.tab:hover{color:#0F2A2F}
+</style>
+</helmet>
+<div style="min-height: 768px; display: flex; flex-direction: column; font-family: 'Segoe UI', system-ui, sans-serif; background: #F3F6F6; color: #0F2A2F">
+  %%ENTETE%%
+  %%CARTOUCHE%%
+  <div style="flex: 1; display: flex; gap: 16px; padding: 16px 24px; flex-wrap: wrap; align-items: flex-start">
+    <section aria-label="Résultats" style="flex: 999 1 640px; min-width: 0; background: #FFFFFF; border: 1px solid #D6E0E1; border-radius: 8px; overflow: hidden">
+      <div style="display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid #D6E0E1; flex-wrap: wrap">
+        <span style="font-size: 11px; font-weight: 600; color: #4A6166; margin-right: 4px">LU COMME</span>
+        <sc-for list="{{lecture}}" as="x" hint-placeholder-count="4">
+          <span style="height: 24px; display: flex; align-items: center; gap: 6px; padding: 0 8px; border: 1px solid #D6E0E1; border-radius: 4px; font-size: 12px"><span style="color: #4A6166">{{x.k}}</span><span style="font-weight: 600">{{x.v}}</span></span>
+        </sc-for>
+      </div>
+      <div role="tablist" aria-label="Familles de résultats" style="display: flex; gap: 22px; padding: 0 16px; border-bottom: 1px solid #D6E0E1">
+        <sc-for list="{{onglets}}" as="o" hint-placeholder-count="3">
+          <button class="tab" role="tab" aria-selected="{{o.sel}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.lib}}</button>
+        </sc-for>
+      </div>
+      <sc-if value="{{isLoc}}" hint-placeholder-val="{{ true }}">
+        <div role="grid" aria-label="Locaux de CHJ/A/N00" aria-rowcount="201">
+          <div role="row" style="display: grid; grid-template-columns: 150px minmax(0, 1.2fr) minmax(0, 1.3fr) 80px 110px 100px; height: 34px; align-items: center; background: #F3F6F6; border-bottom: 1px solid #D6E0E1; font-size: 11px; font-weight: 600; color: #4A6166">
+            <span role="columnheader" aria-sort="ascending" style="padding-left: 16px; display: flex; align-items: center; gap: 4px">Code<svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true"><path d="M1 6l3-4 3 4" stroke="#4A6166" stroke-width="1.4" fill="none"/></svg></span>
+            <span role="columnheader">Nom</span><span role="columnheader">Service</span><span role="columnheader" style="text-align: right; padding-right: 12px">m²</span><span role="columnheader">Type de local</span><span role="columnheader">Sol</span>
+          </div>
+          <sc-for list="{{locaux}}" as="r" hint-placeholder-count="12">
+            <a class="ligne" role="row" href="R_Inventaire.dc.html" style="display: grid; grid-template-columns: 150px minmax(0, 1.2fr) minmax(0, 1.3fr) 80px 110px 100px; height: 32px; align-items: center; border-bottom: 1px solid #E6EDEE; font-size: 13px; color: #0F2A2F; text-decoration: none">
+              <span role="gridcell" style="padding-left: 16px; font-variant-numeric: tabular-nums">{{r.code}}</span><span role="gridcell">{{r.nom}}</span><span role="gridcell" style="color: #4A6166">{{r.service}}</span><span role="gridcell" style="text-align: right; padding-right: 12px; font-variant-numeric: tabular-nums">{{r.m2}}</span><span role="gridcell" style="{{r.tStyle}}">{{r.type}}</span><span role="gridcell" style="{{r.sStyle}}">{{r.sol}}</span>
+            </a>
+          </sc-for>
+          <div style="height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 16px; font-size: 11px; color: #4A6166">12 premiers sur 201 · Data Grid sur la collection colLocaux, chargée par StartsWith(Titre) (colonne indexée)</div>
+        </div>
+      </sc-if>
+      <sc-if value="{{isExt}}" hint-placeholder-val="{{ false }}">
+        <div role="grid" aria-label="Extincteurs de CHJ/A/N00">
+          <div role="row" style="display: grid; grid-template-columns: 110px 190px minmax(0, 1fr) 90px minmax(0, 1fr); height: 34px; align-items: center; background: #F3F6F6; border-bottom: 1px solid #D6E0E1; font-size: 11px; font-weight: 600; color: #4A6166">
+            <span role="columnheader" style="padding-left: 16px">Signal</span><span role="columnheader">Code</span><span role="columnheader">Local</span><span role="columnheader">Type</span><span role="columnheader">Motif</span>
+          </div>
+          <sc-for list="{{exts}}" as="e" hint-placeholder-count="4">
+            <a class="ligne" role="row" href="R_Extincteurs.dc.html" style="display: grid; grid-template-columns: 110px 190px minmax(0, 1fr) 90px minmax(0, 1fr); height: 40px; align-items: center; border-bottom: 1px solid #E6EDEE; font-size: 13px; color: #0F2A2F; text-decoration: none">
+              <span role="gridcell" style="padding-left: 16px; display: flex; align-items: center; gap: 8px; font-weight: 600"><span style="width: 10px; height: 10px; background: #B3261E"></span>Nok</span><span role="gridcell" style="font-variant-numeric: tabular-nums">{{e.code}}</span><span role="gridcell">{{e.local}}</span><span role="gridcell">{{e.type}}</span><span role="gridcell">{{e.motif}}</span>
+            </a>
+          </sc-for>
+          <div style="height: 34px; display: flex; align-items: center; padding: 0 16px; font-size: 11px; color: #4A6166">Trouvés par le BU (CHJ/A/N00) et non par le code : l'étage y est écrit « 00 ».</div>
+        </div>
+      </sc-if>
+      <sc-if value="{{isDoc}}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 28px 16px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: #4A6166">
+          <svg width="220" height="12" viewBox="0 0 220 12" aria-hidden="true"><path d="M4 6h212M0 11l6-10M214 11l6-10" stroke="#007A75" stroke-width="1.5" fill="none" stroke-dasharray="6 5"/></svg>
+          <span>Les documents PRISME de CHJ/A/N00 se chargent à l'ouverture de l'onglet, pas avant : la recherche reste rapide pour les deux autres familles.</span>
+          <span style="font-size: 11px">Un code de document (par exemple PEXP-PO2-SCH-SEC-EVA-BUI-A-N00) tapé dans le repère ouvre directement cet onglet.</span>
+        </div>
+      </sc-if>
+    </section>
+    <aside aria-label="Codes reconnus" style="flex: 1 1 300px; max-width: 340px; min-width: 280px; background: #FFFFFF; border: 1px solid #D6E0E1; border-radius: 8px; padding: 14px 18px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 14px; font-weight: 600">Le repère comprend</h2>
+      <sc-for list="{{regles}}" as="g" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; gap: 2px; padding-bottom: 10px; border-bottom: 1px solid #E6EDEE">
+          <span style="font-size: 13px; font-variant-numeric: tabular-nums; font-weight: 600; overflow-wrap: anywhere">{{g.ex}}</span>
+          <span style="font-size: 12px; color: #4A6166">{{g.lu}}</span>
+        </div>
+      </sc-for>
+      <span style="font-size: 11px; color: #4A6166">Majuscules et espaces corrigés (« chj/a/n00 » suffit). Une seule fonction, Repere(), lit tous ces codes dans l'application.</span>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":768}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 0 }; }
+  renderVals() {
+    const tab = this.state.tab;
+    const libs = ['Locaux · 201', 'Extincteurs · 4', 'Documents'];
+    const onglets = libs.map((lib, i) => ({ lib, sel: i === tab ? 'true' : 'false', pick: () => this.setState({ tab: i }),
+      style: 'height: 40px; border: 0; background: transparent; padding: 0; cursor: pointer; font: ' + (i === tab ? '600 ' : '') + '13px Segoe UI, system-ui, sans-serif; color: ' + (i === tab ? '#0F2A2F' : '#4A6166') + '; border-bottom: 3px solid ' + (i === tab ? '#044550' : 'transparent') + ';' }));
+    const vide = 'font-size: 11px; color: #4A6166; font-style: italic;';
+    const L = [['003', 'asc', 'Circulation verticale', '6,5', 'Ascenseur', 'Carrelage'], ['004', 'sas ascenseur', 'circulation', '41,2', 'Couloir', 'Tapis'],
+      ['005', 'logette', 'circulation', '2,4', '', 'Bois'], ['006', 'ascenseur', 'circulation', '4,1', '', 'Béton'], ['007', 'ascenseur', 'circulation', '6,2', '', 'Moquette'],
+      ['008', 'ascenseur', 'circulation', '5,9', '', ''], ['009', 'gaine technique', 'zone technique', '1,3', '', ''], ['010', 'palier escalier', 'circulation', '34,2', '', ''],
+      ['011', 'escalier', 'circulation', '22,1', '', ''], ['012', 'gaine technique', 'zone technique', '1,6', '', ''], ['013', 'couloir', 'unité soins intensifs', '68,4', '', ''],
+      ['015', 'salle d’attente USI', 'unité soins intensifs', '13,1', '', '']];
+    const locaux = L.map(d => ({ code: 'CHJ/A/N00/' + d[0], nom: d[1], service: d[2], m2: d[3], type: d[4] || 'à compléter', sol: d[5] || 'à compléter',
+      tStyle: d[4] ? '' : vide, sStyle: d[5] ? '' : vide }));
+    const exts = [['CHJ/A/00/004/EXTIN01', '004 · sas ascenseur', 'Mousse', 'Benor inconnu'], ['CHJ/A/00/004/EXTIN02', '004 · sas ascenseur', 'Mousse', 'Benor illisible'],
+      ['CHJ/A/00/013/EXTIN03', '013 · couloir USI', 'CO2', 'Expiré'], ['CHJ/A/00/028/EXTIN04', '028 · couloir USI', 'CO2', 'Expiré']].map(d => ({ code: d[0], local: d[1], type: d[2], motif: d[3] }));
+    return {
+      onglets, locaux, exts, isLoc: tab === 0, isExt: tab === 1, isDoc: tab === 2,
+      lecture: [{ k: 'Genre', v: 'Étage (BU)' }, { k: 'Site', v: 'CHJ · Jolimont' }, { k: 'Bloc', v: 'A' }, { k: 'Étage', v: 'N00' }],
+      regles: [
+        { ex: 'CHJ/A/N00', lu: 'un étage : ses locaux, extincteurs et documents' },
+        { ex: 'CHJ/A/N00/003', lu: 'un local : ouvre sa fiche' },
+        { ex: 'CHJ/A/00/004/EXTIN01', lu: 'un extincteur : étage « 00 » relu comme N00' },
+        { ex: 'PEXP-PO2-SCH-SEC-EVA-BUI-A-N00', lu: 'un document PRISME : bloc et étage lus à la fin' },
+        { ex: 'CHJ ou CHJ/A', lu: 'un site ou un bloc : ouvre la coupe' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
