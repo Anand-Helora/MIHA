@@ -1,0 +1,41 @@
+# Changements SharePoint faits pendant T12 (site masterplan)
+
+| Heure | Changement | Détail | Retour arrière |
+|---|---|---|---|
+| 8 déc. 2026, 22 h 05 | Création de la liste « MIHA - Journal des locaux » | ID 3cf32711-ffc5-48f0-b0ae-526e99351234, URL /sites/masterplan/Lists/MIHA  Journal des locaux ; modèle Liste personnalisée ; description posée | Supprimer la liste (rien d'autre ne s'y réfère) |
+| 22 h 05 | Colonnes de la liste | LocalID (nombre, 0 décimale, indexée), Site (texte 20), Champ (texte 120), Avant, Apres, Motif (texte multiligne brut), Origine (texte 60), Demande (texte 40), Lot (texte 60) | idem |
+| 22 h 05 | Index sur Titre (code du local) | lecture déléguée de l'historique d'un local au-delà de 5 000 lignes | idem |
+| 22 h 05 | Historique des versions activé (50 versions) | toute réécriture d'une ligne du journal reste tracée | idem |
+| 22 h 06 | Vue par défaut | ajout des colonnes Créé et Créé par | idem |
+| — | Droits | hérités du site (aucun changement de sécurité) | — |
+
+## Écritures de test (uniquement sur les locaux de test CHJ/A/N00/001 et 002), toutes remises à l'état d'origine
+
+| Heure | Liste | Élément | Écriture | État final |
+|---|---|---|---|---|
+| 22 h 37 | HEL-ISE | ID 171, CHJ/A/N00/001 | Département : vide → « TEST MIHA » (fiche du local, mode Modifier) | remis à vide à 22 h 38 |
+| 22 h 37 | MIHA - Journal des locaux | ID 1 | ligne du changement ci-dessus (Origine « Modification ») | conservée : c'est la trace |
+| 22 h 38 | HEL-ISE | ID 171 | Département : « TEST MIHA » → vide (restauration) | vide, comme avant le test |
+| 22 h 38 | MIHA - Journal des locaux | ID 2 | ligne de la restauration | conservée |
+| 22 h 40 | Heloise - Room Change Request | ID 60 (M0060) | demande créée par « Changer l'utilisation » | conservée, comme les demandes de test V2 0002 à 0011 sur ces locaux |
+| 22 h 40 | Heloise - Room Change Request Details | ID 57 (M0060-CHJ/A/N00/002) | détail de la demande | conservé |
+| 22 h 40 | HEL-ISE | ID 172, CHJ/A/N00/002 | Service : « TEST » → « TEST MIHA » | remis à « TEST » à 22 h 41 |
+| 22 h 40 | MIHA - Journal des locaux | ID 3 | ligne du changement (Origine « Changement d'utilisation », Demande M0060) | conservée |
+| 22 h 41 | Heloise - Room Change Request | ID 61 (M0061) | demande de restauration | conservée |
+| 22 h 41 | Heloise - Room Change Request Details | ID 58 (M0061-CHJ/A/N00/002) | détail | conservé |
+| 22 h 41 | HEL-ISE | ID 172 | Service : « TEST MIHA » → « TEST » | « TEST », comme avant le test |
+| 22 h 41 | MIHA - Journal des locaux | ID 4 | ligne de la restauration (Demande M0061) | conservée |
+
+Vérification par l'API REST à 22 h 42 : 001 a Département vide, 002 a Service « TEST ».
+
+Second essai, après correction de l'effacement d'une valeur (la fiche gardait l'ancienne valeur affichée) :
+
+| Heure | Liste | Élément | Écriture | État final |
+|---|---|---|---|---|
+| 23 h 10 | HEL-ISE | ID 171, CHJ/A/N00/001 | Département : vide → « TEST MIHA » | remis à vide à 23 h 11 |
+| 23 h 10 | MIHA - Journal des locaux | ID 5 | ligne du changement (motif « Correction d'une erreur », précision « Test technique MIHA, restauré ensuite ») | conservée |
+| 23 h 11 | HEL-ISE | ID 171 | Département : « TEST MIHA » → vide ; la fiche affiche de nouveau « à compléter » | vide, comme avant le test |
+| 23 h 11 | MIHA - Journal des locaux | ID 6 | ligne de la restauration | conservée |
+
+Vérification par l'API REST à 23 h 13 : aucun champ de l'élément 171 ne contient « MIHA ».
+Pour effacer toute trace des tests : supprimer les éléments 60 et 61 de la demande Heloise, 57 et 58 des détails, 1 à 6 du journal.

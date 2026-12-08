@@ -2,11 +2,18 @@ Screens:
   Scr_Garde:
     Properties:
       Fill: |-
-        =ColorValue("#07212E")
+        =ColorValue("#0E1B1D")
       OnVisible: |-
         =If(!gInit, Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); Set(gRail, false); Set(gNav, NavVide()); Set(gInit, true));
-        Set(gMsg, ""); Reset(gar_tmrMin);
-        If(IsEmpty(colSites) || IsEmpty(colBU) || IsEmpty(colPoles), Select(gar_btnCharger))
+        Set(gMsg, ""); Set(gDlgMetier, Blank()); Set(gGardeMin, false); Reset(gar_tmrMin); Set(gGardeTop, true);
+        If(CountRows(colSites) = 0 || CountRows(colBU) = 0 || CountRows(colPoles) = 0 || !(gC1 && gC2 && gC3), Set(gT0, Now()); Set(gC1, false); Set(gC2, false); Set(gC3, false); Set(gE1, false); Set(gE2, false); Set(gE3, false);
+        Concurrent(
+            IfError(ClearCollect(colPoles, 'Liste des pôles'); Set(gC1, true), Set(gE1, true)),
+            IfError(ClearCollect(colSites, 'Liste des sites'); Set(gC2, true), Set(gE2, true)),
+            IfError(ClearCollect(colBU, 'Helora - Business Units'); Set(gC3, true), Set(gE3, true))
+        );
+        Set(gMsCharge, DateDiff(gT0, Now(), TimeUnit.Milliseconds)))
+      OnHidden: =Set(gGardeTop, false)
     Children:
       - gar_imgGarde:
           Control: Image@2.2.3
@@ -18,7 +25,23 @@ Screens:
             Height: =768
             ImagePosition: =ImagePosition.Fit
             AccessibleLabel: |-
+              =""
+            DisplayMode: =DisplayMode.View
+      - gar_lblTitre:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
               ="HELORA " & Appli.Nom & " : " & Appli.Developpe & ". " & Appli.Signature
+            X: =139
+            Y: =200
+            Width: =520
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Transparent
+            PaddingLeft: =0
+            Role: =TextRole.Heading1
       - gar_rectBarreFond:
           Control: Rectangle@2.3.0
           Properties:
@@ -27,7 +50,7 @@ Screens:
             Width: =342
             Height: =3
             Fill: |-
-              =ColorValue("#2F545F")
+              =ColorValue("#26393C")
       - gar_rectBarre:
           Control: Rectangle@2.3.0
           Properties:
@@ -36,32 +59,23 @@ Screens:
             Width: =342 * (If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) / 3
             Height: =3
             Fill: |-
-              =ColorValue("#3DDBAE")
+              =ColorValue("#5FD0CA")
       - gar_lblEtat:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =If(gE1 || gE2 || gE3, "CHARGEMENT INTERROMPU", (If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) = 3, "PRÊT", "CHARGEMENT")
+              =If(gE1 || gE2 || gE3, "CHARGEMENT INTERROMPU", (If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) = 3 && gGardeAuto, "PRÊT · CHOISISSEZ UN MÉTIER", (If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) = 3, "PRÊT", "CHARGEMENT")
             X: =139
             Y: =612
-            Width: =220
+            Width: =342
             Height: =24
             Font: |-
               =Font.'Segoe UI'
-            Size: =9
+            Size: =10
             Color: |-
-              =ColorValue("#8FA3AA")
+              =ColorValue("#A3B8BA")
             PaddingLeft: =0
             Live: =Live.Polite
-      - gar_cercle:
-          Control: Circle@2.3.0
-          Properties:
-            X: =420
-            Y: =619
-            Width: =9
-            Height: =9
-            Fill: |-
-              =ColorValue("#1F4A55")
       - gar_lblErreur:
           Control: Label@2.5.1
           Properties:
@@ -92,12 +106,20 @@ Screens:
               =Font.'Segoe UI'
             Size: =11
             Color: |-
-              =ColorValue("#3DDBAE")
+              =ColorValue("#5FD0CA")
             PaddingLeft: =0
             Underline: =true
             Visible: |-
               =gE1 || gE2 || gE3
-            OnSelect: =Select(gar_btnCharger)
+            OnSelect: |-
+              =Set(gT0, Now()); Set(gC1, false); Set(gC2, false); Set(gC3, false); Set(gE1, false); Set(gE2, false); Set(gE3, false);
+              Concurrent(
+                  IfError(ClearCollect(colPoles, 'Liste des pôles'); Set(gC1, true), Set(gE1, true)),
+                  IfError(ClearCollect(colSites, 'Liste des sites'); Set(gC2, true), Set(gE2, true)),
+                  IfError(ClearCollect(colBU, 'Helora - Business Units'); Set(gC3, true), Set(gE3, true))
+              );
+              Set(gMsCharge, DateDiff(gT0, Now(), TimeUnit.Milliseconds));
+              If(gC1 && gC2 && gC3 && gGardeMin && !gGardeAuto, Set(gGardeAuto, true); Navigate(Scr_Pole, ScreenTransition.Fade))
             TabIndex: =0
       - gar_lblSignature:
           Control: Label@2.5.1
@@ -110,9 +132,9 @@ Screens:
             Height: =24
             Font: |-
               =Font.'Segoe UI'
-            Size: =10
+            Size: =11
             Color: |-
-              =ColorValue("#8FA3AA")
+              =ColorValue("#A3B8BA")
             PaddingLeft: =0
       - gar_btnCharger:
           Control: Label@2.5.1
@@ -136,14 +158,115 @@ Screens:
                   IfError(ClearCollect(colBU, 'Helora - Business Units'); Set(gC3, true), Set(gE3, true))
               );
               Set(gMsCharge, DateDiff(gT0, Now(), TimeUnit.Milliseconds));
-              If(gC1 && gC2 && gC3 && gGardeMin, Navigate(Scr_Pole, ScreenTransition.Fade))
+              If(gC1 && gC2 && gC3 && gGardeMin && !gGardeAuto, Set(gGardeAuto, true); Navigate(Scr_Pole, ScreenTransition.Fade))
       - gar_tmrMin:
           Control: Timer@2.1.0
           Properties:
-            Duration: =2000
-            AutoStart: =true
-            Repeat: =false
+            Duration: =If(gGardeMin, 400, 2600)
+            Start: =gGardeTop
+            AutoStart: =false
+            Repeat: |-
+              =(If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) < 3 && !(gE1 || gE2 || gE3)
             Visible: =false
-            OnTimerStart: =Set(gGardeMin, false)
             OnTimerEnd: |-
-              =Set(gGardeMin, true); If((If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) = 3, Navigate(Scr_Pole, ScreenTransition.Fade))
+              =Set(gGardeMin, true); If((If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) = 3 && !gGardeAuto, Set(gGardeAuto, true); Navigate(Scr_Pole, ScreenTransition.Fade))
+      - gar_btnM_locaux:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =968
+            Y: =96
+            Width: =88
+            Height: =112
+            Fill: =gPal.Transparent
+            HoverFill: =RGBA(95, 208, 202, 0.10)
+            PressedFill: =RGBA(95, 208, 202, 0.18)
+            FocusedBorderColor: |-
+              =ColorValue("#5FD0CA")
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gNav, Patch(gNav, {Metier: "locaux"})); If((If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) = 3, Navigate(Scr_Pole, ScreenTransition.Fade))
+            AccessibleLabel: |-
+              ="Locaux : ouvrir MIHA sur ce métier"
+            TabIndex: =0
+            Tooltip: |-
+              ="Locaux"
+      - gar_btnM_incendie:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1072
+            Y: =201
+            Width: =88
+            Height: =112
+            Fill: =gPal.Transparent
+            HoverFill: =RGBA(95, 208, 202, 0.10)
+            PressedFill: =RGBA(95, 208, 202, 0.18)
+            FocusedBorderColor: |-
+              =ColorValue("#5FD0CA")
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gNav, Patch(gNav, {Metier: "incendie"})); If((If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) = 3, Navigate(Scr_Pole, ScreenTransition.Fade))
+            AccessibleLabel: |-
+              ="Sécurité incendie : ouvrir MIHA sur ce métier"
+            TabIndex: =0
+            Tooltip: |-
+              ="Sécurité incendie"
+      - gar_btnM_entretien:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1110
+            Y: =343
+            Width: =88
+            Height: =112
+            Fill: =gPal.Transparent
+            HoverFill: =RGBA(95, 208, 202, 0.10)
+            PressedFill: =RGBA(95, 208, 202, 0.18)
+            FocusedBorderColor: |-
+              =ColorValue("#5FD0CA")
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gNav, Patch(gNav, {Metier: "entretien"})); If((If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) = 3, Navigate(Scr_Pole, ScreenTransition.Fade))
+            AccessibleLabel: |-
+              ="Entretien : ouvrir MIHA sur ce métier"
+            TabIndex: =0
+            Tooltip: |-
+              ="Entretien"
+      - gar_btnM_maintenance:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1072
+            Y: =486
+            Width: =88
+            Height: =112
+            Fill: =gPal.Transparent
+            HoverFill: =RGBA(95, 208, 202, 0.10)
+            PressedFill: =RGBA(95, 208, 202, 0.18)
+            FocusedBorderColor: |-
+              =ColorValue("#5FD0CA")
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gNav, Patch(gNav, {Metier: "maintenance"})); If((If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) = 3, Navigate(Scr_Pole, ScreenTransition.Fade))
+            AccessibleLabel: |-
+              ="Maintenance : ouvrir MIHA sur ce métier"
+            TabIndex: =0
+            Tooltip: |-
+              ="Maintenance"
+      - gar_btnM_environnement:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =968
+            Y: =590
+            Width: =88
+            Height: =112
+            Fill: =gPal.Transparent
+            HoverFill: =RGBA(95, 208, 202, 0.10)
+            PressedFill: =RGBA(95, 208, 202, 0.18)
+            FocusedBorderColor: |-
+              =ColorValue("#5FD0CA")
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gNav, Patch(gNav, {Metier: "environnement"})); If((If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) = 3, Navigate(Scr_Pole, ScreenTransition.Fade))
+            AccessibleLabel: |-
+              ="Environnement : ouvrir MIHA sur ce métier"
+            TabIndex: =0
+            Tooltip: |-
+              ="Environnement"

@@ -273,14 +273,21 @@ def formulas_en():
     L.append('TBlocs := Type([TBloc]);')
     L.append('//=========== Fonctions pures (aucune requête) ===========')
     L.append('NavVide(): TNav = {Metier: "locaux", Pole: "", Site: "", SiteId: 0, Bloc: "", Etage: "", Local: ""};')
-    L.append('Nb(x: Number): Text = Text(x, "0.##", "en-US");')
+    # Text(x, "0.##") rend "40." pour un entier : le point final casse les tracés SVG (et s'affiche « 12. m² »)
+    L.append('Nb(x: Number): Text = With({t: Text(Round(x, 2), "0.00", "en-US")}, '
+             'If(EndsWith(t, ".00"), Left(t, Len(t) - 3), EndsWith(t, "0"), Left(t, Len(t) - 1), t));')
+    L.append('NbFr(x: Number): Text = If(IsBlank(x), "", Substitute(Nb(x), ".", ","));')
     L.append('RangEtage(e: Text): Number = IfError(If(StartsWith(e, "S-"), -Value(Mid(e, 3, 2)), '
              'StartsWith(e, "N") && Len(e) >= 3, Value(Mid(e, 2, 2)) + If(EndsWith(e, "b"), 0.5, 0), Blank()), Blank());')
     L.append('CodeEtage(r: Number): Text = If(r < 0, "S" & Text(r), "N" & Text(r, "00"));')
     L.append('EtageNorme(e: Text): Text = With({t: Upper(Trim(e))}, If(IsMatch(t, "^[0-9]{2}B?$"), "N" & t, t));')
     L.append('EtageHumain(e: Text): Text = If(e = "N00", "Rez-de-chaussée", EndsWith(e, "b"), "Niveau intermédiaire", '
              'With({n: Abs(RangEtage(e))}, If(n = 1, "1er", n & "e") & If(StartsWith(e, "S"), " sous-sol", " étage")));')
-    L.append('NomCourt(n: Text): Text = With({p: Find(" - Site ", n)}, If(IsBlank(p), n, Mid(n, p + 8)));')
+    L.append('NomCourt(n0: Text): Text = With({n: Trim(n0)}, With({p: Find(" - Site ", n), q: Find(" - ", n)}, If(!IsBlank(p), Mid(n, p + 8), !IsBlank(q), Mid(n, q + 3), n)));')
+    # Largeur d'un texte Segoe UI, estimée caractère par caractère (exactin : sensible à la casse)
+    L.append('LargeurTexte(t: Text, taille: Number, gras: Boolean): Number = RoundUp(taille * 1.3333 * If(gras, 1.06, 1) * '
+             'Sum(ForAll(Split(t, ""), With({c: Value}, If(c = " ", 0.27, c exactin "iljI\'.,·:;|!", 0.25, c exactin "frt()-/", 0.36, '
+             'c exactin "mwMW", 0.84, c exactin "0123456789", 0.55, Upper(c) = c && Lower(c) <> c, 0.63, 0.53))), Value), 0);')
     L.append('NomPole(c: Text): Text = If(c = "HEL", "HELORA", "Pôle " & Mid(c, 3));')
     # Distinct plutôt que GroupBy : dans App.Formulas, GroupBy(..., Bloc, ...) n'est pas reconnu (Studio, 08/12).
     L.append('BlocsDe(pole: Text, site: Text): TBlocs = With({lignes: Filter(colBU, Pôle = pole, Site = site, !IsBlank(RangEtage(Etage)))}, '
@@ -290,10 +297,10 @@ def formulas_en():
              'With({lo: Min(b, RangMin), hi: Max(b, RangMax)}, If(lo = hi, CodeEtage(lo), "de " & CodeEtage(lo) & " à " & CodeEtage(hi))));')
     # Silhouette d'un site : même échelle pour tous (étage 8 px, sol à 84 px), comme N_Site.
     L.append(
-        'SilhouetteSvg(b: TBlocs, sombre: Boolean): Text = If(IsEmpty(b), "", '
+        'SilhouetteSvg(b: TBlocs, sombre: Boolean): Text = If(CountRows(b) = 0, "", '
         'With({n: CountRows(b), cs: If(sombre, "#0A1517", "#DCE5E6"), csous: If(sombre, "#3E5B5C", "#B7C7C9"), cc: If(sombre, "#2A4446", "#6E8A8D"), '
         'cr: If(sombre, "#748F91", "#9FB4B6"), cf: If(sombre, "#4D6C6E", "#C4D2D3"), cl: If(sombre, "#A3B8BA", "#4A6166")}, '
-        'With({w: Min(26, RoundDown(247 / n, 0))}, With({X0: Round((262 - n * w) / 2, 0), lo: Min(0, Min(b, RangMin))}, '
+        'With({w: Min(26, RoundDown(247 / Max(n, 1), 0))}, With({X0: Round((262 - n * w) / 2, 0), lo: Min(0, Min(b, RangMin))}, '
         'With({x0: X0 - 6, x1: X0 + n * w + 6, t: ForAll(Sequence(n), With({r: Index(b, Value)}, '
         '{x: X0 + (Value - 1) * w, a: r.RangMin, z: r.RangMax, yT: 84 - (r.RangMax + 1) * 8, yB: 84 - r.RangMin * 8, pz: If(Value > 1, Index(b, Value - 1).RangMax, -99)}))}, '
         '"data:image/svg+xml;utf8," & EncodeUrl('
@@ -408,7 +415,7 @@ def rail(P, apres_choix):
                                     Fill='=If(ThisItem.Cle = gNav.Metier, gPal.Actif, gPal.Transparent)', Tooltip='=ThisItem.Titre')},
         {f'{P}_rectBarre{g}': rect(0, 0, 3, 48, '=If(ThisItem.Cle = gNav.Metier, gPal.AccentTexte, gPal.Transparent)')},
         {f'{P}_imgRail{g}': img('=IcoSvg(ThisItem.Ico, If(ThisItem.Cle = gNav.Metier, gPal.HxAccentTexte, gPal.HxEncre2), false)', 17, 13, 22, 22)},
-        {f'{P}_lblRail{g}': lbl('=ThisItem.Titre', 53, 0, 170, 48, 11, '=If(ThisItem.Cle = gNav.Metier, gPal.Blanc, gPal.Encre)',
+        {f'{P}_lblRail{g}': lbl('=ThisItem.Titre', 'If(gRail, 53, 0)', 0, 'If(gRail, 170, 0)', 48, 11, '=If(ThisItem.Cle = gNav.Metier, gPal.Blanc, gPal.Encre)',
                                 '=If(ThisItem.Cle = gNav.Metier, FontWeight.Semibold, FontWeight.Normal)', Visible='=gRail')}]
     gal = lambda g, y, n: {f'{P}_galRail{g}': C('Gallery@2.15.0', {
         'Items': f'=Sort(Filter(MenuMetiers, Groupe = {g}), Ordre)', 'X': '=0', 'Y': f'={y}', 'Width': f'={w}', 'Height': f'={n * 48}',
@@ -558,13 +565,13 @@ def scr_site():
 
 # ---------------------------------------------------------------- Coupe : dessin (UDF) et écran
 COUPE_UDF = (
-    'CoupeSvg(b: TBlocs, sel: Text, et: Text, sombre: Boolean): Text = If(IsEmpty(b), "", '
+    'CoupeSvg(b: TBlocs, sel: Text, et: Text, sombre: Boolean): Text = If(CountRows(b) = 0, "", '
     'With({n: CountRows(b), H0: Max(Max(b, RangMax), 0), L0: Min(Min(b, RangMin), 0), '
     'k1: If(sombre, "#22373A", "#D3DEDF"), k2: If(sombre, "#15272A", "#E3EAEB"), k3: If(sombre, "#0A1517", "#C9D6D7"), '
     'lc: If(sombre, "#2A4446", "#6E8A8D"), sc: If(sombre, "#2C8A85", "#007A75"), lr: If(sombre, "#748F91", "#9FB4B6"), sr: If(sombre, "#45B1AB", "#2BB5AF"), '
     'lf: If(sombre, "#4D6C6E", "#B7C7C9"), sf: If(sombre, "#5FD0CA", "#009E99"), ld: If(sombre, "#3E5B5C", "#8DA3A6"), sd: If(sombre, "#3FA9A3", "#007A75"), '
     'cl: If(sombre, "#A3B8BA", "#4A6166"), ci: If(sombre, "#0E1B1D", "#F3F6F6")}, '
-    'With({P: Max(36, Min(120, RoundDown(860 / n, 0)))}, '
+    'With({P: Max(36, Min(120, RoundDown(860 / Max(n, 1), 0)))}, '
     'With({X0: Max(80, Round((986 - n * P) / 2, 0)), SOL: 10 + (H0 + 1) * 36, BAS: 10 + (H0 - L0 + 1) * 36 + 10}, '
     'With({x0: X0 - 12, x1: X0 + n * P + 12, '
     't: ForAll(Sequence(n), With({r: Index(b, Value)}, {x: X0 + (Value - 1) * P, S: r.Bloc = sel, iT: H0 - r.RangMax, iB: H0 - r.RangMin, '
@@ -668,9 +675,9 @@ def scr_coupe():
         {f'{P}_imgCoupe': img('=CoupeSvg(gBlocs, gNav.Bloc, gNav.Etage, gSombre)', 56, 178, 986, 460, ImagePosition='=ImagePosition.Fill',
                               AccessibleLabel='="Coupe schématique de " & ' + SITE_NOM)},
         {f'{P}_galTours': C('Gallery@2.15.0', {'Items': tours_items, 'X': '=56 + locGeo.X0', 'Y': '=178', 'Width': '=CountRows(gBlocs) * locGeo.P',
-                                               'Height': '=460', 'TemplateSize': '=460', 'TemplatePadding': '=0', 'WrapCount': '=Max(1, CountRows(gBlocs))',
+                                               'Height': '=460', 'TemplateSize': '=locGeo.P', 'TemplatePadding': '=0',
                                                'ShowScrollbar': '=false', 'Fill': '=gPal.Transparent', 'BorderThickness': '=0',
-                                               'AccessibleLabel': '="Blocs de " & ' + SITE_NOM + ' & ", par ordre alphabétique"'}, tour_tpl, 'Vertical')},
+                                               'AccessibleLabel': '="Blocs de " & ' + SITE_NOM + ' & ", par ordre alphabétique"'}, tour_tpl, 'Horizontal')},
         {f'{P}_lblN00': lbl('="N00"', '56 + locGeo.X0 - 56', '178 + 10 + (locGeo.H0 + 1) * 36 - 19', 40, 16, 10, '=gPal.Encre2', '=FontWeight.Semibold')},
         {f'{P}_lblLegende': lbl('="Coupe sans échelle, blocs par ordre alphabétique"', 88, 656, 700, 20, 10, '=gPal.Encre2')},
         # Carte d'identité
@@ -756,7 +763,7 @@ def scr_etage():
               '{c: "Surface", v: If(IsBlank(l.Surface), "", Text(l.Surface, If(Mod(l.Surface, 1) = 0, "0", "0.0")) & " m²")}, '
               '{c: "Périmètre", v: If(IsBlank(l.Périmètre), "", Text(l.Périmètre, If(Mod(l.Périmètre, 1) = 0, "0", "0.0")) & " m")}, '
               "{c: \"Département\", v: l.'Nom du Département'}, "
-              "{c: \"Dans l'inventaire\", v: If(l.'Existe?', \"Existe\", \"Marqué inexistant\")}, "
+              "{c: \"Existe\", v: l.'Existe?'}, "
               '{c: "Code", v: l.Code}, {c: "Service", v: l.Service}))')
     champ_tpl = [
         {f'{P}_lblChampC': lbl('=ThisItem.c', 0, 0, 148, 18, 10, '=gPal.Encre2')},
