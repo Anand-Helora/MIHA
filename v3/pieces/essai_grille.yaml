@@ -1,0 +1,28 @@
+- ess_lblMesure:
+    Control: Label@2.5.1
+    Properties:
+      Text: |-
+        =CountRows(colEssaiLocaux) & " lignes chargées en " & gEssaiMs & " ms · sélection : " & Coalesce(DataGrid1.Selected.Titre, "aucune")
+      X: =40
+      Y: =700
+      Width: =900
+      Height: =32
+      Color: =gPal.Encre
+      Font: =Font.'Segoe UI'
+      Size: =12
+- ess_btnTheme:
+    Control: Button@0.0.45
+    Properties:
+      Text: =If(gSombre, "Thème clair", "Thème sombre")
+      OnSelect: =Set(gSombre, !gSombre); Set(gPal, If(gSombre, PalSombre, PalClair))
+      X: =960
+      Y: =700
+      Width: =160
+- ess_btnRecharger:
+    Control: Button@0.0.45
+    Properties:
+      Text: ="Recharger"
+      OnSelect: =Set(gEssaiT0, Now()); ClearCollect(colEssaiLocaux, Filter('HEL-ISE', StartsWith(Titre, "CHJ/A/"))); Set(gEssaiMs, DateDiff(gEssaiT0, Now(), TimeUnit.Milliseconds))
+      X: =1140
+      Y: =700
+      Width: =160
