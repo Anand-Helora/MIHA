@@ -70,4 +70,16 @@
   - EXTIN02 (local 4, Mousse, Benor illisible, Expiré Non) ;
   - EXTIN03 (local 13, CO2, Expiré Oui) ;
   - EXTIN04 (local 28, CO2, Expiré Oui).
-- HEL-ISE : 4 locaux modifiés depuis le 1er décembre 2026.
+- HEL-ISE : 4 locaux modifiés depuis le 1er décembre 2026, **tous sites confondus** (dont CHJ/A/N02/004, PER/A/N00/200, CHJ/A/N00/001.1). Ce chiffre ne concerne ni Jolimont seul ni l'étage CHJ/A/N00.
+
+## Jolimont : tous les blocs (Helora - Business Units) — ajouté pour T8
+- 25 blocs au total. 23 ont des étages spatiaux ; les 2 autres n'apparaissent qu'avec des valeurs non spatiales (NA, TOUS) et ne se dessinent pas.
+- Étages par bloc (sans NA ni TOUS) :
+  - A : S-3 à N08 · B : S-3 à N08 · G : S-3 à N06 · H : S-3 à N03 · N : S-2 à N04 · D : S-2 à N04 · E : S-1 à N04
+  - C : S-1 à N03 · CH : S-1 à N03 · AdG : S-2 à N02 · CR : S-1 à N02 · Add : S-2 à N01 · CU : S-2 à N01 · EC : S-2 à N01
+  - EBT : S-3 à N01 · T : S-3 à N01 · V : S-1 à N01 · F : S-3 à N00 · EG : S-1 à N00 · S : N00 seul
+  - M : S-3 seul · P : S-1 seul · ZL : S-2 seul
+  - (le bloc N a aussi N01b et N02b, niveaux intermédiaires)
+- Extincteurs en défaut (Nok + Disparu) par bloc, total 172 : A 35 · CU 16 · EBT 16 · B 21 · C 20 · D 18 · EC 12 · CH 11 · E 9 · AdG 9 · CR 5. Aucun défaut dans les 12 autres blocs ; parmi eux, F, G, H, M, N, P, S, T, V et ZL n'ont aucun extincteur enregistré.
+  - Détail par étage des 6 derniers : CH N00 4, N01 3, N02 1, N03 3 · AdG N00 2, N01 2, S-1 3, S-2 2 · CR N01 2, N02 2, S-1 1 · CU N00 2, N01 2, S-1 6, S-2 6 · EBT N00 5, N01 1, S-1 5, S-2 5 · EC N00 10, S-1 2.
+- Le relevé ne contient **pas** les codes des extincteurs hors de CHJ/A/N00 : au S-3 du bloc A, on connaît les effectifs (19, dont 15 en défaut : 13 Nok, 2 disparus ; 13 expirés), pas les lignes.

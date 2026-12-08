@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>NoraH · Extincteurs de l'étage · Jolimont (proposition B)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#007A75}a:hover{color:#044550}
+input::placeholder,textarea::placeholder{color:#4A6166}
+button,input,select,textarea{font-family:inherit;font-size:14px}
+.m{font-size:13px;color:#4A6166}
+.pz{padding:16px 24px 0;display:flex;flex-direction:column;gap:10px}
+.rw{display:flex;gap:8px;padding-top:4px}
+.t15{font-size:15px;font-weight:600}
+.mc{display:flex;flex-direction:column;gap:8px}
+.mt{font-size:13px;font-weight:600;color:#4A6166}
+:focus-visible{outline:2px solid #0F2A2F;outline-offset:2px}
+header :focus-visible{outline-color:#FFFFFF}
+.vh{position:absolute;left:-9999px}
+.hd{height:40px;border:0;border-radius:4px;background:transparent;color:#FFFFFF;cursor:pointer;font-size:14px;display:flex;align-items:center;gap:8px;padding:0 12px;text-decoration:none}
+.hd:hover{background:#06363F;color:#FFFFFF}
+.b1{height:38px;padding:0 16px;border:0;border-radius:4px;background:#044550;color:#FFFFFF;font-size:14px;font-weight:600;cursor:pointer}
+.b2{height:38px;padding:0 14px;border:1px solid #4A6166;border-radius:4px;background:#FFFFFF;color:#0F2A2F;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;box-sizing:border-box}
+.b2:hover{background:#EEF4F4;color:#0F2A2F}
+.lk{border:0;background:transparent;padding:4px 0;color:#007A75;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.sg{display:flex;gap:10px;align-items:baseline;padding:9px 12px;color:#0F2A2F;text-decoration:none;font-size:14px}
+.sg:hover{background:#EEF4F4;color:#0F2A2F}
+.niv{background:transparent}
+.niv:hover{background:#E6EEEE}
+.lg{background:#FFFFFF}
+.lg:hover{background:#F3F6F6}
+.lg[aria-pressed="true"]{background:#E6F0F0}
+.lg[aria-pressed="true"]:hover{background:#E6F0F0}
+</style>
+</helmet>
+<div style="min-height: 768px; display: flex; flex-direction: column; font-family: 'Segoe UI', system-ui, sans-serif; background: #F3F6F6; color: #0F2A2F">
+  <header style="height: 56px; flex-shrink: 0; background: #044550; display: flex; align-items: center; gap: 16px; padding: 0 12px 0 12px; position: relative; z-index: 3">
+    <a class="hd" href="B_Accueil.dc.html" aria-label="NoraH, accueil : Jolimont"><svg width="30" height="24" viewBox="0 0 34 28" aria-hidden="true"><path d="M2 14h22M13 3v22M30 3v22" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round"/></svg><span style="font-size: 18px; font-weight: 600">NoraH</span></a>
+    <div style="position: relative; width: 380px">
+      <label for="repere" class="vh">Aller à un local, un étage ou un extincteur</label>
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; left: 10px; top: 9px"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4.5-4.5" stroke="#4A6166" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+      <input id="repere" value="{{q}}" onChange="{{onQ}}" onKeyDown="{{onQk}}" autocomplete="off" placeholder="Aller à : A/N00/013, A/S-3, EXTIN03" style="width: 100%; box-sizing: border-box; height: 36px; border: 0; border-radius: 4px; padding: 0 12px 0 36px; font-size: 14px; color: #0F2A2F; background: #FFFFFF">
+      <sc-if value="{{sug.ouvert}}" hint-placeholder-val="{{ false }}">
+        <div role="region" aria-label="Résultats de la recherche" style="position: absolute; left: 0; right: 0; top: 42px; background: #FFFFFF; border: 1px solid #4A6166">
+          <sc-for list="{{sug.items}}" as="s" hint-placeholder-count="2"><a class="sg" href="{{s.href}}" onClick="{{s.go}}"><span style="font-weight: 600; font-variant-numeric: tabular-nums">{{s.code}}</span><span class="m">{{s.lib}}</span></a></sc-for>
+          <sc-if value="{{sug.aMsg}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 10px 12px; font-size: 13px; line-height: 19px; color: #4A6166">{{sug.msg}}</p></sc-if>
+        </div>
+      </sc-if>
+    </div>
+    <div style="flex: 1"></div>
+    <div style="position: relative">
+      <button class="hd" aria-expanded="{{modO}}" onClick="{{basculeMod}}">Modules</button>
+      <sc-if value="{{mod}}" hint-placeholder-val="{{ false }}">
+        <nav aria-label="Modules" style="position: absolute; right: 0; top: 48px; width: 580px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #4A6166; color: #0F2A2F; padding: 16px 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 20px; font-size: 14px">
+          <div class="mc"><span class="mt">Locaux et technique</span><a href="B_Local.dc.html">Inventaire des locaux</a><span>Entretien</span><span>Constat</span><span>Intendance</span><span>BioTech</span></div>
+          <div class="mc"><span class="mt">Prévention</span><a href="B_Etage.dc.html">Extincteurs</a><span>SIPP</span></div>
+          <div class="mc"><span class="mt">BIM Support</span><span>Import</span><span>Heloise</span><span>Création en masse</span><span>Documents</span><span>Prisme</span><span>BIM</span></div>
+          <div style="grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; border-top: 1px solid #D6E0E1; padding-top: 10px"><span style="flex: 1; font-size: 13px; color: #4A6166">Sans lien : écrans V3 existants, hors maquette.</span><button class="lk" onClick="{{basculeMod}}">Fermer</button></div>
+        </nav>
+      </sc-if>
+    </div>
+    <button class="hd" aria-pressed="{{animP}}" aria-label="Animations" onClick="{{basculeAnim}}" style="width: 40px; padding: 0; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" stroke="#FFFFFF" stroke-width="1.5" fill="none" stroke-linecap="round"><path d="M15,12a3,3,0,1,0,6,0a3,3,0,1,0-6,0M3,12h9"/><sc-if value="{{anim}}" hint-placeholder-val="{{ true }}"><path d="M3,9h9M6,12h6M3,15h9"/></sc-if></svg></button>
+  </header>
+  <section aria-label="Lieu" style="height: 72px; box-sizing: border-box; flex-shrink: 0; background: #FFFFFF; border-bottom: 1px solid #D6E0E1; padding: 0 24px 0 20px; display: flex; align-items: stretch; gap: 18px">
+    <a href="B_Accueil.dc.html" onClick="{{versSite}}" aria-label="{{miniAria}}" style="align-self: center; display: block; padding: 3px; border-radius: 3px"><img src="{{miniSvg}}" alt="" width="163" height="46" style="display: block"></a>
+    <div style="display: flex; flex-direction: column; justify-content: center; gap: 2px">
+      <h1 style="margin: 0; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums">{{lieu.titre}}</h1>
+      <span class="m">{{lieu.humain}} · <a href="B_Accueil.dc.html" onClick="{{versSite}}">Jolimont</a></span>
+    </div>
+    <div style="flex: 1"></div>
+    <nav aria-label="Sur cet étage" style="display: flex; align-self: flex-end">
+      <a href="B_Local.dc.html" onClick="{{versLoc}}" aria-current="{{lieu.curLoc}}" style="{{lieu.oLoc}}">Locaux<span style="font-size: 13px; font-weight: 400">{{lieu.nbLoc}}</span></a>
+      <a href="B_Etage.dc.html" onClick="{{versExt}}" aria-current="{{lieu.curExt}}" style="{{lieu.oExt}}">Extincteurs<span style="font-size: 13px; font-weight: 400">{{lieu.nbExt}}</span></a>
+    </nav>
+  </section>
+  <div style="flex: 1; display: flex; min-height: 0; background: #FFFFFF">
+    <nav aria-label="{{ascL}}" style="width: 272px; flex-shrink: 0; box-sizing: border-box; padding: 14px 16px 0; border-right: 1px solid #D6E0E1; background: #FFFFFF; position: relative">
+      <div style="display: flex; align-items: center; gap: 10px; height: 36px">
+        <label for="bloc" style="font-size: 14px">Bloc</label>
+        <select id="bloc" value="{{bloc}}" onChange="{{choisirBlocSel}}" style="flex: 1; height: 34px; border: 1px solid #4A6166; border-radius: 4px; padding: 0 8px; font-size: 14px; color: #0F2A2F; background: #FFFFFF">
+          <option>A</option><option>Add</option><option>AdG</option><option>B</option><option>C</option><option>CH</option><option>CR</option><option>CU</option><option>D</option><option>E</option><option>EBT</option><option>EC</option><option>EG</option><option>F</option><option>G</option><option>H</option><option>M</option><option>N</option><option>P</option><option>S</option><option>T</option><option>V</option><option>ZL</option>
+        </select>
+      </div>
+      <div style="position: relative; height: 432px; margin-top: 16px">
+        <div aria-hidden="true" style="position: absolute; left: -16px; right: -16px; top: 324px; height: 108px; background: #EEF2F2"></div>
+        <img src="{{tourSvg}}" alt="" width="32" height="432" style="position: absolute; left: 0; top: 0; display: block">
+        <sc-for list="{{etages}}" as="r" hint-placeholder-count="12">
+          <button class="niv" data-niv="{{r.code}}" onClick="{{r.pick}}" aria-pressed="{{r.sel}}" aria-label="{{r.aria}}" style="{{r.style}}">
+            <span style="min-width: 40px; font-weight: 600; font-variant-numeric: tabular-nums">{{r.code}}</span>
+            <span style="font-size: 12px; color: {{r.c2}}">{{r.tag}}</span>
+            <span style="flex: 1"></span>
+            <span style="font-size: 13px; font-variant-numeric: tabular-nums; color: {{r.c3}}"><b style="font-weight: 600">{{r.n}}</b>{{r.t}}</span>
+          </button>
+        </sc-for>
+        <div aria-hidden="true" style="position: absolute; left: -16px; right: -16px; top: 323px; height: 2px; background: #0F2A2F; pointer-events: none"></div>
+      </div>
+    </nav>
+    <main aria-label="Extincteurs de l'étage" style="flex: 1; min-width: 0; border-right: 1px solid #D6E0E1">
+      <div style="padding: 20px 24px 14px">
+        <h2 style="margin: 0; font-size: 20px; font-weight: 600"><span style="color: {{L.coul}}">{{L.n}}</span>{{L.titre}}</h2>
+        <p style="margin: 4px 0 0; font-size: 13px; color: #4A6166">{{L.detail}}</p>
+      </div>
+      <sc-if value="{{L.detaille}}" hint-placeholder-val="{{ true }}">
+        <div role="group" aria-label="Filtrer la liste" style="display: flex; gap: 22px; padding: 0 24px; border-bottom: 1px solid #D6E0E1">
+          <sc-for list="{{filtres}}" as="f" hint-placeholder-count="3"><button onClick="{{f.pick}}" aria-pressed="{{f.sel}}" style="{{f.style}}">{{f.label}}</button></sc-for>
+        </div>
+        <div aria-hidden="true" style="display: grid; grid-template-columns: minmax(0, 1.8fr) 80px 72px minmax(0, 1fr); gap: 0 12px; height: 32px; align-items: center; padding: 0 24px 0 27px; font-size: 12px; font-weight: 600; color: #4A6166"><span>Extincteur et local</span><span>Type</span><span>Statut</span><span>Motif</span></div>
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+          <button class="lg" onClick="{{r.pick}}" aria-pressed="{{r.sel}}" aria-label="{{r.aria}}" style="{{r.style}}">
+            <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-variant-numeric: tabular-nums; font-weight: {{r.poids}}">{{r.code}}</span><span class="m">{{r.local}}</span></span>
+            <span>{{r.type}}</span>
+            <span>{{r.statut}}</span>
+            <span style="display: flex; align-items: center; gap: 8px"><sc-if value="{{r.exp}}" hint-placeholder-val="{{ false }}"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" style="flex-shrink: 0"><rect x=".75" y=".75" width="8.5" height="8.5" fill="none" stroke="#B8610F" stroke-width="1.5"/><rect x=".75" y=".75" width="4.25" height="8.5" fill="#B8610F"/></svg></sc-if>{{r.motif}}</span>
+          </button>
+        </sc-for>
+      </sc-if>
+      <sc-if value="{{L.partiel}}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 0; padding: 0 24px; font-size: 14px; line-height: 21px; color: #4A6166; max-width: 560px">{{L.msg}}</p>
+        <sc-if value="{{L.retour}}" hint-placeholder-val="{{ true }}"><button class="b2" onClick="{{versN00}}" style="margin: 14px 24px 0">Ouvrir le N00 du bloc A, détaillé</button></sc-if>
+      </sc-if>
+    </main>
+    <aside aria-label="Fiche de l'extincteur" style="width: 372px; flex-shrink: 0; box-sizing: border-box">
+      <sc-if value="{{ouvert}}" hint-placeholder-val="{{ true }}">
+        <div style="padding: 20px 24px 14px; border-bottom: 1px solid #D6E0E1; display: flex; flex-direction: column; gap: 3px">
+          <span class="m">{{f.rang}}</span>
+          <h2 style="margin: 0; font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums">{{f.court}}</h2>
+          <span style="font-size: 13px; color: #4A6166; font-variant-numeric: tabular-nums">{{f.code}}</span>
+          <span style="display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 15px; font-weight: 600; color: #B3261E"><span style="width: 10px; height: 10px; background: #B3261E"></span>{{f.statut}}</span>
+          <a href="B_Local.dc.html" onClick="{{f.versLocal}}" style="font-size: 14px; margin-top: 4px">{{f.local}}</a>
+        </div>
+        <sc-if value="{{w0}}" hint-placeholder-val="{{ true }}">
+          <dl style="margin: 0; padding: 16px 24px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px">
+            <sc-for list="{{f.champs}}" as="c" hint-placeholder-count="5"><div><dt style="font-size: 12px; font-weight: 600; color: #4A6166">{{c.l}}</dt><dd style="{{c.style}}">{{c.v}}</dd></div></sc-for>
+          </dl>
+          <div style="padding: 24px 24px 0; display: flex; gap: 8px"><button class="b1" onClick="{{controler}}">Contrôler {{f.court}}</button><button class="b2" onClick="{{f.suivant}}">Suivant</button></div>
+        </sc-if>
+        <sc-if value="{{w1}}" hint-placeholder-val="{{ false }}">
+          <div class="pz">
+            <span id="lstat" class="t15">Statut après contrôle</span>
+            <div role="radiogroup" aria-labelledby="lstat" style="display: flex; gap: 8px"><sc-for list="{{choix}}" as="o" hint-placeholder-count="3"><button class="b2" role="radio" aria-checked="{{o.sel}}" onClick="{{o.pick}}" style="{{o.style}}">{{o.v}}</button></sc-for></div>
+            <span class="m">Statut actuel : Nok. Rien n'est écrit avant la relecture.</span>
+            <div class="rw"><button class="b2" onClick="{{annuler}}">Annuler</button><button aria-disabled="{{nonPret}}" onClick="{{relire}}" style="{{relireStyle}}">Relire</button></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{w2}}" hint-placeholder-val="{{ false }}">
+          <div class="pz">
+            <span class="t15">Relire avant d'écrire</span>
+            <div style="display: grid; grid-template-columns: 90px 1fr; gap: 8px 12px; padding: 12px 0; border-top: 1px solid #D6E0E1; border-bottom: 1px solid #D6E0E1; font-size: 14px"><span style="color: #4A6166">Extincteur</span><span>{{f.court}}</span><span style="color: #4A6166">Statut</span><span>Nok → <b style="font-weight: 600">{{nouveau}}</b></span></div>
+            <div class="rw"><button class="b2" onClick="{{corriger}}">Corriger</button><button class="b1" onClick="{{ecrireCtl}}">Écrire 1 changement</button></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{w3}}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="padding: 16px 24px 0; display: flex; flex-direction: column; gap: 8px">
+            <span class="t15">Statut de {{f.court}} écrit : {{nouveau}}.</span>
+            <span class="m">Maquette : rien n'est envoyé à SharePoint.</span>
+            <button class="b2" onClick="{{annuler}}" style="align-self: flex-start; margin-top: 6px">Revenir à la fiche</button>
+          </div>
+        </sc-if>
+      </sc-if>
+      <sc-if value="{{ferme}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 24px; font-size: 14px; line-height: 21px; color: #4A6166">{{ficheVide}}</p></sc-if>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":768}}'>
+class Component extends DCLogic {
+ constructor(props) {
+  super(props);
+  const l = this.lire(), ok = l && l.bloc && this.valide(l.bloc, l.etage);
+  const sel = ok ? (l.ext != null ? l.ext : (l.local ? this.donnees().EXTS.findIndex(x => x.local === l.local) : -1)) : 0;
+  this.state = { bloc: ok ? l.bloc : 'A', etage: ok ? l.etage : 'N00', sel: sel, filtre: 0, w: 0, nouveau: '', q: '', mod: false, anim: true };
+ }
+ lire() { try { return JSON.parse(sessionStorage.getItem('norahB.lieu') || 'null'); } catch (e) { return null; } }
+ ecrire(v) { try { sessionStorage.setItem('norahB.lieu', JSON.stringify(v)); } catch (e) {} }
+ focus(sel) { setTimeout(() => { try { const el = document.querySelector(sel); if (el) el.focus(); } catch (e) {} }, 40); }
+ donnees() {
+  if (this._d) return this._d;
+  const ET = ['N08', 'N07', 'N06', 'N05', 'N04', 'N03', 'N02', 'N01', 'N00', 'S-1', 'S-2', 'S-3'];
+  const BL = { A: ['S-3', 'N08'], Add: ['S-2', 'N01'], AdG: ['S-2', 'N02'], B: ['S-3', 'N08'], C: ['S-1', 'N03'], CH: ['S-1', 'N03'], CR: ['S-1', 'N02'], CU: ['S-2', 'N01'], D: ['S-2', 'N04'], E: ['S-1', 'N04'], EBT: ['S-3', 'N01'], EC: ['S-2', 'N01'],
+   EG: ['S-1', 'N00'], F: ['S-3', 'N00'], G: ['S-3', 'N06'], H: ['S-3', 'N03'], M: ['S-3', 'S-3'], N: ['S-2', 'N04'], P: ['S-1', 'S-1'], S: ['N00', 'N00'], T: ['S-3', 'N01'], V: ['S-1', 'N01'], ZL: ['S-2', 'S-2'] };
+  const X = {
+   A: { N00: [4,4,0,2], N01: [6,3,0,2], N02: [4,1,0,1], N03: [7,1,1,0], N04: [3,2,0,0], N05: [4,0,0,0], N06: [3,0,0,0], N07: [5,2,0,1], N08: [3,1,1,1], 'S-1': [4,2,0,2], 'S-2': [6,2,0,1], 'S-3': [19,13,2,13] },
+   B: { N00: [6,2,1,1], N01: [4,0,0,0], N02: [3,0,0,0], N03: [4,1,0,0], N04: [4,2,0,0], N05: [4,3,0,2], N06: [3,0,0,0], N07: [4,0,0,0], N08: [2,2,0,2], 'S-1': [12,6,0,2], 'S-2': [6,4,0,3] },
+   C: { N00: [9,4,0,3], N01: [5,1,1,0], N02: [4,0,0,0], N03: [4,2,0,2], 'S-1': [15,12,0,11] },
+   D: { N00: [2,1,0,0], N01: [4,3,0,3], N02: [3,3,0,3], N03: [3,2,1,2], 'S-1': [6,5,0,4], 'S-2': [3,3,0,3] },
+   E: { N00: [6,1,0,1], N01: [3,0,0,0], N02: [3,0,0,0], N03: [6,5,0,4], 'S-1': [6,3,0,3] },
+   EC: { N00: [11,1,9,1] }
+  };
+  const DF = { CH: { N00: 4, N01: 3, N02: 1, N03: 3 }, AdG: { N00: 2, N01: 2, 'S-1': 3, 'S-2': 2 }, CR: { N01: 2, N02: 2, 'S-1': 1 }, CU: { N00: 2, N01: 2, 'S-1': 6, 'S-2': 6 }, EBT: { N00: 5, N01: 1, 'S-1': 5, 'S-2': 5 }, EC: { 'S-1': 2 } };
+  const SANS = ['F', 'G', 'H', 'M', 'N', 'P', 'S', 'T', 'V', 'ZL'];
+  const LOCS = [['003', 'asc', 'Circulation verticale', '6,5'], ['004', 'sas ascenseur', 'circulation', '41,2'], ['013', 'couloir', 'unité soins intensifs', '68,4'],
+   ['015', "salle d'attente USI", '', '13,1'], ['017', 'lits', 'USI', '66,7'], ['022', 'sas accès USI', '', '12,6'], ['027', 'utility propre', '', '15,3'], ['028', 'couloir', 'USI', '44,2'], ['030', 'déchocage', '', '29'], ['032', 'lits', 'USI', '42,2']];
+  const EXTS = [{ code: 'CHJ/A/00/004/EXTIN01', court: 'EXTIN01', local: '004', type: 'Mousse', motif: 'Benor inconnu', benor: 'inconnu', exp: 'Non' },
+   { code: 'CHJ/A/00/004/EXTIN02', court: 'EXTIN02', local: '004', type: 'Mousse', motif: 'Benor illisible', benor: 'illisible', exp: 'Non' },
+   { code: 'CHJ/A/00/013/EXTIN03', court: 'EXTIN03', local: '013', type: 'CO2', motif: 'Marqué expiré', benor: '', exp: 'Oui' },
+   { code: 'CHJ/A/00/028/EXTIN04', court: 'EXTIN04', local: '028', type: 'CO2', motif: 'Marqué expiré', benor: '', exp: 'Oui' }];
+  return (this._d = { ET, BL, X, DF, SANS, LOCS, EXTS });
+ }
+ niveaux(b) { const { ET, BL } = this.donnees(), r = BL[b]; return ET.slice(ET.indexOf(r[1]), ET.indexOf(r[0]) + 1); }
+ valide(b, e) { return !!this.donnees().BL[b] && (this.niveaux(b).indexOf(e) >= 0 || (b === 'N' && (e === 'N01b' || e === 'N02b'))); }
+ premier(b) { const n = this.niveaux(b); return n.indexOf('N00') >= 0 ? 'N00' : n[0]; }
+ humain(e) {
+  if (e === 'N00') return 'Rez-de-chaussée';
+  if (/b$/.test(e)) return 'Niveau intermédiaire';
+  const n = +e.charAt(e.length - 1), o = n === 1 ? '1er' : n + 'e';
+  return e[0] === 'S' ? o + ' sous-sol' : o + ' étage';
+ }
+ ext(b, e) {
+  const { X, DF } = this.donnees(), x = X[b] && X[b][e];
+  if (x) return { d: x[1] + x[2], t: x[0], nok: x[1], dis: x[2], exp: x[3] };
+  if (DF[b] && DF[b][e]) return { d: DF[b][e], t: 0 };
+  return null;
+ }
+ texteExt(b, e) { const v = this.ext(b, e); if (!v) return { n: '', t: '' }; if (v.d) return { n: String(v.d), t: ' en défaut' + (v.t ? ' sur ' + v.t : '') }; return { n: '', t: '0 en défaut sur ' + v.t }; }
+ defBloc(b) { const { X, DF } = this.donnees(); let s = 0; for (const k in (X[b] || {})) s += X[b][k][1] + X[b][k][2]; for (const k in (DF[b] || {})) s += DF[b][k]; return s; }
+ sansExt(b) { return this.donnees().SANS.indexOf(b) >= 0; }
+ tour(b, sel, et, w, anim, nb, rg, tv) {
+  const { ET, BL } = this.donnees(), F = 36, SOL = 324, r = BL[b], iT = ET.indexOf(r[1]), iB = ET.indexOf(r[0]), yT = iT * F, yB = (iB + 1) * F;
+  const plein = sel && !tv, fa = plein ? '#044550' : '#FFFFFF', fs = plein ? '#06363F' : '#FFFFFF', ep = tv ? 1.5 : 2, h = ep / 2, n = nb || { l: [0, 0], r: [0, 0] };
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="432" viewBox="0 0 ' + w + ' 432">', P = '', Q = '', p = '';
+  const cote = (x, a, z, v) => { const oa = Math.max(a, v[0]), oz = Math.min(z, v[1]); if (oa >= oz) { P += 'M' + x + ' ' + a + 'V' + z; return; } if (x < w / 2) Q += 'M0.5 ' + oa + 'V' + oz; if (oa > a) P += 'M' + x + ' ' + a + 'V' + oa; if (oz < z) P += 'M' + x + ' ' + oz + 'V' + z; };
+  if (sel && et && anim) s += '<style>.ici{transform-box:fill-box;transform-origin:center;animation:i .3s ease-out 1 both}@keyframes i{from{opacity:0;transform:scaleX(.3)}}@media (prefers-reduced-motion:reduce){.ici{animation:none}}</style>';
+  if (yT < SOL) { const z = Math.min(yB, SOL); s += '<rect y="' + yT + '" width="' + w + '" height="' + (z - yT) + '" fill="' + fa + '"/>'; P += 'M0 ' + (yT + h) + 'H' + w; cote(h, yT, z, n.l); cote(w - h, yT, z, n.r); }
+  if (yB > SOL) { const a = Math.max(yT, SOL); s += '<rect y="' + a + '" width="' + w + '" height="' + (yB - a) + '" fill="' + fs + '"/>'; P += 'M0 ' + (yB - h) + 'H' + w; if (yT >= SOL) P += 'M0 ' + (a + h) + 'H' + w; cote(h, a, yB, n.l); cote(w - h, a, yB, n.r); }
+  if (sel || tv) for (let i = iT + 1; i <= iB; i++) if (i !== 9) p += 'M' + ep + ' ' + (i * F) + 'h' + (w - 2 * ep);
+  if (p) s += '<path d="' + p + '" stroke="' + (plein ? '#2B6470' : '#B5C4C6') + '"/>';
+  if (Q) s += '<path d="' + Q + '" stroke="#B5C4C6"/>';
+  if (sel && et) { const y = ET.indexOf(et.replace(/b$/, '')) * F; s += tv ? '<rect class="ici" x="' + ep + '" y="' + (y + 1) + '" width="' + (w - 2 * ep) + '" height="' + (F - 2) + '" fill="#044550"/>' : '<rect class="ici" x="4" y="' + (y + 5) + '" width="' + (w - 8) + '" height="7" fill="#FFFFFF"/>'; }
+  (rg || []).forEach(e => { s += '<rect x="' + (w / 2 - 3) + '" y="' + (ET.indexOf(e) * F + 5.5) + '" width="6" height="6" fill="#B3261E"' + (plein ? ' stroke="#FFFFFF"' : '') + '/>'; });
+  s += '<path d="' + P + '" stroke="#0F2A2F" stroke-width="' + ep + '"/>';
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s + '</svg>');
+ }
+ mini(bs, et) {
+  const { ET, BL } = this.donnees(), h = 3.5, SOL = 9 * h + 1;
+  let a = '', z = '';
+  Object.keys(BL).forEach((b, i) => {
+   const r = BL[b], t = ET.indexOf(r[1]) * h + 1, u = (ET.indexOf(r[0]) + 1) * h + 1, x = 1 + i * 7;
+   if (b !== bs) { a += 'M' + x + ' ' + t + 'h7V' + u + 'h-7Z'; return; }
+   z = '<path d="M' + x + ' ' + t + 'h7V' + u + 'h-7Z" fill="#044550"/><rect x="' + (x + 1.5) + '" y="' + (ET.indexOf(et.replace(/b$/, '')) * h + 1.75) + '" width="4" height="2" fill="#FFFFFF"/>';
+  });
+  const s = '<svg xmlns="http://www.w3.org/2000/svg" width="163" height="46" viewBox="0 0 163 46"><rect y="' + SOL + '" width="163" height="12.5" fill="#E3EAEB"/><path d="' + a + '" fill="#FFFFFF" stroke="#4A6166" stroke-width=".75"/>' + z + '<path d="M0 ' + SOL + 'H163" stroke="#0F2A2F" stroke-width="1.5"/></svg>';
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+ }
+ sug(q, cb, ce) {
+  const { BL, LOCS, EXTS } = this.donnees(), Q = (q || '').trim().toUpperCase().replace(/^CHJ\//, ''), items = [];
+  if (Q.length < 2) return { ouvert: false, items: items, msg: '', aMsg: false };
+  const it = (code, lib, href, ctx) => items.push({ code: code, lib: lib, href: href, go: () => this.ecrire(ctx) });
+  if (/^\d{1,3}$/.test(Q)) {
+   const n = Q.padStart(3, '0'), l = LOCS.find(x => x[0] === n);
+   if (cb === 'A' && ce === 'N00' && l) it('CHJ/A/N00/' + n, l[1], 'B_Local.dc.html', { bloc: 'A', etage: 'N00', local: n });
+   const msg = items.length ? '' : (cb && ce ? 'Aucun local ' + n + ' relevé au ' + ce + ' du bloc ' + cb + ' dans cette maquette.' : "Un numéro seul a besoin d'un étage : choisissez-en un, ou tapez A/N00/" + n + '.');
+   return { ouvert: true, items: items, msg: msg, aMsg: !!msg };
+  }
+  EXTS.forEach((x, i) => { if (Q.length > 4 && x.code.replace('CHJ/', '').indexOf(Q) >= 0) it(x.code, x.type + ' · local ' + x.local, 'B_Etage.dc.html', { bloc: 'A', etage: 'N00', ext: i }); });
+  LOCS.forEach(l => { if (Q.length > 5 && ('A/N00/' + l[0]).indexOf(Q) === 0) it('CHJ/A/N00/' + l[0], l[1], 'B_Local.dc.html', { bloc: 'A', etage: 'N00', local: l[0] }); });
+  let f = 0;
+  for (const b in BL) for (const e of this.niveaux(b)) {
+   const k = (b + '/' + e).toUpperCase();
+   if (f < 2 && !items.length && (k === Q || (Q.indexOf('/') > 0 && k.indexOf(Q) === 0))) { f++; it('CHJ/' + b + '/' + e, "extincteurs de l'étage", 'B_Etage.dc.html', { bloc: b, etage: e }); it('CHJ/' + b + '/' + e, "locaux de l'étage", 'B_Local.dc.html', { bloc: b, etage: e }); }
+  }
+  const its = items.slice(0, 5), msg = its.length ? '' : 'Aucun code connu ici. Exemples : A/N00/013, A/S-3, EXTIN03.';
+  return { ouvert: true, items: its, msg: msg, aMsg: !!msg };
+ }
+ entete(cb, ce) {
+  const st = this.state;
+  return { q: st.q, sug: this.sug(st.q, cb, ce), mod: st.mod, modO: st.mod ? 'true' : 'false', animP: st.anim ? 'true' : 'false',
+   anim: st.anim,
+   onQ: (e) => this.setState({ q: e.target.value }), onQk: (e) => { if (e.key === 'Escape') this.setState({ q: '' }); },
+   basculeMod: () => this.setState({ mod: !this.state.mod }), basculeAnim: () => this.setState({ anim: !this.state.anim }) };
+ }
+ coupe(mode) {
+  const { ET, BL } = this.donnees(), st = this.state, F = 36, liste = this.niveaux(st.bloc), b = st.bloc;
+  const items = [];
+  const ajoute = (e, i, left, width) => {
+   const sel = e === st.etage, tx = mode === 'ext' ? this.texteExt(b, e) : { n: '', t: b === 'A' && e === 'N00' ? '201 locaux' : '' };
+   items.push({ code: e, tag: '', c2: sel ? '#CFE0E2' : '#4A6166', c3: sel ? '#FFFFFF' : (tx.n ? '#0F2A2F' : '#4A6166'), n: tx.n, t: tx.t, sel: sel ? 'true' : 'false',
+    aria: 'Étage ' + e + ', ' + this.humain(e).toLowerCase() + (mode === 'ext' ? ', ' + (tx.n ? tx.n + tx.t : tx.t || 'aucun extincteur enregistré') : (tx.t ? ', ' + tx.t : '')) + (sel ? ', choisi' : ''),
+    style: 'position: absolute; left: ' + left + 'px; top: ' + (i * F + 1) + 'px; width: ' + width + 'px; height: 34px; border: 0; border-radius: 3px; padding: 0 8px; display: flex; align-items: center; gap: 6px; text-align: left; cursor: pointer; white-space: nowrap; font-size: 15px; ' + (sel ? 'background: #044550; color: #FFFFFF;' : 'color: #0F2A2F;'),
+    pick: () => this.allerA(b, e) });
+  };
+  liste.forEach(e => { const i = ET.indexOf(e), m = b === 'N' && (e === 'N01' || e === 'N02'); ajoute(e, i, 40, m ? 106 : 216); if (m) ajoute(e + 'b', i, 150, 106); });
+  return items;
+ }
+ travail(actif) {
+  const st = this.state, b = st.bloc, e = st.etage, v = this.ext(b, e), onglet = (on) => 'height: 48px; padding: 0 18px; display: flex; align-items: center; gap: 8px; font-size: 15px; text-decoration: none; box-sizing: border-box; border-bottom: 3px solid ' + (on ? '#044550; color: #0F2A2F; font-weight: 600;' : 'transparent; color: #4A6166;');
+  const ctx = () => this.ecrire({ bloc: b, etage: e });
+  return {
+   bloc: b, ascL: 'Étages du bloc ' + b + ', du plus haut au plus bas',
+   choisirBlocSel: (ev) => { const n = ev.target.value; this.allerA(n, this.valide(n, this.state.etage) ? this.state.etage : this.premier(n)); },
+   tourSvg: this.tour(b, true, e, 32, st.anim, null, null, true), miniSvg: this.mini(b, e),
+   miniAria: 'Jolimont : bloc ' + b + ', ' + e + ', ' + this.humain(e).toLowerCase() + '. Revenir à l’élévation du site',
+   lieu: { titre: 'Bloc ' + b + ' · ' + e, humain: this.humain(e), nbLoc: b === 'A' && e === 'N00' ? '201' : '',
+    nbExt: v ? (v.d ? v.d + ' en défaut' : 'aucun en défaut') : (this.sansExt(b) ? 'aucun' : ''),
+    curLoc: actif === 'loc' ? 'page' : 'false', curExt: actif === 'ext' ? 'page' : 'false', oLoc: onglet(actif === 'loc'), oExt: onglet(actif === 'ext') },
+   versSite: ctx, versLoc: ctx, versExt: ctx
+  };
+ }
+ allerA(b, e) { this.ecrire({ bloc: b, etage: e }); this.setState({ bloc: b, etage: e, sel: -1, filtre: 0, w: 0, q: '' }); }
+ renderVals() {
+  const st = this.state, b = st.bloc, e = st.etage, v = this.ext(b, e), demo = b === 'A' && e === 'N00', E = this.donnees().EXTS, ENC2 = '#4A6166';
+  const bu = 'CHJ/' + b + '/' + e;
+  const L = { n: '', coul: '#B3261E', titre: '', detail: '', detaille: demo, partiel: !demo, retour: !demo && !!v, msg: '' };
+  if (v && v.d) { L.n = String(v.d); L.titre = ' en défaut' + (v.t ? ' sur ' + v.t + ' extincteurs' : ''); }
+  else if (v) L.titre = v.t + ' extincteurs, aucun en défaut';
+  else L.titre = this.sansExt(b) ? 'Aucun extincteur enregistré' : 'Aucun extincteur en défaut';
+  if (v && v.t) L.detail = v.nok + ' Nok · ' + v.dis + (v.dis > 1 ? ' disparus' : ' disparu') + ' · ' + v.exp + (v.exp > 1 ? ' marqués expirés' : ' marqué expiré') + ' · ' + (v.t - v.nok - v.dis) + ' Ok';
+  else L.detail = bu + ' · ' + this.humain(e).toLowerCase();
+  if (!demo) L.msg = v ? (v.t ? 'Codes non relevés pour la maquette : les lignes de cet étage s’afficheront ici, les défauts en premier.' : 'Total, statuts et codes non relevés pour la maquette ; seul le nombre en défaut est connu.')
+   : (this.sansExt(b) ? 'Helora - Extincteurs ne compte aucun extincteur dans le bloc ' + b + '.' : 'Aucun extincteur en défaut à cet étage ; effectifs non relevés pour la maquette.');
+  const filtresDef = [['En défaut', 4, x => true], ['Marqués expirés', 2, x => x.exp === 'Oui'], ['Tous', 4, x => true]];
+  const filtres = filtresDef.map((d, i) => ({ label: d[0] + ' · ' + d[1], sel: st.filtre === i ? 'true' : 'false',
+   style: 'height: 42px; border: 0; background: transparent; padding: 0; cursor: pointer; font-size: 14px; font-weight: ' + (st.filtre === i ? '600' : '400') + '; color: ' + (st.filtre === i ? '#0F2A2F' : ENC2) + '; border-bottom: 3px solid ' + (st.filtre === i ? '#044550' : 'transparent') + ';',
+   pick: () => this.setState({ filtre: i, sel: -1, w: 0 }) }));
+  const vis = demo ? E.map((x, i) => [x, i]).filter(p => filtresDef[st.filtre][2](p[0])) : [];
+  const base = 'width: 100%; display: grid; grid-template-columns: minmax(0, 1.8fr) 80px 72px minmax(0, 1fr); gap: 0 12px; height: 58px; align-items: center; border: 0; border-bottom: 1px solid #E6EDEE; padding: 0 24px; text-align: left; font-size: 14px; color: #0F2A2F; cursor: pointer; box-sizing: border-box; border-left: 3px solid ';
+  const rows = vis.map(([x, i]) => { const sel = i === st.sel;
+   return { code: x.code, local: 'Local ' + x.local + ' · ' + this.nomLocal(x.local), type: x.type, statut: 'Nok', motif: x.motif, exp: x.exp === 'Oui', poids: sel ? '600' : '400', sel: sel ? 'true' : 'false',
+    aria: x.court + ', Nok, local ' + x.local + ', ' + x.type + ', ' + x.motif.toLowerCase() + (sel ? ', ouvert' : ''), style: base + (sel ? '#044550;' : 'transparent;'),
+    pick: () => { this.ecrire({ bloc: 'A', etage: 'N00', ext: i }); this.setState({ sel: i, w: 0 }); } }; });
+  const ouvert = demo && st.sel >= 0 && vis.some(p => p[1] === st.sel), x = ouvert ? E[st.sel] : null;
+  const vide = 'margin: 2px 0 0; font-size: 14px; color: ' + ENC2 + '; font-style: italic; text-decoration: underline dashed; text-underline-offset: 3px;', plein = 'margin: 2px 0 0; font-size: 14px;';
+  const ch = (l, val, nr) => ({ l: l, v: val || (nr ? 'non relevé' : 'à compléter'), style: val ? plein : (nr ? plein + ' color: ' + ENC2 + ';' : vide) });
+  const pos = vis.findIndex(p => p[1] === st.sel);
+  const f = x ? { court: x.court, code: x.code, statut: 'En défaut · Nok', local: 'Local ' + x.local + ' · ' + this.nomLocal(x.local), rang: (pos + 1) + ' sur ' + vis.length + ' de la liste',
+   champs: [ch('Type', x.type), ch('Expiré ?', x.exp), ch('Benor', x.benor, true), ch('Date de péremption', ''), ch('Dernier contrôle', '')],
+   versLocal: () => this.ecrire({ bloc: 'A', etage: 'N00', local: x.local }),
+   suivant: () => { const k = vis[(pos + 1) % vis.length][1]; this.ecrire({ bloc: 'A', etage: 'N00', ext: k }); this.setState({ sel: k, w: 0 }); } }
+   : { court: '', code: '', statut: '', local: '', rang: '', champs: [], versLocal: () => {}, suivant: () => {} };
+  const pret = !!st.nouveau && st.nouveau !== 'Nok';
+  const choix = ['Ok', 'Nok', 'Disparu'].map(o => ({ v: o, sel: st.nouveau === o ? 'true' : 'false', pick: () => this.setState({ nouveau: o }),
+   style: 'min-width: 84px; justify-content: center;' + (st.nouveau === o ? ' background: #044550; border-color: #044550; color: #FFFFFF; font-weight: 600;' : '') }));
+  return Object.assign(this.entete(b, e), this.travail('ext'), { etages: this.coupe('ext'), L, filtres, rows, f, ouvert, ferme: !ouvert, choix,
+   ficheVide: demo ? 'Ouvrez un extincteur de la liste : sa fiche s’affiche ici.' : (v ? 'Aucune ligne à ouvrir : codes non relevés pour la maquette.' : 'Rien à ouvrir à cet étage.'),
+   w0: st.w === 0, w1: st.w === 1, w2: st.w === 2, w3: st.w === 3, nouveau: st.nouveau, nonPret: pret ? 'false' : 'true',
+   relireStyle: 'height: 38px; padding: 0 16px; border: 0; border-radius: 4px; font-size: 14px; font-weight: 600; ' + (pret ? 'background: #044550; color: #FFFFFF; cursor: pointer;' : 'background: #E6EDEE; color: #4A6166; cursor: not-allowed;'),
+   controler: () => this.setState({ w: 1, nouveau: '' }), annuler: () => this.setState({ w: 0, nouveau: '' }), corriger: () => this.setState({ w: 1 }),
+   relire: () => { if (pret) this.setState({ w: 2 }); }, ecrireCtl: () => this.setState({ w: 3 }), versN00: () => this.allerA('A', 'N00') });
+ }
+ nomLocal(n) { const l = this.donnees().LOCS.find(x => x[0] === n); return l ? l[1] + (l[2] ? ', ' + l[2] : '') : ''; }
+}
+</script>
+</body>
+</html>
