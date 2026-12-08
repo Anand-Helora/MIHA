@@ -261,7 +261,7 @@ Screens:
                               },
                               If(
                                   IsBlank(loc),
-                                  Collect(colErreursRCR, {Local: Body1.Text, Motif: "Local introuvable dans HEL-ISE"}),
+                                  Collect(colErreursRCR, {Local: Body1.Text, Motif: "Local introuvable dans HEL-ISE"}); true,
                                   IfError(
                                       Patch(
                                           'HEL-ISE',
@@ -278,7 +278,7 @@ Screens:
                                           {Id: NumeroDeRequete, ID_Request: numEnForme, Room_Number: Body1.Text, Room_Name: Title2.Text, Service_Name: Subtitle3.Text, Room_Projete: nom, Service_Projeté: svc, Site: MySite}
                                       ),
                                       Collect(colErreursRCR, {Local: Body1.Text, Motif: FirstError.Message})
-                                  )
+                                  ); true
                               )
                           )
                       );

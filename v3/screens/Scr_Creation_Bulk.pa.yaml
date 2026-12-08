@@ -251,7 +251,7 @@ Screens:
                       MonImport As e,
                       If(
                           IsBlank(e.Titre) || CountRows(Filter(MonImport, Titre = e.Titre)) > 1 || !IsBlank(LookUp(TETRIS, Titre = e.Titre)),
-                          Collect(colErreursCreation, {Titre: e.Titre, Motif: "Titre vide, en double dans le fichier ou déjà présent dans TETRIS"}),
+                          Collect(colErreursCreation, {Titre: e.Titre, Motif: "Titre vide, en double dans le fichier ou déjà présent dans TETRIS"}); true,
                           IfError(
                               Patch(
                                   TETRIS,
@@ -259,7 +259,6 @@ Screens:
                                   {
                                       Titre: e.Titre,
                                       Item_ID: Value(e.Item_Id, "en-US"),
-                                      QR_Code: "https://quickchart.io/qr?text=" & EncodeUrl(e.Titre),
                                       Pôle: e.Pôle,
                                       Code: e.Titre & "/0",
                                       Code_Site: {Value: e.Site, Id: LookUp(ma_liste_des_Site, Nom = e.Site).ID},
@@ -287,7 +286,7 @@ Screens:
                                   }
                               ),
                               Collect(colErreursCreation, {Titre: e.Titre, Motif: FirstError.Message})
-                          )
+                          ); true
                       )
                   );
                   Set(gCreationEnCours, false);
@@ -1313,90 +1312,3 @@ Screens:
             X: =978
             Y: =95
             FontColor: =gPal.Encre
-      - ButtonCanvas6_4:
-          Control: Button@0.0.45
-          Properties:
-            OnSelect: |-
-              =ClearCollect(ma_liste_des_Site,'Liste des sites');
-              ClearCollect(ma_liste_des_orojets,'Liste des projets');
-              Clear(Test);
-              
-              ForAll(
-               
-               MonImport As CurrentElement, // Vérification des valeurs valides
-              
-              Collect(Test, // Utiliser les valeurs par défaut pour créer une nouvelle entrée
-               {
-               Titre: CurrentElement.Titre,
-               Item_ID: Value(CurrentElement.Item_Id),
-               QR_Code:NewQR.Image,
-               Pôle: CurrentElement.Pôle,
-               Code:CurrentElement.Titre&"/0",
-               
-               Code_Site:{Value:CurrentElement.Site, Id:LookUp(ma_liste_des_Site,Nom=CurrentElement.Site).ID},
-               //Numéro_Site:LookUp('Liste des sites';Title=CurrentElement.Site;'Numero Site');
-               Titre_HAP: CurrentElement.Titre_HAP,
-               Site: CurrentElement.Site, // Sera changé prochainement
-               Bloc: CurrentElement.Bloc,
-               Etage: CurrentElement.Etage,
-               Numéro: CurrentElement.Numéro,
-               'Existe?': CurrentElement.'Existe?',
-               'Nom local': CurrentElement.'Nom local',
-               Service: CurrentElement.Service,
-               'Nom du Département': CurrentElement.'Nom du Département',
-               BU: CurrentElement.BU,
-               Surface: Value(Substitute(CurrentElement.Surface, ".", ",")),
-               Périmètre: Value(Substitute(CurrentElement.Périmètre, ".", ",")),
-               'Hauteur Sous plafond': Value(Substitute(CurrentElement.'Hauteur Sous plafond', ".", ",")),
-               'Type de Sol': {Value : CurrentElement.'Type de Sol'},
-               'Degré de protection incendie': {Value : CurrentElement.'Degré de protection incendie'},
-               'Degré de protection électrique': {Value : CurrentElement.'Degré de protection électrique'},
-               Amiante: {Value : CurrentElement.Amiante},
-               NbFaut:Value(CurrentElement.NbFaut),
-               NbLit:Value(CurrentElement.NbLit),
-               Project_Info: {Value:DropdownCanvas1_1.Selected.Value, Id:LookUp(ma_liste_des_orojets,Nom=DropdownCanvas1_1.Selected.Value).ID},
-               //Numéro_Site:LookUp('Liste des sites';Title=CurrentElement.Site;'Numero Site');
-               'Type de local': {Value : CurrentElement.'Type de local'}
-               }
-               )
-              );TextCanvas1.Text="Patching";
-              ForAll(
-               Test,
-               Patch(
-               TETRIS, // Remplacez par le nom de votre liste SharePoint
-               Defaults(TETRIS),
-               {
-               Titre: Titre,
-               Item_ID: Item_ID,
-               QR_Code: QR_Code,
-               Pôle: Pôle,
-               Code: Code,
-               Code_Site: Code_Site,
-               Titre_HAP: Titre_HAP,
-               Site: Site,
-               Bloc: Bloc,
-               Etage: Etage,
-               Numéro: Numéro,
-               'Existe?': 'Existe?',
-               'Nom local': 'Nom local',
-               Service: Service,
-               'Nom du Département': 'Nom du Département',
-               BU: BU,
-               Surface: Surface,
-               Périmètre: Périmètre,
-               'Hauteur Sous plafond': 'Hauteur Sous plafond',
-               'Type de Sol': 'Type de Sol',
-               'Degré de protection incendie': 'Degré de protection incendie',
-               'Degré de protection électrique': 'Degré de protection électrique',
-               Amiante: Amiante,
-               NbFaut: NbFaut,
-               NbLit: NbLit,
-               Project_Info: Project_Info,
-               'Type de local': 'Type de local'
-               }
-               )
-              )
-            Text: |-
-              ="Collecter"
-            X: =1074
-            Y: =99

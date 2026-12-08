@@ -30,7 +30,7 @@ Scr_Import:
               {o: If(IsBlank(e.Titre), Blank(), LookUp(TETRIS, Titre = e.Titre))},
               If(
                   IsBlank(o),
-                  Collect(colErreursImport, {Titre: e.Titre, Motif: "Titre vide ou absent de TETRIS"}),
+                  Collect(colErreursImport, {Titre: e.Titre, Motif: "Titre vide ou absent de TETRIS"}); true,
                   IfError(
                       Patch(
                           TETRIS,
@@ -62,7 +62,7 @@ Scr_Import:
                           }
                       ),
                       Collect(colErreursImport, {Titre: e.Titre, Motif: FirstError.Message})
-                  )
+                  ); true
               )
           )
       );
@@ -94,8 +94,38 @@ Scr_SIPP_Extincteur:
       =Notify("Échec de l'enregistrement, rien n'a été modifié. " & F_Room_3.Error, NotificationType.Error)
   Icon5_8:
     OnSelect: =SubmitForm(F_Room_3)
-  # Ic_Mail.OnSelect : dans la formule existante, remplacer « Gal_Extincteurs » par « G_extincteurs » (l.133)
-  # et les deux « Uri.EscapeDataString( » par « EncodeUrl( » (l.156-157). Rien d'autre ne change.
+  # Ic_Mail.OnSelect : réécrit sur le schéma réel de « Helora - Extincteurs » (la V2 visait une galerie
+  # et des colonnes inexistantes : 48 erreurs). Même sujet, même corps, même destinataire.
+  Ic_Mail:
+    OnSelect: |-
+      =Set(
+          varSubject,
+          "NoraH - Listing Extincteurs " & varPole & "-" & varSite & "-" & varBloc & If(!IsBlank(varEtage), " - " & varEtage, "")
+      );
+      Set(
+          varBodyPlain,
+          "Bonjour," & Char(13) & Char(10) & Char(13) & Char(10) &
+          "Veuillez trouver ci-dessous le listing des extincteurs." & Char(13) & Char(10) &
+          "Filtre : " & varPole & " / " & varSite & " / " & varBloc & If(!IsBlank(varEtage), " / " & varEtage, "") & Char(13) & Char(10) &
+          Char(13) & Char(10) &
+          "Titre | Type | Statut | Péremption | Local" & Char(13) & Char(10) &
+          Concat(
+              G_extincteurs.AllItems,
+              ThisRecord.Titre & " | " &
+              ThisRecord.'Type d''extincteur'.Value & " | " &
+              ThisRecord.Statut.Value & " | " &
+              If(IsBlank(ThisRecord.'Date de péremption'), "NA", Text(ThisRecord.'Date de péremption', "dd/mm/yyyy")) & " | " &
+              Text(ThisRecord.Local) &
+              Char(13) & Char(10)
+          ) &
+          Char(13) & Char(10) &
+          "— Généré depuis NoraH"
+      );
+      If(
+          Len(varBodyPlain) > 1800,
+          Set(varBodyPlain, Left(varBodyPlain, 1780) & Char(13) & Char(10) & "... (tronqué)")
+      );
+      Launch("mailto:anand.reckem@helora.be?subject=" & EncodeUrl(varSubject) & "&body=" & EncodeUrl(varBodyPlain))
 
 Scr_Doc_Mngt:
   ButtonCanvas3:
@@ -173,7 +203,7 @@ Scr_Preview:
                       },
                       If(
                           IsBlank(loc),
-                          Collect(colErreursRCR, {Local: Body1.Text, Motif: "Local introuvable dans HEL-ISE"}),
+                          Collect(colErreursRCR, {Local: Body1.Text, Motif: "Local introuvable dans HEL-ISE"}); true,
                           IfError(
                               Patch(
                                   'HEL-ISE',
@@ -190,7 +220,7 @@ Scr_Preview:
                                   {Id: NumeroDeRequete, ID_Request: numEnForme, Room_Number: Body1.Text, Room_Name: Title2.Text, Service_Name: Subtitle3.Text, Room_Projete: nom, Service_Projeté: svc, Site: MySite}
                               ),
                               Collect(colErreursRCR, {Local: Body1.Text, Motif: FirstError.Message})
-                          )
+                          ); true
                       )
                   )
               );
@@ -244,7 +274,7 @@ Scr_Creation_Bulk:
               MonImport As e,
               If(
                   IsBlank(e.Titre) || CountRows(Filter(MonImport, Titre = e.Titre)) > 1 || !IsBlank(LookUp(TETRIS, Titre = e.Titre)),
-                  Collect(colErreursCreation, {Titre: e.Titre, Motif: "Titre vide, en double dans le fichier ou déjà présent dans TETRIS"}),
+                  Collect(colErreursCreation, {Titre: e.Titre, Motif: "Titre vide, en double dans le fichier ou déjà présent dans TETRIS"}); true,
                   IfError(
                       Patch(
                           TETRIS,
@@ -252,7 +282,6 @@ Scr_Creation_Bulk:
                           {
                               Titre: e.Titre,
                               Item_ID: Value(e.Item_Id, "en-US"),
-                              QR_Code: "https://quickchart.io/qr?text=" & EncodeUrl(e.Titre),
                               Pôle: e.Pôle,
                               Code: e.Titre & "/0",
                               Code_Site: {Value: e.Site, Id: LookUp(ma_liste_des_Site, Nom = e.Site).ID},
@@ -280,7 +309,7 @@ Scr_Creation_Bulk:
                           }
                       ),
                       Collect(colErreursCreation, {Titre: e.Titre, Motif: FirstError.Message})
-                  )
+                  ); true
               )
           );
           Set(gCreationEnCours, false);

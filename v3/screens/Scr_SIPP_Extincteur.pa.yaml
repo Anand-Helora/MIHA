@@ -315,49 +315,34 @@ Screens:
                         AccessibleLabel: |-
                           ="Envoyer par mail"
                         OnSelect: |-
-                          =// Sujet identique à ta logique
-                          Set(
+                          =Set(
                               varSubject,
-                              "NoraH - Listing Extincteurs " & varPole & "-" & varSite & "-" & varBloc &
-                              If(!IsBlank(varEtage), " - " & varEtage, "")
+                              "NoraH - Listing Extincteurs " & varPole & "-" & varSite & "-" & varBloc & If(!IsBlank(varEtage), " - " & varEtage, "")
                           );
-
-                          // Corps en texte brut (lisible partout). On construit lignes = "Titre | Type | Statut | Péremption | Firme | Local"
                           Set(
                               varBodyPlain,
                               "Bonjour," & Char(13) & Char(10) & Char(13) & Char(10) &
                               "Veuillez trouver ci-dessous le listing des extincteurs." & Char(13) & Char(10) &
                               "Filtre : " & varPole & " / " & varSite & " / " & varBloc & If(!IsBlank(varEtage), " / " & varEtage, "") & Char(13) & Char(10) &
                               Char(13) & Char(10) &
-                              "Titre | Type | Statut | Péremption | Firme | Local" & Char(13) & Char(10) &
+                              "Titre | Type | Statut | Péremption | Local" & Char(13) & Char(10) &
                               Concat(
-                                  Gal_Extincteurs.AllItems,
-                                  Coalesce(ThisRecord.Title, "") & " | " &
-                                  Coalesce(IfError(ThisRecord.'Type d''extincteur'.Value, ThisRecord.'Type d''extincteur'), "") & " | " &
-                                  Coalesce(IfError(ThisRecord.Statut.Value, ThisRecord.Statut), "") & " | " &
-                                  If(IsBlank(ThisRecord.'Date de péremption'), "NA", Text(ThisRecord.'Date de péremption', "[$-fr-BE]dd/mm/yyyy")) & " | " &
-                                  Coalesce(ThisRecord.Firme, "") & " | " &
+                                  G_extincteurs.AllItems,
+                                  ThisRecord.Titre & " | " &
+                                  ThisRecord.'Type d''extincteur'.Value & " | " &
+                                  ThisRecord.Statut.Value & " | " &
+                                  If(IsBlank(ThisRecord.'Date de péremption'), "NA", Text(ThisRecord.'Date de péremption', "dd/mm/yyyy")) & " | " &
                                   Text(ThisRecord.Local) &
                                   Char(13) & Char(10)
                               ) &
                               Char(13) & Char(10) &
-                              "— Généré depuis Power Apps"
+                              "— Généré depuis NoraH"
                           );
-
-                          // Mailto a une longueur limitée. On tronque proprement si nécessaire (seuil prudent ~1500–1800 chars).
                           If(
                               Len(varBodyPlain) > 1800,
                               Set(varBodyPlain, Left(varBodyPlain, 1780) & Char(13) & Char(10) & "... (tronqué)")
                           );
-
-                          // Lancer le mail pré-rempli
-                          Launch(
-                              "mailto:" &
-                              "anand.reckem@helora.be" &
-                              "?subject=" & Uri.EscapeDataString(varSubject) &
-                              "&body=" & Uri.EscapeDataString(varBodyPlain)
-                          )
-
+                          Launch("mailto:anand.reckem@helora.be?subject=" & EncodeUrl(varSubject) & "&body=" & EncodeUrl(varBodyPlain))
                         HoverFill: =gPal.VoileClair
                         PressedFill: =gPal.VoileAppui
                         RadiusTopLeft: =8

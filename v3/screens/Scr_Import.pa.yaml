@@ -525,7 +525,7 @@ Screens:
                       {o: If(IsBlank(e.Titre), Blank(), LookUp(TETRIS, Titre = e.Titre))},
                       If(
                           IsBlank(o),
-                          Collect(colErreursImport, {Titre: e.Titre, Motif: "Titre vide ou absent de TETRIS"}),
+                          Collect(colErreursImport, {Titre: e.Titre, Motif: "Titre vide ou absent de TETRIS"}); true,
                           IfError(
                               Patch(
                                   TETRIS,
@@ -557,7 +557,7 @@ Screens:
                                   }
                               ),
                               Collect(colErreursImport, {Titre: e.Titre, Motif: FirstError.Message})
-                          )
+                          ); true
                       )
                   )
               );

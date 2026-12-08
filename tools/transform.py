@@ -254,6 +254,16 @@ def transform(sname):
         return cnt
     if sname == 'Scr_Prisme':
         st('po1', replace_all("Distinct(Filter(colSites, Pôle.Value = \"PO1\"),'nom complèt')", "Distinct(colSites, 'nom complèt')"))
+    if sname == 'Scr_SIPP_Extincteur':
+        # Ic_Mail : galerie renommée et fonction .NET inexistante en Power Fx (48 erreurs héritées de la V2)
+        st('mail_ext', replace_all('Gal_Extincteurs.AllItems', 'G_extincteurs.AllItems') + replace_all('Uri.EscapeDataString(', 'EncodeUrl('))
+    if sname == 'Scr_Creation_Bulk':
+        # R5 : bouton d'essai en double (collecte dans « Test »), retiré
+        for n, s_, parent, i in list(walk(sp)):
+            if n == 'ButtonCanvas6_4':
+                parent['Children'] = [c for c in parent['Children'] if list(c.keys())[0] != n]
+                st('essai_retire')
+                break
     if sname == 'Scr_Preview':
         st('mail', replace_all("vos modifications en attente d'approbation SIPP.<br><br> Un mail de confirmation vous sera envoyé dès approbation de cette dernière.",
                                "le récapitulatif de vos modifications, enregistrées dans l'inventaire des locaux HEL-ISE."))
