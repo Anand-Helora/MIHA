@@ -266,6 +266,29 @@ def transform(sname):
         for n, s, _, _ in walk(sp):
             if n == 'G_room':
                 s['Properties']['Default'] = "=If(IsBlank(gSelTitre), Blank(), LookUp('HEL-ISE', Titre = gSelTitre))"
+    if sname == 'Scr_Prisme':
+        # l'ancien bandeau « HELORA · PRISME » devient un simple titre de page (le nouvel en-tête porte déjà la marque)
+        for n, s, parent, i in list(walk(sp)):
+            if n == 'HeaderContainer2':
+                s['Properties'].update({'Fill': '=gPal.Fond', 'PaddingLeft': '=4', 'PaddingTop': '=0', 'PaddingBottom': '=0'})
+                s['Children'] = [c for c in s['Children'] if list(c.keys())[0] not in ('Image7_9', 'TextCanvas6_19')]
+            if n == 'TextCanvas6_18':
+                s['Properties'].update({'Text': '="PRISME · plans et documents diffusés"', 'Size': '=20', 'Color': '=gPal.Encre',
+                                        'Fill': '=gPal.Fond', 'Align': '=Align.Left', 'VerticalAlign': '=VerticalAlign.Middle',
+                                        'LayoutMinWidth': '=200'})
+                st('bandeau')
+    # ---- pictos blancs posés sur un fond clair : couleur de pictogramme
+    CLAIRS = ('=gPal.Fond', '=gPal.Surface', '=gPal.Selection', '=gPal.Blanc', '=Color.White')
+    def pictos(node, fond):
+        for item in node.get('Children') or []:
+            (n, s), = item.items()
+            pr = s.get('Properties') or {}
+            f = (pr.get('TemplateFill') or pr.get('Fill') or '').strip() if s.get('Control', '').startswith(('GroupContainer', 'Gallery')) else ''
+            f = f if f and f != '=gPal.Transparent' else fond
+            if s.get('Control', '').startswith('Image@') and 'gPal.HxBlanc' in str(pr.get('Image', '')) and fond in CLAIRS:
+                pr['Image'] = pr['Image'].replace('gPal.HxBlanc', 'gPal.HxPicto'); st('picto_clair')
+            pictos(s, f)
+    pictos(sp, '')
     # ---- fond d'écran
     sp['Properties']['Fill'] = '=gPal.Fond'
     # ---- en-tête

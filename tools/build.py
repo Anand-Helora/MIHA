@@ -294,7 +294,7 @@ def scr_menu():
     ]
     tile_tpl = [
         {f'{P}_imgTuileFond': C('Image@2.2.3', {
-            'Height': '=144', 'Width': '=Parent.TemplateWidth - 16', 'Fill': '=gPal.Surface', 'BorderColor': '=gPal.Trait', 'BorderThickness': '=1',
+            'Image': '=""', 'Height': '=144', 'Width': '=Parent.TemplateWidth - 16', 'Fill': '=gPal.Surface', 'BorderColor': '=gPal.Trait', 'BorderThickness': '=1',
             'RadiusTopLeft': '=8', 'RadiusTopRight': '=8', 'RadiusBottomLeft': '=8', 'RadiusBottomRight': '=8', 'TabIndex': '=-1'})},
         {f'{P}_lblTuileTitre': C('Label@2.5.1', {
             'Text': '=ThisItem.Titre', 'X': '=24', 'Y': '=70', 'Height': '=26', 'Width': '=Parent.TemplateWidth - 64', 'Color': '=If(ThisItem.Pret, gPal.Encre, gPal.Encre2)',
@@ -328,7 +328,7 @@ def scr_menu():
         {f'{P}_galRail': C('Gallery@2.15.0', {
             'Items': '=SortByColumns(MenuSections, "Ordre")', 'X': '=0', 'Y': '=56', 'Width': '=232', 'Height': '=Parent.Height - 56',
             'TemplateSize': '=44', 'TemplatePadding': '=0', 'Fill': '=gPal.Surface', 'BorderColor': '=gPal.Trait', 'BorderThickness': '=0',
-            'ShowScrollbar': '=false', 'AccessibleLabel': '="Sections"', 'PaddingTop': '=12'}, rail_tpl, 'Vertical')},
+            'ShowScrollbar': '=false', 'AccessibleLabel': '="Sections"'}, rail_tpl, 'Vertical')},
         {f'{P}_rectRailBord': C('Rectangle@2.3.0', {'X': '=232', 'Y': '=56', 'Width': '=1', 'Height': '=Parent.Height - 56', 'Fill': '=gPal.Trait'})},
         {f'{P}_lblVersion': C('Label@2.5.1', {
             'Text': '="NoraH V3 · Helora BIM Support"', 'X': '=20', 'Y': '=Parent.Height - 40', 'Width': '=200', 'Height': '=28',
@@ -367,7 +367,7 @@ def scr_recherche():
             'PaddingTop': '=8', 'PaddingBottom': '=8', 'PaddingLeft': '=8', 'PaddingRight': '=8', 'TabIndex': '=-1'})},
         {f'{P}_rectLocSep': C('Rectangle@2.3.0', {'Y': '=Parent.TemplateHeight - 1', 'Height': '=1', 'Width': '=Parent.TemplateWidth', 'Fill': '=gPal.Trait'})},
         {f'{P}_imgLocCible': C('Image@2.2.3', {
-            'Width': '=Parent.TemplateWidth', 'Height': '=Parent.TemplateHeight', 'Fill': '=gPal.Transparent', 'HoverFill': '=gPal.Voile',
+            'Image': '=""', 'Width': '=Parent.TemplateWidth', 'Height': '=Parent.TemplateHeight', 'Fill': '=gPal.Transparent', 'HoverFill': '=gPal.Voile',
             'PressedFill': '=gPal.VoileAppui', 'FocusedBorderColor': '=gPal.Focus', 'FocusedBorderThickness': '=3', 'TabIndex': '=0',
             'AccessibleLabel': '="Ouvrir le local " & ThisItem.Titre & " dans l\'inventaire"',
             'OnSelect': '=Set(gCtx, {Pole: ThisItem.Pôle, Site: ThisItem.Site, Bloc: ThisItem.Bloc, Etage: ThisItem.Etage, Titre: ThisItem.Titre}); Navigate(Scr_ISE, ScreenTransition.None)'})},
@@ -378,7 +378,7 @@ def scr_recherche():
         col('lblExtPer', 514, 220, '=If(IsBlank(ThisItem.\'Date de péremption\'), "", "Péremption : " & Text(ThisItem.\'Date de péremption\', "dd/mm/yyyy"))'),
         {f'{P}_rectExtSep': C('Rectangle@2.3.0', {'Y': '=Parent.TemplateHeight - 1', 'Height': '=1', 'Width': '=Parent.TemplateWidth', 'Fill': '=gPal.Trait'})},
         {f'{P}_imgExtCible': C('Image@2.2.3', {
-            'Width': '=Parent.TemplateWidth', 'Height': '=Parent.TemplateHeight', 'Fill': '=gPal.Transparent', 'HoverFill': '=gPal.Voile',
+            'Image': '=""', 'Width': '=Parent.TemplateWidth', 'Height': '=Parent.TemplateHeight', 'Fill': '=gPal.Transparent', 'HoverFill': '=gPal.Voile',
             'PressedFill': '=gPal.VoileAppui', 'FocusedBorderColor': '=gPal.Focus', 'FocusedBorderThickness': '=3', 'TabIndex': '=0',
             'AccessibleLabel': '="Ouvrir la liste des extincteurs, " & ThisItem.Titre',
             'OnSelect': '=Navigate(Scr_SIPP_Extincteur, ScreenTransition.None)'})},
