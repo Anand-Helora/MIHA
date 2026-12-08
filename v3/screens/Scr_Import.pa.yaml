@@ -51,7 +51,7 @@ Screens:
                 Control: Label@2.5.1
                 Properties:
                   Text: |-
-                    ="Accueil  ›  Locaux  ›  Mise à jour des locaux (HEL-ISE)"
+                    ="Accueil  ›  Locaux  ›  Mise à jour des locaux (TETRIS)"
                   Color: =gPal.SurMarque
                   Font: |-
                     =Font.'Segoe UI'
@@ -529,7 +529,7 @@ Screens:
                           {o: If(IsBlank(e.Titre), Blank(), LookUp(TETRIS, Titre = e.Titre))},
                           If(
                               IsBlank(o),
-                              Collect(colErreursImport, {Titre: e.Titre, Motif: "Titre vide ou absent de HEL-ISE"}); true,
+                              Collect(colErreursImport, {Titre: e.Titre, Motif: "Titre vide ou absent de TETRIS"}); true,
                               IfError(
                                   Patch(
                                       TETRIS,
@@ -567,7 +567,7 @@ Screens:
                   );
                   Set(gImportEnCours, false);
                   Notify(
-                      CountRows(colImport) - CountRows(colErreursImport) & " local(aux) mis à jour dans HEL-ISE, " & CountRows(colErreursImport) & " rejeté(s)" & If(IsEmpty(colErreursImport), "", " : détail en bas de l'écran"),
+                      CountRows(colImport) - CountRows(colErreursImport) & " local(aux) mis à jour dans TETRIS, " & CountRows(colErreursImport) & " rejeté(s)" & If(IsEmpty(colErreursImport), "", " : détail en bas de l'écran"),
                       If(IsEmpty(colErreursImport), NotificationType.Success, NotificationType.Warning)
                   )
               )
