@@ -3,7 +3,7 @@
 - **Écran de PC** : l'appli est utilisée sur écran de PC (paysage).
 - **9 écrans isolés** (circuit Heloise / Room Change Request : Scr_Home, Scr_modification, Scr_Preview, Scr_Loading, SCR_chargement Data Base ; Scr_Creation_Bulk ; Scr_Entretien_constat ; Screen1, Screen2) : **les rattacher au menu**.
 - **Heloise** : la demande modifie HEL-ISE **tout de suite** (comportement actuel conservé ; corriger le texte du mail qui annonce « en attente d'approbation »).
-- **TETRIS** : liste **de test** ; Claude peut écrire dedans pour tester l'import.
+- ~~**TETRIS** : liste **de test** ; Claude peut écrire dedans pour tester l'import.~~ **Corrigé par Anand le 8 décembre (17 h 39) : « ce qui porte le nom de Tetris, en fait c'est HEL-ISE. »** L'import et la création en masse écrivent dans HEL-ISE : aucune écriture d'essai sans son accord.
 - **PRISME filtré sur PO1** : réponse « non optimisé » → ce n'est pas voulu ; ouvrir/optimiser (filtre de phase non figé sur PO1).
 - Questionnaire design (charte, thème, langue, animations, modules inactifs, sources de données, contrôles modernes) : **pas encore répondu** → défauts retenus par la table, à confirmer.
 

@@ -30,7 +30,7 @@ Chemin critique : 1 → 2 → 3 → 5 → 6 → 8 → 9. En parallèle : 0 et 1,
 ## Règles de collage (fiabilité)
 - Coller l'écran cible avant ses appelants.
 - Aucun écran qui écrit n'est relié au menu avant que sa recette soit verte.
-- Écritures de recette sur la copie TETRIS ; HEL-ISE reste en lecture jusqu'à l'accord d'Anand.
+- ~~Écritures de recette sur la copie TETRIS~~ : TETRIS, c'est HEL-ISE (Anand, 8 décembre). Aucune écriture de recette sans fiches TEST ou accord d'Anand.
 
 ## Décisions attendues d'Anand
 Bloquantes :

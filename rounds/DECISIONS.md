@@ -7,7 +7,7 @@ Sources : `T1/*.md`, `T2/*.md`, `REPONSES_ANAND.md`. Les réponses d'Anand prime
 2. **Contrôles modernes : pas de mise à jour de version dans cette passe** (on garde les versions exportées : Text@0.0.51, Button@0.0.45, Image@2.2.3…). Raison : sorties renommées non documentées (contradicteur). À refaire écran par écran plus tard, avec ré-export.
 3. **Tous les écrans isolés sont rattachés** (Anand) : circuit Heloise, Création en masse, Constat d'entretien, Screen1 (fiche des sites), Screen2 (vue documents/indices, marquée « essai »). Screen4 (vide) supprimé.
 4. **Heloise modifie HEL-ISE tout de suite** (Anand) : le mail ne dit plus « en attente d'approbation » ; les écritures quittent `Scr_Loading.OnVisible` pour une action explicite sous `IfError`.
-5. **TETRIS est une liste de test** : l'import peut y être testé.
+5. ~~**TETRIS est une liste de test**~~ **Annulé (Anand, 8 décembre) : ce qui s'appelle TETRIS dans l'appli, c'est HEL-ISE.** Aucune écriture d'essai par l'import ni par la création en masse sans son accord. Les libellés « TETRIS » deviennent « HEL-ISE ». À vérifier dans Studio avant toute écriture : la source `TETRIS` de l'appli (une liste SharePoint nommée TETRIS existe aussi, 6 037 éléments).
 6. **PRISME** : la liste des phases n'est plus figée sur PO1.
 
 ## B. Architecture

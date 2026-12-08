@@ -53,7 +53,7 @@
 
 **9. Écrans isolés** (Import, Heloise, Création en masse, Constat, Screen1, Screen2 ; dépend : 2, 8). Objectif : tout rattacher.
 - Livrable : en-tête commun, R2, R4, R5, un écran par collage, `Scr_EssaiGrille` supprimé.
-- Accepté si : sur TETRIS, Titre inconnu rejeté et listé ; numéro Heloise supérieur à tout Item_ID. Risque élevé.
+- Accepté si (fiches TEST ou accord d'Anand, TETRIS étant HEL-ISE) : Titre inconnu rejeté et listé ; numéro Heloise supérieur à tout Item_ID. Risque élevé.
 
 **Pourquoi cet ordre** : valeur tôt (0, puis 3 et 4 en lecture). Socle d'abord, donc aucun écran recollé deux fois. Coupe éprouvée sur 296 extincteurs avant 57 244 locaux. Écritures nouvelles en dernier, sur écrans stables.
 
