@@ -105,6 +105,7 @@ Screens:
                   Height: =56
                   Width: =74
                   PaddingLeft: =8
+                  TabIndex: =-1
             - doc_lblFil:
                 Control: Label@2.5.1
                 Properties:
@@ -117,13 +118,46 @@ Screens:
                   Height: =56
                   FillPortions: =1
                   LayoutMinWidth: =200
-                  Role: =TextRole.Heading1
-                  Live: =Live.Off
+                  OnSelect: |-
+                    =Set(gMenu, "locaux"); Navigate(Scr_Menu, ScreenTransition.None)
+                  TabIndex: =0
+                  HoverColor: =gPal.Blanc
+                  Tooltip: |-
+                    ="Revenir à la section Locaux"
+                  FocusedBorderColor: =gPal.Blanc
+                  FocusedBorderThickness: =2
+            - doc_btnRecherche:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    =IcoSvg("recherche", gPal.HxBlanc, false)
+                  Height: =40
+                  Width: =40
+                  PaddingTop: =9
+                  PaddingBottom: =9
+                  PaddingLeft: =9
+                  PaddingRight: =9
+                  AlignInContainer: =AlignInContainer.Center
+                  Fill: =gPal.Transparent
+                  HoverFill: =gPal.VoileClair
+                  PressedFill: =gPal.MarqueAppui
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  FocusedBorderColor: =gPal.Blanc
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: |-
+                    ="Rechercher un local par son code"
+                  Tooltip: |-
+                    ="Rechercher un local par son code"
+                  TabIndex: =0
+                  OnSelect: =Navigate(Scr_Recherche, ScreenTransition.None)
             - doc_btnAnim:
                 Control: Image@2.2.3
                 Properties:
                   Image: |-
-                    =IcoSvg("animation", gPal.HxBlanc, gAnim)
+                    =IcoSvg("animation", gPal.HxBlanc, false)
                   Height: =40
                   Width: =40
                   PaddingTop: =9
@@ -141,17 +175,16 @@ Screens:
                   FocusedBorderColor: =gPal.Blanc
                   FocusedBorderThickness: =2
                   AccessibleLabel: |-
-                    ="Animations activées ou désactivées"
+                    =If(gAnim, "Animations activées, réduire", "Animations réduites, rétablir")
                   Tooltip: |-
-                    ="Activer ou réduire les animations"
+                    =If(gAnim, "Animations activées, réduire", "Animations réduites, rétablir")
                   TabIndex: =0
-                  OnSelect: |-
-                    =Set(gAnim, !gAnim); Notify(If(gAnim, "Animations activées", "Animations réduites"), NotificationType.Information, 1500)
+                  OnSelect: =Set(gAnim, !gAnim)
             - doc_btnTheme:
                 Control: Image@2.2.3
                 Properties:
                   Image: |-
-                    =IcoSvg("theme", gPal.HxBlanc, gAnim)
+                    =IcoSvg(If(gSombre, "soleil", "theme"), gPal.HxBlanc, false)
                   Height: =40
                   Width: =40
                   PaddingTop: =9
@@ -169,9 +202,9 @@ Screens:
                   FocusedBorderColor: =gPal.Blanc
                   FocusedBorderThickness: =2
                   AccessibleLabel: |-
-                    ="Thème clair ou sombre"
+                    =If(gSombre, "Thème sombre, passer au thème clair", "Thème clair, passer au thème sombre")
                   Tooltip: |-
-                    ="Basculer entre thème clair et sombre"
+                    =If(gSombre, "Thème sombre, passer au thème clair", "Thème clair, passer au thème sombre")
                   TabIndex: =0
                   OnSelect: |-
                     =Set(gSombre, !gSombre); Set(gPal, If(gSombre, PalSombre, PalClair))
@@ -179,7 +212,7 @@ Screens:
                 Control: Image@2.2.3
                 Properties:
                   Image: |-
-                    =IcoSvg("accueil", gPal.HxBlanc, gAnim)
+                    =IcoSvg("accueil", gPal.HxBlanc, false)
                   Height: =40
                   Width: =40
                   PaddingTop: =9
@@ -558,7 +591,7 @@ Screens:
                         RadiusTopRight: =8
                         RadiusBottomLeft: =8
                         RadiusBottomRight: =8
-                        FocusedBorderColor: =gPal.Marque
+                        FocusedBorderColor: =gPal.Focus
                         FocusedBorderThickness: =3
                         TabIndex: =0
                         Tooltip: |-
@@ -627,7 +660,7 @@ Screens:
                         RadiusTopRight: =8
                         RadiusBottomLeft: =8
                         RadiusBottomRight: =8
-                        FocusedBorderColor: =gPal.Marque
+                        FocusedBorderColor: =gPal.Focus
                         FocusedBorderThickness: =3
                         TabIndex: =0
                         Tooltip: |-
@@ -732,7 +765,7 @@ Screens:
                               RadiusTopRight: =8
                               RadiusBottomLeft: =8
                               RadiusBottomRight: =8
-                              FocusedBorderColor: =gPal.Marque
+                              FocusedBorderColor: =gPal.Focus
                               FocusedBorderThickness: =3
                               TabIndex: =0
                         - Separator13:
@@ -814,7 +847,7 @@ Screens:
                               RadiusTopRight: =8
                               RadiusBottomLeft: =8
                               RadiusBottomRight: =8
-                              FocusedBorderColor: =gPal.Marque
+                              FocusedBorderColor: =gPal.Focus
                               FocusedBorderThickness: =3
                               TabIndex: =0
                               Tooltip: |-
@@ -857,10 +890,13 @@ Screens:
                               Width: =Parent.TemplateWidth - 32
                               X: =16
                               Y: =16
+                              AccessibleLabel: |-
+                                ="Ouvrir la pièce jointe de cet indice"
                         - Overlay2:
                             Control: Rectangle@2.3.0
                             Properties:
-                              Fill: =ColorFade(gPal.Encre, -0.6)
+                              Fill: |-
+                                =ColorValue(gPal.HxEncre & "66")
                               Height: =80
                               OnSelect: =Select(Parent)
                               Width: =Image19.Width
@@ -990,10 +1026,13 @@ Screens:
                               Width: =Parent.TemplateWidth - 32
                               X: =16
                               Y: =16
+                              AccessibleLabel: |-
+                                ="Image19_1"
                         - Overlay2_1:
                             Control: Rectangle@2.3.0
                             Properties:
-                              Fill: =ColorFade(gPal.Encre, -0.6)
+                              Fill: |-
+                                =ColorValue(gPal.HxEncre & "66")
                               Height: =80
                               OnSelect: =Select(Parent)
                               Width: =Image19_1.Width

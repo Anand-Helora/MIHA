@@ -106,7 +106,7 @@ def recolor(prop, v):
         if not k:
             return m.group(0)
         st('rgba')
-        return 'gPal.' + k if a >= 0.999 else f'ColorFade(gPal.{k}, {round(a - 1, 2)})'
+        return 'gPal.' + k if a >= 0.999 else f'ColorValue(gPal.Hx{k} & "{round(a * 255):02X}")'
     v = re.sub(r"RGBA\(\s*([\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+)\s*\)", rg, v)
     return v
 
@@ -147,7 +147,7 @@ def icon_to_image(name, spec, keep_onselect=True):
         np_['OnSelect'] = p['OnSelect']
         np_.update({'HoverFill': '=gPal.VoileClair' if hx == 'gPal.HxBlanc' else '=gPal.Voile',
                     'PressedFill': '=gPal.VoileAppui', 'RadiusTopLeft': '=8', 'RadiusTopRight': '=8',
-                    'RadiusBottomLeft': '=8', 'RadiusBottomRight': '=8', 'FocusedBorderColor': '=gPal.Marque',
+                    'RadiusBottomLeft': '=8', 'RadiusBottomRight': '=8', 'FocusedBorderColor': '=gPal.Focus',
                     'FocusedBorderThickness': '=3', 'TabIndex': '=0'})
         if 'Tooltip' not in np_:
             np_['Tooltip'] = lab
@@ -157,13 +157,22 @@ def icon_to_image(name, spec, keep_onselect=True):
     return {'Control': 'Image@2.2.3', 'Properties': np_}
 
 
+LABELS = {'Ic_Expand': '=If(ViewPdf, "Réduire l\'aperçu PDF", "Agrandir l\'aperçu PDF")',
+          'Image19': '="Ouvrir la pièce jointe de cet indice"', 'NewQR': '="QR code du local"'}
+
+
 def is_home(spec):
     p = spec.get('Properties') or {}
     return (p.get('Icon') or '').strip() == '=Icon.Home'
 
 
+SECS = {'Locaux': 'locaux', 'Sécurité incendie': 'incendie', 'Entretien et technique': 'entretien', 'Documents et BIM': 'documents',
+        'Référentiels': 'referentiels'}
+
+
 def transform(sname):
     pfx, fil, typ = SCREENS[sname]
+    sec = SECS.get(fil.split('  ›  ')[0])
     d = load(FILE(sname))
     (sn, sp), = d['Screens'].items()
     assert sn == sname
@@ -213,6 +222,17 @@ def transform(sname):
             if k == 'Size' and v2.strip() in ('=8', '=9'):
                 v2 = '=10'; st('taille')
             p[k] = v2
+        if s.get('Control', '').startswith('Classic/Icon') and 'Color' not in p:
+            p['Color'] = '=gPal.Picto'; st('icone_couleur')
+        if s.get('Control', '').startswith(('Image@', 'Classic/Icon')) and (p.get('OnSelect') or '').strip() not in ('', '='):
+            lab = (p.get('AccessibleLabel') or '').strip()
+            if lab in ('', '='):
+                if (p.get('OnSelect') or '').strip().replace(' ', '') == '=Select(Parent)':
+                    p['TabIndex'] = '=-1'
+                else:
+                    p['AccessibleLabel'] = LABELS.get(n, p.get('Tooltip') or f'="{n}"'); st('libelle')
+        if 'FocusedBorderColor' in p and 'gPal.Marque' in str(p['FocusedBorderColor']):
+            p['FocusedBorderColor'] = '=gPal.Focus'
         # lisibilité en thème sombre
         if ctl.startswith('Text@') and 'FontColor' not in p:
             p['FontColor'] = '=gPal.Encre'; st('fontcolor')
@@ -239,10 +259,10 @@ def transform(sname):
                                "le récapitulatif de vos modifications, enregistrées dans l'inventaire des locaux HEL-ISE."))
     if sname == 'Scr_ISE':
         ov = sp['Properties'].get('OnVisible', '=').strip()[1:]
-        sp['Properties']['OnVisible'] = ('=If(IsBlank(gCtx.Titre),\n    ' + ov.strip().rstrip(';') + ',\n'
+        sp['Properties']['OnVisible'] = ('=If(IsBlank(gCtx.Titre),\n    ' + ov.strip().rstrip(';') + '; Set(gSelTitre, Blank()),\n'
                                          '    Reset(Dropdown_Pole); Reset(Dropdown_Site); Reset(Dropdown_Bloc); Reset(Dropdown_Etage);\n'
-                                         '    UpdateContext({varPole: Blank(), varSite: gCtx.Site, varBloc: gCtx.Bloc, varEtage: gCtx.Etage});\n'
-                                         '    Set(gSelTitre, gCtx.Titre); Set(gCtx, Blank())\n)')
+                                         '    UpdateContext({varPole: gCtx.Pole, varSite: gCtx.Site, varBloc: gCtx.Bloc, varEtage: gCtx.Etage});\n'
+                                         '    Set(gSelTitre, gCtx.Titre); Set(gCtx, Patch(gCtx, {Titre: Blank()}))\n)')
         for n, s, _, _ in walk(sp):
             if n == 'G_room':
                 s['Properties']['Default'] = "=If(IsBlank(gSelTitre), Blank(), LookUp('HEL-ISE', Titre = gSelTitre))"
@@ -250,7 +270,7 @@ def transform(sname):
     sp['Properties']['Fill'] = '=gPal.Fond'
     # ---- en-tête
     if typ in ('A', 'B'):
-        hdr_name, hdr = list(header(pfx, f'="Accueil  ›  {fil}"').items())[0]
+        hdr_name, hdr = list(header(pfx, f'="Accueil  ›  {fil}"', sec=sec).items())[0]
         kids = sp.get('Children') or []
         if typ == 'A':
             first, fs = list(kids[0].items())[0] if kids else (None, None)
@@ -287,7 +307,7 @@ def transform(sname):
                                                      'Image': s2['Properties']['Image'].replace('gPal.HxPicto', 'gPal.HxBlanc'),
                                                      'HoverFill': '=gPal.VoileClair', 'FocusedBorderColor': '=gPal.Blanc'})
                             extra.append({n2: s2})
-                    hh = list(header(pfx, f'="Accueil  ›  {fil}"', height=h).items())[0][1]
+                    hh = list(header(pfx, f'="Accueil  ›  {fil}"', height=h, sec=sec).items())[0][1]
                     hh['Properties']['Width'] = '=Parent.Width'
                     hch = hh['Children']
                     hh['Children'] = hch[:3] + extra + hch[3:]
