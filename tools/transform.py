@@ -275,7 +275,7 @@ def transform(sname):
                                          '    Set(gSelTitre, gCtx.Titre); Set(gCtx, Patch(gCtx, {Titre: Blank()}))\n)')
         for n, s, _, _ in walk(sp):
             if n == 'G_room':
-                s['Properties']['Default'] = "=If(IsBlank(gSelTitre), Blank(), LookUp('HEL-ISE', Titre = gSelTitre))"
+                s['Properties']['Default'] = "=If(IsBlank(gSelTitre), {}, LookUp('HEL-ISE', Titre = gSelTitre))"
     if sname == 'Scr_Prisme':
         # l'ancien bandeau « HELORA · PRISME » devient un simple titre de page (le nouvel en-tête porte déjà la marque)
         for n, s, parent, i in list(walk(sp)):
@@ -297,6 +297,12 @@ def transform(sname):
             f = f if f and f != '=gPal.Transparent' else fond
             if s.get('Control', '').startswith('Image@') and 'gPal.HxBlanc' in str(pr.get('Image', '')) and fond in CLAIRS:
                 pr['Image'] = pr['Image'].replace('gPal.HxBlanc', 'gPal.HxPicto'); st('picto_clair')
+            # texte blanc posé sur un fond clair (en-têtes de tableaux hérités de la V2) : encre secondaire
+            own = (pr.get('Fill') or '').strip()
+            if s.get('Control', '').startswith(('Text@', 'Label@', 'ModernText@')) and fond in CLAIRS and own in ('', '=gPal.Transparent', '=gPal.Fond', '=gPal.Surface', '=gPal.Selection'):
+                for k in ('FontColor', 'Color'):
+                    if (pr.get(k) or '').strip() == '=gPal.Blanc':
+                        pr[k] = '=gPal.Encre2'; st('texte_clair')
             pictos(s, f)
     pictos(sp, '')
     # ---- fond d'écran

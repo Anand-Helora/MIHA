@@ -342,7 +342,7 @@ def scr_menu():
             'Color': '=gPal.Encre2', 'Font': "=Font.'Segoe UI'", 'Size': '=11'})},
         {f'{P}_galTuiles': C('Gallery@2.15.0', {
             'Items': '=SortByColumns(Filter(MenuEntrees, Sec = gMenu), "Ordre")', 'X': '=264', 'Y': '=160',
-            'Width': '=Parent.Width - Self.X - 16', 'Height': '=Parent.Height - 176', 'WrapCount': '=3', 'TemplateSize': '=160',
+            'Width': '=Parent.Width - Self.X - 16', 'Height': '=Parent.Height - 176', 'WrapCount': '=Max(2, Min(4, RoundDown(Self.Width / 330, 0)))', 'TemplateSize': '=160',
             'TemplatePadding': '=0', 'ShowScrollbar': '=false', 'AccessibleLabel': '=LookUp(MenuSections, Cle = gMenu, Titre) & ", modules"',
             'Transition': '=Transition.None'}, tile_tpl, 'Vertical')},
         {f'{P}_tmrNav': C('Timer@2.1.0', {
@@ -394,7 +394,7 @@ def scr_recherche():
             'Default': '=gRecherche', 'X': '=32', 'Y': '=120', 'Width': '=420', 'Height': '=40', 'Font': "=Font.'Segoe UI'", 'Size': '=12',
             'Fill': '=gPal.Champ',
             'HintText': '="Début du code, ex. CHJ/A/N00"', 'BorderColor': '=gPal.Encre2', 'FocusedBorderColor': '=gPal.Focus',
-            'FocusedBorderThickness': '=2', 'HoverBorderColor': '=gPal.Accent', 'Color': '=gPal.Encre', 'DelayOutput': '=true',
+            'FocusedBorderThickness': '=2', 'HoverBorderColor': '=gPal.Accent', 'Color': '=gPal.ChampTexte', 'DelayOutput': '=true',
             'RadiusTopLeft': '=6', 'RadiusTopRight': '=6', 'RadiusBottomLeft': '=6', 'RadiusBottomRight': '=6', 'PaddingLeft': '=12',
             'AccessibleLabel': '="Code du local ou de l\'extincteur"', 'OnChange': '=Set(gRecherche, Trim(Self.Text))'})},
         {f'{P}_lblAide': C('Label@2.5.1', {
