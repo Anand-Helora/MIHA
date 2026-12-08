@@ -1081,10 +1081,12 @@ Screens:
                               DefaultMode: =If(var_Edit,FormMode.Edit,FormMode.View)
                               Item: =G_extincteurs.Selected
                               OnSuccess: |-
-                                =Set(var_Edit, false);
-                                Notify("Extincteur enregistré", NotificationType.Success)
+                                =UpdateContext({locEcrit: false});
+                                Set(var_Edit, false);
+                                Notify("Extincteur " & F_Room_3.LastSubmit.Titre & " enregistré", NotificationType.Success)
                               OnFailure: |-
-                                =Notify("Échec de l'enregistrement, rien n'a été modifié. " & F_Room_3.Error, NotificationType.Error)
+                                =UpdateContext({locEcrit: false});
+                                Notify("Échec de l'enregistrement, rien n'a été modifié. " & F_Room_3.Error, NotificationType.Error)
                             Children:
                               - Titre_DataCard3:
                                   Control: TypedDataCard@1.0.8
@@ -1756,7 +1758,9 @@ Screens:
             Fill: =gPal.Transparent
             AccessibleLabel: |-
               ="Annuler"
-            OnSelect: =Set(var_Edit,false)
+            OnSelect: |-
+              =ResetForm(F_Room_3);
+              Set(var_Edit, false)
             HoverFill: =gPal.Voile
             PressedFill: =gPal.VoileAppui
             RadiusTopLeft: =8
@@ -1784,7 +1788,10 @@ Screens:
             Fill: =gPal.Transparent
             AccessibleLabel: |-
               ="Enregistrer"
-            OnSelect: =SubmitForm(F_Room_3)
+            DisplayMode: =If(locEcrit, DisplayMode.Disabled, DisplayMode.Edit)
+            OnSelect: |-
+              =UpdateContext({locEcrit: true});
+              SubmitForm(F_Room_3)
             HoverFill: =gPal.Voile
             PressedFill: =gPal.VoileAppui
             RadiusTopLeft: =8

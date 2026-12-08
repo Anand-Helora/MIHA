@@ -1425,10 +1425,12 @@ Screens:
                               DefaultMode: =If(var_Edit,FormMode.Edit,FormMode.View)
                               Item: =G_room.Selected
                               OnSuccess: |-
-                                =Set(var_Edit, false);
+                                =UpdateContext({locEcrit: false});
+                                Set(var_Edit, false);
                                 Notify("Local " & F_Room.LastSubmit.Titre & " enregistré", NotificationType.Success)
                               OnFailure: |-
-                                =Notify("Échec de l'enregistrement, rien n'a été modifié. " & F_Room.Error, NotificationType.Error)
+                                =UpdateContext({locEcrit: false});
+                                Notify("Échec de l'enregistrement, rien n'a été modifié. " & F_Room.Error, NotificationType.Error)
                             Children:
                               - Titre_DataCard2:
                                   Control: TypedDataCard@1.0.8
@@ -2224,7 +2226,9 @@ Screens:
             Fill: =gPal.Transparent
             AccessibleLabel: |-
               ="Annuler"
-            OnSelect: =Set(var_Edit,false)
+            OnSelect: |-
+              =ResetForm(F_Room);
+              Set(var_Edit, false)
             HoverFill: =gPal.Voile
             PressedFill: =gPal.VoileAppui
             RadiusTopLeft: =8
@@ -2252,7 +2256,10 @@ Screens:
             Fill: =gPal.Transparent
             AccessibleLabel: |-
               ="Enregistrer"
-            OnSelect: =SubmitForm(F_Room)
+            DisplayMode: =If(locEcrit, DisplayMode.Disabled, DisplayMode.Edit)
+            OnSelect: |-
+              =UpdateContext({locEcrit: true});
+              SubmitForm(F_Room)
             HoverFill: =gPal.Voile
             PressedFill: =gPal.VoileAppui
             RadiusTopLeft: =8
@@ -2270,7 +2277,7 @@ Screens:
             Height: =53
             Icon: =If(ViewPdf,Icon.CollapseView,Icon.ExpandView)
             OnSelect: |-
-              =If(ViewPdf=true,Set(ViewPdf,false),Set(ViewPdf,true));Set(var_Edit,!var_Edit)
+              =Set(ViewPdf, !ViewPdf)
             Width: =63
             X: =Con_MyPdf.Width-Self.Width+15
             Y: =BottomContainer1.Y+5
