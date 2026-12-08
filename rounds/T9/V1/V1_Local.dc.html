@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>NoraH · Locaux de l'étage · Jolimont (V1 « Masses »)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--lk)}a:hover{color:var(--e)}
+input::placeholder,textarea::placeholder{color:#4A6166}
+button,input,select,textarea{font-family:inherit;font-size:14px}
+.m{font-size:13px;color:var(--e2)}
+.pz{padding:18px 24px 0;display:flex;flex-direction:column;gap:10px}
+.rw{display:flex;gap:8px;padding-top:4px}
+.t15{font-size:15px;font-weight:600}
+.mc{display:flex;flex-direction:column;gap:8px}
+.mt{font-size:12px;font-weight:600;color:var(--e2);letter-spacing:.04em;text-transform:uppercase}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+header :focus-visible{outline-color:#FFFFFF}
+.vh{position:absolute;left:-9999px}
+.hd{height:40px;border:0;border-radius:4px;background:transparent;color:#FFFFFF;cursor:pointer;font-size:14px;display:flex;align-items:center;gap:8px;padding:0 12px;text-decoration:none}
+.hd:hover{background:var(--hdh);color:#FFFFFF}
+.b1{height:38px;padding:0 16px;border:0;border-radius:4px;background:var(--b1);color:var(--b1t);font-size:14px;font-weight:600;cursor:pointer}
+.b2{height:38px;padding:0 14px;border:1px solid var(--bd);border-radius:4px;background:transparent;color:var(--e);font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;box-sizing:border-box}
+.b2:hover,.sg:hover,.mn:hover{background:var(--sv);color:var(--e)}
+.lk{border:0;background:transparent;padding:4px 0;color:var(--lk);font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.sg{display:flex;gap:10px;align-items:baseline;padding:9px 12px;color:var(--e);text-decoration:none;font-size:14px}
+.niv,.lg{background:transparent}
+.niv:hover,.lg:hover{background:var(--sv)}
+.lg[aria-pressed="true"],.lg[aria-pressed="true"]:hover{background:var(--sel)}
+</style>
+</helmet>
+<div style="{{racine}}">
+  <header style="height: 56px; flex-shrink: 0; background: var(--hd); display: flex; align-items: center; gap: 12px; padding: 0 12px; position: relative; z-index: 3">
+    <a class="hd" href="V1_Accueil.dc.html" aria-label="NoraH, accueil : Jolimont"><svg width="30" height="24" viewBox="0 0 34 28" aria-hidden="true"><path d="M2 14h22M13 3v22M30 3v22" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round"/></svg><span style="font-size: 18px; font-weight: 600">NoraH</span></a>
+    <div style="position: relative; width: 380px; margin-left: 4px">
+      <label for="repere" class="vh">Aller à un local, un étage ou un extincteur</label>
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; left: 10px; top: 9px"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4.5-4.5" stroke="#4A6166" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+      <input id="repere" value="{{q}}" onChange="{{onQ}}" onKeyDown="{{onQk}}" autocomplete="off" placeholder="Aller à : A/N00/013, A/S-3, EXTIN03" style="width: 100%; box-sizing: border-box; height: 36px; border: 0; border-radius: 4px; padding: 0 12px 0 36px; font-size: 14px; color: #0F2A2F; background: var(--chp)">
+      <sc-if value="{{sug.ouvert}}" hint-placeholder-val="{{ false }}">
+        <div role="region" aria-label="Résultats de la recherche" style="position: absolute; left: 0; right: 0; top: 42px; background: var(--s); border: 1px solid var(--bd); border-radius: 4px; overflow: hidden">
+          <sc-for list="{{sug.items}}" as="s" hint-placeholder-count="2"><a class="sg" href="{{s.href}}" onClick="{{s.go}}"><span style="font-weight: 600; font-variant-numeric: tabular-nums">{{s.code}}</span><span class="m">{{s.lib}}</span></a></sc-for>
+          <sc-if value="{{sug.aMsg}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 10px 12px; font-size: 13px; line-height: 19px; color: var(--e2)">{{sug.msg}}</p></sc-if>
+        </div>
+      </sc-if>
+    </div>
+    <div style="flex: 1"></div>
+    <div style="position: relative">
+      <button class="hd" aria-expanded="{{modO}}" onClick="{{basculeMod}}">Modules</button>
+      <sc-if value="{{mod}}" hint-placeholder-val="{{ false }}">
+        <nav aria-label="Modules" style="position: absolute; right: 0; top: 48px; width: 580px; box-sizing: border-box; background: var(--s); border: 1px solid var(--bd); border-radius: 4px; color: var(--e); padding: 16px 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 20px; font-size: 14px">
+          <div class="mc"><span class="mt">Locaux et technique</span><a href="V1_Local.dc.html">Inventaire des locaux</a><span>Entretien</span><span>Constat</span><span>Intendance</span><span>BioTech</span></div>
+          <div class="mc"><span class="mt">Prévention</span><a href="V1_Etage.dc.html">Extincteurs</a><span>SIPP</span></div>
+          <div class="mc"><span class="mt">BIM Support</span><span>Import</span><span>Heloise</span><span>Création en masse</span><span>Documents</span><span>Prisme</span><span>BIM</span></div>
+          <div style="grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--t); padding-top: 10px"><span class="m" style="flex: 1">Sans lien : écrans V3 existants, hors maquette.</span><button class="lk" onClick="{{basculeMod}}">Fermer</button></div>
+        </nav>
+      </sc-if>
+    </div>
+    <button class="hd" onClick="{{basculeTheme}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" stroke="#FFFFFF" stroke-width="1.5" fill="none"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="#FFFFFF"/></svg>{{themeL}}</button>
+    <button class="hd" aria-pressed="{{animP}}" aria-label="Animations" onClick="{{basculeAnim}}" style="width: 40px; padding: 0; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" stroke="#FFFFFF" stroke-width="1.5" fill="none" stroke-linecap="round"><path d="M15,12a3,3,0,1,0,6,0a3,3,0,1,0-6,0M3,12h9"/><sc-if value="{{anim}}" hint-placeholder-val="{{ true }}"><path d="M3,9h9M6,12h6M3,15h9"/></sc-if></svg></button>
+  </header>
+  <section aria-label="Lieu" style="height: 72px; box-sizing: border-box; flex-shrink: 0; background: var(--s); border-bottom: 1px solid var(--t); padding: 0 24px 0 14px; display: flex; align-items: stretch; gap: 14px">
+    <a class="mn" href="V1_Accueil.dc.html" onClick="{{versSite}}" aria-label="{{miniAria}}" style="align-self: center; display: block; padding: 3px; border-radius: 5px"><img src="{{miniSvg}}" alt="" width="188" height="50" style="display: block"></a>
+    <div style="display: flex; flex-direction: column; justify-content: center; gap: 2px">
+      <h1 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; font-variant-numeric: tabular-nums">{{lieu.titre}}</h1>
+      <span class="m">{{lieu.humain}} · <a href="V1_Accueil.dc.html" onClick="{{versSite}}">Jolimont</a></span>
+    </div>
+    <div style="flex: 1"></div>
+    <nav aria-label="Sur cet étage" style="display: flex; align-self: flex-end">
+      <a href="V1_Local.dc.html" onClick="{{versLoc}}" aria-current="{{lieu.curLoc}}" style="{{lieu.oLoc}}">Locaux<span style="font-size: 13px; font-weight: 400; color: var(--e2)">{{lieu.nbLoc}}</span></a>
+      <a href="V1_Etage.dc.html" onClick="{{versExt}}" aria-current="{{lieu.curExt}}" style="{{lieu.oExt}}">Extincteurs<span style="font-size: 13px; font-weight: 400; color: {{lieu.cExt}}">{{lieu.nbExt}}</span></a>
+    </nav>
+  </section>
+  <div style="flex: 1; display: flex; min-height: 0; gap: 12px; padding: 12px 12px 12px 0">
+    <nav aria-label="{{ascL}}" style="width: 296px; flex-shrink: 0; box-sizing: border-box; padding: 4px 8px 0 20px; position: relative">
+      <div style="display: flex; align-items: center; gap: 10px; height: 36px">
+        <label for="bloc" style="font-size: 14px; color: var(--e2)">Bloc</label>
+        <select id="bloc" value="{{bloc}}" onChange="{{choisirBlocSel}}" style="flex: 1; height: 34px; border: 1px solid var(--bd); border-radius: 4px; padding: 0 8px; font-size: 14px; color: var(--e); background: var(--s)">
+          <option>A</option><option>Add</option><option>AdG</option><option>B</option><option>C</option><option>CH</option><option>CR</option><option>CU</option><option>D</option><option>E</option><option>EBT</option><option>EC</option><option>EG</option><option>F</option><option>G</option><option>H</option><option>M</option><option>N</option><option>P</option><option>S</option><option>T</option><option>V</option><option>ZL</option>
+        </select>
+      </div>
+      <div style="position: relative; height: 432px; margin-top: 18px">
+        <div aria-hidden="true" style="position: absolute; left: -20px; right: -8px; top: 325px; height: 116px; background: var(--te)"></div>
+        <img src="{{tourSvg}}" alt="" width="40" height="432" style="position: absolute; left: 0; top: 0; display: block">
+        <sc-for list="{{etages}}" as="r" hint-placeholder-count="12">
+          <button class="niv" data-niv="{{r.code}}" onClick="{{r.pick}}" aria-pressed="{{r.sel}}" aria-label="{{r.aria}}" style="{{r.style}}">
+            <span style="min-width: 40px; font-weight: 600; font-variant-numeric: tabular-nums">{{r.code}}</span>
+            <span style="flex: 1"></span>
+            <sc-if value="{{r.rep}}" hint-placeholder-val="{{ false }}"><span style="width: 16px; height: 5px; background: var(--dg); flex-shrink: 0"></span></sc-if>
+            <span style="font-size: 13px; font-variant-numeric: tabular-nums; color: {{r.c3}}"><b style="font-weight: 600">{{r.n}}</b>{{r.t}}</span>
+          </button>
+        </sc-for>
+        <div aria-hidden="true" style="position: absolute; left: -20px; right: -8px; top: 323px; height: 2px; background: var(--sol); pointer-events: none"></div>
+      </div>
+      <sc-if value="{{aRep}}" hint-placeholder-val="{{ true }}"><p class="m" style="margin: 18px 0 0; display: flex; align-items: center; gap: 10px"><span style="width: 16px; height: 5px; background: var(--dg)"></span>Étage à traiter en priorité</p></sc-if>
+    </nav>
+    <main aria-label="Locaux de l'étage" style="flex: 1; min-width: 0; background: var(--s); border: 1px solid var(--t); border-radius: 6px; overflow: hidden">
+      <div style="padding: 20px 24px 14px; display: flex; align-items: flex-end; gap: 16px">
+        <div style="flex: 1; min-width: 0"><h2 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600">{{L.titre}}</h2><p class="m" style="margin: 4px 0 0">{{L.detail}}</p></div>
+        <sc-if value="{{L.detaille}}" hint-placeholder-val="{{ true }}"><div style="width: 230px"><label for="filtre" class="vh">Filtrer les locaux de l'étage</label><input id="filtre" value="{{filtre}}" onChange="{{onFiltre}}" autocomplete="off" placeholder="Filtrer : numéro, nom, service" style="width: 100%; box-sizing: border-box; height: 36px; border: 1px solid var(--bd); border-radius: 4px; padding: 0 12px; color: var(--e); background: var(--f)"></div></sc-if>
+      </div>
+      <sc-if value="{{L.detaille}}" hint-placeholder-val="{{ true }}">
+        <div aria-hidden="true" style="display: grid; grid-template-columns: 48px minmax(0, 1.2fr) minmax(0, 1.3fr) 52px 104px; gap: 0 12px; height: 34px; align-items: center; padding: 0 24px 0 27px; border-top: 1px solid var(--t); font-size: 12px; font-weight: 600; color: var(--e2)"><span>N°</span><span>Nom</span><span>Service</span><span style="text-align: right">m²</span><span>Extincteurs</span></div>
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="10">
+          <button class="lg" onClick="{{r.pick}}" aria-pressed="{{r.sel}}" aria-label="{{r.aria}}" style="{{r.style}}">
+            <span style="font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums">{{r.num}}</span>
+            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.nom}}</span>
+            <span style="color: var(--e2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.service}}</span>
+            <span style="text-align: right; font-variant-numeric: tabular-nums">{{r.m2}}</span>
+            <span style="display: flex; align-items: center; gap: 7px; font-size: 13px"><sc-if value="{{r.aExt}}" hint-placeholder-val="{{ false }}"><span style="width: 8px; height: 8px; background: var(--dg); flex-shrink: 0"></span>{{r.ext}}</sc-if></span>
+          </button>
+        </sc-for>
+        <p class="m" style="margin: 0; padding: 10px 24px; border-top: 1px solid var(--t2)">{{L.pied}}</p>
+      </sc-if>
+      <sc-if value="{{L.partiel}}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 0; padding: 0 24px; font-size: 14px; line-height: 21px; color: var(--e2); max-width: 540px">{{L.msg}}</p>
+        <button class="b2" onClick="{{versN00}}" style="margin: 16px 24px 0">Ouvrir le N00 du bloc A, détaillé</button>
+      </sc-if>
+    </main>
+    <aside aria-label="Fiche du local" style="width: 364px; flex-shrink: 0; box-sizing: border-box; background: var(--s); border: 1px solid var(--t); border-radius: 6px">
+      <sc-if value="{{ouvert}}" hint-placeholder-val="{{ true }}">
+        <div style="padding: 20px 24px 16px; border-bottom: 1px solid var(--t); display: flex; flex-direction: column; gap: 3px">
+          <span class="m" style="font-variant-numeric: tabular-nums">{{f.code}}</span>
+          <h2 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 600"><span style="font-variant-numeric: tabular-nums">{{f.num}}</span> · {{f.nom}}</h2>
+          <span style="font-size: 14px; color: var(--e2)">{{f.sous}}</span>
+          <sc-if value="{{f.aExt}}" hint-placeholder-val="{{ true }}"><a href="V1_Etage.dc.html" onClick="{{f.versExt}}" style="margin-top: 8px; display: flex; align-items: center; gap: 8px; font-size: 14px"><span style="width: 9px; height: 9px; background: var(--dg); flex-shrink: 0"></span>{{f.ext}}</a></sc-if>
+        </div>
+        <sc-if value="{{c0}}" hint-placeholder-val="{{ true }}">
+          <dl style="margin: 0; padding: 18px 24px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px">
+            <sc-for list="{{f.champs}}" as="c" hint-placeholder-count="4"><div><dt style="font-size: 12px; font-weight: 600; color: var(--e2)">{{c.l}}</dt><dd style="{{c.style}}">{{c.v}}</dd></div></sc-for>
+          </dl>
+          <div style="padding: 24px 24px 0; display: flex; gap: 8px; flex-wrap: wrap"><button class="b1" onClick="{{ouvrirConstat}}">Noter un constat</button><button class="b2" onClick="{{demander}}" aria-expanded="{{heloO}}">Demander un changement</button></div>
+          <sc-if value="{{helo}}" hint-placeholder-val="{{ false }}"><p class="m" style="margin: 12px 24px 0; line-height: 19px">La demande s'ouvre dans Heloise sur {{f.code}} : écran V3 existant, non dessiné dans cette maquette.</p></sc-if>
+        </sc-if>
+        <sc-if value="{{c1}}" hint-placeholder-val="{{ false }}">
+          <div class="pz">
+            <label for="constat" class="t15">Constat · local {{f.num}}</label>
+            <textarea id="constat" rows="5" value="{{texte}}" onChange="{{onTexte}}" placeholder="Ce que vous constatez, en une ou deux phrases" style="box-sizing: border-box; width: 100%; border: 1px solid var(--bd); border-radius: 4px; padding: 10px 12px; line-height: 20px; color: var(--e); background: var(--f); resize: none"></textarea>
+            <span class="m">Rien n'est écrit avant la relecture.</span>
+            <div class="rw"><button class="b2" onClick="{{annuler}}">Annuler</button><button aria-disabled="{{nonPret}}" onClick="{{relire}}" style="{{relireStyle}}">Relire</button></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{c2}}" hint-placeholder-val="{{ false }}">
+          <div class="pz">
+            <span class="t15">Relire avant d'écrire</span>
+            <div style="display: grid; grid-template-columns: 76px 1fr; gap: 8px 12px; padding: 12px 0; border-top: 1px solid var(--t); border-bottom: 1px solid var(--t); font-size: 14px; line-height: 20px"><span style="color: var(--e2)">Local</span><span>{{f.code}}</span><span style="color: var(--e2)">Avant</span><span>aucun constat dans cette saisie</span><span style="color: var(--e2)">Après</span><span>« {{texteCourt}} »</span></div>
+            <div class="rw"><button class="b2" onClick="{{corriger}}">Corriger</button><button class="b1" onClick="{{ecrireConstat}}">Écrire 1 constat</button></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{c3}}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="padding: 18px 24px 0; display: flex; flex-direction: column; gap: 8px">
+            <span class="t15">Constat écrit pour {{f.code}}.</span>
+            <span class="m">Maquette : rien n'est envoyé à SharePoint.</span>
+            <button class="b2" onClick="{{annuler}}" style="align-self: flex-start; margin-top: 6px">Revenir à la fiche</button>
+          </div>
+        </sc-if>
+      </sc-if>
+      <sc-if value="{{ferme}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 24px; font-size: 14px; line-height: 21px; color: var(--e2)">{{ficheVide}}</p></sc-if>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":768}}'>
+class Component extends DCLogic {
+ constructor(props) {
+  super(props);
+  const l = this.lire('lieu'), ok = l && l.bloc && this.valide(l.bloc, l.etage), g = this.lire('pref') || {};
+  const sel = ok ? (l.local ? this.donnees().LOCS.findIndex(x => x[0] === l.local) : -1) : 2;
+  this.state = { bloc: ok ? l.bloc : 'A', etage: ok ? l.etage : 'N00', sel: sel, filtre: '', c: 0, texte: '', helo: false, q: '', mod: false, anim: g.anim !== false, clair: !!g.clair, intro: true };
+  this._t = setTimeout(() => this.setState({ intro: false }), 1000);
+ }
+ lire(k) { try { return JSON.parse(sessionStorage.getItem('norahV1.' + k) || 'null'); } catch (e) { return null; } }
+ ecrire(v, k) { try { sessionStorage.setItem('norahV1.' + (k || 'lieu'), JSON.stringify(v)); } catch (e) {} }
+ donnees() {
+  if (this._d) return this._d;
+  const ET = ['N08', 'N07', 'N06', 'N05', 'N04', 'N03', 'N02', 'N01', 'N00', 'S-1', 'S-2', 'S-3'];
+  const BL = { A: ['S-3', 'N08'], Add: ['S-2', 'N01'], AdG: ['S-2', 'N02'], B: ['S-3', 'N08'], C: ['S-1', 'N03'], CH: ['S-1', 'N03'], CR: ['S-1', 'N02'], CU: ['S-2', 'N01'], D: ['S-2', 'N04'], E: ['S-1', 'N04'], EBT: ['S-3', 'N01'], EC: ['S-2', 'N01'],
+   EG: ['S-1', 'N00'], F: ['S-3', 'N00'], G: ['S-3', 'N06'], H: ['S-3', 'N03'], M: ['S-3', 'S-3'], N: ['S-2', 'N04'], P: ['S-1', 'S-1'], S: ['N00', 'N00'], T: ['S-3', 'N01'], V: ['S-1', 'N01'], ZL: ['S-2', 'S-2'] };
+  const X = {
+   A: { N00: [4,4,0,2], N01: [6,3,0,2], N02: [4,1,0,1], N03: [7,1,1,0], N04: [3,2,0,0], N05: [4,0,0,0], N06: [3,0,0,0], N07: [5,2,0,1], N08: [3,1,1,1], 'S-1': [4,2,0,2], 'S-2': [6,2,0,1], 'S-3': [19,13,2,13] },
+   B: { N00: [6,2,1,1], N01: [4,0,0,0], N02: [3,0,0,0], N03: [4,1,0,0], N04: [4,2,0,0], N05: [4,3,0,2], N06: [3,0,0,0], N07: [4,0,0,0], N08: [2,2,0,2], 'S-1': [12,6,0,2], 'S-2': [6,4,0,3] },
+   C: { N00: [9,4,0,3], N01: [5,1,1,0], N02: [4,0,0,0], N03: [4,2,0,2], 'S-1': [15,12,0,11] },
+   D: { N00: [2,1,0,0], N01: [4,3,0,3], N02: [3,3,0,3], N03: [3,2,1,2], 'S-1': [6,5,0,4], 'S-2': [3,3,0,3] },
+   E: { N00: [6,1,0,1], N01: [3,0,0,0], N02: [3,0,0,0], N03: [6,5,0,4], 'S-1': [6,3,0,3] },
+   EC: { N00: [11,1,9,1] }
+  };
+  const DF = { CH: { N00: 4, N01: 3, N02: 1, N03: 3 }, AdG: { N00: 2, N01: 2, 'S-1': 3, 'S-2': 2 }, CR: { N01: 2, N02: 2, 'S-1': 1 }, CU: { N00: 2, N01: 2, 'S-1': 6, 'S-2': 6 }, EBT: { N00: 5, N01: 1, 'S-1': 5, 'S-2': 5 }, EC: { 'S-1': 2 } };
+  const SANS = ['F', 'G', 'H', 'M', 'N', 'P', 'S', 'T', 'V', 'ZL'];
+  const LOCS = [['003', 'asc', 'Circulation verticale', '6,5'], ['004', 'sas ascenseur', 'circulation', '41,2'], ['013', 'couloir', 'unité soins intensifs', '68,4'],
+   ['015', "salle d'attente USI", '', '13,1'], ['017', 'lits', 'USI', '66,7'], ['022', 'sas accès USI', '', '12,6'], ['027', 'utility propre', '', '15,3'], ['028', 'couloir', 'USI', '44,2'], ['030', 'déchocage', '', '29'], ['032', 'lits', 'USI', '42,2']];
+  const EXTS = [{ code: 'CHJ/A/00/004/EXTIN01', court: 'EXTIN01', local: '004', type: 'Mousse', exp: 'Non' }, { code: 'CHJ/A/00/004/EXTIN02', court: 'EXTIN02', local: '004', type: 'Mousse', exp: 'Non' },
+   { code: 'CHJ/A/00/013/EXTIN03', court: 'EXTIN03', local: '013', type: 'CO2', exp: 'Oui' }, { code: 'CHJ/A/00/028/EXTIN04', court: 'EXTIN04', local: '028', type: 'CO2', exp: 'Oui' }];
+  return (this._d = { ET, BL, X, DF, SANS, LOCS, EXTS });
+ }
+ P() {
+  return this.state.clair
+   ? { hd: '#044550', hdh: '#06363F', f: '#F3F6F6', s: '#FFFFFF', t: '#D6E0E1', t2: '#E6EDEE', sel: '#E6F0F0', sv: '#EEF4F4', e: '#0F2A2F', e2: '#4A6166', ac: '#044550', lk: '#007A75', ch: '#B8610F', dg: '#B3261E', chp: '#FFFFFF', bd: '#4A6166', b1: '#044550', b1t: '#FFFFFF', off: '#E6EDEE',
+    m1: '#D3DFE0', m2: '#C6D5D6', s1: '#DFE7E8', s2: '#D6E0E1', te: '#E9EFEF', sol: '#0F2A2F', mi: '#044550', mis: '#06363F', dls: '#2B6470', lit: '#FFFFFF', ring: '#FFFFFF', lts: '#FFFFFF', ros: '#044550', lin: 3, n1: '#C9D7D8', n2: '#B7C9CA', n3: '#DCE5E6', n4: '#CFDBDC' }
+   : { hd: '#073A43', hdh: '#0B4D58', f: '#0E1B1D', s: '#15272A', t: '#26393C', t2: '#1E3134', sel: '#173A3C', sv: '#1B2F32', e: '#E4EEEE', e2: '#A3B8BA', ac: '#5FD0CA', lk: '#5FD0CA', ch: '#E39A4B', dg: '#F2867D', chp: '#DCE6E7', bd: '#627C7F', b1: '#5FD0CA', b1t: '#0E1B1D', off: '#1E3134',
+    m1: '#1D3336', m2: '#27403F', s1: '#16282B', s2: '#1B3033', te: '#0A1517', sol: '#7F9C9F', mi: '#307070', mis: '#3B6D6A', dls: '#245854', lit: '#5FD0CA', ring: '#0A1517', lts: '#E4EEEE', ros: '#5FD0CA', lin: 0, n1: '#2A4447', n2: '#34504F', n3: '#1C3134', n4: '#21393B' };
+ }
+ racine() { const P = this.P(); let s = "min-height: 768px; display: flex; flex-direction: column; font-family: 'Segoe UI', system-ui, sans-serif; background: var(--f); color: var(--e);"; for (const k in P) s += ' --' + k + ': ' + P[k] + ';'; return s; }
+ uri(s) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s + '</svg>'); }
+ niveaux(b) { const { ET, BL } = this.donnees(), r = BL[b]; return ET.slice(ET.indexOf(r[1]), ET.indexOf(r[0]) + 1); }
+ valide(b, e) { return !!this.donnees().BL[b] && (this.niveaux(b).indexOf(e) >= 0 || (b === 'N' && (e === 'N01b' || e === 'N02b'))); }
+ premier(b) { const n = this.niveaux(b); return n.indexOf('N00') >= 0 ? 'N00' : n[0]; }
+ humain(e) {
+  if (e === 'N00') return 'Rez-de-chaussée';
+  if (/b$/.test(e)) return 'Niveau intermédiaire';
+  const n = +e.charAt(e.length - 1), o = n === 1 ? '1er' : n + 'e';
+  return e[0] === 'S' ? o + ' sous-sol' : o + ' étage';
+ }
+ ext(b, e) {
+  const { X, DF } = this.donnees(), x = X[b] && X[b][e];
+  if (x) return { d: x[1] + x[2], t: x[0], nok: x[1], dis: x[2], exp: x[3] };
+  if (DF[b] && DF[b][e]) return { d: DF[b][e], t: 0 };
+  return null;
+ }
+ texteExt(b, e) { const v = this.ext(b, e); if (!v) return { n: '', t: '' }; if (v.d) return { n: String(v.d), t: ' en défaut' + (v.t ? ' sur ' + v.t : '') }; return { n: '', t: '0 en défaut sur ' + v.t }; }
+ sansExt(b) { return this.donnees().SANS.indexOf(b) >= 0; }
+ masse(b, o) {
+  const { ET, BL } = this.donnees(), P = this.P(), F = 36, SOL = 324, r = BL[b], iT = ET.indexOf(r[1]), iB = ET.indexOf(r[0]), yT = iT * F, yB = (iB + 1) * F;
+  const R = (x, y, w, h, c, z) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + c + '"' + (z || '') + '/>';
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="432" viewBox="0 0 40 432">', d = '';
+  if (yT < SOL) s += R(0, yT, 40, Math.min(yB, SOL) - yT, P.mi);
+  if (yB > SOL) { const a = Math.max(yT, SOL); s += R(0, a, 40, yB - a, P.mis); }
+  for (let i = iT + 1; i <= iB; i++) if (i !== 9) d += 'M4 ' + (i * F + .5) + 'h32';
+  if (d) s += '<path d="' + d + '" stroke="' + P.dls + '"/>';
+  if (yT < SOL) s += R(0, yT, 40, 2, P.ros);
+  s += R(P.lin, ET.indexOf(o.et.replace(/b$/, '')) * F + 1 + P.lin, 40 - 2 * P.lin, F - 1 - 2 * P.lin, P.lit);
+  (o.rg || []).forEach(e => { s += R(8, ET.indexOf(e) * F + 6, 24, 5, P.dg, ' stroke="' + P.ring + '" stroke-width="1.5"'); });
+  return this.uri(s);
+ }
+ mini(bs, et) {
+  const { ET, BL } = this.donnees(), P = this.P(), h = 3.5, SOL = 35.5, a = this.state.anim && this.state.intro;
+  const R = (x, y, z, c) => '<rect x="' + x + '" y="' + y + '" width="8" height="' + (z - y) + '" fill="' + c + '"/>';
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" width="188" height="50" viewBox="0 0 188 50">' + (a ? '<style>.ici{animation:i .7s ease-out .2s 1 both}@keyframes i{from{opacity:0}}@media (prefers-reduced-motion:reduce){.ici{animation:none}}</style>' : '') + '<rect width="188" height="50" rx="3" fill="' + P.f + '"/><rect x="2" y="' + SOL + '" width="184" height="12.5" fill="' + P.te + '"/>', z = '';
+  Object.keys(BL).forEach((b, i) => {
+   const r = BL[b], t = 4 + ET.indexOf(r[1]) * h, u = 4 + (ET.indexOf(r[0]) + 1) * h, x = 2 + i * 8;
+   if (t < SOL) s += R(x, t, Math.min(u, SOL), i % 2 ? P.n2 : P.n1);
+   if (u > SOL) s += R(x, Math.max(t, SOL), u, i % 2 ? P.n4 : P.n3);
+   if (b !== bs) return;
+   const y = 4 + ET.indexOf(et.replace(/b$/, '')) * h;
+   z = '<g class="ici">' + (t < SOL ? R(x, t, Math.min(u, SOL), P.mi) : '') + (u > SOL ? R(x, Math.max(t, SOL), u, P.mis) : '') + '<rect x="' + (x + P.lin / 2) + '" y="' + (y + P.lin / 4) + '" width="' + (8 - P.lin) + '" height="' + (h - P.lin / 2) + '" fill="' + P.lit + '"/></g>';
+  });
+  return this.uri(s + z + '<rect x="0" y="' + (SOL - .75) + '" width="188" height="1.5" fill="' + P.sol + '"/>');
+ }
+ sug(q, cb, ce) {
+  const { BL, LOCS, EXTS } = this.donnees(), Q = (q || '').trim().toUpperCase().replace(/^CHJ\//, ''), items = [];
+  if (Q.length < 2) return { ouvert: false, items: items, msg: '', aMsg: false };
+  const it = (code, lib, href, ctx) => items.push({ code: code, lib: lib, href: href, go: () => this.ecrire(ctx) });
+  if (/^\d{1,3}$/.test(Q)) {
+   const n = Q.padStart(3, '0'), l = LOCS.find(x => x[0] === n);
+   if (cb === 'A' && ce === 'N00' && l) it('CHJ/A/N00/' + n, l[1], 'V1_Local.dc.html', { bloc: 'A', etage: 'N00', local: n });
+   const msg = items.length ? '' : (cb && ce ? 'Aucun local ' + n + ' relevé au ' + ce + ' du bloc ' + cb + ' dans cette maquette.' : "Un numéro seul a besoin d'un étage : choisissez-en un, ou tapez A/N00/" + n + '.');
+   return { ouvert: true, items: items, msg: msg, aMsg: !!msg };
+  }
+  EXTS.forEach((x, i) => { if (Q.length > 4 && x.code.replace('CHJ/', '').indexOf(Q) >= 0) it(x.code, x.type + ' · local ' + x.local, 'V1_Etage.dc.html', { bloc: 'A', etage: 'N00', ext: i }); });
+  LOCS.forEach(l => { if (Q.length > 5 && ('A/N00/' + l[0]).indexOf(Q) === 0) it('CHJ/A/N00/' + l[0], l[1], 'V1_Local.dc.html', { bloc: 'A', etage: 'N00', local: l[0] }); });
+  let f = 0;
+  for (const b in BL) for (const e of this.niveaux(b)) {
+   const k = (b + '/' + e).toUpperCase();
+   if (f < 2 && !items.length && (k === Q || (Q.indexOf('/') > 0 && k.indexOf(Q) === 0))) { f++; it('CHJ/' + b + '/' + e, "extincteurs de l'étage", 'V1_Etage.dc.html', { bloc: b, etage: e }); it('CHJ/' + b + '/' + e, "locaux de l'étage", 'V1_Local.dc.html', { bloc: b, etage: e }); }
+  }
+  const its = items.slice(0, 5), msg = its.length ? '' : 'Aucun code connu ici. Exemples : A/N00/013, A/S-3, EXTIN03.';
+  return { ouvert: true, items: its, msg: msg, aMsg: !!msg };
+ }
+ pref(p) { this.ecrire(Object.assign({ anim: this.state.anim, clair: this.state.clair }, p), 'pref'); this.setState(p); }
+ entete(cb, ce) {
+  const st = this.state;
+  return { racine: this.racine(), P: this.P(), q: st.q, sug: this.sug(st.q, cb, ce), mod: st.mod, modO: st.mod ? 'true' : 'false', animP: st.anim ? 'true' : 'false', anim: st.anim, themeL: st.clair ? 'Thème sombre' : 'Thème clair',
+   onQ: (e) => this.setState({ q: e.target.value }), onQk: (e) => { if (e.key === 'Escape') this.setState({ q: '' }); },
+   basculeMod: () => this.setState({ mod: !this.state.mod }), basculeAnim: () => this.pref({ anim: !this.state.anim }), basculeTheme: () => this.pref({ clair: !this.state.clair }) };
+ }
+ coupe(mode) {
+  const { ET } = this.donnees(), st = this.state, F = 36, b = st.bloc, rg = mode === 'ext' ? this.rouges(b) : [], items = [];
+  const ajoute = (e, i, left, width) => {
+   const sel = e === st.etage, tx = mode === 'ext' ? this.texteExt(b, e) : { n: '', t: b === 'A' && e === 'N00' ? '201 locaux' : '' }, rp = rg.indexOf(e) >= 0;
+   items.push({ code: e, c3: sel || tx.n ? 'var(--e)' : 'var(--e2)', n: tx.n, t: tx.t, sel: sel ? 'true' : 'false', rep: rp,
+    aria: 'Étage ' + e + ', ' + this.humain(e).toLowerCase() + (mode === 'ext' ? ', ' + (tx.n ? tx.n + ' extincteurs' + tx.t : tx.t || 'aucun extincteur enregistré') : (tx.t ? ', ' + tx.t : '')) + (rp ? ', à traiter en priorité' : '') + (sel ? ', choisi' : ''),
+    style: 'position: absolute; left: ' + left + 'px; top: ' + (i * F + 1) + 'px; width: ' + width + 'px; height: 34px; box-sizing: border-box; border: 0; border-left: 3px solid ' + (sel ? 'var(--ac); background: var(--sel)' : 'transparent') + '; border-radius: 0 3px 3px 0; padding: 0 10px 0 9px; display: flex; align-items: center; gap: 6px; text-align: left; cursor: pointer; white-space: nowrap; font-size: 15px; color: var(--e)',
+    pick: () => this.allerA(b, e) });
+  };
+  this.niveaux(b).forEach(e => { const i = ET.indexOf(e), m = b === 'N' && (e === 'N01' || e === 'N02'); ajoute(e, i, 48, m ? 106 : 220); if (m) ajoute(e + 'b', i, 162, 106); });
+  return { etages: items, aRep: rg.length > 0, tourSvg: this.masse(b, { et: st.etage, rg: rg }) };
+ }
+ travail(actif) {
+  const st = this.state, b = st.bloc, e = st.etage, v = this.ext(b, e), onglet = (on) => 'height: 48px; padding: 0 18px; display: flex; align-items: center; gap: 8px; font-size: 15px; text-decoration: none; box-sizing: border-box; color: var(--' + (on ? 'e); font-weight: 600; border-bottom: 3px solid var(--ac)' : 'e2); border-bottom: 3px solid transparent');
+  const ctx = () => this.ecrire({ bloc: b, etage: e });
+  return {
+   bloc: b, ascL: 'Étages du bloc ' + b + ', du plus haut au plus bas',
+   choisirBlocSel: (ev) => { const n = ev.target.value; this.allerA(n, this.valide(n, this.state.etage) ? this.state.etage : this.premier(n)); },
+   miniSvg: this.mini(b, e),
+   miniAria: 'Jolimont : bloc ' + b + ', ' + e + ', ' + this.humain(e).toLowerCase() + '. Revenir à l’élévation du site',
+   lieu: { titre: 'Bloc ' + b + ' · ' + e, humain: this.humain(e), nbLoc: b === 'A' && e === 'N00' ? '201' : '',
+    nbExt: v ? (v.d ? v.d + ' en défaut' : 'aucun en défaut') : (this.sansExt(b) ? 'aucun' : ''), cExt: v && v.d ? 'var(--dg)' : 'var(--e2)',
+    curLoc: actif === 'loc' ? 'page' : 'false', curExt: actif === 'ext' ? 'page' : 'false', oLoc: onglet(actif === 'loc'), oExt: onglet(actif === 'ext') },
+   versSite: ctx, versLoc: ctx, versExt: ctx
+  };
+ }
+ allerA(b, e) { this.ecrire({ bloc: b, etage: e }); this.setState({ bloc: b, etage: e, sel: -1, c: 0, filtre: '', helo: false, q: '', intro: false }); }
+ renderVals() {
+  const st = this.state, b = st.bloc, e = st.etage, demo = b === 'A' && e === 'N00', { LOCS, EXTS } = this.donnees();
+  const PROPS = { '003': [['Type de local', 'Ascenseur'], ['Sol', 'Carrelage'], ['Protection incendie', '90'], ['Protection électrique', 'G2']], '004': [['Type de local', 'Couloir'], ['Sol', 'Tapis'], ['Protection incendie', '120']] };
+  const F = st.filtre.trim().toLowerCase(), vis = demo ? LOCS.map((l, i) => [l, i]).filter(p => !F || (p[0][0] + ' ' + p[0][1] + ' ' + p[0][2]).toLowerCase().indexOf(F) >= 0) : [];
+  const L = { detaille: demo, partiel: !demo, titre: demo ? '201 locaux' : 'Locaux de CHJ/' + b + '/' + e, detail: demo ? 'Rez-de-chaussée du bloc A, par numéro' : this.humain(e) + ' du bloc ' + b,
+   pied: F ? vis.length + ' sur les 10 locaux relevés pour la maquette (201 à cet étage)' : '10 locaux sur 201 : ceux relevés pour la maquette.',
+   msg: 'Locaux de CHJ/' + b + '/' + e + " non relevés pour la maquette : seul le N00 du bloc A l'est. Dans l'appli, ils se chargent quand vous choisissez l'étage." };
+  const nb = n => EXTS.filter(x => x.local === n).length;
+  const base = 'width: 100%; display: grid; grid-template-columns: 48px minmax(0, 1.2fr) minmax(0, 1.3fr) 52px 104px; gap: 0 12px; height: 44px; align-items: center; border: 0; border-top: 1px solid var(--t2); padding: 0 24px; text-align: left; font-size: 14px; color: var(--e); cursor: pointer; box-sizing: border-box; border-left: 3px solid ';
+  const rows = vis.map(([l, i]) => { const sel = i === st.sel, n = nb(l[0]);
+   return { num: l[0], nom: l[1], service: l[2], m2: l[3], aExt: n > 0, ext: n + ' en défaut', sel: sel ? 'true' : 'false', style: base + (sel ? 'var(--ac);' : 'transparent;'),
+    aria: 'Local ' + l[0] + ', ' + l[1] + (l[2] ? ', ' + l[2] : '') + ', ' + l[3] + ' mètres carrés' + (n ? ', ' + n + ' extincteur' + (n > 1 ? 's' : '') + ' en défaut' : '') + (sel ? ', ouvert' : ''),
+    pick: () => { this.ecrire({ bloc: 'A', etage: 'N00', local: l[0] }); this.setState({ sel: i, c: 0, texte: '', helo: false }); } }; });
+  const ouvert = demo && st.sel >= 0 && vis.some(p => p[1] === st.sel), l = ouvert ? LOCS[st.sel] : null;
+  const vide = 'margin: 2px 0 0; font-size: 14px; color: var(--e2); font-style: italic; text-decoration: underline dashed; text-underline-offset: 3px;', plein = 'margin: 2px 0 0; font-size: 14px;';
+  let f = { code: '', num: '', nom: '', sous: '', aExt: false, ext: '', champs: [], versExt: () => {} };
+  if (l) { const ex = EXTS.filter(x => x.local === l[0]);
+   f = { code: 'CHJ/A/N00/' + l[0], num: l[0], nom: l[1], sous: (l[2] ? l[2] + ' · ' : '') + l[3] + ' m²', aExt: ex.length > 0,
+    ext: ex.map(x => x.court).join(' et ') + ' en défaut' + (ex.length === 1 ? ' : ' + ex[0].type + (ex[0].exp === 'Oui' ? ', marqué expiré' : '') : ''),
+    champs: (PROPS[l[0]] || [['Type de local', ''], ['Protection incendie', ''], ['Protection électrique', ''], ['Amiante', '']]).map(c => ({ l: c[0], v: c[1] || 'à compléter', style: c[1] ? plein : vide })),
+    versExt: () => this.ecrire({ bloc: 'A', etage: 'N00', ext: EXTS.indexOf(ex[0]) }) }; }
+  const t = st.texte.trim(), pret = t.length > 0;
+  return Object.assign(this.entete(b, e), this.travail('loc'), this.coupe('loc'), { L, rows, f, ouvert, ferme: !ouvert,
+   ficheVide: demo ? (vis.length ? 'Choisissez un local dans la liste : sa fiche s’ouvre ici, avec le bouton pour noter un constat.' : 'Aucun local relevé ne correspond au filtre.') : 'Aucun local à ouvrir : étage non relevé pour la maquette.',
+   filtre: st.filtre, onFiltre: (ev) => this.setState({ filtre: ev.target.value }),
+   c0: st.c === 0, c1: st.c === 1, c2: st.c === 2, c3: st.c === 3, texte: st.texte, texteCourt: t.length > 140 ? t.slice(0, 140) + '…' : t, nonPret: pret ? 'false' : 'true',
+   helo: st.helo, heloO: st.helo ? 'true' : 'false', demander: () => this.setState({ helo: !this.state.helo }),
+   relireStyle: 'height: 38px; padding: 0 16px; border: 0; border-radius: 4px; font-size: 14px; font-weight: 600; ' + (pret ? 'background: var(--b1); color: var(--b1t); cursor: pointer;' : 'background: var(--off); color: var(--e2); cursor: not-allowed;'),
+   onTexte: (ev) => this.setState({ texte: ev.target.value }), ouvrirConstat: () => this.setState({ c: 1, texte: '', helo: false }), annuler: () => this.setState({ c: 0, texte: '' }),
+   corriger: () => this.setState({ c: 1 }), relire: () => { if (this.state.texte.trim()) this.setState({ c: 2 }); }, ecrireConstat: () => this.setState({ c: 3 }), versN00: () => this.allerA('A', 'N00') });
+ }
+}
+</script>
+</body>
+</html>
