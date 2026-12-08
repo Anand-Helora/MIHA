@@ -257,6 +257,17 @@ def transform(sname):
     if sname == 'Scr_SIPP_Extincteur':
         # Ic_Mail : galerie renommée et fonction .NET inexistante en Power Fx (48 erreurs héritées de la V2)
         st('mail_ext', replace_all('Gal_Extincteurs.AllItems', 'G_extincteurs.AllItems') + replace_all('Uri.EscapeDataString(', 'EncodeUrl('))
+        # Colonnes Firme et Capture absentes de la liste SharePoint (vérifié par l'API) : la carte Firme est retirée,
+        # la photo passe sur la colonne image « Picture ».
+        for n, s_, parent, i in list(walk(sp)):
+            if n == 'Firme_DataCard1':
+                parent['Children'] = [c for c in parent['Children'] if list(c.keys())[0] != n]
+                st('firme_retiree')
+            elif n == 'Capture_DataCard1':
+                s_['Properties'].update({'DataField': '="Picture"', 'Default': '=ThisItem.Picture', 'DisplayName': '="Photo"'})
+                st('photo_picture')
+            elif n == 'Image12':
+                s_['Properties']['Image'] = '=ThisItem.Picture'
     if sname == 'Scr_Creation_Bulk':
         # R5 : bouton d'essai en double (collecte dans « Test »), retiré
         for n, s_, parent, i in list(walk(sp)):

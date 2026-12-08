@@ -380,7 +380,7 @@ Screens:
                             Control: Image@2.2.3
                             Properties:
                               Height: =84
-                              Image: =ThisItem.Capture
+                              Image: =ThisItem.Picture
                               OnSelect: =Select(Parent)
                               RadiusBottomLeft: =8
                               RadiusBottomRight: =8
@@ -1635,85 +1635,16 @@ Screens:
                                           Width: =30
                                           Y: =DataCardKey43.Y
                                           FontColor: =gPal.Encre
-                              - Firme_DataCard1:
-                                  Control: TypedDataCard@1.0.8
-                                  Variant: ComboBoxEdit
-                                  IsLocked: true
-                                  Properties:
-                                    DataField: |-
-                                      ="Firme"
-                                    Default: =ThisItem.Firme
-                                    DisplayName: |-
-                                      =DataSourceInfo([@'Helora - Extincteurs'],DataSourceInfo.DisplayName,Firme)
-                                    Required: =false
-                                    Update: =DataCardValue47.Selected
-                                    Width: =306
-                                    X: =2
-                                    Y: =2
-                                  Children:
-                                    - DataCardKey47:
-                                        Control: Text@0.0.51
-                                        MetadataKey: FieldName
-                                        Properties:
-                                          Height: =22
-                                          Text: =Parent.DisplayName
-                                          Weight: |-
-                                            ='TextCanvas.Weight'.Semibold
-                                          Width: =Parent.Width - 48
-                                          Wrap: =false
-                                          X: =24
-                                          Y: =10
-                                          FontColor: =gPal.Encre
-                                    - DataCardValue47:
-                                        Control: ComboBox@0.0.51
-                                        MetadataKey: FieldValue
-                                        Properties:
-                                          AccessibleLabel: =Parent.DisplayName
-                                          DefaultSelectedItems: |-
-                                            =[Parent.Default]
-                                          DisplayMode: =Parent.DisplayMode
-                                          Items: |-
-                                            =Choices([@'Helora - Extincteurs'].Firme)
-                                          Required: =Parent.Required
-                                          ValidationState: |-
-                                            =If(IsBlank(Parent.Error), "None", "Error")
-                                          Width: =Parent.Width - 48
-                                          X: =24
-                                          Y: =DataCardKey47.Y + DataCardKey47.Height + 4
-                                    - ErrorMessage47:
-                                        Control: Text@0.0.51
-                                        MetadataKey: ErrorMessage
-                                        Properties:
-                                          Height: =30
-                                          Text: =Parent.Error
-                                          Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
-                                          Width: =Parent.Width - 48
-                                          X: =24
-                                          Y: =DataCardValue47.Y + DataCardValue47.Height
-                                          FontColor: =gPal.Encre
-                                    - StarVisible47:
-                                        Control: Text@0.0.51
-                                        MetadataKey: FieldRequired
-                                        Properties:
-                                          Align: |-
-                                            ='TextCanvas.Align'.Center
-                                          Height: =20
-                                          Text: |-
-                                            ="*"
-                                          Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
-                                          Width: =30
-                                          Y: =DataCardKey47.Y
-                                          FontColor: =gPal.Encre
                               - Capture_DataCard1:
                                   Control: TypedDataCard@1.0.8
                                   Variant: LargePicture
                                   IsLocked: true
                                   Properties:
                                     DataField: |-
-                                      ="Capture"
-                                    Default: =ThisItem.Capture
+                                      ="Picture"
+                                    Default: =ThisItem.Picture
                                     DisplayName: |-
-                                      =DataSourceInfo([@'Helora - Extincteurs'],DataSourceInfo.DisplayName,Capture)
+                                      ="Photo"
                                     Required: =false
                                     Update: =Image13.Image
                                     Width: =306
