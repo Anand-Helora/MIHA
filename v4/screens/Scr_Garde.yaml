@@ -1,0 +1,149 @@
+Screens:
+  Scr_Garde:
+    Properties:
+      Fill: |-
+        =ColorValue("#07212E")
+      OnVisible: |-
+        =If(!gInit, Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); Set(gRail, false); Set(gNav, NavVide()); Set(gInit, true));
+        Set(gMsg, ""); Reset(gar_tmrMin);
+        If(IsEmpty(colSites) || IsEmpty(colBU) || IsEmpty(colPoles), Select(gar_btnCharger))
+    Children:
+      - gar_imgGarde:
+          Control: Image@2.2.3
+          Properties:
+            Image: =GardeImg
+            X: =0
+            Y: =0
+            Width: =1366
+            Height: =768
+            ImagePosition: =ImagePosition.Fit
+            AccessibleLabel: |-
+              ="HELORA " & Appli.Nom & " : " & Appli.Developpe & ". " & Appli.Signature
+      - gar_rectBarreFond:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =139
+            Y: =596
+            Width: =342
+            Height: =3
+            Fill: |-
+              =ColorValue("#2F545F")
+      - gar_rectBarre:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =139
+            Y: =596
+            Width: =342 * (If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) / 3
+            Height: =3
+            Fill: |-
+              =ColorValue("#3DDBAE")
+      - gar_lblEtat:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(gE1 || gE2 || gE3, "CHARGEMENT INTERROMPU", (If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) = 3, "PRÊT", "CHARGEMENT")
+            X: =139
+            Y: =612
+            Width: =220
+            Height: =24
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: |-
+              =ColorValue("#8FA3AA")
+            PaddingLeft: =0
+            Live: =Live.Polite
+      - gar_cercle:
+          Control: Circle@2.3.0
+          Properties:
+            X: =420
+            Y: =619
+            Width: =9
+            Height: =9
+            Fill: |-
+              =ColorValue("#1F4A55")
+      - gar_lblErreur:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Chargement impossible : " & Concat(Filter(Table({l: "Liste des pôles", e: gE1}, {l: "Liste des sites", e: gE2}, {l: "Business Units", e: gE3}), e), l, ", ") & "."
+            X: =139
+            Y: =640
+            Width: =520
+            Height: =24
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: |-
+              =ColorValue("#F2867D")
+            PaddingLeft: =0
+            Visible: |-
+              =gE1 || gE2 || gE3
+      - gar_lblReessayer:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Réessayer"
+            X: =139
+            Y: =666
+            Width: =100
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: |-
+              =ColorValue("#3DDBAE")
+            PaddingLeft: =0
+            Underline: =true
+            Visible: |-
+              =gE1 || gE2 || gE3
+            OnSelect: =Select(gar_btnCharger)
+            TabIndex: =0
+      - gar_lblSignature:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Anand Reckem - BIM Support"
+            X: =139
+            Y: =706
+            Width: =400
+            Height: =24
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =ColorValue("#8FA3AA")
+            PaddingLeft: =0
+      - gar_btnCharger:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =""
+            X: =0
+            Y: =0
+            Width: =1
+            Height: =1
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =8
+            Color: =gPal.Transparent
+            PaddingLeft: =0
+            OnSelect: |-
+              =Set(gT0, Now()); Set(gC1, false); Set(gC2, false); Set(gC3, false); Set(gE1, false); Set(gE2, false); Set(gE3, false);
+              Concurrent(
+                  IfError(ClearCollect(colPoles, 'Liste des pôles'); Set(gC1, true), Set(gE1, true)),
+                  IfError(ClearCollect(colSites, 'Liste des sites'); Set(gC2, true), Set(gE2, true)),
+                  IfError(ClearCollect(colBU, 'Helora - Business Units'); Set(gC3, true), Set(gE3, true))
+              );
+              Set(gMsCharge, DateDiff(gT0, Now(), TimeUnit.Milliseconds));
+              If(gC1 && gC2 && gC3 && gGardeMin, Navigate(Scr_Pole, ScreenTransition.Fade))
+      - gar_tmrMin:
+          Control: Timer@2.1.0
+          Properties:
+            Duration: =2000
+            AutoStart: =true
+            Repeat: =false
+            Visible: =false
+            OnTimerStart: =Set(gGardeMin, false)
+            OnTimerEnd: |-
+              =Set(gGardeMin, true); If((If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) = 3, Navigate(Scr_Pole, ScreenTransition.Fade))
