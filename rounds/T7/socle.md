@@ -70,7 +70,7 @@ Ne peuvent pas être des composants :
 Nom | Remplie par | Délégation
 ---|---|---
 `colExt` | `ForAll('Helora - Extincteurs', {…BU: BU.Value…})` | non déléguée, mais 296 < limite de lignes, à fixer à 2 000. Type de `Expiré?` à fixer à l'étape 0
-`colLocaux` | `Filter('HEL-ISE', StartsWith(Titre, gCtx.Prefixe))` | déléguée (indexé) ; partielle à 2 000
+`colLocaux` | `Filter('HEL-ISE', StartsWith(Titre, gCtx.Prefixe))`, **seulement si `gCtx.Genre` = BU** (mesure 0c : un étage = 201 lignes en 1,1 s ; le bloc A entier = 2 000 tronquées en 7,3 s) | déléguée (indexé) ; au-dessus d'un étage, galerie liée à la source sans collection ; avertissement si 2 000 atteint
 `colModif` | `Filter('HEL-ISE', StartsWith(Titre, gCtx.Site&"/") && Modifié >= DateAdd(Today(), -7))` | déléguée ; « 2 000 et plus »
 `Alertes`, `Files`, `Completude` | dérivées de `colExt` et `colModif` | 0 requête
 `SeuilEcheance = 60` | provisoire, choix du SIPP | —

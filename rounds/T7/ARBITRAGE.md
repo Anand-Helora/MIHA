@@ -20,7 +20,7 @@ Les deux ne portent pas sur le même code : on garde les deux. Les correctifs d'
 | 3 | Accueil « À traiter » | 1, 2 | faible |
 | 4 | Recherche par repère | 0c, 1, 2 | faible |
 | 5 | Extincteurs et coupe | 1, 2, 3 | moyen |
-| 6 | Inventaire, Data Grid, fiche 360 | 0c, 2, 5 | élevé |
+| 6 | Inventaire (galerie), fiche 360 | 0c, 2, 5 | élevé |
 | 7 | Documents | 0b, 0c, 1, 2 | moyen |
 | 8 | Écrire, c'est relire (ISE, puis Extincteurs) | 5, 6 | élevé |
 | 9 | Écrans isolés : Import, Heloise (numéro après création), Création en masse, Constat | 2, 8, réponses d'Anand | élevé |
@@ -34,7 +34,7 @@ Chemin critique : 1 → 2 → 3 → 5 → 6 → 8 → 9. En parallèle : 0 et 1,
 
 ## Décisions attendues d'Anand
 Bloquantes :
-1. Repli en galerie si l'essai Data Grid échoue (bloque 4, 6, 7).
+1. ~~Repli en galerie si l'essai Data Grid échoue (bloque 4, 6, 7).~~ Réglé par l'essai 0c : galerie. Voir `essai_grille/VERDICT.md`.
 2. Fiches `TEST/…` et accord pour écrire dans HEL-ISE et les autres listes (bloque les recettes de 7, 8 et 9).
 3. Colonne Motif sur la liste des extincteurs (bloque le motif saisi en 8).
 
