@@ -614,46 +614,8 @@ Screens:
                         AccessibleLabel: |-
                           ="Ajouter"
                         OnSelect: |-
-                          =//On garde le document sélectionné
-                          UpdateContext(
-                              {
-                                  ctx_DocumentLookup: {
-                                      Id: GalDocs.Selected.ID,
-                                      Value: GalDocs.Selected.Titre// ou .Title selon ta colonne SharePoint
-                                  }
-                              }
-                          );
-                          // 2. Récupère les indices existants pour le document actif
-
-                          ClearCollect(IndicesActifs,Filter('Helora - Documents Indice Management',Document.Id = ctx_DocumentLookup.Id));
-
-                          // 3. Récupère le plus grand Index
-                          UpdateContext({
-                              ctx_LastUsedIndex: Max(IndicesActifs, IndiceNum)
-                          });
-
-                          UpdateContext({
-                              ctx_NextIndiceNum: Max(IndicesActifs, IndiceNum)+1
-                          });
-
-                          UpdateContext({
-                              ctx_NextIndice:
-                              If(
-                                  IsBlank(ctx_LastUsedIndex),
-                                  "A",
-                                  LookUp(
-                                      col_AllIndicesPossibles,
-                                      Index = ctx_LastUsedIndex + 1,
-                                      Indice
-                                  )
-                              )
-                          })
-
-
-
-                          ; Refresh('Helora - Document Management System');
-
-                          UpdateContext({varEditIndice: true});UpdateContext({varEdit: !varEdit});UpdateContext({varEditIndice: false}); ResetForm(Form2)
+                          =UpdateContext({varEdit: true, varEditIndice: false, locEcrit: false});
+                          ResetForm(Form2)
                         HoverFill: =gPal.VoileClair
                         PressedFill: =gPal.VoileAppui
                         RadiusTopLeft: =8
@@ -1122,9 +1084,14 @@ Screens:
                         Height: =267
                         NumberOfColumns: =2
                         OnFailure: |-
-                          =Notify(" Erreur lors de la soumission : " & Form2.Error, NotificationType.Error)
+                          =UpdateContext({locEcrit: false});
+                          Notify("Le document n'a pas été créé, rien n'a été enregistré : " & Form2.Error, NotificationType.Error)
                         OnSuccess: |-
-                          =Notify(" Document ajouté avec succès veuillez créer un Indice", NotificationType.Success);UpdateContext({varEdit: !varEdit});
+                          =Notify("Document créé. Saisissez maintenant son premier indice.", NotificationType.Success);
+                          UpdateContext({ctx_DocumentLookup: {Id: Form2.LastSubmit.ID, Value: Form2.LastSubmit.Titre}, ctx_LastUsedIndex: Blank(), ctx_NextIndiceNum: 1, ctx_NextIndice: "A", varEdit: false, locEcrit: false});
+                          ClearCollect(IndicesActifs, Filter('Helora - Documents Indice Management', Document.Id = Form2.LastSubmit.ID));
+                          NewForm(Form4);
+                          UpdateContext({varEditIndice: true})
                         Width: =1334
                       Children:
                         - Titre_DataCard1:
@@ -1638,6 +1605,7 @@ Screens:
                         DisplayMode: |-
                           =
                           If(
+                           locEcrit ||
                            IsBlank(varProj) || varProj = "" ||
                            IsBlank(varPhase) || varPhase = "" ||
                            IsBlank(varPole) || varPole = "" ||
@@ -1654,7 +1622,8 @@ Screens:
                           )
 
                         OnSelect: |-
-                          =SubmitForm(Form2);ResetForm(Form4);UpdateContext({varEditIndice: true});
+                          =UpdateContext({locEcrit: true});
+                          SubmitForm(Form2)
                         Text: |-
                           ="Créer"
                         X: =1215
@@ -1698,7 +1667,8 @@ Screens:
                         Height: =599
                         NumberOfColumns: =2
                         OnFailure: |-
-                          =Notify(" Erreur lors de la soumission : " & Form4.Error, NotificationType.Error)
+                          =UpdateContext({locEcrit: false});
+                          Notify("L'indice n'a pas été créé, rien n'a été enregistré : " & Form4.Error, NotificationType.Error)
 
                         OnSuccess: |-
                           =With(
@@ -1715,11 +1685,12 @@ Screens:
                                   IfError(
                                       Patch('Helora - Documents Indice Management', anciens, ForAll(anciens, {Est_le_dernier: false})),
                                       Notify("Indice créé, mais l'ancien indice reste marqué dernier. " & FirstError.Message, NotificationType.Warning),
-                                      Notify("Indice ajouté", NotificationType.Success)
+                                      Notify("Indice " & Form4.LastSubmit.Indice & " ajouté au document " & Form4.LastSubmit.Titre, NotificationType.Success)
                                   )
                               )
                           );
-                          UpdateContext({varEdit: false, varEditIndice: false});
+                          UpdateContext({varEdit: false, varEditIndice: false, locEcrit: false});
+                          ResetForm(Form4);
                           Reset(GalDocs)
                         Width: =1325
                         X: =8
@@ -1730,7 +1701,7 @@ Screens:
                             Properties:
                               DataField: |-
                                 ="Title"
-                              Default: =If(IsBlank(GalDocs.Selected.Titre),Form2.LastSubmit.Titre,GalDocs.Selected.Titre)
+                              Default: =ctx_DocumentLookup.Value
                               DisplayName: |-
                                 =DataSourceInfo([@'Helora - Documents Indice Management'],DataSourceInfo.DisplayName,Titre)
                               Fill: =gPal.Trait
@@ -1767,10 +1738,7 @@ Screens:
                                     Required: =Parent.Required
                                     ValidationState: |-
                                       =If(IsBlank(Parent.Error), "None", "Error")
-                                    Value: |-
-                                      =If(!IsBlank(Form2.LastSubmit),
-                                      Form2.LastSubmit.Titre,GalDocs.Selected.Titre)
-                                      //ctx_DocumentLookup.Value
+                                    Value: =ctx_DocumentLookup.Value
                                     Width: =(Parent.Width - 48) * 0.4
                                     X: =DataCardKey16.X + DataCardKey16.Width
                                     Y: =10
@@ -1903,12 +1871,7 @@ Screens:
                                   MetadataKey: FieldValue
                                   Properties:
                                     AccessibleLabel: =Parent.DisplayName
-                                    DefaultSelectedItems: |-
-                                      =If(
-                                          !IsBlank(Form2.LastSubmit),
-                                          [ { Id: Form2.LastSubmit.ID, Value: Form2.LastSubmit.Titre } ],
-                                          [ { Id: GalDocs.Selected.ID, Value: GalDocs.Selected.Titre } ]
-                                      )
+                                    DefaultSelectedItems: =[{Id: ctx_DocumentLookup.Id, Value: ctx_DocumentLookup.Value}]
                                     DisplayMode: =Parent.DisplayMode
                                     Fill: =gPal.Trait
                                     Items: |-
@@ -1964,12 +1927,12 @@ Screens:
                             Properties:
                               DataField: |-
                                 ="Est_le_dernier"
-                              Default: =ThisItem.Est_le_dernier
+                              Default: =true
                               DisplayName: |-
                                 =DataSourceInfo([@'Helora - Documents Indice Management'],DataSourceInfo.DisplayName,Est_le_dernier)
                               Fill: =gPal.Trait
                               Required: =false
-                              Update: =DataCardValue21.Checked
+                              Update: =true
                               Width: =662
                               X: =1
                               Y: =1
@@ -2320,7 +2283,10 @@ Screens:
                   - ButtonCanvas3:
                       Control: Button@0.0.45
                       Properties:
-                        OnSelect: =SubmitForm(Form4)
+                        DisplayMode: =If(locEcrit, DisplayMode.Disabled, DisplayMode.Edit)
+                        OnSelect: |-
+                          =UpdateContext({locEcrit: true});
+                          SubmitForm(Form4)
                         Text: |-
                           ="Créer"
                         X: =1212
