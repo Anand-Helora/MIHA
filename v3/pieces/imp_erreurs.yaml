@@ -1,0 +1,56 @@
+- imp_lblErreurs:
+    Control: Label@2.5.1
+    Properties:
+      Text: |-
+        =CountRows(colErreursImport) & " ligne(s) rejetée(s) : rien n'a été écrit pour ces locaux"
+      X: =16
+      Y: =600
+      Width: =1334
+      Height: =28
+      Color: =gPal.Danger
+      Font: =Font.'Segoe UI'
+      Size: =12
+      FontWeight: =FontWeight.Semibold
+      Live: =Live.Polite
+      Role: =TextRole.Heading2
+      Visible: =!IsEmpty(colErreursImport)
+- imp_galErreurs:
+    Control: Gallery@2.15.0
+    Variant: Vertical
+    Properties:
+      Items: =colErreursImport
+      X: =16
+      Y: =632
+      Width: =1334
+      Height: =128
+      TemplateSize: =32
+      TemplatePadding: =0
+      Fill: =gPal.Surface
+      BorderColor: =gPal.Trait
+      BorderThickness: =1
+      AccessibleLabel: ="Lignes rejetées par l'import"
+      Visible: =!IsEmpty(colErreursImport)
+    Children:
+      - imp_lblErrTitre:
+          Control: Label@2.5.1
+          Properties:
+            Text: =Coalesce(ThisItem.Titre, "(titre vide)")
+            X: =16
+            Y: =0
+            Width: =260
+            Height: =Parent.TemplateHeight
+            Color: =gPal.Encre
+            Font: =Font.'Segoe UI'
+            Size: =11
+            FontWeight: =FontWeight.Semibold
+      - imp_lblErrMotif:
+          Control: Label@2.5.1
+          Properties:
+            Text: =ThisItem.Motif
+            X: =284
+            Y: =0
+            Width: =Parent.TemplateWidth - 300
+            Height: =Parent.TemplateHeight
+            Color: =gPal.Encre2
+            Font: =Font.'Segoe UI'
+            Size: =11

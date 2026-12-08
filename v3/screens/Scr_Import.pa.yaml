@@ -182,7 +182,7 @@ Screens:
           Variant: Vertical
           Properties:
             Fill: =gPal.Surface
-            Height: =576
+            Height: =If(IsEmpty(colErreursImport), 576, 400)
             Items: =T_Import_PwApps
             ShowNavigation: =true
             TemplatePadding: =0
@@ -517,56 +517,60 @@ Screens:
           Properties:
             FontWeight: =FontWeight.Normal
             OnSelect: |-
-              =Set(gImportEnCours, true);
-              Clear(colErreursImport);
-              ForAll(
-                  T_Import_PwApps As e,
-                  With(
-                      {o: If(IsBlank(e.Titre), Blank(), LookUp(TETRIS, Titre = e.Titre))},
-                      If(
-                          IsBlank(o),
-                          Collect(colErreursImport, {Titre: e.Titre, Motif: "Titre vide ou absent de TETRIS"}); true,
-                          IfError(
-                              Patch(
-                                  TETRIS,
-                                  o,
-                                  {
-                                      Pôle: Coalesce(e.Pôle, o.Pôle),
-                                      Site: Coalesce(e.Site, o.Site),
-                                      Bloc: Coalesce(e.Bloc, o.Bloc),
-                                      Etage: Coalesce(e.Etage, o.Etage),
-                                      Numéro: Coalesce(e.Numéro, o.Numéro),
-                                      'Existe?': Coalesce(e.'Existe?', o.'Existe?'),
-                                      'Nom local': Coalesce(e.'Nom local', o.'Nom local'),
-                                      Service: Coalesce(e.Service, o.Service),
-                                      'Nom du Département': Coalesce(e.'Nom du Département', o.'Nom du Département'),
-                                      BU: Coalesce(e.BU, o.BU),
-                                      Surface: Coalesce(Value(Substitute(e.Surface, ",", "."), "en-US"), o.Surface),
-                                      Périmètre: Coalesce(Value(Substitute(e.Périmètre, ",", "."), "en-US"), o.Périmètre),
-                                      'Hauteur Sous plafond': Coalesce(Value(Substitute(e.'Hauteur Sous plafond', ",", "."), "en-US"), o.'Hauteur Sous plafond'),
-                                      'Type de Sol': {Value: Coalesce(e.'Type de Sol', o.'Type de Sol'.Value)},
-                                      'Degré de protection incendie': {Value: Coalesce(e.'Degré de protection incendie', o.'Degré de protection incendie'.Value)},
-                                      'Degré de protection électrique': {Value: Coalesce(e.'Degré de protection électrique', o.'Degré de protection électrique'.Value)},
-                                      Amiante: {Value: Coalesce(e.Amiante, o.Amiante.Value)},
-                                      Project_Info: If(
-                                          IsBlank(DropdownCanvas1.Selected.Value),
-                                          o.Project_Info,
-                                          {Id: LookUp('Liste des projets', Nom = DropdownCanvas1.Selected.Value, ID), Value: DropdownCanvas1.Selected.Value}
-                                      ),
-                                      'Type de local': {Value: Coalesce(e.'Type de local', o.'Type de local'.Value)}
-                                  }
-                              ),
-                              Collect(colErreursImport, {Titre: e.Titre, Motif: FirstError.Message})
-                          ); true
+              =ClearCollect(colImport, T_Import_PwApps);
+              If(
+                  CountRows(colImport) >= 2000,
+                  Notify("Le fichier compte 2 000 lignes ou plus : import refusé pour ne rien tronquer. Découpez-le en lots plus petits.", NotificationType.Error),
+                  Set(gImportEnCours, true);
+                  Clear(colErreursImport);
+                  ForAll(
+                      colImport As e,
+                      With(
+                          {o: If(IsBlank(e.Titre), Blank(), LookUp(TETRIS, Titre = e.Titre))},
+                          If(
+                              IsBlank(o),
+                              Collect(colErreursImport, {Titre: e.Titre, Motif: "Titre vide ou absent de TETRIS"}); true,
+                              IfError(
+                                  Patch(
+                                      TETRIS,
+                                      o,
+                                      {
+                                          Pôle: Coalesce(e.Pôle, o.Pôle),
+                                          Site: Coalesce(e.Site, o.Site),
+                                          Bloc: Coalesce(e.Bloc, o.Bloc),
+                                          Etage: Coalesce(e.Etage, o.Etage),
+                                          Numéro: Coalesce(e.Numéro, o.Numéro),
+                                          'Existe?': Coalesce(e.'Existe?', o.'Existe?'),
+                                          'Nom local': Coalesce(e.'Nom local', o.'Nom local'),
+                                          Service: Coalesce(e.Service, o.Service),
+                                          'Nom du Département': Coalesce(e.'Nom du Département', o.'Nom du Département'),
+                                          BU: Coalesce(e.BU, o.BU),
+                                          Surface: Coalesce(Value(Substitute(e.Surface, ",", "."), "en-US"), o.Surface),
+                                          Périmètre: Coalesce(Value(Substitute(e.Périmètre, ",", "."), "en-US"), o.Périmètre),
+                                          'Hauteur Sous plafond': Coalesce(Value(Substitute(e.'Hauteur Sous plafond', ",", "."), "en-US"), o.'Hauteur Sous plafond'),
+                                          'Type de Sol': {Value: Coalesce(e.'Type de Sol', o.'Type de Sol'.Value)},
+                                          'Degré de protection incendie': {Value: Coalesce(e.'Degré de protection incendie', o.'Degré de protection incendie'.Value)},
+                                          'Degré de protection électrique': {Value: Coalesce(e.'Degré de protection électrique', o.'Degré de protection électrique'.Value)},
+                                          Amiante: {Value: Coalesce(e.Amiante, o.Amiante.Value)},
+                                          Project_Info: If(
+                                              IsBlank(DropdownCanvas1.Selected.Value),
+                                              o.Project_Info,
+                                              {Id: LookUp('Liste des projets', Nom = DropdownCanvas1.Selected.Value, ID), Value: DropdownCanvas1.Selected.Value}
+                                          ),
+                                          'Type de local': {Value: Coalesce(e.'Type de local', o.'Type de local'.Value)}
+                                      }
+                                  ),
+                                  Collect(colErreursImport, {Titre: e.Titre, Motif: FirstError.Message})
+                              ); true
+                          )
                       )
+                  );
+                  Set(gImportEnCours, false);
+                  Notify(
+                      CountRows(colImport) - CountRows(colErreursImport) & " local(aux) mis à jour dans TETRIS, " & CountRows(colErreursImport) & " rejeté(s)" & If(IsEmpty(colErreursImport), "", " : détail en bas de l'écran"),
+                      If(IsEmpty(colErreursImport), NotificationType.Success, NotificationType.Warning)
                   )
-              );
-              Set(gImportEnCours, false);
-              Notify(
-                  CountRows(T_Import_PwApps) - CountRows(colErreursImport) & " local(aux) mis à jour, " & CountRows(colErreursImport) & " rejeté(s)",
-                  If(IsEmpty(colErreursImport), NotificationType.Success, NotificationType.Warning)
-              );
-              If(IsEmpty(colErreursImport), Navigate(Scr_ISE, ScreenTransition.UnCoverRight))
+              )
             Text: |-
               ="Mettre à jour"
             X: =256
@@ -946,3 +950,59 @@ Screens:
             X: =352
             Y: =97
             FontColor: =gPal.Encre
+      - imp_lblErreurs:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =CountRows(colErreursImport) & " ligne(s) rejetée(s) : rien n'a été écrit pour ces locaux"
+            X: =16
+            Y: =600
+            Width: =1334
+            Height: =28
+            Color: =gPal.Danger
+            Font: =Font.'Segoe UI'
+            Size: =12
+            FontWeight: =FontWeight.Semibold
+            Live: =Live.Polite
+            Role: =TextRole.Heading2
+            Visible: =!IsEmpty(colErreursImport)
+      - imp_galErreurs:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: =colErreursImport
+            X: =16
+            Y: =632
+            Width: =1334
+            Height: =128
+            TemplateSize: =32
+            TemplatePadding: =0
+            Fill: =gPal.Surface
+            BorderColor: =gPal.Trait
+            BorderThickness: =1
+            AccessibleLabel: ="Lignes rejetées par l'import"
+            Visible: =!IsEmpty(colErreursImport)
+          Children:
+            - imp_lblErrTitre:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =Coalesce(ThisItem.Titre, "(titre vide)")
+                  X: =16
+                  Y: =0
+                  Width: =260
+                  Height: =Parent.TemplateHeight
+                  Color: =gPal.Encre
+                  Font: =Font.'Segoe UI'
+                  Size: =11
+                  FontWeight: =FontWeight.Semibold
+            - imp_lblErrMotif:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Motif
+                  X: =284
+                  Y: =0
+                  Width: =Parent.TemplateWidth - 300
+                  Height: =Parent.TemplateHeight
+                  Color: =gPal.Encre2
+                  Font: =Font.'Segoe UI'
+                  Size: =11
