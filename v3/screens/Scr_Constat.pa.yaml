@@ -1,0 +1,485 @@
+Screens:
+  Scr_Constat:
+    Properties:
+      OnVisible: |-
+        =Set(var_Edit,false);ClearCollect(Mes_Plateau,Helora_BU);Reset(Dropdown_Pole_3);Reset(Dropdown_Site_3);Reset(Dropdown_Bloc_3);Reset(Dropdown_Etage_3);
+      Fill: =gPal.Fond
+    Children:
+      - cst_conEntete:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =gPal.Marque
+            Height: =56
+            Width: =Parent.Width
+            FillPortions: =0
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutGap: =8
+            PaddingLeft: =16
+            PaddingRight: =12
+            DropShadow: =DropShadow.None
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            LayoutMinHeight: =56
+          Children:
+            - cst_imgSigle:
+                Control: Image@2.2.3
+                Properties:
+                  Image: =HELORA_logo_sigle_neg
+                  Height: =32
+                  Width: =40
+                  AlignInContainer: =AlignInContainer.Center
+                  AccessibleLabel: |-
+                    ="Helora"
+                  TabIndex: =-1
+            - cst_lblApp:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="NoraH"
+                  Color: =gPal.Blanc
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Size: =15
+                  Height: =56
+                  Width: =74
+                  PaddingLeft: =8
+            - cst_lblFil:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Accueil  ›  Entretien et technique  ›  Constats"
+                  Color: =gPal.SurMarque
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Height: =56
+                  FillPortions: =1
+                  LayoutMinWidth: =200
+                  Role: =TextRole.Heading1
+                  Live: =Live.Off
+            - cst_btnAnim:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    =IcoSvg("animation", gPal.HxBlanc, gAnim)
+                  Height: =40
+                  Width: =40
+                  PaddingTop: =9
+                  PaddingBottom: =9
+                  PaddingLeft: =9
+                  PaddingRight: =9
+                  AlignInContainer: =AlignInContainer.Center
+                  Fill: =gPal.Transparent
+                  HoverFill: =gPal.VoileClair
+                  PressedFill: =gPal.MarqueAppui
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  FocusedBorderColor: =gPal.Blanc
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: |-
+                    ="Animations activées ou désactivées"
+                  Tooltip: |-
+                    ="Activer ou réduire les animations"
+                  TabIndex: =0
+                  OnSelect: |-
+                    =Set(gAnim, !gAnim); Notify(If(gAnim, "Animations activées", "Animations réduites"), NotificationType.Information, 1500)
+            - cst_btnTheme:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    =IcoSvg("theme", gPal.HxBlanc, gAnim)
+                  Height: =40
+                  Width: =40
+                  PaddingTop: =9
+                  PaddingBottom: =9
+                  PaddingLeft: =9
+                  PaddingRight: =9
+                  AlignInContainer: =AlignInContainer.Center
+                  Fill: =gPal.Transparent
+                  HoverFill: =gPal.VoileClair
+                  PressedFill: =gPal.MarqueAppui
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  FocusedBorderColor: =gPal.Blanc
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: |-
+                    ="Thème clair ou sombre"
+                  Tooltip: |-
+                    ="Basculer entre thème clair et sombre"
+                  TabIndex: =0
+                  OnSelect: |-
+                    =Set(gSombre, !gSombre); Set(gPal, If(gSombre, PalSombre, PalClair))
+            - cst_btnAccueil:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    =IcoSvg("accueil", gPal.HxBlanc, gAnim)
+                  Height: =40
+                  Width: =40
+                  PaddingTop: =9
+                  PaddingBottom: =9
+                  PaddingLeft: =9
+                  PaddingRight: =9
+                  AlignInContainer: =AlignInContainer.Center
+                  Fill: =gPal.Transparent
+                  HoverFill: =gPal.VoileClair
+                  PressedFill: =gPal.MarqueAppui
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  FocusedBorderColor: =gPal.Blanc
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: |-
+                    ="Accueil"
+                  Tooltip: |-
+                    ="Accueil"
+                  TabIndex: =0
+                  OnSelect: |-
+                    =Set(ViewPdf, false); Navigate(Scr_Menu, ScreenTransition.None)
+      - ScreenContainer7_3:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =gPal.Fond
+            Height: =Parent.Height - 56
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =16
+            PaddingBottom: =16
+            PaddingLeft: =16
+            PaddingRight: =16
+            PaddingTop: =16
+            Width: =Parent.Width
+            Y: =56
+          Children:
+            - Container13_3:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Fill: =gPal.Marque
+                  FillPortions: =0
+                  Height: =60
+                  LayoutMinHeight: =40
+                Children:
+                  - Icon9_3:
+                      Control: Image@2.2.3
+                      Properties:
+                        Height: =60
+                        Image: |-
+                          =IcoSvg("retour", gPal.HxBlanc, gAnim)
+                        PaddingTop: =Min(Self.Width, Self.Height) * 0.22
+                        PaddingBottom: =Min(Self.Width, Self.Height) * 0.22
+                        PaddingLeft: =Min(Self.Width, Self.Height) * 0.22
+                        PaddingRight: =Min(Self.Width, Self.Height) * 0.22
+                        Fill: =gPal.Transparent
+                        AccessibleLabel: |-
+                          ="Retour"
+                        OnSelect: |-
+                          =Set(ViewPdf,false);Set(My_Site,"");Set(My_Bloc,"");Set(My_Pole,"");Set(gMenu, "entretien"); Navigate(Scr_Menu, ScreenTransition.None)
+                        HoverFill: =gPal.VoileClair
+                        PressedFill: =gPal.VoileAppui
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        FocusedBorderColor: =gPal.Marque
+                        FocusedBorderThickness: =3
+                        TabIndex: =0
+                        Tooltip: |-
+                          ="Retour"
+                  - Ic_Annuler_3:
+                      Control: Image@2.2.3
+                      Properties:
+                        X: =1267
+                        Y: =4
+                        Width: =63
+                        Height: =53
+                        Image: |-
+                          =IcoSvg("effacer", gPal.HxBlanc, gAnim)
+                        PaddingTop: =Min(Self.Width, Self.Height) * 0.22
+                        PaddingBottom: =Min(Self.Width, Self.Height) * 0.22
+                        PaddingLeft: =Min(Self.Width, Self.Height) * 0.22
+                        PaddingRight: =Min(Self.Width, Self.Height) * 0.22
+                        Fill: =gPal.Transparent
+                        AccessibleLabel: |-
+                          ="Effacer les filtres"
+                        OnSelect: |-
+                          =Set(My_Level,"");
+                          Set(My_Bloc,"");
+                          Set(My_Site,"");
+                          Set(My_Pole,"");
+
+                          Reset(Dropdown_Pole_3);
+                          Reset(Dropdown_Site_3);
+                          Reset(Dropdown_Bloc_3);
+                          Reset(Dropdown_Etage_3);
+                          Set(ViewPdf,false);
+                          Navigate(Scr_Constat,ScreenTransition.Cover)
+                        HoverFill: =gPal.VoileClair
+                        PressedFill: =gPal.VoileAppui
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        FocusedBorderColor: =gPal.Marque
+                        FocusedBorderThickness: =3
+                        TabIndex: =0
+                        Tooltip: |-
+                          ="Effacer les filtres"
+                  - Dropdown_Etage_3:
+                      Control: DropDown@0.0.45
+                      Properties:
+                        Items: |-
+                          =["Travaux","Incivilité"]
+                        OnChange: =Set(My_Level,Self.Selected.Value)
+                        Width: =114
+                        X: =1135
+                        Y: =16
+                  - Dropdown_Pole_3:
+                      Control: DropDown@0.0.45
+                      Properties:
+                        Height: =31
+                        Items: |-
+                          =Distinct(colPôles,Description)
+                        OnChange: |-
+                          =
+                          UpdateContext({ varPole: GetCodeDuPôle(Self.Selected.Value)});Reset(G_room)
+
+                          //Set(My_Pole;LookUp('Liste des pôles';Description=Self.Selected.Value).Titre);;Set(My_Site;Blank());;ResetForm(F_Room)
+                        Width: =162
+                        X: =102
+                        Y: =16
+                  - Dropdown_Site_3:
+                      Control: DropDown@0.0.45
+                      Properties:
+                        Items: |-
+                          =//If(My_Pole="";[""];Distinct(Filter('Liste des sites';Pôle.Value=My_Pole);'nom complèt'))
+
+                              Distinct(Filter(colSites, Pôle.Value = varPole),'nom complèt')
+
+
+
+                        OnChange: |-
+                          =//Set(My_Site;LookUp('Liste des sites';'nom complèt'=Self.Selected.Value).Title);;ResetForm(F_Room)
+                          UpdateContext({ varSite: GetCodeDuSite(Self.Selected.Value) });Reset(G_room)
+
+
+                        Width: =573
+                        X: =281
+                        Y: =16
+                  - Dropdown_Bloc_3:
+                      Control: DropDown@0.0.45
+                      Properties:
+                        Items: |-
+                          =//If(IsBlank(My_Site);[""];Distinct(Filter(Mes_Plateau;Site=My_Site);Bloc))
+                          Distinct(Filter(colBU, Site = varSite),Bloc)
+                        OnChange: |-
+                          =//Set(My_Bloc;Self.Selected.Value)
+                          UpdateContext({ varBloc: Self.Selected.Value });Reset(G_room)
+                        Width: =114
+                        X: =870
+                        Y: =16
+                  - Dropdown_Etage_5:
+                      Control: DropDown@0.0.45
+                      Properties:
+                        Items: |-
+                          =Distinct(Filter(colBU,Site=varSite && Bloc=varBloc),Etage)
+                        OnChange: |-
+                          =//Set(My_Level;Self.Selected.Value)
+                          UpdateContext({ varEtage: Self.Selected.Value })
+                        Width: =114
+                        X: =1003
+                        Y: =16
+            - Cont_Table_3:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  FillPortions: =0
+                  Height: |-
+                    =Parent.Height-Container13_3.Height-Container13_3.Y*2
+                    //350
+                  LayoutMinWidth: =350
+                Children:
+                  - Gallery5:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_ThreeTextOneImageVariant_ver5.0
+                      Properties:
+                        Height: =668
+                        Items: |-
+                          =Sort(Filter('Remarques Entretien',StartsWith(Site,varSite),StartsWith(BU,varBloc&"/"&varEtage),StartsWith('Type de remarques',Dropdown_Etage_3.Selected.Value)),Date,SortOrder.Descending)
+                          //Filter('HEL-ISE';BU=varSite&"/"&varBloc&"/"&varEtage)
+                        Width: =1334
+                        Y: =5
+                      Children:
+                        - Image9:
+                            Control: Image@2.2.3
+                            Properties:
+                              Height: =84
+                              Image: =ThisItem.Preuve_Photo
+                              OnSelect: =Select(Parent)
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Width: =84
+                              X: =16
+                              Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
+                        - Title7:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =gPal.Encre
+                              Color: =gPal.Encre
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =Self.Size * 1.8
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =14
+                              Text: |-
+                                ="constat n° :" & ThisItem.Titre
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Parent.TemplateWidth - 185
+                              X: =115
+                              Y: =7
+                        - Subtitle5:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =gPal.Encre
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =21
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =10
+                              Text: =ThisItem.Titre
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =734
+                              X: =Title7.X
+                              Y: =Title7.Y + Title7.Height
+                              Color: =gPal.Encre
+                        - Body2:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =gPal.Encre
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =Self.Size * 1.8
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =10
+                              Text: =ThisItem.Date
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Subtitle5.Width
+                              X: =Title7.X
+                              Y: =Subtitle5.Y + Subtitle5.Height
+                              Color: =gPal.Encre
+                        - Separator6:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              Fill: =gPal.Surface
+                              Height: =8
+                              OnSelect: =Select(Parent)
+                              Width: =Parent.TemplateWidth
+                              Y: =Parent.TemplateHeight - Self.Height
+                        - Rectangle7:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              Fill: =gPal.Accent
+                              Height: =Parent.TemplateHeight - Separator6.Height
+                              OnSelect: =Select(Parent)
+                              Visible: =ThisItem.IsSelected
+                              Width: =4
+                        - Avatar1:
+                            Control: Avatar@1.0.40
+                            Properties:
+                              Height: =33
+                              Image: |-
+                                =ThisItem.'Créé par'.Picture
+                              Width: =51
+                              X: =1269
+                              Y: =34
+                        - Body2_1:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              BorderColor: =gPal.Encre
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =13
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =10
+                              Text: |-
+                                ="Agent(e) constatateur(trice) : " &ThisItem.'Créé par'.DisplayName
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =425
+                              X: =895
+                              Y: =72
+                              Color: =gPal.Encre
+                        - Body2_2:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              BorderColor: =gPal.Encre
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =13
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =10
+                              Text: |-
+                                =ThisItem.Modifié
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =425
+                              X: =895
+                              Y: =87
+                              Color: =gPal.Encre
+      - Ic_Cancel_3:
+          Control: Image@2.2.3
+          Properties:
+            X: =1275
+            Y: =690
+            Width: =63
+            Height: =53
+            Visible: =If(ViewPdf=true,false,var_Edit)
+            Image: |-
+              =IcoSvg("annuler", gPal.HxPicto, gAnim)
+            PaddingTop: =Min(Self.Width, Self.Height) * 0.22
+            PaddingBottom: =Min(Self.Width, Self.Height) * 0.22
+            PaddingLeft: =Min(Self.Width, Self.Height) * 0.22
+            PaddingRight: =Min(Self.Width, Self.Height) * 0.22
+            Fill: =gPal.Transparent
+            AccessibleLabel: |-
+              ="Annuler"
+            OnSelect: =Set(var_Edit,false)
+            HoverFill: =gPal.Voile
+            PressedFill: =gPal.VoileAppui
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            FocusedBorderColor: =gPal.Marque
+            FocusedBorderThickness: =3
+            TabIndex: =0
+            Tooltip: |-
+              ="Annuler"

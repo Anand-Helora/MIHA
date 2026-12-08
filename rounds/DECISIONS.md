@@ -1,0 +1,48 @@
+# NoraH V3 — Décisions après les tables 1 et 2 (arbitrage de l'architecte IA)
+
+Sources : `T1/*.md`, `T2/*.md`, `REPONSES_ANAND.md`. Les réponses d'Anand priment.
+
+## A. Périmètre et ordre
+1. **Écritures sûres d'abord, dans le même collage que le design.** Chaque écran qui écrit reçoit les correctifs de `T2/fiabilite_formules.yaml` (R1 à R5) dans son nouveau YAML ; aucun écran d'écriture n'est collé sans ses correctifs. Boutons qui écrivent : jamais de délai animé, désactivés pendant l'exécution.
+2. **Contrôles modernes : pas de mise à jour de version dans cette passe** (on garde les versions exportées : Text@0.0.51, Button@0.0.45, Image@2.2.3…). Raison : sorties renommées non documentées (contradicteur). À refaire écran par écran plus tard, avec ré-export.
+3. **Tous les écrans isolés sont rattachés** (Anand) : circuit Heloise, Création en masse, Constat d'entretien, Screen1 (fiche des sites), Screen2 (vue documents/indices, marquée « essai »). Screen4 (vide) supprimé.
+4. **Heloise modifie HEL-ISE tout de suite** (Anand) : le mail ne dit plus « en attente d'approbation » ; les écritures quittent `Scr_Loading.OnVisible` pour une action explicite sous `IfError`.
+5. **TETRIS est une liste de test** : l'import peut y être testé.
+6. **PRISME** : la liste des phases n'est plus figée sur PO1.
+
+## B. Architecture
+1. **Socle App.Formulas** (locale FR) : palette `Pal…` (une seule source, `ColorValue`), hex `Hx…` pour les SVG, catalogue d'icônes `Ico…` (grille 24, trait 1,5), UDF `TuileSvg`, `IcoSvg`, `IndiceLettre`, table `Menu` unique (sections + entrées), référentiels en formules nommées là où c'est sûr.
+2. **`Scr_Menu` unique** remplace les 7 écrans-menus (228 → ~40 contrôles) : rail de sections à gauche + tuiles de la section + fil d'Ariane. Un sous-menu = `Set(gMenu; …)`, jamais `Back()` dans `Scr_Menu`. Les anciens `Navigate` vers les menus sont réécrits dans les YAML des autres écrans (`Navigate(Scr_Menu, …, {})` + `Set(gMenu, "…")`).
+3. **Écrans de travail : en-tête commun, pas de rail** (le rail de 200 px tronque Scr_ISE à 1366 px — test du contradicteur). L'en-tête porte Accueil, fil d'Ariane cliquable (section → `Scr_Menu`), recherche, bascule des animations. Tout module reste à ≤ 2 clics de n'importe quel écran.
+4. **Plus aucune référence à un contrôle d'un autre écran** (16 aujourd'hui) ; contexte passé par `Navigate(…, {…})` ou variables globales.
+5. **Contexte de localisation persistant `gCtx`** {Pole, Site, Bloc, Etage} là où les écrans le permettent sans refonte de la logique (Default des listes = `gCtx`, `OnChange` met `gCtx` à jour, plus de `Reset` en `OnVisible`).
+6. **Recherche par code** (`Scr_Recherche`) : `StartsWith(Titre, …)` sur HEL-ISE, Extincteurs, PRISME, 3 caractères minimum, saisie différée. ⚠ dépend de l'indexation de `Titre` (> 5 000 éléments) : question à Anand.
+
+## C. Design
+1. **Ton** : tableau de bord technique hospitalier, sobre et précis, façon plan coté. **Détail mémorable : le trait de cote** (deux attaches + ligne) qui se trace sous la tuile à l'entrée et se ferme en coche au clic ; il marque aussi l'entrée active.
+2. **Palette** (contrastes vérifiés, `T2/accessibilite_contrastes.py`) : Marque `#044550` (en-tête, primaire), Accent `#009E99` (traits et pictos uniquement, jamais texte), Accent texte `#007A75`, Encre `#0F2A2F`, Encre 2 `#4A6166`, Fond `#F3F6F6`, Surface `#FFFFFF`, Trait `#D6E0E1` (séparateurs, pas bordures de champ), Bordure de champ = Encre 2, Sélection `#E6F4F3` (jamais seule), Succès `#1E7B4A`, Alerte `#9A5B00`, Danger `#B3261E`, survol en-tête `#06363F`, appui `#022E36`. Focus : 3 px Marque sur fond clair, blanc sur en-tête.
+3. **Typo Segoe UI** : 24 semibold (titre), 18 semibold (section), 15 semibold (tuile), 13 (corps), 11 (minimum). Pas de Size 8.
+4. **Tuile** : 320 × 144 ; pile conteneur → Label (libellé + description, Segoe UI) → Image SVG transparente pleine tuile, **seule cible** (`OnSelect`, `TabIndex 0`, `AccessibleLabel` = libellé visible + action, `HoverFill`/`PressedFill` voiles marine 6 %/12 %). **Aucun `<text>` dans les SVG.**
+5. **Animation** : entrée ≤ 300 ms, échelonnée par rang (40 ms), jouée une fois ; clic = cote qui s'étend puis coche, **par tuile** (`ThisItem.Cle = locClic`), double clic ignoré ; un seul `Timer` par écran, **180 ms**, seulement sur `Scr_Menu` ; `gAnim` faux → SVG sans `<style>`, navigation immédiate ; `prefers-reduced-motion` dans chaque SVG ; **0 `infinite`**. SVG ≤ 3 ko avant encodage.
+6. **Modules non prêts** : ni rouge ni tuile cliquable ; une ligne calme « En préparation : … » sous la section.
+7. **Langue** : tout en français ; nom unique **NoraH** ; 0 emoji ; sigles métier conservés (BIM, GMAO, PRISME, SIPP).
+8. **Slop banni** : emojis-icônes, clip-art multicolore, rouge « pas prêt », dégradés, ombres, verre dépoli, rebonds, boucles décoratives, cartes dans des cartes, descriptions creuses, franglais.
+
+## D. Accessibilité (critères de recette)
+0 « Élément proposé » ; 0 Image/Icon avec `OnSelect` sans `AccessibleLabel` ; une action par tuile ; titre d'écran en Label `Role = Heading1` ; erreurs de formulaire dans un Label `Live` ; texte ≥ 4,5:1, pictos ≥ 3:1.
+
+## E. Performance (budget par écran)
+≤ 80 contrôles (hors écrans de données existants, réduits si possible), ≤ 12 SVG animés, ≤ 1 `Timer` ; référentiels chargés une fois (`Concurrent`) ; import : 1 recherche par ligne (`LookUp` exact) ; `IndiceLettre(52) = "AZ"`.
+
+## F. Questions encore ouvertes pour Anand
+- Indexer la colonne `Titre` de HEL-ISE (et le site/BU des Extincteurs) pour la recherche ? (modification de liste SharePoint → son accord)
+- Questionnaire design (charte, thème, animations, contrôles modernes) : défauts ci-dessus en attendant.
+
+## G. Révisions après le questionnaire d'Anand (prioritaires sur A–F)
+1. **Accent chaud** ajouté à la charte : `Chaud #B8610F` (≥ 3:1 sur blanc, pour traits et marqueurs, pas pour du texte courant) ; le **trait de cote** se dessine dans l'accent chaud ; le turquoise garde survol, focus et entrée active.
+2. **Thème clair/sombre avec bascule** : la palette n'est plus en formules nommées constantes mais dans une variable globale `gPal` (enregistrement), posée au démarrage et par la bascule de l'en-tête (`gSombre`). Les deux palettes (`PalClair`, `PalSombre`) sont des formules nommées. Toutes les couleurs des écrans pointent vers `gPal.*` ; les contrôles modernes sans couleur explicite reçoivent `FontColor`/`Fill` pour rester lisibles en sombre ; les champs de saisie modernes restent clairs.
+3. **Modules non prêts conservés en tuiles** (Anand) : tuile visible, non cliquable, libellé « En préparation », marqueur chaud — plus jamais de bandeau rouge.
+4. **Contrôles modernes mis à jour** (Anand) : « Tout mettre à jour » sur chaque écran après collage, puis contrôle d'erreurs.
+5. **Animations niveau 4** : entrée avec tracé des pictogrammes (pas seulement un fondu), clic animé (cote + coche), rail animé ; toujours aucune boucle infinie et respect du mode réduit.
+6. **Aucune modification de liste SharePoint sans demande** (index de `Titre` compris).
+7. **PC uniquement**, aucune mise en page téléphone.

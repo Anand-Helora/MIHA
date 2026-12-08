@@ -1,0 +1,1141 @@
+Screens:
+  Screen1:
+    Properties:
+      Fill: =gPal.Fond
+    Children:
+      - sit_conEntete:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =gPal.Marque
+            Height: =56
+            Width: =Parent.Width
+            FillPortions: =0
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutGap: =8
+            PaddingLeft: =16
+            PaddingRight: =12
+            DropShadow: =DropShadow.None
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            LayoutMinHeight: =56
+          Children:
+            - sit_imgSigle:
+                Control: Image@2.2.3
+                Properties:
+                  Image: =HELORA_logo_sigle_neg
+                  Height: =32
+                  Width: =40
+                  AlignInContainer: =AlignInContainer.Center
+                  AccessibleLabel: |-
+                    ="Helora"
+                  TabIndex: =-1
+            - sit_lblApp:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="NoraH"
+                  Color: =gPal.Blanc
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Size: =15
+                  Height: =56
+                  Width: =74
+                  PaddingLeft: =8
+            - sit_lblFil:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Accueil  ›  Référentiels  ›  Fiche des sites"
+                  Color: =gPal.SurMarque
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Height: =56
+                  FillPortions: =1
+                  LayoutMinWidth: =200
+                  Role: =TextRole.Heading1
+                  Live: =Live.Off
+            - sit_btnAnim:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    =IcoSvg("animation", gPal.HxBlanc, gAnim)
+                  Height: =40
+                  Width: =40
+                  PaddingTop: =9
+                  PaddingBottom: =9
+                  PaddingLeft: =9
+                  PaddingRight: =9
+                  AlignInContainer: =AlignInContainer.Center
+                  Fill: =gPal.Transparent
+                  HoverFill: =gPal.VoileClair
+                  PressedFill: =gPal.MarqueAppui
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  FocusedBorderColor: =gPal.Blanc
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: |-
+                    ="Animations activées ou désactivées"
+                  Tooltip: |-
+                    ="Activer ou réduire les animations"
+                  TabIndex: =0
+                  OnSelect: |-
+                    =Set(gAnim, !gAnim); Notify(If(gAnim, "Animations activées", "Animations réduites"), NotificationType.Information, 1500)
+            - sit_btnTheme:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    =IcoSvg("theme", gPal.HxBlanc, gAnim)
+                  Height: =40
+                  Width: =40
+                  PaddingTop: =9
+                  PaddingBottom: =9
+                  PaddingLeft: =9
+                  PaddingRight: =9
+                  AlignInContainer: =AlignInContainer.Center
+                  Fill: =gPal.Transparent
+                  HoverFill: =gPal.VoileClair
+                  PressedFill: =gPal.MarqueAppui
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  FocusedBorderColor: =gPal.Blanc
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: |-
+                    ="Thème clair ou sombre"
+                  Tooltip: |-
+                    ="Basculer entre thème clair et sombre"
+                  TabIndex: =0
+                  OnSelect: |-
+                    =Set(gSombre, !gSombre); Set(gPal, If(gSombre, PalSombre, PalClair))
+            - sit_btnAccueil:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    =IcoSvg("accueil", gPal.HxBlanc, gAnim)
+                  Height: =40
+                  Width: =40
+                  PaddingTop: =9
+                  PaddingBottom: =9
+                  PaddingLeft: =9
+                  PaddingRight: =9
+                  AlignInContainer: =AlignInContainer.Center
+                  Fill: =gPal.Transparent
+                  HoverFill: =gPal.VoileClair
+                  PressedFill: =gPal.MarqueAppui
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  FocusedBorderColor: =gPal.Blanc
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: |-
+                    ="Accueil"
+                  Tooltip: |-
+                    ="Accueil"
+                  TabIndex: =0
+                  OnSelect: |-
+                    =Set(ViewPdf, false); Navigate(Scr_Menu, ScreenTransition.None)
+      - ScreenContainer1:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =gPal.Surface
+            Height: =Parent.Height - 56
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =16
+            PaddingBottom: =16
+            PaddingLeft: =16
+            PaddingRight: =16
+            PaddingTop: =16
+            Width: =Parent.Width
+            Y: =56
+          Children:
+            - MainContainer1:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: =gPal.Surface
+                  LayoutDirection: =LayoutDirection.Vertical
+                Children:
+                  - Form1:
+                      Control: Form@2.4.4
+                      Layout: Vertical
+                      Properties:
+                        DataSource: |-
+                          ='Liste des sites'
+                        Item: |-
+                          =First('Liste des sites')
+                        NumberOfColumns: =4
+                      Children:
+                        - Title_DataCard1:
+                            Control: TypedDataCard@1.0.8
+                            Variant: TextualEdit
+                            IsLocked: true
+                            Properties:
+                              DataField: |-
+                                ="Title"
+                              Default: =ThisItem.Title
+                              DisplayName: |-
+                                =DataSourceInfo([@'Liste des sites'],DataSourceInfo.DisplayName,Title)
+                              MaxLength: |-
+                                =DataSourceInfo([@'Liste des sites'], DataSourceInfo.MaxLength, Title)
+                              Required: =true
+                              Update: =DataCardValue24.Value
+                              Width: =333
+                              X: =0
+                              Y: =0
+                            Children:
+                              - DataCardKey24:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: |-
+                                      ='TextCanvas.Weight'.Semibold
+                                    Width: =Parent.Width - 48
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =10
+                                    FontColor: =gPal.Encre
+                              - DataCardValue24:
+                                  Control: TextInput@0.0.54
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DisplayMode: =Parent.DisplayMode
+                                    Mode: |-
+                                      ="'TextInputCanvas.Mode'.TextInputModeSingleLine"
+                                    Required: =Parent.Required
+                                    ValidationState: |-
+                                      =If(IsBlank(Parent.Error), "None", "Error")
+                                    Value: =Parent.Default
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardKey24.Y + DataCardKey24.Height + 4
+                              - ErrorMessage23:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardValue24.Y + DataCardValue24.Height
+                                    FontColor: =gPal.Encre
+                              - StarVisible23:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: |-
+                                      ='TextCanvas.Align'.Center
+                                    Height: =30
+                                    Text: |-
+                                      ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey24.Y
+                                    FontColor: =gPal.Encre
+                        - Lieu_dit_DataCard1:
+                            Control: TypedDataCard@1.0.8
+                            Variant: TextualEdit
+                            IsLocked: true
+                            Properties:
+                              DataField: |-
+                                ="Lieu_dit"
+                              Default: =ThisItem.Lieu_dit
+                              DisplayName: |-
+                                =DataSourceInfo([@'Liste des sites'],DataSourceInfo.DisplayName,Lieu_dit)
+                              MaxLength: |-
+                                =DataSourceInfo([@'Liste des sites'], DataSourceInfo.MaxLength, Lieu_dit)
+                              Required: =false
+                              Update: =DataCardValue25.Value
+                              Width: =333
+                              X: =1
+                              Y: =0
+                            Children:
+                              - DataCardKey25:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: |-
+                                      ='TextCanvas.Weight'.Semibold
+                                    Width: =Parent.Width - 48
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =10
+                                    FontColor: =gPal.Encre
+                              - DataCardValue25:
+                                  Control: TextInput@0.0.54
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DisplayMode: =Parent.DisplayMode
+                                    Mode: |-
+                                      ="'TextInputCanvas.Mode'.TextInputModeSingleLine"
+                                    Required: =Parent.Required
+                                    ValidationState: |-
+                                      =If(IsBlank(Parent.Error), "None", "Error")
+                                    Value: =Parent.Default
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardKey25.Y + DataCardKey25.Height + 4
+                              - ErrorMessage24:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardValue25.Y + DataCardValue25.Height
+                                    FontColor: =gPal.Encre
+                              - StarVisible24:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: |-
+                                      ='TextCanvas.Align'.Center
+                                    Height: =30
+                                    Text: |-
+                                      ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey25.Y
+                                    FontColor: =gPal.Encre
+                        - Pôle_DataCard1:
+                            Control: TypedDataCard@1.0.8
+                            Variant: ComboBoxEdit
+                            IsLocked: true
+                            Properties:
+                              DataField: |-
+                                ="P_x00f4_le"
+                              Default: |-
+                                =ThisItem.Pôle
+                              DisplayName: |-
+                                =DataSourceInfo([@'Liste des sites'],DataSourceInfo.DisplayName,Pôle)
+                              Required: =true
+                              Update: =DataCardValue29.Selected
+                              Width: =333
+                              X: =2
+                              Y: =0
+                            Children:
+                              - DataCardKey29:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: |-
+                                      ='TextCanvas.Weight'.Semibold
+                                    Width: =Parent.Width - 48
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =10
+                                    FontColor: =gPal.Encre
+                              - DataCardValue29:
+                                  Control: ComboBox@0.0.51
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DefaultSelectedItems: |-
+                                      =[Parent.Default]
+                                    DisplayMode: =Parent.DisplayMode
+                                    Items: |-
+                                      =Choices([@'Liste des sites'].Pôle)
+                                    Required: =Parent.Required
+                                    ValidationState: |-
+                                      =If(IsBlank(Parent.Error), "None", "Error")
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardKey29.Y + DataCardKey29.Height + 4
+                              - ErrorMessage28:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardValue29.Y + DataCardValue29.Height
+                                    FontColor: =gPal.Encre
+                              - StarVisible28:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: |-
+                                      ='TextCanvas.Align'.Center
+                                    Height: =20
+                                    Text: |-
+                                      ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey29.Y
+                                    FontColor: =gPal.Encre
+                        - Statut_DataCard1:
+                            Control: TypedDataCard@1.0.8
+                            Variant: ComboBoxEdit
+                            IsLocked: true
+                            Properties:
+                              DataField: |-
+                                ="Statut"
+                              Default: =ThisItem.Statut
+                              DisplayName: |-
+                                =DataSourceInfo([@'Liste des sites'],DataSourceInfo.DisplayName,Statut)
+                              Required: =true
+                              Update: =DataCardValue30.Selected
+                              Width: =333
+                              X: =3
+                              Y: =0
+                            Children:
+                              - DataCardKey30:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: |-
+                                      ='TextCanvas.Weight'.Semibold
+                                    Width: =Parent.Width - 48
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =10
+                                    FontColor: =gPal.Encre
+                              - DataCardValue30:
+                                  Control: ComboBox@0.0.51
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DefaultSelectedItems: |-
+                                      =[Parent.Default]
+                                    DisplayMode: =Parent.DisplayMode
+                                    Items: |-
+                                      =Choices([@'Liste des sites'].Statut)
+                                    Required: =Parent.Required
+                                    ValidationState: |-
+                                      =If(IsBlank(Parent.Error), "None", "Error")
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardKey30.Y + DataCardKey30.Height + 4
+                              - ErrorMessage29:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardValue30.Y + DataCardValue30.Height
+                                    FontColor: =gPal.Encre
+                              - StarVisible29:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: |-
+                                      ='TextCanvas.Align'.Center
+                                    Height: =20
+                                    Text: |-
+                                      ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey30.Y
+                                    FontColor: =gPal.Encre
+                        - ville_DataCard1:
+                            Control: TypedDataCard@1.0.8
+                            Variant: TextualEdit
+                            IsLocked: true
+                            Properties:
+                              DataField: |-
+                                ="ville"
+                              Default: =ThisItem.ville
+                              DisplayName: |-
+                                =DataSourceInfo([@'Liste des sites'],DataSourceInfo.DisplayName,ville)
+                              MaxLength: |-
+                                =DataSourceInfo([@'Liste des sites'], DataSourceInfo.MaxLength, ville)
+                              Required: =false
+                              Update: =DataCardValue31.Value
+                              Width: =333
+                              X: =0
+                              Y: =1
+                            Children:
+                              - DataCardKey31:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: |-
+                                      ='TextCanvas.Weight'.Semibold
+                                    Width: =Parent.Width - 48
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =10
+                                    FontColor: =gPal.Encre
+                              - DataCardValue31:
+                                  Control: TextInput@0.0.54
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DisplayMode: =Parent.DisplayMode
+                                    Mode: |-
+                                      ="'TextInputCanvas.Mode'.TextInputModeSingleLine"
+                                    Required: =Parent.Required
+                                    ValidationState: |-
+                                      =If(IsBlank(Parent.Error), "None", "Error")
+                                    Value: =Parent.Default
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardKey31.Y + DataCardKey31.Height + 4
+                              - ErrorMessage30:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardValue31.Y + DataCardValue31.Height
+                                    FontColor: =gPal.Encre
+                              - StarVisible30:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: |-
+                                      ='TextCanvas.Align'.Center
+                                    Height: =30
+                                    Text: |-
+                                      ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey31.Y
+                                    FontColor: =gPal.Encre
+                        - pays_DataCard1:
+                            Control: TypedDataCard@1.0.8
+                            Variant: TextualEdit
+                            IsLocked: true
+                            Properties:
+                              DataField: |-
+                                ="pays"
+                              Default: =ThisItem.pays
+                              DisplayName: |-
+                                =DataSourceInfo([@'Liste des sites'],DataSourceInfo.DisplayName,pays)
+                              MaxLength: |-
+                                =DataSourceInfo([@'Liste des sites'], DataSourceInfo.MaxLength, pays)
+                              Required: =false
+                              Update: =DataCardValue32.Value
+                              Width: =333
+                              X: =1
+                              Y: =1
+                            Children:
+                              - DataCardKey32:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: |-
+                                      ='TextCanvas.Weight'.Semibold
+                                    Width: =Parent.Width - 48
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =10
+                                    FontColor: =gPal.Encre
+                              - DataCardValue32:
+                                  Control: TextInput@0.0.54
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DisplayMode: =Parent.DisplayMode
+                                    Mode: |-
+                                      ="'TextInputCanvas.Mode'.TextInputModeSingleLine"
+                                    Required: =Parent.Required
+                                    ValidationState: |-
+                                      =If(IsBlank(Parent.Error), "None", "Error")
+                                    Value: =Parent.Default
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardKey32.Y + DataCardKey32.Height + 4
+                              - ErrorMessage31:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardValue32.Y + DataCardValue32.Height
+                                    FontColor: =gPal.Encre
+                              - StarVisible31:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: |-
+                                      ='TextCanvas.Align'.Center
+                                    Height: =30
+                                    Text: |-
+                                      ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey32.Y
+                                    FontColor: =gPal.Encre
+                        - CP_DataCard1:
+                            Control: TypedDataCard@1.0.8
+                            Variant: TextualEdit
+                            IsLocked: true
+                            Properties:
+                              DataField: |-
+                                ="CP"
+                              Default: =ThisItem.CP
+                              DisplayName: |-
+                                =DataSourceInfo([@'Liste des sites'],DataSourceInfo.DisplayName,CP)
+                              MaxLength: |-
+                                =DataSourceInfo([@'Liste des sites'], DataSourceInfo.MaxLength, CP)
+                              Required: =false
+                              Update: =DataCardValue33.Value
+                              Width: =333
+                              X: =2
+                              Y: =1
+                            Children:
+                              - DataCardKey33:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: |-
+                                      ='TextCanvas.Weight'.Semibold
+                                    Width: =Parent.Width - 48
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =10
+                                    FontColor: =gPal.Encre
+                              - DataCardValue33:
+                                  Control: TextInput@0.0.54
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DisplayMode: =Parent.DisplayMode
+                                    Mode: |-
+                                      ="'TextInputCanvas.Mode'.TextInputModeSingleLine"
+                                    Required: =Parent.Required
+                                    ValidationState: |-
+                                      =If(IsBlank(Parent.Error), "None", "Error")
+                                    Value: =Parent.Default
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardKey33.Y + DataCardKey33.Height + 4
+                              - ErrorMessage32:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardValue33.Y + DataCardValue33.Height
+                                    FontColor: =gPal.Encre
+                              - StarVisible32:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: |-
+                                      ='TextCanvas.Align'.Center
+                                    Height: =30
+                                    Text: |-
+                                      ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey33.Y
+                                    FontColor: =gPal.Encre
+                        - "Code Site_DataCard1":
+                            Control: TypedDataCard@1.0.8
+                            Variant: TextualEdit
+                            IsLocked: true
+                            Properties:
+                              DataField: |-
+                                ="CodeSIte"
+                              Default: |-
+                                =ThisItem.'Code Site'
+                              DisplayName: |-
+                                =DataSourceInfo([@'Liste des sites'],DataSourceInfo.DisplayName,'Code Site')
+                              MaxLength: |-
+                                =DataSourceInfo([@'Liste des sites'], DataSourceInfo.MaxLength, 'Code Site')
+                              Required: =true
+                              Update: =DataCardValue34.Value
+                              Width: =333
+                              X: =3
+                              Y: =1
+                            Children:
+                              - DataCardKey34:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: |-
+                                      ='TextCanvas.Weight'.Semibold
+                                    Width: =Parent.Width - 48
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =10
+                                    FontColor: =gPal.Encre
+                              - DataCardValue34:
+                                  Control: TextInput@0.0.54
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DisplayMode: =Parent.DisplayMode
+                                    Mode: |-
+                                      ="'TextInputCanvas.Mode'.TextInputModeSingleLine"
+                                    Required: =Parent.Required
+                                    ValidationState: |-
+                                      =If(IsBlank(Parent.Error), "None", "Error")
+                                    Value: =Parent.Default
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardKey34.Y + DataCardKey34.Height + 4
+                              - ErrorMessage33:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardValue34.Y + DataCardValue34.Height
+                                    FontColor: =gPal.Encre
+                              - StarVisible33:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: |-
+                                      ='TextCanvas.Align'.Center
+                                    Height: =30
+                                    Text: |-
+                                      ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey34.Y
+                                    FontColor: =gPal.Encre
+                        - "Pôle: Description_DataCard1":
+                            Control: TypedDataCard@1.0.8
+                            Variant: ComboBoxView
+                            IsLocked: true
+                            Properties:
+                              DataField: |-
+                                ="P_x00f4_le_x003a__x0020_Descript"
+                              Default: |-
+                                =ThisItem.'Pôle: Description'
+                              DisplayName: |-
+                                =DataSourceInfo([@'Liste des sites'],DataSourceInfo.DisplayName,'Pôle: Description')
+                              Required: =true
+                              Width: =333
+                              X: =0
+                              Y: =2
+                            Children:
+                              - DataCardKey35:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: |-
+                                      ='TextCanvas.Weight'.Semibold
+                                    Width: =Parent.Width - 48
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =10
+                                    FontColor: =gPal.Encre
+                              - DataCardValue35:
+                                  Control: ComboBox@0.0.51
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    DefaultSelectedItems: |-
+                                      =[Parent.Default]
+                                    DisplayMode: =DisplayMode.View
+                                    Items: |-
+                                      =Choices([@'Liste des sites'].'Pôle: Description')
+                                    ValidationState: |-
+                                      =If(IsBlank(Parent.Error), "None", "Error")
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardKey35.Y + DataCardKey35.Height + 4
+                        - Catégorie_DataCard1:
+                            Control: TypedDataCard@1.0.8
+                            Variant: ComboBoxEdit
+                            IsLocked: true
+                            Properties:
+                              DataField: |-
+                                ="Cat_x00e9_gorie"
+                              Default: |-
+                                =ThisItem.Catégorie
+                              DisplayName: |-
+                                =DataSourceInfo([@'Liste des sites'],DataSourceInfo.DisplayName,Catégorie)
+                              Required: =true
+                              Update: =DataCardValue36.Selected
+                              Width: =333
+                              X: =1
+                              Y: =2
+                            Children:
+                              - DataCardKey36:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: |-
+                                      ='TextCanvas.Weight'.Semibold
+                                    Width: =Parent.Width - 48
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =10
+                                    FontColor: =gPal.Encre
+                              - DataCardValue36:
+                                  Control: ComboBox@0.0.51
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DefaultSelectedItems: |-
+                                      =[Parent.Default]
+                                    DisplayMode: =Parent.DisplayMode
+                                    Items: |-
+                                      =Choices([@'Liste des sites'].Catégorie)
+                                    Required: =Parent.Required
+                                    ValidationState: |-
+                                      =If(IsBlank(Parent.Error), "None", "Error")
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardKey36.Y + DataCardKey36.Height + 4
+                              - ErrorMessage34:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardValue36.Y + DataCardValue36.Height
+                                    FontColor: =gPal.Encre
+                              - StarVisible34:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: |-
+                                      ='TextCanvas.Align'.Center
+                                    Height: =20
+                                    Text: |-
+                                      ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey36.Y
+                                    FontColor: =gPal.Encre
+                        - "Responsable Sécurité_DataCard1":
+                            Control: TypedDataCard@1.0.8
+                            Variant: ComboBoxEdit
+                            IsLocked: true
+                            Properties:
+                              DataField: |-
+                                ="ResponsableS_x00e9_curit_x00e9_"
+                              Default: |-
+                                =ThisItem.'Responsable Sécurité'
+                              DisplayName: |-
+                                =DataSourceInfo([@'Liste des sites'],DataSourceInfo.DisplayName,'Responsable Sécurité')
+                              Required: =false
+                              Update: =DataCardValue28.Selected
+                              Width: =333
+                              X: =2
+                              Y: =2
+                            Children:
+                              - DataCardKey28:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: |-
+                                      ='TextCanvas.Weight'.Semibold
+                                    Width: =Parent.Width - 48
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =10
+                                    FontColor: =gPal.Encre
+                              - DataCardValue28:
+                                  Control: ComboBox@0.0.51
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DefaultSelectedItems: |-
+                                      =[Parent.Default]
+                                    DisplayMode: =Parent.DisplayMode
+                                    Items: |-
+                                      =Choices([@'Liste des sites'].'Responsable Sécurité')
+                                    Required: =Parent.Required
+                                    ValidationState: |-
+                                      =If(IsBlank(Parent.Error), "None", "Error")
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardKey28.Y + DataCardKey28.Height + 4
+                              - ErrorMessage27:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardValue28.Y + DataCardValue28.Height
+                                    FontColor: =gPal.Encre
+                              - StarVisible27:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: |-
+                                      ='TextCanvas.Align'.Center
+                                    Height: =20
+                                    Text: |-
+                                      ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey28.Y
+                                    FontColor: =gPal.Encre
+                        - "Responsable Maintenance_DataCard1":
+                            Control: TypedDataCard@1.0.8
+                            Variant: ComboBoxEdit
+                            IsLocked: true
+                            Properties:
+                              DataField: |-
+                                ="ResponsableMaintenance"
+                              Default: |-
+                                =ThisItem.'Responsable Maintenance'
+                              DisplayName: |-
+                                =DataSourceInfo([@'Liste des sites'],DataSourceInfo.DisplayName,'Responsable Maintenance')
+                              Required: =false
+                              Update: =DataCardValue27.Selected
+                              Width: =333
+                              X: =3
+                              Y: =2
+                            Children:
+                              - DataCardKey27:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: |-
+                                      ='TextCanvas.Weight'.Semibold
+                                    Width: =Parent.Width - 48
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =10
+                                    FontColor: =gPal.Encre
+                              - DataCardValue27:
+                                  Control: ComboBox@0.0.51
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DefaultSelectedItems: |-
+                                      =[Parent.Default]
+                                    DisplayMode: =Parent.DisplayMode
+                                    Items: |-
+                                      =Choices([@'Liste des sites'].'Responsable Maintenance')
+                                    Required: =Parent.Required
+                                    ValidationState: |-
+                                      =If(IsBlank(Parent.Error), "None", "Error")
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardKey27.Y + DataCardKey27.Height + 4
+                              - ErrorMessage26:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardValue27.Y + DataCardValue27.Height
+                                    FontColor: =gPal.Encre
+                              - StarVisible26:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: |-
+                                      ='TextCanvas.Align'.Center
+                                    Height: =20
+                                    Text: |-
+                                      ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey27.Y
+                                    FontColor: =gPal.Encre
+                        - "Responsable BIM_DataCard1":
+                            Control: TypedDataCard@1.0.8
+                            Variant: ComboBoxMultiSelectEdit
+                            IsLocked: true
+                            Properties:
+                              DataField: |-
+                                ="ResponsableBIM"
+                              Default: |-
+                                =ThisItem.'Responsable BIM'
+                              DisplayName: |-
+                                =DataSourceInfo([@'Liste des sites'],DataSourceInfo.DisplayName,'Responsable BIM')
+                              Required: =true
+                              Update: =DataCardValue37.SelectedItems
+                              Width: =333
+                              X: =0
+                              Y: =3
+                            Children:
+                              - DataCardKey37:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: |-
+                                      ='TextCanvas.Weight'.Semibold
+                                    Width: =Parent.Width - 48
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =10
+                                    FontColor: =gPal.Encre
+                              - DataCardValue37:
+                                  Control: ComboBox@0.0.51
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DefaultSelectedItems: |-
+                                      =[Parent.Default]
+                                    DisplayMode: =Parent.DisplayMode
+                                    Items: |-
+                                      =Choices([@'Liste des sites'].'Responsable BIM')
+                                    Required: =Parent.Required
+                                    SelectMultiple: =true
+                                    ValidationState: |-
+                                      =If(IsBlank(Parent.Error), "None", "Error")
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardKey37.Y + DataCardKey37.Height + 4
+                              - ErrorMessage35:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardValue37.Y + DataCardValue37.Height
+                                    FontColor: =gPal.Encre
+                              - StarVisible35:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: |-
+                                      ='TextCanvas.Align'.Center
+                                    Height: =20
+                                    Text: |-
+                                      ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey37.Y
+                                    FontColor: =gPal.Encre
+                        - "Responsable Prévention_DataCard1":
+                            Control: TypedDataCard@1.0.8
+                            Variant: ComboBoxEdit
+                            IsLocked: true
+                            Properties:
+                              DataField: |-
+                                ="ResponsablePr_x00e9_vention"
+                              Default: |-
+                                =ThisItem.'Responsable Prévention'
+                              DisplayName: |-
+                                =DataSourceInfo([@'Liste des sites'],DataSourceInfo.DisplayName,'Responsable Prévention')
+                              Required: =false
+                              Update: =DataCardValue26.Selected
+                              Width: =333
+                              X: =1
+                              Y: =3
+                            Children:
+                              - DataCardKey26:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldName
+                                  Properties:
+                                    Height: =22
+                                    Text: =Parent.DisplayName
+                                    Weight: |-
+                                      ='TextCanvas.Weight'.Semibold
+                                    Width: =Parent.Width - 48
+                                    Wrap: =false
+                                    X: =24
+                                    Y: =10
+                                    FontColor: =gPal.Encre
+                              - DataCardValue26:
+                                  Control: ComboBox@0.0.51
+                                  MetadataKey: FieldValue
+                                  Properties:
+                                    AccessibleLabel: =Parent.DisplayName
+                                    DefaultSelectedItems: |-
+                                      =[Parent.Default]
+                                    DisplayMode: =Parent.DisplayMode
+                                    Items: |-
+                                      =Choices([@'Liste des sites'].'Responsable Prévention')
+                                    Required: =Parent.Required
+                                    ValidationState: |-
+                                      =If(IsBlank(Parent.Error), "None", "Error")
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardKey26.Y + DataCardKey26.Height + 4
+                              - ErrorMessage25:
+                                  Control: Text@0.0.51
+                                  MetadataKey: ErrorMessage
+                                  Properties:
+                                    Height: =30
+                                    Text: =Parent.Error
+                                    Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =Parent.Width - 48
+                                    X: =24
+                                    Y: =DataCardValue26.Y + DataCardValue26.Height
+                                    FontColor: =gPal.Encre
+                              - StarVisible25:
+                                  Control: Text@0.0.51
+                                  MetadataKey: FieldRequired
+                                  Properties:
+                                    Align: |-
+                                      ='TextCanvas.Align'.Center
+                                    Height: =20
+                                    Text: |-
+                                      ="*"
+                                    Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                    Width: =30
+                                    Y: =DataCardKey26.Y
+                                    FontColor: =gPal.Encre
+            - FooterContainer1:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  Fill: =gPal.Surface
+                  FillPortions: =0
+                  Height: =75
+                  LayoutDirection: =LayoutDirection.Horizontal

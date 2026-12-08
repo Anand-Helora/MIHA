@@ -1,0 +1,526 @@
+Screens:
+  Scr_Loading:
+    Properties:
+      OnVisible: |-
+        =Set(creationRequete, true);
+        Set(changement, true);
+        Set(inventaire, true);
+        Set(mailling, true)
+      Fill: =gPal.Fond
+    Children:
+      - Cont_Titre_3:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =gPal.Marque
+            Height: =63
+            Width: =Parent.Width
+            FillPortions: =0
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutGap: =8
+            PaddingLeft: =16
+            PaddingRight: =12
+            DropShadow: =DropShadow.None
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            LayoutMinHeight: =63
+          Children:
+            - lod_imgSigle:
+                Control: Image@2.2.3
+                Properties:
+                  Image: =HELORA_logo_sigle_neg
+                  Height: =32
+                  Width: =40
+                  AlignInContainer: =AlignInContainer.Center
+                  AccessibleLabel: |-
+                    ="Helora"
+                  TabIndex: =-1
+            - lod_lblApp:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="NoraH"
+                  Color: =gPal.Blanc
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Size: =15
+                  Height: =63
+                  Width: =74
+                  PaddingLeft: =8
+            - lod_lblFil:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Accueil  ›  Locaux  ›  Demande de modification  ›  Enregistrement"
+                  Color: =gPal.SurMarque
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Height: =63
+                  FillPortions: =1
+                  LayoutMinWidth: =200
+                  Role: =TextRole.Heading1
+                  Live: =Live.Off
+            - lod_btnAnim:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    =IcoSvg("animation", gPal.HxBlanc, gAnim)
+                  Height: =40
+                  Width: =40
+                  PaddingTop: =9
+                  PaddingBottom: =9
+                  PaddingLeft: =9
+                  PaddingRight: =9
+                  AlignInContainer: =AlignInContainer.Center
+                  Fill: =gPal.Transparent
+                  HoverFill: =gPal.VoileClair
+                  PressedFill: =gPal.MarqueAppui
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  FocusedBorderColor: =gPal.Blanc
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: |-
+                    ="Animations activées ou désactivées"
+                  Tooltip: |-
+                    ="Activer ou réduire les animations"
+                  TabIndex: =0
+                  OnSelect: |-
+                    =Set(gAnim, !gAnim); Notify(If(gAnim, "Animations activées", "Animations réduites"), NotificationType.Information, 1500)
+            - lod_btnTheme:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    =IcoSvg("theme", gPal.HxBlanc, gAnim)
+                  Height: =40
+                  Width: =40
+                  PaddingTop: =9
+                  PaddingBottom: =9
+                  PaddingLeft: =9
+                  PaddingRight: =9
+                  AlignInContainer: =AlignInContainer.Center
+                  Fill: =gPal.Transparent
+                  HoverFill: =gPal.VoileClair
+                  PressedFill: =gPal.MarqueAppui
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  FocusedBorderColor: =gPal.Blanc
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: |-
+                    ="Thème clair ou sombre"
+                  Tooltip: |-
+                    ="Basculer entre thème clair et sombre"
+                  TabIndex: =0
+                  OnSelect: |-
+                    =Set(gSombre, !gSombre); Set(gPal, If(gSombre, PalSombre, PalClair))
+            - lod_btnAccueil:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    =IcoSvg("accueil", gPal.HxBlanc, gAnim)
+                  Height: =40
+                  Width: =40
+                  PaddingTop: =9
+                  PaddingBottom: =9
+                  PaddingLeft: =9
+                  PaddingRight: =9
+                  AlignInContainer: =AlignInContainer.Center
+                  Fill: =gPal.Transparent
+                  HoverFill: =gPal.VoileClair
+                  PressedFill: =gPal.MarqueAppui
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  FocusedBorderColor: =gPal.Blanc
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: |-
+                    ="Accueil"
+                  Tooltip: |-
+                    ="Accueil"
+                  TabIndex: =0
+                  OnSelect: |-
+                    =Set(ViewPdf, false); Navigate(Scr_Menu, ScreenTransition.None)
+      - Container5:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Height: =107
+            Width: =1366
+            Y: =189
+          Children:
+            - iconCircle1:
+                Control: Circle@2.3.0
+                Properties:
+                  Fill: =gPal.Accent
+                  Visible: =creationRequete
+                  X: =310
+                  Y: =2
+            - Icheck:
+                Control: Image@2.2.3
+                Properties:
+                  X: =310
+                  Y: =2
+                  Width: =iconCircle1.Width
+                  Height: =iconCircle1.Height
+                  Visible: =creationRequete
+                  Image: |-
+                    =IcoSvg("valider", gPal.HxBlanc, gAnim)
+                  PaddingTop: =Min(Self.Width, Self.Height) * 0.22
+                  PaddingBottom: =Min(Self.Width, Self.Height) * 0.22
+                  PaddingLeft: =Min(Self.Width, Self.Height) * 0.22
+                  PaddingRight: =Min(Self.Width, Self.Height) * 0.22
+                  Fill: =gPal.Transparent
+                  AccessibleLabel: |-
+                    ="Valider"
+                  OnSelect: |-
+                    =Navigate(
+                        Scr_modification,
+                        ScreenTransition.CoverRight,
+                        {
+                            MySite: MySite
+                        }
+                    )
+
+                  HoverFill: =gPal.VoileClair
+                  PressedFill: =gPal.VoileAppui
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  FocusedBorderColor: =gPal.Marque
+                  FocusedBorderThickness: =3
+                  TabIndex: =0
+                  Tooltip: |-
+                    ="Valider"
+            - L1:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =gPal.Encre
+                  Color: =gPal.Marque
+                  Height: =48
+                  Size: =20
+                  Text: |-
+                    ="Cette opération s’est effectuée correctement"
+                  Visible: =creationRequete
+                  Width: =640
+                  X: =453
+                  Y: =54
+            - LblSuccessMsg1_1:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =gPal.Encre
+                  Color: =gPal.Marque
+                  Height: =48
+                  Size: =20
+                  Text: |-
+                    ="Création de la requête"
+                  Underline: =true
+                  Width: =500
+                  X: =453
+                  Y: =6
+            - Spinner1:
+                Control: Spinner@1.4.6
+                Properties:
+                  Height: =102
+                  SpinnerSize: |-
+                    ='Spinner.SpinnerSize'.Huge
+                  Visible: =Not(creationRequete)
+                  Width: =100
+                  X: =310
+      - Container5_2:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Height: =107
+            Width: =1366
+            Y: =321
+          Children:
+            - iconCircle1_2:
+                Control: Circle@2.3.0
+                Properties:
+                  Fill: =gPal.Accent
+                  Visible: =changement
+                  X: =310
+                  Y: =2
+            - Icheck_2:
+                Control: Image@2.2.3
+                Properties:
+                  X: =310
+                  Y: =2
+                  Width: =iconCircle1_2.Width
+                  Height: =iconCircle1_2.Height
+                  Visible: =changement
+                  Image: |-
+                    =IcoSvg("valider", gPal.HxBlanc, gAnim)
+                  PaddingTop: =Min(Self.Width, Self.Height) * 0.22
+                  PaddingBottom: =Min(Self.Width, Self.Height) * 0.22
+                  PaddingLeft: =Min(Self.Width, Self.Height) * 0.22
+                  PaddingRight: =Min(Self.Width, Self.Height) * 0.22
+                  Fill: =gPal.Transparent
+                  AccessibleLabel: |-
+                    ="Valider"
+                  OnSelect: |-
+                    =Navigate(
+                        Scr_modification,
+                        ScreenTransition.CoverRight,
+                        {
+                            MySite: MySite
+                        }
+                    )
+
+                  HoverFill: =gPal.VoileClair
+                  PressedFill: =gPal.VoileAppui
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  FocusedBorderColor: =gPal.Marque
+                  FocusedBorderThickness: =3
+                  TabIndex: =0
+                  Tooltip: |-
+                    ="Valider"
+            - L1_2:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =gPal.Encre
+                  Color: =gPal.Marque
+                  Height: =48
+                  Size: =20
+                  Text: |-
+                    ="Cette opération s’est effectuée correctement"
+                  Visible: =changement
+                  Width: =640
+                  X: =453
+                  Y: =54
+            - LblSuccessMsg1_3:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =gPal.Encre
+                  Color: =gPal.Marque
+                  Height: =48
+                  Size: =20
+                  Text: |-
+                    ="Ecriture dans la base de données"
+                  Underline: =true
+                  Width: =500
+                  X: =453
+                  Y: =6
+            - Spinner1_2:
+                Control: Spinner@1.4.6
+                Properties:
+                  Height: =102
+                  Visible: =Not(changement)
+                  Width: =100
+                  X: =310
+      - Container5_3:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Height: =107
+            Width: =1366
+            Y: =445
+          Children:
+            - iconCircle1_3:
+                Control: Circle@2.3.0
+                Properties:
+                  Fill: =gPal.Accent
+                  Visible: =inventaire
+                  X: =310
+                  Y: =2
+            - Icheck_3:
+                Control: Image@2.2.3
+                Properties:
+                  X: =310
+                  Y: =2
+                  Width: =iconCircle1_3.Width
+                  Height: =iconCircle1_3.Height
+                  Visible: =inventaire
+                  Image: |-
+                    =IcoSvg("valider", gPal.HxBlanc, gAnim)
+                  PaddingTop: =Min(Self.Width, Self.Height) * 0.22
+                  PaddingBottom: =Min(Self.Width, Self.Height) * 0.22
+                  PaddingLeft: =Min(Self.Width, Self.Height) * 0.22
+                  PaddingRight: =Min(Self.Width, Self.Height) * 0.22
+                  Fill: =gPal.Transparent
+                  AccessibleLabel: |-
+                    ="Valider"
+                  OnSelect: |-
+                    =Navigate(
+                        Scr_modification,
+                        ScreenTransition.CoverRight,
+                        {
+                            MySite: MySite
+                        }
+                    )
+
+                  HoverFill: =gPal.VoileClair
+                  PressedFill: =gPal.VoileAppui
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  FocusedBorderColor: =gPal.Marque
+                  FocusedBorderThickness: =3
+                  TabIndex: =0
+                  Tooltip: |-
+                    ="Valider"
+            - L1_3:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =gPal.Encre
+                  Color: =gPal.Marque
+                  Height: =48
+                  Size: =20
+                  Text: |-
+                    ="Cette opération s’est effectuée correctement"
+                  Visible: =inventaire
+                  Width: =640
+                  X: =453
+                  Y: =54
+            - LblSuccessMsg1_4:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =gPal.Encre
+                  Color: =gPal.Marque
+                  Height: =48
+                  Size: =20
+                  Text: |-
+                    ="Création du backup"
+                  Underline: =true
+                  Width: =500
+                  X: =453
+                  Y: =6
+            - Spinner1_3:
+                Control: Spinner@1.4.6
+                Properties:
+                  Height: =102
+                  Visible: =Not(inventaire)
+                  Width: =100
+                  X: =310
+      - Container5_4:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Height: =107
+            Width: =1366
+            Y: =573
+          Children:
+            - iconCircle1_4:
+                Control: Circle@2.3.0
+                Properties:
+                  Fill: =gPal.Accent
+                  Visible: =mailling
+                  X: =310
+                  Y: =2
+            - Icheck_4:
+                Control: Image@2.2.3
+                Properties:
+                  X: =310
+                  Y: =2
+                  Width: =iconCircle1_4.Width
+                  Height: =iconCircle1_4.Height
+                  Visible: =mailling
+                  Image: |-
+                    =IcoSvg("valider", gPal.HxBlanc, gAnim)
+                  PaddingTop: =Min(Self.Width, Self.Height) * 0.22
+                  PaddingBottom: =Min(Self.Width, Self.Height) * 0.22
+                  PaddingLeft: =Min(Self.Width, Self.Height) * 0.22
+                  PaddingRight: =Min(Self.Width, Self.Height) * 0.22
+                  Fill: =gPal.Transparent
+                  AccessibleLabel: |-
+                    ="Valider"
+                  OnSelect: |-
+                    =Navigate(
+                        Scr_modification,
+                        ScreenTransition.CoverRight,
+                        {
+                            MySite: MySite
+                        }
+                    )
+
+                  HoverFill: =gPal.VoileClair
+                  PressedFill: =gPal.VoileAppui
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  FocusedBorderColor: =gPal.Marque
+                  FocusedBorderThickness: =3
+                  TabIndex: =0
+                  Tooltip: |-
+                    ="Valider"
+            - L1_4:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =gPal.Encre
+                  Color: =gPal.Marque
+                  Height: =48
+                  Size: =20
+                  Text: |-
+                    ="Cette opération s’est effectuée correctement"
+                  Visible: =mailling
+                  Width: =640
+                  X: =453
+                  Y: =54
+            - LblSuccessMsg1_5:
+                Control: Label@2.5.1
+                Properties:
+                  BorderColor: =gPal.Encre
+                  Color: =gPal.Marque
+                  Height: =48
+                  Size: =20
+                  Text: |-
+                    ="Envoi du récipissé"
+                  Underline: =true
+                  Width: =500
+                  X: =453
+                  Y: =6
+            - Spinner1_4:
+                Control: Spinner@1.4.6
+                Properties:
+                  Height: =102
+                  Visible: =Not(creationRequete)
+                  Width: =100
+                  X: =310
+      - IC_New:
+          Control: Image@2.2.3
+          Properties:
+            X: =1110
+            Y: =310
+            Width: =181
+            Height: =213
+            Image: |-
+              =IcoSvg("quitter", gPal.HxPicto, gAnim)
+            PaddingTop: =Min(Self.Width, Self.Height) * 0.22
+            PaddingBottom: =Min(Self.Width, Self.Height) * 0.22
+            PaddingLeft: =Min(Self.Width, Self.Height) * 0.22
+            PaddingRight: =Min(Self.Width, Self.Height) * 0.22
+            Fill: =gPal.Transparent
+            AccessibleLabel: |-
+              ="Quitter"
+            OnSelect: |-
+              =Navigate('SCR_chargement Data Base',ScreenTransition.CoverRight)
+            HoverFill: =gPal.Voile
+            PressedFill: =gPal.VoileAppui
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            FocusedBorderColor: =gPal.Marque
+            FocusedBorderThickness: =3
+            TabIndex: =0
+            Tooltip: |-
+              ="Quitter"

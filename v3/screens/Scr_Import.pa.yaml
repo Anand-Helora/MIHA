@@ -1,0 +1,915 @@
+Screens:
+  Scr_Import:
+    Properties:
+      Fill: =gPal.Fond
+    Children:
+      - HeaderContainer4_2:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =gPal.Marque
+            Height: =75
+            Width: =Parent.Width
+            FillPortions: =0
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutGap: =8
+            PaddingLeft: =16
+            PaddingRight: =12
+            DropShadow: =DropShadow.None
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            LayoutMinHeight: =75
+          Children:
+            - imp_imgSigle:
+                Control: Image@2.2.3
+                Properties:
+                  Image: =HELORA_logo_sigle_neg
+                  Height: =32
+                  Width: =40
+                  AlignInContainer: =AlignInContainer.Center
+                  AccessibleLabel: |-
+                    ="Helora"
+                  TabIndex: =-1
+            - imp_lblApp:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="NoraH"
+                  Color: =gPal.Blanc
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Size: =15
+                  Height: =75
+                  Width: =74
+                  PaddingLeft: =8
+            - imp_lblFil:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Accueil  ›  Locaux  ›  Mise à jour des locaux (TETRIS)"
+                  Color: =gPal.SurMarque
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Height: =75
+                  FillPortions: =1
+                  LayoutMinWidth: =200
+                  Role: =TextRole.Heading1
+                  Live: =Live.Off
+            - imp_btnAnim:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    =IcoSvg("animation", gPal.HxBlanc, gAnim)
+                  Height: =40
+                  Width: =40
+                  PaddingTop: =9
+                  PaddingBottom: =9
+                  PaddingLeft: =9
+                  PaddingRight: =9
+                  AlignInContainer: =AlignInContainer.Center
+                  Fill: =gPal.Transparent
+                  HoverFill: =gPal.VoileClair
+                  PressedFill: =gPal.MarqueAppui
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  FocusedBorderColor: =gPal.Blanc
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: |-
+                    ="Animations activées ou désactivées"
+                  Tooltip: |-
+                    ="Activer ou réduire les animations"
+                  TabIndex: =0
+                  OnSelect: |-
+                    =Set(gAnim, !gAnim); Notify(If(gAnim, "Animations activées", "Animations réduites"), NotificationType.Information, 1500)
+            - imp_btnTheme:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    =IcoSvg("theme", gPal.HxBlanc, gAnim)
+                  Height: =40
+                  Width: =40
+                  PaddingTop: =9
+                  PaddingBottom: =9
+                  PaddingLeft: =9
+                  PaddingRight: =9
+                  AlignInContainer: =AlignInContainer.Center
+                  Fill: =gPal.Transparent
+                  HoverFill: =gPal.VoileClair
+                  PressedFill: =gPal.MarqueAppui
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  FocusedBorderColor: =gPal.Blanc
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: |-
+                    ="Thème clair ou sombre"
+                  Tooltip: |-
+                    ="Basculer entre thème clair et sombre"
+                  TabIndex: =0
+                  OnSelect: |-
+                    =Set(gSombre, !gSombre); Set(gPal, If(gSombre, PalSombre, PalClair))
+            - imp_btnAccueil:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    =IcoSvg("accueil", gPal.HxBlanc, gAnim)
+                  Height: =40
+                  Width: =40
+                  PaddingTop: =9
+                  PaddingBottom: =9
+                  PaddingLeft: =9
+                  PaddingRight: =9
+                  AlignInContainer: =AlignInContainer.Center
+                  Fill: =gPal.Transparent
+                  HoverFill: =gPal.VoileClair
+                  PressedFill: =gPal.MarqueAppui
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  FocusedBorderColor: =gPal.Blanc
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: |-
+                    ="Accueil"
+                  Tooltip: |-
+                    ="Accueil"
+                  TabIndex: =0
+                  OnSelect: |-
+                    =Set(ViewPdf, false); Navigate(Scr_Menu, ScreenTransition.None)
+      - G_import:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Fill: =gPal.Surface
+            Height: =576
+            Items: =T_Import_PwApps
+            ShowNavigation: =true
+            TemplatePadding: =0
+            TemplateSize: =33
+            Width: =1366
+            Y: =192
+          Children:
+            - T_Titre:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  BorderStyle: =BorderStyle.None
+                  Height: =23
+                  Text: =ThisItem.Titre
+                  Width: =129
+                  Y: =5
+                  FontColor: =gPal.Encre
+            - T_Pole:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.Pôle),
+                        First(Filter('HEL-ISE', StartsWith(Titre, T_Titre.Text))).Pôle,
+                        ThisItem.Pôle
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =46
+                  X: =T_Titre.Width
+                  Y: =T_Titre.Y
+                  FontColor: =gPal.Encre
+            - T_site:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.Site),
+                        First(Filter('HEL-ISE', StartsWith(Titre, T_Titre.Text))).Site,
+                        ThisItem.Site
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =54
+                  X: =T_Pole.X+T_Pole.Width
+                  Y: =T_Titre.Y
+                  FontColor: =gPal.Encre
+            - T_bloc:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.Bloc),
+                        First(Filter('HEL-ISE', StartsWith(Titre, T_Titre.Text))).Bloc,
+                        ThisItem.Bloc
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =40
+                  X: =T_site.X + T_site.Width
+                  Y: =T_Titre.Y
+                  FontColor: =gPal.Encre
+            - T_Etage:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.Etage),
+                        First(Filter('HEL-ISE', StartsWith(Titre, T_Titre.Text))).Etage,
+                        ThisItem.Etage
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =44
+                  X: =T_bloc.X + T_bloc.Width
+                  Y: =T_Titre.Y
+                  FontColor: =gPal.Encre
+            - T_numéro:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.Numéro),
+                        First(Filter('HEL-ISE', StartsWith(Titre, T_Titre.Text))).Numéro,
+                        ThisItem.Numéro
+                    )
+                  Width: =66
+                  X: =T_Etage.X + T_Etage.Width
+                  Y: =T_Titre.Y
+                  FontColor: =gPal.Encre
+            - T_Existe:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.'Existe?'),
+                        First(Filter('HEL-ISE', StartsWith(Titre, T_Titre.Text))).'Existe?',
+                        ThisItem.'Existe?'
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =66
+                  X: =T_Amiante.X+T_Amiante.Width
+                  Y: =T_Titre.Y
+                  FontColor: =gPal.Encre
+            - T_Nom_du_local:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.'Nom local'),
+                        First(Filter('HEL-ISE', StartsWith(Titre, T_Titre.Text))).'Nom local',
+                        ThisItem.'Nom local'
+                    )
+                  Width: =151
+                  X: |-
+                    =T_numéro.X + T_numéro.Width
+                  Y: =T_Titre.Y
+                  FontColor: =gPal.Encre
+            - T_Nom_Service:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.Service),
+                        First(Filter('HEL-ISE', StartsWith(Titre, T_Titre.Text))).Service,
+                        ThisItem.Service
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =162
+                  X: =T_Nom_du_local.X+T_Nom_du_local.Width
+                  Y: =T_Titre.Y
+                  FontColor: =gPal.Encre
+            - T_Bu:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.BU),
+                        First(Filter('HEL-ISE', StartsWith(Titre, T_Titre.Text))).BU,
+                        ThisItem.BU
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  X: =T_Depart.X+T_Depart.Width
+                  Y: =T_Titre.Y
+                  FontColor: =gPal.Encre
+            - T_Depart:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =ThisItem.'Nom du Département'
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =66
+                  X: =T_Nom_Service.X+T_Nom_Service.Width
+                  Y: =T_Titre.Y
+                  FontColor: =gPal.Encre
+            - T_peri:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.Périmètre),
+                        Text(First(Filter('HEL-ISE', StartsWith(Titre, T_Titre.Text))).Périmètre),
+                        Text(ThisItem.Périmètre)
+                    )
+
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =54
+                  X: =T_surface.X+T_surface.Width
+                  Y: =T_Titre.Y
+                  FontColor: =gPal.Encre
+            - T_Hspf:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.'Hauteur Sous plafond'),
+                        Text(
+                            First(
+                                Filter(
+                                    'HEL-ISE',
+                                    StartsWith(
+                                        Titre,
+                                        T_Titre.Text
+                                    )
+                                )
+                            ).'Hauteur Sous plafond'
+                        ),
+                        Text(ThisItem.'Hauteur Sous plafond')
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =51
+                  X: =T_peri.X+T_peri.Width
+                  Y: =T_Titre.Y
+                  FontColor: =gPal.Encre
+            - T_surface:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.Surface),
+                        Text(First(Filter('HEL-ISE', StartsWith(Titre, T_Titre.Text))).Surface),
+                        Text(ThisItem.Surface)
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =54
+                  X: =T_Bu.X + T_Bu.Width
+                  Y: =T_Titre.Y
+                  FontColor: =gPal.Encre
+            - T_RF:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.'Degré de protection incendie'),
+                        First(Filter('HEL-ISE', StartsWith(Titre, T_Titre.Text))).'Degré de protection incendie'.Value,
+                        ThisItem.'Degré de protection incendie'
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =36
+                  X: =T_Hspf.X+T_Hspf.Width
+                  Y: =T_Titre.Y
+                  FontColor: =gPal.Encre
+            - T_PROT_EL:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.'Degré de protection électrique'),
+                        First(Filter('HEL-ISE', StartsWith(Titre, T_Titre.Text))).'Degré de protection électrique'.Value,
+                        ThisItem.'Degré de protection électrique'
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =45
+                  X: =T_RF.X+T_RF.Width
+                  Y: =T_Titre.Y
+                  FontColor: =gPal.Encre
+            - T_Type_sol:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.'Type de Sol'),
+                        First(Filter('HEL-ISE', StartsWith(Titre, T_Titre.Text))).'Type de Sol'.Value,
+                        ThisItem.'Type de Sol'
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =84
+                  X: =T_PROT_EL.X+T_PROT_EL.Width
+                  Y: =T_Titre.Y
+                  FontColor: =gPal.Encre
+            - T_Type_Local:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.'Type de local'),
+                        First(Filter('HEL-ISE', StartsWith(Titre, T_Titre.Text))).'Type de local'.Value,
+                        ThisItem.'Type de local'
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =66
+                  X: =T_Type_sol.X+T_Type_sol.Width
+                  Y: =T_Titre.Y
+                  FontColor: =gPal.Encre
+            - T_Amiante:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Height: =23
+                  Text: |-
+                    =If(
+                        IsBlank(ThisItem.Amiante),
+                        First(Filter('HEL-ISE', StartsWith(Titre, T_Titre.Text))).Amiante.Value,
+                        ThisItem.Amiante
+                    )
+                  VerticalAlign: =VerticalAlign.Middle
+                  Width: =56
+                  X: =T_Type_Local.X+T_Type_Local.Width
+                  Y: =T_Titre.Y
+                  FontColor: =gPal.Encre
+      - ButtonCanvas4:
+          Control: Button@0.0.45
+          Properties:
+            FontWeight: =FontWeight.Normal
+            OnSelect: |-
+              =Set(gImportEnCours, true);
+              Clear(colErreursImport);
+              ForAll(
+                  T_Import_PwApps As e,
+                  With(
+                      {o: If(IsBlank(e.Titre), Blank(), LookUp(TETRIS, Titre = e.Titre))},
+                      If(
+                          IsBlank(o),
+                          Collect(colErreursImport, {Titre: e.Titre, Motif: "Titre vide ou absent de TETRIS"}),
+                          IfError(
+                              Patch(
+                                  TETRIS,
+                                  o,
+                                  {
+                                      Pôle: Coalesce(e.Pôle, o.Pôle),
+                                      Site: Coalesce(e.Site, o.Site),
+                                      Bloc: Coalesce(e.Bloc, o.Bloc),
+                                      Etage: Coalesce(e.Etage, o.Etage),
+                                      Numéro: Coalesce(e.Numéro, o.Numéro),
+                                      'Existe?': Coalesce(e.'Existe?', o.'Existe?'),
+                                      'Nom local': Coalesce(e.'Nom local', o.'Nom local'),
+                                      Service: Coalesce(e.Service, o.Service),
+                                      'Nom du Département': Coalesce(e.'Nom du Département', o.'Nom du Département'),
+                                      BU: Coalesce(e.BU, o.BU),
+                                      Surface: Coalesce(Value(Substitute(e.Surface, ",", "."), "en-US"), o.Surface),
+                                      Périmètre: Coalesce(Value(Substitute(e.Périmètre, ",", "."), "en-US"), o.Périmètre),
+                                      'Hauteur Sous plafond': Coalesce(Value(Substitute(e.'Hauteur Sous plafond', ",", "."), "en-US"), o.'Hauteur Sous plafond'),
+                                      'Type de Sol': {Value: Coalesce(e.'Type de Sol', o.'Type de Sol'.Value)},
+                                      'Degré de protection incendie': {Value: Coalesce(e.'Degré de protection incendie', o.'Degré de protection incendie'.Value)},
+                                      'Degré de protection électrique': {Value: Coalesce(e.'Degré de protection électrique', o.'Degré de protection électrique'.Value)},
+                                      Amiante: {Value: Coalesce(e.Amiante, o.Amiante.Value)},
+                                      Project_Info: If(
+                                          IsBlank(DropdownCanvas1.Selected.Value),
+                                          o.Project_Info,
+                                          {Id: LookUp('Liste des projets', Nom = DropdownCanvas1.Selected.Value, ID), Value: DropdownCanvas1.Selected.Value}
+                                      ),
+                                      'Type de local': {Value: Coalesce(e.'Type de local', o.'Type de local'.Value)}
+                                  }
+                              ),
+                              Collect(colErreursImport, {Titre: e.Titre, Motif: FirstError.Message})
+                          )
+                      )
+                  )
+              );
+              Set(gImportEnCours, false);
+              Notify(
+                  CountRows(T_Import_PwApps) - CountRows(colErreursImport) & " local(aux) mis à jour, " & CountRows(colErreursImport) & " rejeté(s)",
+                  If(IsEmpty(colErreursImport), NotificationType.Success, NotificationType.Warning)
+              );
+              If(IsEmpty(colErreursImport), Navigate(Scr_ISE, ScreenTransition.UnCoverRight))
+            Text: |-
+              ="Mettre à jour"
+            X: =256
+            Y: =95
+            DisplayMode: =If(gImportEnCours, DisplayMode.Disabled, DisplayMode.Edit)
+      - ButtonCanvas6:
+          Control: Button@0.0.45
+          Properties:
+            OnSelect: |-
+              =Refresh(T_Import_PwApps)
+
+            Text: |-
+              ="Actualiser"
+            X: =140
+            Y: =95
+      - Container6:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            Fill: =gPal.Fond
+            Height: =41
+            Width: =1366
+            Y: =151
+          Children:
+            - TT1:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  BorderStyle: =BorderStyle.None
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontColor: =gPal.Blanc
+                  Height: =Parent.Height
+                  Text: |-
+                    ="Titre"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: |-
+                    ='TextCanvas.Weight'.Regular
+                  Width: =128
+            - TT1_1:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  BorderStyle: =BorderStyle.None
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontColor: =gPal.Blanc
+                  Height: =Parent.Height
+                  Text: |-
+                    ="Pôle"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: |-
+                    ='TextCanvas.Weight'.Regular
+                  Width: =T_Pole.Width
+                  X: =T_Pole.X
+            - TT1_2:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  BorderStyle: =BorderStyle.None
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontColor: =gPal.Blanc
+                  Height: =Parent.Height
+                  Text: |-
+                    ="Site"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: |-
+                    ='TextCanvas.Weight'.Regular
+                  Width: =T_site.Width
+                  X: =T_site.X
+            - TT1_3:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  BorderStyle: =BorderStyle.None
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontColor: =gPal.Blanc
+                  Height: =Parent.Height
+                  Text: |-
+                    ="Bloc"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: |-
+                    ='TextCanvas.Weight'.Regular
+                  Width: =T_bloc.Width
+                  X: =T_bloc.X
+            - TT1_4:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontColor: =gPal.Blanc
+                  Height: =Parent.Height
+                  Text: |-
+                    ="Étage"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: |-
+                    ='TextCanvas.Weight'.Semibold
+                  Width: =T_Etage.Width
+                  X: =T_Etage.X
+            - TT1_5:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontColor: =gPal.Blanc
+                  Height: =Parent.Height
+                  Text: |-
+                    ="#"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: |-
+                    ='TextCanvas.Weight'.Semibold
+                  Width: =55
+                  X: =T_Etage.X+T_Etage.Width
+            - TT1_6:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontColor: =gPal.Blanc
+                  Height: =Parent.Height
+                  Text: |-
+                    ="Nom du local"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: |-
+                    ='TextCanvas.Weight'.Semibold
+                  Width: =T_Nom_du_local.Width
+                  X: =T_Nom_du_local.X
+            - TT1_7:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontColor: =gPal.Blanc
+                  Height: =Parent.Height
+                  Text: |-
+                    ="Service"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: |-
+                    ='TextCanvas.Weight'.Semibold
+                  Width: =T_Nom_Service.Width
+                  X: =T_Nom_Service.X
+            - TT1_8:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontColor: =gPal.Blanc
+                  Height: =Parent.Height
+                  Text: |-
+                    ="Dpt"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: |-
+                    ='TextCanvas.Weight'.Semibold
+                  Width: =T_Depart.Width
+                  X: =T_Depart.X
+            - TT1_9:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontColor: =gPal.Blanc
+                  Height: =Parent.Height
+                  Text: |-
+                    ="BU"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: |-
+                    ='TextCanvas.Weight'.Semibold
+                  Width: =T_Bu.Width
+                  X: =T_Bu.X
+            - TT1_10:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontColor: =gPal.Blanc
+                  Height: =Parent.Height
+                  Text: |-
+                    ="S(m²)"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: |-
+                    ='TextCanvas.Weight'.Semibold
+                  Width: =T_surface.Width
+                  X: =T_surface.X
+            - TT1_11:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontColor: =gPal.Blanc
+                  Height: =Parent.Height
+                  Text: |-
+                    ="P(m)"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: |-
+                    ='TextCanvas.Weight'.Semibold
+                  Width: =T_peri.Width
+                  X: =T_peri.X
+            - TT1_12:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontColor: =gPal.Blanc
+                  Height: =Parent.Height
+                  Text: |-
+                    ="Hsfp"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: |-
+                    ='TextCanvas.Weight'.Semibold
+                  Width: =T_peri.Width
+                  X: =T_Hspf.X
+            - TT1_13:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontColor: =gPal.Blanc
+                  Height: =Parent.Height
+                  Text: |-
+                    ="EI"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: |-
+                    ='TextCanvas.Weight'.Semibold
+                  Width: =T_RF.Width
+                  X: =T_RF.X
+            - TT1_14:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontColor: =gPal.Blanc
+                  Height: =Parent.Height
+                  Text: |-
+                    ="EL"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: |-
+                    ='TextCanvas.Weight'.Semibold
+                  Width: =T_PROT_EL.Width
+                  X: =T_PROT_EL.X
+            - TT1_15:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontColor: =gPal.Blanc
+                  Height: =Parent.Height
+                  Text: |-
+                    ="Type de sol"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: |-
+                    ='TextCanvas.Weight'.Semibold
+                  Width: =T_Type_sol.Width
+                  X: =T_Type_sol.X
+            - TT1_16:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontColor: =gPal.Blanc
+                  Height: =Parent.Height
+                  Text: |-
+                    ="Type de sol"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: |-
+                    ='TextCanvas.Weight'.Semibold
+                  Width: =T_Type_sol.Width
+                  X: =T_Type_sol.X
+            - TT1_17:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontColor: =gPal.Blanc
+                  Height: =Parent.Height
+                  Text: |-
+                    ="Type de local"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: |-
+                    ='TextCanvas.Weight'.Semibold
+                  Width: =T_Type_Local.Width
+                  X: =T_Type_Local.X
+            - TT1_18:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontColor: =gPal.Blanc
+                  Height: =Parent.Height
+                  Text: |-
+                    ="Amiante"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: |-
+                    ='TextCanvas.Weight'.Semibold
+                  Width: =T_Amiante.Width
+                  X: =T_Amiante.X
+            - TT1_19:
+                Control: Text@0.0.51
+                Properties:
+                  Align: |-
+                    ='TextCanvas.Align'.Center
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontColor: =gPal.Blanc
+                  Height: =Parent.Height
+                  Text: |-
+                    ="Actif"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Weight: |-
+                    ='TextCanvas.Weight'.Semibold
+                  Width: =T_Amiante.Width
+                  X: =T_Existe.X
+      - ButtonCanvas6_1:
+          Control: Button@0.0.45
+          Properties:
+            OnSelect: |-
+              =Launch("https://helorabe.sharepoint.com/:x:/r/sites/masterplan/_layouts/15/Doc.aspx?sourcedoc=%7BD399EACB-277C-49D6-A75B-0116EA2F2BDB%7D&file=Helo-Ise.xlsx")
+            Text: |-
+              ="Ouvrir Excel"
+            Width: =123
+            Y: =95
+      - DropdownCanvas1:
+          Control: DropDown@0.0.45
+          Properties:
+            Height: =27
+            Items: |-
+              =Distinct('Liste des projets',Nom)
+            Width: =114
+            X: =484
+            Y: =97
+      - T_Titre_1:
+          Control: Text@0.0.51
+          Properties:
+            Align: |-
+              ='TextCanvas.Align'.End
+            BorderStyle: =BorderStyle.None
+            Height: =28
+            Text: |-
+              ="Numéro Projet :"
+            VerticalAlign: =VerticalAlign.Middle
+            Width: =131
+            X: =352
+            Y: =97
+            FontColor: =gPal.Encre

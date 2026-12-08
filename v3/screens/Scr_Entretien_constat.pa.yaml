@@ -1,0 +1,1286 @@
+Screens:
+  Scr_Entretien_constat:
+    Properties:
+      OnVisible: |-
+        =Set(var_Edit,false);ClearCollect(Mes_Plateau,Helora_BU);Reset(Dropdown_Pole_1);Reset(Dropdown_Site_1);Reset(Dropdown_Bloc_1);Reset(Dropdown_Etage_1);
+      Fill: =gPal.Fond
+    Children:
+      - ent_conEntete:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =gPal.Marque
+            Height: =56
+            Width: =Parent.Width
+            FillPortions: =0
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutGap: =8
+            PaddingLeft: =16
+            PaddingRight: =12
+            DropShadow: =DropShadow.None
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            LayoutMinHeight: =56
+          Children:
+            - ent_imgSigle:
+                Control: Image@2.2.3
+                Properties:
+                  Image: =HELORA_logo_sigle_neg
+                  Height: =32
+                  Width: =40
+                  AlignInContainer: =AlignInContainer.Center
+                  AccessibleLabel: |-
+                    ="Helora"
+                  TabIndex: =-1
+            - ent_lblApp:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="NoraH"
+                  Color: =gPal.Blanc
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Size: =15
+                  Height: =56
+                  Width: =74
+                  PaddingLeft: =8
+            - ent_lblFil:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Accueil  ›  Entretien et technique  ›  Fiche d'entretien"
+                  Color: =gPal.SurMarque
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Height: =56
+                  FillPortions: =1
+                  LayoutMinWidth: =200
+                  Role: =TextRole.Heading1
+                  Live: =Live.Off
+            - ent_btnAnim:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    =IcoSvg("animation", gPal.HxBlanc, gAnim)
+                  Height: =40
+                  Width: =40
+                  PaddingTop: =9
+                  PaddingBottom: =9
+                  PaddingLeft: =9
+                  PaddingRight: =9
+                  AlignInContainer: =AlignInContainer.Center
+                  Fill: =gPal.Transparent
+                  HoverFill: =gPal.VoileClair
+                  PressedFill: =gPal.MarqueAppui
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  FocusedBorderColor: =gPal.Blanc
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: |-
+                    ="Animations activées ou désactivées"
+                  Tooltip: |-
+                    ="Activer ou réduire les animations"
+                  TabIndex: =0
+                  OnSelect: |-
+                    =Set(gAnim, !gAnim); Notify(If(gAnim, "Animations activées", "Animations réduites"), NotificationType.Information, 1500)
+            - ent_btnTheme:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    =IcoSvg("theme", gPal.HxBlanc, gAnim)
+                  Height: =40
+                  Width: =40
+                  PaddingTop: =9
+                  PaddingBottom: =9
+                  PaddingLeft: =9
+                  PaddingRight: =9
+                  AlignInContainer: =AlignInContainer.Center
+                  Fill: =gPal.Transparent
+                  HoverFill: =gPal.VoileClair
+                  PressedFill: =gPal.MarqueAppui
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  FocusedBorderColor: =gPal.Blanc
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: |-
+                    ="Thème clair ou sombre"
+                  Tooltip: |-
+                    ="Basculer entre thème clair et sombre"
+                  TabIndex: =0
+                  OnSelect: |-
+                    =Set(gSombre, !gSombre); Set(gPal, If(gSombre, PalSombre, PalClair))
+            - ent_btnAccueil:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    =IcoSvg("accueil", gPal.HxBlanc, gAnim)
+                  Height: =40
+                  Width: =40
+                  PaddingTop: =9
+                  PaddingBottom: =9
+                  PaddingLeft: =9
+                  PaddingRight: =9
+                  AlignInContainer: =AlignInContainer.Center
+                  Fill: =gPal.Transparent
+                  HoverFill: =gPal.VoileClair
+                  PressedFill: =gPal.MarqueAppui
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  FocusedBorderColor: =gPal.Blanc
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: |-
+                    ="Accueil"
+                  Tooltip: |-
+                    ="Accueil"
+                  TabIndex: =0
+                  OnSelect: |-
+                    =Set(ViewPdf, false); Navigate(Scr_Menu, ScreenTransition.None)
+      - ScreenContainer7_1:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =gPal.Fond
+            Height: =Parent.Height - 56
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =16
+            PaddingBottom: =16
+            PaddingLeft: =16
+            PaddingRight: =16
+            PaddingTop: =16
+            Width: =Parent.Width
+            Y: =56
+          Children:
+            - Container13_1:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  Fill: =gPal.Marque
+                  FillPortions: =0
+                  Height: =60
+                  LayoutMinHeight: =40
+                Children:
+                  - Ic_Annuler_1:
+                      Control: Image@2.2.3
+                      Properties:
+                        X: =1267
+                        Y: =4
+                        Width: =63
+                        Height: =53
+                        Image: |-
+                          =IcoSvg("effacer", gPal.HxBlanc, gAnim)
+                        PaddingTop: =Min(Self.Width, Self.Height) * 0.22
+                        PaddingBottom: =Min(Self.Width, Self.Height) * 0.22
+                        PaddingLeft: =Min(Self.Width, Self.Height) * 0.22
+                        PaddingRight: =Min(Self.Width, Self.Height) * 0.22
+                        Fill: =gPal.Transparent
+                        AccessibleLabel: |-
+                          ="Effacer les filtres"
+                        OnSelect: |-
+                          =Set(My_Level,"");
+                          Set(My_Bloc,"");
+                          Set(My_Site,"");
+                          Set(My_Pole,"");
+
+                          Reset(Dropdown_Pole_1);
+                          Reset(Dropdown_Site_1);
+                          Reset(Dropdown_Bloc_1);
+                          Reset(Dropdown_Etage_1);
+                          Set(ViewPdf,false);
+                          Navigate(Scr_Entretien_constat,ScreenTransition.Cover)
+                        HoverFill: =gPal.VoileClair
+                        PressedFill: =gPal.VoileAppui
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        FocusedBorderColor: =gPal.Marque
+                        FocusedBorderThickness: =3
+                        TabIndex: =0
+                        Tooltip: |-
+                          ="Effacer les filtres"
+                  - Dropdown_Pole_1:
+                      Control: DropDown@0.0.45
+                      Properties:
+                        Height: =31
+                        Items: |-
+                          =Distinct('Liste des pôles',Description)
+                        OnChange: |-
+                          =Set(My_Pole,LookUp('Liste des pôles',Description=Self.Selected.Value).Titre);Set(My_Site,Blank());ResetForm(F_Room_1)
+                        Width: =162
+                        X: =102
+                        Y: =16
+                  - Dropdown_Site_1:
+                      Control: DropDown@0.0.45
+                      Properties:
+                        Items: |-
+                          =//If(My_Pole="";[""];Distinct(Filter('Liste des sites';Pôle.Value=My_Pole);'nom complèt'))
+                          Active_Liste_Site
+                        OnChange: |-
+                          =Set(My_Site,LookUp('Liste des sites','nom complèt'=Self.Selected.Value).Title);ResetForm(F_Room_1)
+                        Width: =573
+                        X: =313
+                        Y: =16
+                  - Dropdown_Bloc_1:
+                      Control: DropDown@0.0.45
+                      Properties:
+                        Items: |-
+                          =If(IsBlank(My_Site),[""],Distinct(Filter(Mes_Plateau,Site=My_Site),Bloc))
+                        OnChange: =Set(My_Bloc,Self.Selected.Value)
+                        Width: =114
+                        X: =918
+                        Y: =16
+                  - Dropdown_Etage_1:
+                      Control: DropDown@0.0.45
+                      Properties:
+                        Items: |-
+                          =Distinct(Filter(Mes_Plateau,Site=My_Site && Bloc=My_Bloc),Etage)
+                        OnChange: =Set(My_Level,Self.Selected.Value)
+                        Width: =114
+                        X: =1092
+                        Y: =16
+            - Cont_Table_1:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  FillPortions: =0
+                  Height: |-
+                    =If(ViewPdf,0,350)
+                    //350
+                  LayoutMinWidth: =350
+                Children:
+                  - G_room_1:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                      Properties:
+                        Fill: =gPal.Surface
+                        Height: =309
+                        Items: |-
+                          ='Remarques Entretien'
+                        Transition: =Transition.Pop
+                        Width: =1334
+                        Y: =41
+                      Children:
+                        - Image11:
+                            Control: Image@2.2.3
+                            Properties:
+                              Height: =72
+                              Image: =ThisItem.Preuve_Photo
+                              OnSelect: =Select(Parent)
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Width: =72
+                              X: =16
+                              Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
+                        - Title10:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =gPal.Encre
+                              Color: =gPal.Encre
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =Self.Size * 1.8
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =14
+                              Text: |-
+                                =ThisItem.'Type de remarques'
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Parent.TemplateWidth - 173
+                              X: =103
+                              Y: =(Parent.TemplateHeight - (Self.Size * 1.8 + Subtitle7.Size * 1.8)) / 2
+                        - Subtitle7:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =gPal.Encre
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =Self.Size * 1.8
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =12
+                              Text: =ThisItem.Remarque
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Title10.Width
+                              X: =Title10.X
+                              Y: =Title10.Y + Title10.Height
+                              Color: =gPal.Encre
+                        - NextArrow7:
+                            Control: Image@2.2.3
+                            Properties:
+                              X: =Parent.TemplateWidth - Self.Width - 12
+                              Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
+                              Width: =50
+                              Height: =50
+                              Tooltip: |-
+                                ="Afficher les détails de l'élément"
+                              Image: |-
+                                =IcoSvg("suivant", gPal.HxPicto, gAnim)
+                              PaddingTop: =Min(Self.Width, Self.Height) * 0.22
+                              PaddingBottom: =Min(Self.Width, Self.Height) * 0.22
+                              PaddingLeft: =Min(Self.Width, Self.Height) * 0.22
+                              PaddingRight: =Min(Self.Width, Self.Height) * 0.22
+                              Fill: =gPal.Transparent
+                              AccessibleLabel: =Self.Tooltip
+                              OnSelect: =Select(Parent)
+                              HoverFill: =gPal.Voile
+                              PressedFill: =gPal.VoileAppui
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              FocusedBorderColor: =gPal.Marque
+                              FocusedBorderThickness: =3
+                              TabIndex: =0
+                        - Separator8:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              Fill: =gPal.Surface
+                              Height: =8
+                              OnSelect: =Select(Parent)
+                              Width: =Parent.TemplateWidth
+                              Y: =Parent.TemplateHeight - Self.Height
+                        - Rectangle10:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              Fill: =gPal.Accent
+                              Height: =Parent.TemplateHeight - Separator8.Height
+                              OnSelect: =Select(Parent)
+                              Visible: =ThisItem.IsSelected
+                              Width: =4
+                        - Subtitle7_1:
+                            Control: Label@2.5.1
+                            Properties:
+                              BorderColor: =gPal.Encre
+                              FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =Self.Size * 1.8
+                              OnSelect: =Select(Parent)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =12
+                              Text: =ThisItem.Remarque
+                              VerticalAlign: =VerticalAlign.Top
+                              Width: =Title10.Width
+                              X: =Title10.X
+                              Y: =Title10.Y + Title10.Height
+                              Color: =gPal.Encre
+                        - TextCanvas7:
+                            Control: Text@0.0.51
+                            Properties:
+                              Align: |-
+                                ='TextCanvas.Align'.End
+                              Text: =ThisItem.Titre
+                              Width: =300
+                              X: =964
+                              Y: =27
+                              FontColor: =gPal.Encre
+                        - TextCanvas7_1:
+                            Control: Text@0.0.51
+                            Properties:
+                              Align: |-
+                                ='TextCanvas.Align'.End
+                              Height: =26
+                              Text: =ThisItem.Date
+                              Width: =107
+                              X: =1157
+                              Y: =62
+                              FontColor: =gPal.Encre
+                  - TextCanvas5:
+                      Control: Text@0.0.51
+                      Properties:
+                        Text: |-
+                          ="Remarques"
+                        X: =13
+                        Y: =9
+                        FontColor: =gPal.Encre
+            - BottomContainer1_1:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =gPal.Fond
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =16
+                  LayoutWrap: =true
+                  PaddingBottom: =2
+                  PaddingLeft: =2
+                  PaddingRight: =2
+                  PaddingTop: =2
+                Children:
+                  - Cont_Form_1:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        Fill: =gPal.Surface
+                        FillPortions: =7
+                        LayoutDirection: =LayoutDirection.Vertical
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Visible: =If(ViewPdf,false,true)
+                        Width: =If(ViewPdf,0,500)
+                      Children:
+                        - F_Room_1:
+                            Control: Form@2.4.4
+                            Layout: Vertical
+                            Properties:
+                              DataSource: |-
+                                ='HEL-ISE'
+                              DefaultMode: =If(var_Edit,FormMode.Edit,FormMode.View)
+                            Children:
+                              - Titre_DataCard2_1:
+                                  Control: TypedDataCard@1.0.8
+                                  Variant: TextualView
+                                  IsLocked: true
+                                  Properties:
+                                    DataField: |-
+                                      ="Title"
+                                    Default: =ThisItem.Titre
+                                    DisplayName: |-
+                                      =DataSourceInfo([@'HEL-ISE'],DataSourceInfo.DisplayName,Titre)
+                                    Required: =false
+                                    Width: =306
+                                    X: =0
+                                    Y: =0
+                                  Children:
+                                    - DataCardKey42_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldName
+                                        Properties:
+                                          Height: =22
+                                          Text: =Parent.DisplayName
+                                          Weight: |-
+                                            ='TextCanvas.Weight'.Semibold
+                                          Width: =Parent.Width - 48
+                                          Wrap: =false
+                                          X: =24
+                                          Y: =10
+                                          FontColor: =gPal.Encre
+                                    - DataCardValue42_1:
+                                        Control: TextInput@0.0.54
+                                        MetadataKey: FieldValue
+                                        Properties:
+                                          AccessibleLabel: =Parent.DisplayName
+                                          DisplayMode: =DisplayMode.View
+                                          Mode: |-
+                                            ="'TextInputCanvas.Mode'.TextInputModeSingleLine"
+                                          Required: =Parent.Required
+                                          ValidationState: |-
+                                            =If(IsBlank(Parent.Error), "None", "Error")
+                                          Value: =Parent.Default
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardKey42_1.Y + DataCardKey42_1.Height + 4
+                              - "Nom local_DataCard1_1":
+                                  Control: TypedDataCard@1.0.8
+                                  Variant: TextualEdit
+                                  IsLocked: true
+                                  Properties:
+                                    DataField: |-
+                                      ="field_8"
+                                    Default: |-
+                                      =ThisItem.'Nom local'
+                                    DisplayName: |-
+                                      =DataSourceInfo([@'HEL-ISE'],DataSourceInfo.DisplayName,'Nom local')
+                                    MaxLength: |-
+                                      =DataSourceInfo([@'HEL-ISE'], DataSourceInfo.MaxLength, 'Nom local')
+                                    Required: =false
+                                    Update: =DataCardValue39_1.Value
+                                    Width: =306
+                                    X: =1
+                                    Y: =0
+                                  Children:
+                                    - StarVisible21_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldRequired
+                                        Properties:
+                                          Align: |-
+                                            ='TextCanvas.Align'.Center
+                                          Height: =30
+                                          Text: |-
+                                            ="*"
+                                          Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =30
+                                          Y: =DataCardKey39_1.Y
+                                          FontColor: =gPal.Encre
+                                    - DataCardKey39_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldName
+                                        Properties:
+                                          Height: =22
+                                          Text: =Parent.DisplayName
+                                          Weight: |-
+                                            ='TextCanvas.Weight'.Semibold
+                                          Width: =Parent.Width - 48
+                                          Wrap: =false
+                                          X: =24
+                                          Y: =10
+                                          FontColor: =gPal.Encre
+                                    - DataCardValue39_1:
+                                        Control: TextInput@0.0.54
+                                        MetadataKey: FieldValue
+                                        Properties:
+                                          AccessibleLabel: =Parent.DisplayName
+                                          DisplayMode: =Parent.DisplayMode
+                                          Mode: |-
+                                            ="'TextInputCanvas.Mode'.TextInputModeSingleLine"
+                                          Required: =Parent.Required
+                                          ValidationState: |-
+                                            =If(IsBlank(Parent.Error), "None", "Error")
+                                          Value: =Parent.Default
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardKey39_1.Y + DataCardKey39_1.Height + 4
+                                    - ErrorMessage21_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: ErrorMessage
+                                        Properties:
+                                          Height: =30
+                                          Text: =Parent.Error
+                                          Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardValue39_1.Y + DataCardValue39_1.Height
+                                          FontColor: =gPal.Encre
+                              - Service_DataCard1_1:
+                                  Control: TypedDataCard@1.0.8
+                                  Variant: TextualEdit
+                                  IsLocked: true
+                                  Properties:
+                                    DataField: |-
+                                      ="field_9"
+                                    Default: =ThisItem.Service
+                                    DisplayName: |-
+                                      =DataSourceInfo([@'HEL-ISE'],DataSourceInfo.DisplayName,Service)
+                                    MaxLength: |-
+                                      =DataSourceInfo([@'HEL-ISE'], DataSourceInfo.MaxLength, Service)
+                                    Required: =false
+                                    Update: =DataCardValue40_1.Value
+                                    Width: =306
+                                    X: =2
+                                    Y: =0
+                                  Children:
+                                    - StarVisible22_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldRequired
+                                        Properties:
+                                          Align: |-
+                                            ='TextCanvas.Align'.Center
+                                          Height: =30
+                                          Text: |-
+                                            ="*"
+                                          Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =30
+                                          Y: =DataCardKey40_1.Y
+                                          FontColor: =gPal.Encre
+                                    - DataCardKey40_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldName
+                                        Properties:
+                                          Height: =22
+                                          Text: =Parent.DisplayName
+                                          Weight: |-
+                                            ='TextCanvas.Weight'.Semibold
+                                          Width: =Parent.Width - 48
+                                          Wrap: =false
+                                          X: =24
+                                          Y: =10
+                                          FontColor: =gPal.Encre
+                                    - DataCardValue40_1:
+                                        Control: TextInput@0.0.54
+                                        MetadataKey: FieldValue
+                                        Properties:
+                                          AccessibleLabel: =Parent.DisplayName
+                                          DisplayMode: =Parent.DisplayMode
+                                          Mode: |-
+                                            ="'TextInputCanvas.Mode'.TextInputModeSingleLine"
+                                          Required: =Parent.Required
+                                          ValidationState: |-
+                                            =If(IsBlank(Parent.Error), "None", "Error")
+                                          Value: =Parent.Default
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardKey40_1.Y + DataCardKey40_1.Height + 4
+                                    - ErrorMessage22_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: ErrorMessage
+                                        Properties:
+                                          Height: =30
+                                          Text: =Parent.Error
+                                          Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardValue40_1.Y + DataCardValue40_1.Height
+                                          FontColor: =gPal.Encre
+                              - DataCard1_1:
+                                  Control: TypedDataCard@1.0.8
+                                  Variant: BlankCard
+                                  Properties:
+                                    Height: =14
+                                    Width: =918
+                                    X: =0
+                                    Y: =1
+                              - Surface_DataCard1_1:
+                                  Control: TypedDataCard@1.0.8
+                                  Variant: NumberEdit
+                                  IsLocked: true
+                                  Properties:
+                                    DataField: |-
+                                      ="field_12"
+                                    Default: =ThisItem.Surface
+                                    DisplayName: |-
+                                      =DataSourceInfo([@'HEL-ISE'],DataSourceInfo.DisplayName,Surface)
+                                    Required: =false
+                                    Update: =Value(DataCardValue41_1.Value)
+                                    Width: =306
+                                    X: =0
+                                    Y: =2
+                                  Children:
+                                    - StarVisible36_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldRequired
+                                        Properties:
+                                          Align: |-
+                                            ='TextCanvas.Align'.Center
+                                          Height: =30
+                                          Text: |-
+                                            ="*"
+                                          Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =30
+                                          Y: =DataCardKey41_1.Y
+                                          FontColor: =gPal.Encre
+                                    - DataCardKey41_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldName
+                                        Properties:
+                                          Height: =22
+                                          Text: =Parent.DisplayName
+                                          Weight: |-
+                                            ='TextCanvas.Weight'.Semibold
+                                          Width: =Parent.Width - 48
+                                          Wrap: =false
+                                          X: =24
+                                          Y: =10
+                                          FontColor: =gPal.Encre
+                                    - DataCardValue41_1:
+                                        Control: NumberInput@2.9.12
+                                        MetadataKey: FieldValue
+                                        Properties:
+                                          AccessibleLabel: =Parent.DisplayName
+                                          DisplayMode: =Parent.DisplayMode
+                                          Max: =Blank()
+                                          Min: =Blank()
+                                          Precision: |-
+                                            ='NumberInput.Precision'.'2'
+                                          ValidationState: |-
+                                            =If(IsBlank(Parent.Error), "None", "Error")
+                                          Value: =Parent.Default
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardKey41_1.Y + DataCardKey41_1.Height + 4
+                                    - ErrorMessage36_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: ErrorMessage
+                                        Properties:
+                                          Height: =30
+                                          Text: =Parent.Error
+                                          Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardValue41_1.Y + DataCardValue41_1.Height
+                                          FontColor: =gPal.Encre
+                              - Périmètre_DataCard1_1:
+                                  Control: TypedDataCard@1.0.8
+                                  Variant: NumberEdit
+                                  IsLocked: true
+                                  Properties:
+                                    DataField: |-
+                                      ="field_13"
+                                    Default: |-
+                                      =ThisItem.Périmètre
+                                    DisplayName: |-
+                                      =DataSourceInfo([@'HEL-ISE'],DataSourceInfo.DisplayName,Périmètre)
+                                    Required: =false
+                                    Update: =Value(DataCardValue50_1.Value)
+                                    Width: =306
+                                    X: =1
+                                    Y: =2
+                                  Children:
+                                    - StarVisible43_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldRequired
+                                        Properties:
+                                          Align: |-
+                                            ='TextCanvas.Align'.Center
+                                          Height: =30
+                                          Text: |-
+                                            ="*"
+                                          Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =30
+                                          Y: =DataCardKey50_1.Y
+                                          FontColor: =gPal.Encre
+                                    - DataCardKey50_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldName
+                                        Properties:
+                                          Height: =22
+                                          Text: =Parent.DisplayName
+                                          Weight: |-
+                                            ='TextCanvas.Weight'.Semibold
+                                          Width: =Parent.Width - 48
+                                          Wrap: =false
+                                          X: =24
+                                          Y: =10
+                                          FontColor: =gPal.Encre
+                                    - DataCardValue50_1:
+                                        Control: NumberInput@2.9.12
+                                        MetadataKey: FieldValue
+                                        Properties:
+                                          AccessibleLabel: =Parent.DisplayName
+                                          DisplayMode: =Parent.DisplayMode
+                                          Max: =Blank()
+                                          Min: =Blank()
+                                          ValidationState: |-
+                                            =If(IsBlank(Parent.Error), "None", "Error")
+                                          Value: =Parent.Default
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardKey50_1.Y + DataCardKey50_1.Height + 4
+                                    - ErrorMessage43_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: ErrorMessage
+                                        Properties:
+                                          Height: =30
+                                          Text: =Parent.Error
+                                          Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardValue50_1.Y + DataCardValue50_1.Height
+                                          FontColor: =gPal.Encre
+                              - "Hauteur Sous plafond_DataCard1_1":
+                                  Control: TypedDataCard@1.0.8
+                                  Variant: NumberEdit
+                                  IsLocked: true
+                                  Properties:
+                                    DataField: |-
+                                      ="HauteurSousplafond"
+                                    Default: |-
+                                      =ThisItem.'Hauteur Sous plafond'
+                                    DisplayName: |-
+                                      =DataSourceInfo([@'HEL-ISE'],DataSourceInfo.DisplayName,'Hauteur Sous plafond')
+                                    Required: =false
+                                    Update: =Value(DataCardValue46_1.Value)
+                                    Width: =306
+                                    X: =2
+                                    Y: =2
+                                  Children:
+                                    - StarVisible39_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldRequired
+                                        Properties:
+                                          Align: |-
+                                            ='TextCanvas.Align'.Center
+                                          Height: =30
+                                          Text: |-
+                                            ="*"
+                                          Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =30
+                                          Y: =DataCardKey46_1.Y
+                                          FontColor: =gPal.Encre
+                                    - DataCardKey46_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldName
+                                        Properties:
+                                          Height: =22
+                                          Text: =Parent.DisplayName
+                                          Weight: |-
+                                            ='TextCanvas.Weight'.Semibold
+                                          Width: =Parent.Width - 48
+                                          Wrap: =false
+                                          X: =24
+                                          Y: =10
+                                          FontColor: =gPal.Encre
+                                    - DataCardValue46_1:
+                                        Control: NumberInput@2.9.12
+                                        MetadataKey: FieldValue
+                                        Properties:
+                                          AccessibleLabel: =Parent.DisplayName
+                                          DisplayMode: =Parent.DisplayMode
+                                          Max: =Blank()
+                                          Min: =Blank()
+                                          Precision: |-
+                                            ='NumberInput.Precision'.'2'
+                                          ValidationState: |-
+                                            =If(IsBlank(Parent.Error), "None", "Error")
+                                          Value: =Parent.Default
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardKey46_1.Y + DataCardKey46_1.Height + 4
+                                    - ErrorMessage39_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: ErrorMessage
+                                        Properties:
+                                          Height: =30
+                                          Text: =Parent.Error
+                                          Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardValue46_1.Y + DataCardValue46_1.Height
+                                          FontColor: =gPal.Encre
+                              - "Degré de protection incendie_DataCard1_1":
+                                  Control: TypedDataCard@1.0.8
+                                  Variant: ComboBoxEdit
+                                  IsLocked: true
+                                  Properties:
+                                    DataField: |-
+                                      ="Degr_x00e9_deprotectionincendie"
+                                    Default: |-
+                                      =ThisItem.'Degré de protection incendie'
+                                    DisplayName: |-
+                                      =DataSourceInfo([@'HEL-ISE'],DataSourceInfo.DisplayName,'Degré de protection incendie')
+                                    Required: =false
+                                    Update: =DataCardValue44_1.Selected
+                                    Width: =306
+                                    X: =0
+                                    Y: =3
+                                  Children:
+                                    - StarVisible37_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldRequired
+                                        Properties:
+                                          Align: |-
+                                            ='TextCanvas.Align'.Center
+                                          Height: =20
+                                          Text: |-
+                                            ="*"
+                                          Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =30
+                                          Y: =DataCardKey44_1.Y
+                                          FontColor: =gPal.Encre
+                                    - DataCardKey44_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldName
+                                        Properties:
+                                          Height: =22
+                                          Text: =Parent.DisplayName
+                                          Weight: |-
+                                            ='TextCanvas.Weight'.Semibold
+                                          Width: =Parent.Width - 48
+                                          Wrap: =false
+                                          X: =24
+                                          Y: =10
+                                          FontColor: =gPal.Encre
+                                    - DataCardValue44_1:
+                                        Control: ComboBox@0.0.51
+                                        MetadataKey: FieldValue
+                                        Properties:
+                                          AccessibleLabel: =Parent.DisplayName
+                                          DefaultSelectedItems: |-
+                                            =[Parent.Default]
+                                          DisplayMode: =Parent.DisplayMode
+                                          Items: |-
+                                            =Choices([@'HEL-ISE'].'Degré de protection incendie')
+                                          Required: =Parent.Required
+                                          ValidationState: |-
+                                            =If(IsBlank(Parent.Error), "None", "Error")
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardKey44_1.Y + DataCardKey44_1.Height + 4
+                                    - ErrorMessage37_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: ErrorMessage
+                                        Properties:
+                                          Height: =30
+                                          Text: =Parent.Error
+                                          Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardValue44_1.Y + DataCardValue44_1.Height
+                                          FontColor: =gPal.Encre
+                              - "Degré de protection électrique_DataCard1_1":
+                                  Control: TypedDataCard@1.0.8
+                                  Variant: ComboBoxEdit
+                                  IsLocked: true
+                                  Properties:
+                                    DataField: |-
+                                      ="Degr_x00e9_deprotection_x00e9_le"
+                                    Default: |-
+                                      =ThisItem.'Degré de protection électrique'
+                                    DisplayName: |-
+                                      =DataSourceInfo([@'HEL-ISE'],DataSourceInfo.DisplayName,'Degré de protection électrique')
+                                    Required: =false
+                                    Update: =DataCardValue45_1.Selected
+                                    Width: =306
+                                    X: =1
+                                    Y: =3
+                                  Children:
+                                    - StarVisible38_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldRequired
+                                        Properties:
+                                          Align: |-
+                                            ='TextCanvas.Align'.Center
+                                          Height: =20
+                                          Text: |-
+                                            ="*"
+                                          Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =30
+                                          Y: =DataCardKey45_1.Y
+                                          FontColor: =gPal.Encre
+                                    - DataCardKey45_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldName
+                                        Properties:
+                                          Height: =22
+                                          Text: =Parent.DisplayName
+                                          Weight: |-
+                                            ='TextCanvas.Weight'.Semibold
+                                          Width: =Parent.Width - 48
+                                          Wrap: =false
+                                          X: =24
+                                          Y: =10
+                                          FontColor: =gPal.Encre
+                                    - DataCardValue45_1:
+                                        Control: ComboBox@0.0.51
+                                        MetadataKey: FieldValue
+                                        Properties:
+                                          AccessibleLabel: =Parent.DisplayName
+                                          DefaultSelectedItems: |-
+                                            =[Parent.Default]
+                                          DisplayMode: =Parent.DisplayMode
+                                          Items: |-
+                                            =Choices([@'HEL-ISE'].'Degré de protection électrique')
+                                          Required: =Parent.Required
+                                          ValidationState: |-
+                                            =If(IsBlank(Parent.Error), "None", "Error")
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardKey45_1.Y + DataCardKey45_1.Height + 4
+                                    - ErrorMessage38_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: ErrorMessage
+                                        Properties:
+                                          Height: =30
+                                          Text: =Parent.Error
+                                          Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardValue45_1.Y + DataCardValue45_1.Height
+                                          FontColor: =gPal.Encre
+                              - Amiante_DataCard1_1:
+                                  Control: TypedDataCard@1.0.8
+                                  Variant: ComboBoxEdit
+                                  IsLocked: true
+                                  Properties:
+                                    DataField: |-
+                                      ="Amiante"
+                                    Default: =ThisItem.Amiante
+                                    DisplayName: |-
+                                      =DataSourceInfo([@'HEL-ISE'],DataSourceInfo.DisplayName,Amiante)
+                                    Required: =false
+                                    Update: =DataCardValue51_1.Selected
+                                    Width: =306
+                                    X: =2
+                                    Y: =3
+                                  Children:
+                                    - StarVisible44_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldRequired
+                                        Properties:
+                                          Align: |-
+                                            ='TextCanvas.Align'.Center
+                                          Height: =20
+                                          Text: |-
+                                            ="*"
+                                          Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =30
+                                          Y: =DataCardKey51_1.Y
+                                          FontColor: =gPal.Encre
+                                    - DataCardKey51_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldName
+                                        Properties:
+                                          Height: =22
+                                          Text: =Parent.DisplayName
+                                          Weight: |-
+                                            ='TextCanvas.Weight'.Semibold
+                                          Width: =Parent.Width - 48
+                                          Wrap: =false
+                                          X: =24
+                                          Y: =10
+                                          FontColor: =gPal.Encre
+                                    - DataCardValue51_1:
+                                        Control: ComboBox@0.0.51
+                                        MetadataKey: FieldValue
+                                        Properties:
+                                          AccessibleLabel: =Parent.DisplayName
+                                          DefaultSelectedItems: |-
+                                            =[Parent.Default]
+                                          DisplayMode: =Parent.DisplayMode
+                                          Items: |-
+                                            =Choices([@'HEL-ISE'].Amiante)
+                                          Required: =Parent.Required
+                                          ValidationState: |-
+                                            =If(IsBlank(Parent.Error), "None", "Error")
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardKey51_1.Y + DataCardKey51_1.Height + 4
+                                    - ErrorMessage44_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: ErrorMessage
+                                        Properties:
+                                          Height: =30
+                                          Text: =Parent.Error
+                                          Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardValue51_1.Y + DataCardValue51_1.Height
+                                          FontColor: =gPal.Encre
+                              - "Type de local_DataCard1_1":
+                                  Control: TypedDataCard@1.0.8
+                                  Variant: ComboBoxEdit
+                                  IsLocked: true
+                                  Properties:
+                                    DataField: |-
+                                      ="Typedelocal"
+                                    Default: |-
+                                      =ThisItem.'Type de local'
+                                    DisplayName: |-
+                                      =DataSourceInfo([@'HEL-ISE'],DataSourceInfo.DisplayName,'Type de local')
+                                    Required: =false
+                                    Update: =DataCardValue48_1.Selected
+                                    Width: =306
+                                    X: =0
+                                    Y: =4
+                                  Children:
+                                    - StarVisible41_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldRequired
+                                        Properties:
+                                          Align: |-
+                                            ='TextCanvas.Align'.Center
+                                          Height: =20
+                                          Text: |-
+                                            ="*"
+                                          Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =30
+                                          Y: =DataCardKey48_1.Y
+                                          FontColor: =gPal.Encre
+                                    - DataCardKey48_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldName
+                                        Properties:
+                                          Height: =22
+                                          Text: =Parent.DisplayName
+                                          Weight: |-
+                                            ='TextCanvas.Weight'.Semibold
+                                          Width: =Parent.Width - 48
+                                          Wrap: =false
+                                          X: =24
+                                          Y: =10
+                                          FontColor: =gPal.Encre
+                                    - DataCardValue48_1:
+                                        Control: ComboBox@0.0.51
+                                        MetadataKey: FieldValue
+                                        Properties:
+                                          AccessibleLabel: =Parent.DisplayName
+                                          DefaultSelectedItems: |-
+                                            =[Parent.Default]
+                                          DisplayMode: =Parent.DisplayMode
+                                          Items: |-
+                                            =Choices([@'HEL-ISE'].'Type de local')
+                                          Required: =Parent.Required
+                                          ValidationState: |-
+                                            =If(IsBlank(Parent.Error), "None", "Error")
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardKey48_1.Y + DataCardKey48_1.Height + 4
+                                    - ErrorMessage41_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: ErrorMessage
+                                        Properties:
+                                          Height: =30
+                                          Text: =Parent.Error
+                                          Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardValue48_1.Y + DataCardValue48_1.Height
+                                          FontColor: =gPal.Encre
+                              - "Type de Sol_DataCard1_1":
+                                  Control: TypedDataCard@1.0.8
+                                  Variant: ComboBoxEdit
+                                  IsLocked: true
+                                  Properties:
+                                    DataField: |-
+                                      ="TypedeSol"
+                                    Default: |-
+                                      =ThisItem.'Type de Sol'
+                                    DisplayName: |-
+                                      =DataSourceInfo([@'HEL-ISE'],DataSourceInfo.DisplayName,'Type de Sol')
+                                    Required: =false
+                                    Update: =DataCardValue49_1.Selected
+                                    Width: =306
+                                    X: =1
+                                    Y: =4
+                                  Children:
+                                    - StarVisible42_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldRequired
+                                        Properties:
+                                          Align: |-
+                                            ='TextCanvas.Align'.Center
+                                          Height: =20
+                                          Text: |-
+                                            ="*"
+                                          Visible: =And(Parent.Required, Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =30
+                                          Y: =DataCardKey49_1.Y
+                                          FontColor: =gPal.Encre
+                                    - DataCardKey49_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: FieldName
+                                        Properties:
+                                          Height: =22
+                                          Text: =Parent.DisplayName
+                                          Weight: |-
+                                            ='TextCanvas.Weight'.Semibold
+                                          Width: =Parent.Width - 48
+                                          Wrap: =false
+                                          X: =24
+                                          Y: =10
+                                          FontColor: =gPal.Encre
+                                    - DataCardValue49_1:
+                                        Control: ComboBox@0.0.51
+                                        MetadataKey: FieldValue
+                                        Properties:
+                                          AccessibleLabel: =Parent.DisplayName
+                                          DefaultSelectedItems: |-
+                                            =[Parent.Default]
+                                          DisplayMode: =Parent.DisplayMode
+                                          Items: |-
+                                            =Choices([@'HEL-ISE'].'Type de Sol')
+                                          Required: =Parent.Required
+                                          ValidationState: |-
+                                            =If(IsBlank(Parent.Error), "None", "Error")
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardKey49_1.Y + DataCardKey49_1.Height + 4
+                                    - ErrorMessage42_1:
+                                        Control: Text@0.0.51
+                                        MetadataKey: ErrorMessage
+                                        Properties:
+                                          Height: =30
+                                          Text: =Parent.Error
+                                          Visible: =And(!IsBlank(Parent.Error), Parent.DisplayMode=DisplayMode.Edit)
+                                          Width: =Parent.Width - 48
+                                          X: =24
+                                          Y: =DataCardValue49_1.Y + DataCardValue49_1.Height
+                                          FontColor: =gPal.Encre
+      - Icon5_6:
+          Control: Image@2.2.3
+          Properties:
+            X: =1211
+            Y: =685
+            Height: =58
+            Visible: =If(ViewPdf=true,false,var_Edit)
+            Image: |-
+              =IcoSvg("enregistrer", gPal.HxPicto, gAnim)
+            PaddingTop: =Min(Self.Width, Self.Height) * 0.22
+            PaddingBottom: =Min(Self.Width, Self.Height) * 0.22
+            PaddingLeft: =Min(Self.Width, Self.Height) * 0.22
+            PaddingRight: =Min(Self.Width, Self.Height) * 0.22
+            Fill: =gPal.Transparent
+            AccessibleLabel: |-
+              ="Enregistrer"
+            OnSelect: |-
+              =SubmitForm(F_Room_1);Set(var_Edit,false)
+            HoverFill: =gPal.Voile
+            PressedFill: =gPal.VoileAppui
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            FocusedBorderColor: =gPal.Marque
+            FocusedBorderThickness: =3
+            TabIndex: =0
+            Tooltip: |-
+              ="Enregistrer"
+      - Ic_Edit_1:
+          Control: Image@2.2.3
+          Properties:
+            X: =1275
+            Y: =685
+            Width: =63
+            Height: =53
+            Visible: =If(ViewPdf=true,false,!var_Edit)
+            Image: |-
+              =IcoSvg("modifier", gPal.HxPicto, gAnim)
+            PaddingTop: =Min(Self.Width, Self.Height) * 0.22
+            PaddingBottom: =Min(Self.Width, Self.Height) * 0.22
+            PaddingLeft: =Min(Self.Width, Self.Height) * 0.22
+            PaddingRight: =Min(Self.Width, Self.Height) * 0.22
+            Fill: =gPal.Transparent
+            AccessibleLabel: |-
+              ="Modifier"
+            OnSelect: =Set(var_Edit,true)
+            HoverFill: =gPal.Voile
+            PressedFill: =gPal.VoileAppui
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            FocusedBorderColor: =gPal.Marque
+            FocusedBorderThickness: =3
+            TabIndex: =0
+            Tooltip: |-
+              ="Modifier"
+      - Ic_Cancel_1:
+          Control: Image@2.2.3
+          Properties:
+            X: =1275
+            Y: =690
+            Width: =63
+            Height: =53
+            Visible: =If(ViewPdf=true,false,var_Edit)
+            Image: |-
+              =IcoSvg("annuler", gPal.HxPicto, gAnim)
+            PaddingTop: =Min(Self.Width, Self.Height) * 0.22
+            PaddingBottom: =Min(Self.Width, Self.Height) * 0.22
+            PaddingLeft: =Min(Self.Width, Self.Height) * 0.22
+            PaddingRight: =Min(Self.Width, Self.Height) * 0.22
+            Fill: =gPal.Transparent
+            AccessibleLabel: |-
+              ="Annuler"
+            OnSelect: =Set(var_Edit,false)
+            HoverFill: =gPal.Voile
+            PressedFill: =gPal.VoileAppui
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            FocusedBorderColor: =gPal.Marque
+            FocusedBorderThickness: =3
+            TabIndex: =0
+            Tooltip: |-
+              ="Annuler"

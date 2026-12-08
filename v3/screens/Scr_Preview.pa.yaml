@@ -1,0 +1,344 @@
+Screens:
+  Scr_Preview:
+    Properties:
+      Height: =794
+      OnVisible: |-
+        =UpdateContext({NumeroDeRequete: Coalesce(First(Sort('Heloise - Room Change Request', ID, SortOrder.Descending)).ID, 0) + 1});
+        UpdateContext({numEnForme: Text(NumeroDeRequete, "0000")});
+        UpdateContext({nameOfFile: "HELO-ISE-" & T_NumRaison.Text & "-" & numEnForme & ".pdf"})
+      Width: =1123
+      Fill: =gPal.Fond
+    Children:
+      - Cont_Pdf:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            Height: =794
+            Width: =1123
+          Children:
+            - Cont_Titre_2:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =gPal.Marque
+                  BorderThickness: =1
+                  Height: =63
+                  Width: =1123
+                Children:
+                  - Image1_6:
+                      Control: Image@2.2.3
+                      Properties:
+                        Fill: =gPal.Surface
+                        Height: =63
+                        Image: =Helora
+                        Width: =224
+                  - Label3_4:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =gPal.Marque
+                        Fill: =gPal.Surface
+                        Font: |-
+                          =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =48
+                        Size: =24
+                        Text: |-
+                          ="Inventaire des locaux · modification"
+                        Underline: =true
+                        Width: =583
+                        X: =310
+                        Y: =7
+            - Container4_1:
+                Control: GroupContainer@1.5.0
+                Variant: ManualLayout
+                Properties:
+                  BorderColor: =gPal.Marque
+                  BorderThickness: =1
+                  Fill: =ColorFade(gPal.Accent, -0.9)
+                  Height: =120
+                  Width: =1123
+                  Y: =74
+                Children:
+                  - L_UserMail_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =gPal.Marque
+                        Text: |-
+                          ='Utilisateursd’Office365'.MyProfile().DisplayName & " | " & 'Utilisateursd’Office365'.MyProfile().Mail
+                        Width: =427
+                        X: =12
+                        Y: =5
+                  - L_Date_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Height: =0
+                        Text: |-
+                          =date
+                          //DateValue(Now())
+                        Width: =146
+                        X: =667
+                        Y: =5
+                        Color: =gPal.Encre
+                  - Label3_3:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Color: =gPal.Marque
+                        Height: =27
+                        Text: |-
+                          =LookUp('Liste des projets',Nom=(Substitute(L_Date_2.Text,"N° Dossier: BIM-","")),NumFM)&" | "&DropD_Raison.SelectedText.Value
+                        Width: =694
+                        X: =422
+                        Y: =79
+                  - L_UserMail_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =gPal.Marque
+                        Text: |-
+                          ='Utilisateursd’Office365'.MyProfile().OfficeLocation
+                        Width: =272
+                        X: =12
+                        Y: =39
+                  - L_UserMail_3:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =gPal.Marque
+                        Height: =27
+                        Size: =12
+                        Text: |-
+                          ='Utilisateursd’Office365'.MyProfile().Department
+                        Width: =479
+                        X: =12
+                        Y: =79
+                  - L_Date_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Color: =gPal.Marque
+                        Height: =34
+                        Text: |-
+                          ="N° Dossier: "& T_NumRaison.Text
+                        Width: =516
+                        X: =601
+                        Y: =45
+                  - L_Date_3:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Color: =gPal.Marque
+                        Text: |-
+                          ="Change ID: "& nameOfFile
+                        Width: =557
+                        X: =565
+                        Y: =5
+            - Table3:
+                Control: Table@1.0.278
+                Properties:
+                  EnableRangeSelection: |-
+                    ='PowerAppsOneGrid.EnableRangeSelection'.Disable
+                  EnableSorting: |-
+                    ='PowerAppsOneGrid.EnableSorting'.Disable
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontSize: =18
+                  HeaderFont: =Font.Arial
+                  HeaderFontColor: =gPal.Marque
+                  HeaderFontWeight: =FontWeight.Lighter
+                  Height: =582
+                  Items: =matable
+                  ReflowBehavior: |-
+                    ='PowerAppsOneGrid.ReflowBehavior'.Reflow
+                  ShowFooter: |-
+                    ="non"
+                  Width: =1123
+                  Y: =211
+                Children:
+                  - Nr1:
+                      Control: TableDataField@1.5.0
+                      Variant: textualColumn
+                      IsLocked: true
+                      Properties:
+                        FieldDisplayName: |-
+                          ="Nr"
+                        FieldName: |-
+                          ="Nr"
+                        FieldType: |-
+                          ="s"
+                        Order: =2
+                  - Service_Obsolète1:
+                      Control: TableDataField@1.5.0
+                      Variant: textualColumn
+                      IsLocked: true
+                      Properties:
+                        FieldDisplayName: |-
+                          ="Service_Obsolète"
+                        FieldName: |-
+                          ="Service_Obsolète"
+                        FieldType: |-
+                          ="s"
+                        Order: =3
+                  - Nom_Obsolète1:
+                      Control: TableDataField@1.5.0
+                      Variant: textualColumn
+                      IsLocked: true
+                      Properties:
+                        FieldDisplayName: |-
+                          ="Nom_Obsolète"
+                        FieldName: |-
+                          ="Nom_Obsolète"
+                        FieldType: |-
+                          ="s"
+                        Order: =3
+                  - Nouveau_Nom1:
+                      Control: TableDataField@1.5.0
+                      Variant: textualColumn
+                      IsLocked: true
+                      Properties:
+                        FieldDisplayName: |-
+                          ="Nouveau_Nom"
+                        FieldName: |-
+                          ="Nouveau_Nom"
+                        FieldType: |-
+                          ="s"
+                        Order: =4
+                  - Nouveau_Service1:
+                      Control: TableDataField@1.5.0
+                      Variant: textualColumn
+                      IsLocked: true
+                      Properties:
+                        FieldDisplayName: |-
+                          ="Nouveau_Service"
+                        FieldName: |-
+                          ="Nouveau_Service"
+                        FieldType: |-
+                          ="s"
+                        Order: =5
+      - Ic_Save:
+          Control: Image@2.2.3
+          Properties:
+            X: =1062
+            Y: =9
+            Width: =49
+            Height: =48
+            Image: |-
+              =IcoSvg("enregistrer", gPal.HxPicto, gAnim)
+            PaddingTop: =Min(Self.Width, Self.Height) * 0.22
+            PaddingBottom: =Min(Self.Width, Self.Height) * 0.22
+            PaddingLeft: =Min(Self.Width, Self.Height) * 0.22
+            PaddingRight: =Min(Self.Width, Self.Height) * 0.22
+            Fill: =gPal.Transparent
+            AccessibleLabel: |-
+              ="Enregistrer"
+            OnSelect: |-
+              =If(
+                  !IsBlank(LookUp('Heloise - Room Change Request', Item_ID = numEnForme)),
+                  Notify("Le numéro " & numEnForme & " vient d'être attribué à une autre demande. Rouvrez l'aperçu.", NotificationType.Error),
+                  UpdateContext({ToPdf: PDF(Cont_Pdf, {Size: "A4", Orientation: "Landscape", ExpandContainers: true})});
+                  Clear(colErreursRCR);
+                  Set(
+                      gReq,
+                      IfError(
+                          Patch(
+                              'Heloise - Room Change Request',
+                              Defaults('Heloise - Room Change Request'),
+                              {Item_ID: numEnForme, Date: L_Date.Text, Emetteur: L_UserMail.Text, Raison: DropD_Raison.SelectedText.Value, 'Numéro de raison': T_NumRaison.Text, Site: MySite}
+                          ),
+                          Notify("Demande non créée, aucun local modifié. " & FirstError.Message, NotificationType.Error);
+                          Blank()
+                      )
+                  );
+                  If(
+                      !IsBlank(gReq),
+                      ForAll(
+                          G_2edit.AllItems,
+                          With(
+                              {
+                                  loc: LookUp('HEL-ISE', Titre = Body1.Text),
+                                  nom: If(CB_Local.SearchText = "", CB_Local.Selected.Value, CB_Local.SearchText),
+                                  svc: If(CB_Service.SearchText = "", CB_Service.Selected.Value, CB_Service.SearchText)
+                              },
+                              If(
+                                  IsBlank(loc),
+                                  Collect(colErreursRCR, {Local: Body1.Text, Motif: "Local introuvable dans HEL-ISE"}),
+                                  IfError(
+                                      Patch(
+                                          'HEL-ISE',
+                                          loc,
+                                          {
+                                              'Nom local': nom,
+                                              Service: svc,
+                                              Project_Info: {Id: LookUp('Liste des projets', Description = DropD_Raison.SelectedText.Value, ID), Value: Substitute(L_Date_2.Text, "N° Dossier: BIM-", "")}
+                                          }
+                                      );
+                                      Patch(
+                                          'Heloise - Room Change Request Details',
+                                          Defaults('Heloise - Room Change Request Details'),
+                                          {Id: NumeroDeRequete, ID_Request: numEnForme, Room_Number: Body1.Text, Room_Name: Title2.Text, Service_Name: Subtitle3.Text, Room_Projete: nom, Service_Projeté: svc, Site: MySite}
+                                      ),
+                                      Collect(colErreursRCR, {Local: Body1.Text, Motif: FirstError.Message})
+                                  )
+                              )
+                          )
+                      );
+                      If(
+                          !IsEmpty(colErreursRCR),
+                          Notify(CountRows(colErreursRCR) & " local(aux) en échec, récépissé non envoyé. Voir colErreursRCR.", NotificationType.Error),
+                          IfError(
+                              Send2sharepoint.Run({file: {name: nameOfFile, contentBytes: ToPdf}});
+                              Office365Outlook.SendEmailV2(
+                                  L_UserMail.Text,
+                                  "NoReply | NoraH | Récépissé de modification de locaux n° " & nameOfFile,
+                                  "Mesdames, Messieurs,<br><br> <br><br>Veuillez trouver en pièce jointe le récapitulatif de vos modifications, enregistrées dans l'inventaire des locaux HEL-ISE.<br><br><br><br> Pour la Gestion du patrimoine,<br><br>" & "Project & Facility Management" & "<br><br>" & "BIM TEAM<br><br>NoraH<br><br><br><br><br><br>",
+                                  {Attachments: Table({Name: nameOfFile, ContentBytes: ToPdf})}
+                              );
+                              Navigate(
+                                  Scr_Loading,
+                                  ScreenTransition.CoverRight,
+                                  {MySite: MySite, Pole: First(data2edit).Pôle, date: Text(Now(), "yyyymmdd"), nameOfFile: nameOfFile}
+                              ),
+                              Notify("Locaux modifiés, mais archivage PDF ou mail en échec. " & FirstError.Message, NotificationType.Error)
+                          )
+                      )
+                  )
+              )
+            HoverFill: =gPal.Voile
+            PressedFill: =gPal.VoileAppui
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            FocusedBorderColor: =gPal.Marque
+            FocusedBorderThickness: =3
+            TabIndex: =0
+            Tooltip: |-
+              ="Enregistrer"
+      - Ic_Back:
+          Control: Image@2.2.3
+          Properties:
+            X: =997
+            Y: =9
+            Width: =49
+            Height: =48
+            Image: |-
+              =IcoSvg("annuler", gPal.HxPicto, gAnim)
+            PaddingTop: =Min(Self.Width, Self.Height) * 0.22
+            PaddingBottom: =Min(Self.Width, Self.Height) * 0.22
+            PaddingLeft: =Min(Self.Width, Self.Height) * 0.22
+            PaddingRight: =Min(Self.Width, Self.Height) * 0.22
+            Fill: =gPal.Transparent
+            AccessibleLabel: |-
+              ="Annuler"
+            OnSelect: |-
+              =Navigate(Scr_modification,ScreenTransition.UnCoverRight,{EditMode:true})
+            HoverFill: =gPal.Voile
+            PressedFill: =gPal.VoileAppui
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            FocusedBorderColor: =gPal.Marque
+            FocusedBorderThickness: =3
+            TabIndex: =0
+            Tooltip: |-
+              ="Annuler"

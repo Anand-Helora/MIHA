@@ -1,0 +1,383 @@
+Screens:
+  Scr_Menu:
+    Properties:
+      Fill: =gPal.Fond
+      OnVisible: |-
+        =UpdateContext({locClic: Blank()});
+        If(IsBlank(gMenu), Set(gMenu, "locaux"));
+        If(!gInit, Set(gAnim, true); Set(gSombre, false); Set(gPal, PalClair); Set(gInit, true));
+        If(IsEmpty(colSites),
+            Concurrent(
+                ClearCollect(colPôles, 'Liste des pôles'),
+                ClearCollect(colSites, 'Liste des sites'),
+                ClearCollect(colBU, 'Helora - Business Units'),
+                ClearCollect(colPhase, 'Helora - Phases'),
+                ClearCollect(colTypeDocs, 'Helora - Types de documents'),
+                ClearCollect(colDiscAndTechniques, 'Helora - Disciplines et Techniques')
+            )
+        )
+    Children:
+      - mnu_conEntete:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =gPal.Marque
+            Height: =56
+            Width: =Parent.Width
+            FillPortions: =0
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutGap: =8
+            PaddingLeft: =16
+            PaddingRight: =12
+            DropShadow: =DropShadow.None
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            LayoutMinHeight: =56
+          Children:
+            - mnu_imgSigle:
+                Control: Image@2.2.3
+                Properties:
+                  Image: =HELORA_logo_sigle_neg
+                  Height: =32
+                  Width: =40
+                  AlignInContainer: =AlignInContainer.Center
+                  AccessibleLabel: |-
+                    ="Helora"
+                  TabIndex: =-1
+            - mnu_lblApp:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="NoraH"
+                  Color: =gPal.Blanc
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Size: =15
+                  Height: =56
+                  Width: =74
+                  PaddingLeft: =8
+            - mnu_lblFil:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Accueil  ›  " & LookUp(MenuSections, Cle = gMenu, Titre)
+                  Color: =gPal.SurMarque
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Height: =56
+                  FillPortions: =1
+                  LayoutMinWidth: =200
+                  Role: =TextRole.Heading1
+                  Live: =Live.Off
+            - mnu_txtRecherche:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  HintText: |-
+                    ="Code d'un local, ex. CHJ/A/N00/001"
+                  Default: |-
+                    =""
+                  Height: =32
+                  Width: =300
+                  AlignInContainer: =AlignInContainer.Center
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Fill: =gPal.Surface
+                  Color: =gPal.Encre
+                  BorderColor: =gPal.Surface
+                  HoverBorderColor: =gPal.Accent
+                  FocusedBorderColor: =gPal.Accent
+                  FocusedBorderThickness: =2
+                  RadiusTopLeft: =6
+                  RadiusTopRight: =6
+                  RadiusBottomLeft: =6
+                  RadiusBottomRight: =6
+                  PaddingLeft: =10
+                  AccessibleLabel: |-
+                    ="Rechercher un local par son code"
+                  OnChange: |-
+                    =If(Len(Self.Text) >= 3, Set(gRecherche, Self.Text); Navigate(Scr_Recherche, ScreenTransition.None))
+            - mnu_btnAnim:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    =IcoSvg("animation", gPal.HxBlanc, gAnim)
+                  Height: =40
+                  Width: =40
+                  PaddingTop: =9
+                  PaddingBottom: =9
+                  PaddingLeft: =9
+                  PaddingRight: =9
+                  AlignInContainer: =AlignInContainer.Center
+                  Fill: =gPal.Transparent
+                  HoverFill: =gPal.VoileClair
+                  PressedFill: =gPal.MarqueAppui
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  FocusedBorderColor: =gPal.Blanc
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: |-
+                    ="Animations activées ou désactivées"
+                  Tooltip: |-
+                    ="Activer ou réduire les animations"
+                  TabIndex: =0
+                  OnSelect: |-
+                    =Set(gAnim, !gAnim); Notify(If(gAnim, "Animations activées", "Animations réduites"), NotificationType.Information, 1500)
+            - mnu_btnTheme:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    =IcoSvg("theme", gPal.HxBlanc, gAnim)
+                  Height: =40
+                  Width: =40
+                  PaddingTop: =9
+                  PaddingBottom: =9
+                  PaddingLeft: =9
+                  PaddingRight: =9
+                  AlignInContainer: =AlignInContainer.Center
+                  Fill: =gPal.Transparent
+                  HoverFill: =gPal.VoileClair
+                  PressedFill: =gPal.MarqueAppui
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  FocusedBorderColor: =gPal.Blanc
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: |-
+                    ="Thème clair ou sombre"
+                  Tooltip: |-
+                    ="Basculer entre thème clair et sombre"
+                  TabIndex: =0
+                  OnSelect: |-
+                    =Set(gSombre, !gSombre); Set(gPal, If(gSombre, PalSombre, PalClair))
+      - mnu_galRail:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: |-
+              =SortByColumns(MenuSections, "Ordre")
+            X: =0
+            Y: =56
+            Width: =232
+            Height: =Parent.Height - 56
+            TemplateSize: =44
+            TemplatePadding: =0
+            Fill: =gPal.Surface
+            BorderColor: =gPal.Trait
+            BorderThickness: =0
+            ShowScrollbar: =false
+            AccessibleLabel: |-
+              ="Sections"
+            PaddingTop: =12
+          Children:
+            - mnu_rectRailFond:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =If(ThisItem.Cle = gMenu, gPal.Selection, gPal.Transparent)
+                  Height: =Parent.TemplateHeight
+                  Width: =Parent.TemplateWidth
+                  TabIndex: =-1
+            - mnu_lblRail:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Titre
+                  X: =56
+                  Height: =Parent.TemplateHeight
+                  Width: =Parent.TemplateWidth - 64
+                  Color: =If(ThisItem.Cle = gMenu, gPal.AccentTexte, gPal.Encre)
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  FontWeight: =If(ThisItem.Cle = gMenu, FontWeight.Semibold, FontWeight.Normal)
+                  TabIndex: =-1
+            - mnu_imgRail:
+                Control: Image@2.2.3
+                Properties:
+                  Image: =RailSvg(ThisItem.Ico, ThisItem.Cle = gMenu, gAnim, gPal.HxEncre2, gPal.HxAccentTexte, gPal.HxChaud)
+                  Height: =Parent.TemplateHeight
+                  Width: =Parent.TemplateWidth
+                  ImagePosition: =ImagePosition.Fill
+                  Fill: =gPal.Transparent
+                  HoverFill: =gPal.Voile
+                  PressedFill: =gPal.VoileAppui
+                  FocusedBorderColor: =gPal.Marque
+                  FocusedBorderThickness: =3
+                  AccessibleLabel: |-
+                    =ThisItem.Titre & If(ThisItem.Cle = gMenu, ", section ouverte", "")
+                  TabIndex: =0
+                  OnSelect: |-
+                    =Set(gMenu, ThisItem.Cle); UpdateContext({locClic: Blank()})
+      - mnu_rectRailBord:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =232
+            Y: =56
+            Width: =1
+            Height: =Parent.Height - 56
+            Fill: =gPal.Trait
+      - mnu_lblVersion:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="NoraH V3 · Helora BIM Support"
+            X: =20
+            Y: =Parent.Height - 40
+            Width: =200
+            Height: =28
+            Color: =gPal.Encre2
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+      - mnu_lblTitre:
+          Control: Label@2.5.1
+          Properties:
+            Text: =LookUp(MenuSections, Cle = gMenu, Titre)
+            X: =264
+            Y: =80
+            Width: =760
+            Height: =40
+            Color: =gPal.Encre
+            Font: |-
+              =Font.'Segoe UI'
+            FontWeight: =FontWeight.Semibold
+            Size: =18
+            Role: =TextRole.Heading1
+      - mnu_lblDesc:
+          Control: Label@2.5.1
+          Properties:
+            Text: =LookUp(MenuSections, Cle = gMenu, Desc)
+            X: =264
+            Y: =118
+            Width: =760
+            Height: =24
+            Color: =gPal.Encre2
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+      - mnu_galTuiles:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: |-
+              =SortByColumns(Filter(MenuEntrees, Sec = gMenu), "Ordre")
+            X: =264
+            Y: =160
+            Width: =1008
+            Height: =Parent.Height - 176
+            WrapCount: =3
+            TemplateSize: =160
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            AccessibleLabel: |-
+              =LookUp(MenuSections, Cle = gMenu, Titre) & ", modules"
+            Transition: =Transition.None
+          Children:
+            - mnu_imgTuileFond:
+                Control: Image@2.2.3
+                Properties:
+                  Height: =144
+                  Width: =320
+                  Fill: =gPal.Surface
+                  BorderColor: =gPal.Trait
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  TabIndex: =-1
+            - mnu_lblTuileTitre:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Titre
+                  X: =24
+                  Y: =70
+                  Height: =26
+                  Width: =272
+                  Color: =If(ThisItem.Pret, gPal.Encre, gPal.Encre2)
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Size: =13
+                  TabIndex: =-1
+            - mnu_lblTuileDesc:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =If(ThisItem.Pret, ThisItem.Desc, "Module en préparation")
+                  X: =24
+                  Y: =94
+                  Height: =24
+                  Width: =272
+                  Color: =gPal.Encre2
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  TabIndex: =-1
+            - mnu_lblTuileEtat:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="En préparation"
+                  X: =184
+                  Y: =18
+                  Height: =24
+                  Width: =116
+                  Align: =Align.Right
+                  Color: =gPal.Encre2
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Size: =9
+                  Visible: =!ThisItem.Pret
+                  TabIndex: =-1
+            - mnu_imgTuile:
+                Control: Image@2.2.3
+                Properties:
+                  Image: =TuileSvg(ThisItem.Ico, ThisItem.Ordre, ThisItem.Cle = locClic, gAnim, ThisItem.Pret, gPal.HxPicto, gPal.HxChaud, gPal.HxEncre2)
+                  Height: =144
+                  Width: =320
+                  ImagePosition: =ImagePosition.Fill
+                  Fill: =gPal.Transparent
+                  HoverFill: =gPal.Voile
+                  PressedFill: =gPal.VoileAppui
+                  BorderColor: =gPal.Transparent
+                  BorderThickness: =1
+                  HoverBorderColor: =gPal.Accent
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  FocusedBorderColor: =gPal.Marque
+                  FocusedBorderThickness: =3
+                  TabIndex: =If(ThisItem.Pret, 0, -1)
+                  DisplayMode: =If(ThisItem.Pret, DisplayMode.Edit, DisplayMode.Disabled)
+                  DisabledFill: =gPal.Transparent
+                  DisabledBorderColor: =gPal.Transparent
+                  AccessibleLabel: |-
+                    =ThisItem.Titre & If(ThisItem.Pret, ". " & ThisItem.Desc, ", en préparation") & If(ThisItem.Cible = "URL", ". Ouvre SharePoint dans un nouvel onglet", "")
+                  Tooltip: |-
+                    =If(ThisItem.Cible = "URL", "Ouvre SharePoint", "")
+                  OnSelect: |-
+                    =If(IsBlank(locClic),
+                        If(ThisItem.Cible = "URL",
+                            Launch(ThisItem.Url),
+                            UpdateContext({locClic: ThisItem.Cle})
+                        )
+                    )
+      - mnu_tmrNav:
+          Control: Timer@2.1.0
+          Properties:
+            Duration: =If(gAnim, 180, 1)
+            Start: =!IsBlank(locClic)
+            Visible: =false
+            AutoStart: =false
+            OnTimerEnd: |-
+              =With({c: LookUp(MenuEntrees, Cle = locClic)}, UpdateContext({locClic: Blank()}); Switch(c.Cible, "RECHERCHE", Navigate(Scr_Recherche, ScreenTransition.None), "ISE", Navigate(Scr_ISE, ScreenTransition.None), "HELOISE", Navigate(Scr_Home, ScreenTransition.None), "IMPORT", Navigate(Scr_Import, ScreenTransition.None), "EXTINCTEURS", Navigate(Scr_SIPP_Extincteur, ScreenTransition.None), "PLANS", Navigate(Scr_Prisme, ScreenTransition.None, {varMode: false, mode: "Vues"}), "CONSTATS", Navigate(Scr_Constat, ScreenTransition.None), "ENCODAGE", Navigate(Scr_Entretien_Encodage, ScreenTransition.None), "FICHE_ENTRETIEN", Navigate(Scr_Entretien_constat, ScreenTransition.None), "PRISME", Navigate(Scr_Prisme, ScreenTransition.None, {varMode: true}), "MASSE", Navigate(Scr_Creation_Bulk, ScreenTransition.None), "DOCS_ESSAI", Navigate(Screen2, ScreenTransition.None), "SITES", Navigate(Screen1, ScreenTransition.None)))

@@ -1,0 +1,1121 @@
+Screens:
+  Scr_Home:
+    Properties:
+      Fill: =gPal.Fond
+    Children:
+      - Container3:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            BorderColor: =gPal.Marque
+            BorderThickness: =1
+            Height: =592
+            Width: =1366
+            Y: =176
+          Children:
+            - G_POLE:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_OneTextVariant_ver5.0
+                Properties:
+                  BorderThickness: =1
+                  Height: =592
+                  Items: |-
+                    =Distinct('Liste des sites',Catégorie.Value)
+                  Width: =260
+                Children:
+                  - Title3:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =gPal.Encre
+                        Color: =gPal.Encre
+                        FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                        Height: =58
+                        OnSelect: =Select(Parent)
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =14
+                        Text: =ThisItem.Value
+                        VerticalAlign: =VerticalAlign.Top
+                        Width: =Parent.TemplateWidth - 86
+                        X: =17
+                        Y: =10
+                  - NextArrow3:
+                      Control: Image@2.2.3
+                      Properties:
+                        X: =178
+                        Y: =10
+                        Width: =61
+                        Height: =58
+                        Tooltip: |-
+                          ="Afficher les détails de l'élément"
+                        Image: |-
+                          =IcoSvg("suivant", gPal.HxPicto, gAnim)
+                        PaddingTop: =Min(Self.Width, Self.Height) * 0.22
+                        PaddingBottom: =Min(Self.Width, Self.Height) * 0.22
+                        PaddingLeft: =Min(Self.Width, Self.Height) * 0.22
+                        PaddingRight: =Min(Self.Width, Self.Height) * 0.22
+                        Fill: =gPal.Transparent
+                        AccessibleLabel: =Self.Tooltip
+                        OnSelect: =Select(Parent)
+                        HoverFill: =gPal.Voile
+                        PressedFill: =gPal.VoileAppui
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        FocusedBorderColor: =gPal.Marque
+                        FocusedBorderThickness: =3
+                        TabIndex: =0
+                  - Separator3:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =gPal.Surface
+                        Height: =8
+                        OnSelect: =Select(Parent)
+                        Width: =Parent.TemplateWidth
+                        Y: =Parent.TemplateHeight - Self.Height
+                  - Rectangle3:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =gPal.Accent
+                        Height: =Parent.TemplateHeight - Separator3.Height
+                        OnSelect: =Select(Parent)
+                        Visible: =ThisItem.IsSelected
+                        Width: =4
+            - Gallery6:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_OneTextVariant_ver5.0
+                Properties:
+                  BorderThickness: =2
+                  Height: =592
+                  Items: |-
+                    =Filter('Liste des sites','nom complèt'=G_Site.Selected.'nom complèt')
+                  TemplateSize: =592
+                  Width: =664
+                  X: =702
+                Children:
+                  - Title9:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =gPal.Encre
+                        Color: =gPal.Encre
+                        FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                        Height: =38
+                        OnSelect: =Select(Parent)
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =12
+                        Text: |-
+                          =ThisItem.'nom complèt'
+                        VerticalAlign: =VerticalAlign.Top
+                        Width: =546
+                        X: =9
+                        Y: =9
+                  - Separator9:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =gPal.Surface
+                        Height: =8
+                        OnSelect: =Select(Parent)
+                        Width: =Parent.TemplateWidth
+                        Y: =Parent.TemplateHeight - Self.Height
+                  - Rectangle9:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =gPal.Accent
+                        Height: =Parent.TemplateHeight - Separator9.Height
+                        OnSelect: =Select(Parent)
+                        Visible: =ThisItem.IsSelected
+                        Width: =4
+                  - Container1:
+                      Control: GroupContainer@1.5.0
+                      Variant: ManualLayout
+                      Properties:
+                        Height: =526
+                        Width: =643
+                        X: =4
+                        Y: =58
+                      Children:
+                        - G_Res_Site:
+                            Control: Gallery@2.15.0
+                            Variant: Vertical
+                            Properties:
+                              BorderThickness: =2
+                              Height: =97
+                              Items: |-
+                                =ThisItem.'Responsable de Site'
+                              TemplateSize: =102
+                              Width: =313
+                              X: =8
+                              Y: =1
+                            Children:
+                              - Title10_5:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    BorderColor: =gPal.Encre
+                                    Color: =gPal.Encre
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =25
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =10
+                                    Text: =ThisItem.JobTitle
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =180
+                                    X: =89
+                                    Y: =41
+                              - Subtitle7_5:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    BorderColor: =gPal.Encre
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =24
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =10
+                                    Text: =ThisItem.DisplayName
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =196
+                                    X: =89
+                                    Y: =66
+                                    Color: =gPal.Encre
+                              - Image6_5:
+                                  Control: Image@2.2.3
+                                  Properties:
+                                    Height: =72
+                                    Image: =ThisItem.Picture
+                                    OnSelect: =Select(Parent)
+                                    Width: =72
+                                    X: =11
+                                    Y: =18
+                              - IconMail:
+                                  Control: Image@2.2.3
+                                  Properties:
+                                    X: =232
+                                    Width: =37
+                                    Height: =41
+                                    Image: |-
+                                      =IcoSvg("mail", gPal.HxPicto, gAnim)
+                                    PaddingTop: =Min(Self.Width, Self.Height) * 0.22
+                                    PaddingBottom: =Min(Self.Width, Self.Height) * 0.22
+                                    PaddingLeft: =Min(Self.Width, Self.Height) * 0.22
+                                    PaddingRight: =Min(Self.Width, Self.Height) * 0.22
+                                    Fill: =gPal.Transparent
+                                    AccessibleLabel: |-
+                                      ="Envoyer par mail"
+                                    OnSelect: |-
+                                      =//Launch("mailto:<anand.reckem@helora.be>")
+                                      Launch("mailto:"&Parent.Selected.Email&"?subject=NoraH - "&G_Site.Selected.'nom complèt'&" TMT")
+
+                                    HoverFill: =gPal.Voile
+                                    PressedFill: =gPal.VoileAppui
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    FocusedBorderColor: =gPal.Marque
+                                    FocusedBorderThickness: =3
+                                    TabIndex: =0
+                                    Tooltip: |-
+                                      ="Envoyer par mail"
+                        - G_Res_SIPP:
+                            Control: Gallery@2.15.0
+                            Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                            Properties:
+                              BorderThickness: =2
+                              Height: |-
+                                =97
+
+                              Items: |-
+                                =ThisItem.'Responsable Prévention'
+                              ShowScrollbar: =false
+                              TemplateSize: =97
+                              Width: =Parent.Width/2
+                              X: =Parent.Width/2
+                              Y: |-
+                                =1
+
+                            Children:
+                              - TN:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    BorderColor: =gPal.Encre
+                                    Color: =gPal.Encre
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =Self.Size * 1.8
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =14
+                                    Text: =ThisItem.JobTitle
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =Parent.TemplateWidth - 173
+                                    X: =60
+                                    Y: =38
+                              - TM:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    BorderColor: =gPal.Encre
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =Self.Size * 1.8
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =12
+                                    Text: =ThisItem.DisplayName
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =TN.Width
+                                    X: =60
+                                    Y: =63
+                                    Color: =gPal.Encre
+                              - Separator10_1:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    Fill: =gPal.Surface
+                                    Height: =8
+                                    OnSelect: =Select(Parent)
+                                    Width: =Parent.TemplateWidth
+                                    Y: =Parent.TemplateHeight - Self.Height
+                              - Rectangle10_1:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    Fill: =gPal.Accent
+                                    Height: =Parent.TemplateHeight - Separator10_1.Height
+                                    OnSelect: =Select(Parent)
+                                    Visible: =ThisItem.IsSelected
+                                    Width: =4
+                              - Icon5_1:
+                                  Control: Image@2.2.3
+                                  Properties:
+                                    X: =5
+                                    Y: =1
+                                    Width: =37
+                                    Height: =37
+                                    Image: |-
+                                      =IcoSvg("mail", gPal.HxPicto, gAnim)
+                                    PaddingTop: =Min(Self.Width, Self.Height) * 0.22
+                                    PaddingBottom: =Min(Self.Width, Self.Height) * 0.22
+                                    PaddingLeft: =Min(Self.Width, Self.Height) * 0.22
+                                    PaddingRight: =Min(Self.Width, Self.Height) * 0.22
+                                    Fill: =gPal.Transparent
+                                    AccessibleLabel: |-
+                                      ="Envoyer par mail"
+                                    OnSelect: |-
+                                      =//Launch("mailto:<anand.reckem@helora.be>")
+                                      Launch("mailto:"&Parent.Selected.Email&"?subject=NoraH - "&G_Site.Selected.'nom complèt'&" - SIPP")
+
+                                    HoverFill: =gPal.Voile
+                                    PressedFill: =gPal.VoileAppui
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    FocusedBorderColor: =gPal.Marque
+                                    FocusedBorderThickness: =3
+                                    TabIndex: =0
+                                    Tooltip: |-
+                                      ="Envoyer par mail"
+                              - Image6_6:
+                                  Control: Image@2.2.3
+                                  Properties:
+                                    Height: =33
+                                    Image: =ThisItem.Picture
+                                    OnSelect: =Select(Parent)
+                                    Width: =42
+                                    X: =5
+                                    Y: =44
+                              - Title10_7:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Align: =Align.Right
+                                    BorderColor: =gPal.Encre
+                                    Color: =gPal.Encre
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =Self.Size * 1.8
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =10
+                                    Text: |-
+                                      ="Responsable prévention"
+                                    Underline: =true
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =Parent.TemplateWidth - 173
+                                    X: =115
+                                    Y: =1
+                        - G_Res_maintenance:
+                            Control: Gallery@2.15.0
+                            Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                            Properties:
+                              BorderThickness: =2
+                              Height: =96
+                              Items: |-
+                                =ThisItem.'Responsable Sécurité'
+                              TemplateSize: =96
+                              Width: =G_Res_SIPP.Width
+                              X: |-
+                                =Parent.Width/2
+
+                              Y: =G_Res_Sign.Y+G_Res_Sign.Height+10
+                            Children:
+                              - Title10_2:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    BorderColor: =gPal.Encre
+                                    Color: =gPal.Encre
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =Self.Size * 1.8
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =14
+                                    Text: =ThisItem.JobTitle
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =Parent.TemplateWidth - 173
+                                    X: =TN.X
+                                    Y: =24
+                              - Subtitle7_2:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    BorderColor: =gPal.Encre
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =Self.Size * 1.8
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =12
+                                    Text: =ThisItem.DisplayName
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =Title10_2.Width
+                                    X: =TN.X
+                                    Y: =49
+                                    Color: =gPal.Encre
+                              - Separator10_2:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    Fill: =gPal.Surface
+                                    Height: =8
+                                    OnSelect: =Select(Parent)
+                                    Width: =Parent.TemplateWidth
+                                    Y: =Parent.TemplateHeight - Self.Height
+                              - Rectangle10_2:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    Fill: =gPal.Accent
+                                    Height: =Parent.TemplateHeight - Separator10_2.Height
+                                    OnSelect: =Select(Parent)
+                                    Visible: =ThisItem.IsSelected
+                                    Width: =4
+                              - Icon5_3:
+                                  Control: Image@2.2.3
+                                  Properties:
+                                    X: =Icon5_1.X
+                                    Y: =Icon5_1.Y
+                                    Width: =37
+                                    Height: =51
+                                    Image: |-
+                                      =IcoSvg("mail", gPal.HxPicto, gAnim)
+                                    PaddingTop: =Min(Self.Width, Self.Height) * 0.22
+                                    PaddingBottom: =Min(Self.Width, Self.Height) * 0.22
+                                    PaddingLeft: =Min(Self.Width, Self.Height) * 0.22
+                                    PaddingRight: =Min(Self.Width, Self.Height) * 0.22
+                                    Fill: =gPal.Transparent
+                                    AccessibleLabel: |-
+                                      ="Envoyer par mail"
+                                    OnSelect: |-
+                                      =//Launch("mailto:<anand.reckem@helora.be>")
+                                      Launch("mailto:"&Parent.Selected.Email&"?subject=NoraH - "&G_Site.Selected.'nom complèt'&" - Sécurité")
+
+                                    HoverFill: =gPal.Voile
+                                    PressedFill: =gPal.VoileAppui
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    FocusedBorderColor: =gPal.Marque
+                                    FocusedBorderThickness: =3
+                                    TabIndex: =0
+                                    Tooltip: |-
+                                      ="Envoyer par mail"
+                              - Image6_8:
+                                  Control: Image@2.2.3
+                                  Properties:
+                                    Height: =33
+                                    Image: =ThisItem.Picture
+                                    OnSelect: =Select(Parent)
+                                    Width: =42
+                                    X: =5
+                                    Y: =43
+                              - Title10_9:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Align: =Align.Right
+                                    BorderColor: =gPal.Encre
+                                    Color: =gPal.Encre
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =Self.Size * 1.8
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =10
+                                    Text: |-
+                                      ="Responsable sécurité"
+                                    Underline: =true
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =Parent.TemplateWidth - 173
+                                    X: =115
+                                    Y: =1
+                        - G_Res_Sign:
+                            Control: Gallery@2.15.0
+                            Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                            Properties:
+                              BorderThickness: =2
+                              Height: =96
+                              Items: |-
+                                =ThisItem.'Référent Signalisation'
+                              TemplateSize: =96
+                              Width: =G_Res_SIPP.Width
+                              X: =G_Res_SIPP.X
+                              Y: =G_Res_SIPP.Y+10+Self.Height
+                            Children:
+                              - Title10_3:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    BorderColor: =gPal.Encre
+                                    Color: =gPal.Encre
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =23
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =14
+                                    Text: =ThisItem.JobTitle
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =155
+                                    X: =TN.X
+                                    Y: =26
+                              - Subtitle7_3:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    BorderColor: =gPal.Encre
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =Self.Size * 1.8
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =12
+                                    Text: =ThisItem.DisplayName
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =Title10_3.Width
+                                    X: =Title10_3.X
+                                    Y: =Title10_3.Y + Title10_3.Height
+                                    Color: =gPal.Encre
+                              - Separator10_3:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    Fill: =gPal.Surface
+                                    Height: =8
+                                    OnSelect: =Select(Parent)
+                                    Width: =Parent.TemplateWidth
+                                    Y: =Parent.TemplateHeight - Self.Height
+                              - Rectangle10_3:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    Fill: =gPal.Accent
+                                    Height: =Parent.TemplateHeight - Separator10_3.Height
+                                    OnSelect: =Select(Parent)
+                                    Visible: =ThisItem.IsSelected
+                                    Width: =4
+                              - Icon5_2:
+                                  Control: Image@2.2.3
+                                  Properties:
+                                    X: =Icon5_1.X
+                                    Y: =Icon5_1.Y
+                                    Width: =37
+                                    Height: =37
+                                    Image: |-
+                                      =IcoSvg("mail", gPal.HxPicto, gAnim)
+                                    PaddingTop: =Min(Self.Width, Self.Height) * 0.22
+                                    PaddingBottom: =Min(Self.Width, Self.Height) * 0.22
+                                    PaddingLeft: =Min(Self.Width, Self.Height) * 0.22
+                                    PaddingRight: =Min(Self.Width, Self.Height) * 0.22
+                                    Fill: =gPal.Transparent
+                                    AccessibleLabel: |-
+                                      ="Envoyer par mail"
+                                    OnSelect: |-
+                                      =//Launch("mailto:<anand.reckem@helora.be>")
+                                      Launch("mailto:"&Parent.Selected.Email&"?subject=NoraH - "&G_Site.Selected.'nom complèt'&" - Signalisation")
+
+                                    HoverFill: =gPal.Voile
+                                    PressedFill: =gPal.VoileAppui
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    FocusedBorderColor: =gPal.Marque
+                                    FocusedBorderThickness: =3
+                                    TabIndex: =0
+                                    Tooltip: |-
+                                      ="Envoyer par mail"
+                              - Image6_7:
+                                  Control: Image@2.2.3
+                                  Properties:
+                                    Height: =33
+                                    Image: =ThisItem.Picture
+                                    OnSelect: =Select(Parent)
+                                    Width: =42
+                                    X: =5
+                                    Y: =37
+                              - Title10_8:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Align: =Align.Right
+                                    BorderColor: =gPal.Encre
+                                    Color: =gPal.Encre
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =Self.Size * 1.8
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =10
+                                    Text: |-
+                                      ="Référent signalisation"
+                                    Underline: =true
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =Parent.TemplateWidth - 173
+                                    X: =115
+                                    Y: =1
+                        - G_dispatching:
+                            Control: Gallery@2.15.0
+                            Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                            Properties:
+                              BorderThickness: =2
+                              Height: =97
+                              Items: |-
+                                =ThisItem.'Dispatching Maintenance'
+                              TemplateSize: =96
+                              Width: =Parent.Width/2
+                              X: =Parent.Width/2
+                              Y: =G_Res_maintenance.Y+10+Self.Height
+                            Children:
+                              - Title10_4:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    BorderColor: =gPal.Encre
+                                    Color: =gPal.Encre
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =25
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =12
+                                    Text: |-
+                                      ="Dispatching maintenance:"
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =218
+                                    X: =TN.X
+                                    Y: =35
+                              - Subtitle7_4:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    BorderColor: =gPal.Encre
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =Self.Size * 1.8
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =12
+                                    Text: =ThisItem.Value
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =Title10_4.Width
+                                    X: =TN.X
+                                    Y: =60
+                                    Color: =gPal.Encre
+                              - Separator10_4:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    Fill: =gPal.Surface
+                                    Height: =8
+                                    OnSelect: =Select(Parent)
+                                    Width: =Parent.TemplateWidth
+                                    Y: =Parent.TemplateHeight - Self.Height
+                              - Rectangle10_4:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    Fill: =gPal.Accent
+                                    Height: =Parent.TemplateHeight - Separator10_4.Height
+                                    OnSelect: =Select(Parent)
+                                    Visible: =ThisItem.IsSelected
+                                    Width: =4
+                              - Icon5_4:
+                                  Control: Image@2.2.3
+                                  Properties:
+                                    X: =Icon5_1.X
+                                    Y: =Icon5_1.Y
+                                    Width: =37
+                                    Height: =37
+                                    Image: |-
+                                      =IcoSvg("mail", gPal.HxPicto, gAnim)
+                                    PaddingTop: =Min(Self.Width, Self.Height) * 0.22
+                                    PaddingBottom: =Min(Self.Width, Self.Height) * 0.22
+                                    PaddingLeft: =Min(Self.Width, Self.Height) * 0.22
+                                    PaddingRight: =Min(Self.Width, Self.Height) * 0.22
+                                    Fill: =gPal.Transparent
+                                    AccessibleLabel: |-
+                                      ="Envoyer par mail"
+                                    OnSelect: |-
+                                      =//Launch("mailto:<anand.reckem@helora.be>")
+                                      Launch("mailto:Service.maintenance@Helora.be?subject=NoraH - "&G_Site.Selected.'nom complèt'&" - Maintenance")
+
+                                    HoverFill: =gPal.Voile
+                                    PressedFill: =gPal.VoileAppui
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    FocusedBorderColor: =gPal.Marque
+                                    FocusedBorderThickness: =3
+                                    TabIndex: =0
+                                    Tooltip: |-
+                                      ="Envoyer par mail"
+                              - Title10_10:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Align: =Align.Right
+                                    BorderColor: =gPal.Encre
+                                    Color: =gPal.Encre
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =Self.Size * 1.8
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =10
+                                    Text: |-
+                                      ="Demande d'intervention"
+                                    Underline: =true
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =Parent.TemplateWidth - 173
+                                    X: =115
+                                    Y: =1
+                        - G_Res_BIM:
+                            Control: Gallery@2.15.0
+                            Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                            Properties:
+                              BorderThickness: =2
+                              Height: =Parent.Height/6
+                              Items: |-
+                                =ThisItem.'Responsable BIM'
+                              ShowScrollbar: =false
+                              TemplateSize: =Parent.Height/6
+                              Width: =Parent.Width-1
+                              X: |-
+                                =0
+
+                              Y: =Parent.Height-Self.Height-1
+                            Children:
+                              - Title10_6:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    BorderColor: =gPal.Encre
+                                    Color: =gPal.Encre
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =Self.Size * 1.8
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =14
+                                    Text: |-
+                                      ="BIM Support"
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =Parent.TemplateWidth - 173
+                                    X: =117
+                                    Y: =22
+                              - Subtitle7_6:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    BorderColor: =gPal.Encre
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =Self.Size * 1.8
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =12
+                                    Text: =ThisItem.DisplayName
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =Title10_6.Width
+                                    X: =Title10_6.X
+                                    Y: =47
+                                    Color: =gPal.Encre
+                              - Separator10_5:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    Fill: =gPal.Surface
+                                    Height: =8
+                                    OnSelect: =Select(Parent)
+                                    Width: =Parent.TemplateWidth
+                                    Y: =Parent.TemplateHeight - Self.Height
+                              - Rectangle10_5:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    Fill: =gPal.Accent
+                                    Height: =Parent.TemplateHeight - Separator10_5.Height
+                                    OnSelect: =Select(Parent)
+                                    Visible: =ThisItem.IsSelected
+                                    Width: =4
+                              - Icon5_5:
+                                  Control: Image@2.2.3
+                                  Properties:
+                                    X: =Icon5_1.X
+                                    Y: =Icon5_1.Y
+                                    Width: =37
+                                    Height: =37
+                                    Image: |-
+                                      =IcoSvg("mail", gPal.HxPicto, gAnim)
+                                    PaddingTop: =Min(Self.Width, Self.Height) * 0.22
+                                    PaddingBottom: =Min(Self.Width, Self.Height) * 0.22
+                                    PaddingLeft: =Min(Self.Width, Self.Height) * 0.22
+                                    PaddingRight: =Min(Self.Width, Self.Height) * 0.22
+                                    Fill: =gPal.Transparent
+                                    AccessibleLabel: |-
+                                      ="Envoyer par mail"
+                                    OnSelect: |-
+                                      =//Launch("mailto:<anand.reckem@helora.be>")
+                                      Launch("mailto:Service.maintenance@Helora.be?subject=NoraH - "&G_Site.Selected.'nom complèt'&" - BIM")
+
+                                    HoverFill: =gPal.Voile
+                                    PressedFill: =gPal.VoileAppui
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    FocusedBorderColor: =gPal.Marque
+                                    FocusedBorderThickness: =3
+                                    TabIndex: =0
+                                    Tooltip: |-
+                                      ="Envoyer par mail"
+                              - Image6_9:
+                                  Control: Image@2.2.3
+                                  Properties:
+                                    Height: =44
+                                    Image: =ThisItem.Picture
+                                    OnSelect: =Select(Parent)
+                                    Width: =47
+                                    X: =58
+                                    Y: =24
+                              - Title10_11:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Align: =Align.Right
+                                    BorderColor: =gPal.Encre
+                                    Color: =gPal.Encre
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =Self.Size * 1.8
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =10
+                                    Text: |-
+                                      ="Demande de renseignement "
+                                    Underline: =true
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =Parent.TemplateWidth - 173
+                                    X: =173
+                                    Y: =1
+                  - NextArrow3_2:
+                      Control: Image@2.2.3
+                      Properties:
+                        X: =540
+                        Width: =107
+                        Height: =58
+                        Tooltip: |-
+                          ="Afficher les détails de l'élément"
+                        Image: |-
+                          =IcoSvg("suivant", gPal.HxPicto, gAnim)
+                        PaddingTop: =Min(Self.Width, Self.Height) * 0.22
+                        PaddingBottom: =Min(Self.Width, Self.Height) * 0.22
+                        PaddingLeft: =Min(Self.Width, Self.Height) * 0.22
+                        PaddingRight: =Min(Self.Width, Self.Height) * 0.22
+                        Fill: =gPal.Transparent
+                        AccessibleLabel: =Self.Tooltip
+                        OnSelect: |-
+                          =
+                          Navigate(Scr_modification,ScreenTransition.CoverRight,{MonSite:G_Site.Selected.Title})
+                        HoverFill: =gPal.Voile
+                        PressedFill: =gPal.VoileAppui
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        FocusedBorderColor: =gPal.Marque
+                        FocusedBorderThickness: =3
+                        TabIndex: =0
+            - G_Site:
+                Control: Gallery@2.15.0
+                Variant: BrowseLayout_Vertical_OneTextVariant_ver5.0
+                Properties:
+                  BorderThickness: =1
+                  Height: =592
+                  Items: |-
+                    =Filter( 'Liste des sites',Catégorie.Value=Title3.Text)
+                  TemplateSize: =104
+                  Width: =441
+                  X: =261
+                Children:
+                  - Title3_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        BorderColor: =gPal.Encre
+                        Color: =gPal.Encre
+                        FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                        Height: =46
+                        OnSelect: =Select(Parent)
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =14
+                        Text: |-
+                          =ThisItem.'nom complèt'
+                        VerticalAlign: =VerticalAlign.Top
+                        Width: =426
+                        Y: =25
+                  - Separator3_1:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =gPal.Surface
+                        Height: =8
+                        OnSelect: =Select(Parent)
+                        Width: =Parent.TemplateWidth
+                        Y: =Parent.TemplateHeight - Self.Height
+                  - Rectangle3_1:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        Fill: =gPal.Accent
+                        Height: =Parent.TemplateHeight - Separator3_1.Height
+                        OnSelect: =Select(Parent)
+                        Visible: =ThisItem.IsSelected
+                        Width: =4
+      - Cont_Titre:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =gPal.Marque
+            Height: =63
+            Width: =Parent.Width
+            FillPortions: =0
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutGap: =8
+            PaddingLeft: =16
+            PaddingRight: =12
+            DropShadow: =DropShadow.None
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            LayoutMinHeight: =63
+          Children:
+            - hel_imgSigle:
+                Control: Image@2.2.3
+                Properties:
+                  Image: =HELORA_logo_sigle_neg
+                  Height: =32
+                  Width: =40
+                  AlignInContainer: =AlignInContainer.Center
+                  AccessibleLabel: |-
+                    ="Helora"
+                  TabIndex: =-1
+            - hel_lblApp:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="NoraH"
+                  Color: =gPal.Blanc
+                  Font: |-
+                    =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Size: =15
+                  Height: =63
+                  Width: =74
+                  PaddingLeft: =8
+            - hel_lblFil:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Accueil  ›  Locaux  ›  Demande de modification  ›  Choix du site"
+                  Color: =gPal.SurMarque
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Height: =63
+                  FillPortions: =1
+                  LayoutMinWidth: =200
+                  Role: =TextRole.Heading1
+                  Live: =Live.Off
+            - hel_btnAnim:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    =IcoSvg("animation", gPal.HxBlanc, gAnim)
+                  Height: =40
+                  Width: =40
+                  PaddingTop: =9
+                  PaddingBottom: =9
+                  PaddingLeft: =9
+                  PaddingRight: =9
+                  AlignInContainer: =AlignInContainer.Center
+                  Fill: =gPal.Transparent
+                  HoverFill: =gPal.VoileClair
+                  PressedFill: =gPal.MarqueAppui
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  FocusedBorderColor: =gPal.Blanc
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: |-
+                    ="Animations activées ou désactivées"
+                  Tooltip: |-
+                    ="Activer ou réduire les animations"
+                  TabIndex: =0
+                  OnSelect: |-
+                    =Set(gAnim, !gAnim); Notify(If(gAnim, "Animations activées", "Animations réduites"), NotificationType.Information, 1500)
+            - hel_btnTheme:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    =IcoSvg("theme", gPal.HxBlanc, gAnim)
+                  Height: =40
+                  Width: =40
+                  PaddingTop: =9
+                  PaddingBottom: =9
+                  PaddingLeft: =9
+                  PaddingRight: =9
+                  AlignInContainer: =AlignInContainer.Center
+                  Fill: =gPal.Transparent
+                  HoverFill: =gPal.VoileClair
+                  PressedFill: =gPal.MarqueAppui
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  FocusedBorderColor: =gPal.Blanc
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: |-
+                    ="Thème clair ou sombre"
+                  Tooltip: |-
+                    ="Basculer entre thème clair et sombre"
+                  TabIndex: =0
+                  OnSelect: |-
+                    =Set(gSombre, !gSombre); Set(gPal, If(gSombre, PalSombre, PalClair))
+            - hel_btnAccueil:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    =IcoSvg("accueil", gPal.HxBlanc, gAnim)
+                  Height: =40
+                  Width: =40
+                  PaddingTop: =9
+                  PaddingBottom: =9
+                  PaddingLeft: =9
+                  PaddingRight: =9
+                  AlignInContainer: =AlignInContainer.Center
+                  Fill: =gPal.Transparent
+                  HoverFill: =gPal.VoileClair
+                  PressedFill: =gPal.MarqueAppui
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  FocusedBorderColor: =gPal.Blanc
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: |-
+                    ="Accueil"
+                  Tooltip: |-
+                    ="Accueil"
+                  TabIndex: =0
+                  OnSelect: |-
+                    =Set(ViewPdf, false); Navigate(Scr_Menu, ScreenTransition.None)
+      - Label6_2:
+          Control: Label@2.5.1
+          Properties:
+            Italic: =true
+            Size: =15
+            Text: |-
+              ="Bonjour " & 'Utilisateursd’Office365'.MyProfile().GivenName&", " 
+            Width: =257
+            Y: =68
+            Color: =gPal.Encre
+      - Label6_3:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Right
+            Italic: =true
+            Text: =DateValue(Now())
+            Width: =264
+            X: =1102
+            Y: =68
+            Color: =gPal.Encre
+      - Label6_4:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Right
+            Italic: =true
+            Text: |-
+              ='Utilisateursd’Office365'.MyProfile().OfficeLocation
+            Width: =458
+            X: =908
+            Y: =99
+            Color: =gPal.Encre
+      - Label6_7:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Right
+            Italic: =true
+            Text: |-
+              ='Utilisateursd’Office365'.MyProfile().Department
+            Width: =458
+            X: =908
+            Y: =136
+            Color: =gPal.Encre

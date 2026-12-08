@@ -1,0 +1,289 @@
+# T2 — siège fiabilité — formules corrigées, syntaxe invariante (en-US, séparateur virgule, chaînage ;)
+# Annexe de fiabilite.md. Structure : Écran > Contrôle > Propriété ; coller la valeur dans la propriété
+# du même nom du YAML d'écran (les blocs |- évitent les « : » et « # » interprétés par YAML).
+# Prérequis : version nommée de la V3, contrôles modernes mis à jour puis ré-exportés, essai sur une liste de test.
+# Ordre : R1, R2, R3 = lot 0, appliqué sur les écrans V3 actuels AVANT toute refonte visuelle.
+#         R4, R5 = avant que leurs écrans soient rattachés au menu (aujourd'hui inatteignables), sinon archivage.
+
+# ---------------------------------------------------------------------------------------------
+# R1 — Scr_Entretien_Encodage : F_Room_2 (DataSource 'HEL-ISE') a pour Item un extincteur
+#      (G_extincteurs, autre liste, autre écran) -> SubmitForm vise le local qui porte l'ID de l'extincteur.
+#      Neutralisation jusqu'à ce que le métier dise ce que cet écran doit écrire.
+Scr_Entretien_Encodage:
+  F_Room_2:
+    DisplayMode: =DisplayMode.View
+  Icon5_7:
+    Visible: =false
+
+# ---------------------------------------------------------------------------------------------
+# R2 — Scr_Import : correspondance exacte, Titre vide ou inconnu rejeté et listé, erreur par ligne,
+#      Project_Info conservé si aucun projet choisi, nombres indépendants de la langue, bilan.
+Scr_Import:
+  ButtonCanvas4:
+    DisplayMode: =If(gImportEnCours, DisplayMode.Disabled, DisplayMode.Edit)
+    OnSelect: |-
+      =Set(gImportEnCours, true);
+      Clear(colErreursImport);
+      ForAll(
+          T_Import_PwApps As e,
+          With(
+              {o: If(IsBlank(e.Titre), Blank(), LookUp(TETRIS, Titre = e.Titre))},
+              If(
+                  IsBlank(o),
+                  Collect(colErreursImport, {Titre: e.Titre, Motif: "Titre vide ou absent de TETRIS"}),
+                  IfError(
+                      Patch(
+                          TETRIS,
+                          o,
+                          {
+                              Pôle: Coalesce(e.Pôle, o.Pôle),
+                              Site: Coalesce(e.Site, o.Site),
+                              Bloc: Coalesce(e.Bloc, o.Bloc),
+                              Etage: Coalesce(e.Etage, o.Etage),
+                              Numéro: Coalesce(e.Numéro, o.Numéro),
+                              'Existe?': Coalesce(e.'Existe?', o.'Existe?'),
+                              'Nom local': Coalesce(e.'Nom local', o.'Nom local'),
+                              Service: Coalesce(e.Service, o.Service),
+                              'Nom du Département': Coalesce(e.'Nom du Département', o.'Nom du Département'),
+                              BU: Coalesce(e.BU, o.BU),
+                              Surface: Coalesce(Value(Substitute(e.Surface, ",", "."), "en-US"), o.Surface),
+                              Périmètre: Coalesce(Value(Substitute(e.Périmètre, ",", "."), "en-US"), o.Périmètre),
+                              'Hauteur Sous plafond': Coalesce(Value(Substitute(e.'Hauteur Sous plafond', ",", "."), "en-US"), o.'Hauteur Sous plafond'),
+                              'Type de Sol': {Value: Coalesce(e.'Type de Sol', o.'Type de Sol'.Value)},
+                              'Degré de protection incendie': {Value: Coalesce(e.'Degré de protection incendie', o.'Degré de protection incendie'.Value)},
+                              'Degré de protection électrique': {Value: Coalesce(e.'Degré de protection électrique', o.'Degré de protection électrique'.Value)},
+                              Amiante: {Value: Coalesce(e.Amiante, o.Amiante.Value)},
+                              Project_Info: If(
+                                  IsBlank(DropdownCanvas1.Selected.Value),
+                                  o.Project_Info,
+                                  {Id: LookUp('Liste des projets', Nom = DropdownCanvas1.Selected.Value, ID), Value: DropdownCanvas1.Selected.Value}
+                              ),
+                              'Type de local': {Value: Coalesce(e.'Type de local', o.'Type de local'.Value)}
+                          }
+                      ),
+                      Collect(colErreursImport, {Titre: e.Titre, Motif: FirstError.Message})
+                  )
+              )
+          )
+      );
+      Set(gImportEnCours, false);
+      Notify(
+          CountRows(T_Import_PwApps) - CountRows(colErreursImport) & " local(aux) mis à jour, " & CountRows(colErreursImport) & " rejeté(s)",
+          If(IsEmpty(colErreursImport), NotificationType.Success, NotificationType.Warning)
+      );
+      If(IsEmpty(colErreursImport), Navigate(Scr_ISE, ScreenTransition.UnCoverRight))
+
+# ---------------------------------------------------------------------------------------------
+# R3 — Formulaires sans retour, indice perdu, lien mort, formule morte.
+Scr_ISE:
+  F_Room:
+    OnSuccess: |-
+      =Set(var_Edit, false);
+      Notify("Local " & F_Room.LastSubmit.Titre & " enregistré", NotificationType.Success)
+    OnFailure: |-
+      =Notify("Échec de l'enregistrement, rien n'a été modifié. " & F_Room.Error, NotificationType.Error)
+  Icon5:
+    OnSelect: =SubmitForm(F_Room)
+
+Scr_SIPP_Extincteur:
+  F_Room_3:
+    OnSuccess: |-
+      =Set(var_Edit, false);
+      Notify("Extincteur enregistré", NotificationType.Success)
+    OnFailure: |-
+      =Notify("Échec de l'enregistrement, rien n'a été modifié. " & F_Room_3.Error, NotificationType.Error)
+  Icon5_8:
+    OnSelect: =SubmitForm(F_Room_3)
+  # Ic_Mail.OnSelect : dans la formule existante, remplacer « Gal_Extincteurs » par « G_extincteurs » (l.133)
+  # et les deux « Uri.EscapeDataString( » par « EncodeUrl( » (l.156-157). Rien d'autre ne change.
+
+Scr_Doc_Mngt:
+  ButtonCanvas3:
+    OnSelect: =SubmitForm(Form4)
+  Form4:
+    # OnFailure existant conservé (retirer l'emoji). L'ancien « dernier » n'est retiré qu'après succès,
+    # filtré sur l'Id du document (pas son titre) et sur les indices plus anciens ; écriture groupée.
+    OnSuccess: |-
+      =With(
+          {d: Form4.LastSubmit.Document.Id, n: Form4.LastSubmit.ID},
+          With(
+              {
+                  anciens: Filter(
+                      'Helora - Documents Indice Management',
+                      Document.Id = d,
+                      Est_le_dernier = true,
+                      ID < n
+                  )
+              },
+              IfError(
+                  Patch('Helora - Documents Indice Management', anciens, ForAll(anciens, {Est_le_dernier: false})),
+                  Notify("Indice créé, mais l'ancien indice reste marqué dernier. " & FirstError.Message, NotificationType.Warning),
+                  Notify("Indice ajouté", NotificationType.Success)
+              )
+          )
+      );
+      UpdateContext({varEdit: false, varEditIndice: false});
+      Reset(GalDocs)
+  Image19:
+    # dans GalVersions (l.608) : EncodeUrl encodait aussi « https:// » -> lien mort
+    OnSelect: |-
+      =If(
+          IsBlank(First(ThisItem.'Pièces jointes').AbsoluteUri),
+          Notify("Aucune pièce jointe pour cette version", NotificationType.Warning),
+          Launch(First(ThisItem.'Pièces jointes').AbsoluteUri)
+      )
+
+# ---------------------------------------------------------------------------------------------
+# R4 — Heloise : un seul numéro (max(ID)+1 > tout Item_ID déjà émis), vérifié avant écriture ;
+#      écritures sorties de Scr_Loading.OnVisible ; chaque étape sous IfError ; PDF et mail seulement si tout a réussi.
+#      Si Anand choisit « HEL-ISE modifié après approbation SIPP » (Q1), retirer le premier Patch('HEL-ISE', …).
+Scr_Preview:
+  OnVisible: |-
+    =UpdateContext({NumeroDeRequete: Coalesce(First(Sort('Heloise - Room Change Request', ID, SortOrder.Descending)).ID, 0) + 1});
+    UpdateContext({numEnForme: Text(NumeroDeRequete, "0000")});
+    UpdateContext({nameOfFile: "HELO-ISE-" & T_NumRaison.Text & "-" & numEnForme & ".pdf"})
+  Ic_Save:
+    OnSelect: |-
+      =If(
+          !IsBlank(LookUp('Heloise - Room Change Request', Item_ID = numEnForme)),
+          Notify("Le numéro " & numEnForme & " vient d'être attribué à une autre demande. Rouvrez l'aperçu.", NotificationType.Error),
+          UpdateContext({ToPdf: PDF(Cont_Pdf, {Size: "A4", Orientation: "Landscape", ExpandContainers: true})});
+          Clear(colErreursRCR);
+          Set(
+              gReq,
+              IfError(
+                  Patch(
+                      'Heloise - Room Change Request',
+                      Defaults('Heloise - Room Change Request'),
+                      {Item_ID: numEnForme, Date: L_Date.Text, Emetteur: L_UserMail.Text, Raison: DropD_Raison.SelectedText.Value, 'Numéro de raison': T_NumRaison.Text, Site: MySite}
+                  ),
+                  Notify("Demande non créée, aucun local modifié. " & FirstError.Message, NotificationType.Error);
+                  Blank()
+              )
+          );
+          If(
+              !IsBlank(gReq),
+              ForAll(
+                  G_2edit.AllItems,
+                  With(
+                      {
+                          loc: LookUp('HEL-ISE', Titre = Body1.Text),
+                          nom: If(CB_Local.SearchText = "", CB_Local.Selected.Value, CB_Local.SearchText),
+                          svc: If(CB_Service.SearchText = "", CB_Service.Selected.Value, CB_Service.SearchText)
+                      },
+                      If(
+                          IsBlank(loc),
+                          Collect(colErreursRCR, {Local: Body1.Text, Motif: "Local introuvable dans HEL-ISE"}),
+                          IfError(
+                              Patch(
+                                  'HEL-ISE',
+                                  loc,
+                                  {
+                                      'Nom local': nom,
+                                      Service: svc,
+                                      Project_Info: {Id: LookUp('Liste des projets', Description = DropD_Raison.SelectedText.Value, ID), Value: Substitute(L_Date_2.Text, "N° Dossier: BIM-", "")}
+                                  }
+                              );
+                              Patch(
+                                  'Heloise - Room Change Request Details',
+                                  Defaults('Heloise - Room Change Request Details'),
+                                  {Id: NumeroDeRequete, ID_Request: numEnForme, Room_Number: Body1.Text, Room_Name: Title2.Text, Service_Name: Subtitle3.Text, Room_Projete: nom, Service_Projeté: svc, Site: MySite}
+                              ),
+                              Collect(colErreursRCR, {Local: Body1.Text, Motif: FirstError.Message})
+                          )
+                      )
+                  )
+              );
+              If(
+                  !IsEmpty(colErreursRCR),
+                  Notify(CountRows(colErreursRCR) & " local(aux) en échec, récépissé non envoyé. Voir colErreursRCR.", NotificationType.Error),
+                  IfError(
+                      Send2sharepoint.Run({file: {name: nameOfFile, contentBytes: ToPdf}});
+                      Office365Outlook.SendEmailV2(
+                          L_UserMail.Text,
+                          "NoReply | NoraH | Récépissé de modification de locaux n° " & nameOfFile,
+                          "Mesdames, Messieurs,<br><br> <br><br>Veuillez trouver en pièce jointe vos modifications en attente d'approbation SIPP.<br><br> Un mail de confirmation vous sera envoyé dès approbation de cette dernière.<br><br><br><br> Pour la Gestion du patrimoine,<br><br>" & "Project & Facility Management" & "<br><br>" & "BIM TEAM<br><br>NoraH<br><br><br><br><br><br>",
+                          {Attachments: Table({Name: nameOfFile, ContentBytes: ToPdf})}
+                      );
+                      Navigate(
+                          Scr_Loading,
+                          ScreenTransition.CoverRight,
+                          {MySite: MySite, Pole: First(data2edit).Pôle, date: Text(Now(), "yyyymmdd"), nameOfFile: nameOfFile}
+                      ),
+                      Notify("Locaux modifiés, mais archivage PDF ou mail en échec. " & FirstError.Message, NotificationType.Error)
+                  )
+              )
+          )
+      )
+
+Scr_Loading:
+  # n'est plus atteint qu'après succès de toutes les étapes ; plus aucune écriture ici
+  OnVisible: |-
+    =Set(creationRequete, true);
+    Set(changement, true);
+    Set(inventaire, true);
+    Set(mailling, true)
+
+# ---------------------------------------------------------------------------------------------
+# R5 — Scr_Creation_Bulk : QR par ligne (NewQR.Image = ligne sélectionnée), doublons refusés,
+#      projet obligatoire, erreur par ligne, statut réel. Supprimer ButtonCanvas6_4 (doublon de test,
+#      « TextCanvas1.Text = "Patching" » est une comparaison sans effet).
+Scr_Creation_Bulk:
+  ButtonCanvas4_1:
+    DisplayMode: =If(gCreationEnCours, DisplayMode.Disabled, DisplayMode.Edit)
+    OnSelect: |-
+      =If(
+          IsBlank(DropdownCanvas1_1.Selected.Value),
+          Notify("Choisissez un numéro de projet avant de créer", NotificationType.Error),
+          Set(gCreationEnCours, true);
+          Set(statut, "En cours");
+          Clear(colErreursCreation);
+          ClearCollect(ma_liste_des_Site, 'Liste des sites');
+          ClearCollect(ma_liste_des_orojets, 'Liste des projets');
+          ForAll(
+              MonImport As e,
+              If(
+                  IsBlank(e.Titre) || CountRows(Filter(MonImport, Titre = e.Titre)) > 1 || !IsBlank(LookUp(TETRIS, Titre = e.Titre)),
+                  Collect(colErreursCreation, {Titre: e.Titre, Motif: "Titre vide, en double dans le fichier ou déjà présent dans TETRIS"}),
+                  IfError(
+                      Patch(
+                          TETRIS,
+                          Defaults(TETRIS),
+                          {
+                              Titre: e.Titre,
+                              Item_ID: Value(e.Item_Id, "en-US"),
+                              QR_Code: "https://quickchart.io/qr?text=" & EncodeUrl(e.Titre),
+                              Pôle: e.Pôle,
+                              Code: e.Titre & "/0",
+                              Code_Site: {Value: e.Site, Id: LookUp(ma_liste_des_Site, Nom = e.Site).ID},
+                              Titre_HAP: e.Titre_HAP,
+                              Site: e.Site,
+                              Bloc: e.Bloc,
+                              Etage: e.Etage,
+                              Numéro: e.Numéro,
+                              'Existe?': e.'Existe?',
+                              'Nom local': e.'Nom local',
+                              Service: e.Service,
+                              'Nom du Département': e.'Nom du Département',
+                              BU: e.BU,
+                              Surface: Value(Substitute(e.Surface, ",", "."), "en-US"),
+                              Périmètre: Value(Substitute(e.Périmètre, ",", "."), "en-US"),
+                              'Hauteur Sous plafond': Value(Substitute(e.'Hauteur Sous plafond', ",", "."), "en-US"),
+                              'Type de Sol': {Value: e.'Type de Sol'},
+                              'Degré de protection incendie': {Value: e.'Degré de protection incendie'},
+                              'Degré de protection électrique': {Value: e.'Degré de protection électrique'},
+                              Amiante: {Value: e.Amiante},
+                              NbFaut: Value(e.NbFaut, "en-US"),
+                              NbLit: Value(e.NbLit, "en-US"),
+                              Project_Info: {Value: DropdownCanvas1_1.Selected.Value, Id: LookUp(ma_liste_des_orojets, Nom = DropdownCanvas1_1.Selected.Value).ID},
+                              'Type de local': {Value: e.'Type de local'}
+                          }
+                      ),
+                      Collect(colErreursCreation, {Titre: e.Titre, Motif: FirstError.Message})
+                  )
+              )
+          );
+          Set(gCreationEnCours, false);
+          Set(statut, If(IsEmpty(colErreursCreation), "Terminé", CountRows(colErreursCreation) & " ligne(s) rejetée(s)"));
+          If(IsEmpty(colErreursCreation), Navigate(Scr_Home))
+      )
