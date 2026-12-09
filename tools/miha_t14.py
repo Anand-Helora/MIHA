@@ -27,8 +27,18 @@ if __name__ == '__main__':
             else:
                 out.append(l)
         return '\n'.join(out)
+    # IfError : la branche normale finit par un Set (booléen) depuis T14 ; la branche d'erreur doit rendre le même type.
+    # Clear() rend une table -> erreur « Type d'argument non valide (Table). Valeur Boolean attendue » (Studio, 9/12).
+    ERR = {'colInfl': 'gInflCle', 'colElem': 'gElemCle', 'colJournal': 'gJourCle', 'colHelDet': 'gHelCle'}
+    def types_iferror(nom, y):
+        for col, cle in ERR.items():
+            a, b = f', Clear({col}))', f', Clear({col}); Set({cle}, ""))'
+            n = y.count(a)
+            assert nom != 'Scr_Local' or n == 3, (nom, col, n)
+            y = y.replace(a, b)
+        return y
     for nom, y in M.ecrans():
-        y2 = bloc(O.ecran(nom, y))
+        y2 = bloc(types_iferror(nom, O.ecran(nom, y)))
         yaml.safe_load(y2)
         open(f'{OUT}/screens/{nom}.yaml', 'w').write(y2)
         ko = [x[:80] for x in A._formules(y2) if check(x) != 'ok']
