@@ -160,7 +160,9 @@ H_REC = _rec(Id='"H" & h.ID', Tri="h.'Créé'", Quand="Text(h.'Créé', \"dd/mm/
              Quoi=f'{H_CHAMP} & " : " & {H_AV} & " → " & {H_AP}', Pourquoi='"Demande Heloise (V2)"', Projet='""')
 HIST_NOUVEAU = (
     'ClearCollect(colHistBrut, ForAll(colJournal As j, With({a: Coalesce(j.Avant, "vide"), b: Coalesce(j.Apres, "vide")}, ' + J_REC + '))); '
-    'Collect(colHistBrut, ForAll(Filter(colHelDet, !StartsWith(ID_Request, "M")) As h, '
+    # ECC D4 : une demande Heloise où ni le nom ni le service ne changent n'est ni affichée ni comptée
+    'Collect(colHistBrut, ForAll(Filter(colHelDet, !StartsWith(ID_Request, "M") && (Coalesce(Room_Name, "") <> Coalesce(Room_Projete, "") || '
+    "Coalesce(Service_Name, \"\") <> Coalesce('Service_Projeté', \"\"))) As h, "
     "With({rn: Coalesce(h.Room_Name, \"vide\"), sn: Coalesce(h.Service_Name, \"vide\"), rp: Coalesce(h.Room_Projete, \"vide\"), "
     "sp: Coalesce(h.'Service_Projeté', \"vide\")}, With({dn: rn <> rp, ds: sn <> sp}, " + H_REC + ')))); '
     'ClearCollect(colHist, SortByColumns(colHistBrut, "Tri", SortOrder.Descending)); Clear(colHistBrut)')
@@ -171,17 +173,23 @@ ETAGE_OK = 'Clear(colTmp); true, Set(gMsg, "Lecture impossible des locaux de " &
 
 # ====================================================================== palette « Historique du local » (décision 3)
 JO, HO = 'gJourCle = gCleLocal', 'gHelCle = gCleLocal'
-LARGE = 212   # largeur estimée d'une ligne du résumé : étiquette de 220, marge droite mise à 0 ; « 14 changements · projet 000001 » = 210
+LARGE = 200   # largeur estimée d'une ligne du résumé : étiquette de 220 (marge droite 0) avec la marge d'estimation de 10 % (ECC D3)
+# ECC D2 : tant que la fiche du local courant n'est pas prête (lecture en cours, gFicheCle pas encore reposée), ni l'historique du local
+# précédent ni une alerte « incomplet » : « Lecture de l'historique… ». gFicheCle est vidée avant le Concurrent et reposée après colHist.
+LIT = "!IsBlank(gCharge) && gFicheCle <> gCleLocal"
+# ECC D3 : chaque ligne tient avec la marge d'estimation de 10 % (200 x 1,1 = 220) ; ligne 1 : repli « 14 changements · 000001 »
 RESUME = (
+    'If(' + LIT + ', "Lecture de l\'historique…", '
     'With({jl: ' + JO + ', hl: ' + HO + ', n: CountRows(colHist), d: First(colHist)}, With({p: Coalesce(d.Projet, gLoc.Project_Info.Value)}, '
     'If(!jl && !hl, If(IsBlank(gCharge), "Historique non lu" & Char(10) & "Rouvrez le local pour relire", "Lecture de l\'historique…"), '
-    'With({x: If(!jl, "incomplet : journal MIHA non lu", !hl, "incomplet : Heloise V2 non lu", ""), '
-    'pj: If(IsBlank(p), "sans projet", "projet " & p)}, '
+    'With({x: If(!jl, "incomplet : journal non lu", !hl, "incomplet : Heloise V2 non lu", ""), '
+    'pj: If(IsBlank(p), "sans projet", "projet " & p), c: n & If(n > 1, " changements", " changement")}, '
     'If(n = 0, "Aucun changement enregistré" & Char(10) & Coalesce(x, "journal MIHA et Heloise V2") & Char(10) & '
     f'CoupeTexte(pj, 11, {LARGE}), '
-    f'CoupeTexte(n & If(n > 1, " changements", " changement") & " · " & pj, 11, {LARGE}) & Char(10) & '
+    f'With({{l1: c & " · " & pj}}, If(LargeurTexte(l1, 11, false) <= {LARGE}, l1, CoupeTexte(c & " · " & If(IsBlank(p), "sans projet", p), 11, {LARGE}))) '
+    '& Char(10) & '
     f'CoupeTexte(d.Jour & " · " & d.Qui, 11, {LARGE}) & Char(10) & '
-    f'CoupeTexte(Coalesce(x, d.Contexte), 11, {LARGE}))))))')
+    f'CoupeTexte(Coalesce(x, d.Contexte), 11, {LARGE})))))))')
 RESUME_CHAUD = f'If(({JO} && {HO}) || !IsBlank(gCharge), gPal.Encre2, gPal.Chaud)'
 F_VIDE = '{Rub: "", Src: "", An: ""}'
 OUVRIR = f'Set(gHistF, {F_VIDE}); Navigate(Scr_Historique, ScreenTransition.None)'
@@ -300,16 +308,28 @@ COND = ('(IsBlank(gHistF.Rub) || Rubrique = gHistF.Rub) && (IsBlank(gHistF.Src) 
         '(IsBlank(gHistF.An) || An = gHistF.An)')
 # N (numéro, continu pour l'A4), Fin (fin de la frise), AvantW (largeur de l'ancienne valeur) : préparées une fois par vue (B).
 # AvantW : largeur estimée + 10 % + 6 px ; une valeur qui tient dans 152 px n'est jamais coupée ; une longue cède la place à la nouvelle.
-AV_COURT, ZONE, AVX, CHW = 152, 388, 384, 236     # zone Avant -> Après : x 384 à 772 ; colonne champ · rubrique : x 140, 236 px
+AV_COURT, ZONE, AVX, CHW = 152, 388, 384, 236
+# ECC D8 : sur l'A4, les lignes passent à 48 px (3 lignes de taille 9) ; Avant, Après (gras) et Motif tiennent en 3 lignes ou finissent
+# par « … ». Largeur estimée totale permise = 3 lignes x largeur utile x 0,75 (perte au retour à la ligne) / 1,1 (marge) ; gras : / 1,06
+A4_LIGNES, A4_TAILLE = 3, 9
+
+
+def _w3(w_col, gras=False):
+    return int(A4_LIGNES * (w_col - 8 - 5) * 0.75 / 1.1 / (1.06 if gras else 1))
+
+
+A4_AV, A4_AP, A4_MO = _w3(190), _w3(190, True), _w3(308)     # zone Avant -> Après : x 384 à 772 ; colonne champ · rubrique : x 140, 236 px
 VUE = ('ClearCollect(colHistVue, With({v: Filter(colHist, ' + COND + ')}, ForAll(Sequence(CountRows(v)), '
        'With({r: Index(v, Value), i: Value}, With({la: RoundUp(LargeurTexte(r.Avant, 11, false) * 1.1, 0) + 6, '
        'lb: RoundUp(LargeurTexte(r.Apres, 11, true) * 1.1, 0) + 6}, '
-       f'Patch(r, {{N: i, Fin: i = CountRows(v), AvantW: If(la <= {AV_COURT}, la, Min(la, Max({AV_COURT}, {ZONE - 20} - lb)))}}))))))')
+       f'Patch(r, {{N: i, Fin: i = CountRows(v), AvantW: If(la <= {AV_COURT}, la, Min(la, Max({AV_COURT}, {ZONE - 20} - lb))), '
+       f'Av4: CoupeTexte(r.Avant, 9, {A4_AV}), Ap4: CoupeTexte(r.Apres, 9, {A4_AP}), Mo4: CoupeTexte(r.Pourquoi, 9, {A4_MO})}}))))))')
 FILTRE_ACTIF = '(!IsBlank(gHistF.Rub) || !IsBlank(gHistF.Src) || !IsBlank(gHistF.An))'
 FILTRES_TXT = ('If(!' + FILTRE_ACTIF + ', "sans filtre", "filtres : " & '
                'Concat(Filter(Table({x: If(IsBlank(gHistF.Rub), "", "rubrique " & gHistF.Rub)}, {x: If(IsBlank(gHistF.Src), "", "source " & gHistF.Src)}, '
                '{x: If(IsBlank(gHistF.An), "", "année " & gHistF.An)}), !IsBlank(x)), x, ", "))')
 NON_LU = f'(!({JO}) && !({HO}))'
+PRET = '(IsBlank(gCharge) || gFicheCle = gCleLocal)'     # ECC D2 : fiche du local courant prête
 POINT = ('"data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'12\'>'
          '<circle cx=\'6\' cy=\'6\' r=\'4\' fill=\'" & gPal.HxFond & "\' stroke=\'" & gPal.HxAccentTexte & "\' stroke-width=\'2\'/></svg>")')
 
@@ -329,7 +349,7 @@ SYNTHESE = (
     f'{{o: 2, c: "Dernier changement", v: If(n = 0, "aucun", d.Jour), s: If(n = 0, "", CoupeTexte(d.Qui, 10, {SYN_TXT})), ts: d.Qui, al: false}}, '
     f'{{o: 3, c: "Premier changement", v: If(n = 0, "aucun", p.Jour), s: If(n = 0, "", CoupeTexte(p.Qui, 10, {SYN_TXT})), ts: p.Qui, al: false}}, '
     f'{{o: 4, c: If(CountRows(au) > 1, "Auteurs", "Auteur"), v: Text(CountRows(au)), s: CoupeTexte(ql, 10, {SYN_TXT}), ts: ql, al: false}}, '
-    f'{{o: 5, c: "Projet du local · N° FM", v: CoupeTexte(Coalesce(pr, "aucun"), 13, {SYN_TXT - 12}), '
+    f'{{o: 5, c: "Projet actuel du local · N° FM", v: CoupeTexte(Coalesce(pr, "aucun"), 13, {SYN_TXT - 12}), '
     's: If(IsBlank(pr), "pas de projet lié dans HEL-ISE", Coalesce(ps, "")), ts: pr, al: false})))')
 COMPTE = ('If(IsEmpty(colHistVue), "", With({n: CountRows(colHistVue), t: CountRows(colHist)}, If(n = t, t & If(t > 1, " changements", " changement"), '
           'n & " sur " & t & " changements") & ", du plus récent au plus ancien"))')
@@ -416,9 +436,12 @@ def scr_historique():
         {f'{P}_lblQui': lbl('=ThisItem.Qui', 784, 4, 256, 22, 11, '=gPal.Encre', Align='=Align.Right', Wrap='=false', Tooltip='=ThisItem.Qui')},
         {f'{P}_lblRef': lbl('=ThisItem.Ref', 784, 26, 256, 18, 10, '=gPal.Encre2', Align='=Align.Right', Wrap='=false', Tooltip='=ThisItem.Ref')},
     ]
-    vide_t = (f'=If({NON_LU}, "Historique non lu", IsEmpty(colHist), "Aucun changement enregistré pour ce local", '
+    incompl = f'(!({JO} && {HO}) && IsEmpty(colHist))'
+    vide_t = (f'=If(!{PRET}, "Lecture de l\'historique…", {NON_LU}, "Historique non lu", {incompl}, "Aucun changement trouvé, lecture incomplète", '
+              'IsEmpty(colHist), "Aucun changement enregistré pour ce local", '
               '"Aucun changement ne correspond aux filtres")')
-    vide_txt = (f'=If({NON_LU}, "Le journal MIHA et les demandes Heloise V2 n\'ont pas pu être lus. Revenez à la fiche du local : elle sera relue.", '
+    vide_txt = (f'=If(!{PRET}, "", {NON_LU}, "Le journal MIHA et les demandes Heloise V2 n\'ont pas pu être lus. Revenez à la fiche du local : elle sera relue.", '
+                f'{incompl}, "Une des deux sources n\'a pas pu être lue (voir ci-dessus). Revenez à la fiche du local : elle sera relue.", '
                 'IsEmpty(colHist), "Ni le journal MIHA ni les demandes Heloise V2 ne citent le local " & gCleLocal & ".", '
                 '"Les filtres choisis (" & ' + FILTRES_TXT + ' & ") ne retiennent aucune ligne.")')
     xt = f'{P}_btnLocal.X + {P}_btnLocal.Width + 20'
@@ -436,8 +459,8 @@ def scr_historique():
         {f'{P}_btnImprimer': bouton(W - 32 - 156, 74, 156, 40, '=Navigate(Scr_HistA4, ScreenTransition.None)',
                                     '="Imprimer : fiche A4 de l\'historique affiché, filtres compris"', BorderColor='=gPal.Bouton', BorderThickness='=1',
                                     Visible=f'=!{vide}')},
-        {f'{P}_imgImprimer': img('=Ico2C("x_imprimer", If(gPal.Sombre, gPal.HxEncre, gPal.HxMarque), gPal.HxChaud)', W - 32 - 156 + 12, 84, 20, 20,
-                                 Visible=f'=!{vide}')},
+        # ECC D7 : même icône, taille, place et couleur que ele_imgListing (16 px, AccentTexte)
+        {f'{P}_imgImprimer': img('=Ico2C("x_imprimer", gPal.HxAccentTexte, gPal.HxChaud)', W - 32 - 156 + 14, 86, 16, 16, Visible=f'=!{vide}')},
         {f'{P}_lblImprimer': lbl('="Imprimer"', W - 32 - 156 + 38, 74, 110, 40, 11, '=gPal.Encre', '=FontWeight.Semibold', Visible=f'=!{vide}',
                                  Wrap='=false')},
         {f'{P}_rectLieuBord': rect(56, 128, W - 56, 1, '=gPal.Trait')},
@@ -479,15 +502,15 @@ def scr_historique():
         {f'{P}_lblCol4': lbl('="Par · demande ou lot"', FX + 784, Y_COLS, 256, 22, 10, '=gPal.Encre2', '=FontWeight.Semibold', Align='=Align.Right')},
         {f'{P}_galFrise': C('Gallery@2.15.0', {'Items': '=colHistVue', 'X': f'={FX}', 'Y': f'={FY}', 'Width': f'={FW}', 'Height': f'={FH}',
                                                'TemplateSize': f'={HL}', 'TemplatePadding': '=0', 'ShowScrollbar': '=true', 'Fill': '=gPal.Transparent',
-                                               'BorderThickness': '=0', 'Visible': f'=!{vide}',
+                                               'BorderThickness': '=0', 'Visible': f'=!{vide} && {PRET}',
                                                'AccessibleLabel': '="Historique du local, du plus récent au plus ancien"'}, frise_tpl, 'Vertical')},
         # vide : rien d'enregistré, rien de lu, ou filtres sans résultat (A)
-        {f'{P}_lblVideT': lbl(vide_t, FX, 350, FW, 32, 15, '=gPal.Encre', '=FontWeight.Semibold', Align='=Align.Center', Visible=f'={vide}',
+        {f'{P}_lblVideT': lbl(vide_t, FX, 350, FW, 32, 15, '=gPal.Encre', '=FontWeight.Semibold', Align='=Align.Center', Visible=f'={vide} || !{PRET}',
                               Live='=Live.Polite')},
         {f'{P}_lblVideTexte': lbl(vide_txt, FX + 133, 386, 800, 50, 11, '=gPal.Encre2', Align='=Align.Center', VerticalAlign='=VerticalAlign.Top',
-                                  Visible=f'={vide}')},
+                                  Visible=f'={vide} || !{PRET}')},
         {f'{P}_lblRetirer': lbl('="Retirer les filtres"', FX + 433, 440, 200, 32, 11, '=gPal.AccentTexte', Underline='=true', Align='=Align.Center',
-                                TabIndex='=0', OnSelect=f'=Set(gHistF, {F_VIDE}); {VUE}', Visible=f'={vide} && !IsEmpty(colHist)')},
+                                TabIndex='=0', OnSelect=f'=Set(gHistF, {F_VIDE}); {VUE}', Visible=f'={vide} && !IsEmpty(colHist) && {PRET}')},
     ] + statut(P, 32, 128) + T.entete(P, _fil()) + T.rail(P, 'true', False)
     vis = T.ecran_vis('Set(gRail, false)', VUE)
     return miha.emit_screen('Scr_Historique', {'Properties': {'Fill': '=gPal.Fond', 'OnVisible': vis}, 'Children': ch})
@@ -497,11 +520,11 @@ def scr_historique():
 Q = 'ha4'
 BLANC, ENCRE, ENCRE2, ACCENT, TRAIT = '#FFFFFF', '#14272A', '#4F6266', '#0F6B6E', '#C9D3D4'      # = Scr_Bordereau
 cv = lambda h: f'=ColorValue("{h}")'  # noqa: E731
-R4, HL4, Y4 = 12, 36, 270          # 12 lignes de 36 px par page (deux lignes de taille 10 tiennent), de y 270 à 702
+R4, HL4, Y4 = 9, 48, 270           # ECC D8 : 9 lignes de 48 px par page (trois lignes de taille 9 tiennent), de y 270 à 702
 LIGNES4 = f'LastN(FirstN(colHistVue, locPage * {R4}), Max(0, Min({R4}, CountRows(colHistVue) - (locPage - 1) * {R4})))'
 COLS4 = [('N°', 40, 34), ('Date', 74, 90), ('Champ · rubrique', 164, 174), ('Avant', 338, 190), ('Après', 528, 190), ('Par', 718, 120),
          ('Source · projet · réf.', 838, 180), ('Motif · origine', 1018, 308)]
-IDENT4 = FI.IDENT[:5] + [('Type de local', FI.VAL('type')), ('Projet · N° FM', 'LookUp(colFiche, k = "pid", v)'),
+IDENT4 = FI.IDENT[:5] + [('Type de local', FI.VAL('type')), ('Projet actuel du local · N° FM', 'LookUp(colFiche, k = "pid", v)'),
                          ('Auteurs', 'Concat(Distinct(colHistVue, Qui), Value, ", ")')]
 RESUME4 = ('With({n: CountRows(colHistVue), t: CountRows(colHist)}, If(n = 0, "aucun changement", n & If(n > 1, " changements", " changement") & '
            'If(n < t, " sur " & t, "") & " du " & Last(colHistVue).Jour & " au " & First(colHistVue).Jour)) & " · " & ' + FILTRES_TXT)
@@ -519,19 +542,19 @@ def _ligne4():
     return [
         {f'{Q}_rectSep': rect(0, HL4 - 1, 'Parent.TemplateWidth', 1, cv(TRAIT))},
         {f'{Q}_lblN': L('N°', '=ThisItem.N', 0, HL4, 10, cv(ENCRE2), VerticalAlign='=VerticalAlign.Middle')},
-        {f'{Q}_lblJour': L('Date', '=ThisItem.Jour', 3, 16, 10, cv(ENCRE), '=FontWeight.Semibold', Wrap='=false')},
-        {f'{Q}_lblHeure': L('Date', '=ThisItem.Heure', 19, 14, 9, cv(ENCRE2), Wrap='=false')},
-        {f'{Q}_lblChamp': L('Champ · rubrique', '=ThisItem.Champ', 3, 16, 10, cv(ENCRE), '=FontWeight.Semibold', Wrap='=false')},
-        {f'{Q}_lblRub': L('Champ · rubrique', '=ThisItem.Rubrique', 19, 14, 9, cv(ENCRE2), Wrap='=false')},
-        {f'{Q}_lblAvant': L('Avant', '=ThisItem.Avant', 0, HL4, 10, cv(ENCRE2), Strikethrough='=ThisItem.Avant <> "vide"',
+        {f'{Q}_lblJour': L('Date', '=ThisItem.Jour', 9, 16, 10, cv(ENCRE), '=FontWeight.Semibold', Wrap='=false')},
+        {f'{Q}_lblHeure': L('Date', '=ThisItem.Heure', 25, 14, 9, cv(ENCRE2), Wrap='=false')},
+        {f'{Q}_lblChamp': L('Champ · rubrique', '=ThisItem.Champ', 9, 16, 10, cv(ENCRE), '=FontWeight.Semibold', Wrap='=false')},
+        {f'{Q}_lblRub': L('Champ · rubrique', '=ThisItem.Rubrique', 25, 14, 9, cv(ENCRE2), Wrap='=false')},
+        {f'{Q}_lblAvant': L('Avant', '=ThisItem.Av4', 0, HL4, 9, cv(ENCRE2), Strikethrough='=ThisItem.Avant <> "vide"',
                             Italic='=ThisItem.Avant = "vide"', Wrap='=true', VerticalAlign='=VerticalAlign.Middle')},
-        {f'{Q}_lblApres': L('Après', '=ThisItem.Apres', 0, HL4, 10, cv(ENCRE), '=FontWeight.Semibold', Italic='=ThisItem.Apres = "vide"',
+        {f'{Q}_lblApres': L('Après', '=ThisItem.Ap4', 0, HL4, 9, cv(ENCRE), '=FontWeight.Semibold', Italic='=ThisItem.Apres = "vide"',
                             Wrap='=true', VerticalAlign='=VerticalAlign.Middle')},
         {f'{Q}_lblQui': L('Par', '=ThisItem.Qui', 0, HL4, 10, cv(ENCRE), Wrap='=true', VerticalAlign='=VerticalAlign.Middle')},
-        {f'{Q}_lblSrc': L('Source · projet · réf.', '=ThisItem.Source & If(IsBlank(ThisItem.Projet), "", " · projet " & ThisItem.Projet)', 3, 16, 10, cv(ENCRE),
+        {f'{Q}_lblSrc': L('Source · projet · réf.', '=ThisItem.Source & If(IsBlank(ThisItem.Projet), "", " · projet " & ThisItem.Projet)', 9, 16, 10, cv(ENCRE),
                           Wrap='=false')},
-        {f'{Q}_lblRef': L('Source · projet · réf.', '=ThisItem.Ref', 19, 14, 9, cv(ENCRE2), Wrap='=false')},
-        {f'{Q}_lblMotif': L('Motif · origine', '=ThisItem.Pourquoi', 0, HL4, 9, cv(ENCRE2), Italic='=true', Wrap='=true',
+        {f'{Q}_lblRef': L('Source · projet · réf.', '=ThisItem.Ref', 25, 14, 9, cv(ENCRE2), Wrap='=false')},
+        {f'{Q}_lblMotif': L('Motif · origine', '=ThisItem.Mo4', 0, HL4, 9, cv(ENCRE2), Italic='=true', Wrap='=true',
                             VerticalAlign='=VerticalAlign.Middle')},
     ]
 
@@ -556,7 +579,7 @@ def scr_hist_a4():
         {f'{Q}_btnImprimer': bouton(1196, 4, 158, 36, '=UpdateContext({locImpr: true}); Print()', '="Imprimer cette page de l\'historique"',
                                     Fill='=gPal.Blanc', HoverFill='=gPal.Blanc', PressedFill='=gPal.Blanc', FocusedBorderColor='=gPal.Chaud',
                                     Visible='=!locImpr')},
-        {f'{Q}_imgImprimer': img('=Ico2C("x_imprimer", gPal.HxMarque, gPal.HxChaud)', 1208, 12, 20, 20, Visible='=!locImpr')},
+        {f'{Q}_imgImprimer': img('=Ico2C("x_imprimer", gPal.HxMarque, gPal.HxChaud)', 1210, 14, 16, 16, Visible='=!locImpr')},   # = bor_imgImprimer
         {f'{Q}_lblImprimer': lbl('="Imprimer"', 1234, 4, 110, 36, 11, '=gPal.Marque', '=FontWeight.Semibold', Visible='=!locImpr')},
         {f'{Q}_tmrImpr': C('Timer@2.1.0', {'Duration': '=4000', 'Start': '=locImpr', 'AutoStart': '=false', 'Repeat': '=false',
                                             'OnTimerEnd': '=UpdateContext({locImpr: false})', 'Visible': '=false', 'X': '=0', 'Y': '=0', 'Width': '=1', 'Height': '=1'})},

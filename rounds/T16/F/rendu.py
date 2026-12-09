@@ -165,7 +165,7 @@ def maquette_historique():
     xt = 72 + wb + 20
     s += [tx(xt, 62, 560, 36, 'Historique du local 001', 21, S['Encre'], 600),
           tx(xt, 98, 760, 22, 'CHJ/A/N00/001 · test · journal MIHA et demandes Heloise V2, lecture seule', 11, S['Encre2']),
-          rc(1178, 74, 156, 40, 'none', S['Bouton'], 1), ico2('x_imprimer', 1190, 84, 20, S['Encre'], S['Chaud']), tx(1216, 74, 110, 40, 'Imprimer', 11, S['Encre'], 600),
+          rc(1178, 74, 156, 40, 'none', S['Bouton'], 1), ico2('x_imprimer', 1192, 86, 16, S['AccentTexte'], S['Chaud']), tx(1216, 74, 110, 40, 'Imprimer', 11, S['Encre'], 600),
           rc(56, 128, W - 56, 1, S['Trait'])]
     # synthèse en 5 cases
     s.append(rc(72, 140, 1278, 64, S['Surface'], S['Trait'], 1))
@@ -236,14 +236,14 @@ def maquette_a4():
     s = [rc(0, 0, W, H, BLANC), rc(0, 0, W, 44, S['Marque']), ico(ICO['retour'], 22, 14, 16, '#FFFFFF'), tx(46, 4, 100, 36, 'Historique', 11, '#FFFFFF'),
          tx(170, 4, 660, 36, 'Imprimer en A4 paysage, « Ajuster à la page », marges minimales. Une page d\'écran par impression.', 10, '#FFFFFF'),
          tx(860, 4, 36, 36, '', 18, '#FFFFFF'), tx(900, 4, 120, 36, 'Page 1 / 2', 11, '#FFFFFF', align='center'), tx(1024, 4, 36, 36, '›', 18, '#FFFFFF', align='center'),
-         rc(1196, 4, 158, 36, '#FFFFFF'), ico2('x_imprimer', 1208, 12, 20, S['Marque'], '#B8610F'), tx(1234, 4, 110, 36, 'Imprimer', 11, S['Marque'], 600)]
+         rc(1196, 4, 158, 36, '#FFFFFF'), ico2('x_imprimer', 1210, 14, 16, S['Marque'], '#B8610F'), tx(1234, 4, 110, 36, 'Imprimer', 11, S['Marque'], 600)]
     n = len(VUE)
     s += [tx(40, 54, 500, 20, 'HELORA · MIHA · HISTORIQUE DU LOCAL', 10, ACCENT, 600), tx(40, 74, 900, 34, 'Historique du local CHJ/A/N00/001', 18, ENCRE, 600),
           tx(40, 106, 940, 20, f'{n} changements du {VUE[-1]["Jour"]} au {VUE[0]["Jour"]} · sans filtre', 10, ENCRE2),
           tx(1000, 56, 326, 66, 'Édité le 09/12/2026 à 16:40\npar (utilisateur)\nPage 1 / 2', 10, ENCRE2, align='right', valign='top', lh=1.35),
           rc(40, 132, 1286, 2, ACCENT)]
     ident = [('Site', 'nom complet du site (CHJ)'), ('Adresse', 'rue, CP ville (liste des sites)'), ('Bloc · niveau', 'Bloc A · N00'),
-             ('Local', 'CHJ/A/N00/001 · test'), ('Service', 'test'), ('Type de local', 'Couloir'), ('Projet · N° FM', '000001'), ('Auteurs', 'Anand Reckem')]
+             ('Local', 'CHJ/A/N00/001 · test'), ('Service', 'test'), ('Type de local', 'Couloir'), ('Projet actuel du local · N° FM', '000001'), ('Auteurs', 'Anand Reckem')]
     for i, (l, v) in enumerate(ident):
         x, y = 40 + (i % 4) * 322, 142 + (i // 4) * 44
         s += [tx(x, y, 314, 16, l, 9, ENCRE2), tx(x, y + 16, 314, 22, v, 11, ENCRE, 600)]
@@ -255,23 +255,24 @@ def maquette_a4():
         y = F.Y4 + i * F.HL4
         s.append(rc(40, y + F.HL4 - 1, 1286, 1, TRAIT))
         s.append(tx(cx['N°'][0], y, cx['N°'][1], F.HL4, str(r['N']), 10, ENCRE2))
-        s += [tx(cx['Date'][0], y + 3, cx['Date'][1], 16, r['Jour'], 10, ENCRE, 600), tx(cx['Date'][0], y + 19, cx['Date'][1], 14, r['Heure'], 9, ENCRE2)]
-        s += [tx(cx['Champ · rubrique'][0], y + 3, cx['Champ · rubrique'][1], 16, r['Champ'], 10, ENCRE, 600, coupe=True),
-              tx(cx['Champ · rubrique'][0], y + 19, cx['Champ · rubrique'][1], 14, r['Rubrique'], 9, ENCRE2)]
-        for col, v, coul, wt in (('Avant', r['Avant'], ENCRE2, 400), ('Après', r['Apres'], ENCRE, 600), ('Par', r['Qui'], ENCRE, 400)):
+        s += [tx(cx['Date'][0], y + 9, cx['Date'][1], 16, r['Jour'], 10, ENCRE, 600), tx(cx['Date'][0], y + 25, cx['Date'][1], 14, r['Heure'], 9, ENCRE2)]
+        s += [tx(cx['Champ · rubrique'][0], y + 9, cx['Champ · rubrique'][1], 16, r['Champ'], 10, ENCRE, 600, coupe=True),
+              tx(cx['Champ · rubrique'][0], y + 25, cx['Champ · rubrique'][1], 14, r['Rubrique'], 9, ENCRE2)]
+        for col, v, coul, wt, tl, wm in (('Avant', E.coupe(r['Avant'], 9, F.A4_AV), ENCRE2, 400, 9, 3), ('Après', E.coupe(r['Apres'], 9, F.A4_AP), ENCRE, 600, 9, 3),
+                                         ('Par', r['Qui'], ENCRE, 400, 10, 2)):
             x0, w0 = cx[col]
-            lignes = texte_coupe(v, w0 - 4, 10, 2).split('\n')
-            s.append(tx(x0, y, w0, F.HL4, '\n'.join(lignes), 10, coul, wt, italic=v == 'vide', lh=1.2))
+            lignes = texte_coupe(v, w0 - 4, tl, wm).split('\n')
+            s.append(tx(x0, y, w0, F.HL4, '\n'.join(lignes), tl, coul, wt, italic=v == 'vide', lh=1.2))
             if col == 'Avant' and v != 'vide':
-                px = 10 * 4 / 3
+                px = tl * 4 / 3
                 for j, l in enumerate(lignes):
                     yy = y + F.HL4 / 2 - (len(lignes) - 1) * px * 1.2 / 2 + j * px * 1.2 - 1
-                    s.append(barre(x0, round(yy, 1), largeur(l, 10), ENCRE2))
+                    s.append(barre(x0, round(yy, 1), largeur(l, tl), ENCRE2))
         k = 'Source · projet · réf.'
-        s += [tx(cx[k][0], y + 3, cx[k][1], 16, r['Source'] + (' · projet ' + r['Projet'] if r['Projet'] else ''), 10, ENCRE),
-              tx(cx[k][0], y + 19, cx[k][1], 14, r['Ref'], 9, ENCRE2)]
+        s += [tx(cx[k][0], y + 9, cx[k][1], 16, r['Source'] + (' · projet ' + r['Projet'] if r['Projet'] else ''), 10, ENCRE),
+              tx(cx[k][0], y + 25, cx[k][1], 14, r['Ref'], 9, ENCRE2)]
         x0, w0 = cx['Motif · origine']
-        s.append(tx(x0, y, w0, F.HL4, texte_coupe(r['Pourquoi'], w0 - 4, 9, 2), 9, ENCRE2, italic=True, lh=1.2))
+        s.append(tx(x0, y, w0, F.HL4, texte_coupe(E.coupe(r['Pourquoi'], 9, F.A4_MO), w0 - 4, 9, 3), 9, ENCRE2, italic=True, lh=1.2))
     leg = re.sub(r'^"|"$', '', F.LEGENDE4)
     s += [tx(40, F.Y4 + F.R4 * F.HL4 + 2, 1286, 16, leg, 9, ENCRE2), rc(40, 730, 1286, 1, TRAIT),
           tx(40, 734, 950, 28, 'Sources : « MIHA - Journal des locaux » et « Heloise - Room Change Request Details », lues le 09/12/2026 à 16:21. '

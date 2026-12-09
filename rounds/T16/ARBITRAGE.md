@@ -42,3 +42,14 @@ Sources : `A/PROPOSITION.md`, `A/CONFRONTATION.md`, `B/PROPOSITION.md`, `B/CONFR
 ## Question laissée à Anand
 Projet au moment du changement : il faudrait une colonne Projet dans le journal (accord d'Anand). Pour l'instant, la palette
 montre le projet **actuel** du local.
+
+## Mise en place Studio (9 décembre 2026, 17 h 05 - 17 h 35)
+- Source « MIHA - Journal des locaux » actualisée (colonne Projet).
+- App.Formulas : logo (remplacement), 3 icônes dans Icones2C (remplacement), HistRubriques et CoupeTexte collés en fin.
+- Remplacements : Scr_Etage AvantW (6), Scr_Relire Projet (2), Scr_Utilisation Projet (2), Scr_Elements et Scr_Bordereau icône Imprimer (1 + 1).
+- Collés depuis v8 : Scr_HistA4 (sha 2f65df1175b0112c), Scr_Historique (3114ec6a3fd235d6), Scr_Local (a6204240702c55ca, ancien supprimé).
+- Non reporté : PaddingRight = 0 de eta_lblHistAvant (sans effet visible : la largeur a déjà 10 % + 6 px de marge).
+- Vérificateur : 48 avertissements de délégation, aucune erreur. Enregistré, non publié.
+- Aperçu : logo décalé ; fiche 001 sans onglet Journal, 3 palettes, résumé « 28 changements · 000001 / 09/12/2026 · RECKEM Anand / phase de test » ;
+  page Historique (synthèse, filtres, frise, projet par ligne) ; filtre 2025 -> 4 lignes ; fiche A4 « 4 changements sur 28 … filtres : année 2025 », page 1/1.
+- Non testé : écriture réelle d'une ligne de journal avec Projet (pas d'écriture de test faite) ; impression papier (Print()).

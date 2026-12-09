@@ -3,7 +3,7 @@ Screens:
     Properties:
       Fill: =gPal.Fond
       OnVisible: |-
-        =Set(gCharge, "Préparation de l'historique…"); If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); ClearCollect(colHistVue, With({v: Filter(colHist, (IsBlank(gHistF.Rub) || Rubrique = gHistF.Rub) && (IsBlank(gHistF.Src) || Source = gHistF.Src) && (IsBlank(gHistF.An) || An = gHistF.An))}, ForAll(Sequence(CountRows(v)), With({r: Index(v, Value), i: Value}, With({la: RoundUp(LargeurTexte(r.Avant, 11, false) * 1.1, 0) + 6, lb: RoundUp(LargeurTexte(r.Apres, 11, true) * 1.1, 0) + 6}, Patch(r, {N: i, Fin: i = CountRows(v), AvantW: If(la <= 152, la, Min(la, Max(152, 368 - lb)))})))))); Set(gCharge, "")
+        =Set(gCharge, "Préparation de l'historique…"); If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); ClearCollect(colHistVue, With({v: Filter(colHist, (IsBlank(gHistF.Rub) || Rubrique = gHistF.Rub) && (IsBlank(gHistF.Src) || Source = gHistF.Src) && (IsBlank(gHistF.An) || An = gHistF.An))}, ForAll(Sequence(CountRows(v)), With({r: Index(v, Value), i: Value}, With({la: RoundUp(LargeurTexte(r.Avant, 11, false) * 1.1, 0) + 6, lb: RoundUp(LargeurTexte(r.Apres, 11, true) * 1.1, 0) + 6}, Patch(r, {N: i, Fin: i = CountRows(v), AvantW: If(la <= 152, la, Min(la, Max(152, 368 - lb))), Av4: CoupeTexte(r.Avant, 9, 362), Ap4: CoupeTexte(r.Apres, 9, 341), Mo4: CoupeTexte(r.Pourquoi, 9, 603)})))))); Set(gCharge, "")
     Children:
       - his_fondLocal:
           Control: Rectangle@2.3.0
@@ -108,11 +108,11 @@ Screens:
           Control: Image@2.2.3
           Properties:
             Image: |-
-              =Ico2C("x_imprimer", If(gPal.Sombre, gPal.HxEncre, gPal.HxMarque), gPal.HxChaud)
-            X: =1190
-            Y: =84
-            Width: =20
-            Height: =20
+              =Ico2C("x_imprimer", gPal.HxAccentTexte, gPal.HxChaud)
+            X: =1192
+            Y: =86
+            Width: =16
+            Height: =16
             ImagePosition: =ImagePosition.Fit
             Visible: =!IsEmpty(colHistVue)
       - his_lblImprimer:
@@ -163,7 +163,7 @@ Screens:
           Variant: Horizontal
           Properties:
             Items: |-
-              =With({n: CountRows(colHist), nm: CountIf(colHist, Source = "MIHA"), jo: gJourCle = gCleLocal, ho: gHelCle = gCleLocal, d: First(colHist), p: Last(colHist), au: Distinct(colHist, Qui), pr: LookUp(colFiche, k = "pid", v), ps: LookUp(colFiche, k = "pstat", v)}, With({ql: Concat(au, Value, ", ")}, Table({o: 1, c: "Changements", v: If(!jo && !ho, "non lu", n = 0, "aucun", Text(n)), s: If(!jo && !ho, "revenez à la fiche pour relire", !jo, "journal MIHA non lu", !ho, "Heloise V2 non lu", nm & " MIHA · " & (n - nm) & " Heloise V2"), ts: "", al: !jo || !ho}, {o: 2, c: "Dernier changement", v: If(n = 0, "aucun", d.Jour), s: If(n = 0, "", CoupeTexte(d.Qui, 10, 204)), ts: d.Qui, al: false}, {o: 3, c: "Premier changement", v: If(n = 0, "aucun", p.Jour), s: If(n = 0, "", CoupeTexte(p.Qui, 10, 204)), ts: p.Qui, al: false}, {o: 4, c: If(CountRows(au) > 1, "Auteurs", "Auteur"), v: Text(CountRows(au)), s: CoupeTexte(ql, 10, 204), ts: ql, al: false}, {o: 5, c: "Projet du local · N° FM", v: CoupeTexte(Coalesce(pr, "aucun"), 13, 192), s: If(IsBlank(pr), "pas de projet lié dans HEL-ISE", Coalesce(ps, "")), ts: pr, al: false})))
+              =With({n: CountRows(colHist), nm: CountIf(colHist, Source = "MIHA"), jo: gJourCle = gCleLocal, ho: gHelCle = gCleLocal, d: First(colHist), p: Last(colHist), au: Distinct(colHist, Qui), pr: LookUp(colFiche, k = "pid", v), ps: LookUp(colFiche, k = "pstat", v)}, With({ql: Concat(au, Value, ", ")}, Table({o: 1, c: "Changements", v: If(!jo && !ho, "non lu", n = 0, "aucun", Text(n)), s: If(!jo && !ho, "revenez à la fiche pour relire", !jo, "journal MIHA non lu", !ho, "Heloise V2 non lu", nm & " MIHA · " & (n - nm) & " Heloise V2"), ts: "", al: !jo || !ho}, {o: 2, c: "Dernier changement", v: If(n = 0, "aucun", d.Jour), s: If(n = 0, "", CoupeTexte(d.Qui, 10, 204)), ts: d.Qui, al: false}, {o: 3, c: "Premier changement", v: If(n = 0, "aucun", p.Jour), s: If(n = 0, "", CoupeTexte(p.Qui, 10, 204)), ts: p.Qui, al: false}, {o: 4, c: If(CountRows(au) > 1, "Auteurs", "Auteur"), v: Text(CountRows(au)), s: CoupeTexte(ql, 10, 204), ts: ql, al: false}, {o: 5, c: "Projet actuel du local · N° FM", v: CoupeTexte(Coalesce(pr, "aucun"), 13, 192), s: If(IsBlank(pr), "pas de projet lié dans HEL-ISE", Coalesce(ps, "")), ts: pr, al: false})))
             X: =72
             Y: =140
             Width: =1278
@@ -329,7 +329,7 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =Set(gHistF, {Rub: ThisItem.k, Src: gHistF.Src, An: gHistF.An}); ClearCollect(colHistVue, With({v: Filter(colHist, (IsBlank(gHistF.Rub) || Rubrique = gHistF.Rub) && (IsBlank(gHistF.Src) || Source = gHistF.Src) && (IsBlank(gHistF.An) || An = gHistF.An))}, ForAll(Sequence(CountRows(v)), With({r: Index(v, Value), i: Value}, With({la: RoundUp(LargeurTexte(r.Avant, 11, false) * 1.1, 0) + 6, lb: RoundUp(LargeurTexte(r.Apres, 11, true) * 1.1, 0) + 6}, Patch(r, {N: i, Fin: i = CountRows(v), AvantW: If(la <= 152, la, Min(la, Max(152, 368 - lb)))}))))))
+                    =Set(gHistF, {Rub: ThisItem.k, Src: gHistF.Src, An: gHistF.An}); ClearCollect(colHistVue, With({v: Filter(colHist, (IsBlank(gHistF.Rub) || Rubrique = gHistF.Rub) && (IsBlank(gHistF.Src) || Source = gHistF.Src) && (IsBlank(gHistF.An) || An = gHistF.An))}, ForAll(Sequence(CountRows(v)), With({r: Index(v, Value), i: Value}, With({la: RoundUp(LargeurTexte(r.Avant, 11, false) * 1.1, 0) + 6, lb: RoundUp(LargeurTexte(r.Apres, 11, true) * 1.1, 0) + 6}, Patch(r, {N: i, Fin: i = CountRows(v), AvantW: If(la <= 152, la, Min(la, Max(152, 368 - lb))), Av4: CoupeTexte(r.Avant, 9, 362), Ap4: CoupeTexte(r.Apres, 9, 341), Mo4: CoupeTexte(r.Pourquoi, 9, 603)}))))))
                   AccessibleLabel: |-
                     =ThisItem.t & ", " & ThisItem.N & If(ThisItem.N > 1, " changements", " changement") & If(Coalesce(gHistF.Rub, "") = ThisItem.k, ", filtre actif", ", filtrer")
                   TabIndex: =0
@@ -352,7 +352,7 @@ Screens:
             Visible: |-
               =(!IsBlank(gHistF.Rub) || !IsBlank(gHistF.Src) || !IsBlank(gHistF.An))
             OnSelect: |-
-              =Set(gHistF, {Rub: "", Src: "", An: ""}); ClearCollect(colHistVue, With({v: Filter(colHist, (IsBlank(gHistF.Rub) || Rubrique = gHistF.Rub) && (IsBlank(gHistF.Src) || Source = gHistF.Src) && (IsBlank(gHistF.An) || An = gHistF.An))}, ForAll(Sequence(CountRows(v)), With({r: Index(v, Value), i: Value}, With({la: RoundUp(LargeurTexte(r.Avant, 11, false) * 1.1, 0) + 6, lb: RoundUp(LargeurTexte(r.Apres, 11, true) * 1.1, 0) + 6}, Patch(r, {N: i, Fin: i = CountRows(v), AvantW: If(la <= 152, la, Min(la, Max(152, 368 - lb)))}))))))
+              =Set(gHistF, {Rub: "", Src: "", An: ""}); ClearCollect(colHistVue, With({v: Filter(colHist, (IsBlank(gHistF.Rub) || Rubrique = gHistF.Rub) && (IsBlank(gHistF.Src) || Source = gHistF.Src) && (IsBlank(gHistF.An) || An = gHistF.An))}, ForAll(Sequence(CountRows(v)), With({r: Index(v, Value), i: Value}, With({la: RoundUp(LargeurTexte(r.Avant, 11, false) * 1.1, 0) + 6, lb: RoundUp(LargeurTexte(r.Apres, 11, true) * 1.1, 0) + 6}, Patch(r, {N: i, Fin: i = CountRows(v), AvantW: If(la <= 152, la, Min(la, Max(152, 368 - lb))), Av4: CoupeTexte(r.Avant, 9, 362), Ap4: CoupeTexte(r.Apres, 9, 341), Mo4: CoupeTexte(r.Pourquoi, 9, 603)}))))))
             TabIndex: =0
             HoverColor: =gPal.Encre
       - his_lblAttente:
@@ -456,7 +456,7 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =Set(gHistF, {Rub: gHistF.Rub, Src: ThisItem.k, An: gHistF.An}); ClearCollect(colHistVue, With({v: Filter(colHist, (IsBlank(gHistF.Rub) || Rubrique = gHistF.Rub) && (IsBlank(gHistF.Src) || Source = gHistF.Src) && (IsBlank(gHistF.An) || An = gHistF.An))}, ForAll(Sequence(CountRows(v)), With({r: Index(v, Value), i: Value}, With({la: RoundUp(LargeurTexte(r.Avant, 11, false) * 1.1, 0) + 6, lb: RoundUp(LargeurTexte(r.Apres, 11, true) * 1.1, 0) + 6}, Patch(r, {N: i, Fin: i = CountRows(v), AvantW: If(la <= 152, la, Min(la, Max(152, 368 - lb)))}))))))
+                    =Set(gHistF, {Rub: gHistF.Rub, Src: ThisItem.k, An: gHistF.An}); ClearCollect(colHistVue, With({v: Filter(colHist, (IsBlank(gHistF.Rub) || Rubrique = gHistF.Rub) && (IsBlank(gHistF.Src) || Source = gHistF.Src) && (IsBlank(gHistF.An) || An = gHistF.An))}, ForAll(Sequence(CountRows(v)), With({r: Index(v, Value), i: Value}, With({la: RoundUp(LargeurTexte(r.Avant, 11, false) * 1.1, 0) + 6, lb: RoundUp(LargeurTexte(r.Apres, 11, true) * 1.1, 0) + 6}, Patch(r, {N: i, Fin: i = CountRows(v), AvantW: If(la <= 152, la, Min(la, Max(152, 368 - lb))), Av4: CoupeTexte(r.Avant, 9, 362), Ap4: CoupeTexte(r.Apres, 9, 341), Mo4: CoupeTexte(r.Pourquoi, 9, 603)}))))))
                   AccessibleLabel: |-
                     =ThisItem.L & If(Coalesce(gHistF.Src, "") = ThisItem.k, ", filtre actif", ", filtrer")
                   TabIndex: =0
@@ -547,7 +547,7 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =Set(gHistF, {Rub: gHistF.Rub, Src: gHistF.Src, An: ThisItem.k}); ClearCollect(colHistVue, With({v: Filter(colHist, (IsBlank(gHistF.Rub) || Rubrique = gHistF.Rub) && (IsBlank(gHistF.Src) || Source = gHistF.Src) && (IsBlank(gHistF.An) || An = gHistF.An))}, ForAll(Sequence(CountRows(v)), With({r: Index(v, Value), i: Value}, With({la: RoundUp(LargeurTexte(r.Avant, 11, false) * 1.1, 0) + 6, lb: RoundUp(LargeurTexte(r.Apres, 11, true) * 1.1, 0) + 6}, Patch(r, {N: i, Fin: i = CountRows(v), AvantW: If(la <= 152, la, Min(la, Max(152, 368 - lb)))}))))))
+                    =Set(gHistF, {Rub: gHistF.Rub, Src: gHistF.Src, An: ThisItem.k}); ClearCollect(colHistVue, With({v: Filter(colHist, (IsBlank(gHistF.Rub) || Rubrique = gHistF.Rub) && (IsBlank(gHistF.Src) || Source = gHistF.Src) && (IsBlank(gHistF.An) || An = gHistF.An))}, ForAll(Sequence(CountRows(v)), With({r: Index(v, Value), i: Value}, With({la: RoundUp(LargeurTexte(r.Avant, 11, false) * 1.1, 0) + 6, lb: RoundUp(LargeurTexte(r.Apres, 11, true) * 1.1, 0) + 6}, Patch(r, {N: i, Fin: i = CountRows(v), AvantW: If(la <= 152, la, Min(la, Max(152, 368 - lb))), Av4: CoupeTexte(r.Avant, 9, 362), Ap4: CoupeTexte(r.Apres, 9, 341), Mo4: CoupeTexte(r.Pourquoi, 9, 603)}))))))
                   AccessibleLabel: |-
                     =ThisItem.L & If(Coalesce(gHistF.An, "") = ThisItem.k, ", filtre actif", ", filtrer")
                   TabIndex: =0
@@ -660,7 +660,8 @@ Screens:
             ShowScrollbar: =true
             Fill: =gPal.Transparent
             BorderThickness: =0
-            Visible: =!IsEmpty(colHistVue)
+            Visible: |-
+              =!IsEmpty(colHistVue) && (IsBlank(gCharge) || gFicheCle = gCleLocal)
             AccessibleLabel: |-
               ="Historique du local, du plus récent au plus ancien"
           Children:
@@ -857,7 +858,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =If((!(gJourCle = gCleLocal) && !(gHelCle = gCleLocal)), "Historique non lu", IsEmpty(colHist), "Aucun changement enregistré pour ce local", "Aucun changement ne correspond aux filtres")
+              =If(!(IsBlank(gCharge) || gFicheCle = gCleLocal), "Lecture de l'historique…", (!(gJourCle = gCleLocal) && !(gHelCle = gCleLocal)), "Historique non lu", (!(gJourCle = gCleLocal && gHelCle = gCleLocal) && IsEmpty(colHist)), "Aucun changement trouvé, lecture incomplète", IsEmpty(colHist), "Aucun changement enregistré pour ce local", "Aucun changement ne correspond aux filtres")
             X: =284
             Y: =350
             Width: =1066
@@ -869,13 +870,14 @@ Screens:
             PaddingLeft: =0
             FontWeight: =FontWeight.Semibold
             Align: =Align.Center
-            Visible: =IsEmpty(colHistVue)
+            Visible: |-
+              =IsEmpty(colHistVue) || !(IsBlank(gCharge) || gFicheCle = gCleLocal)
             Live: =Live.Polite
       - his_lblVideTexte:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =If((!(gJourCle = gCleLocal) && !(gHelCle = gCleLocal)), "Le journal MIHA et les demandes Heloise V2 n'ont pas pu être lus. Revenez à la fiche du local : elle sera relue.", IsEmpty(colHist), "Ni le journal MIHA ni les demandes Heloise V2 ne citent le local " & gCleLocal & ".", "Les filtres choisis (" & If(!(!IsBlank(gHistF.Rub) || !IsBlank(gHistF.Src) || !IsBlank(gHistF.An)), "sans filtre", "filtres : " & Concat(Filter(Table({x: If(IsBlank(gHistF.Rub), "", "rubrique " & gHistF.Rub)}, {x: If(IsBlank(gHistF.Src), "", "source " & gHistF.Src)}, {x: If(IsBlank(gHistF.An), "", "année " & gHistF.An)}), !IsBlank(x)), x, ", ")) & ") ne retiennent aucune ligne.")
+              =If(!(IsBlank(gCharge) || gFicheCle = gCleLocal), "", (!(gJourCle = gCleLocal) && !(gHelCle = gCleLocal)), "Le journal MIHA et les demandes Heloise V2 n'ont pas pu être lus. Revenez à la fiche du local : elle sera relue.", (!(gJourCle = gCleLocal && gHelCle = gCleLocal) && IsEmpty(colHist)), "Une des deux sources n'a pas pu être lue (voir ci-dessus). Revenez à la fiche du local : elle sera relue.", IsEmpty(colHist), "Ni le journal MIHA ni les demandes Heloise V2 ne citent le local " & gCleLocal & ".", "Les filtres choisis (" & If(!(!IsBlank(gHistF.Rub) || !IsBlank(gHistF.Src) || !IsBlank(gHistF.An)), "sans filtre", "filtres : " & Concat(Filter(Table({x: If(IsBlank(gHistF.Rub), "", "rubrique " & gHistF.Rub)}, {x: If(IsBlank(gHistF.Src), "", "source " & gHistF.Src)}, {x: If(IsBlank(gHistF.An), "", "année " & gHistF.An)}), !IsBlank(x)), x, ", ")) & ") ne retiennent aucune ligne.")
             X: =417
             Y: =386
             Width: =800
@@ -887,7 +889,8 @@ Screens:
             PaddingLeft: =0
             Align: =Align.Center
             VerticalAlign: =VerticalAlign.Top
-            Visible: =IsEmpty(colHistVue)
+            Visible: |-
+              =IsEmpty(colHistVue) || !(IsBlank(gCharge) || gFicheCle = gCleLocal)
       - his_lblRetirer:
           Control: Label@2.5.1
           Properties:
@@ -906,9 +909,9 @@ Screens:
             Align: =Align.Center
             TabIndex: =0
             OnSelect: |-
-              =Set(gHistF, {Rub: "", Src: "", An: ""}); ClearCollect(colHistVue, With({v: Filter(colHist, (IsBlank(gHistF.Rub) || Rubrique = gHistF.Rub) && (IsBlank(gHistF.Src) || Source = gHistF.Src) && (IsBlank(gHistF.An) || An = gHistF.An))}, ForAll(Sequence(CountRows(v)), With({r: Index(v, Value), i: Value}, With({la: RoundUp(LargeurTexte(r.Avant, 11, false) * 1.1, 0) + 6, lb: RoundUp(LargeurTexte(r.Apres, 11, true) * 1.1, 0) + 6}, Patch(r, {N: i, Fin: i = CountRows(v), AvantW: If(la <= 152, la, Min(la, Max(152, 368 - lb)))}))))))
+              =Set(gHistF, {Rub: "", Src: "", An: ""}); ClearCollect(colHistVue, With({v: Filter(colHist, (IsBlank(gHistF.Rub) || Rubrique = gHistF.Rub) && (IsBlank(gHistF.Src) || Source = gHistF.Src) && (IsBlank(gHistF.An) || An = gHistF.An))}, ForAll(Sequence(CountRows(v)), With({r: Index(v, Value), i: Value}, With({la: RoundUp(LargeurTexte(r.Avant, 11, false) * 1.1, 0) + 6, lb: RoundUp(LargeurTexte(r.Apres, 11, true) * 1.1, 0) + 6}, Patch(r, {N: i, Fin: i = CountRows(v), AvantW: If(la <= 152, la, Min(la, Max(152, 368 - lb))), Av4: CoupeTexte(r.Avant, 9, 362), Ap4: CoupeTexte(r.Apres, 9, 341), Mo4: CoupeTexte(r.Pourquoi, 9, 603)}))))))
             Visible: |-
-              =IsEmpty(colHistVue) && !IsEmpty(colHist)
+              =IsEmpty(colHistVue) && !IsEmpty(colHist) && (IsBlank(gCharge) || gFicheCle = gCleLocal)
       - his_rectMsg:
           Control: Rectangle@2.3.0
           Properties:

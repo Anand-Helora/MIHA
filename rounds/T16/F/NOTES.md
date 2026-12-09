@@ -66,7 +66,7 @@ ajoute Scr_HistA4 à `chargement.SANS` en mémoire. Le fichier `chargement.py` n
 - **Synthèse de la page en 5 cases**, ligne de compte, avertissements « lecture incomplète » et « journal en attente ».
 - **Titre « Fiche · n sur m renseignés »** : largeur 340 et `Wrap = false`.
 - **Fiche A4** :
-  - tableau de 12 lignes de 36 px avec colonne N° ;
+  - tableau avec colonne N° (12 lignes de 36 px chez B, porté à 9 lignes de 48 px par la correction ECC D8) ;
   - Avant et Après sur deux lignes ;
   - légende ;
   - pied daté de la lecture (`gFicheQuand`).
@@ -90,7 +90,7 @@ ajoute Scr_HistA4 à `chargement.SANS` en mémoire. Le fichier `chargement.py` n
 - **Synthèse** :
   - la case « Dernier changement » montre l'auteur seul, sans texte coupé (défaut de B) ;
   - les noms longs et la liste des auteurs sont coupés proprement par `CoupeTexte`, avec le texte entier dans l'info-bulle ;
-  - la case 5 s'intitule « Projet du local · N° FM ».
+  - la case 5 s'intitule « Projet actuel du local · N° FM » (ECC D6).
 - **Puces des années** :
   - au-delà de 7 puces, la galerie montre ses flèches de défilement (`ShowNavigation`) ;
   - la puce « Toutes » ne porte pas de compte, sinon elle serait coupée à 80 px ; le compte est déjà sur la puce Source « Toutes · n ».
@@ -171,28 +171,33 @@ Dans une ligne de la frise, les positions sont relatives à la galerie :
 | Identification | 2 × 4 cases, y 142 et 186 |
 | Trait | y 232 |
 | En-tête du tableau | 40, 242, 1286 × 28 |
-| Lignes | 12 × 36 px, de y 270 à 702 |
+| Lignes | 9 × 48 px, de y 270 à 702 (correction ECC D8 ; avant : 12 × 36 px) |
 | Légende | y 704 |
 | Pied | trait à 730 ; sources (950 px) et visa à 734 |
 
 - **Colonnes** (x, w) : N° 40, 34 ; Date 74, 90 ; Champ · rubrique 164, 174 ; Avant 338, 190 ; Après 528, 190 ; Par 718, 120 ; Source · projet
   · réf. 838, 180 ; Motif · origine 1018, 308.
-- **Pagination** : `LastN(FirstN(colHistVue, page × 12), …)`, comme le Bordereau. 14 lignes donnent 2 pages, 59 lignes en donnent 5.
+- **Pagination** : `LastN(FirstN(colHistVue, page × 9), …)`, comme le Bordereau. 14 lignes donnent 2 pages, 59 lignes en donnent 7.
+- **Avant, Après et Motif** sont en taille 9, sur 3 lignes au plus, et finissent par « … » au-delà (colonnes `Av4`, `Ap4` et `Mo4` de la vue).
 - **Pas de signature** « Anand Reckem - BIM Support » : ni Scr_Bordereau ni Scr_FicheInfl ne l'ont.
 - **Mention « sans valeur contractuelle »** : reprise de Scr_Bordereau.
 
 ## 3. Résumé de la palette : texte exact et cas
 Titre : « Historique du local » (sans compte).
 
-Formule `loc_lblNHist.Text` :
+Formule `loc_lblNHist.Text` (après les corrections ECC D2 et D3) :
 ```
-With({jl: gJourCle = gCleLocal, hl: gHelCle = gCleLocal, n: CountRows(colHist), d: First(colHist)}, With({p: Coalesce(d.Projet, gLoc.Project_Info.Value)},
- If(!jl && !hl, If(IsBlank(gCharge), "Historique non lu" & Char(10) & "Rouvrez le local pour relire", "Lecture de l'historique…"),
-  With({x: If(!jl, "incomplet : journal MIHA non lu", !hl, "incomplet : Heloise V2 non lu", ""), pj: If(IsBlank(p), "sans projet", "projet " & p)},
-   If(n = 0, "Aucun changement enregistré" & Char(10) & Coalesce(x, "journal MIHA et Heloise V2") & Char(10) & CoupeTexte(pj, 11, 212),
-    CoupeTexte(n & If(n > 1, " changements", " changement") & " · " & pj, 11, 212) & Char(10) &
-    CoupeTexte(d.Jour & " · " & d.Qui, 11, 212) & Char(10) & CoupeTexte(Coalesce(x, d.Contexte), 11, 212))))))
+If(!IsBlank(gCharge) && gFicheCle <> gCleLocal, "Lecture de l'historique…",
+ With({jl: gJourCle = gCleLocal, hl: gHelCle = gCleLocal, n: CountRows(colHist), d: First(colHist)}, With({p: Coalesce(d.Projet, gLoc.Project_Info.Value)},
+  If(!jl && !hl, If(IsBlank(gCharge), "Historique non lu" & Char(10) & "Rouvrez le local pour relire", "Lecture de l'historique…"),
+   With({x: If(!jl, "incomplet : journal non lu", !hl, "incomplet : Heloise V2 non lu", ""), pj: If(IsBlank(p), "sans projet", "projet " & p),
+         c: n & If(n > 1, " changements", " changement")},
+    If(n = 0, "Aucun changement enregistré" & Char(10) & Coalesce(x, "journal MIHA et Heloise V2") & Char(10) & CoupeTexte(pj, 11, 200),
+     With({l1: c & " · " & pj}, If(LargeurTexte(l1, 11, false) <= 200, l1, CoupeTexte(c & " · " & If(IsBlank(p), "sans projet", p), 11, 200))) & Char(10) &
+     CoupeTexte(d.Jour & " · " & d.Qui, 11, 200) & Char(10) & CoupeTexte(Coalesce(x, d.Contexte), 11, 200)))))))
 ```
+Chaque ligne tient dans 200 px estimés, soit 220 px avec la marge de 10 %. Quand la ligne 1 longue ne tient pas, elle passe à la forme
+courte : « 14 changements · 000001 ».
 
 Couleur : `If((gJourCle = gCleLocal && gHelCle = gCleLocal) || !IsBlank(gCharge), gPal.Encre2, gPal.Chaud)`. Pendant une lecture
 normale, il n'y a donc pas d'alerte.
@@ -210,17 +215,20 @@ Cas vérifiés mot pour mot par `essai.py` (simulation sur `rounds/T15/A/histori
 
 | Cas | Ligne 1 | Ligne 2 | Ligne 3 | Couleur |
 |---|---|---|---|---|
-| Normal | 14 changements · projet 000001 | 18/11/2026 · Anand Reckem | Demande Heloise 0102 | Encre2 |
+| Normal (repli automatique) | 14 changements · 000001 | 18/11/2026 · Anand Reckem | Demande Heloise 0102 | Encre2 |
 | Local sans projet | 14 changements · sans projet | 18/11/2026 · Anand Reckem | Demande Heloise 0102 | Encre2 |
-| Dernier changement avec projet (000002) | 12 changements · projet 000002 | 17/03/2026 · Anand Reckem | Relevé sur place | Encre2 |
-| Un seul changement | 1 changement · projet 000001 | 14/03/2023 · Anand Reckem | Relevé sur place | Encre2 |
+| Dernier changement avec projet (000002) | 12 changements · 000002 | 17/03/2026 · Anand Reckem | Relevé sur place | Encre2 |
+| Un seul changement (la forme longue tient) | 1 changement · projet 000001 | 14/03/2023 · Anand Reckem | Relevé sur place | Encre2 |
 | Aucun changement | Aucun changement enregistré | journal MIHA et Heloise V2 | projet 000001 | Encre2 |
-| Lecture en cours | Lecture de l'historique… | | | Encre2 |
+| Lecture en cours, rien de lu | Lecture de l'historique… | | | Encre2 |
+| Lecture d'un autre local, journal lu, Heloise pas encore (ECC D2) | Lecture de l'historique… | | | Encre2 |
+| Lecture d'un autre local, les deux lus, colHist pas encore reconstruite (ECC D2) | Lecture de l'historique… | | | Encre2 |
+| Recherche « Aller à » pendant une fiche prête | 14 changements · 000001 | 18/11/2026 · Anand Reckem | Demande Heloise 0102 | Encre2 |
 | Journal et Heloise non lus | Historique non lu | Rouvrez le local pour relire | | Chaud |
-| Heloise V2 non lu | 12 changements · projet 000001 | 17/03/2026 · Anand Reckem | incomplet : Heloise V2 non lu | Chaud |
-| Journal MIHA non lu | 2 changements · projet 000001 | 18/11/2026 · Anand Reckem | incomplet : journal MIHA non lu | Chaud |
+| Heloise V2 non lu | 12 changements · 000001 | 17/03/2026 · Anand Reckem | incomplet : Heloise V2 non lu | Chaud |
+| Journal MIHA non lu | 2 changements · 000001 | 18/11/2026 · Anand Reckem | incomplet : journal non lu | Chaud |
 | Heloise non lu, rien dans le journal | Aucun changement enregistré | incomplet : Heloise V2 non lu | projet 000001 | Chaud |
-| Nom très long | 14 changements · projet 000001 | 18/11/2026 · Marie-Christine … | Demande Heloise 0102 | Encre2 |
+| Nom très long | 14 changements · 000001 | 18/11/2026 · Marie-Christin… | Demande Heloise 0102 | Encre2 |
 
 Le libellé accessible du bouton lit le même texte, lignes séparées par des virgules, suivi de « . Ouvrir l'historique ».
 
@@ -282,14 +290,16 @@ Scr_Garde, Scr_Pole, Scr_Site, Scr_Coupe, Scr_Influences, Scr_FicheInfl.
 - Noms vérifiés libres : `HistRubriques`, `CoupeTexte`, `gHistF`, `colHistBrut`, `colHistVue`, `Scr_Historique`, `Scr_HistA4`.
 
 ### Ordre de collage
-App.Formulas, puis Scr_Historique et Scr_HistA4 (cibles de navigation), puis Scr_Local, Scr_Relire, Scr_Utilisation, Scr_Etage,
+0. **Actualiser la source MIHA - Journal des locaux dans Studio (colonne Projet)** : Données, MIHA - Journal des locaux, Actualiser.
+   Vérifier ensuite que `First('MIHA - Journal des locaux').Projet.Value` est accepté dans la barre de formule. Sans cette étape,
+   `j.Projet` et `Projet:` sont en erreur, et la lecture de la fiche comme les écritures de Relire et d'Utilisation tombent (ECC D1).
+
+Puis : App.Formulas, puis Scr_Historique et Scr_HistA4 (cibles de navigation), puis Scr_Local, Scr_Relire, Scr_Utilisation, Scr_Etage,
 Scr_Elements et Scr_Bordereau.
 
 ## 6. Risques
-1. **Ligne 1 du résumé à la limite** : « 14 changements · projet 000001 » mesure 210 px estimés pour 220 disponibles.
-   - Si le rendu réel est plus large, la ligne passe à la ligne et le contexte sort par le bas.
-   - Le chevron (1308) touche la fin de la ligne dans la maquette. C'est déjà le cas des résumés Influences dans v7.
-   - À vérifier en aperçu Studio. Repli possible : écrire « 14 changements · 000001 ».
+1. **Résumé** : chaque ligne tient avec 10 % de marge, et la ligne 1 passe d'elle-même à la forme courte (ECC D3). Si l'estimation
+   reste trop basse en aperçu, le contexte (ligne 3) pourrait encore sortir du cadre : à vérifier dans Studio.
 2. **Colonne de recherche Projet** :
    - l'écriture `{Id, Value}` vers une colonne de recherche SharePoint est la forme admise par Power Apps ; Studio peut demander
      `{Id, Value}` sans autre champ ;
@@ -303,9 +313,51 @@ Scr_Elements et Scr_Bordereau.
 5. **Estimation des largeurs** (`LargeurTexte`, `CoupeTexte`) : approchée. Les valeurs courtes (« Non », « Oui », « 30 min ») ne sont
    jamais coupées selon l'essai, ce qui reste à vérifier en aperçu, sur la page comme sur l'étage.
 6. **Rubrique déduite du libellé** : un libellé de fiche renommé fait passer les anciennes lignes en « Autre ». Elles restent visibles.
-7. **Impression** : `Print()` imprime une page d'écran à la fois. Au-delà de 12 lignes, il faut imprimer page par page, comme pour le
+7. **Impression** : `Print()` imprime une page d'écran à la fois. Au-delà de 9 lignes, il faut imprimer page par page, comme pour le
    Bordereau.
 8. **Non mesuré** : le coût ajouté à l'ouverture lente de la fiche, c'est-à-dire la préparation de colHist (2 LookUp sur colFiche par
    ligne de journal, puis un tri). Le cache de 10 min (`gFicheCle`) est intact. À mesurer avec la sonde T14.
 9. **Fraîcheur** : un changement fait par un autre utilisateur peut apparaître jusqu'à 10 min plus tard (règle T14).
 10. **Validation hors ligne seulement** : les essais `fxcheck` et `to_fr` ne remplacent pas un collage dans Studio.
+
+## 7. Corrections après la revue ECC (`rounds/T16/REVUE/REVUE_ECC.md`)
+Chaque correction a son contrôle dans `essai.py`, qui finit toujours par « Résultat : OK ».
+
+- **D1 (bloquant, procédure)** : l'étape 0 est ajoutée en tête de l'ordre de collage (§5). Il faut actualiser la source « MIHA -
+  Journal des locaux » dans Studio pour qu'elle voie la colonne Projet.
+- **D2, lecture en cours** :
+  - la palette affiche « Lecture de l'historique… » tant que `!IsBlank(gCharge) && gFicheCle <> gCleLocal` ;
+  - `gFicheCle` est vidée avant le `Concurrent` et reposée après colHist ; l'essai vérifie cet ordre dans l'OnVisible ;
+  - plus aucun historique du local précédent ni alerte « incomplet » ne s'affiche pendant une lecture normale ;
+  - dans la branche du cache, `gFicheCle = gCleLocal` : rien ne clignote ;
+  - aucune formule de lecture n'est modifiée ;
+  - même garde sur la page : avec `PRET = (IsBlank(gCharge) || gFicheCle = gCleLocal)`, la frise est masquée et le titre de la zone
+    vide dit « Lecture de l'historique… » ;
+  - l'essai ajoute trois cas : journal lu mais pas Heloise, les deux lus avec colHist ancienne, recherche pendant une fiche prête.
+- **D3, largeurs du résumé** :
+  - `LARGE = 200` ;
+  - chaque ligne du résumé est contrôlée avec 10 % de marge (≤ 220 px) ;
+  - la ligne 1 passe automatiquement à « 14 changements · 000001 » quand la forme longue ne tient pas ;
+  - le texte d'état devient « incomplet : journal non lu ».
+- **D4, demandes Heloise sans changement** : une demande où ni le nom ni le service ne changent est filtrée à la préparation de
+  colHist. Elle n'est ni affichée ni comptée. L'essai le vérifie sur un cas fabriqué.
+- **D5, page vide** : un nouveau cas « Aucun changement trouvé, lecture incomplète » s'affiche avec « Une des deux sources n'a pas pu être
+  lue (voir ci-dessus). Revenez à la fiche du local : elle sera relue. ». La phrase « Ni le journal MIHA ni les demandes Heloise V2… »
+  n'est plus dite que si les deux sources ont été lues.
+- **D6, quel projet est affiché** :
+  - la palette dit « projet » pour le projet du dernier changement, ou le projet actuel du local à défaut (lignes d'avant le 9/12 et
+    lignes Heloise) ;
+  - la case 5 de la synthèse et l'identification de l'A4 s'intitulent « Projet actuel du local · N° FM » ;
+  - chaque ligne de la page et de l'A4 garde son propre projet quand il est renseigné ;
+  - à confirmer par Anand.
+- **D7, icônes Imprimer** : `his_imgImprimer` et `his_lblImprimer` reprennent à l'identique `ele_imgListing` et `ele_lblListing`
+  (1192, 86, 16 px, AccentTexte). `ha4_imgImprimer` et `ha4_lblImprimer` reprennent `bor_imgImprimer` et `bor_lblImprimer` (1210, 14,
+  16 px, Marque). L'essai compare propriété par propriété.
+- **D8, A4** :
+  - la ligne s'agrandit : 9 lignes de 48 px, le tableau va toujours de y 270 à 702 et la pagination reste exacte (l'essai vérifie 0, 1,
+    8, 9, 10, 14 et 59 lignes) ;
+  - Avant, Après et Motif sont en taille 9, sur 3 lignes au plus ;
+  - au-delà, ils finissent par « … » : `CoupeTexte` est appliqué une fois dans la vue (colonnes `Av4`, `Ap4`, `Mo4`), et non par ligne de
+    galerie ;
+  - aucune valeur des données de test n'est coupée ;
+  - en contrepartie, 59 lignes font 7 pages au lieu de 5.

@@ -4,7 +4,7 @@ Screens:
       Fill: |-
         =ColorValue("#FFFFFF")
       OnVisible: |-
-        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); UpdateContext({locPage: 1, locImpr: false, locPages: Max(1, RoundUp(CountRows(colHistVue) / 12, 0)), locEdite: Now()})
+        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); UpdateContext({locPage: 1, locImpr: false, locPages: Max(1, RoundUp(CountRows(colHistVue) / 9, 0)), locEdite: Now()})
     Children:
       - ha4_lblMarque:
           Control: Label@2.5.1
@@ -299,7 +299,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              ="Projet · N° FM"
+              ="Projet actuel du local · N° FM"
             X: =684
             Y: =186
             Width: =314
@@ -531,12 +531,12 @@ Screens:
           Control: Gallery@2.15.0
           Variant: Vertical
           Properties:
-            Items: =LastN(FirstN(colHistVue, locPage * 12), Max(0, Min(12, CountRows(colHistVue) - (locPage - 1) * 12)))
+            Items: =LastN(FirstN(colHistVue, locPage * 9), Max(0, Min(9, CountRows(colHistVue) - (locPage - 1) * 9)))
             X: =40
             Y: =270
             Width: =1286
             Height: =432
-            TemplateSize: =36
+            TemplateSize: =48
             TemplatePadding: =0
             ShowScrollbar: =false
             Fill: |-
@@ -549,7 +549,7 @@ Screens:
                 Control: Rectangle@2.3.0
                 Properties:
                   X: =0
-                  Y: =35
+                  Y: =47
                   Width: =Parent.TemplateWidth
                   Height: =1
                   Fill: |-
@@ -561,7 +561,7 @@ Screens:
                   X: =6
                   Y: =0
                   Width: =26
-                  Height: =36
+                  Height: =48
                   Font: |-
                     =Font.'Segoe UI'
                   Size: =10
@@ -576,7 +576,7 @@ Screens:
                 Properties:
                   Text: =ThisItem.Jour
                   X: =40
-                  Y: =3
+                  Y: =9
                   Width: =82
                   Height: =16
                   Font: |-
@@ -594,7 +594,7 @@ Screens:
                 Properties:
                   Text: =ThisItem.Heure
                   X: =40
-                  Y: =19
+                  Y: =25
                   Width: =82
                   Height: =14
                   Font: |-
@@ -611,7 +611,7 @@ Screens:
                 Properties:
                   Text: =ThisItem.Champ
                   X: =130
-                  Y: =3
+                  Y: =9
                   Width: =166
                   Height: =16
                   Font: |-
@@ -629,7 +629,7 @@ Screens:
                 Properties:
                   Text: =ThisItem.Rubrique
                   X: =130
-                  Y: =19
+                  Y: =25
                   Width: =166
                   Height: =14
                   Font: |-
@@ -644,14 +644,14 @@ Screens:
             - ha4_lblAvant:
                 Control: Label@2.5.1
                 Properties:
-                  Text: =ThisItem.Avant
+                  Text: =ThisItem.Av4
                   X: =304
                   Y: =0
                   Width: =182
-                  Height: =36
+                  Height: =48
                   Font: |-
                     =Font.'Segoe UI'
-                  Size: =10
+                  Size: =9
                   Color: |-
                     =ColorValue("#4F6266")
                   PaddingLeft: =0
@@ -666,14 +666,14 @@ Screens:
             - ha4_lblApres:
                 Control: Label@2.5.1
                 Properties:
-                  Text: =ThisItem.Apres
+                  Text: =ThisItem.Ap4
                   X: =494
                   Y: =0
                   Width: =182
-                  Height: =36
+                  Height: =48
                   Font: |-
                     =Font.'Segoe UI'
-                  Size: =10
+                  Size: =9
                   Color: |-
                     =ColorValue("#14272A")
                   PaddingLeft: =0
@@ -691,7 +691,7 @@ Screens:
                   X: =684
                   Y: =0
                   Width: =112
-                  Height: =36
+                  Height: =48
                   Font: |-
                     =Font.'Segoe UI'
                   Size: =10
@@ -708,7 +708,7 @@ Screens:
                   Text: |-
                     =ThisItem.Source & If(IsBlank(ThisItem.Projet), "", " · projet " & ThisItem.Projet)
                   X: =804
-                  Y: =3
+                  Y: =9
                   Width: =172
                   Height: =16
                   Font: |-
@@ -725,7 +725,7 @@ Screens:
                 Properties:
                   Text: =ThisItem.Ref
                   X: =804
-                  Y: =19
+                  Y: =25
                   Width: =172
                   Height: =14
                   Font: |-
@@ -740,11 +740,11 @@ Screens:
             - ha4_lblMotif:
                 Control: Label@2.5.1
                 Properties:
-                  Text: =ThisItem.Pourquoi
+                  Text: =ThisItem.Mo4
                   X: =984
                   Y: =0
                   Width: =300
-                  Height: =36
+                  Height: =48
                   Font: |-
                     =Font.'Segoe UI'
                   Size: =9
@@ -1006,10 +1006,10 @@ Screens:
           Properties:
             Image: |-
               =Ico2C("x_imprimer", gPal.HxMarque, gPal.HxChaud)
-            X: =1208
-            Y: =12
-            Width: =20
-            Height: =20
+            X: =1210
+            Y: =14
+            Width: =16
+            Height: =16
             ImagePosition: =ImagePosition.Fit
             Visible: =!locImpr
       - ha4_lblImprimer:

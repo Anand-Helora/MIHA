@@ -183,7 +183,8 @@ def colhist(donnees, fiche_libs, code='CHJ/A/N00/001', qui='Anand Reckem'):
             ref = 'demande ' + r['Demande'] if r['Demande'] else ('lot ' + r['Lot'] if r['Lot'] else '')
             out.append(dict(Id=f'J{i}', Tri=t, Jour=t.strftime('%d/%m/%Y'), Heure=t.strftime('%H:%M'), An=t.strftime('%Y'), Qui=qui, Champ=r['Champ'],
                             Avant=a, Apres=b, Rubrique=rub, Source='MIHA', Ref=ref, Contexte=ctx, Pourquoi=pq, Projet=r.get('Projet') or ''))
-        if r['liste'] == 'heloise' and r['Room_Number'] == code and not r['ID_Request'].startswith('M'):
+        if r['liste'] == 'heloise' and r['Room_Number'] == code and not r['ID_Request'].startswith('M') and (
+                (r['Room_Name'] or '') != (r['Room_Projete'] or '') or (r['Service_Name'] or '') != (r['Service_Projeté'] or '')):   # ECC D4
             rn, sn, rp, sp = (r[k] or 'vide' for k in ('Room_Name', 'Service_Name', 'Room_Projete', 'Service_Projeté'))
             dn, ds = rn != rp, sn != sp
             champ = 'Nom et service' if dn == ds else 'Service' if ds else 'Nom du local'
@@ -195,18 +196,22 @@ def colhist(donnees, fiche_libs, code='CHJ/A/N00/001', qui='Anand Reckem'):
     return sorted(out, key=lambda x: x['Tri'], reverse=True)
 
 
-def resume(h, jl=True, hl=True, charge=False, projet='000001'):
+def resume(h, jl=True, hl=True, charge=False, projet='000001', prete=True):
     """Miroir exact de t16.RESUME, lignes séparées par « \\n »."""
     L = F.LARGE
+    if charge and not prete:                              # ECC D2 : fiche du local courant pas encore prête
+        return "Lecture de l'historique…"
     if not jl and not hl:
         return "Lecture de l'historique…" if charge else 'Historique non lu\nRouvrez le local pour relire'
-    x = 'incomplet : journal MIHA non lu' if not jl else 'incomplet : Heloise V2 non lu' if not hl else ''
+    x = 'incomplet : journal non lu' if not jl else 'incomplet : Heloise V2 non lu' if not hl else ''
     p = (h[0]['Projet'] if h else '') or projet          # projet du dernier changement, sinon projet actuel du local
     pj = 'projet ' + p if p else 'sans projet'
     if not h:
         return 'Aucun changement enregistré\n' + (x or 'journal MIHA et Heloise V2') + '\n' + coupe(pj, 11, L)
     n, d = len(h), h[0]
-    return '\n'.join([coupe(f"{n}{' changements' if n > 1 else ' changement'} · {pj}", 11, L), coupe(f"{d['Jour']} · {d['Qui']}", 11, L),
+    c = f"{n}{' changements' if n > 1 else ' changement'}"
+    l1 = f'{c} · {pj}' if largeur(f'{c} · {pj}', 11) <= L else coupe(f"{c} · {p or 'sans projet'}", 11, L)     # ECC D3 : repli
+    return '\n'.join([l1, coupe(f"{d['Jour']} · {d['Qui']}", 11, L),
                       coupe(x or d['Contexte'], 11, L)])
 
 
@@ -232,7 +237,7 @@ def synthese(h, jo=True, ho=True, pr='000001', ps='En cours'):
             ('Dernier changement', h[0]['Jour'] if n else 'aucun', coupe(h[0]['Qui'], 10, F.SYN_TXT) if n else ''),
             ('Premier changement', h[-1]['Jour'] if n else 'aucun', coupe(h[-1]['Qui'], 10, F.SYN_TXT) if n else ''),
             ('Auteurs' if len(au) > 1 else 'Auteur', str(len(au)), coupe(', '.join(au), 10, F.SYN_TXT)),
-            ('Projet du local · N° FM', coupe(pr or 'aucun', 13, F.SYN_TXT - 12), ('pas de projet lié dans HEL-ISE' if not pr else ps))]
+            ('Projet actuel du local · N° FM', coupe(pr or 'aucun', 13, F.SYN_TXT - 12), ('pas de projet lié dans HEL-ISE' if not pr else ps))]
 
 
 # ---------------------------------------------------------------- essai
@@ -562,6 +567,40 @@ def main():
     doit(F.FY + F.FH <= 752 and F.Y_COLS + 22 <= F.FY and F.Y_ETAT + 22 <= F.Y_COLS and F.Y_FILTRES + 36 <= F.Y_ETAT and 140 + 64 < F.Y_FILTRES,
          'page : bandes verticales qui se chevauchent')
 
+    # ECC D5 : page vide exacte selon la source lue ; ECC D2 sur la page : « Lecture… » tant que la fiche n'est pas prête
+    vt, vx = ph[('his_lblVideT', 'Text')], ph[('his_lblVideTexte', 'Text')]
+    doit(vt.index('"Lecture de l\'historique…"') < vt.index('"Historique non lu"') < vt.index('"Aucun changement trouvé, lecture incomplète"')
+         < vt.index('"Aucun changement enregistré pour ce local"'), 'ECC D5 : ordre des cas de la page vide')
+    doit('!(gJourCle = gCleLocal && gHelCle = gCleLocal) && IsEmpty(colHist)' in vt and "Une des deux sources n'a pas pu être lue" in vx
+         and vx.index("Une des deux sources") < vx.index('Ni le journal MIHA ni'), 'ECC D5 : texte de page vide, une seule source lue')
+    doit(ph[('his_galFrise', 'Visible')].endswith('&& ' + F.PRET) and F.PRET in ph[('his_lblVideT', 'Visible')], 'ECC D2 : garde de lecture sur la page')
+    # ECC D6 : « projet actuel » sur la page et l'A4, projet propre à chaque ligne
+    doit('"Projet actuel du local · N° FM"' in ph[('his_galSyn', 'Items')] and F.IDENT4[6][0] == 'Projet actuel du local · N° FM', 'ECC D6 : libellé du projet actuel')
+    doit('ThisItem.Projet' in ph[('his_lblRubL', 'Text')] and 'ThisItem.Projet' in props['Scr_HistA4'][1][('ha4_lblSrc', 'Text')], 'ECC D6 : projet de chaque ligne')
+    # ECC D7 : icônes et libellés Imprimer identiques aux modèles (taille, place, couleur)
+    for (en, cn), (mn, cm) in ((('Scr_Historique', 'his_imgImprimer'), ('Scr_Elements', 'ele_imgListing')),
+                               (('Scr_Historique', 'his_lblImprimer'), ('Scr_Elements', 'ele_lblListing')),
+                               (('Scr_HistA4', 'ha4_imgImprimer'), ('Scr_Bordereau', 'bor_imgImprimer')),
+                               (('Scr_HistA4', 'ha4_lblImprimer'), ('Scr_Bordereau', 'bor_lblImprimer'))):
+        a_ = {q: v for (c, q), v in props[en][1].items() if c == cn and q not in ('Visible', 'Text', 'Wrap')}
+        b_ = {q: v for (c, q), v in props[mn][1].items() if c == cm and q not in ('Visible', 'Text', 'Wrap')}
+        doit(a_ == b_, f'ECC D7 : {cn} diffère de {cm} {sorted(set(a_.items()) ^ set(b_.items()))[:4]}')
+    # ECC D8 : A4, Avant / Après / Motif en trois lignes au plus (lignes de 48 px), sinon « … »
+    pa4 = props['Scr_HistA4'][1]
+    doit((pa4[('ha4_lblAvant', 'Text')], pa4[('ha4_lblApres', 'Text')], pa4[('ha4_lblMotif', 'Text')]) == ('ThisItem.Av4', 'ThisItem.Ap4', 'ThisItem.Mo4')
+         and f'Av4: CoupeTexte(r.Avant, 9, {F.A4_AV})' in F.VUE and f'Mo4: CoupeTexte(r.Pourquoi, 9, {F.A4_MO})' in F.VUE, 'ECC D8 : textes A4 non préparés')
+    longs = [("Salle d'attente consultations · Consultations externes", 9, 190, False, F.A4_AV),
+             ('Salle de consultation pluridisciplinaire du service de médecine interne générale · Consultations externes du rez', 9, 190, False, F.A4_AV),
+             ('Bureau médical et secrétariat du service de gériatrie aiguë · Gériatrie, revalidation et soins palliatifs', 9, 190, True, F.A4_AP),
+             ("Changement d'utilisation · réorganisation complète du plateau de consultations pour accueillir la nouvelle unité de jour "
+              "et le secrétariat commun aux trois services", 9, 308, False, F.A4_MO)]
+    longs += [(r[k], t, w, g, m) for r in colhist(json.load(open(DONNEES, encoding='utf-8')), {}) for k, t, w, g, m in
+              (('Avant', 9, 190, False, F.A4_AV), ('Apres', 9, 190, True, F.A4_AP), ('Pourquoi', 9, 308, False, F.A4_MO))]
+    for t, taille, w, gras, wmax in longs:
+        c = coupe(t, taille, wmax)
+        n = lignes_label(c, (w - 13) / 1.1 / (1.06 if gras else 1), taille)
+        doit(n <= F.A4_LIGNES and (c == t or c.endswith('…')), f'ECC D8 : A4 « {t[:40]}… » sur {n} lignes')
+
     # 12. Scr_HistA4
     ca, pa = props['Scr_HistA4']
     doit(pa[('ha4_btnImprimer', 'OnSelect')] == 'UpdateContext({locImpr: true}); Print()', 'A4 : Print')
@@ -576,14 +615,15 @@ def main():
     doit(not [k for k in feuille if 'gPal' in pa[k]], f'A4 : couleur de thème dans la feuille {[k for k in feuille if "gPal" in pa[k]][:3]}')
     for i, (lib, _) in enumerate(F.IDENT4):
         doit(pa[(f'ha4_lblIdL{i}', 'Text')] == f'"{lib}"', f'A4 : identification {lib}')
-    doit([l for l, _ in F.IDENT4] == ['Site', 'Adresse', 'Bloc · niveau', 'Local', 'Service', 'Type de local', 'Projet · N° FM', 'Auteurs'], 'A4 : identification de A')
+    doit([l for l, _ in F.IDENT4] == ['Site', 'Adresse', 'Bloc · niveau', 'Local', 'Service', 'Type de local', 'Projet actuel du local · N° FM', 'Auteurs'],
+         'A4 : identification de A')
     doit(sum(w for _, _, w in F.COLS4) == 1286 and all(F.COLS4[i][1] + F.COLS4[i][2] == F.COLS4[i + 1][1] for i in range(len(F.COLS4) - 1)), 'A4 : colonnes')
     doit(F.Y4 + F.R4 * F.HL4 + 2 + 16 <= 730 and 232 < 242 and 242 + 28 == F.Y4, 'A4 : le tableau déborde')
-    doit(F.HL4 >= math.ceil(2 * 10 * 4 / 3 * 1.3), 'A4 : deux lignes de taille 10 ne tiennent pas dans une ligne du tableau')
+    doit(F.HL4 >= math.ceil(F.A4_LIGNES * F.A4_TAILLE * 4 / 3 * 1.3) and F.Y4 + F.R4 * F.HL4 == 702, 'A4 : trois lignes de taille 9 ne tiennent pas dans une ligne du tableau')
     doit('gFicheQuand' in pa[('ha4_lblSource', 'Text')] and 'sans valeur contractuelle' in pa[('ha4_lblSource', 'Text')], 'A4 : pied')
     doit('sans valeur contractuelle' in avant['Scr_Bordereau'], 'A4 : « sans valeur contractuelle » sans modèle')
     doit('Anand Reckem' not in avant['Scr_Bordereau'] + avant['Scr_FicheInfl'] and 'Anand Reckem' not in apres['Scr_HistA4'], 'A4 : signature')
-    for n in (0, 1, 12, 13, 14, 59):                     # pagination A4 (modèle Scr_Bordereau)
+    for n in (0, 1, 8, 9, 10, 14, 59):                     # pagination A4 (modèle Scr_Bordereau)
         pages = max(1, math.ceil(n / F.R4))
         vus = []
         for page in range(1, pages + 1):
@@ -647,7 +687,12 @@ def main():
                Motif='Autre : panneau acoustique ajouté', Origine='Modification', Lot='20261202-100000-171', Demande=''),
           dict(liste='heloise', cree='2026-12-03T10:00:00', ID_Request='0103', Room_Number='CHJ/A/N00/001', Room_Name='', Service_Name='Circulations',
                Room_Projete='Local X', Service_Projeté='Circulations')]
+    ex.append(dict(liste='heloise', cree='2026-12-04T10:00:00', ID_Request='0104', Room_Number='CHJ/A/N00/001', Room_Name='test',
+                   Service_Name='test', Room_Projete='test', Service_Projeté='test'))       # ECC D4 : rien ne change
     hx = colhist(ex, fiche_libs)
+    doit(len(hx) == 3 and not [r for r in hx if r['Ref'] == 'demande 0104'], 'ECC D4 : demande Heloise sans changement comptée')
+    doit('Coalesce(Room_Name, "") <> Coalesce(Room_Projete, "") || Coalesce(Service_Name, "") <> Coalesce(\'Service_Projeté\', "")' in F.HIST_NOUVEAU,
+         'ECC D4 : filtre des demandes sans changement absent')
     doit(hx[2]['Rubrique'] == 'Identité' and hx[2]['Contexte'] == 'Demande Heloise M0012' and hx[2]['Pourquoi'] == F.CU and hx[2]['Ref'] == 'demande M0012',
          f'changement d\'utilisation MIHA : {hx[2]}')
     doit(hx[1]['Contexte'] == 'panneau acoustique ajouté' and hx[1]['Avant'] == 'vide' and hx[1]['Rubrique'] == 'Usage', f'motif « Autre » : {hx[1]}')
@@ -667,28 +712,40 @@ def main():
     mihas = [r for r in h if r['Source'] == 'MIHA']
     long = [dict(h[0], Qui='Marie-Christine Vandenberghe-Dupont')] + h[1:]
     cas = [('normal (données de test)', resume(h), chaud(True, True),
-            '14 changements · projet 000001\n18/11/2026 · Anand Reckem\nDemande Heloise 0102'),
+            '14 changements · 000001\n18/11/2026 · Anand Reckem\nDemande Heloise 0102'),
            ('sans projet', resume(h, projet=''), chaud(True, True), '14 changements · sans projet\n18/11/2026 · Anand Reckem\nDemande Heloise 0102'),
            ('un seul changement', resume(h[-1:]), chaud(True, True), '1 changement · projet 000001\n14/03/2023 · Anand Reckem\nRelevé sur place'),
            ('aucun changement', resume([]), chaud(True, True), 'Aucun changement enregistré\njournal MIHA et Heloise V2\nprojet 000001'),
            ('lecture en cours', resume(h, False, False, True), chaud(False, False, True), "Lecture de l'historique…"),
            ('journal et Heloise non lus', resume([], False, False), chaud(False, False), 'Historique non lu\nRouvrez le local pour relire'),
            ('incomplet : Heloise V2 non lu', resume(mihas, True, False), chaud(True, False),
-            '12 changements · projet 000001\n17/03/2026 · Anand Reckem\nincomplet : Heloise V2 non lu'),
+            '12 changements · 000001\n17/03/2026 · Anand Reckem\nincomplet : Heloise V2 non lu'),
            ('incomplet : journal MIHA non lu', resume([r for r in h if r['Source'] != 'MIHA'], False, True), chaud(False, True),
-            '2 changements · projet 000001\n18/11/2026 · Anand Reckem\nincomplet : journal MIHA non lu'),
+            '2 changements · 000001\n18/11/2026 · Anand Reckem\nincomplet : journal non lu'),
            ('incomplet, rien trouvé', resume([], True, False), chaud(True, False), 'Aucun changement enregistré\nincomplet : Heloise V2 non lu\nprojet 000001'),
            ('nom très long', resume(long), chaud(True, True), None),
            ('dernier changement avec projet', resume([dict(r, Projet='000002') for r in mihas], True, True), chaud(True, True),
-            '12 changements · projet 000002\n17/03/2026 · Anand Reckem\nRelevé sur place')]
+            '12 changements · 000002\n17/03/2026 · Anand Reckem\nRelevé sur place'),
+           # ECC D2 : lecture d'un autre local en cours (colHist encore celle du local précédent), états intermédiaires du Concurrent
+           ('lecture, journal lu, Heloise pas encore', resume(h, True, False, charge=True, prete=False), chaud(True, False, True), "Lecture de l'historique…"),
+           ('lecture, les deux lus, colHist ancienne', resume(h, True, True, charge=True, prete=False), chaud(True, True, True), "Lecture de l'historique…"),
+           ('recherche pendant une fiche prête', resume(h, True, True, charge=True, prete=True), chaud(True, True, True),
+            '14 changements · 000001\n18/11/2026 · Anand Reckem\nDemande Heloise 0102')]
     for nom_cas, t, ch_, attendu in cas:
         ls = t.split('\n')
         doit(attendu is None or t == attendu, f'résumé « {nom_cas} » : {t!r}')
-        doit(len(ls) <= 3 and all(largeur(l, 11) <= F.LARGE for l in ls), f'résumé « {nom_cas} » trop large : {[(l, largeur(l, 11)) for l in ls]}')
+        doit(len(ls) <= 3 and all(math.ceil(1.1 * largeur(l, 11)) <= 220 for l in ls),          # ECC D3 : marge de 10 %
+             f'résumé « {nom_cas} » trop large : {[(l, math.ceil(1.1 * largeur(l, 11))) for l in ls]}')
         doit(lignes_label(t, 220, 11) <= 3, f'résumé « {nom_cas} » sur plus de 3 lignes')
         print(f'  palette, {nom_cas:<32} [{"Chaud" if ch_ else "Encre2"}] : ' + ' / '.join(ls))
     doit(resume(long).split('\n')[2] == 'Demande Heloise 0102' and resume(long).split('\n')[1].endswith('…'), 'nom long : contexte chassé ou nom non coupé')
-    for l in ('Historique non lu', 'Rouvrez le local pour relire', "Lecture de l'historique…", 'incomplet : journal MIHA non lu', 'incomplet : Heloise V2 non lu',
+    doit(F.LARGE * 11 <= 2200 and F.RESUME.startswith('If(!IsBlank(gCharge) && gFicheCle <> gCleLocal, "Lecture de l\'historique…", '),
+         'ECC D2 / D3 : garde de lecture ou largeur du résumé')
+    doit('If(LargeurTexte(l1, 11, false) <= 200, l1, CoupeTexte(c & " · " & If(IsBlank(p), "sans projet", p), 11, 200))' in F.RESUME, 'ECC D3 : repli de la ligne 1')
+    fv = p1[('Scr_Local', 'OnVisible')]
+    doit(fv.index('Set(gFicheCle, ""); Set(gInflCle, "")') < fv.index('ClearCollect(colHist,') < fv.index('Set(gFicheCle, If('),
+         'ECC D2 : gFicheCle doit être vidée avant la lecture et reposée après colHist')
+    for l in ('Historique non lu', 'Rouvrez le local pour relire', "Lecture de l'historique…", 'incomplet : journal non lu', 'incomplet : Heloise V2 non lu',
               'sans projet', 'projet ', 'Aucun changement enregistré', 'journal MIHA et Heloise V2', ' changements', ' changement'):
         doit(f'"{l}"' in F.RESUME, f'résumé : « {l} » absent de la formule')
     doit('Historique du local' == p1[('loc_lblTHist', 'Text')].strip('"'), 'titre de la palette : pas de compte')
