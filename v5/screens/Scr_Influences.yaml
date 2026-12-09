@@ -3,7 +3,7 @@ Screens:
     Properties:
       Fill: =gPal.Fond
       OnVisible: |-
-        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); If(gGarderSaisie, Set(gGarderSaisie, false), UpdateContext({locEdit: false, locFam: "", locVal: 0}); If(!gInflLu, IfError(ClearCollect(colRefInfl, 'REF_Influences_Externes_RGIE_COMPLETE'); Set(gInflLu, true), Set(gMsg, "Référentiel RGIE non lu."))); IfError(ClearCollect(colInfl, Filter('HEL-ISE_Influences_Externes', StartsWith(Title, gCleInfl))), Clear(colInfl); Set(gMsg, "Influences externes non lues : réessayez.")); ClearCollect(colInflAff, ForAll(Distinct(colRefInfl, CodeFamille) As f, With({fam: Filter(colRefInfl, CodeFamille = f.Value), i: LookUp(colInfl, CodeInfluence = f.Value && Local.Value = gCleLocal)}, With({p: First(fam), r: If(IsBlank(i), Blank(), LookUp(colRefInfl, ID = i.InfluenceSelectionnee.Id))}, {Fam: f.Value, Lib: p.'LibelléFamille', Dom: p.Domaine, ODom: Min(Filter(colRefInfl, Domaine = p.Domaine), Value(OrdreAffichage)), OFam: Min(fam, Value(OrdreAffichage)), NbVal: CountRows(fam), LigneID: Coalesce(i.ID, 0), RefID: Coalesce(r.ID, 0), Code: r.CodeComplet, Val: r.'LibelléCourt', Normal: IsBlank(r) || r.EstValeurNormale.Value = "Oui", Saisi: !IsBlank(r), eRef: Coalesce(r.ID, 0), eCode: r.CodeComplet, eVal: r.'LibelléCourt', eNormal: IsBlank(r) || r.EstValeurNormale.Value = "Oui"})))))
+        =Set(gCharge, "Lecture des influences externes…"); If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); If(gGarderSaisie, Set(gGarderSaisie, false), UpdateContext({locEdit: false, locFam: "", locVal: 0}); If(!gInflLu, IfError(ClearCollect(colRefInfl, 'REF_Influences_Externes_RGIE_COMPLETE'); Set(gInflLu, true), Set(gMsg, "Référentiel RGIE non lu."))); IfError(ClearCollect(colInfl, Filter('HEL-ISE_Influences_Externes', StartsWith(Title, gCleInfl))), Clear(colInfl); Set(gMsg, "Influences externes non lues : réessayez.")); ClearCollect(colInflAff, ForAll(Distinct(colRefInfl, CodeFamille) As f, With({fam: Filter(colRefInfl, CodeFamille = f.Value), i: LookUp(colInfl, CodeInfluence = f.Value && Local.Value = gCleLocal)}, With({p: First(fam), r: If(IsBlank(i), Blank(), LookUp(colRefInfl, ID = i.InfluenceSelectionnee.Id))}, {Fam: f.Value, Lib: p.'LibelléFamille', Dom: p.Domaine, ODom: Min(Filter(colRefInfl, Domaine = p.Domaine), Value(OrdreAffichage)), OFam: Min(fam, Value(OrdreAffichage)), NbVal: CountRows(fam), LigneID: Coalesce(i.ID, 0), RefID: Coalesce(r.ID, 0), Code: r.CodeComplet, Val: r.'LibelléCourt', Normal: IsBlank(r) || r.EstValeurNormale.Value = "Oui", Saisi: !IsBlank(r), eRef: Coalesce(r.ID, 0), eCode: r.CodeComplet, eVal: r.'LibelléCourt', eNormal: IsBlank(r) || r.EstValeurNormale.Value = "Oui"}))))); Set(gCharge, "")
     Children:
       - inf_fondRetour:
           Control: Rectangle@2.3.0
@@ -135,7 +135,57 @@ Screens:
             Visible: |-
               =!IsEmpty(colJournalAttente) && !locEdit
             OnSelect: |-
-              =IfError(Collect('MIHA - Journal des locaux', colJournalAttente); Clear(colJournalAttente); Set(gMsg, "Journal écrit."), Set(gMsg, "Journal toujours non écrit : " & FirstError.Message))
+              =Set(gCharge, "Écriture du journal…"); IfError(Collect('MIHA - Journal des locaux', colJournalAttente); Clear(colJournalAttente); Set(gMsg, "Journal écrit."), Set(gMsg, "Journal toujours non écrit : " & FirstError.Message)); Set(gCharge, "")
+      - inf_fondFiche:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1078
+            Y: =76
+            Width: =136
+            Height: =40
+            Fill: =gPal.Transparent
+            BorderColor: =gPal.Bouton
+            BorderThickness: =1
+            Visible: |-
+              =!locEdit && gInflLu
+      - inf_lblFiche:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Fiche A4"
+            X: =1078
+            Y: =76
+            Width: =136
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            Visible: |-
+              =!locEdit && gInflLu
+            Wrap: =false
+      - inf_btnFiche:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1078
+            Y: =76
+            Width: =136
+            Height: =40
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: =Navigate(Scr_FicheInfl, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="Fiche A4 imprimable : local et influences externes"
+            TabIndex: =0
+            BorderThickness: =0
+            Visible: |-
+              =!locEdit && gInflLu
       - inf_lblAnnuler:
           Control: Label@2.5.1
           Properties:
@@ -236,7 +286,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =If(!gInflLu, "Lecture du référentiel RGIE…", locEdit, "Modification : cliquez une famille, puis choisissez sa valeur dans la fiche de droite.", CountIf(colInflAff, Saisi) = 0, "Aucune influence encodée : « Modifier », puis « Valeur normale pour les familles non encodées » ou famille par famille.", "Lecture seule. Pour changer une valeur : « Modifier », puis cliquez la famille.")
+              =If(!gInflLu, "Lecture du référentiel RGIE…", locEdit, "Modification : choisissez la valeur dans la fiche de droite, ou cliquez une autre famille.", CountIf(colInflAff, Saisi) = 0, "Aucune influence encodée : « Modifier », puis « Valeur normale pour les familles non encodées » ou famille par famille.", "Cliquez une famille pour voir ses valeurs et leurs conditions, puis « Modifier » pour la changer.")
             X: =88
             Y: =150
             Width: =1246
@@ -381,9 +431,9 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =If(locEdit, UpdateContext({locFam: ThisItem.Fam, locVal: With({x: ThisItem.eRef}, If(x = 0, First(Sort(Filter(colRefInfl, CodeFamille = ThisItem.Fam && EstValeurNormale.Value = "Oui"), Value(OrdreAffichage))).ID, x))}))
+                    =UpdateContext({locFam: ThisItem.Fam, locVal: With({x: If(locEdit, ThisItem.eRef, ThisItem.RefID)}, If(x = 0, First(Sort(Filter(colRefInfl, CodeFamille = ThisItem.Fam && EstValeurNormale.Value = "Oui"), Value(OrdreAffichage))).ID, x))})
                   AccessibleLabel: |-
-                    =ThisItem.Fam & ", " & ThisItem.Lib & ", " & Coalesce(If(locEdit, If(ThisItem.eRef = 0, "", ThisItem.eCode & " · " & ThisItem.eVal), If(ThisItem.Saisi, ThisItem.Code & " · " & ThisItem.Val, "")), "non encodée") & If(If(locEdit, ThisItem.eRef <> 0 && !ThisItem.eNormal, ThisItem.Saisi && !ThisItem.Normal), ", hors valeur normale", "") & If(locEdit && ThisItem.eRef <> ThisItem.RefID, ", modifiée", "") & If(locEdit, ". Choisir sa valeur", "")
+                    =ThisItem.Fam & ", " & ThisItem.Lib & ", " & Coalesce(If(locEdit, If(ThisItem.eRef = 0, "", ThisItem.eCode & " · " & ThisItem.eVal), If(ThisItem.Saisi, ThisItem.Code & " · " & ThisItem.Val, "")), "non encodée") & If(If(locEdit, ThisItem.eRef <> 0 && !ThisItem.eNormal, ThisItem.Saisi && !ThisItem.Normal), ", hors valeur normale", "") & If(locEdit && ThisItem.eRef <> ThisItem.RefID, ", modifiée", "") & If(locEdit, ". Choisir sa valeur", ". Voir ses valeurs")
                   TabIndex: =0
                   BorderThickness: =0
       - inf_rectFeuille:
@@ -641,7 +691,7 @@ Screens:
             Color: =gPal.Transparent
             PaddingLeft: =0
             OnSelect: |-
-              =If(!gInflLu, IfError(ClearCollect(colRefInfl, 'REF_Influences_Externes_RGIE_COMPLETE'); Set(gInflLu, true), Set(gMsg, "Référentiel RGIE non lu."))); IfError(ClearCollect(colInfl, Filter('HEL-ISE_Influences_Externes', StartsWith(Title, gCleInfl))), Clear(colInfl); Set(gMsg, "Influences externes non lues : réessayez.")); ClearCollect(colInflAff, ForAll(Distinct(colRefInfl, CodeFamille) As f, With({fam: Filter(colRefInfl, CodeFamille = f.Value), i: LookUp(colInfl, CodeInfluence = f.Value && Local.Value = gCleLocal)}, With({p: First(fam), r: If(IsBlank(i), Blank(), LookUp(colRefInfl, ID = i.InfluenceSelectionnee.Id))}, {Fam: f.Value, Lib: p.'LibelléFamille', Dom: p.Domaine, ODom: Min(Filter(colRefInfl, Domaine = p.Domaine), Value(OrdreAffichage)), OFam: Min(fam, Value(OrdreAffichage)), NbVal: CountRows(fam), LigneID: Coalesce(i.ID, 0), RefID: Coalesce(r.ID, 0), Code: r.CodeComplet, Val: r.'LibelléCourt', Normal: IsBlank(r) || r.EstValeurNormale.Value = "Oui", Saisi: !IsBlank(r), eRef: Coalesce(r.ID, 0), eCode: r.CodeComplet, eVal: r.'LibelléCourt', eNormal: IsBlank(r) || r.EstValeurNormale.Value = "Oui"}))))
+              =Set(gCharge, "Lecture des influences externes…"); If(!gInflLu, IfError(ClearCollect(colRefInfl, 'REF_Influences_Externes_RGIE_COMPLETE'); Set(gInflLu, true), Set(gMsg, "Référentiel RGIE non lu."))); IfError(ClearCollect(colInfl, Filter('HEL-ISE_Influences_Externes', StartsWith(Title, gCleInfl))), Clear(colInfl); Set(gMsg, "Influences externes non lues : réessayez.")); ClearCollect(colInflAff, ForAll(Distinct(colRefInfl, CodeFamille) As f, With({fam: Filter(colRefInfl, CodeFamille = f.Value), i: LookUp(colInfl, CodeInfluence = f.Value && Local.Value = gCleLocal)}, With({p: First(fam), r: If(IsBlank(i), Blank(), LookUp(colRefInfl, ID = i.InfluenceSelectionnee.Id))}, {Fam: f.Value, Lib: p.'LibelléFamille', Dom: p.Domaine, ODom: Min(Filter(colRefInfl, Domaine = p.Domaine), Value(OrdreAffichage)), OFam: Min(fam, Value(OrdreAffichage)), NbVal: CountRows(fam), LigneID: Coalesce(i.ID, 0), RefID: Coalesce(r.ID, 0), Code: r.CodeComplet, Val: r.'LibelléCourt', Normal: IsBlank(r) || r.EstValeurNormale.Value = "Oui", Saisi: !IsBlank(r), eRef: Coalesce(r.ID, 0), eCode: r.CodeComplet, eVal: r.'LibelléCourt', eNormal: IsBlank(r) || r.EstValeurNormale.Value = "Oui"})))); Set(gCharge, "")
       - inf_rectMsg:
           Control: Rectangle@2.3.0
           Properties:
@@ -975,7 +1025,7 @@ Screens:
             AccessibleLabel: |-
               ="Aller à un site, un étage ou un local, ou chercher un service ou un nom de local. Exemples : A +1, A/01/12, CHN reva, CHJ/A/N00/013"
             OnChange: |-
-              =If(IsBlank(Trim(Self.Text)), false, With({c: Cible(Self.Text, gNav)}, If(!c.Ok, With({k: RechCle(Self.Text, gNav)}, If(Len(k.Q) < 2, Set(gMsg, c.Msg), If(!IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = k.SiteR)), IfError(With({ks: k.SiteR}, Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 1)); Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 2))); Collect(colIdxLus, {Value: k.SiteR}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); If(IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = "*")), IfError(ClearCollect(colIdxServ, Filter('MIHA - Index de recherche', Nature = "Service")); Collect(colIdxLus, {Value: "*"}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); Set(gRech, k); ClearCollect(colRech, FirstN(Sort(With({w: Filter(Split(k.Q, " "), !IsBlank(Value))}, Filter(If(IsBlank(k.SiteR), colIdxServ, Filter(colIdx, Site = k.SiteR)), CountRows(Filter(w, !(Value in SansAccent(Valeur)))) = 0)), If(Nature = "Service", 0, 1000000) - N), 40)); If(IsEmpty(colRech), Set(gMsg, "Rien trouvé pour « " & k.Q & " »" & If(IsBlank(k.SiteR), " dans les services. Pour chercher aussi dans les noms de locaux, commencez par le site : CHN chambre.", " à " & k.SiteR & ". Essayez un autre mot, ou A +1, CHJ/A/N00/013.")), Set(gMsg, "")))), Clear(colRech); Set(gNav, Patch(gNav, {Pole: c.Pole, Site: c.Site, SiteId: c.SiteId, Bloc: c.Bloc, Etage: c.Etage, Local: c.Local})); Set(gMsg, ""); Reset(inf_txtAller); If(IsBlank(c.Bloc) || gNav.Metier <> "locaux", Navigate(Scr_Coupe, ScreenTransition.None), IsBlank(c.Local), Navigate(Scr_Etage, ScreenTransition.None), Navigate(Scr_Local, ScreenTransition.None)))))
+              =Set(gCharge, "Recherche dans l'index…"); If(IsBlank(Trim(Self.Text)), false, With({c: Cible(Self.Text, gNav)}, If(!c.Ok, With({k: RechCle(Self.Text, gNav)}, If(Len(k.Q) < 2, Set(gMsg, c.Msg), If(!IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = k.SiteR)), IfError(With({ks: k.SiteR}, Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 1)); Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 2))); Collect(colIdxLus, {Value: k.SiteR}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); If(IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = "*")), IfError(ClearCollect(colIdxServ, Filter('MIHA - Index de recherche', Nature = "Service")); Collect(colIdxLus, {Value: "*"}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); Set(gRech, k); ClearCollect(colRech, FirstN(Sort(With({w: Filter(Split(k.Q, " "), !IsBlank(Value))}, Filter(If(IsBlank(k.SiteR), colIdxServ, Filter(colIdx, Site = k.SiteR)), CountRows(Filter(w, !(Value in SansAccent(Valeur)))) = 0)), If(Nature = "Service", 0, 1000000) - N), 40)); If(IsEmpty(colRech), Set(gMsg, "Rien trouvé pour « " & k.Q & " »" & If(IsBlank(k.SiteR), " dans les services. Pour chercher aussi dans les noms de locaux, commencez par le site : CHN chambre.", " à " & k.SiteR & ". Essayez un autre mot, ou A +1, CHJ/A/N00/013.")), Set(gMsg, "")))), Clear(colRech); Set(gNav, Patch(gNav, {Pole: c.Pole, Site: c.Site, SiteId: c.SiteId, Bloc: c.Bloc, Etage: c.Etage, Local: c.Local})); Set(gMsg, ""); Reset(inf_txtAller); If(IsBlank(c.Bloc) || gNav.Metier <> "locaux", Navigate(Scr_Coupe, ScreenTransition.None), IsBlank(c.Local), Navigate(Scr_Etage, ScreenTransition.None), Navigate(Scr_Local, ScreenTransition.None))))); Set(gCharge, "")
       - inf_imgLoupe:
           Control: Image@2.2.3
           Properties:
@@ -1520,3 +1570,31 @@ Screens:
                     =ThisItem.Titre & If(ThisItem.Cle = gNav.Metier, ", métier actuel", If(ThisItem.Pret, "", ", en préparation"))
                   TabIndex: =0
                   BorderThickness: =0
+      - inf_imgCharge:
+          Control: Image@2.2.3
+          Properties:
+            Image: =ChargeSvg(gCharge, gPal.HxFond, gPal.HxSurface, gPal.HxLigne, gPal.HxAccentTexte, gPal.HxChaud, gPal.HxEncre, gPal.HxEncre2)
+            X: =0
+            Y: =0
+            Width: =1366
+            Height: =768
+            ImagePosition: =ImagePosition.Fill
+            Visible: =!IsBlank(gCharge)
+            OnSelect: =false
+            AccessibleLabel: |-
+              =gCharge & ", merci de patienter"
+            Live: =Live.Polite
+      - inf_tmrCharge:
+          Control: Timer@2.1.0
+          Properties:
+            Duration: =60000
+            Start: =!IsBlank(gCharge)
+            AutoStart: =false
+            Repeat: =false
+            OnTimerEnd: |-
+              =Set(gCharge, "")
+            Visible: =false
+            X: =0
+            Y: =0
+            Width: =1
+            Height: =1

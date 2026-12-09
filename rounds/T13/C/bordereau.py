@@ -17,25 +17,23 @@ cv = lambda h: f'=ColorValue("{h}")'
 LOC = 'LookUp(colLocaux, Title = gCleLocal)'
 
 # colonnes : (titre, x, largeur, champ, alignement)
-COLS = [('Désignation (type)', 40, 262, 'Type', 'Left'), ('Qté', 306, 44, 'N', 'Right'), ('Codes', 364, 270, 'Codes', 'Left'),
-        ('Marque · référence', 646, 180, 'Marque', 'Left'), ('Fournisseur', 838, 130, 'Fourn', 'Left'),
-        ('Fin de garantie', 980, 150, 'Gar', 'Left'), ('Entretien', 1142, 184, 'Ent', 'Left')]
+COLS = [('Désignation (type)', 40, 560, 'Type', 'Left'), ('Code OmniClass', 620, 560, 'Omni', 'Left'), ('Quantité', 1196, 120, 'N', 'Right')]
 
 CONSTRUIT = (
     "ClearCollect(colBordT, ForAll(GroupBy(AddColumns(colElAff, TypeK, Coalesce('Type Element', \"Type non renseigné\"), "
-    "EntFirme, With({cid: C_Entretien.Id}, LookUp(colEnt, ID = cid, Firme)), EntFin, With({cid: C_Entretien.Id}, LookUp(colEnt, ID = cid, Fin))), "
+    "OmniK, With({bid: BIM.Id}, LookUp(colElTypes, ID = bid, OmniClass))), "
     "Disc, TypeK, Grp) As g, With({s: Sort(g.Grp, Lower(Title)), n: CountRows(g.Grp)}, "
-    "{Disc: g.Disc, Type: g.TypeK, N: n, "
+    "{Disc: g.Disc, Type: g.TypeK, N: n, Omni: Concat(Distinct(Filter(g.Grp, !IsBlank(OmniK)), OmniK), Value, \", \"), "
     "Codes: Concat(FirstN(s, 4), Title, \", \") & If(n > 4, \" … (+\" & (n - 4) & \")\", \"\"), "
     "Marque: Concat(Distinct(Filter(g.Grp, !IsBlank(Marque)), Marque), Value, \", \") & "
     "With({r: Concat(Distinct(Filter(g.Grp, !IsBlank(Référence)), Référence), Value, \", \")}, If(IsBlank(r), \"\", \" · \" & r)), "
     "Fourn: Concat(Distinct(Filter(g.Grp, !IsBlank(Fournisseur)), Fournisseur), Value, \", \"), "
     "GarMin: Min(Filter(g.Grp, !IsBlank(GarFin)), GarFin), NGar: CountIf(g.Grp, !IsBlank(GarFin)), "
-    "Ent: Concat(Distinct(Filter(g.Grp, !IsBlank(EntFirme)), EntFirme), Value, \", \"), EntMin: Min(Filter(g.Grp, !IsBlank(EntFin)), EntFin)}))); "
+    "Ent: \"\", EntMin: Blank()}))); "
     "Clear(colBordL); "
     "ForAll(Filter(ElDisc, !IsBlank(k) && k in colBordT.Disc) As d, "
-    "Collect(colBordL, {typ: \"disc\", Type: d.t, N: Sum(Filter(colBordT, Disc = d.k), N), Codes: \"\", Marque: \"\", Fourn: \"\", Gar: \"\", Ent: \"\", Alerte: false}); "
-    "ForAll(Sort(Filter(colBordT, Disc = d.k), Lower(Type)) As t, Collect(colBordL, {typ: \"type\", Type: t.Type, N: t.N, Codes: t.Codes, "
+    "Collect(colBordL, {typ: \"disc\", Type: d.t, N: Sum(Filter(colBordT, Disc = d.k), N), Omni: \"\", Codes: \"\", Marque: \"\", Fourn: \"\", Gar: \"\", Ent: \"\", Alerte: false}); "
+    "ForAll(Sort(Filter(colBordT, Disc = d.k), Lower(Type)) As t, Collect(colBordL, {typ: \"type\", Type: t.Type, N: t.N, Omni: t.Omni, Codes: t.Codes, "
     "Marque: t.Marque, Fourn: t.Fourn, "
     "Gar: If(t.NGar = 0, \"\", If(t.GarMin < Today(), \"échue \", \"\") & Text(t.GarMin, \"dd/mm/yyyy\") & If(t.NGar < t.N, \" (\" & t.NGar & \"/\" & t.N & \")\", \"\")), "
     "Ent: If(IsBlank(t.Ent), \"\", t.Ent & If(IsBlank(t.EntMin), \"\", \" · \" & Text(t.EntMin, \"dd/mm/yyyy\"))), "
@@ -44,12 +42,9 @@ CONSTRUIT = (
 
 LIGNES = f'LastN(FirstN(colBordL, locPage * {R}), Max(0, Min({R}, CountRows(colBordL) - (locPage - 1) * {R})))'
 
-SYNTH = ('=With({n: CountRows(colElAff), nt: CountRows(colBordT), nd: CountRows(Distinct(colBordT, Disc)), '
-         'ni: CountIf(colElAff, IsBlank(Marque) || IsBlank(Référence)), nx: CountIf(colElAff, !IsBlank(GarFin) && GarFin < Today()), '
-         'ng: CountIf(colElAff, !IsBlank(GarFin))}, '
+SYNTH = ('=With({n: CountRows(colElAff), nt: CountRows(colBordT), nd: CountRows(Distinct(colBordT, Disc)), no: CountIf(colBordT, IsBlank(Omni))}, '
          'n & If(n > 1, " éléments", " élément") & "   ·   " & nt & If(nt > 1, " types", " type") & "   ·   " & nd & If(nd > 1, " disciplines", " discipline") & '
-         '"   ·   " & ng & If(ng > 1, " garanties liées", " garantie liée") & If(nx > 0, " dont " & nx & If(nx > 1, " échues", " échue"), "") & '
-         '"   ·   " & ni & " fiche" & If(ni > 1, "s", "") & " sans marque ou référence")')
+         'If(no = 0, "   ·   tous les types ont un code OmniClass", "   ·   " & no & If(no > 1, " types", " type") & " sans code OmniClass"))')
 
 
 def ligne_tpl():
@@ -67,6 +62,9 @@ def ligne_tpl():
         else:
             texte = f'=If({disc} && "{champ}" <> "N", "", {val})'
         couleur = cv(ENCRE)
+        if champ == 'Omni':
+            texte = f'=If({disc}, "", Coalesce(ThisItem.Omni, "à compléter"))'
+            couleur = f'=If(IsBlank(ThisItem.Omni), ColorValue("{ENCRE2}"), ColorValue("{ENCRE}"))'
         if champ == 'Marque':
             couleur = f'=If(IsBlank(ThisItem.Marque), ColorValue("{ENCRE2}"), ColorValue("{ENCRE}"))'
         if champ == 'Gar':
@@ -74,7 +72,7 @@ def ligne_tpl():
         if champ == 'Type':
             couleur = f'=If({disc}, ColorValue("{ACCENT}"), ColorValue("{ENCRE}"))'
         kw = dict(Align=f'=Align.{al}', Wrap='=false', PaddingTop='=0', PaddingBottom='=0', VerticalAlign='=VerticalAlign.Middle',
-                  Italic=f'=!({disc}) && IsBlank(ThisItem.Marque)' if champ == 'Marque' else '=false')
+                  Italic=f'=!({disc}) && IsBlank(ThisItem.{champ})' if champ in ('Marque', 'Omni') else '=false')
         poids = f'=If({disc} || "{champ}" = "N", FontWeight.Semibold, FontWeight.Normal)'
         t.append({f'{P}_lblC{champ}': lbl(texte, x - 40 + 8, 0, w, HL, 10 if champ in ('Codes', 'Ent', 'Fourn', 'Gar') else 11, couleur, poids, **kw)})
     return t
@@ -129,7 +127,7 @@ def scr_bordereau():
                              ligne_tpl(), 'Vertical')},
         {f'{P}_lblVide': lbl('="Aucun élément encodé pour ce local."', 40, Y0 + 10, 1286, 30, 12, cv(ENCRE2), Visible='=IsEmpty(colBordL)')},
         {f'{P}_rectPied': rect(40, 730, 1286, 1, cv(TRAIT))},
-        {f'{P}_lblSource': lbl('="Source : liste SharePoint HEL-Element (et garanties, contrats d\'entretien liés), lue le " & Text(locEdite, "dd/mm/yyyy") & '
+        {f'{P}_lblSource': lbl('="Source : listes SharePoint HEL-Element et HEL-Element-Type (code OmniClass), lues le " & Text(locEdite, "dd/mm/yyyy") & '
                                '". Document généré par MIHA, sans valeur contractuelle."', 40, 734, 820, 28, 9, cv(ENCRE2), Wrap='=false')},
         {f'{P}_lblVisa': lbl('="Visa : ................................................"', 1000, 734, 326, 28, 10, cv(ENCRE2), Align='=Align.Right')},
     ]

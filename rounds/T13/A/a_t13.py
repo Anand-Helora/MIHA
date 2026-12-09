@@ -389,9 +389,9 @@ def scr_influences():
     normale1 = 'First(Sort(Filter(colRefInfl, CodeFamille = ThisItem.Fam && EstValeurNormale.Value = "Oui"), Value(OrdreAffichage))).ID'
     ligne_tpl = [
         {f'{P}_btnLigne': bouton(0, 0, 'Parent.TemplateWidth', 32,
-                                 f'=If(locEdit, UpdateContext({{locFam: ThisItem.Fam, locVal: With({{x: ThisItem.eRef}}, If(x = 0, {normale1}, x))}}))',
+                                 f'=UpdateContext({{locFam: ThisItem.Fam, locVal: With({{x: If(locEdit, ThisItem.eRef, ThisItem.RefID)}}, If(x = 0, {normale1}, x))}})',
                                  f'=ThisItem.Fam & ", " & ThisItem.Lib & ", " & Coalesce({valeur}, "non encodée") & If({hors}, ", hors valeur normale", "") & '
-                                 f'If({modif}, ", modifiée", "") & If(locEdit, ". Choisir sa valeur", "")')},
+                                 f'If({modif}, ", modifiée", "") & If(locEdit, ". Choisir sa valeur", ". Voir ses valeurs")')},
         {f'{P}_rectLSep': rect(0, 0, 'Parent.TemplateWidth', 1, f'=If({prem}, gPal.TraitFort, gPal.Ligne)')},
         {f'{P}_lblDom': lbl('=ThisItem.Dom', 15, 0, 150, 32, 10, '=gPal.Encre2', '=FontWeight.Semibold', Visible=f'={prem} && IsBlank(locFam)', Wrap='=false')},
         {f'{P}_rectHors': rect('If(IsBlank(locFam), 172, 4)', 6, 3, 20, '=gPal.Chaud', Visible=f'={hors} || {modif}')},
@@ -440,12 +440,16 @@ def scr_influences():
                                 Align='=Align.Right', TabIndex='=0', Visible='=!IsEmpty(colJournalAttente) && !locEdit',
                                 OnSelect="=IfError(Collect('MIHA - Journal des locaux', colJournalAttente); Clear(colJournalAttente); Set(gMsg, \"Journal écrit.\"), "
                                          'Set(gMsg, "Journal toujours non écrit : " & FirstError.Message))')},
+        {f'{P}_btnFiche': bouton(1078, 76, 136, 40, '=Navigate(Scr_FicheInfl, ScreenTransition.None)', '="Fiche A4 imprimable : local et influences externes"',
+                                 BorderColor='=gPal.Bouton', BorderThickness='=1', Visible='=!locEdit && gInflLu')},
+        {f'{P}_lblFiche': lbl('="Fiche A4"', 1078, 76, 136, 40, 11, '=gPal.Encre', '=FontWeight.Semibold', Align='=Align.Center',
+                              Visible='=!locEdit && gInflLu', Wrap='=false')},
     ] + actions(P, n_chg, f'UpdateContext({{locEdit: true}}); {remise}', relire, f'=UpdateContext({{locEdit: false, locFam: ""}}); {remise}', droit) + [
         {f'{P}_rectLieuBord': rect(56, 128, W - 56, 1, '=gPal.Trait')},
         {f'{P}_rectListe': rect(72, 144, 1278, 608, '=gPal.Surface', BorderColor='=gPal.Trait', BorderThickness='=1')},
-        {f'{P}_lblAide': lbl('=If(!gInflLu, "Lecture du référentiel RGIE…", locEdit, "Modification : cliquez une famille, puis choisissez sa valeur dans la fiche de droite.", '
+        {f'{P}_lblAide': lbl('=If(!gInflLu, "Lecture du référentiel RGIE…", locEdit, "Modification : choisissez la valeur dans la fiche de droite, ou cliquez une autre famille.", '
                              'CountIf(colInflAff, Saisi) = 0, "Aucune influence encodée : « Modifier », puis « Valeur normale pour les familles non encodées » ou famille par famille.", '
-                             '"Lecture seule. Pour changer une valeur : « Modifier », puis cliquez la famille.")', 88, 150, 1246, 32, 10,
+                             '"Cliquez une famille pour voir ses valeurs et leurs conditions, puis « Modifier » pour la changer.")', 88, 150, 1246, 32, 10,
                              '=If(locEdit, gPal.Chaud, gPal.Encre2)')},
         {f'{P}_galFam': C('Gallery@2.15.0', {'Items': '=SortByColumns(colInflAff, "ODom", SortOrder.Ascending, "OFam", SortOrder.Ascending)',
                                              'X': '=73', 'Y': '=184', 'Width': '=1276', 'Height': '=544', 'TemplateSize': '=32', 'TemplatePadding': '=0',

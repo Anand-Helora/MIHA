@@ -10,6 +10,8 @@ import a_t13 as A
 import t13b as B
 sys.path.insert(0, '/home/claude/norah/rounds/T13/C')
 import bordereau as BO
+import chargement as CH
+import fiche_infl as FI
 from fxcheck import check
 
 OUT = '/home/claude/norah/v5'
@@ -26,18 +28,19 @@ def formulas():
     en = T.formulas()
     assert en.count(T.GEO) == 1
     en = en.replace(T.GEO, B.GEO)
-    out = [en, '//=========== T13 A : fiche du local, influences ==========='] + A.FORMULES_T13 + B.FORMULES
+    out = [en, '//=========== T13 A : fiche du local, influences ==========='] + A.FORMULES_T13 + B.FORMULES + CH.FORMULES
     return '\n'.join(out)
 
 
 def ecrans():
+    CH.installe()
     co = B.scr_coupe_b()[0]
     el = B.scr_elements()
     el['Children'] += BO.bouton_listing()
     return [('Scr_Garde', T.scr_garde()), ('Scr_Pole', T.scr_pole()), ('Scr_Site', T.scr_site()),
             ('Scr_Coupe', miha.emit_screen('Scr_Coupe', co)), ('Scr_Etage', T.scr_etage()),
             ('Scr_Local', A.scr_local()), ('Scr_Influences', A.scr_influences()), ('Scr_Relire', A.scr_relire()),
-            ('Scr_Elements', miha.emit_screen('Scr_Elements', el)), ('Scr_Utilisation', T.scr_utilisation()), ('Scr_Bordereau', BO.scr_bordereau())]
+            ('Scr_Elements', miha.emit_screen('Scr_Elements', el)), ('Scr_Utilisation', T.scr_utilisation()), ('Scr_Bordereau', BO.scr_bordereau()), ('Scr_FicheInfl', FI.scr_fiche())]
 
 
 if __name__ == '__main__':
@@ -56,4 +59,5 @@ if __name__ == '__main__':
         tailles[nom] = (y.count('Control:'), len(y), doubles[:3], ko[:2])
     for k, v in tailles.items():
         print(k, v)
+    print('encadrées :', CH.COMPTE)
     print('formules :', len(blocs), 'blocs, déséquilibrés :', mauvais or 'aucun', '| fr', os.path.getsize(f'{OUT}/App.Formulas.fr.pfx'))

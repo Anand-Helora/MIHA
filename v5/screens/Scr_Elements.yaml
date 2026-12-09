@@ -3,7 +3,7 @@ Screens:
     Properties:
       Fill: =gPal.Fond
       OnVisible: |-
-        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); Set(gCleLocal, CleLocal(gNav)); Set(gPrefFich, Substitute(gCleLocal, "/", "_")); Set(gElLecture, true); Set(gT3, Now()); IfError(ClearCollect(colElem, Filter('HEL-Element', 'Numéro du local GMAO' = gCleLocal)); true, Clear(colElem); Set(gMsg, "HEL-Element n'a pas pu être lu : " & FirstError.Message)); If(!gElRefLu, IfError(ClearCollect(colGar, 'BIM-Garanties'); ClearCollect(colEnt, 'BIM-Entretien'); ClearCollect(colElSheet, 'BIM-DataSheet'); ClearCollect(colElTypes, 'HEL-Element-Type'); ClearCollect(colElFich, 'HEL-ELEMENT-FILES'); Set(gElRefLu, true), Set(gMsg, "Garanties, entretien, types ou fichiers des éléments non lus : " & FirstError.Message))); If(!gElCodesLu, IfError(ClearCollect(colElCodes, ForAll('HEL-Element', {Code: 'Numéro du local GMAO'})); Set(gElCodesLu, true), Clear(colElCodes); false)); ClearCollect(colElAff, AddColumns(colElem, Disc, DiscCle(Discipline), SansPhoto, IsBlank(Photo), GarFin, With({gid: Garantie.Id}, LookUp(colGar, ID = gid, 'Date de fin')), Cherche, Lower(Title & " " & 'Type Element' & " " & Marque & " " & Fournisseur & " " & Référence & " " & 'Préfixe GMAO'))); UpdateContext({locEl: First(Sort(colElAff, Lower(Title))), locDisc: ""}); Reset(ele_txtCherche); Set(gListing, First(Filter(colElFich, StartsWith(Lower('{FilenameWithExtension}'), "listing") && EndsWith(Lower('{FilenameWithExtension}'), Lower(gPrefFich) & ".pdf")))); Set(gElLecture, false); Set(gMsEl, DateDiff(gT3, Now(), TimeUnit.Milliseconds))
+        =Set(gCharge, "Lecture des éléments du local…"); If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); Set(gCleLocal, CleLocal(gNav)); Set(gPrefFich, Substitute(gCleLocal, "/", "_")); Set(gElLecture, true); Set(gT3, Now()); IfError(ClearCollect(colElem, Filter('HEL-Element', 'Numéro du local GMAO' = gCleLocal)); true, Clear(colElem); Set(gMsg, "HEL-Element n'a pas pu être lu : " & FirstError.Message)); If(!gElRefLu, IfError(ClearCollect(colGar, 'BIM-Garanties'); ClearCollect(colEnt, 'BIM-Entretien'); ClearCollect(colElSheet, 'BIM-DataSheet'); ClearCollect(colElTypes, 'HEL-Element-Type'); ClearCollect(colElFich, 'HEL-ELEMENT-FILES'); Set(gElRefLu, true), Set(gMsg, "Garanties, entretien, types ou fichiers des éléments non lus : " & FirstError.Message))); If(!gElCodesLu, IfError(ClearCollect(colElCodes, ForAll('HEL-Element', {Code: 'Numéro du local GMAO'})); Set(gElCodesLu, true), Clear(colElCodes); false)); ClearCollect(colElAff, AddColumns(colElem, Disc, DiscCle(Discipline), SansPhoto, IsBlank(Photo), GarFin, With({gid: Garantie.Id}, LookUp(colGar, ID = gid, 'Date de fin')), Cherche, Lower(Title & " " & 'Type Element' & " " & Marque & " " & Fournisseur & " " & Référence & " " & 'Préfixe GMAO'))); UpdateContext({locEl: First(Sort(colElAff, Lower(Title))), locDisc: ""}); Reset(ele_txtCherche); Set(gListing, First(Filter(colElFich, StartsWith(Lower('{FilenameWithExtension}'), "listing") && EndsWith(Lower('{FilenameWithExtension}'), Lower(gPrefFich) & ".pdf")))); Set(gElLecture, false); Set(gMsEl, DateDiff(gT3, Now(), TimeUnit.Milliseconds)); Set(gCharge, "")
     Children:
       - ele_fondLocal:
           Control: Rectangle@2.3.0
@@ -623,7 +623,7 @@ Screens:
                   HoverColor: =gPal.Encre
                   TabIndex: =0
                   OnSelect: |-
-                    =Set(gNav, Patch(gNav, {Local: Last(Split(ThisItem.Code, "/")).Value})); Set(gCleLocal, CleLocal(gNav)); Set(gPrefFich, Substitute(gCleLocal, "/", "_")); Set(gElLecture, true); Set(gT3, Now()); IfError(ClearCollect(colElem, Filter('HEL-Element', 'Numéro du local GMAO' = gCleLocal)); true, Clear(colElem); Set(gMsg, "HEL-Element n'a pas pu être lu : " & FirstError.Message)); If(!gElRefLu, IfError(ClearCollect(colGar, 'BIM-Garanties'); ClearCollect(colEnt, 'BIM-Entretien'); ClearCollect(colElSheet, 'BIM-DataSheet'); ClearCollect(colElTypes, 'HEL-Element-Type'); ClearCollect(colElFich, 'HEL-ELEMENT-FILES'); Set(gElRefLu, true), Set(gMsg, "Garanties, entretien, types ou fichiers des éléments non lus : " & FirstError.Message))); If(!gElCodesLu, IfError(ClearCollect(colElCodes, ForAll('HEL-Element', {Code: 'Numéro du local GMAO'})); Set(gElCodesLu, true), Clear(colElCodes); false)); ClearCollect(colElAff, AddColumns(colElem, Disc, DiscCle(Discipline), SansPhoto, IsBlank(Photo), GarFin, With({gid: Garantie.Id}, LookUp(colGar, ID = gid, 'Date de fin')), Cherche, Lower(Title & " " & 'Type Element' & " " & Marque & " " & Fournisseur & " " & Référence & " " & 'Préfixe GMAO'))); UpdateContext({locEl: First(Sort(colElAff, Lower(Title))), locDisc: ""}); Reset(ele_txtCherche); Set(gListing, First(Filter(colElFich, StartsWith(Lower('{FilenameWithExtension}'), "listing") && EndsWith(Lower('{FilenameWithExtension}'), Lower(gPrefFich) & ".pdf")))); Set(gElLecture, false); Set(gMsEl, DateDiff(gT3, Now(), TimeUnit.Milliseconds))
+                    =Set(gCharge, "Lecture des éléments du local…"); Set(gNav, Patch(gNav, {Local: Last(Split(ThisItem.Code, "/")).Value})); Set(gCleLocal, CleLocal(gNav)); Set(gPrefFich, Substitute(gCleLocal, "/", "_")); Set(gElLecture, true); Set(gT3, Now()); IfError(ClearCollect(colElem, Filter('HEL-Element', 'Numéro du local GMAO' = gCleLocal)); true, Clear(colElem); Set(gMsg, "HEL-Element n'a pas pu être lu : " & FirstError.Message)); If(!gElRefLu, IfError(ClearCollect(colGar, 'BIM-Garanties'); ClearCollect(colEnt, 'BIM-Entretien'); ClearCollect(colElSheet, 'BIM-DataSheet'); ClearCollect(colElTypes, 'HEL-Element-Type'); ClearCollect(colElFich, 'HEL-ELEMENT-FILES'); Set(gElRefLu, true), Set(gMsg, "Garanties, entretien, types ou fichiers des éléments non lus : " & FirstError.Message))); If(!gElCodesLu, IfError(ClearCollect(colElCodes, ForAll('HEL-Element', {Code: 'Numéro du local GMAO'})); Set(gElCodesLu, true), Clear(colElCodes); false)); ClearCollect(colElAff, AddColumns(colElem, Disc, DiscCle(Discipline), SansPhoto, IsBlank(Photo), GarFin, With({gid: Garantie.Id}, LookUp(colGar, ID = gid, 'Date de fin')), Cherche, Lower(Title & " " & 'Type Element' & " " & Marque & " " & Fournisseur & " " & Référence & " " & 'Préfixe GMAO'))); UpdateContext({locEl: First(Sort(colElAff, Lower(Title))), locDisc: ""}); Reset(ele_txtCherche); Set(gListing, First(Filter(colElFich, StartsWith(Lower('{FilenameWithExtension}'), "listing") && EndsWith(Lower('{FilenameWithExtension}'), Lower(gPrefFich) & ".pdf")))); Set(gElLecture, false); Set(gMsEl, DateDiff(gT3, Now(), TimeUnit.Milliseconds)); Set(gCharge, "")
       - ele_rectMsg:
           Control: Rectangle@2.3.0
           Properties:
@@ -999,7 +999,7 @@ Screens:
             AccessibleLabel: |-
               ="Aller à un site, un étage ou un local, ou chercher un service ou un nom de local. Exemples : A +1, A/01/12, CHN reva, CHJ/A/N00/013"
             OnChange: |-
-              =If(IsBlank(Trim(Self.Text)), false, With({c: Cible(Self.Text, gNav)}, If(!c.Ok, With({k: RechCle(Self.Text, gNav)}, If(Len(k.Q) < 2, Set(gMsg, c.Msg), If(!IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = k.SiteR)), IfError(With({ks: k.SiteR}, Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 1)); Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 2))); Collect(colIdxLus, {Value: k.SiteR}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); If(IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = "*")), IfError(ClearCollect(colIdxServ, Filter('MIHA - Index de recherche', Nature = "Service")); Collect(colIdxLus, {Value: "*"}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); Set(gRech, k); ClearCollect(colRech, FirstN(Sort(With({w: Filter(Split(k.Q, " "), !IsBlank(Value))}, Filter(If(IsBlank(k.SiteR), colIdxServ, Filter(colIdx, Site = k.SiteR)), CountRows(Filter(w, !(Value in SansAccent(Valeur)))) = 0)), If(Nature = "Service", 0, 1000000) - N), 40)); If(IsEmpty(colRech), Set(gMsg, "Rien trouvé pour « " & k.Q & " »" & If(IsBlank(k.SiteR), " dans les services. Pour chercher aussi dans les noms de locaux, commencez par le site : CHN chambre.", " à " & k.SiteR & ". Essayez un autre mot, ou A +1, CHJ/A/N00/013.")), Set(gMsg, "")))), Clear(colRech); Set(gNav, Patch(gNav, {Pole: c.Pole, Site: c.Site, SiteId: c.SiteId, Bloc: c.Bloc, Etage: c.Etage, Local: c.Local})); Set(gMsg, ""); Reset(ele_txtAller); If(IsBlank(c.Bloc) || gNav.Metier <> "locaux", Navigate(Scr_Coupe, ScreenTransition.None), IsBlank(c.Local), Navigate(Scr_Etage, ScreenTransition.None), Navigate(Scr_Local, ScreenTransition.None)))))
+              =Set(gCharge, "Recherche dans l'index…"); If(IsBlank(Trim(Self.Text)), false, With({c: Cible(Self.Text, gNav)}, If(!c.Ok, With({k: RechCle(Self.Text, gNav)}, If(Len(k.Q) < 2, Set(gMsg, c.Msg), If(!IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = k.SiteR)), IfError(With({ks: k.SiteR}, Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 1)); Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 2))); Collect(colIdxLus, {Value: k.SiteR}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); If(IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = "*")), IfError(ClearCollect(colIdxServ, Filter('MIHA - Index de recherche', Nature = "Service")); Collect(colIdxLus, {Value: "*"}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); Set(gRech, k); ClearCollect(colRech, FirstN(Sort(With({w: Filter(Split(k.Q, " "), !IsBlank(Value))}, Filter(If(IsBlank(k.SiteR), colIdxServ, Filter(colIdx, Site = k.SiteR)), CountRows(Filter(w, !(Value in SansAccent(Valeur)))) = 0)), If(Nature = "Service", 0, 1000000) - N), 40)); If(IsEmpty(colRech), Set(gMsg, "Rien trouvé pour « " & k.Q & " »" & If(IsBlank(k.SiteR), " dans les services. Pour chercher aussi dans les noms de locaux, commencez par le site : CHN chambre.", " à " & k.SiteR & ". Essayez un autre mot, ou A +1, CHJ/A/N00/013.")), Set(gMsg, "")))), Clear(colRech); Set(gNav, Patch(gNav, {Pole: c.Pole, Site: c.Site, SiteId: c.SiteId, Bloc: c.Bloc, Etage: c.Etage, Local: c.Local})); Set(gMsg, ""); Reset(ele_txtAller); If(IsBlank(c.Bloc) || gNav.Metier <> "locaux", Navigate(Scr_Coupe, ScreenTransition.None), IsBlank(c.Local), Navigate(Scr_Etage, ScreenTransition.None), Navigate(Scr_Local, ScreenTransition.None))))); Set(gCharge, "")
       - ele_imgLoupe:
           Control: Image@2.2.3
           Properties:
@@ -1601,3 +1601,31 @@ Screens:
             TabIndex: =0
             BorderThickness: =0
             Visible: =!IsEmpty(colElAff)
+      - ele_imgCharge:
+          Control: Image@2.2.3
+          Properties:
+            Image: =ChargeSvg(gCharge, gPal.HxFond, gPal.HxSurface, gPal.HxLigne, gPal.HxAccentTexte, gPal.HxChaud, gPal.HxEncre, gPal.HxEncre2)
+            X: =0
+            Y: =0
+            Width: =1366
+            Height: =768
+            ImagePosition: =ImagePosition.Fill
+            Visible: =!IsBlank(gCharge)
+            OnSelect: =false
+            AccessibleLabel: |-
+              =gCharge & ", merci de patienter"
+            Live: =Live.Polite
+      - ele_tmrCharge:
+          Control: Timer@2.1.0
+          Properties:
+            Duration: =60000
+            Start: =!IsBlank(gCharge)
+            AutoStart: =false
+            Repeat: =false
+            OnTimerEnd: |-
+              =Set(gCharge, "")
+            Visible: =false
+            X: =0
+            Y: =0
+            Width: =1
+            Height: =1
