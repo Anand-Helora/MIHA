@@ -1,0 +1,24 @@
+"""T14 : écrans T13 + optimisation fusionnée (rounds/T14/F/optim.py). Écrit v6/ ; v5/ (T13) reste intact pour revenir en arrière."""
+import os, sys, re
+sys.path.insert(0, '/home/claude/norah/tools')
+import miha_t13 as M
+sys.path.insert(0, '/home/claude/norah/rounds/T14/F')
+import optim as O
+import miha_t12 as T
+import a_t13 as A
+import chargement as CH
+from fxcheck import check
+
+OUT = '/home/claude/norah/v6'
+os.makedirs(f'{OUT}/screens', exist_ok=True)
+
+if __name__ == '__main__':
+    en = O.formules(M.formulas())
+    open(f'{OUT}/App.Formulas.en.pfx', 'w').write(en)
+    open(f'{OUT}/App.Formulas.fr.pfx', 'w').write(T.to_fr(en))
+    for nom, y in M.ecrans():
+        y2 = O.ecran(nom, y)
+        open(f'{OUT}/screens/{nom}.yaml', 'w').write(y2)
+        ko = [x[:80] for x in A._formules(y2) if check(x) != 'ok']
+        print(nom, 'modifié' if y2 != y else 'identique', y2.count('Control:'), len(y2), ko[:2])
+    print('encadrées :', CH.COMPTE)
