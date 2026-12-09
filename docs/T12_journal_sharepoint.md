@@ -111,3 +111,4 @@ Retour arrière : supprimer les trois listes nouvelles et les deux colonnes du j
   Id 59004 « TEST » (BU « 29 », CHJ/A/N00) et Id 59006 « Compacteur 1 » (BU « CHJ/PKG/S-2 », absente des BU).
 - Constat : un filtre `field_7 eq 'Oui'` (Existe?, non indexé) sur HEL-ISE est refusé par SharePoint (seuil de 5 000).
 Retour arrière : supprimer les 13 colonnes MIHA_* de la liste BU (aucune autre donnée touchée).
+- 9/12 22 h 25 : « MIHA - Paramètres » ligne 7 Projets.Justificatif : Modifiable = Non, description « règle fixe » (Anand 22 h 17 : pas de réglage, juste le spécifié).

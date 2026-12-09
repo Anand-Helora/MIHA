@@ -80,3 +80,15 @@ Rien n'est collé dans Studio ni publié par les tables ; l'arbitre (Claude) col
 ## Interdits
 Écrire seulement dans `rounds/T20/<lettre>/`. Pas de navigateur, pas de Power Apps, pas de SharePoint, pas de
 publication. Termine par un résumé de 10 lignes.
+
+## Pour le tour 2 (relevé 21 h 35)
+- GUID de « MIHA - Paramètres » : df75c11e-d590-465a-b2d6-6dd74c130ed9 ; ID 1 à 10 dans l'ordre : SeuilEstimation, SeuilEngage,
+  FactureSupEngage, Budget0AVerifier, SuiviAncienJours, PlanningHorizonMois, Justificatif, LignesFictives, AdresseMIHA,
+  ClotureRecenteMois. Historique d'une ligne : https://helorabe.sharepoint.com/sites/masterplan/_layouts/15/Versions.aspx?list=%7Bdf75c11e-d590-465a-b2d6-6dd74c130ed9%7D&ID=<ID>
+
+## Réponses d'Anand (22 h 17) aux questions de la table B
+1. Quitter Projets pour un métier patrimonial : **revenir au choix du pôle** (Scr_Pole), pas à la coupe ni à l'écran quitté.
+2. Justificatif : « pas besoin, juste le spécifié » → pas de réglage : le justificatif est **demandé**, règle fixe
+   (ligne Projets.Justificatif passée à Modifiable = Non dans la liste, affichée verrouillée).
+3. Adresse MIHA : Anand ne comprend pas la question → expliquée ; proposition : l'arbitre renseigne lui-même l'adresse de
+   lecture de MIHA dans la liste et la ligne devient non modifiable (plus de saisie libre, donc plus de contrôle https).
