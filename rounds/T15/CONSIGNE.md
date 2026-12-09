@@ -58,3 +58,10 @@ personnes) : ne mettez pas de faux noms de personnes.
 
 ## Interdits
 Ne modifier que `rounds/T15/<lettre>/`. Pas de navigateur, pas de Power Apps, pas de SharePoint.
+
+## Mise en place Studio (09/12/2026, 15:15)
+- Insertions Set(gHistCle; "") : Local, Influences, Relire, Utilisation (4 trouvées par recherche).
+- Scr_Coupe et Scr_Etage collés depuis v7 (sha 16 : bc1d9de5580b86a3 et f3f82da19488d3d1). Studio a planté pendant le collage d'Étage ; après rechargement, l'Étage v7 était présent. Enregistré.
+- Vérificateur : 48 avertissements de délégation, aucune erreur.
+- Aperçu : N01b / N02b visibles et cliquables ; tuile Locaux -> historique (34 changements) ; clic sur une ligne -> fiche 001 ; tuile Services -> services. Lecture de l'étage A N00 : 7,5 s (session Studio froide).
+- À reprendre : valeur « Avant » trop tronquée (« N… » pour « Non »).
