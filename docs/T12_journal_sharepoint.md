@@ -75,3 +75,24 @@ Envoyés à la corbeille du site (récupérables 93 jours, onglet Corbeille du s
 Conservés : demandes 58 (0023) et 59 (0024) du 8/12 et détails 55, 56 et antérieurs, qui ne viennent pas de nos tests.
 Valeurs des locaux de test (HEL-ISE 001 et 002, influences) : déjà rétablies après chaque test (voir plus haut).
 Gardé : la colonne Projet du journal (elle sert à l'appli).
+
+## Module Projets : listes et colonnes créées (9 décembre 2026, 20 h 25 - 20 h 30, accord d'Anand 19 h 29 et 20 h 03)
+Schéma : `rounds/T18/C/SCHEMA_SHAREPOINT.md`. Créé par l'API REST du site masterplan. Droits : **hérités du site** (les
+groupes « MIHA Projets - Utilisateurs / Suivi budgétaire / Administrateurs », le niveau « MIHA - Déposer » et le compte de
+service ne sont PAS créés : à faire avec Anand et l'administrateur du tenant).
+- « Journal des modifications des projets » : colonnes ajoutées **Nature** (Choix : Contrôle budgétaire, Révision de
+  montant, Correction d'encodage, Changement de phase, Dates du projet, Autre ; indexée) et **Lot** (Texte 19, affichée
+  « Mise à jour », indexée). Ajoutées à la vue par défaut. Les 2 lignes fictives restent vides.
+- Nouvelle liste **« MIHA - Paramètres »** (versions activées) : Title affiché « Clé » (unique, indexé), Valeur,
+  ValeurParDefaut (« Valeur par défaut », **non obligatoire** : écart au schéma, pour laisser vides les défauts vides),
+  TypeValeur, Unite, Module (indexé), Groupe, Modifiable, Description. 9 lignes : Projets.SeuilEstimation 0.10,
+  SeuilEngage 0, FactureSupEngage Oui, Budget0AVerifier Oui (non modifiable), SuiviAncienJours (vide), PlanningHorizonMois 0,
+  Justificatif Demandé, LignesFictives Exclues (non modifiable), AdresseMIHA (vide, à renseigner).
+- Nouvelle liste **« Journal des exports »** (versions activées, vide) : Statut (indexé, défaut En cours), Etape,
+  LienClasseur, LienPDF, NbProjets, SuiviAu, DonneesLuesLe, SeuilEstimation, SeuilEngage, LignesJournal, LignesFictives,
+  ControleResultat, VersionModele, Methode, DureeS, Message, LancePar, AuteurEmail (indexé).
+- Nouvelle bibliothèque **« Exports MIHA »** (versions activées) : TypeFichier (indexé, défaut Justificatif), Projet
+  (recherche « Liste des projets », Title, indexée), MiseAJour (indexée), Nature, DateDocument, **DescriptionDoc**
+  (affichée « Description » ; écart au schéma : nom interne distinct pour éviter un conflit dans une bibliothèque),
+  ExportId (indexé), SuiviAu, VersionModele, ControleResultat. Dossiers `Exports` et `Justificatifs`.
+Retour arrière : supprimer les trois listes nouvelles et les deux colonnes du journal (aucune donnée réelle dedans).

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>MIHA · Projets · Planning (T18 B)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--Marque:#073A43;--Accent:#2BB5AF;--AT:#5FD0CA;--Chaud:#E39A4B;--Encre:#E4EEEE;--Encre2:#A3B8BA;--Fond:#0E1B1D;--Surface:#15272A;--Trait:#26393C;--TraitFort:#35504F;--Sel:#12393B;--Danger:#F2867D;--Inactif:#1B2E31;--Champ:#DCE6E7;--ChampT:#0F2A2F;--Voile:rgba(255,255,255,.055);--Focus:#5FD0CA;
+--Barre:#7D9A9C;--Bande:rgba(95,208,202,.07);--entete:#073A43;--enteteT2:#B9CCCD;--ombre:rgba(0,0,0,.45)}
+body.clair{--Marque:#044550;--Accent:#009E99;--AT:#007A75;--Chaud:#B8610F;--Encre:#0F2A2F;--Encre2:#4A6166;--Fond:#F3F6F6;--Surface:#FFFFFF;--Trait:#D6E0E1;--TraitFort:#B7C7C9;--Sel:#E6F4F3;--Danger:#B3261E;--Inactif:#EEF2F2;--Champ:#FFFFFF;--ChampT:#0F2A2F;--Voile:rgba(4,69,80,.045);--Focus:#044550;
+--Barre:#6E8A8E;--Bande:rgba(0,158,153,.08);--entete:#044550;--enteteT2:#D6E0E1;--ombre:rgba(4,40,46,.18)}
+html,body{width:1366px;height:768px;overflow:hidden}
+body{font-family:"Segoe UI","Open Sans",system-ui,sans-serif;background:var(--Fond);color:var(--Encre);font-size:13px;position:relative}
+button,select{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+svg{display:block}
+.tn{font-variant-numeric:tabular-nums}
+/* en-tête et rail MIHA */
+#hd{position:absolute;left:0;top:0;width:1366px;height:56px;background:var(--entete);display:flex;align-items:center;color:#fff}
+#hd .marque{display:flex;align-items:center;gap:10px;padding-left:20px;width:132px;font-size:20px;font-weight:600;letter-spacing:.5px}
+#hd .sep{width:1px;height:28px;background:rgba(255,255,255,.22);margin-right:16px}
+#ariane{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--enteteT2)}
+#ariane b{color:#fff;font-weight:600}
+#aller{position:absolute;left:900px;top:10px;width:300px;height:36px;background:var(--Champ);color:#5A6F72;display:flex;align-items:center;gap:8px;padding-left:12px;font-size:14px}
+#theme{position:absolute;left:1212px;top:10px;width:144px;height:36px;border:1px solid rgba(255,255,255,.35);display:flex;align-items:center;gap:8px;padding-left:12px;font-size:14px;color:#fff}
+#rail{position:absolute;left:0;top:56px;width:56px;height:712px;background:var(--Surface);border-right:1px solid var(--Trait)}
+#rail .it{position:absolute;left:0;width:56px;height:48px;display:flex;align-items:center;justify-content:center}
+#rail .it.on{background:var(--Sel)}
+#rail .it.on:before{content:"";position:absolute;left:0;top:0;width:3px;height:48px;background:var(--AT)}
+#rail .rs{position:absolute;left:12px;width:32px;height:1px;background:var(--Trait)}
+/* contenu */
+#ct{position:absolute;left:56px;top:56px;width:1310px;height:712px}
+.titre{position:absolute;left:16px;top:8px}
+.titre h1{font-size:24px;font-weight:600;line-height:30px}
+.titre p{font-size:13.5px;color:var(--Encre2);line-height:18px}
+.titre p b{color:var(--Encre);font-weight:600}
+.btn{position:absolute;height:36px;white-space:nowrap;border:1px solid var(--TraitFort);display:flex;align-items:center;gap:8px;padding:0 14px;font-size:14px;background:var(--Surface)}
+.btn:hover{background:var(--Voile)}
+.btn.sec{position:static;height:32px;font-size:13px}
+.btn.prim{position:static;height:32px;font-size:13px;background:var(--Accent);border-color:var(--Accent);color:#06211F;font-weight:600}
+body.clair .btn.prim{color:#fff}
+#filtres{position:absolute;left:16px;top:62px;height:32px;display:flex;align-items:center}
+.lb{font-size:12px;color:var(--Encre2);margin-right:8px}
+.vsep{width:1px;height:18px;background:var(--Trait);margin:0 18px}
+.champ{position:relative;height:30px;width:214px;border:1px solid var(--TraitFort);background:var(--Surface);display:flex;align-items:center}
+.champ select{appearance:none;-webkit-appearance:none;width:100%;height:28px;padding:0 30px 0 10px;font-size:13px;background:transparent}
+.champ select option{background:var(--Surface);color:var(--Encre)}
+.champ svg{position:absolute;right:8px;top:7px;pointer-events:none}
+.champ.actif{border-color:var(--AT)}
+.ong{display:flex;align-items:stretch;height:30px}
+.ong button{padding:0 9px;font-size:13px;color:var(--Encre2);border-bottom:2px solid transparent;display:flex;align-items:center}
+.ong button:hover{color:var(--Encre)}
+.ong button.on{color:var(--Encre);border-bottom-color:var(--AT);font-weight:600}
+button:focus-visible,.row:focus-visible,select:focus-visible{outline:2px solid var(--Focus);outline-offset:-2px}
+/* bandeau des échéances */
+#bande{position:absolute;left:16px;top:104px;width:1278px;height:60px;display:flex;background:var(--Surface);border:1px solid var(--Trait)}
+#bande button{flex:1 1 0;min-width:0;max-width:210px;padding:9px 14px 0;border-left:1px solid var(--Trait);border-bottom:2px solid transparent;position:relative}
+#bande button:first-child{border-left:0}
+#bande button:hover{background:var(--Voile)}
+#bande button.on{background:var(--Sel);border-bottom-color:var(--AT)}
+#bande button.sans{flex:1.25 1 0;max-width:230px;border-left:1px solid var(--TraitFort)}
+#bande button.sans:first-child{border-left:0}
+#bande .l{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--Encre2);white-space:nowrap;height:16px}
+#bande .l.dg{color:var(--Danger)}
+#bande .v{font-size:22px;font-weight:600;line-height:30px}
+#bande .v small{font-size:12.5px;font-weight:400;color:var(--Encre2);margin-left:6px}
+/* panneau du planning */
+.pan{position:absolute;background:var(--Surface);border:1px solid var(--Trait)}
+#pl{left:16px;top:176px;width:1278px;height:520px;overflow:hidden}
+#axe{position:absolute;left:0;top:0;width:1276px;height:58px;border-bottom:1px solid var(--TraitFort)}
+#axe .ch{position:absolute;top:39px;font-size:12px;color:var(--Encre2)}
+#fondg{position:absolute;left:0;top:58px;pointer-events:none}
+#lignes{position:absolute;left:0;top:58px;width:1276px;height:430px;overflow-y:auto;overflow-x:hidden}
+#lignes::-webkit-scrollbar{width:8px}
+#lignes::-webkit-scrollbar-thumb{background:var(--TraitFort)}
+#lignes::-webkit-scrollbar-track{background:transparent}
+#auj{position:absolute;width:2px;background:var(--Chaud);pointer-events:none;z-index:3}
+#leg{position:absolute;left:0;top:488px;width:1276px;height:30px;border-top:1px solid var(--Trait);display:flex;align-items:center;padding:0 16px;font-size:12px;color:var(--Encre2);gap:22px;white-space:nowrap}
+#leg span{display:inline-flex;align-items:center;gap:7px}
+#leg .d{margin-left:auto;color:var(--Encre2)}
+.row{position:relative;height:28px;width:1276px;cursor:pointer}
+.row:hover,.row.sv{background:var(--Voile)}
+.row>span{position:absolute;top:0;height:28px;line-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-n{font-size:12px;color:var(--Encre2)}
+.c-t{font-size:13px}
+.c-h{font-size:12.5px;color:var(--Encre2)}
+.c-p{font-size:12.5px;display:flex!important;align-items:center;gap:8px}
+.c-f{font-size:12.5px;display:flex!important;align-items:center;gap:5px}
+.c-f svg,.c-p svg,#bande .l svg{flex-shrink:0}
+.c-f.dg{color:var(--Danger);font-weight:600}
+.c-f.nr,.c-s.nr{color:var(--Encre2);font-style:italic}
+.row svg.tl{position:absolute;top:0}
+.grp{position:relative;height:30px;width:1276px;display:flex;align-items:flex-end;padding:0 16px 5px;gap:10px;border-top:1px solid var(--Trait)}
+.grp:first-child{border-top:0}
+.grp b{font-size:13px;font-weight:600}
+.grp .n{font-size:12px;color:var(--Encre2)}
+.grp .a{margin-left:auto;font-size:12px;color:var(--AT);border-bottom:1px solid transparent}
+.grp .a:hover{border-bottom-color:var(--AT)}
+.grp .dg{color:var(--Danger)}
+.fin-sans{position:relative;height:52px;width:1276px;border-top:1px solid var(--TraitFort);padding:8px 16px 0;font-size:12.5px;color:var(--Encre2);line-height:18px}
+.fin-sans b{color:var(--Encre);font-weight:600}
+.fin-sans .a{position:absolute;right:16px;top:8px;font-size:12px;color:var(--AT)}
+/* état vide */
+#vide{position:absolute;left:0;top:58px;width:1276px;height:430px;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;text-align:center}
+#vide h3{font-size:16px;font-weight:600}
+#vide p{font-size:13px;color:var(--Encre2);max-width:520px;line-height:19px}
+#vide .acts{display:flex;gap:10px;margin-top:6px}
+/* bandeau explicatif de la vue Sans dates */
+#expl{position:absolute;left:0;top:0;width:1276px;height:58px;display:none;align-items:center;padding:0 16px;gap:16px;border-bottom:1px solid var(--TraitFort)}
+#expl p{font-size:13px;line-height:18px;color:var(--Encre2);flex:1}
+#expl p b{color:var(--Encre);font-weight:600}
+/* info-bulle */
+#tip{position:absolute;z-index:30;pointer-events:none;background:var(--Surface);border:1px solid var(--TraitFort);box-shadow:0 8px 28px var(--ombre);padding:11px 13px;font-size:12.5px;width:330px;display:none}
+#tip h3{font-size:13px;font-weight:600;line-height:17px}
+#tip .m{color:var(--Encre2);margin-top:2px}
+#tip table{width:100%;border-collapse:collapse;margin-top:8px}
+#tip td{padding:3px 0;border-top:1px solid var(--Trait)}
+#tip td:last-child{text-align:right;font-weight:600}
+#tip .k{margin-top:8px;color:var(--Encre2);font-size:12px}
+#toast{position:absolute;left:470px;bottom:22px;background:var(--Encre);color:var(--Fond);padding:9px 14px;font-size:13px;display:none;z-index:40}
+</style></head>
+<body>
+<div id="hd"></div><div id="rail"></div>
+<div id="ct">
+ <div class="titre"><h1>Planning des projets</h1><p id="sous"></p></div>
+ <button class="btn" style="left:1174px;top:12px;width:120px" id="bAtlas"></button>
+ <div id="filtres">
+  <span class="lb">Hôpital</span><div class="champ" id="chH"><select id="selH" aria-label="Hôpital ou bassin"></select><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div>
+  <div class="vsep"></div><span class="lb">Phase</span><div class="ong" id="fp"></div>
+  <div class="vsep"></div><span class="lb">Regrouper par</span><div class="ong" id="fg"></div>
+ </div>
+ <div id="bande" role="tablist" aria-label="Échéances"></div>
+ <div class="pan" id="pl">
+  <div id="axe"></div><div id="expl"></div>
+  <svg id="fondg" width="1276" height="430"></svg>
+  <div id="lignes"></div>
+  <div id="vide"></div>
+  <div id="auj"></div>
+  <div id="leg"></div>
+ </div>
+</div>
+<div id="tip"></div><div id="toast"></div>
+<script>
+'use strict';
+const P=[{"id":"000006","site":"CHJ","title":"Frais suite travaux R.ND Compassion","phase":"Exécution","basin":"Est","fm":"23/3001715"},{"id":"000008","site":"CHJ","title":"Bloc op : marché des sources et Pôle froid","phase":"Exécution","basin":"Est","fm":"21/3001021"},{"id":"000010","site":"CHJ","title":"Bloc op : réno salles op existantes","phase":"Exécution","basin":"Est","fm":"20/3001022"},{"id":"000017","site":"CHJ","title":"Accueil principal:dépose minute uniquementt","phase":"Projet","basin":"Est","fm":"22/3001522"},{"id":"000021","site":"CHJ","title":"URGENCES Rénovation","phase":"Exécution","basin":"Est","fm":"24/3001202"},{"id":"000022","site":"CHJ","title":"Parking Urgences","phase":"Faisabilité","basin":"Est","fm":"XX/XXXXXXX"},{"id":"000026","site":"CHJ","title":"Déplacement Anapat au H-2","phase":"Faisabilité","basin":"Est","fm":"XX/XXXXXXX"},{"id":"000029","site":"CHJ","title":"Assistants sociaux au château","phase":"Exécution","basin":"Est","fm":"24/3001203"},{"id":"000033","site":"CHJ","title":"Installation lave-endoscopes","phase":"Exécution","basin":"Est","fm":"24/3001230"},{"id":"000035","site":"CHL","title":"Masterplan Lobbes 2021 Ph.I: HDJ Onco-Hémato-Médical-A +2 Pl. tech.","phase":"Exécution","basin":"Est","fm":"22/3002702"},{"id":"000037","site":"CHL","title":"Ph. II : HDJ Chirurgical / Unité chir / abords","phase":"Exécution","basin":"Est","fm":"23/3002903"},{"id":"000038","site":"CHL","title":"Ph. III : Urgences & QOP","phase":"Projet","basin":"Est","fm":"23/3002905"},{"id":"000039","site":"CHL","title":"Ph. IV : Unité de Gériatrie","phase":"Projet","basin":"Est","fm":"23/3002906"},{"id":"000040","site":"CHL","title":"Ph. IV : Unité de Médecine","phase":"Projet","basin":"Est","fm":"23/3002907"},{"id":"000041","site":"CHL","title":"Ph. IV : HDJ Gériatrique","phase":"Projet","basin":"Est","fm":"23/3002908"},{"id":"000042","site":"CHL","title":"Ph. IV : Pôle mère-enfant","phase":"Projet","basin":"Est","fm":"23/3002909"},{"id":"000043","site":"CHL","title":"Nouveau bâtiment imagerie médicale","phase":"Faisabilité","basin":"Est","fm":"XX/XXXXXXX"},{"id":"000047","site":"CHL","title":"Renforcement cabineHT","phase":"Programmation","basin":"Est","fm":"XX/XXXXXXX"},{"id":"000049","site":"CHN","title":"Châssis : remplacement châssis Château (2017)","phase":"Faisabilité","basin":"Est","fm":"20/3003006"},{"id":"000054","site":"CHN","title":"HJ gériatrie : portakabin","phase":"Projet","basin":"Est","fm":"XX/XXXXXXX"},{"id":"000055","site":"CHN","title":"A2 : extension SOP et salle cathé","phase":"Faisabilité","basin":"Est","fm":"23/3003352"},{"id":"000057","site":"CHN","title":"Installation de bornes électriques","phase":"Programmation","basin":"Est","fm":"XX/XXXXXXX"},{"id":"000065","site":"CHT","title":"SCANNER : travaux d'installation INFRA","phase":"Exécution","basin":"Est","fm":"23/3004202"},{"id":"000066","site":"CHT","title":"Remplacement table radio","phase":"Exécution","basin":"Est","fm":"XX/XXXXXXX"},{"id":"000067","site":"CHT","title":"Remplacement table radio Alliance","phase":"Exécution","basin":"Est","fm":"XX/XXXXXXX"},{"id":"000068","site":"CHT","title":"Remise aux normes alim. ELEC. QOP","phase":"Exécution","basin":"Est","fm":"25/22404006"},{"id":"000069","site":"CHT","title":"TOITURE RENOVATION","phase":"Programmation","basin":"Est","fm":"XX/XXXXXXX"},{"id":"000070","site":"CHT","title":"Installation de bornes électriques","phase":"Programmation","basin":"Est","fm":"XX/XXXXXXX"},{"id":"000074","site":"KEN","title":"MATERNITE unique niveau 4A-4B-4C-4D","phase":"Exécution","basin":"Ouest","fm":"2022-225-132 et 133"},{"id":"000076","site":"KEN","title":"DATA CENTER HELORA - 1B","phase":"Faisabilité","basin":"Ouest","fm":"XX/XXXXXXX"},{"id":"000077","site":"KEN","title":"Parking LABO NIMY","phase":"Projet","basin":"Ouest","fm":"XX/XXXXXXX"},{"id":"000078","site":"KEN","title":"SITE DE PRELEVEMENT GARE MONS","phase":"Exécution","basin":"Ouest","fm":"2024-225-009"},{"id":"000079","site":"KEN","title":"PHARMACIE C -1 et D","phase":"Exécution","basin":"Ouest","fm":"202522407003"},{"id":"000081","site":"KEN","title":"3ème SCANNER - R-1","phase":"Exécution","basin":"Ouest","fm":"2024-225-011"},{"id":"000084","site":"KEN","title":"PSY D +3 rafraichissement","phase":"Projet","basin":"Ouest","fm":"XX/XXXXXXX"},{"id":"000086","site":"KEN","title":"Panneaux photovoltaïques","phase":"Projet","basin":"Ouest","fm":"2022-225-130- 131-12"},{"id":"000088","site":"KEN","title":"HEMODIALYSE Extra-hospitalière (sources)","phase":"Faisabilité","basin":"Ouest","fm":"XX/XXXXXXX"},{"id":"000090","site":"CON","title":"Mise aux normes Cytostatiques","phase":"Faisabilité","basin":"Ouest","fm":"XX/XXXXXXX"},{"id":"000093","site":"CON","title":"Installations de 2 scanners","phase":"Projet","basin":"Ouest","fm":"23/3005907"},{"id":"000095","site":"CON","title":"Phase 2 : Démolition maison/escalier secours","phase":"Projet","basin":"Ouest","fm":"23/3005913"},{"id":"000096","site":"CON","title":"CHM - Parking","phase":"Exécution","basin":"Ouest","fm":"202522405002"},{"id":"000097","site":"CON","title":"CHM - Radiothérapie (ARA0 EXT)","phase":"Faisabilité","basin":"Ouest","fm":"XX/XXXXXXX"},{"id":"000098","site":"CON","title":"CHM - Consult. Radiothérapie (ARA0)","phase":"Faisabilité","basin":"Ouest","fm":"XX/XXXXXXX"},{"id":"000099","site":"CON","title":"CHM - USI (ARA1)","phase":"Faisabilité","basin":"Ouest","fm":"XX/XXXXXXX"},{"id":"000100","site":"CON","title":"CHM - Unité Coronaire (T1)","phase":"Faisabilité","basin":"Ouest","fm":"XX/XXXXXXX"},{"id":"000101","site":"CON","title":"PSY : consultations + unité de crise (moitié ARA3)","phase":"Faisabilité","basin":"Ouest","fm":"XX/XXXXXXX"},{"id":"000103","site":"CON","title":"Plateau technique - Lave-endoscope","phase":"Exécution","basin":"Ouest","fm":"24/3005935"},{"id":"000107","site":"CHW","title":"Mise en conformité SRI","phase":"Projet","basin":"Ouest","fm":"21/3006022"},{"id":"000110","site":"CHW","title":"A 2 Consultations Neuro et Rhumato","phase":"Exécution","basin":"Ouest","fm":"23/3006807"},{"id":"000112","site":"CHW","title":"C0 CRPO/Dispensaire/consult ortho","phase":"Faisabilité","basin":"Ouest","fm":"23/3006806"},{"id":"000113","site":"CHW","title":"A 1 CONSULTATIONS (clim + HVAC)","phase":"Faisabilité","basin":"Ouest","fm":"23/3006802"},{"id":"000114","site":"CHW","title":"Plateau imagerie méd. Et médecine nucléaire","phase":"Faisabilité","basin":"Ouest","fm":"XX/XXXXXXX"},{"id":"000115","site":"CHW","title":"C -1 Scanner Phase. 1","phase":"Exécution","basin":"Ouest","fm":"23/3006803"},{"id":"000116","site":"CHW","title":"C -1 Radiologie Phase 2","phase":"Faisabilité","basin":"Ouest","fm":"XX/XXXXXXX"},{"id":"000118","site":"CHW","title":"B 3 HJ méd & Gér.","phase":"Faisabilité","basin":"Ouest","fm":"23/3006804"},{"id":"000119","site":"CHW","title":"B 4 Unité Gériatrie","phase":"Faisabilité","basin":"Ouest","fm":"23/3006805"},{"id":"000120","site":"CHW","title":"A0 QOP","phase":"Exécution","basin":"Ouest","fm":"202627006003"},{"id":"000121","site":"CHW","title":"B -1 URGENCES","phase":"Exécution","basin":"Ouest","fm":"25_613509"},{"id":"000123","site":"CHW","title":"ABORDS - Entrée parking","phase":"Faisabilité","basin":"Ouest","fm":"XX/XXXXXXX"},{"id":"000124","site":"CHW","title":"D 0 - Espace détente","phase":"Faisabilité","basin":"Ouest","fm":"XX/XXXXXXX"},{"id":"000127","site":"CHW","title":"A -1 Locaux Administratifs","phase":"Faisabilité","basin":"Ouest","fm":"XX/XXXXXXX"},{"id":"000128","site":"CHW","title":"A 0 CONSULTATIONS","phase":"Faisabilité","basin":"Ouest","fm":"22/3006213"},{"id":"000129","site":"CHW","title":"Toiture A2 - Extension marché 23/3006010","phase":"Exécution","basin":"Ouest","fm":"23/3006010"},{"id":"000000","site":"HEL","title":"NoraH - Mise à jour","phase":"Exécution","basin":"Non ventilé","fm":"00-0000000"},{"id":"000136","site":"KEN","title":"Tetris","phase":"Programmation","basin":"Ouest","fm":""},{"id":"000138","site":"CHJ","title":"Phase suppl : agrandissement urgences Pédia","phase":"Programmation","basin":"Est","fm":"XX/XXXXXXX"},{"id":"000139","site":"CHJ","title":"URGENCES ABORDS/PARKINGS","phase":"Projet","basin":"Est","fm":"24/3001202"},{"id":"000140","site":"CHJ","title":"B+2 : chambres/palier et ACU/Poubelles","phase":"Exécution","basin":"Est","fm":"25/27001023"},{"id":"000142","site":"CHJ","title":"Parking principal : deuxième sortie côté Eglise = étude et travaux (attention budget correspond aménagement dépose minute)","phase":"Projet","basin":"Est","fm":"XX/XXXXXXX"},{"id":"000143","site":"CHJ","title":"PHARMACIE : ventilation/HVAC mise aux normes (HORS cytostatiques)","phase":"Projet","basin":"Est","fm":"26/27001003"},{"id":"000144","site":"CHJ","title":"CYTO+ISOLATEUR (BUDGET INFRA) + Containers provisoires","phase":"Exécution","basin":"Est","fm":"25/22501001"},{"id":"000145","site":"CHJ","title":"ECONOMAT:stockage bouteilles FM_Quai de déchargement","phase":"Projet","basin":"Est","fm":"25/27001005"},{"id":"000146","site":"CHJ","title":"RADIO PHARMA/Isolateurs plombés","phase":"Projet","basin":"Est","fm":"26/27001002"},{"id":"000148","site":"CHJ","title":"Travaux pour service ANAPATH","phase":"Exécution","basin":"Est","fm":"25/27001003"},{"id":"000149","site":"CHJ","title":"TVX pr remplct table Rx des Urgences (2026)","phase":"Exécution","basin":"Est","fm":"26/22401036"},{"id":"000151","site":"CHJ","title":"Parking personnel : extension en hauteur","phase":"Programmation","basin":"Est","fm":"XX/XXXXXXX"},{"id":"000153","site":"CHJ","title":"CT SCAN 2027","phase":"Programmation","basin":"Est","fm":"XX/XXXXXXX"},{"id":"000154","site":"CHJ","title":"Toiture du C2","phase":"Programmation","basin":"Est","fm":"XX/XXXXXXX"},{"id":"000155","site":"CHJ","title":"Zone guichets : réorganisation complète","phase":"Programmation","basin":"Est","fm":"XX/XXXXXXX"},{"id":"000160","site":"CHJ","title":"REMPLACEMENT SCANNER 2028","phase":"Programmation","basin":"Est","fm":"XX/XXXXXXX"},{"id":"000165","site":"CHL","title":"URGENCES B0","phase":"Exécution","basin":"Est","fm":"26/22402004"},{"id":"000166","site":"CHL","title":"Garage des ambulances","phase":"Programmation","basin":"Est","fm":"XX/XXXXXXX"},{"id":"000167","site":"CHL","title":"Nouveau tableau pompier","phase":"Programmation","basin":"Est","fm":"XX/XXXXXXX"},{"id":"000168","site":"CHL","title":"Remplacement SCANNER 2027","phase":"Programmation","basin":"Est","fm":"XX/XXXXXXX"},{"id":"000174","site":"CHN","title":"Installation Gamma Caméra (vient de LOB)","phase":"Exécution","basin":"Est","fm":"25/22403006"},{"id":"000175","site":"CHN","title":"DERMATO locaux consult aménagement","phase":"Exécution","basin":"Est","fm":"26/22403003"},{"id":"000176","site":"CHN","title":"Nouvel ascenseur bloc C + accès","phase":"Exécution","basin":"Est","fm":"26/27003002"},{"id":"000177","site":"CHN","title":"Cabinets complémentaires bloc C","phase":"Projet","basin":"Est","fm":"XX/XXXXXXX"},{"id":"000178","site":"CHN","title":"QOP : rénovation de 2 SOP","phase":"Exécution","basin":"Est","fm":"26/27003003"},{"id":"000180","site":"CHN","title":"Salles CORO : étude de faisabilité","phase":"Exécution","basin":"Est","fm":"26/27003026"},{"id":"000181","site":"CHN","title":"Remplacement premier SCANNER (2027)","phase":"Programmation","basin":"Est","fm":"XX/XXXXXXX"},{"id":"000182","site":"CHN","title":"Installation SPECT CT (2027)","phase":"Programmation","basin":"Est","fm":"26/27003004"},{"id":"000183","site":"CHN","title":"Rénovation Préfab pr extension OPHTALMO","phase":"Programmation","basin":"Est","fm":"XX/XXXXXXX"},{"id":"000191","site":"CHT","title":"CHAUFFERIE - TS","phase":"Programmation","basin":"Est","fm":"XX/XXXXXXX"},{"id":"000194","site":"CHJ","title":"Remplacement de 4 ascenseurs+monte escaliers","phase":"Exécution","basin":"Est","fm":"26/22412001"},{"id":"000195","site":"KEN","title":"MATERNITE - Lots 3&4","phase":"Exécution","basin":"Ouest","fm":"2022-225-133"},{"id":"000196","site":"KEN","title":"MATERNITE - Lots 1&2","phase":"Exécution","basin":"Ouest","fm":"2024-225-007"},{"id":"000197","site":"KEN","title":"Cabine HT D-2:remplct disjonteurs et MEC","phase":"Exécution","basin":"Ouest","fm":"2024-224-004"},{"id":"000198","site":"KEN","title":"Remplacement ascenseurs - CSS","phase":"Exécution","basin":"Ouest","fm":"2024-224-019"},{"id":"000199","site":"KEN","title":"CYTOSTATIQUE","phase":"Exécution","basin":"Ouest","fm":"2024-225-010"},{"id":"000202","site":"KEN","title":"Extension urgences - ETUDES (tetris)","phase":"Exécution","basin":"Ouest","fm":"202522507002"},{"id":"000204","site":"KEN","title":"Extension USI au OH - ETUDES (tetris)","phase":"Faisabilité","basin":"Ouest","fm":"202522507013"},{"id":"000205","site":"KEN","title":"Fleur de Lys (étude ORES)","phase":"Projet","basin":"Ouest","fm":"202522507014"},{"id":"000206","site":"KEN","title":"Aménagement 3D (tetris)","phase":"Exécution","basin":"Ouest","fm":"202622407012"},{"id":"000207","site":"KEN","title":"Remplacement ascenseurs - multisites","phase":"Exécution","basin":"Ouest","fm":"202622407014"},{"id":"000208","site":"KEN","title":"Extension urgences - EXECUTION (tetris)","phase":"Exécution","basin":"Ouest","fm":"202622407015"},{"id":"000209","site":"KEN","title":"Révisions barrières et parkings Kennedy","phase":"Projet","basin":"Ouest","fm":"XX/XXXXXXX"},{"id":"000210","site":"KEN","title":"Complément urgences (pour prise en charge travaux sous-sols)","phase":"Projet","basin":"Ouest","fm":"XX/XXXXXXX"},{"id":"000211","site":"KEN","title":"Coro 2D (Tetris)","phase":"Projet","basin":"Ouest","fm":"202622407024"},{"id":"000216","site":"KEN","title":"Isolateurs médecine nucléaire= radiopharma","phase":"Faisabilité","basin":"Ouest","fm":"XX/XXXXXXX"},{"id":"000231","site":"CON","title":"Phase 2 : Démolition maison/escalier secours","phase":"Exécution","basin":"Ouest","fm":"23/3005913-3"},{"id":"000233","site":"CON","title":"Réparation toiture","phase":"Faisabilité","basin":"Ouest","fm":"202522406013"},{"id":"000234","site":"CON","title":"PDF123 - (TETRIS)","phase":"Exécution","basin":"Ouest","fm":"202527005002"},{"id":"000235","site":"CON","title":"Réaménagement parking","phase":"Exécution","basin":"Ouest","fm":"202527005005"},{"id":"000249","site":"CHW","title":"Rénovation B4 pour T5 (TETRIS)","phase":"Exécution","basin":"Ouest","fm":"202622406004"},{"id":"000250","site":"CHW","title":"Scanner et accueil radio","phase":"Projet","basin":"Ouest","fm":"202627006004"},{"id":"000251","site":"CHW","title":"Déplacement densito pour placement CT SCAN","phase":"Projet","basin":"Ouest","fm":"XX/XXXXXXX"},{"id":"000252","site":"CHW","title":"Remplacement table RX (2026)","phase":"Exécution","basin":"Ouest","fm":"XX/XXXXXXX"},{"id":"000264","site":"LNI","title":"Démolition bâtiment à rue (pr dito)","phase":"Projet","basin":"Ouest","fm":"XX/XXXXXXX"}],D={"000074":{"debut":"2024-10-15","fin":"2027-04-30"},"000079":{"debut":"2025-10-15","fin":"2027-08-20"},"000081":{"debut":"2025-12-15","fin":"2026-12-20"},"000096":{"debut":"2026-09-01","fin":null},"000103":{"debut":"2025-01-01","fin":"2026-11-01"},"000120":{"debut":"2026-07-01","fin":"2027-10-01"},"000121":{"debut":"2026-10-12","fin":"2027-02-01"},"000140":{"debut":"2026-09-15","fin":"2027-05-01"},"000144":{"debut":"2026-09-01","fin":"2027-05-21"},"000148":{"debut":"2026-12-01","fin":"2027-06-30"},"000154":{"debut":"2027-05-01","fin":"2027-06-30"},"000165":{"debut":"2026-10-01","fin":"2027-02-03"},"000168":{"debut":"2026-12-01","fin":"2027-03-01"},"000176":{"debut":"2026-10-12","fin":"2027-03-01"},"000177":{"debut":"2026-12-01","fin":"2027-03-01"},"000178":{"debut":"2026-06-01","fin":"2027-03-01"},"000195":{"debut":"2025-12-18","fin":"2027-04-30"},"000196":{"debut":"2025-12-18","fin":"2027-04-30"},"000197":{"debut":"2026-11-01","fin":"2027-01-31"},"000198":{"debut":"2025-05-01","fin":null},"000199":{"debut":"2025-10-01","fin":"2027-06-23"},"000202":{"debut":"2025-08-15","fin":"2027-03-31"},"000204":{"debut":"2026-03-01","fin":null},"000205":{"debut":"2026-08-01","fin":"2026-12-20"},"000206":{"debut":"2026-09-01","fin":"2026-12-31"},"000207":{"debut":"2026-05-15","fin":"2027-03-01"},"000208":{"debut":"2026-05-01","fin":"2027-03-31"},"000209":{"debut":"2026-10-01","fin":"2027-02-01"},"000210":{"debut":"2026-06-01","fin":"2026-10-30"},"000211":{"debut":"2026-11-01","fin":"2027-01-25"},"000231":{"debut":"2024-07-15","fin":"2026-11-01"},"000234":{"debut":"2026-09-15","fin":null},"000235":{"debut":"2026-04-15","fin":null},"000249":{"debut":"2026-02-15","fin":"2026-12-31"},"000250":{"debut":"2026-08-01","fin":"2026-12-31"},"000251":{"debut":"2026-08-01","fin":"2026-12-31"},"000252":{"debut":"2026-10-05","fin":"2026-12-20"}},S={"000021":"2026-12-08","000033":"2026-12-08","000047":"2026-12-08","000068":"2026-12-08","000069":"2026-12-08","000074":"2026-12-08","000077":"2026-12-08","000078":"2026-12-08","000079":"2026-12-08","000081":"2026-12-08","000096":"2026-12-08","000103":"2026-12-08","000110":"2026-12-07","000116":"2026-12-08","000120":"2026-12-08","000121":"2026-12-08","000138":"2026-12-08","000139":"2026-12-08","000140":"2026-12-08","000142":"2026-12-08","000143":"2026-12-08","000144":"2026-12-08","000145":"2026-12-08","000146":"2026-12-08","000148":"2026-12-08","000149":"2026-12-08","000151":"2026-12-08","000153":"2026-12-08","000154":"2026-12-08","000155":"2026-12-08","000160":"2026-12-08","000165":"2026-12-08","000166":"2026-12-08","000167":"2026-12-08","000168":"2026-12-08","000174":"2026-12-08","000175":"2026-12-08","000176":"2026-12-08","000177":"2026-12-08","000178":"2026-12-08","000180":"2026-12-08","000181":"2026-12-08","000182":"2026-12-08","000183":"2026-12-08","000191":"2026-12-08","000194":"2026-12-08","000195":"2026-12-08","000196":"2026-12-08","000197":"2026-12-08","000198":"2026-12-08","000199":"2026-12-08","000202":"2026-12-08","000204":"2026-12-08","000205":"2026-12-08","000206":"2026-12-08","000207":"2026-12-08","000208":"2026-12-08","000209":"2026-12-08","000210":"2026-12-08","000211":"2026-12-08","000216":"2026-12-08","000231":"2026-12-08","000233":"2026-12-08","000234":"2026-12-08","000235":"2026-12-08","000249":"2026-12-08","000250":"2026-12-08","000251":"2026-12-08","000252":"2026-12-08","000264":"2026-12-08"};
+const AUJ='2026-12-09';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fd=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'';
+const SITES={CHJ:'Jolimont',KEN:'Kennedy',CON:'Constantinople',CHW:'Warquignies',CHL:'Lobbes',CHN:'Nivelles',CHT:'Tubize',LNI:'Labo de Nimy',HEL:'Groupe HELORA'};
+const SITE_ORD=['CHJ','CHL','CHN','CHT','KEN','CON','CHW','LNI','HEL'];
+const PHASES=['Faisabilité','Programmation','Projet','Exécution'];
+const rang=p=>PHASES.indexOf(p.phase)+1;
+/* état (dans Power Apps : gProj partagé avec l'atlas, gEch et gGrp locaux à l'écran) */
+const Q=new URLSearchParams(location.search);
+const F={site:Q.get('site')||'',bassin:Q.get('bassin')||'',phase:Q.get('phase')||''};
+let grp=Q.get('grp')||'ech',ech=Q.get('ech')||'',enc=Q.has('enc'),survol=Q.get('survol')||'';
+if(Q.has('clair'))document.body.classList.add('clair');
+/* icônes : grille 24, trait 1,5 */
+const ICO={recherche:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4.5-4.5',soleil:'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',theme:'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',menu:'M4 7h16M4 12h16M4 17h16',retour:'M19 12H5M11 6l-6 6 6 6',alerte:'M12 4 3 20h18zM12 10v4M12 17v.5',lien:'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6'};
+const ic=(k,c,sz=18)=>'<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="'+ICO[k]+'"/></svg>';
+const EMB={
+ locaux:['M8 20H4V8h16v12h-8M12 20v-4a4 4 0 0 0-4 4','M4 4.5h16M4 3v3M20 3v3','Locaux'],
+ incendie:['M9 21V11a3 3 0 0 1 6 0v10zM12 8V5M10 5h6l1.5 1.5M10 5a3.5 3.5 0 0 0-3.5 3.5V14','M9 15h6','Sécurité incendie'],
+ entretien:['M5 12h11l-1.5 8h-8zM7.5 12a3 3 0 0 1 6 0M14 15l6-11','M5 3v4M3 5h4','Entretien'],
+ maintenance:['M14.5 4.5a4.5 4.5 0 0 0-5.3 5.8L4 15.5 6.5 18l5.2-5.2a4.5 4.5 0 0 0 5.8-5.3l-2.8 2.8-2.5-.5-.5-2.5z','M17 14h3l1.5 2.6-1.5 2.6h-3l-1.5-2.6z','Maintenance'],
+ environnement:['M5 19C5 10 10 5 19 5c0 9-5 14-14 14z','M5 19l9-9','Environnement'],
+ projets:['M8 21V4M4 7h16M8 4l12 3M8 4 4 7M5 21h6M17 7v4.5','M15 11.5h4V15h-4z','Projets'],
+ bim:['M4,21h16M6,21V4h12v17M6,9h12M6,14h12M10,21v-3h4v3','','Bâtiments'],
+ elements:['M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12 4 7.5','','Éléments']};
+const css=n=>getComputedStyle(document.body).getPropertyValue(n).trim();
+function ico(k,trait,chaud,sz){const e=EMB[k];return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="'+e[0]+'" stroke="'+trait+'"/>'+(e[1]?'<path d="'+e[1]+'" stroke="'+chaud+'"/>':'')+'</svg>';}
+const COTE='<svg width="22" height="10" viewBox="0 0 22 10"><path d="M1.5 5h19M1.5 1.5v7M20.5 1.5v7" stroke="#E39A4B" stroke-width="1.5" stroke-linecap="round"/></svg>';
+function chrome(){
+  const clair=document.body.classList.contains('clair');
+  $('hd').innerHTML='<div class="marque"><svg width="30" height="24" viewBox="0 0 30 24"><path d="M2 12h14M9 4.5v15M24 4.5v15" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>MIHA</div><div class="sep"></div>'+
+   '<div id="ariane">'+ico('projets','#FFFFFF','#E39A4B',22)+'<span>Projets</span>'+COTE+'<b>Planning</b></div>'+
+   '<div id="aller">'+ic('recherche','#5A6F72')+'Aller à : n° projet, N° FM, intitulé, site</div>'+
+   '<button id="theme">'+ic(clair?'theme':'soleil','#FFFFFF')+(clair?'Thème sombre':'Thème clair')+'</button>';
+  $('theme').onclick=()=>{document.body.classList.toggle('clair');chrome();rendre();};
+  const tr=css('--Encre2'),ch=css('--Chaud'),on=css('--AT');
+  let h='<button class="it" style="top:8px" title="Ouvrir le menu">'+ic('menu',tr,22)+'</button><div class="rs" style="top:60px"></div>';
+  ['locaux','incendie','entretien','maintenance','environnement','projets'].forEach((k,i)=>{h+='<button class="it'+(k==='projets'?' on':'')+'" style="top:'+(64+i*48)+'px" title="'+EMB[k][2]+'">'+ico(k,k==='projets'?on:tr,ch,22)+'</button>';});
+  h+='<div class="rs" style="top:'+(64+6*48+2)+'px"></div>';
+  ['bim','elements'].forEach((k,i)=>{h+='<button class="it" style="top:'+(64+6*48+4+i*48)+'px" title="'+EMB[k][2]+'">'+ico(k,tr,ch,22)+'</button>';});
+  $('rail').innerHTML=h;
+  $('bAtlas').innerHTML=ic('retour',css('--Encre'))+'Atlas';
+}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2800);}
+/* échéance : une clé calendaire, rien d'estimé */
+const qOf=d=>Math.floor((+d.slice(5,7)-1)/3)+1;
+function cle(p){const t=D[p.id];if(!t)return 'SANS';if(!t.fin)return 'NR';if(t.fin<AUJ)return 'DEP';return 'Q'+t.fin.slice(0,4)+'-'+qOf(t.fin);}
+const qAuj='Q'+AUJ.slice(0,4)+'-'+qOf(AUJ);
+const qFin=k=>{const y=+k.slice(1,5),q=+k.slice(6);const m=q*3;const last=new Date(Date.UTC(y,m,0)).getUTCDate();return y+'-'+String(m).padStart(2,'0')+'-'+last;};
+const qDeb=k=>{const y=+k.slice(1,5),q=+k.slice(6);return y+'-'+String(q*3-2).padStart(2,'0')+'-01';};
+function nomCle(k,court){
+  if(k==='DEP')return 'Fin dépassée';
+  if(k==='NR')return 'Fin non renseignée';
+  if(k==='SANS')return 'Sans dates';
+  if(k===qAuj)return court?'D\'ici au '+fd(qFin(k)):'Fin d\'ici au '+fd(qFin(k));
+  return (court?'Fin en ':'Fin en ')+'T'+k.slice(6)+' '+k.slice(1,5);
+}
+const ordCle=k=>k==='DEP'?0:k==='NR'?900:k==='SANS'?999:1+(+k.slice(1,5)-2000)*4+(+k.slice(6));
+/* périmètre (même filtre que l'atlas) */
+function perimetre(){return P.filter(p=>(!F.site||p.site===F.site)&&(!F.bassin||p.basin===F.bassin)&&(!F.phase||p.phase===F.phase));}
+const nomPerim=()=>F.site?SITES[F.site]:F.bassin?'Bassin '+F.bassin:'';
+/* axe : du début du trimestre du premier Début à la fin du trimestre de max(Fin, aujourd'hui) */
+let T0,T1,L,TX;
+const ms=d=>Date.parse(d+'T00:00:00Z');
+const X=d=>(ms(d)-ms(T0))/(ms(T1)-ms(T0))*L;
+function horizon(rows){
+  const d=rows.filter(p=>D[p.id]);if(!d.length)return false;
+  const mi=d.map(p=>D[p.id].debut).sort()[0];
+  const ma=[AUJ,...d.map(p=>D[p.id].fin).filter(Boolean)].sort().pop();
+  T0=qDeb('Q'+mi.slice(0,4)+'-'+qOf(mi));
+  const k='Q'+ma.slice(0,4)+'-'+qOf(ma);const e=qFin(k);const n=new Date(ms(e)+86400000).toISOString().slice(0,10);T1=n;return true;
+}
+function quarters(){const r=[];let y=+T0.slice(0,4),q=qOf(T0);while(true){const k='Q'+y+'-'+q;const d=qDeb(k);if(d>=T1)break;r.push({k,y,q,d});q++;if(q>4){q=1;y++;}}return r;}
+/* colonnes */
+function cols(){
+  const sansH=grp==='hop'||!!F.site;
+  const c=sansH?{n:16,t:70,tw:300,h:0,hw:0,p:384,pw:138,f:530,fw:92}:{n:16,t:70,tw:238,h:318,hw:100,p:426,pw:138,f:572,fw:92};
+  TX=c.f+c.fw+14;L=1276-TX-24;return Object.assign(c,{sansH});
+}
+function stepper(p){const r=rang(p);let s='<svg width="37" height="8" aria-hidden="true">';for(let i=0;i<4;i++)s+='<rect x="'+(i*10)+'" y="0" width="7" height="8" fill="var('+(i<r?'--AT':'--TraitFort')+')"'+(i<r?'':' fill-opacity=".9"')+'/>';return s+'</svg>';}
+function ligneSvg(p,bande){
+  const t=D[p.id],xa=X(AUJ);let s='<svg class="tl" style="left:'+TX+'px" width="'+L+'" height="28">';
+  if(bande)s+='<rect x="'+bande[0].toFixed(1)+'" y="0" width="'+(bande[1]-bande[0]).toFixed(1)+'" height="28" fill="var(--Bande)"/>';
+  const x1=X(t.debut),sel=p.id===survol;
+  const col=sel?'var(--AT)':'var(--Barre)';
+  if(t.fin){const x2=X(t.fin),dep=t.fin<AUJ;
+    s+='<rect x="'+x1.toFixed(1)+'" y="11" width="'+Math.max(2,x2-x1).toFixed(1)+'" height="6" fill="'+col+'"/>';
+    if(dep){s+='<path d="M'+x2.toFixed(1)+' 14H'+xa.toFixed(1)+'" stroke="var(--Danger)" stroke-width="2"/><rect x="'+(x2-1).toFixed(1)+'" y="7" width="2.5" height="14" fill="var(--Danger)"/>'+
+      (grp==='hop'?'<text x="'+(xa+8).toFixed(1)+'" y="18" font-size="11.5" fill="var(--Danger)" font-weight="600">fin dépassée</text>':'');}
+    else s+='<rect x="'+(x2-1).toFixed(1)+'" y="7" width="2.5" height="14" fill="var(--Encre)"/>';
+  }else{
+    s+='<rect x="'+(x1-1).toFixed(1)+'" y="7" width="2.5" height="14" fill="'+col+'"/><path d="M'+x1.toFixed(1)+' 14h7" stroke="'+col+'" stroke-width="2"/>'+
+      '<text x="'+(x1+12).toFixed(1)+'" y="18" font-size="11.5" font-style="italic" fill="var(--Encre2)" paint-order="stroke" stroke="var(--Surface)" stroke-width="4">fin non renseignée</text>';
+  }
+  return s+'</svg>';
+}
+function ligne(p,c,bande){
+  const t=D[p.id],dep=t&&t.fin&&t.fin<AUJ;
+  let fin;
+  if(!t||!t.fin)fin='<span class="c-f nr" style="left:'+c.f+'px;width:'+c.fw+'px">non renseignée</span>';
+  else if(dep)fin='<span class="c-f dg tn" style="left:'+c.f+'px;width:'+c.fw+'px">'+ic('alerte',css('--Danger'),13)+fd(t.fin)+'</span>';
+  else fin='<span class="c-f tn" style="left:'+c.f+'px;width:'+c.fw+'px">'+fd(t.fin)+'</span>';
+  return '<div class="row'+(p.id===survol?' sv':'')+'" tabindex="0" role="button" data-id="'+p.id+'" aria-label="'+esc(p.id+' '+p.title)+'">'+
+   '<span class="c-n tn" style="left:'+c.n+'px;width:50px">'+p.id+'</span>'+
+   '<span class="c-t" style="left:'+c.t+'px;width:'+c.tw+'px" title="'+esc(p.title)+'">'+esc(p.title)+'</span>'+
+   (c.sansH?'':'<span class="c-h" style="left:'+c.h+'px;width:'+c.hw+'px">'+SITES[p.site]+'</span>')+
+   '<span class="c-p" style="left:'+c.p+'px;width:'+c.pw+'px">'+stepper(p)+p.phase+'</span>'+fin+ligneSvg(p,bande)+'</div>';
+}
+const trFin=(a,b)=>{const fa=D[a.id].fin||'9999',fb=D[b.id].fin||'9999';return fa.localeCompare(fb)||D[a.id].debut.localeCompare(D[b.id].debut)||a.id.localeCompare(b.id);};
+function rendre(){
+  chrome();
+  const R=perimetre(),dat=R.filter(p=>D[p.id]),fins=dat.filter(p=>D[p.id].fin),sans=R.length-dat.length;
+  const pre=[nomPerim(),F.phase].filter(Boolean).join(' · ');
+  $('sous').innerHTML=(pre?esc(pre)+' : ':'')+(dat.length?'<b>'+dat.length+'</b> projet'+(dat.length>1?'s':'')+' daté'+(dat.length>1?'s':'')+' sur <b>'+R.length+'</b> en cours, '+(fins.length?'dont '+fins.length+' avec une fin':'aucun avec une fin')+' ; '+sans+' sans dates.':'aucun projet daté sur <b>'+R.length+'</b> en cours.')+' Source : champs Début et Fin de la Liste des projets.';
+  /* filtres */
+  const opts=[['','Tous les hôpitaux'],['B:Est','Bassin Est'],['B:Ouest','Bassin Ouest'],...SITE_ORD.map(k=>['S:'+k,SITES[k]])];
+  const cur=F.site?'S:'+F.site:F.bassin?'B:'+F.bassin:'';
+  $('selH').innerHTML=opts.map(([v,t])=>'<option value="'+v+'"'+(v===cur?' selected':'')+'>'+t+'</option>').join('');
+  $('chH').classList.toggle('actif',!!cur);
+  $('selH').onchange=e=>{const v=e.target.value;F.site=v.startsWith('S:')?v.slice(2):'';F.bassin=v.startsWith('B:')?v.slice(2):'';ech='';rendre();};
+  const og=(id,arr,curv,fn)=>{$(id).innerHTML=arr.map(([v,t])=>'<button class="'+(curv===v?'on':'')+'" data-v="'+v+'">'+t+'</button>').join('');$(id).onclick=e=>{const b=e.target.closest('button');if(b){fn(b.dataset.v);rendre();}};};
+  og('fp',[['','Toutes'],...PHASES.map(x=>[x,x])],F.phase,v=>{F.phase=v;ech='';});
+  og('fg',[['ech','Échéance'],['hop','Hôpital']],grp,v=>{grp=v;});
+  /* bandeau des échéances */
+  const cnt={};for(const p of R){const k=cle(p);cnt[k]=(cnt[k]||0)+1;}
+  const keys=Object.keys(cnt).sort((a,b)=>ordCle(a)-ordCle(b));
+  if(ech&&!cnt[ech])ech='';
+  $('bande').innerHTML=keys.map(k=>{
+    const lab=k==='DEP'?'<span class="l dg">'+ic('alerte',css('--Danger'),14)+'Fin dépassée</span>':'<span class="l">'+nomCle(k,false)+'</span>';
+    return '<button role="tab" aria-selected="'+(ech===k)+'" class="'+(ech===k?'on ':'')+(k==='SANS'?'sans':'')+'" data-k="'+k+'">'+lab+'<div class="v">'+cnt[k]+(k==='SANS'?'<small>sans barre</small>':'')+'</div></button>';}).join('');
+  $('bande').style.width=(keys.length>=6?1278:keys.length*210+22)+'px';
+  $('bande').onclick=e=>{const b=e.target.closest('button');if(b){ech=ech===b.dataset.k?'':b.dataset.k;rendre();}};
+  if(ech==='SANS')return vueSans(R);
+  $('expl').style.display='none';$('axe').style.display='block';$('leg').style.display='flex';
+  const rows=ech?R.filter(p=>cle(p)===ech):R;
+  const ok=horizon(rows);
+  if(!ok){vide(R);return;}
+  $('vide').style.display='none';$('lignes').style.display='block';$('fondg').style.display='block';$('auj').style.display='block';
+  const c=cols();
+  axe(c);fond();
+  let h='';
+  if(grp==='ech'){
+    const g={};for(const p of rows){const k=cle(p);if(k==='SANS')continue;(g[k]=g[k]||[]).push(p);}
+    for(const k of Object.keys(g).sort((a,b)=>ordCle(a)-ordCle(b))){
+      const r=g[k].sort(trFin);
+      let bande=null;if(k[0]==='Q'){const a=Math.max(X(qDeb(k)),X(AUJ)),b=X(qFin(k))+X('2000-01-02')-X('2000-01-01');bande=[Math.max(0,a),Math.min(L,b)];}
+      const titre=k==='DEP'?'<b class="dg">Fin dépassée, projet toujours en cours</b>':k==='NR'?'<b>Début renseigné, fin non renseignée</b>':'<b>'+nomCle(k)+'</b>';
+      h+='<div class="grp">'+titre+'<span class="n">'+r.length+' projet'+(r.length>1?'s':'')+'</span></div>'+r.map(p=>ligne(p,c,bande)).join('');
+    }
+    const nS=(ech?0:R.filter(p=>!D[p.id]).length);
+    if(nS){const bs={};for(const p of R)if(!D[p.id])bs[p.site]=(bs[p.site]||0)+1;
+      h+='<div class="fin-sans"><b>Sans dates : '+nS+' projets</b>, aucun Début dans la liste, donc aucune barre.<br>'+SITE_ORD.filter(k=>bs[k]).map(k=>SITES[k]+' '+bs[k]).join(', ')+'.<button class="a" data-k="SANS">Afficher les '+nS+' projets sans dates</button></div>';}
+  }else{
+    for(const s of SITE_ORD){const r=rows.filter(p=>p.site===s);if(!r.length)continue;const d=r.filter(p=>D[p.id]).sort(trFin),nS=r.length-d.length;
+      h+='<div class="grp"><b>'+SITES[s]+'</b><span class="n">'+(d.length?d.length+' daté'+(d.length>1?'s':''):'aucun projet daté')+' sur '+r.length+'</span>'+(nS?'<button class="a" data-site="'+s+'">'+nS+' sans dates · afficher</button>':'')+'</div>'+d.map(p=>ligne(p,c,null)).join('');}
+  }
+  $('lignes').innerHTML=h;
+  $('lignes').scrollTop=+(Q.get('defil')||0);
+  if(survol){const r=$('lignes').querySelector('[data-id="'+survol+'"]');if(r)$('lignes').scrollTop=Math.max(0,r.offsetTop-120);}
+  if(Q.has('bas'))$('lignes').scrollTop=99999;
+  const xa=TX+X(AUJ);const aj=$('auj');aj.style.left=(xa-1)+'px';aj.style.top='20px';aj.style.height=(58-20+430)+'px';
+  legende();
+  brancher();
+}
+function axe(c){
+  const qs=quarters();let s='<svg style="position:absolute;left:'+TX+'px;top:0" width="'+(L+2)+'" height="58">';
+  let yPrev=null;
+  for(const o of qs){const x=X(o.d),x2=X(qDeb(o.q===4?'Q'+(o.y+1)+'-1':'Q'+o.y+'-'+(o.q+1)));
+    if(o.y!==yPrev){s+='<path d="M'+x.toFixed(1)+' 22V58" stroke="var(--TraitFort)"/><text x="'+(x+6).toFixed(1)+'" y="35" font-size="12.5" font-weight="600" fill="var(--Encre)">'+o.y+'</text>';yPrev=o.y;}
+    else s+='<path d="M'+x.toFixed(1)+' 42V58" stroke="var(--Trait)"/>';
+    s+='<text x="'+((x+Math.min(x2,L))/2).toFixed(1)+'" y="53" font-size="11.5" text-anchor="middle" fill="var(--Encre2)">T'+o.q+'</text>';}
+  const xa=X(AUJ);
+  s+='<text x="'+(xa-7).toFixed(1)+'" y="14" font-size="11.5" font-weight="600" text-anchor="end" fill="var(--Chaud)">Aujourd\'hui '+fd(AUJ)+'</text><path d="M'+(xa-4).toFixed(1)+' 15h8l-4 5z" fill="var(--Chaud)"/>';
+  s+='</svg>';
+  const ch=(x,t,w)=>'<span class="ch" style="left:'+x+'px'+(w?';width:'+w+'px':'')+'">'+t+'</span>';
+  $('axe').innerHTML=ch(c.n,'N°')+ch(c.t,'Intitulé')+(c.sansH?'':ch(c.h,'Hôpital'))+ch(c.p,'Phase actuelle')+ch(c.f,'Fin')+s;
+}
+function fond(){
+  const qs=quarters();let s='';
+  for(const o of qs){const x=TX+X(o.d);s+='<path d="M'+x.toFixed(1)+' 0V430" stroke="'+(o.q===1||o===qs[0]?'var(--TraitFort)':'var(--Trait)')+'" stroke-opacity="'+(o.q===1?'.9':'.55')+'"/>';}
+  $('fondg').innerHTML=s;
+}
+function legende(){
+  $('leg').innerHTML='<span><svg width="34" height="14"><rect x="1" y="5" width="28" height="5" fill="var(--Barre)"/><rect x="28" y="1" width="2.5" height="13" fill="var(--Encre)"/></svg>Début → Fin</span>'+
+   '<span><svg width="34" height="14"><rect x="1" y="5" width="14" height="5" fill="var(--Barre)"/><rect x="14" y="1" width="2.5" height="13" fill="var(--Danger)"/><path d="M16 7.5H33" stroke="var(--Danger)" stroke-width="2"/></svg>Fin dépassée : trait jusqu\'à aujourd\'hui</span>'+
+   '<span><svg width="20" height="14"><rect x="2" y="1" width="2.5" height="13" fill="var(--Barre)"/><path d="M4 7.5h8" stroke="var(--Barre)" stroke-width="2"/></svg>Début sans fin : aucun prolongement</span>'+
+   '<span><svg width="6" height="14"><rect x="2" y="0" width="2" height="14" fill="var(--Chaud)"/></svg>Aujourd\'hui</span>'+
+   '<span class="d">La phase est celle d\'aujourd\'hui : la liste ne contient aucune date de phase.</span>';
+}
+function vide(R){
+  ['lignes','fondg','auj'].forEach(i=>$(i).style.display='none');$('axe').style.display='none';$('leg').style.display='none';
+  const n=R.length,qui=nomPerim()||'ce périmètre';
+  $('vide').style.display='flex';
+  $('vide').innerHTML='<h3>Aucun projet daté pour '+esc(qui)+'</h3><p>Les '+n+' projets en cours de '+esc(qui)+' n\'ont pas de Début dans la Liste des projets : rien à placer sur l\'axe du temps. Les dates se complètent dans la vue projet, par les encodeurs.</p><div class="acts"><button class="btn sec" data-k="SANS">Afficher les '+n+' projets sans dates</button>'+(enc?'<button class="btn prim">Ouvrir la file « Sans dates »</button>':'')+'</div>';
+  $('vide').onclick=e=>{const b=e.target.closest('[data-k]');if(b){ech='SANS';rendre();}};
+}
+function vueSans(R){
+  $('vide').style.display='none';$('axe').style.display='none';$('leg').style.display='none';$('fondg').style.display='none';$('auj').style.display='none';$('lignes').style.display='block';
+  const r=R.filter(p=>!D[p.id]),su=r.filter(p=>S[p.id]).length;
+  $('expl').style.display='flex';
+  $('expl').innerHTML='<p><b>'+r.length+' projets en cours sans Début</b> : aucune barre n\'est possible. '+su+' ont un suivi budgétaire (SuiviBudgetAu), '+(r.length-su)+' n\'en ont aucun. Tri : hôpital, puis phase la plus avancée.</p>'+(enc?'<button class="btn prim">Ouvrir la file « Sans dates »</button>':'')+'<button class="btn sec" id="bRet">'+ic('retour',css('--Encre'),16)+'Revenir au planning</button>';
+  $('bRet').onclick=()=>{ech='';rendre();};
+  const c={n:16,t:70,tw:430,h:516,hw:120,p:648,pw:150,s:812,sw:200,fm:1030,fmw:230};
+  let h='<div class="grp" style="border-top:0;height:30px"><span class="n" style="position:absolute;left:'+c.n+'px">N°</span><span class="n" style="position:absolute;left:'+c.t+'px">Intitulé</span><span class="n" style="position:absolute;left:'+c.h+'px">Hôpital</span><span class="n" style="position:absolute;left:'+c.p+'px">Phase actuelle</span><span class="n" style="position:absolute;left:'+c.s+'px">Suivi budgétaire</span><span class="n" style="position:absolute;left:'+c.fm+'px">N° FM</span></div>';
+  for(const s of SITE_ORD){const g=r.filter(p=>p.site===s).sort((a,b)=>rang(b)-rang(a)||a.id.localeCompare(b.id));if(!g.length)continue;const tot=R.filter(p=>p.site===s).length;
+    h+='<div class="grp"><b>'+SITES[s]+'</b><span class="n">'+g.length+' sans dates sur '+tot+'</span></div>';
+    for(const p of g){const fm=p.fm||'';h+='<div class="row" tabindex="0" role="button" data-id="'+p.id+'"><span class="c-n tn" style="left:'+c.n+'px;width:50px">'+p.id+'</span><span class="c-t" style="left:'+c.t+'px;width:'+c.tw+'px">'+esc(p.title)+'</span><span class="c-h" style="left:'+c.h+'px;width:'+c.hw+'px">'+SITES[p.site]+'</span><span class="c-p" style="left:'+c.p+'px;width:'+c.pw+'px">'+stepper(p)+p.phase+'</span>'+
+      (S[p.id]?'<span class="c-s tn" style="left:'+c.s+'px;width:'+c.sw+'px;font-size:12.5px">au '+fd(S[p.id])+'</span>':'<span class="c-s nr" style="left:'+c.s+'px;width:'+c.sw+'px;font-size:12.5px">aucun suivi</span>')+
+      '<span class="c-n tn" style="left:'+c.fm+'px;width:'+c.fmw+'px">'+(fm?esc(fm)+(fm.startsWith('XX')?' (provisoire)':''):'<i>vide</i>')+'</span></div>';}
+  }
+  $('lignes').style.top='58px';$('lignes').style.height='460px';
+  $('lignes').innerHTML=h;$('lignes').scrollTop=0;
+  brancher();
+}
+function info(p,row){
+  const t=D[p.id];const tp=$('tip');
+  tp.innerHTML='<h3>'+p.id+' · '+esc(p.title)+'</h3><div class="m">'+SITES[p.site]+' · phase actuelle : '+p.phase+'</div><table>'+
+   '<tr><td>Début</td><td class="tn">'+(t?fd(t.debut):'non renseigné')+'</td></tr><tr><td>Fin</td><td class="tn">'+(t&&t.fin?fd(t.fin)+(t.fin<AUJ?' · dépassée':''):'non renseignée')+'</td></tr>'+
+   '<tr><td>Suivi budgétaire</td><td class="tn">'+(S[p.id]?'au '+fd(S[p.id]):'aucun suivi')+'</td></tr></table><div class="k">Clic ou Entrée : ouvrir la vue projet</div>';
+  const r=row.getBoundingClientRect();tp.style.display='block';
+  let x=56+16+TX-352,y=r.bottom+8;if(x+340>1356)x=1356-340;if(y+tp.offsetHeight>740)y=r.top-tp.offsetHeight-8;tp.style.left=x+'px';tp.style.top=y+'px';
+}
+function brancher(){
+  const lg=$('lignes');
+  lg.onclick=e=>{const r=e.target.closest('[data-id]');if(r){toast('Ouvre la vue projet '+r.dataset.id+' (équipe A), filtres conservés');return;}
+    const a=e.target.closest('[data-site]');if(a){F.site=a.dataset.site;F.bassin='';ech='SANS';rendre();return;}
+    const k=e.target.closest('[data-k]');if(k){ech=k.dataset.k;rendre();}};
+  lg.onkeydown=e=>{if(e.key==='Enter'){const r=e.target.closest('[data-id]');if(r)toast('Ouvre la vue projet '+r.dataset.id+' (équipe A), filtres conservés');}};
+  lg.onmousemove=e=>{const r=e.target.closest('[data-id]');if(!r||ech==='SANS'){if(!survol)$('tip').style.display='none';return;}info(P.find(x=>x.id===r.dataset.id),r);};
+  lg.onmouseleave=()=>{if(!survol)$('tip').style.display='none';};
+  if(survol){const r=lg.querySelector('[data-id="'+survol+'"]');if(r)info(P.find(x=>x.id===survol),r);}
+}
+$('bAtlas').onclick=()=>toast('Retour à l\'atlas, mêmes filtres (gProj)');
+rendre();
+</script></body></html>

@@ -1,0 +1,117 @@
+{
+  "contract": "PROPOSITION.md §1.1 et CONFRONTATION.md §4 (version 2) : Pilotage par hôpital de MIHA (Power Apps canevas, PC 1366x768, sombre et clair). Clic sur un hôpital, un bassin ou un point d'attention : ses projets à droite, groupés par phase ; vue projet au même endroit, ouverte aussi depuis le planning (onglet Dates et suivi) ; export unique avec ses états ; aucune valeur financière saisie à la main ; vide différent de 0 € ; n/N toujours affiché.",
+  "targetViewports": [
+    "1366x768"
+  ],
+  "accessibility": {
+    "status": "pass",
+    "evidence": "Contrastes mesurés (WCAG) : Encre2 #A3B8BA sur Surface #15272A 7,47:1 ; texte « vide » #8FA4A7 de 4,8:1 à 5,93:1, clair #56696D de 5,11:1 à 5,77:1 ; nombres de la barre des phases écrits sous la barre (sur le segment, 2,49:1) ; AT #5FD0CA 8,38:1 ; clair : Encre2 #4A6166 sur blanc 6,58:1, AccentTexte #007A75 5,2:1 ; rampe de phase clair ph1 #5AA6A0 à 2,84:1 sur blanc, information doublée par le texte (en-têtes de groupe, aria-label, title). Clavier testé par Playwright : 29 tabulations jusqu'à la ligne Kennedy, Entrée affiche 25 projets, le focus reste sur la ligne (v2_A9, anneau 2 px visible). Échap ferme le niveau ouvert. Cibles : lignes 31 à 48 px, boutons 32 à 36 px. Aucune information par la couleur seule : jauge de phase = position des cases, signaux = icône + nombre + libellé. Version 2 : la rampe de 4 tons est retirée de l'écran, la phase est donnée par les crans d'une seule teinte (AccentTexte 8,38:1 et 5,2:1) et par le mot ; le panneau d'export se ferme par Échap."
+  },
+  "responsive": {
+    "status": "pass",
+    "evidence": "Cible unique fixe 1366x768 (canevas Power Apps PC, CONTEXTE.md §9) : rendu vérifié à cette taille seulement, aucune autre largeur testée. Textes longs : intitulés tronqués avec points de suspension, texte entier au survol (title) et dans la vue projet ; montants et pourcentages insécables (espaces fines insécables) ; colonne de tableau à 6 colonnes sans débordement dans les rendus A1 à A9."
+  },
+  "contentStates": {
+    "loading": {
+      "status": "pass",
+      "evidence": "v2_A7 : structure stable, noms des hôpitaux, « … » à la place des chiffres et des comptes de phase, barre de lecture ; aucun total partiel."
+    },
+    "empty": {
+      "status": "pass",
+      "evidence": "v2_A3 et v2_A8 : journal sans ligne réelle ; v2_A3e : aucun justificatif ; portée sans projet : « Aucun projet en <phase> pour cette portée »."
+    },
+    "error": {
+      "status": "pass",
+      "evidence": "v2_A7b : bibliothèque Exports MIHA injoignable, Réessayer ; v2_A6e : export en erreur, rien diffusé, Réessayer ; v2_A6d : classeur à vérifier (contrôle en écart), pas d'envoi par mail."
+    },
+    "partial": {
+      "status": "pass",
+      "evidence": "v2_A1, v2_A2, v2_A2c : sommes avec n/N, « non renseigné », « vide », « non calculable · 0 comparable »."
+    },
+    "success": {
+      "status": "pass",
+      "evidence": "v2_A6c : export réussi, « Classeur prêt », contrôle réussi (19 indicateurs identiques), deux liens (classeur Excel et PDF), nom du lanceur, action suivante « Copier les liens ». Le succès d'une mise à jour de montants reste non rendu (il faudrait taper un montant)."
+    },
+    "permission": {
+      "status": "pass",
+      "evidence": "v2_A8 : rôle direction, pas de « Mettre à jour » ni de File de travail, mais « Déposer un justificatif » visible (décision d'Anand, 20 h 09) ; v2_A4b : dépôt en lecture seule ; v2_A5c : paramètres en lecture seule pour les non-administrateurs."
+    }
+  },
+  "renderedEvidence": [
+    {
+      "viewport": "1366x768",
+      "artifact": "v2_A1_pilotage_sombre.png",
+      "observation": "Tableau des hôpitaux à 4 colonnes, panneau Groupe : phases (crans), montants n/119, points d'attention A 3, B 10, C 2, D 13."
+    },
+    {
+      "viewport": "1366x768",
+      "artifact": "v2_A2_pilotage_jolimont_sombre.png",
+      "observation": "Jolimont : 25 projets groupés 2 / 6 / 6 / 11, crans sur chaque ligne."
+    },
+    {
+      "viewport": "1366x768",
+      "artifact": "v2_A2b_pilotage_jolimont_clair.png",
+      "observation": "Même état en clair."
+    },
+    {
+      "viewport": "1366x768",
+      "artifact": "v2_A2c_points_attention_D.png",
+      "observation": "Règle D : 13 projets en exécution sans montant, colonne Site."
+    },
+    {
+      "viewport": "1366x768",
+      "artifact": "v2_A3_vue_projet_000021_sombre.png",
+      "observation": "Vue projet 000021, journal vide, Mettre à jour et Déposer un justificatif."
+    },
+    {
+      "viewport": "1366x768",
+      "artifact": "v2_A3b_vue_projet_000021_fictif.png",
+      "observation": "Ligne fictive en bloc « Ligne fictive · fichier du 03/12/2026 · 1 changement », sans justificatif."
+    },
+    {
+      "viewport": "1366x768",
+      "artifact": "v2_A3c_depuis_planning_000210_dates.png",
+      "observation": "Ouverte depuis le planning : retour « Planning », onglet Dates et suivi, Fin dépassée en Danger avec icône et phrase."
+    },
+    {
+      "viewport": "1366x768",
+      "artifact": "v2_A4_mise_a_jour_000021.png",
+      "observation": "Mise à jour : justificatif demandé, jamais exigé, rattaché à la mise à jour ; aucun montant saisi."
+    },
+    {
+      "viewport": "1366x768",
+      "artifact": "v2_A4b_depot_justificatif_direction.png",
+      "observation": "Dépôt d'un justificatif par un compte en lecture seule."
+    },
+    {
+      "viewport": "1366x768",
+      "artifact": "v2_A5_parametres_points_attention_admin.png",
+      "observation": "Paramètres administrateur : A à D, seuils 0 % et 10 %, effets du jour."
+    },
+    {
+      "viewport": "1366x768",
+      "artifact": "v2_A6c_export_pret.png",
+      "observation": "Export prêt : classeur et PDF, contrôle réussi, lancé par Anand Reckem."
+    },
+    {
+      "viewport": "1366x768",
+      "artifact": "v2_A6d_export_a_verifier.png",
+      "observation": "Classeur à vérifier : pas d'envoi par mail, page Méthode."
+    },
+    {
+      "viewport": "1366x768",
+      "artifact": "v2_A7_etat_chargement.png",
+      "observation": "Chargement sans chiffres partiels."
+    },
+    {
+      "viewport": "1366x768",
+      "artifact": "v2_A8_direction_lecture_seule_000208.png",
+      "observation": "Lecture seule avec dépôt possible."
+    },
+    {
+      "viewport": "1366x768",
+      "artifact": "v2_A9_clavier_kennedy_focus.png",
+      "observation": "Focus clavier sur Kennedy après Entrée."
+    }
+  ]
+}
