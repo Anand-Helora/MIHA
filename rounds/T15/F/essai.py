@@ -191,7 +191,7 @@ def main():
                  'clic : pas la mécanique de eta_galLocaux')
             for q in (('Scr_Etage', 'OnVisible'), ('eta_btnVoir', 'OnSelect'), ('eta_btnCharger', 'OnSelect')):
                 fx = p1[q]
-                doit(fx.count('Concurrent(') == 2 and fx.count("StartsWith(Title, k))); Set(gHistE1") == 2, f'{q} : lecture parallèle absente')
+                doit(fx.count('Concurrent(') == 2 and fx.count("StartsWith(Title, k)), ID, SortOrder.Descending)); Set(gHistE1") == 2, f'{q} : lecture parallèle absente')
                 doit(fx.count('ClearCollect(colHistEtage, SortByColumns(colHistTmp, "Tri", SortOrder.Descending))') == 1, f'{q} : préparation')
                 doit('DateDiff(gHistQuand, Now(), TimeUnit.Minutes) < 10' in fx, f'{q} : cache 10 min absent')
             # D3 : lien de filtre visible dans les deux modes, valeurs d'origine en mode Services
