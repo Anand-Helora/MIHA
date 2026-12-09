@@ -52,3 +52,15 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
   (48 anciens + 2 délégation sur prm_btnEnregistrer, liste de 10 lignes). Essai en lecture : garde → Projets →
   Paramètres → rail Locaux → choix du pôle → rail Projets : OK. Clé lue comme Title : OK.
   **Enregistré 23 h 12** (Ctrl+S, pas de publication). AdresseMIHA renseignée (ligne 9, non modifiable).
+- 23 h 20 : E2 lancé. `rounds/T21/CONSIGNE.md` (lot 2 : A pilotage, vue projet, mise à jour, export + couche de calcul ;
+  B planning, atlas, file de travail). Tour 1 A et B en cours. Experts gestion financière et top management : avis après
+  le tour 1 (dans `rounds/T21/X/`), puis tours 2 (revue croisée) et 3 (confrontation).
+- 00 h 05 : flux de nuit BU vérifié (lecture seule) : `MIHA_CalculeLe` = 2026-12-09T23:00:15Z (00 h 00 heure belge) sur les
+  402 lignes de « Helora - Business Units ». Sommes : NbLocaux 10 419, M² 112 538,6, NbSurface 7 248, Champs 32 138 / 199 254
+  (16,1 %), Amiante Oui 3, Dangereux Oui 1, RX Oui 1, RF 449. **Écart avec le remplissage de 20 h 08** (10 214 locaux,
+  RF 244, 15,5 %) : +205 locaux et +205 RF. À expliquer à l'étape E5 (filtre Existe? ou définition RF du flux).
+- 00 h 05 : T21 table B tour 1 livré (essai OK, 16 maquettes). Table A en cours.
+- 00 h 15 : T21 table A tour 1 livré (essai OK, 17 maquettes). Experts tour 1 : AVIS_FINANCE_1 (32 recalculs concordants,
+  15 remarques), AVIS_DIRECTION_1 (21 remarques). Essai Studio : types et fonctions Void acceptés ; limite de lignes 2000 ;
+  enregistrement automatique actif. **Enregistré 00 h 35.**
+- 00 h 50 : `rounds/T21/X/ARBITRAGE_1.md` (15 décisions) ; tour 2 lancé (A et B reprennent leur contexte).
