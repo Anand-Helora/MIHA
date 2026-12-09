@@ -182,7 +182,7 @@ def colhist(donnees, fiche_libs, code='CHJ/A/N00/001', qui='Anand Reckem'):
             pq = (F.CU + (' · ' + motif if motif else '')) if r['Origine'] == F.CU else (motif or r['Origine'])
             ref = 'demande ' + r['Demande'] if r['Demande'] else ('lot ' + r['Lot'] if r['Lot'] else '')
             out.append(dict(Id=f'J{i}', Tri=t, Jour=t.strftime('%d/%m/%Y'), Heure=t.strftime('%H:%M'), An=t.strftime('%Y'), Qui=qui, Champ=r['Champ'],
-                            Avant=a, Apres=b, Rubrique=rub, Source='MIHA', Ref=ref, Contexte=ctx, Pourquoi=pq))
+                            Avant=a, Apres=b, Rubrique=rub, Source='MIHA', Ref=ref, Contexte=ctx, Pourquoi=pq, Projet=r.get('Projet') or ''))
         if r['liste'] == 'heloise' and r['Room_Number'] == code and not r['ID_Request'].startswith('M'):
             rn, sn, rp, sp = (r[k] or 'vide' for k in ('Room_Name', 'Service_Name', 'Room_Projete', 'Service_Projeté'))
             dn, ds = rn != rp, sn != sp
@@ -191,7 +191,7 @@ def colhist(donnees, fiche_libs, code='CHJ/A/N00/001', qui='Anand Reckem'):
             ap = f'{rp} · {sp}' if dn == ds else sp if ds else rp
             out.append(dict(Id=f'H{i}', Tri=t, Jour=t.strftime('%d/%m/%Y'), Heure='', An=t.strftime('%Y'), Qui=qui, Champ=champ, Avant=av, Apres=ap,
                             Rubrique='Nom et service Heloise', Source='Heloise V2', Ref='demande ' + r['ID_Request'],
-                            Contexte='Demande Heloise ' + r['ID_Request'], Pourquoi='Demande Heloise (V2)'))
+                            Contexte='Demande Heloise ' + r['ID_Request'], Pourquoi='Demande Heloise (V2)', Projet=''))
     return sorted(out, key=lambda x: x['Tri'], reverse=True)
 
 
@@ -201,7 +201,8 @@ def resume(h, jl=True, hl=True, charge=False, projet='000001'):
     if not jl and not hl:
         return "Lecture de l'historique…" if charge else 'Historique non lu\nRouvrez le local pour relire'
     x = 'incomplet : journal MIHA non lu' if not jl else 'incomplet : Heloise V2 non lu' if not hl else ''
-    pj = 'projet ' + projet if projet else 'sans projet'
+    p = (h[0]['Projet'] if h else '') or projet          # projet du dernier changement, sinon projet actuel du local
+    pj = 'projet ' + p if p else 'sans projet'
     if not h:
         return 'Aucun changement enregistré\n' + (x or 'journal MIHA et Heloise V2') + '\n' + coupe(pj, 11, L)
     n, d = len(h), h[0]
@@ -288,10 +289,19 @@ def main():
                 to_fr(fx)
             except Exception as e:  # noqa: BLE001
                 err.append(f'{nom}.{k} : to_fr {e}')
-            for m in re.finditer(r'\bIfError\(', fx):
-                br = E14.args_haut(fx[m.start():], len('IfError'))
-                ty = [derniere(b) for b in br[:2]]
-                if len(br) < 2 or ty[0] != ty[1]:
+            # IfError : types des deux branches ; on ne signale que les paires absentes de la même formule dans v7 (formules modifiées
+            # seulement par l'ajout d'un champ, comme Scr_Relire et Scr_Utilisation, gardent leurs IfError d'origine)
+            def paires(t):
+                out = []
+                for m in re.finditer(r'\bIfError\(', t):
+                    br = E14.args_haut(t[m.start():], len('IfError'))
+                    out.append(tuple(derniere(x) for x in br[:2]) if len(br) >= 2 else ('?', '!'))
+                return out
+            av = paires(p0.get(k, ''))
+            for ty in paires(fx):
+                if ty in av:
+                    av.remove(ty)
+                elif ty[0] != ty[1]:
                     err.append(f'{nom}.{k} : IfError de types différents {ty}')
             err += [f'{nom}.{k} : {p}' for p in E14.verifie_concurrent(fx)]
     doubles = sorted({n for n in tous_noms if tous_noms.count(n) > 1})                                                 # 3
@@ -408,7 +418,42 @@ def main():
         doit(tuple(cles_record(rj)) == F.COLONNES and tuple(cles_record(rh)) == F.COLONNES, f'colonnes de colHist : {cles_record(rj)} / {cles_record(rh)}')
     for c in ('Id', 'An', 'Champ', 'Avant', 'Apres', 'Rubrique', 'Source', 'Motif', 'Origine', 'Demande', 'Lot', 'Jour', 'Heure', 'Qui', 'Ref', 'Contexte'):
         doit(c in F.COLONNES, f'colonne manquante : {c}')
-    doit(len(F.COLONNES) == 20, f'colHist : {len(F.COLONNES)} colonnes')
+    doit(len(F.COLONNES) == 21 and F.COLONNES[-1] == 'Projet', f'colHist : {len(F.COLONNES)} colonnes')
+    doit('Projet: j.Projet.Value}' in F.HIST_NOUVEAU and 'Projet: ""}' in F.HIST_NOUVEAU, 'colHist : colonne Projet (journal : Projet.Value ; Heloise : vide)')
+
+    # 8 bis. écriture du projet dans le journal (ajout d'Anand, 16 h 45) : chaque ligne écrite porte Projet, même schéma partout
+    schema = None
+    ecrits = []
+    for nom in apres:
+        for m in re.finditer(r"(?:ClearCollect|Collect)\((colJournalAttente|'MIHA - Journal des locaux'), ", apres[nom]):
+            reste = apres[nom][m.end():]
+            if reste.startswith('colJournalAttente)'):
+                ecrits.append((nom, 'collection'))
+                continue
+            arg = E14.args_haut(apres[nom][m.start():], len(m.group(0)) - len(m.group(1)) - 3)[1]
+            recs = re.findall(r"\{Title: (?:[^{}]|\{Id: [^{}]*\})*\}", arg)
+            doit(recs, f'{nom} : ligne de journal introuvable')
+            for rr in recs:
+                k = cles_record(rr)
+                schema = schema or k
+                doit(k == schema and k[-1] == 'Projet', f'{nom} : schéma de ligne de journal {k}')
+                ecrits.append((nom, rr[rr.index('Projet: '):] if 'Projet: ' in rr else rr[-60:]))
+    doit(sorted({n for n, _ in ecrits}) == ['Scr_Influences', 'Scr_Local', 'Scr_Relire', 'Scr_Utilisation'], f'écritures du journal : {sorted({n for n, _ in ecrits})}')
+    doit(sum(1 for n, e in ecrits if n == 'Scr_Relire' and e == f'Projet: {F.PROJET_FICHE}}}') == 2, 'Scr_Relire : Projet absent d\'une ligne en attente')
+    doit(sum(1 for n, e in ecrits if n == 'Scr_Utilisation' and e == f'Projet: {F.PROJET_UTIL}}}') == 2, 'Scr_Utilisation : Projet absent')
+    doit(schema == ['Title', 'LocalID', 'Site', 'Champ', 'Avant', 'Apres', 'Motif', 'Origine', 'Lot', 'Demande', 'Projet'], f'schéma du journal : {schema}')
+    for nom in ('Scr_Relire', 'Scr_Utilisation'):                     # rien d'autre ne change dans ces deux écrans
+        same, dd, q0, q1 = diff(nom)
+        doit(same and all(q1[k] == q0[k].replace(F.J_FIN_RELIRE if nom == 'Scr_Relire' else F.J_FIN_UTIL,
+                                                  (F.J_FIN_RELIRE if nom == 'Scr_Relire' else F.J_FIN_UTIL)[:-1] + ', Projet: '
+                                                  + (F.PROJET_FICHE if nom == 'Scr_Relire' else F.PROJET_UTIL) + '}') for k in dd) and len(dd) >= 1,
+             f'{nom} : autre changement que Projet {sorted(dd)[:3]}')
+    fx_u = [v for v in props['Scr_Utilisation'][1].values() if 'Projet: ' + F.PROJET_UTIL in v][0]
+    i_r, i_j = fx_u.index("With({r: IfError(Patch('HEL-ISE'"), fx_u.index("Collect('MIHA - Journal des locaux'")
+    prof = 0
+    for c in fx_u[i_r:i_j]:
+        prof += (c == '(') - (c == ')')
+    doit(i_r < i_j and prof > 0, 'Scr_Utilisation : r (local patché) hors de portée de la ligne de journal')
     doit(p1[('loc_btnCharger', 'OnSelect')] == p0[('loc_btnCharger', 'OnSelect')].replace(F.ETAGE_KO, F.ETAGE_OK), 'loc_btnCharger')
     for c, q in (('Scr_Local', 'OnVisible'), ('loc_btnVoir', 'OnSelect'), ('loc_btnCharger', 'OnSelect')):
         doit(F.ETAGE_KO not in p1[(c, q)] and p1[(c, q)].count(F.ETAGE_OK) == 1, f'{c}.{q} : IfError de la lecture d\'étage')
@@ -574,7 +619,8 @@ def main():
             ('Journal MIHA non lu : seules les demandes Heloise V2 sont affichées.', 650 - 5, 10, False),
             ('59 changements sur 60 du 14/03/2023 au 18/11/2026 · filtres : rubrique Nom et service Heloise, source Heloise V2, année 2026', 940 - 5, 10, False),
             ('lot 20260317-100600-171', 180 - 8 - 5, 9, False), ('lot 20260317-100600-171', 256 - 5, 10, False),
-            ('Nom et service Heloise', 174 - 8 - 5, 9, False), ('CHJ/A/N00/001 · Salle d\'attente consultations · journal MIHA et demandes Heloise V2, '
+            ('Nom et service Heloise', 174 - 8 - 5, 9, False),
+            ('Influences externes · projet 000001', F.CHW - 5, 10, False), ('Champ · rubrique · projet', F.CHW - 5, 10, True), ('MIHA · projet 000001', 180 - 8 - 5, 10, False), ('CHJ/A/N00/001 · Salle d\'attente consultations · journal MIHA et demandes Heloise V2, '
                                                                 'lecture seule', 760 - 5, 11, False)]:
         doit(math.ceil(1.1 * largeur(t, taille, g)) <= w, f'texte coupé : {t[:60]} ({math.ceil(1.1 * largeur(t, taille, g))} > {w})')
 
@@ -632,7 +678,9 @@ def main():
            ('incomplet : journal MIHA non lu', resume([r for r in h if r['Source'] != 'MIHA'], False, True), chaud(False, True),
             '2 changements · projet 000001\n18/11/2026 · Anand Reckem\nincomplet : journal MIHA non lu'),
            ('incomplet, rien trouvé', resume([], True, False), chaud(True, False), 'Aucun changement enregistré\nincomplet : Heloise V2 non lu\nprojet 000001'),
-           ('nom très long', resume(long), chaud(True, True), None)]
+           ('nom très long', resume(long), chaud(True, True), None),
+           ('dernier changement avec projet', resume([dict(r, Projet='000002') for r in mihas], True, True), chaud(True, True),
+            '12 changements · projet 000002\n17/03/2026 · Anand Reckem\nRelevé sur place')]
     for nom_cas, t, ch_, attendu in cas:
         ls = t.split('\n')
         doit(attendu is None or t == attendu, f'résumé « {nom_cas} » : {t!r}')

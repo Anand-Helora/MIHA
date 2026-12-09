@@ -124,9 +124,9 @@ HIST_ANCIEN = (
     "Quoi: \"Nom : \" & Room_Name & \" → \" & Room_Projete & \" · Service : \" & Service_Name & \" → \" & 'Service_Projeté', "
     'Pourquoi: "Demande Heloise " & ID_Request & " (V2)"}))')
 
-# décision 4 : colonnes de B (18) plus Id et An de A ; même ordre pour les deux sources (l'essai le vérifie dans les 3 copies)
+# décision 4 : colonnes de B (18) plus Id et An de A, plus Projet (ajout d'Anand, 16 h 45 : colonne de recherche du journal ; vide pour Heloise) ; même ordre pour les deux sources (l'essai le vérifie dans les 3 copies)
 COLONNES = ('Id', 'Tri', 'Quand', 'Jour', 'Heure', 'An', 'Qui', 'Champ', 'Avant', 'Apres', 'Rubrique', 'Source', 'Origine', 'Motif',
-            'Demande', 'Lot', 'Ref', 'Contexte', 'Quoi', 'Pourquoi')
+            'Demande', 'Lot', 'Ref', 'Contexte', 'Quoi', 'Pourquoi', 'Projet')
 CU = "Changement d'utilisation"
 # Rubrique : influences (libellé « Influence … » ou origine) ; sinon libellé du journal -> rub (colFiche) -> libellé du titre ; sinon « Autre ».
 # Les changements d'utilisation faits dans MIHA (« Nom du local », « Service ») restent donc en Identité (décision 4).
@@ -148,7 +148,7 @@ def _rec(**kv):
 J_REC = _rec(Id='"J" & j.ID', Tri="j.'Créé'", Quand="Text(j.'Créé', \"dd/mm/yyyy hh:mm\")", Jour="Text(j.'Créé', \"dd/mm/yyyy\")",
              Heure="Text(j.'Créé', \"hh:mm\")", An="Text(j.'Créé', \"yyyy\")", Qui="j.'Créé par'.DisplayName", Champ='j.Champ',
              Avant='a', Apres='b', Rubrique=J_RUB, Source='"MIHA"', Origine='j.Origine', Motif='j.Motif', Demande='j.Demande', Lot='j.Lot',
-             Ref=J_REF, Contexte=J_CONTEXTE, Quoi='j.Champ & " : " & a & " → " & b', Pourquoi=J_POURQUOI)
+             Ref=J_REF, Contexte=J_CONTEXTE, Quoi='j.Champ & " : " & a & " → " & b', Pourquoi=J_POURQUOI, Projet='j.Projet.Value')
 # Heloise V2 : seulement ce qui change (nom, service ; les deux si les deux ou aucun ne changent), « vide » morceau par morceau
 H_CHAMP = 'If(dn = ds, "Nom et service", ds, "Service", "Nom du local")'
 H_AV = 'If(dn = ds, rn & " · " & sn, ds, sn, rn)'
@@ -157,7 +157,7 @@ H_REC = _rec(Id='"H" & h.ID', Tri="h.'Créé'", Quand="Text(h.'Créé', \"dd/mm/
              An="Text(h.'Créé', \"yyyy\")", Qui="h.'Créé par'.DisplayName", Champ=H_CHAMP, Avant=H_AV, Apres=H_AP,
              Rubrique='"Nom et service Heloise"', Source='"Heloise V2"', Origine='"Demande Heloise"', Motif='""', Demande='h.ID_Request',
              Lot='""', Ref='"demande " & h.ID_Request', Contexte='"Demande Heloise " & h.ID_Request',
-             Quoi=f'{H_CHAMP} & " : " & {H_AV} & " → " & {H_AP}', Pourquoi='"Demande Heloise (V2)"')
+             Quoi=f'{H_CHAMP} & " : " & {H_AV} & " → " & {H_AP}', Pourquoi='"Demande Heloise (V2)"', Projet='""')
 HIST_NOUVEAU = (
     'ClearCollect(colHistBrut, ForAll(colJournal As j, With({a: Coalesce(j.Avant, "vide"), b: Coalesce(j.Apres, "vide")}, ' + J_REC + '))); '
     'Collect(colHistBrut, ForAll(Filter(colHelDet, !StartsWith(ID_Request, "M")) As h, '
@@ -173,7 +173,7 @@ ETAGE_OK = 'Clear(colTmp); true, Set(gMsg, "Lecture impossible des locaux de " &
 JO, HO = 'gJourCle = gCleLocal', 'gHelCle = gCleLocal'
 LARGE = 212   # largeur estimée d'une ligne du résumé : étiquette de 220, marge droite mise à 0 ; « 14 changements · projet 000001 » = 210
 RESUME = (
-    'With({jl: ' + JO + ', hl: ' + HO + ', n: CountRows(colHist), d: First(colHist), p: gLoc.Project_Info.Value}, '
+    'With({jl: ' + JO + ', hl: ' + HO + ', n: CountRows(colHist), d: First(colHist)}, With({p: Coalesce(d.Projet, gLoc.Project_Info.Value)}, '
     'If(!jl && !hl, If(IsBlank(gCharge), "Historique non lu" & Char(10) & "Rouvrez le local pour relire", "Lecture de l\'historique…"), '
     'With({x: If(!jl, "incomplet : journal MIHA non lu", !hl, "incomplet : Heloise V2 non lu", ""), '
     'pj: If(IsBlank(p), "sans projet", "projet " & p)}, '
@@ -181,7 +181,7 @@ RESUME = (
     f'CoupeTexte(pj, 11, {LARGE}), '
     f'CoupeTexte(n & If(n > 1, " changements", " changement") & " · " & pj, 11, {LARGE}) & Char(10) & '
     f'CoupeTexte(d.Jour & " · " & d.Qui, 11, {LARGE}) & Char(10) & '
-    f'CoupeTexte(Coalesce(x, d.Contexte), 11, {LARGE})))))')
+    f'CoupeTexte(Coalesce(x, d.Contexte), 11, {LARGE}))))))')
 RESUME_CHAUD = f'If(({JO} && {HO}) || !IsBlank(gCharge), gPal.Encre2, gPal.Chaud)'
 F_VIDE = '{Rub: "", Src: "", An: ""}'
 OUVRIR = f'Set(gHistF, {F_VIDE}); Navigate(Scr_Historique, ScreenTransition.None)'
@@ -264,7 +264,26 @@ def _bordereau(y):
     return remplace_prop(y, 'bor_imgImprimer', 'Image', 'Ico2C("x_imprimer", gPal.HxMarque, gPal.HxChaud)', 'IcoSvg("pdf", gPal.HxMarque, false)')
 
 
-TRAITE = {'Scr_Local': _local, 'Scr_Etage': _etage, 'Scr_Elements': _elements, 'Scr_Bordereau': _bordereau}
+# ====================================================================== ajout d'Anand (16 h 45) : colonne Projet du journal (recherche vers
+# « Liste des projets », Title affiché). Toute ligne écrite porte le projet du local au moment du changement ; même schéma partout.
+PROJET_FICHE = 'If(IsBlank(gProjetID), Blank(), {Id: gProjetID, Value: gLoc.Project_Info.Value})'
+PROJET_UTIL = 'If(IsBlank(r.Project_Info.Id), Blank(), {Id: r.Project_Info.Id, Value: r.Project_Info.Value})'   # r : le local patché
+J_FIN_RELIRE, J_FIN_UTIL = 'Lot: lot, Demande: ""}', 'Lot: lot, Demande: num}'
+
+
+def _relire(y):
+    # les deux constructions de colJournalAttente (changements de la fiche, influences) : Scr_Local et Scr_Influences réécrivent cette
+    # collection telle quelle (« Réécrire le journal »), elles n'ont donc rien à changer
+    return rep(y, J_FIN_RELIRE, J_FIN_RELIRE[:-1] + f', Projet: {PROJET_FICHE}}}', 2)
+
+
+def _utilisation(y):
+    # changement d'utilisation : deux lignes (nom, service) par local, chacune avec le projet de ce local (r, renvoyé par le Patch)
+    return rep(y, J_FIN_UTIL, J_FIN_UTIL[:-1] + f', Projet: {PROJET_UTIL}}}', 2)
+
+
+TRAITE = {'Scr_Local': _local, 'Scr_Etage': _etage, 'Scr_Elements': _elements, 'Scr_Bordereau': _bordereau, 'Scr_Relire': _relire,
+          'Scr_Utilisation': _utilisation}
 
 
 def ecran(nom, yaml_txt):
@@ -281,7 +300,7 @@ COND = ('(IsBlank(gHistF.Rub) || Rubrique = gHistF.Rub) && (IsBlank(gHistF.Src) 
         '(IsBlank(gHistF.An) || An = gHistF.An)')
 # N (numéro, continu pour l'A4), Fin (fin de la frise), AvantW (largeur de l'ancienne valeur) : préparées une fois par vue (B).
 # AvantW : largeur estimée + 10 % + 6 px ; une valeur qui tient dans 152 px n'est jamais coupée ; une longue cède la place à la nouvelle.
-AV_COURT, ZONE = 152, 400
+AV_COURT, ZONE, AVX, CHW = 152, 388, 384, 236     # zone Avant -> Après : x 384 à 772 ; colonne champ · rubrique : x 140, 236 px
 VUE = ('ClearCollect(colHistVue, With({v: Filter(colHist, ' + COND + ')}, ForAll(Sequence(CountRows(v)), '
        'With({r: Index(v, Value), i: Value}, With({la: RoundUp(LargeurTexte(r.Avant, 11, false) * 1.1, 0) + 6, '
        'lb: RoundUp(LargeurTexte(r.Apres, 11, true) * 1.1, 0) + 6}, '
@@ -383,15 +402,16 @@ def scr_historique():
         {f'{P}_lblJour': lbl('=ThisItem.Jour', 36, 4, 96, 22, 11, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false', PaddingRight='=0')},
         {f'{P}_lblSousL': lbl('=If(IsBlank(ThisItem.Heure), ThisItem.Source, ThisItem.Heure & " · " & ThisItem.Source)', 36, 26, 96, 18, 10,
                               '=gPal.Encre2', Wrap='=false', PaddingRight='=0')},
-        {f'{P}_lblChamp': lbl('=ThisItem.Champ', 140, 4, 220, 22, 11, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false', Tooltip='=ThisItem.Champ')},
-        {f'{P}_lblRubL': lbl('=ThisItem.Rubrique', 140, 26, 220, 18, 10, '=gPal.Encre2', Wrap='=false')},
-        {f'{P}_lblAvant': lbl('=ThisItem.Avant', 372, 4, 'ThisItem.AvantW', 22, 11, '=gPal.Encre2', Strikethrough='=ThisItem.Avant <> "vide"',
+        {f'{P}_lblChamp': lbl('=ThisItem.Champ', 140, 4, CHW, 22, 11, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false', Tooltip='=ThisItem.Champ')},
+        {f'{P}_lblRubL': lbl('=ThisItem.Rubrique & If(IsBlank(ThisItem.Projet), "", " · projet " & ThisItem.Projet)', 140, 26, CHW, 18, 10, '=gPal.Encre2',
+                             Wrap='=false', Tooltip='=ThisItem.Rubrique & If(IsBlank(ThisItem.Projet), "", " · projet " & ThisItem.Projet)')},
+        {f'{P}_lblAvant': lbl('=ThisItem.Avant', AVX, 4, 'ThisItem.AvantW', 22, 11, '=gPal.Encre2', Strikethrough='=ThisItem.Avant <> "vide"',
                               Italic='=ThisItem.Avant = "vide"', Wrap='=false', PaddingRight='=0', Tooltip='="Avant : " & ThisItem.Avant')},
         {f'{P}_lblFleche': lbl('="→"', f'{P}_lblAvant.X + {P}_lblAvant.Width + 2', 4, 16, 22, 11, '=gPal.Encre2', Align='=Align.Center')},
-        {f'{P}_lblApres': lbl('=ThisItem.Apres', f'{P}_lblFleche.X + 18', 4, f'{372 + ZONE} - {P}_lblFleche.X - 18', 22, 11, '=gPal.Encre',
+        {f'{P}_lblApres': lbl('=ThisItem.Apres', f'{P}_lblFleche.X + 18', 4, f'{AVX + ZONE} - {P}_lblFleche.X - 18', 22, 11, '=gPal.Encre',
                               '=FontWeight.Semibold', Italic='=ThisItem.Apres = "vide"', Wrap='=false', PaddingRight='=0',
                               Tooltip='="Après : " & ThisItem.Apres')},
-        {f'{P}_lblPourquoi': lbl('=ThisItem.Pourquoi', 372, 26, ZONE, 34, 10, '=gPal.Encre2', Italic='=true', Wrap='=true',
+        {f'{P}_lblPourquoi': lbl('=ThisItem.Pourquoi', AVX, 26, ZONE, 34, 10, '=gPal.Encre2', Italic='=true', Wrap='=true',
                                  VerticalAlign='=VerticalAlign.Top', PaddingTop='=0', Tooltip='=ThisItem.Pourquoi')},
         {f'{P}_lblQui': lbl('=ThisItem.Qui', 784, 4, 256, 22, 11, '=gPal.Encre', Align='=Align.Right', Wrap='=false', Tooltip='=ThisItem.Qui')},
         {f'{P}_lblRef': lbl('=ThisItem.Ref', 784, 26, 256, 18, 10, '=gPal.Encre2', Align='=Align.Right', Wrap='=false', Tooltip='=ThisItem.Ref')},
@@ -454,8 +474,8 @@ def scr_historique():
                                   Visible=f'=({JO}) <> ({HO})')},
         # en-têtes de colonnes (A)
         {f'{P}_lblCol1': lbl('="Date"', FX + 36, Y_COLS, 96, 22, 10, '=gPal.Encre2', '=FontWeight.Semibold')},
-        {f'{P}_lblCol2': lbl('="Champ · rubrique"', FX + 140, Y_COLS, 220, 22, 10, '=gPal.Encre2', '=FontWeight.Semibold')},
-        {f'{P}_lblCol3': lbl('="Avant → après · motif ou origine"', FX + 372, Y_COLS, ZONE, 22, 10, '=gPal.Encre2', '=FontWeight.Semibold')},
+        {f'{P}_lblCol2': lbl('="Champ · rubrique · projet"', FX + 140, Y_COLS, CHW, 22, 10, '=gPal.Encre2', '=FontWeight.Semibold')},
+        {f'{P}_lblCol3': lbl('="Avant → après · motif ou origine"', FX + AVX, Y_COLS, ZONE, 22, 10, '=gPal.Encre2', '=FontWeight.Semibold')},
         {f'{P}_lblCol4': lbl('="Par · demande ou lot"', FX + 784, Y_COLS, 256, 22, 10, '=gPal.Encre2', '=FontWeight.Semibold', Align='=Align.Right')},
         {f'{P}_galFrise': C('Gallery@2.15.0', {'Items': '=colHistVue', 'X': f'={FX}', 'Y': f'={FY}', 'Width': f'={FW}', 'Height': f'={FH}',
                                                'TemplateSize': f'={HL}', 'TemplatePadding': '=0', 'ShowScrollbar': '=true', 'Fill': '=gPal.Transparent',
@@ -480,7 +500,7 @@ cv = lambda h: f'=ColorValue("{h}")'  # noqa: E731
 R4, HL4, Y4 = 12, 36, 270          # 12 lignes de 36 px par page (deux lignes de taille 10 tiennent), de y 270 à 702
 LIGNES4 = f'LastN(FirstN(colHistVue, locPage * {R4}), Max(0, Min({R4}, CountRows(colHistVue) - (locPage - 1) * {R4})))'
 COLS4 = [('N°', 40, 34), ('Date', 74, 90), ('Champ · rubrique', 164, 174), ('Avant', 338, 190), ('Après', 528, 190), ('Par', 718, 120),
-         ('Source · réf.', 838, 180), ('Motif · origine', 1018, 308)]
+         ('Source · projet · réf.', 838, 180), ('Motif · origine', 1018, 308)]
 IDENT4 = FI.IDENT[:5] + [('Type de local', FI.VAL('type')), ('Projet · N° FM', 'LookUp(colFiche, k = "pid", v)'),
                          ('Auteurs', 'Concat(Distinct(colHistVue, Qui), Value, ", ")')]
 RESUME4 = ('With({n: CountRows(colHistVue), t: CountRows(colHist)}, If(n = 0, "aucun changement", n & If(n > 1, " changements", " changement") & '
@@ -508,8 +528,9 @@ def _ligne4():
         {f'{Q}_lblApres': L('Après', '=ThisItem.Apres', 0, HL4, 10, cv(ENCRE), '=FontWeight.Semibold', Italic='=ThisItem.Apres = "vide"',
                             Wrap='=true', VerticalAlign='=VerticalAlign.Middle')},
         {f'{Q}_lblQui': L('Par', '=ThisItem.Qui', 0, HL4, 10, cv(ENCRE), Wrap='=true', VerticalAlign='=VerticalAlign.Middle')},
-        {f'{Q}_lblSrc': L('Source · réf.', '=ThisItem.Source', 3, 16, 10, cv(ENCRE), Wrap='=false')},
-        {f'{Q}_lblRef': L('Source · réf.', '=ThisItem.Ref', 19, 14, 9, cv(ENCRE2), Wrap='=false')},
+        {f'{Q}_lblSrc': L('Source · projet · réf.', '=ThisItem.Source & If(IsBlank(ThisItem.Projet), "", " · projet " & ThisItem.Projet)', 3, 16, 10, cv(ENCRE),
+                          Wrap='=false')},
+        {f'{Q}_lblRef': L('Source · projet · réf.', '=ThisItem.Ref', 19, 14, 9, cv(ENCRE2), Wrap='=false')},
         {f'{Q}_lblMotif': L('Motif · origine', '=ThisItem.Pourquoi', 0, HL4, 9, cv(ENCRE2), Italic='=true', Wrap='=true',
                             VerticalAlign='=VerticalAlign.Middle')},
     ]
