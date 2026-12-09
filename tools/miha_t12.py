@@ -180,9 +180,9 @@ CIBLE = [
     '{Ok: true, Pole: pole, Site: site, SiteId: sid, Bloc: bl.Bloc, Etage: Coalesce(e, If(bl.RangMin <= 0 && bl.RangMax >= 0, "N00", CodeEtage(bl.RangMax))), '
     'Local: If(IsBlank(m.l), "", NumLocal(m.l)), Msg: ""}))))))))));',
     'SansAccent(t: Text): Text = Substitute(Substitute(Substitute(Substitute(Substitute(Substitute(Substitute(Substitute(Substitute(Substitute(Substitute(Substitute(Lower(t), "é", "e"), "è", "e"), "ê", "e"), "ë", "e"), "à", "a"), "â", "a"), "î", "i"), "ï", "i"), "ô", "o"), "û", "u"), "ù", "u"), "ç", "c");',
-    'TRech := Type({Site: Text, Q: Text});',
+    'TRech := Type({SiteR: Text, Q: Text});',
     'RechCle(s: Text, nav: TNav): TRech = With({t: Split(Trim(s), " ")}, With({sx: If(CountRows(t) > 1, LookUp(colSites, Upper(Nom) = Upper(First(t).Value) && Statut.Value = "Actif"))}, '
-    'If(IsBlank(sx), {Site: nav.Site, Q: SansAccent(Trim(s))}, {Site: sx.Nom, Q: SansAccent(Trim(Mid(Trim(s), Len(First(t).Value) + 1)))})));',
+    'If(IsBlank(sx), {SiteR: nav.Site, Q: SansAccent(Trim(s))}, {SiteR: sx.Nom, Q: SansAccent(Trim(Mid(Trim(s), Len(First(t).Value) + 1)))})));',
     'Emblemes = Table(\n  ' + ',\n  '.join('{k: %s, d: %s, a: %s}' % (fx_str(k), fx_str(d), fx_str(a)) for k, t, d, a in EMBLEMES) + '\n);',
     'EmblemeSvg(cle: Text, trait: Text, accent: Text): Text = With({e: LookUp(Emblemes, k = cle)}, "data:image/svg+xml;utf8," & EncodeUrl('
     '"<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke-width=\'1.5\' stroke-linecap=\'round\' stroke-linejoin=\'round\'>" & '
@@ -258,19 +258,19 @@ def entete(P, fil):
     nav = ('If(IsBlank(c.Bloc) || gNav.Metier <> "locaux", ' + aller(P, 'coupe') + ', IsBlank(c.Local), ' + aller(P, 'etage') + ', ' + aller(P, 'local') + ')')
     idx = "'MIHA - Index de recherche'"
     texte = ('With({k: RechCle(Self.Text, gNav)}, If(Len(k.Q) < 2, Set(gMsg, c.Msg), '
-             'If(!IsBlank(k.Site) && IsBlank(LookUp(colIdxLus, Value = k.Site)), '
-             f'IfError(Collect(colIdx, Filter({idx}, Site = k.Site && Lot = 1)); Collect(colIdx, Filter({idx}, Site = k.Site && Lot = 2)); Collect(colIdxLus, {{Value: k.Site}}); true, '
+             'If(!IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = k.SiteR)), '
+             f'IfError(With({{ks: k.SiteR}}, Collect(colIdx, Filter({idx}, Site = ks && Lot = 1)); Collect(colIdx, Filter({idx}, Site = ks && Lot = 2))); Collect(colIdxLus, {{Value: k.SiteR}}); true, '
              'Set(gMsg, "L\'index de recherche n\'a pas pu être lu."))); '
-             'If(IsBlank(k.Site) && IsBlank(LookUp(colIdxLus, Value = "*")), '
+             'If(IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = "*")), '
              f'IfError(ClearCollect(colIdxServ, Filter({idx}, Nature = "Service")); Collect(colIdxLus, {{Value: "*"}}); true, '
              'Set(gMsg, "L\'index de recherche n\'a pas pu être lu."))); '
              'Set(gRech, k); '
              'ClearCollect(colRech, FirstN(Sort(With({w: Filter(Split(k.Q, " "), !IsBlank(Value))}, '
-             'Filter(If(IsBlank(k.Site), colIdxServ, Filter(colIdx, Site = k.Site)), CountRows(Filter(w, !(Value in SansAccent(Valeur)))) = 0)), '
+             'Filter(If(IsBlank(k.SiteR), colIdxServ, Filter(colIdx, Site = k.SiteR)), CountRows(Filter(w, !(Value in SansAccent(Valeur)))) = 0)), '
              'If(Nature = "Service", 0, 1000000) - N), 40)); '
-             'If(IsEmpty(colRech), Set(gMsg, "Rien trouvé pour « " & k.Q & " »" & If(IsBlank(k.Site), '
+             'If(IsEmpty(colRech), Set(gMsg, "Rien trouvé pour « " & k.Q & " »" & If(IsBlank(k.SiteR), '
              '" dans les services. Pour chercher aussi dans les noms de locaux, commencez par le site : CHN chambre.", '
-             '" à " & k.Site & ". Essayez un autre mot, ou A +1, CHJ/A/N00/013.")), Set(gMsg, ""))))')
+             '" à " & k.SiteR & ". Essayez un autre mot, ou A +1, CHJ/A/N00/013.")), Set(gMsg, ""))))')
     rch = (f'=If(IsBlank(Trim(Self.Text)), false, With({{c: Cible(Self.Text, gNav)}}, If(!c.Ok, ' + texte + ', '
            'Clear(colRech); Set(gNav, Patch(gNav, {Pole: c.Pole, Site: c.Site, SiteId: c.SiteId, Bloc: c.Bloc, Etage: c.Etage, Local: c.Local})); Set(gMsg, ""); '
            f'Reset({P}_txtAller); ' + nav + ')))')
@@ -280,7 +280,7 @@ def entete(P, fil):
                f'Reset({P}_txtAller); ' + aller(P, 'etage') + ')')
     indice = (f'=With({{c: Cible({P}_txtAller.Text, gNav), k: RechCle({P}_txtAller.Text, gNav)}}, If(c.Ok, "Entrée : " & NomCourt(LookUp(colSites, ID = c.SiteId, \'nom complèt\')) & '
               'If(IsBlank(c.Bloc), ", coupe du site", " · Bloc " & c.Bloc & " · " & c.Etage & If(IsBlank(c.Local), "", " · local " & c.Local)), '
-              'Len(k.Q) >= 2, "Entrée : chercher « " & k.Q & " » " & If(IsBlank(k.Site), "dans les services de tous les sites", "à " & k.Site & ", services et noms de locaux"), c.Msg))')
+              'Len(k.Q) >= 2, "Entrée : chercher « " & k.Q & " » " & If(IsBlank(k.SiteR), "dans les services de tous les sites", "à " & k.SiteR & ", services et noms de locaux"), c.Msg))')
     ind_ok = f'Cible({P}_txtAller.Text, gNav).Ok || Len(RechCle({P}_txtAller.Text, gNav).Q) >= 2'
     ch += [
         {f'{P}_txtAller': C('Classic/TextInput@2.3.2', {
@@ -324,7 +324,7 @@ def resultats(P, choisir):
     return [
         {f'{P}_rectRes': rect(x, 52, w, 'Min(8, CountRows(colRech)) * 46 + 44', '=gPal.Surface', BorderColor='=gPal.TraitFort', BorderThickness='=1', Visible=vis)},
         {f'{P}_lblResTitre': lbl('=CountRows(colRech) & If(CountRows(colRech) >= 40, " premiers", "") & If(CountRows(colRech) > 1, " résultats", " résultat") & " pour « " & gRech.Q & " »" & '
-                                 'If(IsBlank(gRech.Site), " · services de tous les sites", " · " & gRech.Site)',
+                                 'If(IsBlank(gRech.SiteR), " · services de tous les sites", " · " & gRech.SiteR)',
                                  x + 16, 52, w - 110, 40, 11, '=gPal.Encre', '=FontWeight.Semibold', Visible=vis, Wrap='=false', Live='=Live.Polite')},
         {f'{P}_lblResFermer': lbl('="Fermer"', x + w - 86, 52, 70, 40, 11, '=gPal.AccentTexte', Underline='=true', Align='=Align.Right', Visible=vis,
                                   OnSelect='=Clear(colRech)', TabIndex='=0')},

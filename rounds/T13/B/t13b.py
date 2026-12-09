@@ -265,7 +265,7 @@ def coupe_tours():
         # dessous : la zone du clavier et du lecteur d'écran (focus visible sur 2 px autour de l'étiquette)
         {f'{P}_btnCase': C('Rectangle@2.3.0', {
             'X': '=0', 'Y': '=0', 'Width': f'={G}.P', 'Height': f'={G}.R', 'Fill': '=gPal.Transparent', 'BorderThickness': '=0',
-            'FocusedBorderColor': '=gPal.Focus', 'FocusedBorderThickness': '=2', 'OnSelect': choisir, 'TabIndex': '=0',
+            'FocusedBorderColor': '=gPal.Focus', 'FocusedBorderThickness': '=2', 'OnSelect': choisir, 'TabIndex': '=0', 'Visible': '=ThisItem.Dans',
             'AccessibleLabel': '="Bloc " & ThisItem.Bloc & ", " & ThisItem.Code & ", " & Lower(EtageHumain(ThisItem.Code)) & If(' + sel + ', ", choisi", "")'})},
         # dessus : l'étiquette porte le dessin (code, sélection, survol) et reçoit le clic de la souris
         {f'{P}_lblCase': lbl('=ThisItem.Code', 2, 2, f'{G}.P - 4', f'{G}.R - 4', taille[1:],
@@ -277,12 +277,12 @@ def coupe_tours():
                              HoverFill=f'=If({sel}, gPal.CaseSel, gPal.CaseSurvol)', PressedFill='=gPal.CaseAppui',
                              HoverBorderColor=f'=If({sel}, gPal.Chaud, gNav.Bloc = ThisItem.Bloc, gPal.SurAccent, gPal.Encre)',
                              HoverColor=f'=If({sel}, gPal.CaseSelTexte, gNav.Bloc = ThisItem.Bloc, gPal.SurAccent, gPal.Encre)',
-                             Visible=f'={G}.P >= 30 && {G}.R >= 16', OnSelect=choisir, TabIndex='=-1',
+                             Visible=f'=ThisItem.Dans && {G}.P >= 30 && {G}.R >= 16', OnSelect=choisir, TabIndex='=-1',
                              Tooltip='="Bloc " & ThisItem.Bloc & " · " & ThisItem.Code & " · " & EtageHumain(ThisItem.Code)')},
     ]
     niv = {f'{P}_galNiv': C('Gallery@2.15.0', {
-        'Items': '=With({t: ThisItem}, ForAll(Sequence(t.z - t.a + 1), {Bloc: t.Bloc, Rang: t.z - Value + 1, Code: CodeEtage(t.z - Value + 1)}))',
-        'X': '=0', 'Y': '=ThisItem.yT', 'Width': f'={G}.P', 'Height': f'=(ThisItem.z - ThisItem.a + 1) * {G}.R', 'TemplateSize': f'={G}.R',
+        'Items': f'=With({{t: ThisItem}}, ForAll(Sequence({G}.H0 - {G}.L0 + 1), With({{rg: {G}.H0 - Value + 1}}, {{Bloc: t.Bloc, Rang: rg, Code: CodeEtage(rg), Dans: rg >= t.a && rg <= t.z}})))',
+        'X': '=0', 'Y': f'={G}.T0', 'Width': f'={G}.P', 'Height': f'=({G}.H0 - {G}.L0 + 1) * {G}.R', 'TemplateSize': f'={G}.R',
         'TemplatePadding': '=0', 'ShowScrollbar': '=false', 'Fill': '=gPal.Transparent', 'BorderThickness': '=0',
         'AccessibleLabel': '="Bloc " & ThisItem.Bloc & ", " & (ThisItem.z - ThisItem.a + 1) & " niveaux, de " & CodeEtage(ThisItem.z) & " à " & CodeEtage(ThisItem.a)'},
         case_tpl, 'Vertical')}
