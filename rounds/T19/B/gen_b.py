@@ -264,7 +264,7 @@ const m2=v=>n0(v)+' m²';
 const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
 const pl=(n,u,us)=>n>1?us:u;
 /* « à Jolimont », « aux Buissonnets », « au … » */
-const aNom=t=>t.startsWith('Les ')?'aux '+t.slice(4):t.startsWith('Le ')?'au '+t.slice(3):'à '+t;
+const aNom=t=>t.startsWith('Les ')?'aux '+t.slice(4):t.startsWith('Le ')?'au '+t.slice(3):/^(Hôtel|H[ôo]pital)/.test(t)?'à l\''+t:'à '+t;
 const css=n=>getComputedStyle(document.body).getPropertyValue(n).trim();
 /* --------------------------------------------------------------------------- référentiels de la maquette (noms lus dans le dépôt, jamais devinés) */
 /* CHM = Constantinople (CON) : confirmé par Anand le 9/12 à 21 h 06. Alias dans les deux sens (SiteAlias, A §4).
@@ -574,7 +574,7 @@ function etages(c,s){
   '<button class="lien" id="bblocs">'+ic('retour',css('--Encre'),14)+'Tous les blocs</button>'+
   '<span style="font-size:13.5px"><b>Bloc '+esc(b.bloc)+'</b> <span class="mut">· '+n0(b.locaux_existants)+' '+pl(b.locaux_existants,'local existant','locaux existants')+' · '+(b.m2?m2(b.m2):'aucune surface')+(b.avec_protection_incendie?' · RF '+b.avec_protection_incendie:'')+(b.amiante_oui?' · amiante Oui '+b.amiante_oui:'')+'</span></span>'+
   (hc?'':'<button class="btn prim" id="bcoupe2" style="position:static;margin-left:auto;height:32px">'+ic('coupe',css('--SurAccent'),16)+'Ouvrir la coupe</button>')+'</div>';
- if(hc)return h+'<div class="zone empty" style="top:58px">'+ic('info',css('--Encre2'),22)+'<div><b>Le bloc '+esc(b.bloc)+' n\'a pas de ligne dans les Business Units.</b><br><span class="mut">Pas d\'étages, pas de coupe ; avec les totaux rangés dans les Business Units, ses '+pl(b.locaux_existants,'local','locaux')+' n\'ont pas de ligne où être comptés. À rattacher (décision d\'Anand).</span></div></div>';
+ if(hc)return h+'<div class="zone empty" style="top:58px">'+ic('info',css('--Encre2'),22)+'<div><b>Le bloc '+esc(b.bloc)+' n\'a pas de ligne dans les Business Units.</b><br><span class="mut">Pas d\'étages, pas de coupe ; avec les totaux rangés dans les Business Units, '+(b.locaux_existants>1?'ses '+n0(b.locaux_existants)+' locaux n\'ont pas de ligne où être comptés':'son local n\'a pas de ligne où être compté')+'. À rattacher (décision d\'Anand).</span></div></div>';
  h+='<div class="lnote" style="position:absolute;left:18px;right:18px;top:48px;font-size:12px;line-height:16px">Totaux par étage : écrits par le recalcul dans la ligne de chaque étage des Business Units. Le relevé du 9/12 ne les donne que par bloc : cases vides dans cette maquette. <span class="tag n">maquette</span></div>';
  const cols='grid-template-columns:62px 150px 92px 1fr 100px 26px';
  h+='<div style="position:absolute;left:0;right:0;top:96px;bottom:0"><div class="bh" role="row" style="'+cols+'"><div>Étage</div><div>Niveau</div><div class="num">Locaux<br>existants</div><div>Surface renseignée</div><div class="num">Remplissage</div><div></div></div>';

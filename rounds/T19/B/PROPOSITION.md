@@ -1,5 +1,17 @@
 # T19 — Équipe B « Tableau de bord groupe » — proposition (tour 1)
 
+> **Version 2 (tour 2)** : voir `CONFRONTATION.md`. Faite après lecture de A (règle v2) et de C (chargement), et après les
+> messages d'Anand de 21 h 02 (totaux par étage dans « Helora - Business Units ») et de 21 h 06 (CHM = Constantinople,
+> CON ; 15 s puis 2 s acceptés si la voie Business Units n'est pas retenue). Les changements :
+> - remplissage selon la règle v2 de A (19 champs + 2 liés), identique à `A/calcul_v2.json` : groupe 16,2 % ; « provisoire » retiré ;
+> - couverture sur chaque risque, « Données à vérifier » (12 défauts), plus de nombres de lignes ;
+> - « calculé le 09/12/2026 à 20:40 », « Recalculer » réservé aux administrateurs avec l'avancement de C ;
+> - clic sur un bloc = ses étages, puis la coupe ou l'étage ;
+> - Constantinople, CON (CHM), avec alias dans les deux sens.
+>
+> Les PNG `v2_*` et `maquette_B.html` sont la v2. Les PNG `B1…B11` et `maquette_B_v1.html` sont la v1 décrite ci-dessous
+> (ses chiffres de remplissage, 20 champs, sont remplacés par ceux de A).
+
 9 décembre 2026. Module Locaux de MIHA, maquette seulement (ni Power Apps, ni SharePoint, ni navigateur réel).
 Données : `rounds/T19/data/locaux_agregats.json` (relevé HEL-ISE du 9/12/2026 à 20 h 40, lecture seule). Chaque chiffre
 affiché est calculé dans la page à partir de ce fichier. Trois faits viennent d'un relevé antérieur, cités comme tels :

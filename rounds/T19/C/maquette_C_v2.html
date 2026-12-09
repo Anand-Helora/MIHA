@@ -9,6 +9,9 @@
     ?etat=lots     14 tranches lues sur 34 (état d'affichage : aucun chiffre de données inventé)
     ?etat=calcul   34 tranches lues, calcul en cours (10 029, 606, 7 082, 41, 1 : relevé du 9/12/2026 20 h 40)
     ?etat=echec    une tranche en échec (tranche 19, choisie pour l'exemple) ; &clair : thème clair
+    ?etat=totaux   VOIE RETENUE (Anand 21 h 02 - 21 h 08) : ouverture sur les totaux MIHA_* des Business Units
+    ?etat=admin    « Recalculer » (administrateurs) : le flux de minuit lancé à la demande, étape relue dans MIHA - Paramètres
+    Les états lots, calcul, echec (voie 1 par tranches) sont dépassés : le filtre serveur sur Existe? est refusé (21 h 08).
 -->
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -158,12 +161,19 @@ function chrome(){
  h+='<div class="rs" style="top:'+(y+2)+'px"></div>';y+=4;
  BAS.forEach((e,i)=>{h+='<button class="it" style="top:'+(y+i*48)+'px" aria-label="'+e[1]+'">'+emb([0,0,e[2]],tr,ch,22)+'</button>';});
  $('rail').innerHTML=h;
- $('sous').textContent='Lecture de HEL-ISE, du journal MIHA, des demandes Heloise et des influences externes…';
+ $('sous').textContent=ETAT==='totaux'?'Chiffres de la garde (calcul du 09/12 à 21 h 08), estompés pendant la mise à jour…':ETAT==='admin'?'Recalcul des totaux en cours (flux de minuit lancé à la demande)…':'Lecture de HEL-ISE, du journal MIHA, des demandes Heloise et des influences externes…';
  $('bmeth').innerHTML=ic('info',css('--Encre'))+'Méthode';
  $('brec').innerHTML=ic('actualiser',css('--Encre'))+'Recalculer';
 }
 function bandeau(){
  const k=['Locaux existants','Surface renseignée','Remplissage des fiches','Réponses Oui à risque','Locaux RF','Changements'];
+ if(ETAT==='totaux'||ETAT==='admin'){
+  /* colBU est en mémoire depuis la garde : on garde le cadre, estompé (dataviz « Refetch keeps the frame »).
+     Valeurs du groupe au calcul du 09/12/2026 à 21 h 08 (docs/T12_journal_sharepoint.md, docs/FLUX_RECALCUL_BU.md) ;
+     « … » là où ce calcul ne donne pas la valeur. */
+  const v=[['10 212','+ 2 sans BU'],['112 539 m²',''],['15,5 %','30 261 / 195 153'],['…',''],['244','tout degré'],['…','']];
+  $('band').innerHTML=k.map((t,i)=>'<div aria-label="'+t+' : '+v[i][0]+', valeur de la garde, mise à jour en cours"><div class="k">'+t+'</div><div class="v" style="opacity:.55;color:var(--Encre);font-weight:600">'+v[i][0]+(v[i][1]?'<small style="font-size:12px;font-weight:400;color:var(--Encre2);margin-left:6px">'+v[i][1]+'</small>':'')+'</div></div>').join('');
+  return;}
  $('band').innerHTML=k.map(t=>'<div aria-label="'+t+', en attente"><div class="k">'+t+'</div><div class="v">…</div></div>').join('');
 }
 /* Squelette : sites du pôle 1 qui ont une structure dans Helora - Business Units (déjà en mémoire, colBU),
@@ -176,7 +186,7 @@ function sites(){
  h+='<div class="gh" role="presentation"><b>Pôle hospitalier</b>PO1 · 8 sites avec structure</div>';
  PO1.forEach(s=>{h+='<div class="g hr"><div><div class="l1">'+s[0]+'</div><div class="l2">'+s[1]+'</div></div>'+a+a+a+'</div>';});
  h+='<div class="g hr ot"><div style="grid-column:1/4"><div class="l1">Autres pôles</div><div class="l2">pôles 2 à 5 · 16 sites avec structure</div></div><div></div></div>';
- h+='<div class="snote">'+ic('info',css('--Encre2'),16)+'<span>Lignes tirées des Business Units, déjà chargées. À la fin : ordre par locaux existants, et CHM ajouté (absent des Business Units).</span></div>';
+ h+='<div class="snote">'+ic('info',css('--Encre2'),16)+'<span>'+(ETAT==='totaux'||ETAT==='admin'?'Valeurs par site de la garde, estompées pendant la mise à jour (absentes de nos relevés : « … » ici). 2 locaux sans BU sont signalés à part.':'Lignes tirées des Business Units, déjà chargées. À la fin : ordre par locaux existants, et CHM ajouté (absent des Business Units).')+'</span></div>';
  h+='<div class="g hr tt"><div><div class="l1">Total HELORA</div><div class="l2">calcul au chargement</div></div>'+a+a+a+'</div>';
  $('sites').innerHTML=h;
 }
@@ -216,6 +226,8 @@ const LISTES='Journal MIHA <b>0</b> ligne · demandes Heloise <b>24</b>, détail
 const QUOI='Lus : les locaux existants, et les lignes non existantes qui portent une surface, un degré RF ou l\'amiante (note « hors périmètre »).';
 function droite(){
  const enc=css('--Encre');
+ if(ETAT==='totaux'){droiteTotaux();return;}
+ if(ETAT==='admin'){droiteAdmin();return;}
  let h='<div class="dh"><h2>Groupe HELORA</h2><div class="meta">Calcul au chargement · lecture seule · 34 tranches de 2 000 numéros Item_ID, quatre à la fois</div></div>';
  const calc=ETAT==='calcul',ech=ETAT==='echec';
  h+='<button class="btn pt'+(calc||ech?' off':'')+'" style="right:16px;top:14px"'+(calc||ech?' disabled':'')+'>'+ic('arret',enc,16)+'Arrêter la lecture</button>';
@@ -236,6 +248,39 @@ function droite(){
  h+='</div>';
  h+='<div class="pieds"><div>Temps écoulé<b class="vide">compté en direct</b></div><div>Budget proposé à l\'ouverture<b>15 s, à confirmer par la mesure</b></div><div>Dernière lecture complète<b class="vide">aucune dans cette session</b></div></div>';
  h+='<div class="sr" aria-live="polite">'+(calc?'34 tranches lues, calcul en cours':ech?'Tranche 19 en échec':'14 tranches lues sur 34')+'</div>';
+ $('droite').innerHTML=h;
+}
+/* Voie principale (Anand, 21 h 02 ; colonnes MIHA_* créées à 21 h 08) : l'ouverture lit les totaux des Business Units. */
+function droiteTotaux(){
+ let h='<div class="dh"><h2>Groupe HELORA</h2><div class="meta">Totaux par étage stockés dans les Business Units · calculés chaque nuit · corrigés par MIHA à chaque écriture</div></div>';
+ h+='<div class="etapes">'+
+  etape('ok','Totaux des Business Units','<b>402</b> étages relus (13 colonnes MIHA_*) : la copie de la garde ne voit pas les corrections faites depuis.')+
+  etape('ok','Petites listes',LISTES)+
+  etape('cours','Locaux modifiés hors MIHA depuis le calcul de la nuit','Une requête sur « Modifié », colonne indexée de HEL-ISE : saisie directe dans SharePoint, NoraH V2, import.')+
+  etape('avenir','Étages concernés recalculés pour l\'affichage','Chaque étage touché est relu (une requête par étage) ; rien n\'est enregistré : le flux de minuit le fait.')+
+  etape('avenir','Sommes par bloc, site et groupe','Des additions de comptes : aucun pourcentage stocké, donc des totaux justes à chaque niveau.')+
+  '<div class="note">Un local supprimé n\'apparaît dans aucune date « Modifié ».<span class="mut">Il sort des totaux au recalcul de minuit, ou plus tôt par « Recalculer » (administrateurs).</span></div>'+
+  '</div>';
+ h+='<div class="pieds"><div>Temps écoulé<b class="vide">compté en direct</b></div><div>Budget accepté par Anand<b>15 s à l\'ouverture, 2 s ensuite</b></div><div>Totaux calculés le<b class="vide">lu dans MIHA - Paramètres</b></div></div>';
+ h+='<div class="sr" aria-live="polite">Contrôle des locaux modifiés hors MIHA en cours</div>';
+ $('droite').innerHTML=h;
+}
+/* « Recalculer » (administrateurs) lance le flux de minuit à la demande ; il travaille côté serveur et écrit son étape
+   dans MIHA - Paramètres, que l'écran relit toutes les 15 s. */
+function droiteAdmin(){
+ const enc=css('--Encre');
+ let h='<div class="dh"><h2>Recalcul des totaux</h2><div class="meta">Administrateurs · flux de minuit lancé à la demande · état relu toutes les 15 s</div></div>';
+ h+='<button class="btn pt" style="right:16px;top:14px">Masquer</button>';
+ h+='<div class="etapes">'+
+  etape('ok','Demande envoyée au flux','Le flux répond tout de suite, puis continue seul : la limite de 120 s des appels depuis Power Apps ne s\'applique pas à la suite.')+
+  etape('cours','Lecture de HEL-ISE','Toutes les lignes, par pages de 5 000 (le filtre sur « Existe ? » est refusé par SharePoint), puis tri des locaux « Oui » dans le flux.')+
+  etape('avenir','Calcul','Office Script : totaux par BU, avec la même règle que MIHA quand il corrige une ligne.')+
+  etape('avenir','Écriture','Seules les BU dont un compte a changé sont réécrites.')+
+  etape('avenir','Contrôle','Locaux répartis + locaux sans BU = locaux « Oui » ; sinon, alerte à Anand et aucun chiffre remplacé.')+
+  '<div class="note">Pendant le recalcul, le tableau garde les chiffres actuels.<span class="mut">Ils sont remplacés d\'un coup à la fin, avec la nouvelle date.</span></div>'+
+  '</div>';
+ h+='<div class="pieds"><div>Temps écoulé<b class="vide">compté en direct</b></div><div>Durée estimée du flux<b>1,5 à 4 min (EST., spécification)</b></div><div>Étape lue dans<b>MIHA - Paramètres</b></div></div>';
+ h+='<div class="sr" aria-live="polite">Recalcul des totaux : lecture de HEL-ISE en cours</div>';
  $('droite').innerHTML=h;
 }
 chrome();bandeau();sites();droite();

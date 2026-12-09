@@ -99,3 +99,6 @@ SharePoint est rare et rattrapée par le recalcul complet.
 - Anand (21 h 08) : « ne pas oublier de créer un flux powerautomate qui toutes les nuits à minuit recalcul les
   informations pour les BU. » → spécification : `docs/FLUX_RECALCUL_BU.md`.
 - Constat technique : filtrer HEL-ISE sur Existe? côté serveur est refusé (seuil de 5 000, colonne non indexée).
+
+## Arrêt (21 h 14)
+Anand : « arrête ce que tu fais pour le dashboard locaux ». T19 arrêtée : tour 2 de A et B livré, C interrompu ; rien mis sur la toile. Les totaux dans la liste BU (créés à 21 h 08) restent en place.

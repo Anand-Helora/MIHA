@@ -1,60 +1,68 @@
 {
-  "contract": "PROPOSITION.md §1.1 : tableau de bord Locaux de MIHA, niveau groupe (Power Apps canevas, PC 1366x768, sombre et clair). Structure du pilotage par hôpital de T18 : tableau des sites à gauche, détail à droite, clic sur un site = ses blocs, clic sur un bloc = la coupe existante. Tous les chiffres calculés depuis rounds/T19/data/locaux_agregats.json ; seuls les locaux Existe ? = Oui sont additionnés ; un vide n'est jamais un zéro ; n/N affiché pour la surface.",
+  "contract": "Version 2 (CONFRONTATION.md) : tableau de bord Locaux de MIHA, niveau groupe (Power Apps canevas, PC 1366x768, sombre et clair). Structure du pilotage par hôpital de T18 gardée. Remplissage selon la règle v2 de l'équipe A (19 champs + 2 liés), identique au calcul_v2.json de A. Totaux rangés par étage dans Helora - Business Units (proposition d'Anand, 21 h 02) : ouverture sans lecture de HEL-ISE, « calculé le … », Recalculer réservé aux administrateurs avec l'avancement de l'équipe C. Clic sur un site = ses blocs ; clic sur un bloc = ses étages, puis la coupe ou l'étage. CHM = Constantinople (CON), confirmé par Anand à 21 h 06.",
   "targetViewports": [
     "1366x768"
   ],
   "accessibility": {
     "status": "pass",
-    "evidence": "Contrastes WCAG mesurés (script de PROPOSITION.md §1.3) : sombre Encre 13,10:1, Encre2 7,47:1 sur Surface, 6,05:1 sur Sélection, Vide 5,93:1, Chaud 6,63:1, AT (cote, jauge) 8,38:1, Alerte (icône) 7,28:1 ; clair Encre 15,08:1, Encre2 6,58:1, Vide 5,77:1, AT 5,20:1, Alerte 5,43:1 ; étiquette « provisoire » en clair : Chaud 4,42:1 refusé, texte passé en Alerte 5,43:1. Clavier testé par Playwright : 18 tabulations jusqu'à Kennedy, Entrée ouvre Kennedy, le focus reste sur la ligne (B11, anneau 2 px), Échap revient au groupe. Plus petite cible : lignes de bloc 788 x 30 px (au-dessus de 24 px). Aucune information par la couleur seule : amiante = icône + nombre, RF = icône bouclier + nombre, « provisoire » écrit, tiret expliqué en pied de liste ; onglets role=tab aria-selected, lignes aria-pressed, panneau aria-live polite, erreur Heloise role=alert."
+    "evidence": "Contrastes WCAG mesurés : sombre Encre 13,10:1, Encre2 7,47:1, Vide 5,93:1, AT 8,38:1, Alerte 7,28:1, cases de tranche lues (texte SurAccent sur AT) 9,52:1 ; clair Encre 15,08:1, Encre2 6,58:1, Vide 5,77:1, AT 5,20:1 (cases lues, texte blanc sur AT 5,20:1), Alerte 5,43:1 ; étiquettes en texte Alerte en clair (Chaud 4,42:1 refusé en v1). Clavier testé par Playwright : 18 tabulations jusqu'à Kennedy, Entrée ouvre Kennedy, focus resté sur la ligne (v2_B11), Échap referme dans l'ordre Méthode, Données à vérifier, étages, filtre, site. Plus petite cible 788 x 30 px. Couleur jamais seule : « BU seul » écrit avec l'icône, risques en icône + nombre + couverture, tranches lues/en cours/à lire en remplissage + hachure + légende + aria-label de la grille. Rôles : lignes aria-pressed, onglets role=tab, liste des étages role=list, avancement aria-live, erreur Heloise role=alert, bouton Recalculer aria-disabled pendant le recalcul."
   },
   "responsive": {
     "status": "pass",
-    "evidence": "Cible unique fixe 1366x768 (canevas Power Apps PC, CONTEXTE.md §9 ; DECISIONS G.7 PC uniquement) : rendu vérifié à cette taille seulement, aucune autre largeur testée. Débordements de texte relevés automatiquement sur les 17 états : aucun (textes longs en points de suspension, libellé complet dans aria-label et title). Nombres et unités insécables (espaces fines)."
+    "evidence": "Cible unique fixe 1366x768 (Power Apps PC, DECISIONS G.7) : aucune autre largeur testée. Débordements de texte relevés automatiquement sur les 25 états : aucun ; libellés longs en points de suspension avec aria-label complet ; la liste des 12 données à vérifier défile dans son panneau."
   },
   "contentStates": {
     "loading": {
       "status": "pass",
-      "evidence": "B9 : structure stable, noms des sites gardés, « … » à la place des chiffres du bandeau et du tableau, barre de lecture, aucun total partiel. La progression par lots est l'objet de l'équipe C, intégrée au tour 2."
+      "evidence": "v2_B9 (lecture des 34 tranches), v2_B9b (écriture dans les 402 lignes des Business Units), v2_B9c (repli par flux) : avancement de l'équipe C ; les chiffres précédents restent affichés, grisés, avec leur date ; aucun chiffre partiel. L'ouverture du tableau, elle, n'a plus de longue lecture (totaux déjà en mémoire)."
     },
     "empty": {
       "status": "pass",
-      "evidence": "B3 : site sans local existant (Les Buissonnets, 2 200 lignes toutes « Non ») avec deux actions (ouvrir la coupe, revenir au groupe) ; B4c : site sans service ni surface (Warquignies) ; B6 et B10b : aucun changement, colonnes de risque retirées quand le champ n'est renseigné nulle part."
+      "evidence": "v2_B9d et v2_B9e : aucun total encore calculé (administrateur : « Lancer le premier recalcul » ; lecteur : explication) ; v2_B3 et v2_B3b : site sans local existant (Les Buissonnets, à lignes « Non » ; Hôtel du Nord, sans ligne dans HEL-ISE) ; v2_B2d : bloc PKG sans ligne de Business Units."
     },
     "error": {
       "status": "pass",
-      "evidence": "B9b : demandes Heloise non lues, ligne en role=alert avec Réessayer ; le reste du tableau reste affiché et à jour."
+      "evidence": "v2_B9f : demandes Heloise non lues, role=alert, Réessayer ; le reste du tableau affiché. Arrêt du recalcul : rien n'est écrit, les totaux précédents restent (message au clic sur Arrêter)."
     },
     "partial": {
       "status": "pass",
-      "evidence": "B1, B2 : surface avec n/N (7 248/10 029), « aucune surface » pour CHW et CHM, « non renseigné » pour les risques hors Jolimont, « < 0,1 % » au lieu de 0,0 % quand il y a au moins un champ, étiquette « définition provisoire » sur le remplissage ; B6 : répartition par bloc des demandes Heloise absente du relevé, dite et marquée « maquette »."
+      "evidence": "v2_B1, v2_B5 : n/N partout, « BU seul », « ≤ 0,2 % » pour la borne haute des groupes liés, couverture des risques (« réponse sur 35 des 10 029 »), « non renseigné » ; v2_B2c : totaux par étage absents du relevé, cases vides marquées « maquette »."
     },
     "success": {
       "status": "not-applicable",
-      "reason": "Écran en lecture seule : aucune action n'écrit ni n'envoie quoi que ce soit. La seule action qui aboutit, Recalculer, ramène l'état normal (B1), sans message de réussite."
+      "reason": "Pour un lecteur, écran en lecture seule. Pour un administrateur, la fin du recalcul remplace les chiffres et la date « calculé le … » : pas de message distinct, et cet état final n'est pas rendu (il est identique à v2_B1 avec une nouvelle date)."
     },
     "permission": {
-      "status": "not-applicable",
-      "reason": "Aucune frontière de droits dans cet écran : tout utilisateur de MIHA qui lit HEL-ISE voit les mêmes agrégats ; aucune donnée personnelle, aucune écriture. Si Anand restreint l'accès (direction seulement), l'état serait à concevoir au tour 2."
+      "status": "pass",
+      "evidence": "v2_B1 (lecteur) : pas de bouton Recalculer, date du calcul affichée ; v2_B9 (administrateur) : bouton « Recalcul en cours » désactivé pendant le recalcul ; v2_B9d / v2_B9e : premier recalcul proposé à l'administrateur seulement, le lecteur lit pourquoi le tableau est vide."
     }
   },
   "renderedEvidence": [
-    {"viewport": "1366x768", "artifact": "B1_groupe_sombre.png", "observation": "Groupe sans sélection : bandeau de 6 chiffres, 7 sites à locaux existants, 16 sites repliés, ligne Total active ; à droite remplissage par rubrique, 4 risques cliquables, 2 sources de changements."},
-    {"viewport": "1366x768", "artifact": "B1b_groupe_clair.png", "observation": "Même état en thème clair, étiquette « définition provisoire » lisible (texte Alerte)."},
-    {"viewport": "1366x768", "artifact": "B2_jolimont_blocs_sombre.png", "observation": "Clic sur Jolimont : 4 chiffres du site, onglets, 19 blocs par ordre alphabétique, cote des m², RF et amiante avec icône, chevron vers la coupe."},
-    {"viewport": "1366x768", "artifact": "B2b_jolimont_blocs_clair.png", "observation": "Jolimont en clair : la maquette demandée en thème clair."},
-    {"viewport": "1366x768", "artifact": "B3_site_vide_buissonnets_sombre.png", "observation": "État vide : 16 sites dépliés, Les Buissonnets choisi, explication et deux actions."},
-    {"viewport": "1366x768", "artifact": "B4_jolimont_services_sombre.png", "observation": "Surface par service : 5 plus grands sur 108 en cotes, 103 autres services (65,4 %), département non calculable dit en tête."},
-    {"viewport": "1366x768", "artifact": "B4b_tubize_services_sombre.png", "observation": "Tubize : toute la surface sous le service « 0 », signalé comme libellé à corriger."},
-    {"viewport": "1366x768", "artifact": "B4c_warquignies_services_vide.png", "observation": "Warquignies : aucun service ni surface, seul BU rempli."},
-    {"viewport": "1366x768", "artifact": "B5_kennedy_remplissage_sombre.png", "observation": "Remplissage de Kennedy par rubrique avec le compte de chaque champ, champs liés à part (Extraction cochée 892, groupe 0), champs non comptés."},
-    {"viewport": "1366x768", "artifact": "B6_jolimont_changements_sombre.png", "observation": "Changements de Jolimont : journal MIHA 0, Heloise site CHJ ou vide, répartition par bloc non disponible, marquée maquette."},
-    {"viewport": "1366x768", "artifact": "B7_risque_amiante_sombre.png", "observation": "Clic sur Amiante = Oui depuis le groupe : Jolimont filtré sur les blocs A et D, filtre retirable."},
-    {"viewport": "1366x768", "artifact": "B7b_risque_rf_clair.png", "observation": "Filtre Locaux RF en clair : A 37, D 31, PKG 1 ; PKG marqué hors coupe, sans chevron."},
-    {"viewport": "1366x768", "artifact": "B8_methode_sombre.png", "observation": "Méthode : périmètre, surface, remplissage provisoire, risques, changements, en une fenêtre fermable par Échap."},
-    {"viewport": "1366x768", "artifact": "B9_chargement_sombre.png", "observation": "Chargement : structure stable, aucun total partiel."},
-    {"viewport": "1366x768", "artifact": "B9b_heloise_non_lu_sombre.png", "observation": "Erreur partielle : Heloise non lu, Réessayer, le reste à jour."},
-    {"viewport": "1366x768", "artifact": "B10_point_entree_choix_du_pole.png", "observation": "Point d'entrée : tuile Tableau de bord active sur l'écran du choix du pôle (remplace « En préparation »), sous-entrée du rail sous Locaux."},
-    {"viewport": "1366x768", "artifact": "B10b_nivelles_blocs_sombre.png", "observation": "Nivelles : colonnes de risque retirées (champs renseignés nulle part), pied qui le dit."},
-    {"viewport": "1366x768", "artifact": "B11_clavier_kennedy_focus.png", "observation": "Clavier : focus visible sur la ligne Kennedy après Entrée."}
+    {"viewport": "1366x768", "artifact": "v2_B1_groupe_sombre.png", "observation": "Groupe, lecteur : calculé le 09/12/2026 à 20:40 ; 16,2 % (30 988/191 463) ; Constantinople CON (CHM) BU seul ; 17 sites sans local ; couverture sur chaque risque."},
+    {"viewport": "1366x768", "artifact": "v2_B1b_groupe_clair.png", "observation": "Même état en clair."},
+    {"viewport": "1366x768", "artifact": "v2_B2_jolimont_blocs_sombre.png", "observation": "Jolimont : 19,4 % (16 291/84 152), 19 blocs, clic = étages."},
+    {"viewport": "1366x768", "artifact": "v2_B2b_jolimont_blocs_clair.png", "observation": "Jolimont en clair."},
+    {"viewport": "1366x768", "artifact": "v2_B2c_jolimont_bloc_A_etages_sombre.png", "observation": "Bloc A : 12 étages N08 à S-3 des Business Units, Ouvrir la coupe ; totaux par étage absents du relevé, marqués maquette."},
+    {"viewport": "1366x768", "artifact": "v2_B2d_jolimont_bloc_PKG_hors_BU_sombre.png", "observation": "Bloc PKG : sans ligne de Business Units, ni étages ni coupe, à rattacher."},
+    {"viewport": "1366x768", "artifact": "v2_B3_site_vide_buissonnets_sombre.png", "observation": "Les Buissonnets : 3 blocs, 11 étages, aucun local existant ; lignes « Non » citées comme relevé daté."},
+    {"viewport": "1366x768", "artifact": "v2_B3b_site_vide_hotel_du_nord_sombre.png", "observation": "Hôtel du Nord : dans les Business Units, aucune ligne dans HEL-ISE."},
+    {"viewport": "1366x768", "artifact": "v2_B4_jolimont_services_sombre.png", "observation": "Surface par service avec l'étiquette « source à trancher (équipe C) »."},
+    {"viewport": "1366x768", "artifact": "v2_B5_jolimont_remplissage_sombre.png", "observation": "Règle v2 : 6 rubriques, lits et fauteuils comptés, groupes liés en borne haute « à croiser », hors score."},
+    {"viewport": "1366x768", "artifact": "v2_B5b_kennedy_remplissage_sombre.png", "observation": "Kennedy 20,9 % ; Extraction cochée sur tous les locaux, aucun groupe : à vérifier."},
+    {"viewport": "1366x768", "artifact": "v2_B6_jolimont_changements_sombre.png", "observation": "Changements de Jolimont, lus à l'ouverture."},
+    {"viewport": "1366x768", "artifact": "v2_B7_risque_amiante_sombre.png", "observation": "Filtre Amiante = Oui : blocs A et D."},
+    {"viewport": "1366x768", "artifact": "v2_B8_methode_sombre.png", "observation": "Méthode : totaux dans les Business Units, règle v2 de A, risques, changements."},
+    {"viewport": "1366x768", "artifact": "v2_B8b_donnees_a_verifier_sombre.png", "observation": "12 défauts (11 de A, plus locaux sans ligne de Business Units), chacun avec « L'écran affiche »."},
+    {"viewport": "1366x768", "artifact": "v2_B9_recalcul_lecture_admin_sombre.png", "observation": "Recalcul, lecture : 14 tranches sur 34, chiffres du 09/12 grisés."},
+    {"viewport": "1366x768", "artifact": "v2_B9b_recalcul_ecriture_admin_sombre.png", "observation": "Recalcul, écriture : 120 lignes sur 402 (état d'affichage)."},
+    {"viewport": "1366x768", "artifact": "v2_B9c_recalcul_flux_admin_sombre.png", "observation": "Recalcul par le flux (repli de C) : pas de pourcentage, 120 s."},
+    {"viewport": "1366x768", "artifact": "v2_B9d_jamais_calcule_admin_sombre.png", "observation": "Aucun total : « Lancer le premier recalcul » ; changements déjà lus."},
+    {"viewport": "1366x768", "artifact": "v2_B9e_jamais_calcule_lecteur_clair.png", "observation": "Aucun total, lecteur, en clair : explication sans bouton."},
+    {"viewport": "1366x768", "artifact": "v2_B9f_heloise_non_lu_sombre.png", "observation": "Heloise non lu : alerte et Réessayer, le reste à jour."},
+    {"viewport": "1366x768", "artifact": "v2_B10_point_entree_choix_du_pole.png", "observation": "Point d'entrée inchangé : tuile du choix du pôle et sous-entrée du rail."},
+    {"viewport": "1366x768", "artifact": "v2_B12_constantinople_blocs_sombre.png", "observation": "Constantinople CON (CHM) : blocs A, P, T avec chevron (coupe de CON)."},
+    {"viewport": "1366x768", "artifact": "v2_B12b_constantinople_bloc_T_etages_clair.png", "observation": "Bloc T de CON : 10 étages N08 à S-1, en clair."},
+    {"viewport": "1366x768", "artifact": "v2_B12c_avant_reponse_chm_hors_liste_sombre.png", "observation": "Affichage d'avant la réponse d'Anand (?chm=hors) : « CHM » hors Liste des sites, blocs hors coupe."},
+    {"viewport": "1366x768", "artifact": "v2_B11_clavier_kennedy_focus.png", "observation": "Focus clavier visible sur Kennedy après Entrée."}
   ]
 }
