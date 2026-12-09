@@ -34,12 +34,12 @@ NOUVEAUX = ('gEtageMode', 'gEtageOk', 'gHistCle', 'gHistQuand', 'gHistLire', 'gH
 
 # ---------------------------------------------------------------- lecture (délégable)
 def lire_j(k):
-    return (f"IfError(ClearCollect(colHistJ, Filter('{JOURNAL}', StartsWith(Title, {k}))); Set(gHistE1, false), "
+    return (f"IfError(ClearCollect(colHistJ, Sort(Filter('{JOURNAL}', StartsWith(Title, {k})), ID, SortOrder.Descending)); Set(gHistE1, false), "
             'Clear(colHistJ); Set(gHistE1, true))')
 
 
 def lire_d(k):
-    return (f"IfError(ClearCollect(colHistD, Filter('{HELDET}', StartsWith(Room_Number, {k}))); Set(gHistE2, false), "
+    return (f"IfError(ClearCollect(colHistD, Sort(Filter('{HELDET}', StartsWith(Room_Number, {k})), ID, SortOrder.Descending)); Set(gHistE2, false), "
             'Clear(colHistD); Set(gHistE2, true))')
 
 
@@ -75,7 +75,7 @@ PREPARE = (
     # demandes « M… » : déjà dans le journal (comme colHist de la fiche) ; V2 depuis Heloise seulement
     'Collect(colHistTmp, ForAll(Filter(colHistD, !StartsWith(ID_Request, "M")) As h, '
     "With({dn: h.Room_Name <> h.Room_Projete, ds: h.Service_Name <> h.'Service_Projeté'}, "
-    + _ligne('h', 'h.Room_Number', 'dd/mm/yyyy', H_CHAMP, H_AVANT, H_APRES, '"Demande Heloise " & h.ID_Request & " (V2)"') + ')))); '
+    + _ligne('h', 'h.Room_Number', 'dd/mm/yyyy', H_CHAMP, f'Coalesce({H_AVANT}, "vide")', f'Coalesce({H_APRES}, "vide")', '"Demande Heloise " & h.ID_Request & " (V2)"') + ')))); '
     'ClearCollect(colHistEtage, SortByColumns(colHistTmp, "Tri", SortOrder.Descending)); Clear(colHistTmp); '
     # D4 : le fil s'arrête au point de la plus ancienne ligne (colonne Fin préparée, rien par ligne)
     'If(!IsEmpty(colHistEtage), Patch(colHistEtage, Last(colHistEtage), {Fin: true}))')
