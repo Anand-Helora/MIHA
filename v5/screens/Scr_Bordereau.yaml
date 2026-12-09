@@ -245,7 +245,7 @@ Screens:
           Control: Gallery@2.15.0
           Variant: Vertical
           Properties:
-            Items: =ForAll(Sequence(Max(0, Min(24, CountRows(colBordL) - (locPage - 1) * 24))), Index(colBordL, (locPage - 1) * 24 + Value))
+            Items: =LastN(FirstN(colBordL, locPage * 24), Max(0, Min(24, CountRows(colBordL) - (locPage - 1) * 24)))
             X: =40
             Y: =196
             Width: =1286

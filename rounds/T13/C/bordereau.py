@@ -42,7 +42,7 @@ CONSTRUIT = (
     "Alerte: t.NGar > 0 && t.GarMin < Today()}))); "
     f"UpdateContext({{locPage: 1, locImpr: false, locPages: Max(1, RoundUp(CountRows(colBordL) / {R}, 0)), locEdite: Now()}})")
 
-LIGNES = f'ForAll(Sequence(Max(0, Min({R}, CountRows(colBordL) - (locPage - 1) * {R}))), Index(colBordL, (locPage - 1) * {R} + Value))'
+LIGNES = f'LastN(FirstN(colBordL, locPage * {R}), Max(0, Min({R}, CountRows(colBordL) - (locPage - 1) * {R})))'
 
 SYNTH = ('=With({n: CountRows(colElAff), nt: CountRows(colBordT), nd: CountRows(Distinct(colBordT, Disc)), '
          'ni: CountIf(colElAff, IsBlank(Marque) || IsBlank(Référence)), nx: CountIf(colElAff, !IsBlank(GarFin) && GarFin < Today()), '
