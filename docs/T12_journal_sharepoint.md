@@ -64,3 +64,5 @@ Les éléments 1 à 12 (anciens tests) n'ont pas de projet : la colonne n'exista
 - 18:03 · Personnes 3 -> 4 via la fiche (Relire, motif « Correction d'une erreur ») ; journal élément 25, Projet = 000001 (ID 1).
 - 18:04 · Personnes 4 -> 3 (restauration) ; journal élément 26, Projet = 000001. Valeur d'origine rétablie (vérifiée dans la fiche).
 - Lignes 25 et 26 à effacer avec les éléments fictifs 13 à 24.
+- 18:26 · (appli publiée) Personnes 3 -> 4, puis 18:28 · 4 -> 3 (restauration) ; journal éléments 27 et 28, avec projet. Valeur d'origine rétablie.
+- Lignes 25 à 28 à effacer avec les éléments fictifs 13 à 24.

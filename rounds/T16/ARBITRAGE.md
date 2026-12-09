@@ -53,3 +53,11 @@ montre le projet **actuel** du local.
 - Aperçu : logo décalé ; fiche 001 sans onglet Journal, 3 palettes, résumé « 28 changements · 000001 / 09/12/2026 · RECKEM Anand / phase de test » ;
   page Historique (synthèse, filtres, frise, projet par ligne) ; filtre 2025 -> 4 lignes ; fiche A4 « 4 changements sur 28 … filtres : année 2025 », page 1/1.
 - Non testé : écriture réelle d'une ligne de journal avec Projet (pas d'écriture de test faite) ; impression papier (Print()).
+
+## Corrections après le test et publication (9 décembre 2026, 18 h 10 - 18 h 30, demande d'Anand)
+- Résumé de la palette calculé une fois en fin de lecture de la fiche (gHistResume {k, t}), dans les 3 copies et dans le chemin rapide
+  du cache ; le libellé et l'AccessibleLabel ne font plus d'appel à LargeurTexte. Générateur : tools/miha_t16.py (resume_unique, rounds/T16/F/fix_resume.json).
+- Message « n changement(s) écrit(s)… » effacé quand on quitte la fiche par une des trois palettes (Set(gMsg, "")).
+- Mesures : dans l'aperçu Studio (après une journée de collages), étage 13 à 43 s de blocage, fiche 6 à 13 s : Studio lui-même, la lecture
+  d'étage en cache bloquait autant. Dans l'appli publiée : étage lu en 856 ms, première fiche prête en ~5 s, écriture + retour à la fiche ~4-5 s.
+- Publiée le 9/12/2026 à 18:24 (demande d'Anand, 18:06). Vérificateur : 48 avertissements de délégation, aucune erreur.
