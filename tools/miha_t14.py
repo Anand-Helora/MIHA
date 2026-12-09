@@ -16,8 +16,20 @@ if __name__ == '__main__':
     en = O.formules(M.formulas())
     open(f'{OUT}/App.Formulas.en.pfx', 'w').write(en)
     open(f'{OUT}/App.Formulas.fr.pfx', 'w').write(T.to_fr(en))
+    import yaml
+    def bloc(y):
+        """Une formule sur une ligne qui contient ': ' ou ' #' n'est pas un scalaire YAML valide : on la passe en bloc |-."""
+        out = []
+        for l in y.split('\n'):
+            m = re.match(r'^(\s+)([A-Za-z]+): (=.*)$', l)
+            if m and (': ' in m.group(3) or ' #' in m.group(3)):
+                out += [f'{m.group(1)}{m.group(2)}: |-', f'{m.group(1)}  {m.group(3)}']
+            else:
+                out.append(l)
+        return '\n'.join(out)
     for nom, y in M.ecrans():
-        y2 = O.ecran(nom, y)
+        y2 = bloc(O.ecran(nom, y))
+        yaml.safe_load(y2)
         open(f'{OUT}/screens/{nom}.yaml', 'w').write(y2)
         ko = [x[:80] for x in A._formules(y2) if check(x) != 'ok']
         print(nom, 'modifié' if y2 != y else 'identique', y2.count('Control:'), len(y2), ko[:2])
