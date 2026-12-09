@@ -66,3 +66,12 @@ Les éléments 1 à 12 (anciens tests) n'ont pas de projet : la colonne n'exista
 - Lignes 25 et 26 à effacer avec les éléments fictifs 13 à 24.
 - 18:26 · (appli publiée) Personnes 3 -> 4, puis 18:28 · 4 -> 3 (restauration) ; journal éléments 27 et 28, avec projet. Valeur d'origine rétablie.
 - Lignes 25 à 28 à effacer avec les éléments fictifs 13 à 24.
+
+## Nettoyage des tests (9 décembre 2026, 18 h 32, demande d'Anand)
+Envoyés à la corbeille du site (récupérables 93 jours, onglet Corbeille du site masterplan) :
+- « MIHA - Journal des locaux » : éléments 1 à 28 (tous des tests sur CHJ/A/N00/001 et 002) ; la liste est vide.
+- « Heloise - Room Change Request » : 60 (M0060), 61 (M0061) [tests T12], 62 (0101), 63 (0102) [historique fictif].
+- « Heloise - Room Change Request Details » : 57, 58 [tests T12], 59, 60 [historique fictif].
+Conservés : demandes 58 (0023) et 59 (0024) du 8/12 et détails 55, 56 et antérieurs, qui ne viennent pas de nos tests.
+Valeurs des locaux de test (HEL-ISE 001 et 002, influences) : déjà rétablies après chaque test (voir plus haut).
+Gardé : la colonne Projet du journal (elle sert à l'appli).
