@@ -236,7 +236,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =If(!gInflLu, "Lecture du référentiel RGIE…", locEdit, "Modification : cliquez une famille, puis choisissez sa valeur dans la fiche de droite.", CountIf(colInflAff, Saisi) = 0, "Aucune influence encodée : « Modifier », puis « Valeur normale pour les familles non encodées » ou famille par famille.", "Cliquez une famille pour voir ses valeurs, leurs conditions et des exemples.")
+              =If(!gInflLu, "Lecture du référentiel RGIE…", locEdit, "Modification : cliquez une famille, puis choisissez sa valeur dans la fiche de droite.", CountIf(colInflAff, Saisi) = 0, "Aucune influence encodée : « Modifier », puis « Valeur normale pour les familles non encodées » ou famille par famille.", "Lecture seule. Pour changer une valeur : « Modifier », puis cliquez la famille.")
             X: =88
             Y: =150
             Width: =1246
@@ -381,9 +381,9 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =UpdateContext({locFam: ThisItem.Fam, locVal: With({x: If(locEdit, ThisItem.eRef, ThisItem.RefID)}, If(x = 0, First(Sort(Filter(colRefInfl, CodeFamille = ThisItem.Fam && EstValeurNormale.Value = "Oui"), Value(OrdreAffichage))).ID, x))})
+                    =If(locEdit, UpdateContext({locFam: ThisItem.Fam, locVal: With({x: ThisItem.eRef}, If(x = 0, First(Sort(Filter(colRefInfl, CodeFamille = ThisItem.Fam && EstValeurNormale.Value = "Oui"), Value(OrdreAffichage))).ID, x))}))
                   AccessibleLabel: |-
-                    =ThisItem.Fam & ", " & ThisItem.Lib & ", " & Coalesce(If(locEdit, If(ThisItem.eRef = 0, "", ThisItem.eCode & " · " & ThisItem.eVal), If(ThisItem.Saisi, ThisItem.Code & " · " & ThisItem.Val, "")), "non encodée") & If(If(locEdit, ThisItem.eRef <> 0 && !ThisItem.eNormal, ThisItem.Saisi && !ThisItem.Normal), ", hors valeur normale", "") & If(locEdit && ThisItem.eRef <> ThisItem.RefID, ", modifiée", "") & ". Voir les valeurs"
+                    =ThisItem.Fam & ", " & ThisItem.Lib & ", " & Coalesce(If(locEdit, If(ThisItem.eRef = 0, "", ThisItem.eCode & " · " & ThisItem.eVal), If(ThisItem.Saisi, ThisItem.Code & " · " & ThisItem.Val, "")), "non encodée") & If(If(locEdit, ThisItem.eRef <> 0 && !ThisItem.eNormal, ThisItem.Saisi && !ThisItem.Normal), ", hors valeur normale", "") & If(locEdit && ThisItem.eRef <> ThisItem.RefID, ", modifiée", "") & If(locEdit, ". Choisir sa valeur", "")
                   TabIndex: =0
                   BorderThickness: =0
       - inf_rectFeuille:

@@ -81,8 +81,8 @@ RUBRIQUES = [
         ('amiante', 'Amiante', 'ouinon', 'ouinon', True, 'Amiante', ''),
         ('dang', 'Produits dangereux', 'ouinon', 'ouinon', True, "'Produit Dangereux?'", ''),
         ('rx', 'RX', 'ouinon', 'ouinon', True, "'RX?'", ''),
-        ('ctrl', 'Contrôlé', 'ouinon', 'ouinon', True, "'Contrôlé?'", ''),
-        ('surv', 'Surveillé', 'ouinon', 'ouinon', True, "'Surveillé?'", '')]),
+        ('ctrl', "Contrôle d'accès", 'ouinon', 'ouinon', True, "'Contrôlé?'", ''),
+        ('surv', 'Intrusion', 'ouinon', 'ouinon', True, "'Surveillé?'", '')]),
     (3, 'r_projet', 'Projet', [
         ('pid', 'Projet · N° FM', 'lecture', 'lecture', False, 'l.Project_Info.Value & If(IsBlank(pr.NumFM), "", " · " & pr.NumFM)', ''),
         ('pstat', 'Statut', 'lecture', 'lecture', False, 'pr.Statut.Value', ''),
@@ -338,7 +338,7 @@ def scr_local():
         {f'{P}_lblVueJournal': lbl('="Journal · " & CountRows(colHist)', 568, 150, 114, 38, 11, '=If(locVue = "journal", gPal.Encre, gPal.Encre2)',
                                    '=If(locVue = "journal", FontWeight.Semibold, FontWeight.Normal)')},
         {f'{P}_rectOnglet': rect('If(locVue = "journal", 556, 320)', 186, 'If(locVue = "journal", 130, 230)', 2, '=gPal.AccentTexte')},
-        {f'{P}_lblNote': lbl('=If(locEdit, "Modification : les champs à cadenas restent figés", locVue = "journal", "Journal MIHA et demandes Heloise de V2", '
+        {f'{P}_lblNote': lbl('=If(locEdit, "Bascule en pointillés : non renseigné. Clic : Oui, puis Non, puis vide. Cadenas : figé.", locVue = "journal", "Journal MIHA et demandes Heloise de V2", '
                              '"« à compléter » : vide dans HEL-ISE · cadenas : figé")', 694, 150, 296, 38, 10, '=If(locEdit, gPal.Chaud, gPal.Encre2)',
                              Align='=Align.Right', Visible='=IsEmpty(colJournalAttente) || locEdit')},
         {f'{P}_lblRejouer': lbl('="Réécrire le journal (" & CountRows(colJournalAttente) & ")"', 760, 150, 230, 38, 11, '=gPal.Chaud', Underline='=true',
@@ -389,9 +389,9 @@ def scr_influences():
     normale1 = 'First(Sort(Filter(colRefInfl, CodeFamille = ThisItem.Fam && EstValeurNormale.Value = "Oui"), Value(OrdreAffichage))).ID'
     ligne_tpl = [
         {f'{P}_btnLigne': bouton(0, 0, 'Parent.TemplateWidth', 32,
-                                 f'=UpdateContext({{locFam: ThisItem.Fam, locVal: With({{x: If(locEdit, ThisItem.eRef, ThisItem.RefID)}}, If(x = 0, {normale1}, x))}})',
+                                 f'=If(locEdit, UpdateContext({{locFam: ThisItem.Fam, locVal: With({{x: ThisItem.eRef}}, If(x = 0, {normale1}, x))}}))',
                                  f'=ThisItem.Fam & ", " & ThisItem.Lib & ", " & Coalesce({valeur}, "non encodée") & If({hors}, ", hors valeur normale", "") & '
-                                 f'If({modif}, ", modifiée", "") & ". Voir les valeurs"')},
+                                 f'If({modif}, ", modifiée", "") & If(locEdit, ". Choisir sa valeur", "")')},
         {f'{P}_rectLSep': rect(0, 0, 'Parent.TemplateWidth', 1, f'=If({prem}, gPal.TraitFort, gPal.Ligne)')},
         {f'{P}_lblDom': lbl('=ThisItem.Dom', 15, 0, 150, 32, 10, '=gPal.Encre2', '=FontWeight.Semibold', Visible=f'={prem} && IsBlank(locFam)', Wrap='=false')},
         {f'{P}_rectHors': rect('If(IsBlank(locFam), 172, 4)', 6, 3, 20, '=gPal.Chaud', Visible=f'={hors} || {modif}')},
@@ -445,7 +445,7 @@ def scr_influences():
         {f'{P}_rectListe': rect(72, 144, 1278, 608, '=gPal.Surface', BorderColor='=gPal.Trait', BorderThickness='=1')},
         {f'{P}_lblAide': lbl('=If(!gInflLu, "Lecture du référentiel RGIE…", locEdit, "Modification : cliquez une famille, puis choisissez sa valeur dans la fiche de droite.", '
                              'CountIf(colInflAff, Saisi) = 0, "Aucune influence encodée : « Modifier », puis « Valeur normale pour les familles non encodées » ou famille par famille.", '
-                             '"Cliquez une famille pour voir ses valeurs, leurs conditions et des exemples.")', 88, 150, 1246, 32, 10,
+                             '"Lecture seule. Pour changer une valeur : « Modifier », puis cliquez la famille.")', 88, 150, 1246, 32, 10,
                              '=If(locEdit, gPal.Chaud, gPal.Encre2)')},
         {f'{P}_galFam': C('Gallery@2.15.0', {'Items': '=SortByColumns(colInflAff, "ODom", SortOrder.Ascending, "OFam", SortOrder.Ascending)',
                                              'X': '=73', 'Y': '=184', 'Width': '=1276', 'Height': '=544', 'TemplateSize': '=32', 'TemplatePadding': '=0',

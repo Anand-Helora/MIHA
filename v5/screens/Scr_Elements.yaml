@@ -1544,3 +1544,60 @@ Screens:
                     =ThisItem.Titre & If(ThisItem.Cle = gNav.Metier, ", métier actuel", If(ThisItem.Pret, "", ", en préparation"))
                   TabIndex: =0
                   BorderThickness: =0
+      - ele_fondListing:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1178
+            Y: =74
+            Width: =156
+            Height: =40
+            Fill: =gPal.Transparent
+            BorderColor: =gPal.Bouton
+            BorderThickness: =1
+            Visible: =!IsEmpty(colElAff)
+      - ele_imgListing:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoSvg("rapports", gPal.HxAccentTexte, false)
+            X: =1192
+            Y: =86
+            Width: =16
+            Height: =16
+            ImagePosition: =ImagePosition.Fit
+            Visible: =!IsEmpty(colElAff)
+      - ele_lblListing:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Listing A4"
+            X: =1216
+            Y: =74
+            Width: =110
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Visible: =!IsEmpty(colElAff)
+            Wrap: =false
+      - ele_btnListing:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1178
+            Y: =74
+            Width: =156
+            Height: =40
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: =Navigate(Scr_Bordereau, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="Listing A4 : bordereau imprimable des éléments du local"
+            TabIndex: =0
+            BorderThickness: =0
+            Visible: =!IsEmpty(colElAff)

@@ -8,6 +8,8 @@ import miha
 import miha_t12 as T
 import a_t13 as A
 import t13b as B
+sys.path.insert(0, '/home/claude/norah/rounds/T13/C')
+import bordereau as BO
 from fxcheck import check
 
 OUT = '/home/claude/norah/v5'
@@ -31,10 +33,11 @@ def formulas():
 def ecrans():
     co = B.scr_coupe_b()[0]
     el = B.scr_elements()
+    el['Children'] += BO.bouton_listing()
     return [('Scr_Garde', T.scr_garde()), ('Scr_Pole', T.scr_pole()), ('Scr_Site', T.scr_site()),
             ('Scr_Coupe', miha.emit_screen('Scr_Coupe', co)), ('Scr_Etage', T.scr_etage()),
             ('Scr_Local', A.scr_local()), ('Scr_Influences', A.scr_influences()), ('Scr_Relire', A.scr_relire()),
-            ('Scr_Elements', miha.emit_screen('Scr_Elements', el)), ('Scr_Utilisation', T.scr_utilisation())]
+            ('Scr_Elements', miha.emit_screen('Scr_Elements', el)), ('Scr_Utilisation', T.scr_utilisation()), ('Scr_Bordereau', BO.scr_bordereau())]
 
 
 if __name__ == '__main__':
