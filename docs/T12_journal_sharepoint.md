@@ -59,3 +59,8 @@ Pour effacer : supprimer ces 16 éléments. Source : rounds/T15/A/historique_001
 | 16 h 50 | Colonne « Projet » ajoutée à « MIHA - Journal des locaux » | Recherche (lookup) vers « Liste des projets » (ID 48bd01e4-f0bb-4303-9608-c56fe1627457), champ affiché Title (n° 000001…), même cible que HEL-ISE.Project_Info ; nom interne Projet, ID e2d21791-6a06-4222-8afc-f0afe154a7b8 ; ajoutée à la vue par défaut | Supprimer la colonne (aucune autre liste n'y renvoie) |
 | 16 h 51 | Projet = 000001 (ID 1) sur les éléments 13 à 24 (historique fictif de CHJ/A/N00/001) | données de test, à effacer avec ces éléments | supprimés avec les éléments 13 à 24 |
 Les éléments 1 à 12 (anciens tests) n'ont pas de projet : la colonne n'existait pas.
+
+## Test T16 de l'écriture du projet (9 décembre 2026, 18 h 03 - 18 h 04), local de test CHJ/A/N00/001 (HEL-ISE ID 171)
+- 18:03 · Personnes 3 -> 4 via la fiche (Relire, motif « Correction d'une erreur ») ; journal élément 25, Projet = 000001 (ID 1).
+- 18:04 · Personnes 4 -> 3 (restauration) ; journal élément 26, Projet = 000001. Valeur d'origine rétablie (vérifiée dans la fiche).
+- Lignes 25 et 26 à effacer avec les éléments fictifs 13 à 24.
