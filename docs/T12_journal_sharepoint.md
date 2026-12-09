@@ -45,3 +45,10 @@ Pour effacer toute trace des tests : supprimer les éléments 60 et 61 de la dem
 - ~07:37 · HEL-ISE CHJ/A/N00/001 · Personnes 4 → 3 (restauration) ; ligne journal MIHA créée. Valeur d'origine rétablie.
 - ~07:39 · influences CHJ/A/N00/001 · AA : AA4 Tempéré → AA5 Chaud (test écran Influences) ; ligne journal MIHA créée.
 - ~07:41 · influences CHJ/A/N00/001 · AA : AA5 → AA4 Tempéré (restauration) ; ligne journal MIHA créée. Valeur d'origine rétablie.
+
+## T15 — historique fictif de CHJ/A/N00/001 (9/12/2026, 14 h 30), à effacer après le test d'Anand
+Écrit par REST (création puis ValidateUpdateListItem pour dater « Créé » et « Modifié » dans le passé). Auteur : Anand.
+- MIHA - Journal des locaux : éléments 13 à 24 (12 lignes, mars 2023 à mars 2026).
+- Heloise - Room Change Request : éléments 62 (« 0101 ») et 63 (« 0102 »).
+- Heloise - Room Change Request Details : éléments 59 (0101) et 60 (0102).
+Pour effacer : supprimer ces 16 éléments. Source : rounds/T15/A/historique_001.json.
