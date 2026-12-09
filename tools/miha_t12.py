@@ -179,6 +179,10 @@ CIBLE = [
     'Refus("Le bloc " & bl.Bloc & " de " & site & " va de " & CodeEtage(bl.RangMin) & " à " & CodeEtage(bl.RangMax) & "."), '
     '{Ok: true, Pole: pole, Site: site, SiteId: sid, Bloc: bl.Bloc, Etage: Coalesce(e, If(bl.RangMin <= 0 && bl.RangMax >= 0, "N00", CodeEtage(bl.RangMax))), '
     'Local: If(IsBlank(m.l), "", NumLocal(m.l)), Msg: ""}))))))))));',
+    'SansAccent(t: Text): Text = Substitute(Substitute(Substitute(Substitute(Substitute(Substitute(Substitute(Substitute(Substitute(Substitute(Substitute(Substitute(Lower(t), "é", "e"), "è", "e"), "ê", "e"), "ë", "e"), "à", "a"), "â", "a"), "î", "i"), "ï", "i"), "ô", "o"), "û", "u"), "ù", "u"), "ç", "c");',
+    'TRech := Type({Site: Text, Q: Text});',
+    'RechCle(s: Text, nav: TNav): TRech = With({t: Split(Trim(s), " ")}, With({sx: If(CountRows(t) > 1, LookUp(colSites, Upper(Nom) = Upper(First(t).Value) && Statut.Value = "Actif"))}, '
+    'If(IsBlank(sx), {Site: nav.Site, Q: SansAccent(Trim(s))}, {Site: sx.Nom, Q: SansAccent(Trim(Mid(Trim(s), Len(First(t).Value) + 1)))})));',
     'Emblemes = Table(\n  ' + ',\n  '.join('{k: %s, d: %s, a: %s}' % (fx_str(k), fx_str(d), fx_str(a)) for k, t, d, a in EMBLEMES) + '\n);',
     'EmblemeSvg(cle: Text, trait: Text, accent: Text): Text = With({e: LookUp(Emblemes, k = cle)}, "data:image/svg+xml;utf8," & EncodeUrl('
     '"<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke-width=\'1.5\' stroke-linecap=\'round\' stroke-linejoin=\'round\'>" & '
@@ -252,17 +256,38 @@ def entete(P, fil):
                                                 HoverFill='=gPal.MarqueSurvol', PressedFill='=gPal.MarqueAppui', FocusedBorderColor='=gPal.Blanc')})
     xs = 1230 - 12 - 300
     nav = ('If(IsBlank(c.Bloc) || gNav.Metier <> "locaux", ' + aller(P, 'coupe') + ', IsBlank(c.Local), ' + aller(P, 'etage') + ', ' + aller(P, 'local') + ')')
-    rch = (f'=If(IsBlank(Trim(Self.Text)), false, With({{c: Cible(Self.Text, gNav)}}, If(!c.Ok, Set(gMsg, c.Msg), '
-           'Set(gNav, Patch(gNav, {Pole: c.Pole, Site: c.Site, SiteId: c.SiteId, Bloc: c.Bloc, Etage: c.Etage, Local: c.Local})); Set(gMsg, ""); '
+    idx = "'MIHA - Index de recherche'"
+    texte = ('With({k: RechCle(Self.Text, gNav)}, If(Len(k.Q) < 2, Set(gMsg, c.Msg), '
+             'If(!IsBlank(k.Site) && IsBlank(LookUp(colIdxLus, Value = k.Site)), '
+             f'IfError(Collect(colIdx, Filter({idx}, Site = k.Site && Lot = 1)); Collect(colIdx, Filter({idx}, Site = k.Site && Lot = 2)); Collect(colIdxLus, {{Value: k.Site}}); true, '
+             'Set(gMsg, "L\'index de recherche n\'a pas pu être lu."))); '
+             'If(IsBlank(k.Site) && IsBlank(LookUp(colIdxLus, Value = "*")), '
+             f'IfError(ClearCollect(colIdxServ, Filter({idx}, Nature = "Service")); Collect(colIdxLus, {{Value: "*"}}); true, '
+             'Set(gMsg, "L\'index de recherche n\'a pas pu être lu."))); '
+             'Set(gRech, k); '
+             'ClearCollect(colRech, FirstN(Sort(With({w: Filter(Split(k.Q, " "), !IsBlank(Value))}, '
+             'Filter(If(IsBlank(k.Site), colIdxServ, Filter(colIdx, Site = k.Site)), CountRows(Filter(w, !(Value in SansAccent(Valeur)))) = 0)), '
+             'If(Nature = "Service", 0, 1000000) - N), 40)); '
+             'If(IsEmpty(colRech), Set(gMsg, "Rien trouvé pour « " & k.Q & " »" & If(IsBlank(k.Site), '
+             '" dans les services. Pour chercher aussi dans les noms de locaux, commencez par le site : CHN chambre.", '
+             '" à " & k.Site & ". Essayez un autre mot, ou A +1, CHJ/A/N00/013.")), Set(gMsg, ""))))')
+    rch = (f'=If(IsBlank(Trim(Self.Text)), false, With({{c: Cible(Self.Text, gNav)}}, If(!c.Ok, ' + texte + ', '
+           'Clear(colRech); Set(gNav, Patch(gNav, {Pole: c.Pole, Site: c.Site, SiteId: c.SiteId, Bloc: c.Bloc, Etage: c.Etage, Local: c.Local})); Set(gMsg, ""); '
            f'Reset({P}_txtAller); ' + nav + ')))')
-    indice = (f'=With({{c: Cible({P}_txtAller.Text, gNav)}}, If(c.Ok, "Entrée : " & NomCourt(LookUp(colSites, ID = c.SiteId, \'nom complèt\')) & '
-              'If(IsBlank(c.Bloc), ", coupe du site", " · Bloc " & c.Bloc & " · " & c.Etage & If(IsBlank(c.Local), "", " · local " & c.Local)), c.Msg))')
+    choisir = ('=With({r: ThisItem, sx: LookUp(colSites, Nom = ThisItem.Site && Statut.Value = "Actif")}, '
+               'Set(gNav, Patch(gNav, {Metier: "locaux", Pole: sx.Pôle.Value, Site: r.Site, SiteId: sx.ID, Bloc: r.Bloc, Etage: r.Etage, Local: ""})); '
+               'Set(gFiltre, {Nature: r.Nature, Valeur: r.Valeur}); Set(gMsg, ""); Clear(colRech); '
+               f'Reset({P}_txtAller); ' + aller(P, 'etage') + ')')
+    indice = (f'=With({{c: Cible({P}_txtAller.Text, gNav), k: RechCle({P}_txtAller.Text, gNav)}}, If(c.Ok, "Entrée : " & NomCourt(LookUp(colSites, ID = c.SiteId, \'nom complèt\')) & '
+              'If(IsBlank(c.Bloc), ", coupe du site", " · Bloc " & c.Bloc & " · " & c.Etage & If(IsBlank(c.Local), "", " · local " & c.Local)), '
+              'Len(k.Q) >= 2, "Entrée : chercher « " & k.Q & " » " & If(IsBlank(k.Site), "dans les services de tous les sites", "à " & k.Site & ", services et noms de locaux"), c.Msg))')
+    ind_ok = f'Cible({P}_txtAller.Text, gNav).Ok || Len(RechCle({P}_txtAller.Text, gNav).Q) >= 2'
     ch += [
         {f'{P}_txtAller': C('Classic/TextInput@2.3.2', {
-            'X': f'={xs}', 'Y': '=10', 'Width': '=300', 'Height': '=36', 'Default': '=""', 'HintText': '="Aller à : A +1, A/01/12, CHJ/A/N00/013"',
+            'X': f'={xs}', 'Y': '=10', 'Width': '=300', 'Height': '=36', 'Default': '=""', 'HintText': '="Aller à : A +1, CHN reva, CHJ/A/N00/013"',
             'Font': FONT, 'Size': '=11', 'Fill': '=gPal.Champ', 'Color': '=gPal.ChampTexte', 'BorderColor': '=gPal.Champ', 'BorderThickness': '=0',
             'FocusedBorderColor': '=gPal.Blanc', 'FocusedBorderThickness': '=2', 'PaddingLeft': '=36',
-            'AccessibleLabel': '="Aller à un site, un étage ou un local. Exemples : A +1, A/01/12, 12, CHJ/A/N00/013"', 'OnChange': rch})},
+            'AccessibleLabel': '="Aller à un site, un étage ou un local, ou chercher un service ou un nom de local. Exemples : A +1, A/01/12, CHN reva, CHJ/A/N00/013"', 'OnChange': rch})},
         {f'{P}_imgLoupe': img('=IcoSvg("recherche", gPal.HxDiscret, false)', xs + 10, 19, 18, 18)},
         {f'{P}_btnTheme': bouton(1230, 8, 128, 40, '=Set(gSombre, !gSombre); Set(gPal, If(gSombre, PalSombre, PalClair))',
                                  '=If(gSombre, "Thème vert sombre actif. Passer au thème clair", "Thème clair actif. Passer au thème vert sombre")',
@@ -272,11 +297,41 @@ def entete(P, fil):
         {f'{P}_lblTheme': lbl('=If(gSombre, "Thème clair", "Vert sombre")', 1268, 8, 86, 40, 11, '=gPal.Blanc')},
         # indice sous le champ : l'interprétation avant Entrée
         {f'{P}_rectIndice': rect(xs, 52, 300, 34, '=gPal.Surface', BorderColor='=gPal.TraitFort', BorderThickness='=1',
-                                 Visible=f'=!IsBlank(Trim({P}_txtAller.Text))')},
-        {f'{P}_lblIndice': lbl(indice, xs + 12, 52, 284, 34, 10, f'=If(Cible({P}_txtAller.Text, gNav).Ok, gPal.Encre, gPal.Chaud)',
-                               Visible=f'=!IsBlank(Trim({P}_txtAller.Text))', Live='=Live.Polite')},
-    ]
+                                 Visible=f'=!IsBlank(Trim({P}_txtAller.Text)) && IsEmpty(colRech)')},
+        {f'{P}_lblIndice': lbl(indice, xs + 12, 52, 284, 34, 10, f'=If({ind_ok}, gPal.Encre, gPal.Chaud)',
+                               Visible=f'=!IsBlank(Trim({P}_txtAller.Text)) && IsEmpty(colRech)', Live='=Live.Polite')},
+    ] + resultats(P, choisir)
     return ch
+
+
+def resultats(P, choisir):
+    """Résultats de la recherche libre (index des services et noms de locaux), sous le champ « Aller à »."""
+    x, w = 838, 520
+    vis = '=!IsEmpty(colRech)'
+    tpl = [
+        {f'{P}_btnRes': bouton(0, 0, 'Parent.TemplateWidth', 46, choisir,
+                               '=ThisItem.Valeur & ", " & If(ThisItem.Nature = "Service", "service", "nom de local") & ", " & ThisItem.Site & " bloc " & ThisItem.Bloc & " " & '
+                               'EtageHumain(ThisItem.Etage) & ", " & ThisItem.N & If(ThisItem.N > 1, " locaux", " local") & ". Ouvrir l\'étage filtré"',
+                               HoverFill='=gPal.Voile', PressedFill='=gPal.VoileAppui')},
+        {f'{P}_rectResSep': rect(12, 0, 'Parent.TemplateWidth - 24', 1, '=gPal.Trait')},
+        {f'{P}_lblResV': lbl('=ThisItem.Valeur', 16, 4, 'Parent.TemplateWidth - 140', 22, 12, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false')},
+        {f'{P}_lblResT': lbl('=If(ThisItem.Nature = "Service", "Service", "Nom de local")', 'Parent.TemplateWidth - 120', 4, 104, 22, 10,
+                             '=If(ThisItem.Nature = "Service", gPal.AccentTexte, gPal.Encre2)', Align='=Align.Right')},
+        {f'{P}_lblResL': lbl('=ThisItem.Site & " · Bloc " & ThisItem.Bloc & " · " & ThisItem.Etage & " (" & EtageHumain(ThisItem.Etage) & ") · " & ThisItem.N & '
+                             'If(ThisItem.N > 1, " locaux", " local") & If(Coalesce(ThisItem.M2, 0) > 0, " · " & NbFr(Round(ThisItem.M2, 0)) & " m²", "")',
+                             16, 24, 'Parent.TemplateWidth - 32', 20, 10, '=gPal.Encre2', Wrap='=false')},
+    ]
+    return [
+        {f'{P}_rectRes': rect(x, 52, w, 'Min(8, CountRows(colRech)) * 46 + 44', '=gPal.Surface', BorderColor='=gPal.TraitFort', BorderThickness='=1', Visible=vis)},
+        {f'{P}_lblResTitre': lbl('=CountRows(colRech) & If(CountRows(colRech) >= 40, " premiers", "") & If(CountRows(colRech) > 1, " résultats", " résultat") & " pour « " & gRech.Q & " »" & '
+                                 'If(IsBlank(gRech.Site), " · services de tous les sites", " · " & gRech.Site)',
+                                 x + 16, 52, w - 110, 40, 11, '=gPal.Encre', '=FontWeight.Semibold', Visible=vis, Wrap='=false', Live='=Live.Polite')},
+        {f'{P}_lblResFermer': lbl('="Fermer"', x + w - 86, 52, 70, 40, 11, '=gPal.AccentTexte', Underline='=true', Align='=Align.Right', Visible=vis,
+                                  OnSelect='=Clear(colRech)', TabIndex='=0')},
+        {f'{P}_galRes': C('Gallery@2.15.0', {'Items': '=colRech', 'X': f'={x}', 'Y': '=94', 'Width': f'={w}', 'Height': '=Min(8, CountRows(colRech)) * 46',
+                                             'TemplateSize': '=46', 'TemplatePadding': '=0', 'ShowScrollbar': '=true', 'Fill': '=gPal.Transparent',
+                                             'BorderThickness': '=0', 'Visible': vis, 'AccessibleLabel': '="Résultats de la recherche"'}, tpl, 'Vertical')},
+    ]
 
 
 def choix_metier(dialogue):
@@ -650,6 +705,10 @@ def carte_plan(P, x, y, w, h_img):
     ]
 
 
+# filtre posé par un résultat de recherche (service ou nom de local) à l'ouverture de l'étage
+FILTRE_RECH = ('If(!IsBlank(gFiltre.Valeur), If(gFiltre.Nature = "Service", UpdateContext({locService: gFiltre.Valeur, locNom: ""}), '
+               'UpdateContext({locService: Blank(), locNom: gFiltre.Valeur})); Reset(eta_txtFiltre); Set(gFiltre, Blank()))')
+
 # ---------------------------------------------------------------- Scr_Etage : liste des locaux, plan, services
 def scr_etage():
     P = 'eta'
@@ -748,7 +807,7 @@ def scr_etage():
                                BorderColor='=If(locSel, gPal.AccentTexte, gPal.Bouton)', BorderThickness='=1')},
         {f'{P}_lblSel': lbl('=If(locSel, "Terminer", "Sélectionner")', 592, 164, 112, 36, 11, '=gPal.Encre', Align='=Align.Center')},
         {f'{P}_txtFiltre': C('Classic/TextInput@2.3.2', {
-            'X': '=714', 'Y': '=164', 'Width': '=236', 'Height': '=36', 'Default': '=""', 'HintText': '="Filtrer : numéro, nom, service"', 'Font': FONT, 'Size': '=11',
+            'X': '=714', 'Y': '=164', 'Width': '=236', 'Height': '=36', 'Default': '=Coalesce(locNom, "")', 'HintText': '="Filtrer : numéro, nom, service"', 'Font': FONT, 'Size': '=11',
             'Fill': '=gPal.Fond', 'Color': '=gPal.Encre', 'BorderColor': '=gPal.Bouton', 'BorderThickness': '=1',
             'FocusedBorderColor': '=gPal.Focus', 'FocusedBorderThickness': '=2', 'PaddingLeft': '=12', 'DelayOutput': '=true',
             'AccessibleLabel': '="Filtrer les locaux de l\'étage"'})},
@@ -782,13 +841,13 @@ def scr_etage():
                                                   'TemplatePadding': '=0', 'ShowScrollbar': '=true', 'Fill': '=gPal.Transparent', 'BorderThickness': '=0',
                                                   'AccessibleLabel': '="Services de l\'étage, par surface décroissante"'}, serv_tpl, 'Vertical')},
         {f'{P}_btnCharger': lbl('=""', 0, 0, 1, 1, 8, '=gPal.Transparent', OnSelect=charge_etage())},
-        {f'{P}_btnVoir': lbl('=""', 1, 0, 1, 1, 8, '=gPal.Transparent', OnSelect=voir_etage(P))},
+        {f'{P}_btnVoir': lbl('=""', 1, 0, 1, 1, 8, '=gPal.Transparent', OnSelect=voir_etage(P) + '; ' + FILTRE_RECH)},
     ] + statut(P, 32, 76) + entete(P, [(f'{METIER}.Titre', '=Navigate(Scr_Pole, ScreenTransition.None)'),
                                        (POLE_NOM, '=Navigate(Scr_Site, ScreenTransition.None)'),
                                        (SITE_NOM, '=Navigate(Scr_Coupe, ScreenTransition.None)'),
                                        ('"Bloc " & gNav.Bloc & " · " & gNav.Etage', None)]) \
         + rail(P, 'true', True) + dialogue(P, 'If(gNav.Metier <> "locaux", Navigate(Scr_Coupe, ScreenTransition.None))')
-    vis = ecran_vis('Set(gRail, false); Set(gDlgMetier, Blank()); UpdateContext({locService: Blank(), locSel: false}); Clear(colSel)', voir_etage(P)[1:])
+    vis = ecran_vis('Set(gRail, false); Set(gDlgMetier, Blank()); UpdateContext({locService: Blank(), locSel: false, locNom: ""}); Clear(colSel)', voir_etage(P)[1:], FILTRE_RECH)
     return emit_screen('Scr_Etage', {'Properties': {'Fill': '=gPal.Fond', 'OnVisible': vis, 'OnHidden': f'=Reset({P}_txtFiltre)'}, 'Children': ch})
 
 
@@ -1112,6 +1171,24 @@ def scr_local():
     return emit_screen('Scr_Local', {'Properties': {'Fill': '=gPal.Fond', 'OnVisible': vis}, 'Children': ch})
 
 
+IDX = "'MIHA - Index de recherche'"
+
+
+def idx_maj(code, av_nom, ap_nom, av_serv, ap_serv, surf):
+    """Tient à jour l'index de recherche pour un local dont le nom ou le service change (retire l'ancienne valeur, ajoute la nouvelle)."""
+    def un(nature, av, ap):
+        cle = f'{IDX}, Title = f && Nature = "{nature}" && Valeur = '
+        return (f'If(Lower(Trim({av})) <> Lower(Trim({ap})), '
+                f'If(!IsBlank(Trim({av})) && Upper(Trim({av})) <> "NA", With({{x: LookUp({cle}Trim({av}))}}, If(!IsBlank(x), If(x.N <= 1, Remove({IDX}, x), '
+                f'Patch({IDX}, x, {{N: x.N - 1, M2: Coalesce(x.M2, 0) - Coalesce({surf}, 0)}}))))); '
+                f'If(!IsBlank(Trim({ap})) && Upper(Trim({ap})) <> "NA", With({{x: LookUp({cle}Trim({ap}))}}, If(IsBlank(x), '
+                f'Patch({IDX}, Defaults({IDX}), {{Title: f, Site: Index(p, 1).Value, Bloc: Index(p, 2).Value, Etage: Index(p, 3).Value, Nature: "{nature}", '
+                f'Valeur: Trim({ap}), N: 1, M2: Coalesce({surf}, 0), Lot: lot}}), Patch({IDX}, x, {{N: x.N + 1, M2: Coalesce(x.M2, 0) + Coalesce({surf}, 0)}})))))')
+    return (f'IfError(With({{f: Left({code}, Len({code}) - Len(Last(Split({code}, "/")).Value) - 1)}}, With({{p: Split(f, "/"), lot: Coalesce(LookUp({IDX}, Title = f).Lot, 1)}}, '
+            + un('Service', av_serv, ap_serv) + '; ' + un('Nom', av_nom, ap_nom) + ')); '
+            f'RemoveIf(colIdx, Site = First(Split({code}, "/")).Value); RemoveIf(colIdxLus, Value = First(Split({code}, "/")).Value || Value = "*"); true, false)')
+
+
 # ---------------------------------------------------------------- Scr_Utilisation : nom et service, circuit Heloise (format V2) + journal
 def scr_utilisation():
     P = 'uti'
@@ -1148,6 +1225,7 @@ def scr_utilisation():
         "ForAll(colUtilApres As u, With({r: IfError(Patch('HEL-ISE', LookUp('HEL-ISE', ID = u.ID), {'Nom local': u.NomApres, Service: u.ServApres}), Blank())}, "
         'If(IsBlank(r), Collect(colRes, {Code: u.Code, Ok: false, Note: "non modifié"}), '
         'RemoveIf(colLocaux, ID = r.ID); Collect(colLocaux, r); '
+        + idx_maj('u.Code', 'u.NomAvant', 'u.NomApres', 'u.ServAvant', 'u.ServApres', 'r.Surface') + '; ' +
         "IfError(Collect('Heloise - Room Change Request Details', {Id: num & \"-\" & u.Code, ID_Request: num, Room_Number: u.Code, Room_Name: u.NomAvant, Service_Name: u.ServAvant, "
         "Room_Projete: u.NomApres, 'Service_Projeté': u.ServApres, Site: gNav.Site}); "
         "Collect('MIHA - Journal des locaux', Filter(Table("
