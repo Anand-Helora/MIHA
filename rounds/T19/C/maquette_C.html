@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>MIHA · Locaux · tableau de bord, état « chargement » (T19, équipe C)</title>
+<!--
+  Maquette seulement (T19, équipe C). États :
+    ?etat=lots    lecture par tranches d'Item_ID, 14 tranches lues sur 34 (état d'affichage, aucun chiffre de données inventé)
+    ?etat=calcul  34 tranches lues, calcul en cours (10 029 = relevé du 9/12/2026 20 h 40)
+    ?etat=flux    variante de repli : lecture par un flux Power Automate (pas d'avancement intermédiaire)
+  &clair : thème clair.
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--Marque:#073A43;--Accent:#2BB5AF;--AT:#5FD0CA;--Chaud:#E39A4B;--Encre:#E4EEEE;--Encre2:#A3B8BA;--Vide:#8FA4A7;
+--Fond:#0E1B1D;--Surface:#15272A;--Couche:#182D31;--Trait:#26393C;--TraitFort:#35504F;--Sel:#12393B;--Alerte:#E0A84A;--Danger:#F2867D;
+--Inactif:#1B2E31;--Lu:#2F6F6B;--LuT:#E4EEEE;--Voile:rgba(255,255,255,.05);--Focus:#5FD0CA;--SurAccent:#0E1B1D}
+body.clair{--Marque:#044550;--Accent:#009E99;--AT:#007A75;--Chaud:#B8610F;--Encre:#0F2A2F;--Encre2:#4A6166;--Vide:#56696D;
+--Fond:#F3F6F6;--Surface:#FFFFFF;--Couche:#FFFFFF;--Trait:#D6E0E1;--TraitFort:#B7C7C9;--Sel:#E6F4F3;--Alerte:#9A5B00;--Danger:#B3261E;
+--Inactif:#EEF2F2;--Lu:#2B7C77;--LuT:#FFFFFF;--Voile:rgba(4,69,80,.05);--Focus:#044550;--SurAccent:#FFFFFF}
+html,body{width:1366px;height:768px;overflow:hidden}
+body{font-family:"Segoe UI","Segoe UI Variable",system-ui,sans-serif;background:var(--Fond);color:var(--Encre);font-size:13px;position:relative;line-height:1.35}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--Focus);outline-offset:-2px}
+svg{display:block;flex-shrink:0}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.mut{color:var(--Encre2)}
+.vide{color:var(--Vide);font-style:italic}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* en-tête et rail (repris de T18 A) */
+#hd{position:absolute;left:0;top:0;width:1366px;height:56px;background:var(--Marque);color:#fff}
+#hd .marque{position:absolute;left:20px;top:0;height:56px;display:flex;align-items:center;gap:8px;font-size:20px;font-weight:600;letter-spacing:.3px}
+#hd .msep{position:absolute;left:132px;top:16px;width:1px;height:24px;background:rgba(255,255,255,.25)}
+#hd .metier{position:absolute;left:146px;top:14px}
+#fil{position:absolute;left:184px;top:0;height:56px;display:flex;align-items:center;gap:8px;font-size:15px;color:#C9D8D9}
+#fil b{color:#fff;font-weight:600}
+#aller{position:absolute;left:900px;top:10px;width:300px;height:36px;background:#DCE6E7;color:#4A6166;display:flex;align-items:center;gap:8px;padding-left:12px;font-size:13px;white-space:nowrap;overflow:hidden}
+body.clair #aller{background:#fff}
+#theme{position:absolute;left:1212px;top:10px;width:142px;height:36px;border:1px solid rgba(255,255,255,.35);display:flex;align-items:center;gap:8px;padding-left:12px;font-size:14px;color:#fff}
+#rail{position:absolute;left:0;top:56px;width:56px;height:712px;background:var(--Surface);border-right:1px solid var(--Trait)}
+#rail .it{position:absolute;left:0;width:56px;height:48px;display:flex;align-items:center;justify-content:center}
+#rail .it.on{background:var(--Sel);box-shadow:inset 3px 0 var(--AT)}
+#rail .rs{position:absolute;left:14px;width:28px;height:1px;background:var(--Trait)}
+/* contenu */
+#ct{position:absolute;left:56px;top:56px;width:1310px;height:712px}
+.z{position:absolute}
+h1{font-size:24px;font-weight:600;line-height:30px}
+h2{font-size:18px;font-weight:600;line-height:24px}
+.sous{font-size:13px;color:var(--Encre2)}
+.btn{position:absolute;height:36px;border:1px solid var(--TraitFort);display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;font-size:14px;background:var(--Surface);white-space:nowrap}
+.btn.off{opacity:.45;cursor:default}
+.btn.pt{height:32px;font-size:13px}
+.seg{position:absolute;display:flex;height:36px;border:1px solid var(--TraitFort);background:var(--Surface)}
+.seg button{padding:0 13px;font-size:13.5px;color:var(--Encre2);display:flex;align-items:center;border-left:1px solid var(--Trait)}
+.seg button:first-child{border-left:0}
+.seg.off{opacity:.45}
+.seg.off button{cursor:default}
+.pan{position:absolute;background:var(--Surface);border:1px solid var(--Trait)}
+/* tableau des sites (squelette : les chiffres arrivent à la fin) */
+#sites{left:16px;top:84px;width:600px;height:612px}
+.g{display:grid;grid-template-columns:200px 70px 80px 90px 70px 88px;align-items:center}
+.g>div{padding:0 8px;min-width:0}
+.th{height:40px;border-bottom:1px solid var(--Trait);font-size:12px;color:var(--Encre2);line-height:14px}
+.th>div:first-child{padding-left:14px}
+.th .num{white-space:normal}
+.hr{height:36px;border-bottom:1px solid var(--Trait)}
+.hr>div:first-child{padding-left:28px}
+.hr.po{background:var(--Inactif)}
+.hr.po>div:first-child,.hr.tt>div:first-child{padding-left:14px}
+.hr.tt{height:44px;border-top:1px solid var(--TraitFort);border-bottom:0}
+.l1{font-size:13.5px;line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l2{font-size:11.5px;line-height:14px;color:var(--Encre2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.po .l1,.tt .l1{font-weight:600}
+.att{color:var(--Encre2);text-align:right;letter-spacing:1px}
+#sites .pied{position:absolute;left:14px;right:14px;bottom:12px;font-size:12px;line-height:16px;color:var(--Encre2)}
+/* panneau de lecture */
+#lect{left:632px;top:84px;width:662px;height:612px}
+#lect .tete{position:absolute;left:20px;top:16px;right:200px}
+#lect .tete .sous{margin-top:2px}
+.etapes{position:absolute;left:20px;right:20px;top:84px}
+.et{position:relative;padding-left:32px;margin-bottom:16px}
+.et .ic{position:absolute;left:0;top:1px}
+.et .t{font-size:14px;font-weight:600;line-height:20px}
+.et .d{font-size:12.5px;line-height:17px;color:var(--Encre2);margin-top:1px}
+.et.avenir .t{color:var(--Encre2);font-weight:600}
+.et .d b{color:var(--Encre);font-weight:600;font-variant-numeric:tabular-nums}
+.cote{margin-top:10px}
+.cote .lg{display:flex;justify-content:space-between;font-size:11.5px;color:var(--Encre2);margin-top:3px;font-variant-numeric:tabular-nums}
+.grille{display:grid;grid-template-columns:repeat(17,31px);gap:4px;margin-top:10px}
+.c{height:24px;border:1px solid var(--TraitFort);font-size:11px;line-height:22px;text-align:center;color:var(--Vide);font-variant-numeric:tabular-nums}
+.c.lu{background:var(--Lu);border-color:var(--Lu);color:var(--LuT)}
+.c.cours{border:1.5px solid var(--AT);color:var(--Encre);background:repeating-linear-gradient(135deg,transparent 0 4px,rgba(95,208,202,.22) 4px 6px)}
+body.clair .c.cours{background:repeating-linear-gradient(135deg,transparent 0 4px,rgba(0,122,117,.16) 4px 6px)}
+.leg{display:flex;gap:16px;margin-top:10px;font-size:11.5px;color:var(--Encre2);align-items:center;flex-wrap:wrap}
+.leg span{display:flex;align-items:center;gap:6px}
+.leg i{display:inline-block;width:14px;height:12px;border:1px solid var(--TraitFort)}
+.leg i.lu{background:var(--Lu);border-color:var(--Lu)}
+.leg i.cours{border:1.5px solid var(--AT);background:repeating-linear-gradient(135deg,transparent 0 3px,rgba(95,208,202,.3) 3px 5px)}
+.leg i.plein{border:1.5px solid var(--Alerte)}
+.leg i.ech{border:1.5px solid var(--Danger)}
+.note{position:absolute;left:20px;right:20px;border-left:2px solid var(--Chaud);padding:8px 12px;background:var(--Couche);font-size:12.5px;line-height:18px;color:var(--Encre)}
+.note .mut{display:block;margin-top:2px}
+.pieds{position:absolute;left:20px;right:20px;bottom:16px;display:grid;grid-template-columns:1fr 1.3fr 1fr;border-top:1px solid var(--Trait);padding-top:10px}
+.pieds div{font-size:12px;color:var(--Encre2);line-height:16px;padding-right:12px}
+.pieds b{display:block;font-size:13.5px;color:var(--Encre);font-weight:600;margin-top:2px}
+.pieds b.vide{font-weight:400}
+@media (prefers-reduced-motion:no-preference){
+ .c.cours{animation:pl 1.6s ease-in-out infinite alternate}
+ @keyframes pl{from{opacity:1}to{opacity:.55}}
+}
+</style>
+</head>
+<body>
+<header id="hd"></header>
+<aside id="rail" aria-label="Modules"></aside>
+<main id="ct">
+ <div class="z" style="left:16px;top:10px">
+  <h1>Tableau de bord des locaux</h1>
+  <div class="sous">Groupe HELORA, tous les sites · locaux existants de HEL-ISE · chiffres calculés à l'ouverture</div>
+ </div>
+ <div class="seg off" style="left:684px;top:16px" aria-disabled="true"><button disabled>Surfaces</button><button disabled>Remplissage</button><button disabled>Risques</button><button disabled>Changements</button></div>
+ <button class="btn off" style="left:1170px;top:16px;width:124px" disabled id="actu"></button>
+ <section class="pan" id="sites" aria-label="Sites du groupe, chiffres en attente"></section>
+ <section class="pan" id="lect" aria-label="Lecture de HEL-ISE"></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const Q=new URLSearchParams(location.search);
+const ETAT=Q.get('etat')||'lots';
+if(Q.has('clair'))document.body.classList.add('clair');
+const css=n=>getComputedStyle(document.body).getPropertyValue(n).trim();
+/* icônes MIHA : grille 24, trait 1,5 (tools/design.py) */
+const ICO={recherche:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4.5-4.5',soleil:'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+ theme:'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',menu:'M4 7h16M4 12h16M4 17h16',actualiser:'M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5',
+ arret:'M7 7h10v10H7z',valider:'M5 12.5l4.5 4.5L19 7'};
+const ic=(k,c,s=18)=>'<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+ICO[k]+'"/></svg>';
+const EMB=[['locaux','Locaux','M8 20H4V8h16v12h-8M12 20v-4a4 4 0 0 0-4 4','M4 4.5h16M4 3v3M20 3v3'],
+ ['incendie','Sécurité incendie','M9 21V11a3 3 0 0 1 6 0v10zM12 8V5M10 5h6l1.5 1.5M10 5a3.5 3.5 0 0 0-3.5 3.5V14','M9 15h6'],
+ ['entretien','Entretien','M5 12h11l-1.5 8h-8zM7.5 12a3 3 0 0 1 6 0M14 15l6-11','M5 3v4M3 5h4'],
+ ['maintenance','Maintenance','M14.5 4.5a4.5 4.5 0 0 0-5.3 5.8L4 15.5 6.5 18l5.2-5.2a4.5 4.5 0 0 0 5.8-5.3l-2.8 2.8-2.5-.5-.5-2.5z','M17 14h3l1.5 2.6-1.5 2.6h-3l-1.5-2.6z'],
+ ['environnement','Environnement','M5 19C5 10 10 5 19 5c0 9-5 14-14 14z','M5 19l9-9'],
+ ['projets','Projets','M8 21V4M4 7h16M8 4l12 3M8 4 4 7M5 21h6M17 7v4.5','M15 11.5h4V15h-4z']];
+const BAS=[['bim','Bâtiments','M4,21h16M6,21V4h12v17M6,9h12M6,14h12M10,21v-3h4v3'],['elements','Éléments','M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12 4 7.5']];
+const emb=(e,t,c,s)=>'<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+e[2]+'" stroke="'+t+'"/>'+(e[3]?'<path d="'+e[3]+'" stroke="'+c+'"/>':'')+'</svg>';
+const COTE='<svg width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 5h20M1 1v8M21 1v8" stroke="#E39A4B" stroke-width="1.3"/></svg>';
+
+function chrome(){
+ const clair=document.body.classList.contains('clair');
+ const f=['Locaux','Tableau de bord du groupe'];
+ $('hd').innerHTML='<div class="marque"><svg width="30" height="24" viewBox="0 0 34 28" aria-hidden="true"><path d="M2 14h22M13 3v22M30 3v22" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>MIHA</div><div class="msep"></div>'+
+  '<div class="metier">'+emb(EMB[0],'#FFFFFF','#E39A4B',28)+'</div><nav id="fil" aria-label="Fil d\'Ariane">'+f.map((t,i)=>(i?COTE:'')+(i===f.length-1?'<b>'+t+'</b>':'<span>'+t+'</span>')).join('')+'</nav>'+
+  '<div id="aller" role="search">'+ic('recherche','#4A6166')+'Aller à : A +1, CHN reva, CHJ/A/N00/013</div>'+
+  '<button id="theme">'+ic(clair?'theme':'soleil','#FFFFFF')+(clair?'Thème sombre':'Thème clair')+'</button>';
+ const tr=css('--Encre2'),ch=css('--Chaud'),on=css('--AT');
+ let h='<button class="it" style="top:8px" aria-label="Ouvrir le menu">'+ic('menu',tr,22)+'</button><div class="rs" style="top:60px"></div>';
+ EMB.forEach((e,i)=>{h+='<button class="it'+(i===0?' on':'')+'" style="top:'+(64+i*48)+'px" aria-label="'+e[1]+'"'+(i===0?' aria-current="page"':'')+'>'+emb(e,i===0?on:tr,ch,22)+'</button>';});
+ h+='<div class="rs" style="top:'+(64+6*48+2)+'px"></div>';
+ BAS.forEach((e,i)=>{h+='<button class="it" style="top:'+(64+6*48+4+i*48)+'px" aria-label="'+e[1]+'">'+emb([0,0,e[2]],tr,ch,22)+'</button>';});
+ $('rail').innerHTML=h;
+ $('actu').innerHTML=ic('actualiser',css('--Encre'))+'Actualiser';
+}
+
+/* Squelette des sites : il vient des référentiels déjà en mémoire (Business Units, Liste des sites), pas de HEL-ISE.
+   PO1 : 8 sites avec structure (DONNEES_REELLES, 8/12) ; autres pôles : nombre de sites avec structure. */
+const PO1=[['Jolimont','CHJ · La Louvière'],['Kennedy','KEN · Mons'],['Nivelles','CHN · Nivelles'],['Lobbes','CHL · Lobbes'],
+ ['Warquignies','CHW · Boussu'],['Constantinople','CON · Mons'],['Tubize','CHT · Tubize'],['Hôtel du Nord','HDN · Lobbes']];
+const AUTRES=[['Pôle Seniors','6 sites avec structure'],['Pôle Enfance','6 sites avec structure'],['Pôle Assuétudes','2 sites avec structure'],['Pôle Intendance','2 sites avec structure']];
+function sites(){
+ const att='<div class="att" aria-label="en attente">…</div>';
+ const vals=att+att+att+att+att;
+ let h='<div class="g th" role="row"><div>Site</div><div class="num">Locaux existants</div><div class="num">Surface m²</div><div class="num">Fiches remplies</div><div class="num">À risque</div><div class="num">Changements</div></div>';
+ h+='<div class="g hr po"><div><div class="l1">Pôle hospitalier</div><div class="l2">8 sites avec structure</div></div>'+vals+'</div>';
+ PO1.forEach(s=>{h+='<div class="g hr"><div><div class="l1">'+s[0]+'</div><div class="l2">'+s[1]+'</div></div>'+vals+'</div>';});
+ AUTRES.forEach(s=>{h+='<div class="g hr po"><div><div class="l1">'+s[0]+'</div><div class="l2">'+s[1]+'</div></div>'+vals+'</div>';});
+ h+='<div class="g hr tt"><div><div class="l1">Groupe HELORA</div><div class="l2">24 sites avec structure</div></div>'+vals+'</div>';
+ h+='<p class="pied">Les lignes viennent des Business Units, déjà chargées. Un code de HEL-ISE absent des Business Units (aujourd\'hui CHM, 1 028 locaux existants) s\'ajoute en fin de lecture, sous son propre code.</p>';
+ $('sites').innerHTML=h;
+}
+
+/* icônes d'étape */
+function icEtape(k){
+ const at=css('--AT'),tf=css('--TraitFort'),ch=css('--Chaud');
+ if(k==='ok')return '<svg class="ic" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="'+at+'" stroke-width="1.5"/><path d="M6 10.3l2.7 2.7L14 7.6" fill="none" stroke="'+at+'" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ if(k==='cours')return '<svg class="ic" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="'+tf+'" stroke-width="1.5"/><path d="M10 1.5a8.5 8.5 0 0 1 8.5 8.5" fill="none" stroke="'+at+'" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="10" r="2.2" fill="'+ch+'"/></svg>';
+ return '<svg class="ic" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="'+tf+'" stroke-width="1.5" stroke-dasharray="2 3"/></svg>';
+}
+function etape(k,titre,detail,extra){
+ const lib={ok:'terminé',cours:'en cours',avenir:'à venir'}[k];
+ return '<div class="et '+k+'">'+icEtape(k)+'<div class="t">'+titre+'<span class="sr"> : '+lib+'</span></div><div class="d">'+detail+'</div>'+(extra||'')+'</div>';
+}
+/* la jauge est une cote MIHA : deux attaches chaudes, la partie lue en turquoise, la vague en cours hachurée */
+function cote(lus,cours,total,gauche,droite,indet){
+ const W=590,x0=1,x1=W-1,L=x1-x0;
+ const at=css('--AT'),ch=css('--Chaud'),tf=css('--TraitFort');
+ let s='<svg width="'+W+'" height="14" viewBox="0 0 '+W+' 14" aria-hidden="true">'+
+  '<path d="M'+x0+' 1v12M'+x1+' 1v12" stroke="'+ch+'" stroke-width="1.5"/>'+
+  '<path d="M'+x0+' 7H'+x1+'" stroke="'+tf+'" stroke-width="1.5"/>';
+ if(indet){
+  s+='<defs><pattern id="hh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(135)"><rect width="2" height="6" fill="'+at+'"/></pattern></defs>'+
+     '<rect x="'+(x0+L*0.30)+'" y="4" width="'+(L*0.22)+'" height="6" fill="url(#hh)"><animate attributeName="x" values="'+(x0+2)+';'+(x1-L*0.22-2)+';'+(x0+2)+'" dur="3.2s" repeatCount="indefinite"/></rect>';
+ }else{
+  const a=L*lus/total,b=L*cours/total;
+  s+='<rect x="'+x0+'" y="4" width="'+a+'" height="6" fill="'+at+'"/>';
+  if(b>0)s+='<defs><pattern id="hh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(135)"><rect width="2" height="6" fill="'+at+'"/></pattern></defs><rect x="'+(x0+a)+'" y="4" width="'+b+'" height="6" fill="url(#hh)"/>';
+ }
+ s+='</svg>';
+ const aria=indet?' role="progressbar" aria-label="Lecture par le flux, durée inconnue" aria-valuetext="en cours"':
+  ' role="progressbar" aria-label="Tranches lues" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+lus+'" aria-valuetext="'+lus+' tranches lues sur '+total+'"';
+ return '<div class="cote"'+aria+'>'+s+'<div class="lg"><span>'+gauche+'</span><span>'+droite+'</span></div></div>';
+}
+function grille(lus,cours){
+ let h='<div class="grille" aria-hidden="true">';
+ for(let i=1;i<=34;i++){const k=i<=lus?'lu':(i<=lus+cours?'cours':'');h+='<div class="c '+k+'" title="Tranche '+i+' : Item_ID '+((i-1)*2000+1)+' à '+(i*2000)+'">'+i+'</div>';}
+ h+='</div><div class="leg"><span><i class="lu"></i>lue</span><span><i class="cours"></i>en cours</span><span><i></i>à lire</span><span><i class="plein"></i>pleine (2 000 lignes) : à vérifier</span><span><i class="ech"></i>en échec : à relire</span></div>';
+ return h;
+}
+const CHG='Journal MIHA : <b>0</b> ligne · demandes Heloise : <b>24</b>, détails : <b>14</b>';
+function lecture(){
+ const enc=css('--Encre');
+ let h='';
+ if(ETAT==='flux'){
+  h+='<div class="tete"><h2>Lecture de HEL-ISE par le flux</h2><div class="sous">Flux Power Automate (solution de repli) : SharePoint lit la liste et renvoie une ligne courte par local existant.</div></div>';
+  h+='<button class="btn pt" style="right:20px;top:18px" title="Le flux continue côté serveur ; MIHA ignore sa réponse">'+ic('arret',enc,16)+'Ne plus attendre</button>';
+  h+='<div class="etapes">'+
+   etape('ok','Changements récents',CHG)+
+   etape('cours','Lecture par le flux','14 pages de 5 000 numéros Item_ID, lues en parallèle par SharePoint. Le flux ne renvoie rien avant d\'avoir fini : MIHA affiche l\'étape et le temps écoulé, pas de pourcentage.',
+     cote(0,0,1,'envoyé','réponse attendue en moins de 120 s',true))+
+   etape('avenir','Réception et contrôle','Le nombre de lignes annoncé par le flux doit être égal au nombre de lignes reçues.')+
+   etape('avenir','Calcul des chiffres','Sites, blocs, services, remplissage des fiches, locaux à risque.')+
+   '</div>';
+  h+='<div class="note" style="top:432px">Si le flux ne répond pas dans les 120 s (limite Microsoft), la lecture s\'arrête avec « Lecture trop longue » et le bouton Réessayer.<span class="mut">Aucun chiffre n\'est affiché tant que le contrôle n\'est pas passé.</span></div>';
+ }else{
+  const calc=ETAT==='calcul';
+  const lus=calc?34:14,cours=calc?0:4;
+  h+='<div class="tete"><h2>Lecture de HEL-ISE</h2><div class="sous">Lecture seule, par tranches de 2 000 numéros Item_ID, quatre tranches à la fois.</div></div>';
+  h+='<button class="btn pt'+(calc?' off':'')+'" style="right:20px;top:18px"'+(calc?' disabled':'')+'>'+ic('arret',enc,16)+'Arrêter la lecture</button>';
+  h+='<div class="etapes">'+
+   etape('ok','Bornes de la liste','Item_ID de <b>1</b> à <b>66 505</b> : <b>34</b> tranches.')+
+   etape('ok','Changements récents',CHG)+
+   (calc?etape('ok','Locaux existants, tranche par tranche','<b>34</b> tranches lues sur 34 · <b>10 029</b> locaux existants reçus · aucune tranche pleine, aucune en échec.',
+          cote(34,0,34,'tranche 1 · Item_ID 1','tranche 34 · Item_ID 66 505')+grille(34,0))
+        :etape('cours','Locaux existants, tranche par tranche','<b>14</b> tranches lues sur 34 · en cours : tranches 15 à 18.',
+          cote(14,4,34,'tranche 1 · Item_ID 1','tranche 34 · Item_ID 66 505')+grille(14,4)))+
+   etape(calc?'cours':'avenir','Calcul des chiffres',calc?'Regroupement par site, bloc et service, puis remplissage et risques, une seule fois.':'Sites, blocs, services, remplissage des fiches, locaux à risque.')+
+   '</div>';
+  h+='<div class="note" style="top:462px">'+(calc?'Les chiffres s\'afficheront tous ensemble à la fin du calcul.':'Aucun chiffre partiel : une tranche couvre des numéros, pas un site.')+
+     '<span class="mut">'+(calc?'Le tableau garde l\'heure de lecture ; à la prochaine ouverture, seuls les locaux modifiés depuis sont relus.':'Les chiffres s\'affichent quand les 34 tranches sont lues.')+'</span></div>';
+ }
+ h+='<div class="pieds"><div>Temps écoulé<b class="vide">compté en direct</b></div><div>Budget proposé à l\'ouverture<b>15 s, à confirmer par la mesure</b></div><div>Dernière lecture complète<b class="vide">aucune dans cette session</b></div></div>';
+ h+='<div class="sr" aria-live="polite">'+(ETAT==='flux'?'Lecture par le flux en cours':ETAT==='calcul'?'34 tranches lues, calcul en cours':'14 tranches lues sur 34')+'</div>';
+ $('lect').innerHTML=h;
+}
+chrome();sites();lecture();
+</script>
+</body>
+</html>

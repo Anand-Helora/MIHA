@@ -96,3 +96,4 @@ service ne sont PAS créés : à faire avec Anand et l'administrateur du tenant)
   (affichée « Description » ; écart au schéma : nom interne distinct pour éviter un conflit dans une bibliothèque),
   ExportId (indexé), SuiviAu, VersionModele, ControleResultat. Dossiers `Exports` et `Justificatifs`.
 Retour arrière : supprimer les trois listes nouvelles et les deux colonnes du journal (aucune donnée réelle dedans).
+- 9/12 20 h 58 : « MIHA - Paramètres » : 10e ligne **Projets.ClotureRecenteMois** = 12 (mois, Suivi et planning, modifiable), pour les « clôturés depuis peu » du planning (réponse d'Anand 20 h 49).

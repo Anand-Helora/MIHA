@@ -156,3 +156,38 @@ Mode atteint : **screenshot** (captures et mesures DOM avec Playwright en Python
 6. L'horizon « les N derniers mois » de A est branché (18 mois : 3 barres coupées) ; mini-axe de « Dates et suivi » proposé en P3.
 7. À C : feuille « Échéances » A4 paysage, `tEcheances` (12 colonnes, aucun montant), 8 tuiles, tri par MIHA, 4 contrôles de plus.
 8. Note gan-evaluator : 4,5 (T17), 6,8 (v1), 7,6 (v2), au-dessus du seuil de 7.
+
+---
+
+## 5. Version 3 : réponses d'Anand (20 h 49)
+`planning.html` est la v3 ; la v2 est gardée dans `planning_v2.html`. PNG regardés :
+- `planning_v3_sombre.png` et `planning_v3_clair.png` : vue par défaut ;
+- `planning_v3_fin_de_liste_clotures_sombre.png` : bas de liste, avec la section des clôturés ;
+- `planning_v3_clotures_12mois_sombre.png` : case « Clôturés depuis peu », réglage par défaut ;
+- `planning_v3_clotures_24mois_clair.png` : même case, réglage passé à 24 mois.
+
+Mesures sur 12 états : 0 intitulé ou case du bandeau coupé, 0 recouvrement, **0 « € »**, et le mot « retard » n'apparaît nulle part.
+
+| Réponse d'Anand | Ce qui change |
+|---|---|
+| 1. Début et Fin couvrent **tout le projet** | Les libellés deviennent « Début du projet » et « Fin du projet » : colonne, sous-titre, en-têtes de groupe, légende, infobulle, vue « Sans dates », état vide. |
+| 2. Fin dépassée : **la signaler**, sans plus | Groupe « Fin du projet dépassée, projet toujours en cours » ; icône et date en Danger. Aucun « retard », aucune correction imposée. Pour C : la règle 1 de la feuille « Échéances » devient « Fin du projet antérieure à la date de l'export, projet toujours en cours : signalée, sans autre appréciation ». |
+| 3. Clôturés depuis peu : **oui** | Une 9e case au bandeau : « Clôturés depuis peu », **0 sur 53**. Une section en fin de liste, dans les deux regroupements. Une vue dédiée au clic sur la case. Détail ci-dessous. |
+| 4. Dates de phase : **non** | Rien ne change : la phase reste celle d'aujourd'hui, en colonne, et la légende le dit. |
+
+**Règle « clôturés depuis peu », honnête avec les données d'aujourd'hui**
+- Un projet clôturé est récent s'il a une **Fin du projet dans les N derniers mois**. N est le paramètre `Projets.ClotureRecenteMois`, 12 par défaut ; je propose à A de l'ajouter aux Paramètres, groupe « Suivi et planning ».
+- Avec 12 mois (depuis le 09/12/2025) : **aucun**. Le seul clôturé daté, 000011 « A +3 : HDJ MED/CHIRURGICAL » (Jolimont, du 31/12/2024 au 01/03/2025), est plus ancien. L'écran l'écrit : « Sur 53 projets clôturés, 1 a une Fin du projet (000011, 01/03/2025, plus ancienne) ; 52 n'ont aucune date : ils sont comptés, jamais listés comme récents. « Modifié » (décembre 2026 pour tous) ne date pas une clôture. »
+- Avec 24 mois : 000011 apparaît, avec sa barre, des crans gris pleins et la phase « Clôturé ». Sa fin n'est jamais marquée « dépassée ».
+- Plus tard, la date de clôture viendra du **journal** : date de l'événement de la ligne de nature « Changement de phase » dont la nouvelle valeur est Clôturé. La règle deviendra « date de clôture dans les N derniers mois », sans changer d'écran.
+- Avec un filtre d'hôpital, la maquette ne connaît pas le nombre de clôturés par hôpital (le relevé ne donne que le total). Elle le dit au lieu de l'inventer ; MIHA le comptera dans la liste.
+- Power Apps : `colClotures` est chargée avec les lignes « Projet » de statut Clôturé, puis filtrée sur `Fin >= DateAdd(Today(); -gParamProjets.ClotureRecenteMois; TimeUnit.Months)`. Le compte des clôturés sans date est `CountRows(Filter(colClotures; IsBlank(Fin)))`.
+
+**Pour C** : la feuille « Échéances » peut finir par une section « Clôturés depuis peu » qui reprend la même règle, avec le même paramètre envoyé par le flux (`ClotureRecenteMois`) et la même phrase de comptage, sans liste quand il n'y en a aucun. Ses colonnes J et K s'intitulent « Début du projet » et « Fin du projet ».
+
+**En 5 lignes, ce qui a changé en v3**
+1. « Début du projet » et « Fin du projet » partout ; aucun montant, aucun « retard ».
+2. La fin dépassée est seulement signalée (icône, date en Danger, groupe en tête), sans correction proposée.
+3. Nouvelle case « Clôturés depuis peu » (0 sur 53) et section en fin de liste : Fin du projet dans les 12 derniers mois, réglable (`Projets.ClotureRecenteMois`).
+4. Les 52 clôturés sans date sont comptés, jamais listés ; 000011 n'apparaît qu'avec un réglage de 24 mois ; plus tard, la date viendra du journal (« Changement de phase » vers Clôturé).
+5. Pas de dates de phase : la phase reste celle d'aujourd'hui, en colonne.

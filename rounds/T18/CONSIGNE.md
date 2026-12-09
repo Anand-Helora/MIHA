@@ -119,3 +119,15 @@ modification de `tools/`, `v8/`, `src/`, `rounds/T17/`. Termine par un résumé 
 4. Justificatif : **tout le monde peut en déposer** (pas seulement les encodeurs).
 5. Nom de la personne qui lance l'export : **oui, sur la page de garde**.
 - Anand (20 h 16) : **ok pour le PDF** (même bouton, produit avec le classeur).
+
+## Réponses d'Anand (20 h 49) aux questions de l'équipe B, et retour sur le classeur
+1. Début et Fin couvrent **tout le projet**. 2. Fin dépassée : **juste la signaler**. 3. Projets **clôturés depuis peu :
+oui**, à montrer. 4. Dates de phase dans la liste : **non**.
+Classeur : « l'idée est bonne mais le fichier en lui-même ça ne va pas. 1re page de garde en 2 pages… tableau en A3 sur
+deux pages. Essentiellement de la mise en page. Par contre le PDF est nickel. »
+- Relevé (20 h 55) pour « clôturés depuis peu » : 53 projets Clôturé (nature Projet) ; **un seul a une Fin**
+  (000011 CHJ « A +3 : HDJ MED/CHIRURGICAL », début 31/12/2024, fin 01/03/2025) ; les 52 autres n'ont ni Fin ni date de
+  clôture, et tous ont été modifiés en décembre 2026 (mise à jour en masse) : la date de « Modifié » ne dit pas quand le
+  projet a été clôturé. Aujourd'hui, « clôturé depuis peu » n'est donc mesurable que par la Fin (1 projet) ; à l'avenir,
+  par le journal (ligne Nature « Changement de phase », nouvelle valeur Clôturé, date de l'événement).
+- Anand (20 h 51) : « non c'est bon ne change pas l'excel alors » : classeur v2 conservé tel quel (v3 annulée).

@@ -1,6 +1,7 @@
 # T18, équipe B « Planning » : ce qui dérange dans le Gantt, et un planning qui ne dit que ce que la liste sait
 
-> **Tour 2** : `planning.html` est maintenant la version 2. Elle reprend la barre des vues de A ; un clic ouvre la vue projet de A par le n°, onglet « Dates et suivi » ; plus aucun intitulé n'est tronqué. La v1 décrite ci-dessous reste dans `planning_v1.html` (PNG `planning_*.png` sans « v2 »). Voir `CONFRONTATION.md`, qui donne aussi la feuille « Échéances » proposée à C et la note 7,6.
+> **Tour 2, puis v3** : `planning.html` est maintenant la version 3 (réponses d'Anand de 20 h 49 : « Début / Fin du projet », fin dépassée seulement signalée, « Clôturés depuis peu », pas de dates de phase ; voir `CONFRONTATION.md` §5). La v2 est dans `planning_v2.html`. Ci-dessous, la v2 telle que livrée au tour 2 :
+> `planning.html` (v2) : Elle reprend la barre des vues de A ; un clic ouvre la vue projet de A par le n°, onglet « Dates et suivi » ; plus aucun intitulé n'est tronqué. La v1 décrite ci-dessous reste dans `planning_v1.html` (PNG `planning_*.png` sans « v2 »). Voir `CONFRONTATION.md`, qui donne aussi la feuille « Échéances » proposée à C et la note 7,6.
 
 ## Profils ECC appliqués (et ce que chacun a changé)
 | Profil | Ce que j'en ai tiré, concrètement |
