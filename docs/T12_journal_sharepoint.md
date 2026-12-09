@@ -39,3 +39,9 @@ Second essai, après correction de l'effacement d'une valeur (la fiche gardait l
 
 Vérification par l'API REST à 23 h 13 : aucun champ de l'élément 171 ne contient « MIHA ».
 Pour effacer toute trace des tests : supprimer les éléments 60 et 61 de la demande Heloise, 57 et 58 des détails, 1 à 6 du journal.
+
+## T13 — tests en aperçu (09/12/2026)
+- 07:35 · HEL-ISE CHJ/A/N00/001 · Personnes 3 → 4 (test fiche T13, motif « Correction d'une erreur ») ; ligne journal MIHA créée.
+- ~07:37 · HEL-ISE CHJ/A/N00/001 · Personnes 4 → 3 (restauration) ; ligne journal MIHA créée. Valeur d'origine rétablie.
+- ~07:39 · influences CHJ/A/N00/001 · AA : AA4 Tempéré → AA5 Chaud (test écran Influences) ; ligne journal MIHA créée.
+- ~07:41 · influences CHJ/A/N00/001 · AA : AA5 → AA4 Tempéré (restauration) ; ligne journal MIHA créée. Valeur d'origine rétablie.

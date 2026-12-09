@@ -398,7 +398,7 @@ def scr_influences():
         {f'{P}_lblCode': lbl('=ThisItem.Fam', 'If(IsBlank(locFam), 184, 15)', 0, 40, 32, 11, '=gPal.AccentTexte', '=FontWeight.Semibold')},
         {f'{P}_lblFam': lbl('=ThisItem.Lib', 'If(IsBlank(locFam), 228, 60)', 0, 'If(IsBlank(locFam), 460, 392)', 32, 11, '=gPal.Encre', Tooltip='=ThisItem.Lib')},
         {f'{P}_lblValeur': lbl(f'=Coalesce({valeur}, "non encodée")', 'If(IsBlank(locFam), 696, 460)', 0, 'If(IsBlank(locFam), 400, 360)', 32, 11, f'=If(IsBlank({valeur}), gPal.Encre2, gPal.Encre)',
-                               f'=If(IsBlank({valeur}), FontWeight.Normal, FontWeight.Semibold)', Italic=f'=IsBlank({valeur})', Tooltip=f'={valeur}')},
+                               f'=If(IsBlank({valeur}), FontWeight.Normal, FontWeight.Semibold)', Italic=f'=IsBlank({valeur})', Tooltip=f'={valeur}', Wrap='=false')},
         {f'{P}_lblEtat': lbl(f'=If({modif}, "modifiée · était " & Coalesce(ThisItem.Code, "non encodée"), {hors}, "hors valeur normale", IsBlank({valeur}), "", "valeur normale")',
                              1104, 0, 158, 32, 10, f'=If({modif} || {hors}, gPal.Chaud, gPal.Encre2)', Align='=Align.Right', Wrap='=false', Visible='=IsBlank(locFam)')},
     ]
