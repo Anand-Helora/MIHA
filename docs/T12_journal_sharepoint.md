@@ -52,3 +52,10 @@ Pour effacer toute trace des tests : supprimer les éléments 60 et 61 de la dem
 - Heloise - Room Change Request : éléments 62 (« 0101 ») et 63 (« 0102 »).
 - Heloise - Room Change Request Details : éléments 59 (0101) et 60 (0102).
 Pour effacer : supprimer ces 16 éléments. Source : rounds/T15/A/historique_001.json.
+
+## T16 (9 décembre 2026, 16 h 50) : colonne Projet du journal (accord d'Anand, 16 h 45)
+| Heure | Changement | Détail | Retour arrière |
+|---|---|---|---|
+| 16 h 50 | Colonne « Projet » ajoutée à « MIHA - Journal des locaux » | Recherche (lookup) vers « Liste des projets » (ID 48bd01e4-f0bb-4303-9608-c56fe1627457), champ affiché Title (n° 000001…), même cible que HEL-ISE.Project_Info ; nom interne Projet, ID e2d21791-6a06-4222-8afc-f0afe154a7b8 ; ajoutée à la vue par défaut | Supprimer la colonne (aucune autre liste n'y renvoie) |
+| 16 h 51 | Projet = 000001 (ID 1) sur les éléments 13 à 24 (historique fictif de CHJ/A/N00/001) | données de test, à effacer avec ces éléments | supprimés avec les éléments 13 à 24 |
+Les éléments 1 à 12 (anciens tests) n'ont pas de projet : la colonne n'existait pas.

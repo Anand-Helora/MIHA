@@ -67,7 +67,7 @@ def garde_svg():
                  f"<path class='e' style='animation-delay:{1.2 + i * 0.12:.2f}s' pathLength='1' d='{d}' stroke='#E4EEEE'/>"
                  f"<path class='e' style='animation-delay:{1.6 + i * 0.12:.2f}s' pathLength='1' d='{a}' stroke='#E39A4B'/></g>"
                  f"<text x='{nx:.1f}' y='{ny + 58:.1f}' text-anchor='middle' {F} font-size='15' font-weight='600' fill='#FFFFFF'>{t}</text></g>")
-    x0 = cx - 34
+    x0 = cx - 39  # T16 : logo décalé de 5 px à gauche (demande Anand)
     s.append(f"<g class='s'><circle cx='{cx}' cy='{cy}' r='72' fill='none' stroke='#5FD0CA' stroke-width='1.5'/><circle cx='{cx}' cy='{cy}' r='62' fill='#009E99'/>"
              f"<path d='M{x0} {cy}h56M{x0 + 28} {cy - 29}v58M{x0 + 68} {cy - 29}v58' stroke='#FFFFFF' stroke-width='9' fill='none' stroke-linecap='round'/>"
              f"<circle cx='{cx + 82}' cy='{cy}' r='3' fill='#E39A4B'/></g>")
