@@ -73,7 +73,7 @@ def voile(P):
     return [
         {f'{P}_imgCharge': img('=ChargeSvg(gCharge, gPal.HxFond, gPal.HxSurface, gPal.HxLigne, gPal.HxAccentTexte, gPal.HxChaud, gPal.HxEncre, gPal.HxEncre2)',
                                0, 0, W, H, Visible='=!IsBlank(gCharge)', OnSelect='=false', ImagePosition='=ImagePosition.Fill',
-                               AccessibleLabel='=gCharge & ", merci de patienter"', Live='=Live.Polite')},
+                               AccessibleLabel='=gCharge & ", merci de patienter"')},
         {f'{P}_tmrCharge': C('Timer@2.1.0', {'Duration': '=60000', 'Start': '=!IsBlank(gCharge)', 'AutoStart': '=false', 'Repeat': '=false',
                                              'OnTimerEnd': '=Set(gCharge, "")', 'Visible': '=false', 'X': '=0', 'Y': '=0', 'Width': '=1', 'Height': '=1'})},
     ]
