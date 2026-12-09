@@ -56,7 +56,7 @@ TEXTES = [
     ('Projets.SuiviAncienJours', 'Suivi ancien : signaler après', 1, 'désactivé', '', ''),
     ('Projets.PlanningHorizonMois', 'Horizon du planning', 2, '', 'calé sur les dates', ''),
     ('Projets.ClotureRecenteMois', 'Clôturés depuis peu : période', 3, '', '', ''),
-    ('Projets.Justificatif', 'Justificatif à la mise à jour', 1, '', '', 'Demandé;Désactivé'),
+    ('Projets.Justificatif', 'Justificatif à la mise à jour', 1, '', '', ''),      # règle fixe (Anand, 22 h 17) : demandé, jamais bloquant
     ('Projets.LignesFictives', 'Lignes fictives du journal', 2, '', '', ''),
     ('Projets.AdresseMIHA', 'Adresse de MIHA (liens de la vue projet)', 1, 'à renseigner', '', ''),
 ]
@@ -158,10 +158,9 @@ def ecran(nom, yaml_txt):
 # ====================================================================== pièces communes aux deux écrans du module
 ACTIF = 'ThisItem.Cle = gNav.Metier'
 MSG_PREP = '" s\'ouvrira directement, sans choix de pôle ni de site. En préparation."'
-# rail des écrans du module : Projets est l'entrée active ; un métier ramène aux écrans des locaux, gNav intact sauf le métier
-# (site choisi : sa coupe ; sinon le choix du pôle) ; Documents et BIM, Éléments : message, comme ailleurs
-RETOUR_METIER = ('Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""); '
-                 'If(IsBlank(gNav.Site), Navigate(Scr_Pole, ScreenTransition.None), Navigate(Scr_Coupe, ScreenTransition.None))')
+# rail des écrans du module : Projets est l'entrée active ; un métier patrimonial ramène au choix du pôle (réponse d'Anand,
+# 22 h 17), gNav intact sauf le métier ; Documents et BIM, Éléments : message, comme ailleurs
+RETOUR_METIER = 'Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None)'
 
 
 def choix_module(ici):
@@ -289,9 +288,10 @@ CHAMPS = ("{Id: s.ID, Cle: s.%s, Lib: Coalesce(t.Lib, Substitute(s.%s, \"Projets
           "Modif: Coalesce(s.Modifiable, false), Options: o, Vide: Coalesce(t.Vide, \"vide\"), Zero: Coalesce(t.Zero, \"\"), "
           "Ordre: Coalesce(t.Ordre, 99), "
           "Edit: Coalesce(s.Modifiable, false) && (ty = \"Pourcentage\" || ty = \"Nombre\" || ty = \"Texte\" || ((ty = \"Oui/Non\" || ty = \"Choix\") && !IsBlank(o))), "
-          "Note: If(!Coalesce(s.Modifiable, false), \"règle fixe\", !(ty = \"Pourcentage\" || ty = \"Nombre\" || ty = \"Texte\" || ty = \"Oui/Non\" || ty = \"Choix\"), "
+          "Note: If(!Coalesce(s.Modifiable, false), If(ty = \"Texte\", \"fixé dans la liste\", \"règle fixe\"), !(ty = \"Pourcentage\" || ty = \"Nombre\" || ty = \"Texte\" || ty = \"Oui/Non\" || ty = \"Choix\"), "
           "\"type inconnu\", IsBlank(o) && ty = \"Choix\", \"choix sans options\", \"\"), "
-          "NoteAide: If(!Coalesce(s.Modifiable, false), \"Non modifiable dans la liste : règle fixe.\", "
+          "NoteAide: If(!Coalesce(s.Modifiable, false), If(ty = \"Texte\", \"Renseigné dans la liste SharePoint par l'administrateur de MIHA : non modifiable ici.\", "
+          "\"Non modifiable dans la liste : règle fixe.\"), "
           "!(ty = \"Pourcentage\" || ty = \"Nombre\" || ty = \"Texte\" || ty = \"Oui/Non\" || ty = \"Choix\"), \"Type « \" & ty & \" » inconnu de MIHA : lecture seule.\", "
           "IsBlank(o) && ty = \"Choix\", \"Options de ce choix non définies dans MIHA (ParamTextes) : lecture seule.\", \"\"), "
           "Aff: ParamAffiche(ty, s.Valeur, s.‹unite›, Coalesce(t.Vide, \"vide\"), Coalesce(t.Zero, \"\")), "
@@ -355,7 +355,7 @@ ENREGISTRER = (
     "Le: f.'Modifié', Par: f.'Modifié par'.DisplayName}); "
     + _msg(NOM_R + " a été modifié entre-temps par \" & f.'Modifié par'.DisplayName & \" le \" & Text(f.'Modifié', \"dd/mm/yyyy à hh:mm\") & "
            '" : rien n\'a été écrit, la ligne affiche maintenant la valeur de la liste."', True) + '; false, '
-    f'With({{p: Patch({LISTE}, f, {{Valeur: If(IsBlank(v), Blank(), v)}})}}, '
+    f'With({{p: Patch({LISTE}, f, {{Valeur: Coalesce(v, "")}})}}, '
     f"UpdateIf(colParam, Id = r.Id, {{Valeur: p.Valeur, Aff: {APRES}, Le: p.'Modifié', Par: p.'Modifié par'.DisplayName}}); "
     + _msg('"Enregistré : « " & r.Lib & " » = " & ' + APRES + ' & " (avant : " & r.Aff & ")."', False) + '; true))), '
     + _msg(NOM_R + ' : enregistrement impossible, rien n\'a été écrit ; la ligne garde " & r.Aff & ". Détail : " & FirstError.Message', True)
@@ -374,8 +374,8 @@ def _ligne():
     pastille = [
         {f'{Q}_btnChoix': bouton(0, 0, 80, 36, '=UpdateContext({locPrmSaisie: ThisItem.Value})',
                                  f'=ThisItem.Value & If({sel}, ", choisi", ", choisir")', Fill=f'=If({sel}, gPal.Actif, gPal.Transparent)',
-                                 BorderColor=f'=If({sel}, gPal.AccentTexte, {BORD})', BorderThickness='=1')},
-        {f'{Q}_lblChoix': lbl('=ThisItem.Value', 0, 0, 80, 36, 11, f'=If({sel}, gPal.AccentTexte, gPal.Encre)',
+                                 BorderColor=f'=If({sel}, gPal.AccentTexte, {BORD})', BorderThickness=f'=If({sel}, 2, 1)')},
+        {f'{Q}_lblChoix': lbl('=ThisItem.Value', 0, 0, 80, 36, 11, '=gPal.Encre',
                               f'=If({sel}, FontWeight.Semibold, FontWeight.Normal)', Align='=Align.Center', Wrap='=false', PaddingRight='=0')},
     ]
     n_opt = 'CountRows(Split(ThisItem.Options, ";"))'
@@ -536,7 +536,7 @@ def scr_projparam():
         {f'{Q}_imgPied': img('=Ico2C("cadenas", gPal.HxEncre2, gPal.HxEncre2)', GX, PIED_Y + 24, 16, 16, Visible=f'={plein} && !locPrmDroit')},
         {f'{Q}_rectPiedEdit': rect(GX + 4, PIED_Y + 28, 8, 8, '=gPal.Chaud', Visible=f'={plein} && locPrmDroit && {EN_COURS}')},
         {f'{Q}_lblPied': lbl(f'=If(!IsBlank(locPrmMsg), CoupeTexte(locPrmMsg, 10, {PIED3}), '
-                             '!locPrmDroit, "Lecture seule : vous n\'avez pas le droit d\'écrire dans la liste « MIHA - Paramètres ».", '
+                             '!locPrmDroit, "Lecture seule : modification réservée aux personnes qui ont le droit d\'écrire dans la liste « MIHA - Paramètres ».", '
                              'locPrmEdit <> 0, "Modification en cours : rien n\'est écrit avant « Enregistrer » ; changer de groupe ou quitter l\'écran l\'abandonne.", '
                              '"« Modifier » sur un réglage : chaque réglage s\'enregistre seul, avec son historique dans SharePoint.")',
                              f'If(!locPrmDroit || {EN_COURS}, {GX + 24}, {GX})', PIED_Y + 4, f'If(!locPrmDroit || {EN_COURS}, {GW - 24}, {GW})', 56, 10,

@@ -1,0 +1,1950 @@
+Screens:
+  Scr_ProjParam:
+    Properties:
+      Fill: =gPal.Fond
+      OnVisible: |-
+        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); UpdateContext({locPrmEtat: "lecture", locPrmEdit: 0, locPrmSaisie: "", locPrmMsg: ""}); Select(prm_btnCharger)
+    Children:
+      - prm_fondRetour:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =72
+            Y: =72
+            Width: |-
+              =LargeurTexte("Projets", 11, false) + 54
+            Height: =40
+            Fill: =gPal.Transparent
+            BorderColor: =gPal.Bouton
+            BorderThickness: =1
+      - prm_imgRetour:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoSvg("retour", gPal.HxAccentTexte, false)
+            X: =82
+            Y: =84
+            Width: =16
+            Height: =16
+            ImagePosition: =ImagePosition.Fit
+      - prm_lblRetour:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Projets"
+            X: =106
+            Y: =72
+            Width: |-
+              =LargeurTexte("Projets", 11, false) + 12
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Wrap: =false
+            PaddingRight: =0
+      - prm_btnRetour:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =72
+            Y: =72
+            Width: |-
+              =LargeurTexte("Projets", 11, false) + 54
+            Height: =40
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: =Navigate(Scr_Projets, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="Revenir à l'accueil du module Projets"
+            TabIndex: =0
+            BorderThickness: =0
+      - prm_lblTitre:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Paramètres du module Projets"
+            X: =prm_btnRetour.X + prm_btnRetour.Width + 20
+            Y: =62
+            Width: =700
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =21
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Role: =TextRole.Heading1
+            Wrap: =false
+      - prm_lblSous:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(locPrmEtat = "lu", "Liste « MIHA - Paramètres » · " & CountRows(colParam) & If(CountRows(colParam) > 1, " réglages", " réglage") & " du module Projets · " & With({d: CountIf(colParam, !ParamIdem(Typ, Valeur, Defaut))}, If(d = 0, "tous à leur valeur par défaut", d = 1, "1 diffère de sa valeur par défaut", d & " diffèrent de leur valeur par défaut")), locPrmEtat = "erreur", "Liste « MIHA - Paramètres » · lecture impossible", "Liste « MIHA - Paramètres » · lecture en cours…")
+            X: =prm_btnRetour.X + prm_btnRetour.Width + 20
+            Y: =98
+            Width: =900
+            Height: =22
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+            Live: =Live.Polite
+      - prm_rectLieuBord:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =56
+            Y: =128
+            Width: =1310
+            Height: =1
+            Fill: =gPal.Trait
+      - prm_galGroupes:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: |-
+              =SortByColumns(ForAll(Distinct(colParam, Groupe) As g, {Groupe: g.Value, Lib: If(IsBlank(g.Value), "Sans groupe", g.Value), N: CountIf(colParam, Groupe = g.Value), O: Coalesce(LookUp(ParamGroupes, Nom = g.Value, Ordre), 99)}), "O", SortOrder.Ascending, "Lib", SortOrder.Ascending)
+            X: =72
+            Y: =140
+            Width: =236
+            Height: =CountRows(Self.AllItems) * 44
+            TemplateSize: =44
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            Visible: |-
+              =locPrmEtat = "lu" && !IsEmpty(colParam)
+            AccessibleLabel: |-
+              ="Groupes de réglages"
+          Children:
+            - prm_fondGroupe:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =236
+                  Height: =44
+                  Fill: =If(locPrmGroupe = ThisItem.Groupe, gPal.Actif, gPal.Transparent)
+            - prm_rectGroupeBarre:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =3
+                  Height: =44
+                  Fill: =If(locPrmGroupe = ThisItem.Groupe, gPal.AccentTexte, gPal.Transparent)
+            - prm_lblGroupe:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Lib
+                  X: =16
+                  Y: =0
+                  Width: =176
+                  Height: =44
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Color: =gPal.Encre
+                  PaddingLeft: =0
+                  FontWeight: =If(locPrmGroupe = ThisItem.Groupe, FontWeight.Semibold, FontWeight.Normal)
+                  Wrap: =false
+            - prm_lblGroupeN:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.N
+                  X: =192
+                  Y: =0
+                  Width: =28
+                  Height: =44
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre2
+                  PaddingLeft: =0
+                  Align: =Align.Right
+                  PaddingRight: =0
+            - prm_btnGroupe:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =236
+                  Height: =44
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =UpdateContext({locPrmGroupe: ThisItem.Groupe, locPrmEdit: 0, locPrmMsg: ""})
+                  AccessibleLabel: |-
+                    =ThisItem.Lib & ", " & ThisItem.N & If(ThisItem.N > 1, " réglages", " réglage") & If(locPrmGroupe = ThisItem.Groupe, ", affiché", "")
+                  TabIndex: =0
+                  BorderThickness: =0
+      - prm_rectCentre:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =324
+            Y: =140
+            Width: =660
+            Height: =612
+            Fill: =gPal.Surface
+            BorderColor: =gPal.Trait
+            BorderThickness: =1
+      - prm_galReglages:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: |-
+              =SortByColumns(Filter(colParam, Groupe = locPrmGroupe), "Ordre", SortOrder.Ascending, "Cle", SortOrder.Ascending)
+            X: =348
+            Y: =148
+            Width: =612
+            Height: =536
+            TemplateSize: =134
+            TemplatePadding: =0
+            ShowScrollbar: =true
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            Visible: |-
+              =locPrmEtat = "lu" && !IsEmpty(colParam)
+            AccessibleLabel: |-
+              ="Réglages du groupe " & locPrmGroupe
+          Children:
+            - prm_rectRegSep:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =133
+                  Width: =612
+                  Height: =1
+                  Fill: =gPal.Trait
+            - prm_lblLib:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Lib
+                  X: =0
+                  Y: =10
+                  Width: =420
+                  Height: =24
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =13
+                  Color: =gPal.Encre
+                  PaddingLeft: =0
+                  FontWeight: =FontWeight.Semibold
+                  Wrap: =false
+                  Tooltip: |-
+                    =ThisItem.Lib & " (clé " & ThisItem.Cle & ")"
+            - prm_lblDesc:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =CoupeTexte(ThisItem.Desc, 10, If(locPrmEdit = ThisItem.Id && ThisItem.Typ = "Texte", 628, 943))
+                  X: =0
+                  Y: =34
+                  Width: =420
+                  Height: |-
+                    =If(locPrmEdit = ThisItem.Id && ThisItem.Typ = "Texte", 36, 54)
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre2
+                  PaddingLeft: =0
+                  VerticalAlign: =VerticalAlign.Top
+                  PaddingTop: =0
+                  Tooltip: =ThisItem.Desc
+            - prm_lblMeta:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =If(IsBlank(ThisItem.Le), "", "Modifié par " & ThisItem.Par & " le " & Text(ThisItem.Le, "dd/mm/yyyy à hh:mm"))
+                  X: =0
+                  Y: =92
+                  Width: =330
+                  Height: =20
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre2
+                  PaddingLeft: =0
+                  Wrap: =false
+                  Visible: =!(locPrmEdit = ThisItem.Id)
+                  Tooltip: |-
+                    ="Modifié par " & ThisItem.Par & " le " & Text(ThisItem.Le, "dd/mm/yyyy à hh:mm")
+            - prm_lblHisto:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Historique"
+                  X: =338
+                  Y: =90
+                  Width: =82
+                  Height: =24
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.AccentTexte
+                  PaddingLeft: =0
+                  Underline: =true
+                  Wrap: =false
+                  PaddingRight: =0
+                  Visible: |-
+                    =!(locPrmEdit = ThisItem.Id) && !IsBlank(ThisItem.Histo)
+            - prm_btnHisto:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =334
+                  Y: =90
+                  Width: =86
+                  Height: =24
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: =Launch(ThisItem.Histo)
+                  AccessibleLabel: |-
+                    ="Historique des modifications de « " & ThisItem.Lib & " », page des versions dans SharePoint"
+                  TabIndex: =0
+                  Visible: |-
+                    =!(locPrmEdit = ThisItem.Id) && !IsBlank(ThisItem.Histo)
+                  BorderThickness: =0
+            - prm_lblValeur:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Aff
+                  X: =436
+                  Y: =8
+                  Width: =176
+                  Height: =30
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =15
+                  Color: =If(IsBlank(ThisItem.Valeur), gPal.Encre2, gPal.Encre)
+                  PaddingLeft: =0
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Right
+                  Wrap: =false
+                  Visible: =!(locPrmEdit = ThisItem.Id)
+                  Tooltip: =ThisItem.Aff
+            - prm_lblDefaut:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =If(ParamIdem(ThisItem.Typ, ThisItem.Valeur, ThisItem.Defaut), "valeur par défaut", "par défaut : " & ThisItem.AffDef)
+                  X: =436
+                  Y: =38
+                  Width: =176
+                  Height: =20
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre2
+                  PaddingLeft: =0
+                  Align: =Align.Right
+                  Wrap: =false
+                  Visible: =!(locPrmEdit = ThisItem.Id)
+            - prm_imgVerrou:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    =Ico2C("cadenas", gPal.HxEncre2, gPal.HxEncre2)
+                  X: =If(IsBlank(ThisItem.Note), 0, 612 - 8 - LargeurTexte(ThisItem.Note, 10, false) - 22)
+                  Y: =70
+                  Width: =16
+                  Height: =16
+                  ImagePosition: =ImagePosition.Fit
+                  Visible: =!ThisItem.Edit
+            - prm_lblVerrou:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Note
+                  X: =420
+                  Y: =66
+                  Width: =192
+                  Height: =24
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre2
+                  PaddingLeft: =0
+                  Align: =Align.Right
+                  Wrap: =false
+                  Visible: =!ThisItem.Edit
+                  Tooltip: =ThisItem.NoteAide
+            - prm_fondModifier:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =516
+                  Y: =66
+                  Width: =96
+                  Height: =32
+                  Fill: =gPal.Transparent
+                  BorderColor: =gPal.Bouton
+                  BorderThickness: =1
+                  Visible: |-
+                    =locPrmDroit && ThisItem.Edit && locPrmEdit = 0
+            - prm_lblModifier:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Modifier"
+                  X: =516
+                  Y: =66
+                  Width: =96
+                  Height: =32
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Color: =gPal.Encre
+                  PaddingLeft: =0
+                  Align: =Align.Center
+                  Wrap: =false
+                  PaddingRight: =0
+                  Visible: |-
+                    =locPrmDroit && ThisItem.Edit && locPrmEdit = 0
+            - prm_btnModifier:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =516
+                  Y: =66
+                  Width: =96
+                  Height: =32
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =UpdateContext({locPrmEdit: ThisItem.Id, locPrmSaisie: ParamSaisie(ThisItem.Typ, ThisItem.Valeur), locPrmMsg: ""}); Reset(prm_txtValeur); Reset(prm_txtTexte)
+                  AccessibleLabel: |-
+                    ="Modifier « " & ThisItem.Lib & " », valeur actuelle " & ThisItem.Aff
+                  TabIndex: =0
+                  BorderThickness: =0
+                  Visible: |-
+                    =locPrmDroit && ThisItem.Edit && locPrmEdit = 0
+            - prm_txtValeur:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  Default: =locPrmSaisie
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Fill: =gPal.Fond
+                  Color: =gPal.Encre
+                  BorderColor: =If(gPal.Sombre, gPal.Bouton, gPal.Encre2)
+                  BorderThickness: =1
+                  HoverBorderColor: =gPal.Encre2
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  DelayOutput: =false
+                  TabIndex: =0
+                  X: =452
+                  Y: =8
+                  Width: =104
+                  Height: =36
+                  Align: =Align.Right
+                  PaddingRight: =10
+                  PaddingLeft: =8
+                  HintText: |-
+                    =If(IsBlank(ThisItem.Defaut), "vide : " & ThisItem.Vide, "")
+                  AccessibleLabel: |-
+                    =ThisItem.Lib & ", en " & If(ThisItem.Typ = "Pourcentage", "pour cent", Coalesce(ThisItem.Unite, "nombre"))
+                  Visible: |-
+                    =locPrmEdit = ThisItem.Id && (ThisItem.Typ = "Pourcentage" || ThisItem.Typ = "Nombre")
+            - prm_lblUnite:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =If(ThisItem.Typ = "Pourcentage", "%", ThisItem.Unite)
+                  X: =562
+                  Y: =8
+                  Width: =50
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Color: =gPal.Encre2
+                  PaddingLeft: =0
+                  Wrap: =false
+                  Visible: |-
+                    =locPrmEdit = ThisItem.Id && (ThisItem.Typ = "Pourcentage" || ThisItem.Typ = "Nombre")
+            - prm_txtTexte:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  Default: =locPrmSaisie
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Fill: =gPal.Fond
+                  Color: =gPal.Encre
+                  BorderColor: =If(gPal.Sombre, gPal.Bouton, gPal.Encre2)
+                  BorderThickness: =1
+                  HoverBorderColor: =gPal.Encre2
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  DelayOutput: =false
+                  TabIndex: =0
+                  X: =0
+                  Y: =72
+                  Width: =420
+                  Height: =28
+                  MaxLength: =255
+                  PaddingLeft: =8
+                  HintText: |-
+                    =If(IsBlank(ThisItem.Defaut), "vide : " & ThisItem.Vide, "")
+                  AccessibleLabel: =ThisItem.Lib
+                  Visible: |-
+                    =locPrmEdit = ThisItem.Id && ThisItem.Typ = "Texte"
+            - prm_galChoix:
+                Control: Gallery@2.15.0
+                Variant: Horizontal
+                Properties:
+                  Items: |-
+                    =Split(ThisItem.Options, ";")
+                  X: |-
+                    =612 - CountRows(Split(ThisItem.Options, ";")) * 84
+                  Y: =8
+                  Width: |-
+                    =CountRows(Split(ThisItem.Options, ";")) * 84
+                  Height: =36
+                  TemplateSize: =84
+                  TemplatePadding: =0
+                  ShowScrollbar: =false
+                  Fill: =gPal.Transparent
+                  BorderThickness: =0
+                  Visible: |-
+                    =locPrmEdit = ThisItem.Id && (ThisItem.Typ = "Oui/Non" || ThisItem.Typ = "Choix")
+                  AccessibleLabel: |-
+                    =ThisItem.Lib & " : choix de la valeur"
+                Children:
+                  - prm_fondChoix:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        X: =0
+                        Y: =0
+                        Width: =80
+                        Height: =36
+                        Fill: =If(locPrmSaisie = ThisItem.Value, gPal.Actif, gPal.Transparent)
+                        BorderColor: =If(locPrmSaisie = ThisItem.Value, gPal.AccentTexte, If(gPal.Sombre, gPal.Bouton, gPal.Encre2))
+                        BorderThickness: =If(locPrmSaisie = ThisItem.Value, 2, 1)
+                  - prm_lblChoix:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: =ThisItem.Value
+                        X: =0
+                        Y: =0
+                        Width: =80
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        Color: =gPal.Encre
+                        PaddingLeft: =0
+                        FontWeight: =If(locPrmSaisie = ThisItem.Value, FontWeight.Semibold, FontWeight.Normal)
+                        Align: =Align.Center
+                        Wrap: =false
+                        PaddingRight: =0
+                  - prm_btnChoix:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        X: =0
+                        Y: =0
+                        Width: =80
+                        Height: =36
+                        Fill: =gPal.Transparent
+                        HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                        PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                        FocusedBorderColor: =gPal.Focus
+                        FocusedBorderThickness: =2
+                        OnSelect: |-
+                          =UpdateContext({locPrmSaisie: ThisItem.Value})
+                        AccessibleLabel: |-
+                          =ThisItem.Value & If(locPrmSaisie = ThisItem.Value, ", choisi", ", choisir")
+                        TabIndex: =0
+                        BorderThickness: =0
+            - prm_lblAide:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =With({s: If(ThisItem.Typ = "Pourcentage" || ThisItem.Typ = "Nombre", prm_txtValeur.Text, ThisItem.Typ = "Texte", prm_txtTexte.Text, locPrmSaisie)}, With({e: ParamErreur(ThisItem.Typ, s, IsBlank(ThisItem.Defaut))}, If(!IsBlank(e), e, ParamIdem(ThisItem.Typ, ParamEcrit(ThisItem.Typ, s), ThisItem.Valeur), "Valeur actuelle.", "Nouvelle valeur : " & ParamAffiche(ThisItem.Typ, ParamEcrit(ThisItem.Typ, s), ThisItem.Unite, ThisItem.Vide, ThisItem.Zero))))
+                  X: =420
+                  Y: =48
+                  Width: =192
+                  Height: =44
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: |-
+                    =If(!IsBlank(ParamErreur(ThisItem.Typ, If(ThisItem.Typ = "Pourcentage" || ThisItem.Typ = "Nombre", prm_txtValeur.Text, ThisItem.Typ = "Texte", prm_txtTexte.Text, locPrmSaisie), IsBlank(ThisItem.Defaut))), gPal.Danger, gPal.Encre2)
+                  PaddingLeft: =0
+                  Align: =Align.Right
+                  VerticalAlign: =VerticalAlign.Top
+                  PaddingTop: =0
+                  PaddingRight: =0
+                  Live: =Live.Polite
+                  Visible: =locPrmEdit = ThisItem.Id
+            - prm_lblDefautVal:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Rétablir la valeur par défaut : " & ThisItem.AffDef
+                  X: =0
+                  Y: =106
+                  Width: =300
+                  Height: =22
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.AccentTexte
+                  PaddingLeft: =0
+                  Underline: =true
+                  Wrap: =false
+                  Visible: |-
+                    =locPrmEdit = ThisItem.Id && !ParamIdem(ThisItem.Typ, ParamEcrit(ThisItem.Typ, If(ThisItem.Typ = "Pourcentage" || ThisItem.Typ = "Nombre", prm_txtValeur.Text, ThisItem.Typ = "Texte", prm_txtTexte.Text, locPrmSaisie)), ThisItem.Defaut)
+            - prm_btnDefautVal:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =106
+                  Width: =300
+                  Height: =22
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =UpdateContext({locPrmSaisie: ParamSaisie(ThisItem.Typ, ThisItem.Defaut)}); Reset(prm_txtValeur); Reset(prm_txtTexte)
+                  AccessibleLabel: |-
+                    ="Remettre la valeur par défaut dans le champ : " & ThisItem.AffDef
+                  TabIndex: =0
+                  Visible: |-
+                    =locPrmEdit = ThisItem.Id && !ParamIdem(ThisItem.Typ, ParamEcrit(ThisItem.Typ, If(ThisItem.Typ = "Pourcentage" || ThisItem.Typ = "Nombre", prm_txtValeur.Text, ThisItem.Typ = "Texte", prm_txtTexte.Text, locPrmSaisie)), ThisItem.Defaut)
+                  BorderThickness: =0
+            - prm_fondAnnuler:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =412
+                  Y: =96
+                  Width: =92
+                  Height: =32
+                  Fill: =gPal.Transparent
+                  BorderColor: =gPal.Bouton
+                  BorderThickness: =1
+                  Visible: =locPrmEdit = ThisItem.Id
+            - prm_lblAnnuler:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Annuler"
+                  X: =412
+                  Y: =96
+                  Width: =92
+                  Height: =32
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Color: =gPal.Encre
+                  PaddingLeft: =0
+                  Align: =Align.Center
+                  Wrap: =false
+                  PaddingRight: =0
+                  Visible: =locPrmEdit = ThisItem.Id
+            - prm_btnAnnuler:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =412
+                  Y: =96
+                  Width: =92
+                  Height: =32
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =UpdateContext({locPrmEdit: 0}); Reset(prm_txtValeur); Reset(prm_txtTexte)
+                  AccessibleLabel: |-
+                    ="Annuler la modification de « " & ThisItem.Lib & " »"
+                  TabIndex: =0
+                  BorderThickness: =0
+                  Visible: =locPrmEdit = ThisItem.Id
+            - prm_fondEnregistrer:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =512
+                  Y: =96
+                  Width: =100
+                  Height: =32
+                  Fill: |-
+                    =If(ParamPret(ThisItem.Typ, If(ThisItem.Typ = "Pourcentage" || ThisItem.Typ = "Nombre", prm_txtValeur.Text, ThisItem.Typ = "Texte", prm_txtTexte.Text, locPrmSaisie), ThisItem.Defaut, ThisItem.Valeur), gPal.AccentTexte, gPal.Trait)
+                  Visible: =locPrmEdit = ThisItem.Id
+            - prm_lblEnregistrer:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Enregistrer"
+                  X: =512
+                  Y: =96
+                  Width: =100
+                  Height: =32
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Color: |-
+                    =If(ParamPret(ThisItem.Typ, If(ThisItem.Typ = "Pourcentage" || ThisItem.Typ = "Nombre", prm_txtValeur.Text, ThisItem.Typ = "Texte", prm_txtTexte.Text, locPrmSaisie), ThisItem.Defaut, ThisItem.Valeur), If(gPal.Sombre, gPal.SurAccent, gPal.Blanc), gPal.Encre2)
+                  PaddingLeft: =0
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Center
+                  Wrap: =false
+                  PaddingRight: =0
+                  Visible: =locPrmEdit = ThisItem.Id
+            - prm_btnEnregistrer:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =512
+                  Y: =96
+                  Width: =100
+                  Height: =32
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =If(gPal.Sombre, gPal.SurAccent, gPal.Blanc)
+                  FocusedBorderThickness: =3
+                  OnSelect: |-
+                    =With({r: ThisItem, s: If(ThisItem.Typ = "Pourcentage" || ThisItem.Typ = "Nombre", prm_txtValeur.Text, ThisItem.Typ = "Texte", prm_txtTexte.Text, locPrmSaisie)}, With({v: ParamEcrit(r.Typ, s), e: ParamErreur(r.Typ, s, IsBlank(r.Defaut))}, If(!locPrmDroit || !r.Edit, UpdateContext({locPrmMsg: "« " & r.Lib & " » n'est pas modifiable ici.", locPrmMsgErr: true}), !IsBlank(e), UpdateContext({locPrmMsg: "« " & r.Lib & " » : " & e, locPrmMsgErr: true}), ParamIdem(r.Typ, v, r.Valeur), UpdateContext({locPrmEdit: 0}); UpdateContext({locPrmMsg: "« " & r.Lib & " » : valeur inchangée, rien n'a été écrit.", locPrmMsgErr: false}), Set(gCharge, "Enregistrement du réglage…"); IfError(With({f: LookUp('MIHA - Paramètres', ID = r.Id)}, If(IsBlank(f), UpdateContext({locPrmMsg: "« " & r.Lib & " » n'existe plus dans la liste « MIHA - Paramètres » : rien n'a été écrit.", locPrmMsgErr: true}); false, f.'Modifié' <> r.Le, UpdateIf(colParam, Id = r.Id, {Valeur: f.Valeur, Aff: ParamAffiche(r.Typ, f.Valeur, r.Unite, r.Vide, r.Zero), Le: f.'Modifié', Par: f.'Modifié par'.DisplayName}); UpdateContext({locPrmMsg: "« " & r.Lib & " » a été modifié entre-temps par " & f.'Modifié par'.DisplayName & " le " & Text(f.'Modifié', "dd/mm/yyyy à hh:mm") & " : rien n'a été écrit, la ligne affiche maintenant la valeur de la liste.", locPrmMsgErr: true}); false, With({p: Patch('MIHA - Paramètres', f, {Valeur: Coalesce(v, "")})}, UpdateIf(colParam, Id = r.Id, {Valeur: p.Valeur, Aff: ParamAffiche(r.Typ, p.Valeur, r.Unite, r.Vide, r.Zero), Le: p.'Modifié', Par: p.'Modifié par'.DisplayName}); UpdateContext({locPrmMsg: "Enregistré : « " & r.Lib & " » = " & ParamAffiche(r.Typ, p.Valeur, r.Unite, r.Vide, r.Zero) & " (avant : " & r.Aff & ").", locPrmMsgErr: false}); true))), UpdateContext({locPrmMsg: "« " & r.Lib & " » : enregistrement impossible, rien n'a été écrit ; la ligne garde " & r.Aff & ". Détail : " & FirstError.Message, locPrmMsgErr: true}); false); UpdateContext({locPrmEdit: 0}); Set(gCharge, ""))))
+                  AccessibleLabel: |-
+                    ="Enregistrer « " & ThisItem.Lib & " »"
+                  TabIndex: =0
+                  DisplayMode: |-
+                    =If(ParamPret(ThisItem.Typ, If(ThisItem.Typ = "Pourcentage" || ThisItem.Typ = "Nombre", prm_txtValeur.Text, ThisItem.Typ = "Texte", prm_txtTexte.Text, locPrmSaisie), ThisItem.Defaut, ThisItem.Valeur) && IsBlank(gCharge), DisplayMode.Edit, DisplayMode.Disabled)
+                  Visible: =locPrmEdit = ThisItem.Id
+                  BorderThickness: =0
+      - prm_lblEtatT:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(locPrmEtat = "lecture", "Lecture des réglages…", locPrmEtat = "erreur", "Lecture impossible", "Aucun réglage du module Projets")
+            X: =348
+            Y: =180
+            Width: =612
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =15
+            Color: |-
+              =If(locPrmEtat = "erreur", gPal.Danger, gPal.Encre)
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Role: =TextRole.Heading2
+            Wrap: =false
+            Live: =Live.Polite
+            Visible: |-
+              =!(locPrmEtat = "lu" && !IsEmpty(colParam))
+      - prm_lblEtatTexte:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(locPrmEtat = "lecture", "Liste « MIHA - Paramètres », site masterplan.", locPrmEtat = "erreur", "La liste « MIHA - Paramètres » n'a pas pu être lue. Aucun réglage n'est affiché, et aucune valeur n'est supposée à leur place. Détail : " & locPrmErreur, "La liste a été lue, mais aucune ligne n'a « Projets » dans sa colonne Module. Vérifiez la liste dans SharePoint.")
+            X: =348
+            Y: =214
+            Width: =560
+            Height: =90
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            VerticalAlign: =VerticalAlign.Top
+            PaddingTop: =0
+            Visible: |-
+              =!(locPrmEtat = "lu" && !IsEmpty(colParam))
+      - prm_lblReessayer:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(locPrmEtat = "erreur", "Réessayer", "Relire la liste")
+            X: =348
+            Y: =310
+            Width: =160
+            Height: =32
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            Underline: =true
+            Align: =Align.Left
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =locPrmEtat = "erreur" || (locPrmEtat = "lu" && IsEmpty(colParam))
+      - prm_btnReessayer:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =348
+            Y: =310
+            Width: =160
+            Height: =32
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: =Select(prm_btnCharger)
+            AccessibleLabel: |-
+              =If(locPrmEtat = "erreur", "Réessayer la lecture de la liste « MIHA - Paramètres »", "Relire la liste « MIHA - Paramètres »")
+            TabIndex: =0
+            Visible: |-
+              =locPrmEtat = "erreur" || (locPrmEtat = "lu" && IsEmpty(colParam))
+      - prm_rectPiedSep:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =348
+            Y: =688
+            Width: =612
+            Height: =1
+            Fill: =gPal.Trait
+            Visible: |-
+              =locPrmEtat = "lu" && !IsEmpty(colParam)
+      - prm_imgPied:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =Ico2C("cadenas", gPal.HxEncre2, gPal.HxEncre2)
+            X: =348
+            Y: =712
+            Width: =16
+            Height: =16
+            ImagePosition: =ImagePosition.Fit
+            Visible: |-
+              =locPrmEtat = "lu" && !IsEmpty(colParam) && !locPrmDroit
+      - prm_rectPiedEdit:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =352
+            Y: =716
+            Width: =8
+            Height: =8
+            Fill: =gPal.Chaud
+            Visible: |-
+              =locPrmEtat = "lu" && !IsEmpty(colParam) && locPrmDroit && (locPrmEdit <> 0 && IsBlank(locPrmMsg))
+      - prm_lblPied:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(!IsBlank(locPrmMsg), CoupeTexte(locPrmMsg, 10, 1351), !locPrmDroit, "Lecture seule : modification réservée aux personnes qui ont le droit d'écrire dans la liste « MIHA - Paramètres ».", locPrmEdit <> 0, "Modification en cours : rien n'est écrit avant « Enregistrer » ; changer de groupe ou quitter l'écran l'abandonne.", "« Modifier » sur un réglage : chaque réglage s'enregistre seul, avec son historique dans SharePoint.")
+            X: |-
+              =If(!locPrmDroit || (locPrmEdit <> 0 && IsBlank(locPrmMsg)), 372, 348)
+            Y: =692
+            Width: |-
+              =If(!locPrmDroit || (locPrmEdit <> 0 && IsBlank(locPrmMsg)), 588, 612)
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =If(!IsBlank(locPrmMsg), If(locPrmMsgErr, gPal.Danger, gPal.Encre), locPrmEdit <> 0, gPal.Encre, gPal.Encre2)
+            PaddingLeft: =0
+            Live: =Live.Polite
+            Tooltip: =locPrmMsg
+            Visible: |-
+              =locPrmEtat = "lu" && !IsEmpty(colParam)
+      - prm_rectDroite:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1000
+            Y: =140
+            Width: =350
+            Height: =612
+            Fill: =gPal.Surface
+            BorderColor: =gPal.Trait
+            BorderThickness: =1
+      - prm_lblQuiT:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Qui, où, quand"
+            X: =1018
+            Y: =154
+            Width: =314
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =13
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Role: =TextRole.Heading2
+      - prm_rectQuiSep0:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1018
+            Y: =192
+            Width: =314
+            Height: =1
+            Fill: =gPal.Trait
+      - prm_lblQui0:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Vos droits"
+            X: =1018
+            Y: =202
+            Width: =314
+            Height: =18
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            PaddingTop: =0
+            PaddingBottom: =0
+      - prm_lblQuiTexte0:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(locPrmEtat <> "lu", "Connus quand la liste « MIHA - Paramètres » aura été lue.", locPrmDroit, "Vous pouvez modifier ces réglages : vous avez le droit d'écrire dans la liste « MIHA - Paramètres ».", "Lecture seule : MIHA ne vous trouve pas de droit d'écriture sur la liste « MIHA - Paramètres ».")
+            X: =1018
+            Y: =220
+            Width: =314
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            VerticalAlign: =VerticalAlign.Top
+            PaddingTop: =0
+      - prm_rectQuiSep1:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1018
+            Y: =274
+            Width: =314
+            Height: =1
+            Fill: =gPal.Trait
+      - prm_lblQui1:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Administrateurs prévus"
+            X: =1018
+            Y: =284
+            Width: =314
+            Height: =18
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            PaddingTop: =0
+            PaddingBottom: =0
+      - prm_lblQuiTexte1:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="La Top direction, le directeur financier, le chef du bureau d'études et Anand Reckem, réunis dans le groupe SharePoint « MIHA Projets - Administrateurs »."
+            X: =1018
+            Y: =302
+            Width: =314
+            Height: =74
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            VerticalAlign: =VerticalAlign.Top
+            PaddingTop: =0
+      - prm_rectQuiSep2:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1018
+            Y: =374
+            Width: =314
+            Height: =1
+            Fill: =gPal.Trait
+      - prm_rectQuiPoint2:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1018
+            Y: =389
+            Width: =8
+            Height: =8
+            Fill: =gPal.Chaud
+      - prm_lblQui2:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Aujourd'hui"
+            X: =1032
+            Y: =384
+            Width: =300
+            Height: =18
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            PaddingTop: =0
+            PaddingBottom: =0
+      - prm_lblQuiTexte2:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Ce groupe n'est pas encore créé : la liste hérite des droits du site masterplan. Toute personne qui peut modifier le site peut donc modifier ces réglages."
+            X: =1018
+            Y: =402
+            Width: =314
+            Height: =74
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            VerticalAlign: =VerticalAlign.Top
+            PaddingTop: =0
+      - prm_rectQuiSep3:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1018
+            Y: =474
+            Width: =314
+            Height: =1
+            Fill: =gPal.Trait
+      - prm_lblQui3:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Historique"
+            X: =1018
+            Y: =484
+            Width: =314
+            Height: =18
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            PaddingTop: =0
+            PaddingBottom: =0
+      - prm_lblQuiTexte3:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="SharePoint garde chaque version d'un réglage : qui, quand, ancienne valeur. Lien « Historique » sur chaque ligne."
+            X: =1018
+            Y: =502
+            Width: =314
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            VerticalAlign: =VerticalAlign.Top
+            PaddingTop: =0
+      - prm_rectQuiSep4:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1018
+            Y: =556
+            Width: =314
+            Height: =1
+            Fill: =gPal.Trait
+      - prm_lblQui4:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Utilisé par"
+            X: =1018
+            Y: =566
+            Width: =314
+            Height: =18
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            PaddingTop: =0
+            PaddingBottom: =0
+      - prm_lblQuiTexte4:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Aucun écran ne lit encore ces valeurs : le pilotage, le planning, la vue projet et le classeur exporté arrivent au lot 2."
+            X: =1018
+            Y: =584
+            Width: =314
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            VerticalAlign: =VerticalAlign.Top
+            PaddingTop: =0
+      - prm_lblQuiLu:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(locPrmEtat = "lu", "Lue le " & Text(locPrmQuand, "dd/mm/yyyy à hh:mm"), locPrmEtat = "erreur", "Dernière lecture impossible", "Lecture en cours…")
+            X: =1018
+            Y: =708
+            Width: =220
+            Height: =28
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+            Live: =Live.Polite
+      - prm_lblRelire:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Relire"
+            X: =1272
+            Y: =708
+            Width: =60
+            Height: =28
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            Underline: =true
+            Align: =Align.Right
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =locPrmEtat = "lu" && locPrmEdit = 0
+      - prm_btnRelire:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1272
+            Y: =708
+            Width: =60
+            Height: =28
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: =Select(prm_btnCharger)
+            AccessibleLabel: |-
+              ="Relire la liste « MIHA - Paramètres »"
+            TabIndex: =0
+            Visible: |-
+              =locPrmEtat = "lu" && locPrmEdit = 0
+      - prm_btnCharger:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =""
+            X: =0
+            Y: =0
+            Width: =1
+            Height: =1
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =8
+            Color: =gPal.Transparent
+            PaddingLeft: =0
+            OnSelect: |-
+              =Set(gCharge, "Lecture des paramètres du module…"); UpdateContext({locPrmEtat: "lecture", locPrmEdit: 0, locPrmMsg: ""}); IfError(ClearCollect(colParamSrc, Filter('MIHA - Paramètres', Module.Value = "Projets")); ClearCollect(colParam, ForAll(colParamSrc As s, With({t: LookUp(ParamTextes, Cle = s.Title), ty: s.'Type'.Value}, With({o: If(ty = "Oui/Non", "Oui;Non", Coalesce(t.Options, ""))}, {Id: s.ID, Cle: s.Title, Lib: Coalesce(t.Lib, Substitute(s.Title, "Projets.", "")), Desc: If(IsBlank(t.Cle), "Réglage sans libellé dans MIHA. ", "") & Coalesce(s.Description, ""), Valeur: s.Valeur, Defaut: s.'Valeur par défaut', Typ: ty, Unite: s.'Unité', Groupe: Coalesce(s.Groupe.Value, ""), Modif: Coalesce(s.Modifiable, false), Options: o, Vide: Coalesce(t.Vide, "vide"), Zero: Coalesce(t.Zero, ""), Ordre: Coalesce(t.Ordre, 99), Edit: Coalesce(s.Modifiable, false) && (ty = "Pourcentage" || ty = "Nombre" || ty = "Texte" || ((ty = "Oui/Non" || ty = "Choix") && !IsBlank(o))), Note: If(!Coalesce(s.Modifiable, false), If(ty = "Texte", "fixé dans la liste", "règle fixe"), !(ty = "Pourcentage" || ty = "Nombre" || ty = "Texte" || ty = "Oui/Non" || ty = "Choix"), "type inconnu", IsBlank(o) && ty = "Choix", "choix sans options", ""), NoteAide: If(!Coalesce(s.Modifiable, false), If(ty = "Texte", "Renseigné dans la liste SharePoint par l'administrateur de MIHA : non modifiable ici.", "Non modifiable dans la liste : règle fixe."), !(ty = "Pourcentage" || ty = "Nombre" || ty = "Texte" || ty = "Oui/Non" || ty = "Choix"), "Type « " & ty & " » inconnu de MIHA : lecture seule.", IsBlank(o) && ty = "Choix", "Options de ce choix non définies dans MIHA (ParamTextes) : lecture seule.", ""), Aff: ParamAffiche(ty, s.Valeur, s.'Unité', Coalesce(t.Vide, "vide"), Coalesce(t.Zero, "")), AffDef: ParamAffiche(ty, s.'Valeur par défaut', s.'Unité', Coalesce(t.Vide, "vide"), Coalesce(t.Zero, "")), Le: s.'Modifié', Par: s.'Modifié par'.DisplayName, Histo: ParamVersions & s.ID})))); Clear(colParamSrc); UpdateContext({locPrmEtat: "lu", locPrmQuand: Now(), locPrmDroit: IfError(DataSourceInfo('MIHA - Paramètres', DataSourceInfo.EditPermission), false), locPrmGroupe: If(CountIf(colParam, Groupe = locPrmGroupe) > 0, locPrmGroupe, First(SortByColumns(ForAll(Distinct(colParam, Groupe) As g, {Groupe: g.Value, Lib: If(IsBlank(g.Value), "Sans groupe", g.Value), N: CountIf(colParam, Groupe = g.Value), O: Coalesce(LookUp(ParamGroupes, Nom = g.Value, Ordre), 99)}), "O", SortOrder.Ascending, "Lib", SortOrder.Ascending)).Groupe)}); true, Clear(colParamSrc); Clear(colParam); UpdateContext({locPrmEtat: "erreur", locPrmErreur: FirstError.Message}); false); Set(gCharge, "")
+      - prm_rectMsg:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1366 - 32 - 520
+            Y: =72
+            Width: =520
+            Height: =56
+            Fill: =gPal.Surface
+            BorderColor: =gPal.TraitFort
+            BorderThickness: =1
+            Visible: =!IsBlank(gMsg)
+      - prm_lblMsg:
+          Control: Label@2.5.1
+          Properties:
+            Text: =gMsg
+            X: =1366 - 32 - 506
+            Y: =78
+            Width: =420
+            Height: =44
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Visible: =!IsBlank(gMsg)
+            Live: =Live.Polite
+            VerticalAlign: =VerticalAlign.Middle
+      - prm_lblMsgFermer:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Fermer"
+            X: =1366 - 32 - 74
+            Y: =78
+            Width: =60
+            Height: =44
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            Visible: =!IsBlank(gMsg)
+            Underline: =true
+            OnSelect: |-
+              =Set(gMsg, "")
+            TabIndex: =0
+            Align: =Align.Right
+      - prm_rectEntete:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =0
+            Width: =1366
+            Height: =56
+            Fill: =gPal.Marque
+      - prm_imgSigle:
+          Control: Image@2.2.3
+          Properties:
+            Image: =SigleImg
+            X: =20
+            Y: =16
+            Width: =30
+            Height: =24
+            ImagePosition: =ImagePosition.Fit
+            DisplayMode: =DisplayMode.View
+      - prm_lblApp:
+          Control: Label@2.5.1
+          Properties:
+            Text: =Appli.Nom
+            X: =58
+            Y: =0
+            Width: =66
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =15
+            Color: =gPal.Blanc
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+      - prm_rectMarqueSep:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =132
+            Y: =16
+            Width: =1
+            Height: =24
+            Fill: =RGBA(255, 255, 255, 0.25)
+      - prm_imgMetier:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoMetier("projets", "projets", "#FFFFFF", gPal.HxChaudSurMarque)
+            X: =146
+            Y: =14
+            Width: =28
+            Height: =28
+            ImagePosition: =ImagePosition.Fit
+            AccessibleLabel: |-
+              =""
+            DisplayMode: =DisplayMode.View
+      - prm_lblFil0:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Projets"
+            X: =184
+            Y: =0
+            Width: |-
+              =Min(280, LargeurTexte("Projets", 11, false) + 8)
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.SurMarque
+            PaddingLeft: =0
+            Wrap: =false
+            PaddingRight: =0
+      - prm_btnMarque:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =8
+            Y: =8
+            Width: =118
+            Height: =40
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            OnSelect: =Navigate(Scr_Garde, ScreenTransition.Fade)
+            AccessibleLabel: |-
+              =Appli.Nom & ", page de garde"
+            TabIndex: =0
+            BorderThickness: =0
+      - prm_imgCote1:
+          Control: Image@2.2.3
+          Properties:
+            Image: =CoteImg
+            X: =prm_lblFil0.X + prm_lblFil0.Width + 2
+            Y: =23
+            Width: =22
+            Height: =10
+            ImagePosition: =ImagePosition.Fit
+            DisplayMode: =DisplayMode.View
+      - prm_btnFil0:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =prm_lblFil0.X - 4
+            Y: =10
+            Width: =prm_lblFil0.Width + 8
+            Height: =36
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            OnSelect: =Navigate(Scr_Projets, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="Revenir à : " & "Projets"
+            TabIndex: =0
+            BorderThickness: =0
+      - prm_lblFil1:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Paramètres"
+            X: =prm_imgCote1.X + 30
+            Y: =0
+            Width: |-
+              =Min(280, LargeurTexte("Paramètres", 11, true) + 8)
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Blanc
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Wrap: =false
+            PaddingRight: =0
+      - prm_txtAller:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            X: =918
+            Y: =10
+            Width: =300
+            Height: =36
+            Default: |-
+              =""
+            HintText: |-
+              ="Aller à : A +1, CHN reva, CHJ/A/N00/013"
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Fill: =gPal.Champ
+            Color: =gPal.ChampTexte
+            BorderColor: =gPal.Champ
+            BorderThickness: =0
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            PaddingLeft: =36
+            AccessibleLabel: |-
+              ="Aller à un site, un étage ou un local, ou chercher un service ou un nom de local. Exemples : A +1, A/01/12, CHN reva, CHJ/A/N00/013"
+            OnChange: |-
+              =Set(gCharge, "Recherche dans l'index…"); If(IsBlank(Trim(Self.Text)), false, With({c: Cible(Self.Text, gNav)}, If(!c.Ok, With({k: RechCle(Self.Text, gNav)}, If(Len(k.Q) < 2, Set(gMsg, c.Msg), If(!IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = k.SiteR)), IfError(With({ks: k.SiteR}, Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 1)); Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 2))); Collect(colIdxLus, {Value: k.SiteR}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); If(IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = "*")), IfError(ClearCollect(colIdxServ, Filter('MIHA - Index de recherche', Nature = "Service")); Collect(colIdxLus, {Value: "*"}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); Set(gRech, k); ClearCollect(colRech, FirstN(Sort(With({w: Filter(Split(k.Q, " "), !IsBlank(Value))}, Filter(If(IsBlank(k.SiteR), colIdxServ, Filter(colIdx, Site = k.SiteR)), CountRows(Filter(w, !(Value in SansAccent(Valeur)))) = 0)), If(Nature = "Service", 0, 1000000) - N), 40)); If(IsEmpty(colRech), Set(gMsg, "Rien trouvé pour « " & k.Q & " »" & If(IsBlank(k.SiteR), " dans les services. Pour chercher aussi dans les noms de locaux, commencez par le site : CHN chambre.", " à " & k.SiteR & ". Essayez un autre mot, ou A +1, CHJ/A/N00/013.")), Set(gMsg, "")))), Clear(colRech); Set(gNav, Patch(gNav, {Pole: c.Pole, Site: c.Site, SiteId: c.SiteId, Bloc: c.Bloc, Etage: c.Etage, Local: c.Local})); Set(gMsg, ""); Reset(prm_txtAller); If(IsBlank(c.Bloc) || gNav.Metier <> "locaux", Navigate(Scr_Coupe, ScreenTransition.None), IsBlank(c.Local), Navigate(Scr_Etage, ScreenTransition.None), Navigate(Scr_Local, ScreenTransition.None))))); Set(gCharge, "")
+      - prm_imgLoupe:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoSvg("recherche", gPal.HxDiscret, false)
+            X: =928
+            Y: =19
+            Width: =18
+            Height: =18
+            ImagePosition: =ImagePosition.Fit
+      - prm_fondTheme:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1230
+            Y: =8
+            Width: =128
+            Height: =40
+            Fill: =gPal.Transparent
+            BorderColor: =RGBA(255, 255, 255, 0.35)
+            BorderThickness: =1
+      - prm_imgTheme:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoSvg(If(gSombre, "soleil", "theme"), "#FFFFFF", false)
+            X: =1242
+            Y: =19
+            Width: =18
+            Height: =18
+            ImagePosition: =ImagePosition.Fit
+            DisplayMode: =DisplayMode.View
+      - prm_lblTheme:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(gSombre, "Thème clair", "Vert sombre")
+            X: =1268
+            Y: =8
+            Width: =86
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Blanc
+            PaddingLeft: =0
+      - prm_btnTheme:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1230
+            Y: =8
+            Width: =128
+            Height: =40
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gSombre, !gSombre); Set(gPal, If(gSombre, PalSombre, PalClair))
+            AccessibleLabel: |-
+              =If(gSombre, "Thème vert sombre actif. Passer au thème clair", "Thème clair actif. Passer au thème vert sombre")
+            TabIndex: =0
+            BorderThickness: =0
+      - prm_rectIndice:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =918
+            Y: =52
+            Width: =300
+            Height: =34
+            Fill: =gPal.Surface
+            BorderColor: =gPal.TraitFort
+            BorderThickness: =1
+            Visible: |-
+              =!IsBlank(Trim(prm_txtAller.Text)) && IsEmpty(colRech)
+      - prm_lblIndice:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =With({c: Cible(prm_txtAller.Text, gNav), k: RechCle(prm_txtAller.Text, gNav)}, If(c.Ok, "Entrée : " & NomCourt(LookUp(colSites, ID = c.SiteId, 'nom complèt')) & If(IsBlank(c.Bloc), ", coupe du site", " · Bloc " & c.Bloc & " · " & c.Etage & If(IsBlank(c.Local), "", " · local " & c.Local)), Len(k.Q) >= 2, "Entrée : chercher « " & k.Q & " » " & If(IsBlank(k.SiteR), "dans les services de tous les sites", "à " & k.SiteR & ", services et noms de locaux"), c.Msg))
+            X: =930
+            Y: =52
+            Width: =284
+            Height: =34
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =If(Cible(prm_txtAller.Text, gNav).Ok || Len(RechCle(prm_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.Chaud)
+            PaddingLeft: =0
+            Visible: |-
+              =!IsBlank(Trim(prm_txtAller.Text)) && IsEmpty(colRech)
+            Live: =Live.Polite
+      - prm_rectRes:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =838
+            Y: =52
+            Width: =520
+            Height: =Min(8, CountRows(colRech)) * 46 + 44
+            Fill: =gPal.Surface
+            BorderColor: =gPal.TraitFort
+            BorderThickness: =1
+            Visible: =!IsEmpty(colRech)
+      - prm_lblResTitre:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =CountRows(colRech) & If(CountRows(colRech) >= 40, " premiers", "") & If(CountRows(colRech) > 1, " résultats", " résultat") & " pour « " & gRech.Q & " »" & If(IsBlank(gRech.SiteR), " · services de tous les sites", " · " & gRech.SiteR)
+            X: =854
+            Y: =52
+            Width: =410
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Visible: =!IsEmpty(colRech)
+            Wrap: =false
+            Live: =Live.Polite
+      - prm_lblResFermer:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Fermer"
+            X: =1272
+            Y: =52
+            Width: =70
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            Underline: =true
+            Align: =Align.Right
+            Visible: =!IsEmpty(colRech)
+            OnSelect: =Clear(colRech)
+            TabIndex: =0
+      - prm_galRes:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: =colRech
+            X: =838
+            Y: =94
+            Width: =520
+            Height: =Min(8, CountRows(colRech)) * 46
+            TemplateSize: =46
+            TemplatePadding: =0
+            ShowScrollbar: =true
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            Visible: =!IsEmpty(colRech)
+            AccessibleLabel: |-
+              ="Résultats de la recherche"
+          Children:
+            - prm_rectResSep:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =12
+                  Y: =0
+                  Width: =Parent.TemplateWidth - 24
+                  Height: =1
+                  Fill: =gPal.Trait
+            - prm_lblResV:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Valeur
+                  X: =16
+                  Y: =4
+                  Width: =Parent.TemplateWidth - 140
+                  Height: =22
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =12
+                  Color: =gPal.Encre
+                  PaddingLeft: =0
+                  FontWeight: =FontWeight.Semibold
+                  Wrap: =false
+            - prm_lblResT:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =If(ThisItem.Nature = "Service", "Service", "Nom de local")
+                  X: =Parent.TemplateWidth - 120
+                  Y: =4
+                  Width: =104
+                  Height: =22
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: |-
+                    =If(ThisItem.Nature = "Service", gPal.AccentTexte, gPal.Encre2)
+                  PaddingLeft: =0
+                  Align: =Align.Right
+            - prm_lblResL:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =ThisItem.Site & " · Bloc " & ThisItem.Bloc & " · " & ThisItem.Etage & " (" & EtageHumain(ThisItem.Etage) & ") · " & ThisItem.N & If(ThisItem.N > 1, " locaux", " local") & If(Coalesce(ThisItem.M2, 0) > 0, " · " & NbFr(Round(ThisItem.M2, 0)) & " m²", "")
+                  X: =16
+                  Y: =24
+                  Width: =Parent.TemplateWidth - 32
+                  Height: =20
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre2
+                  PaddingLeft: =0
+                  Wrap: =false
+            - prm_btnRes:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =Parent.TemplateWidth
+                  Height: =46
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =With({r: ThisItem, sx: LookUp(colSites, Nom = ThisItem.Site && Statut.Value = "Actif")}, Set(gNav, Patch(gNav, {Metier: "locaux", Pole: sx.Pôle.Value, Site: r.Site, SiteId: sx.ID, Bloc: r.Bloc, Etage: r.Etage, Local: ""})); Set(gFiltre, {Nature: r.Nature, Valeur: r.Valeur}); Set(gMsg, ""); Clear(colRech); Reset(prm_txtAller); Navigate(Scr_Etage, ScreenTransition.None))
+                  AccessibleLabel: |-
+                    =ThisItem.Valeur & ", " & If(ThisItem.Nature = "Service", "service", "nom de local") & ", " & ThisItem.Site & " bloc " & ThisItem.Bloc & " " & EtageHumain(ThisItem.Etage) & ", " & ThisItem.N & If(ThisItem.N > 1, " locaux", " local") & ". Ouvrir l'étage filtré"
+                  TabIndex: =0
+                  BorderThickness: =0
+      - prm_rectRailFond:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =56
+            Width: =56
+            Height: =712
+            Fill: =gPal.Surface
+      - prm_rectRailBord:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =55
+            Y: =56
+            Width: =1
+            Height: =712
+            Fill: =gPal.Trait
+      - prm_imgRail:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoSvg("menu", gPal.HxEncre2, false)
+            X: =17
+            Y: =77
+            Width: =22
+            Height: =22
+            ImagePosition: =ImagePosition.Fit
+      - prm_rectRailSep1:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =14
+            Y: =116
+            Width: =28
+            Height: =1
+            Fill: =gPal.Trait
+      - prm_btnRail:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =64
+            Width: =56
+            Height: =48
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: =Set(gRail, true)
+            AccessibleLabel: |-
+              ="Ouvrir le menu"
+            TabIndex: =0
+            Tooltip: |-
+              ="Ouvrir le menu"
+            BorderThickness: =0
+      - prm_galRail:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: =Sort(MenuMetiers, Ordre)
+            X: =0
+            Y: =120
+            Width: =56
+            Height: =384
+            TemplateSize: =48
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            AccessibleLabel: |-
+              ="Menu des métiers"
+          Children:
+            - prm_rectRailSepG:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =12
+                  Y: =0
+                  Width: =32
+                  Height: =1
+                  Fill: =gPal.Trait
+                  Visible: =ThisItem.Ordre = 7
+            - prm_fondRailM:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =56
+                  Height: =48
+                  Fill: |-
+                    =If(ThisItem.Cle = "projets", gPal.Actif, gPal.Transparent)
+            - prm_rectRailBarreM:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =3
+                  Height: =48
+                  Fill: |-
+                    =If(ThisItem.Cle = "projets", gPal.AccentTexte, gPal.Transparent)
+            - prm_imgRailM:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    =IcoMetier(ThisItem.Cle, ThisItem.Ico, If(ThisItem.Cle = "projets", gPal.HxAccentTexte, gPal.HxEncre2), gPal.HxChaud)
+                  X: =17
+                  Y: =13
+                  Width: =22
+                  Height: =22
+                  ImagePosition: =ImagePosition.Fit
+            - prm_btnRailM:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =56
+                  Height: =48
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =Set(gRail, false); If(ThisItem.Cle = "projets", Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None), !ThisItem.Site, Set(gMsg, ThisItem.Titre & " s'ouvrira directement, sans choix de pôle ni de site. En préparation."), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None))
+                  AccessibleLabel: |-
+                    =ThisItem.Titre & If(ThisItem.Cle = "projets", ", module actuel", If(ThisItem.Pret, "", ", en préparation"))
+                  TabIndex: =0
+                  Tooltip: =ThisItem.Titre
+                  BorderThickness: =0
+      - prm_fondRailVoile:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =232
+            Y: =56
+            Width: =1134
+            Height: =712
+            Fill: =gPal.Scrim
+            Visible: =gRail
+      - prm_rectRailPanneau:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =56
+            Width: =232
+            Height: =712
+            Fill: =gPal.Surface
+            Visible: =gRail
+      - prm_rectRailPanneauBord:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =231
+            Y: =56
+            Width: =1
+            Height: =712
+            Fill: =gPal.TraitFort
+            Visible: =gRail
+      - prm_rectRailVoile:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =232
+            Y: =56
+            Width: =1134
+            Height: =712
+            Fill: =gPal.Transparent
+            Visible: =gRail
+            OnSelect: =Set(gRail, false)
+            TabIndex: =-1
+            AccessibleLabel: |-
+              ="Fermer le menu"
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            BorderThickness: =0
+      - prm_imgRailFermer:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoSvg("reduire", gPal.HxEncre2, false)
+            X: =17
+            Y: =77
+            Width: =22
+            Height: =22
+            ImagePosition: =ImagePosition.Fit
+            Visible: =gRail
+      - prm_lblRailFermer:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Réduire le menu"
+            X: =53
+            Y: =64
+            Width: =170
+            Height: =48
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Visible: =gRail
+      - prm_rectRailSep2:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =14
+            Y: =116
+            Width: =204
+            Height: =1
+            Fill: =gPal.Trait
+            Visible: =gRail
+      - prm_btnRailFermer:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =64
+            Width: =232
+            Height: =48
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: =Set(gRail, false)
+            AccessibleLabel: |-
+              ="Réduire le menu"
+            TabIndex: =0
+            Visible: =gRail
+            BorderThickness: =0
+      - prm_galRailOuvert:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: =Sort(MenuMetiers, Ordre)
+            X: =0
+            Y: =120
+            Width: =232
+            Height: =384
+            TemplateSize: =48
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            AccessibleLabel: |-
+              ="Menu des métiers"
+            Visible: =gRail
+          Children:
+            - prm_rectRailSepO:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =14
+                  Y: =0
+                  Width: =204
+                  Height: =1
+                  Fill: =gPal.Trait
+                  Visible: =ThisItem.Ordre = 7
+            - prm_fondRailO:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =232
+                  Height: =48
+                  Fill: |-
+                    =If(ThisItem.Cle = "projets", gPal.Actif, gPal.Transparent)
+            - prm_rectRailBarreO:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =3
+                  Height: =48
+                  Fill: |-
+                    =If(ThisItem.Cle = "projets", gPal.AccentTexte, gPal.Transparent)
+            - prm_imgRailO:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    =IcoMetier(ThisItem.Cle, ThisItem.Ico, If(ThisItem.Cle = "projets", gPal.HxAccentTexte, gPal.HxEncre2), gPal.HxChaud)
+                  X: =17
+                  Y: =13
+                  Width: =22
+                  Height: =22
+                  ImagePosition: =ImagePosition.Fit
+            - prm_lblRailO:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Titre
+                  X: =53
+                  Y: =0
+                  Width: =150
+                  Height: =48
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Color: |-
+                    =If(ThisItem.Cle = "projets", gPal.Encre, gPal.Encre)
+                  PaddingLeft: =0
+                  FontWeight: |-
+                    =If(ThisItem.Cle = "projets", FontWeight.Semibold, FontWeight.Normal)
+                  Wrap: =false
+            - prm_rectRailPrep:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =208
+                  Y: =21
+                  Width: =6
+                  Height: =6
+                  Fill: =gPal.Chaud
+                  Visible: =!ThisItem.Pret
+            - prm_btnRailO:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =232
+                  Height: =48
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =Set(gRail, false); If(ThisItem.Cle = "projets", Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None), !ThisItem.Site, Set(gMsg, ThisItem.Titre & " s'ouvrira directement, sans choix de pôle ni de site. En préparation."), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None))
+                  AccessibleLabel: |-
+                    =ThisItem.Titre & If(ThisItem.Cle = "projets", ", module actuel", If(ThisItem.Pret, "", ", en préparation"))
+                  TabIndex: =0
+                  BorderThickness: =0
+      - prm_imgCharge:
+          Control: Image@2.2.3
+          Properties:
+            Image: =ChargeSvg(gCharge, gPal.HxFond, gPal.HxSurface, gPal.HxLigne, gPal.HxAccentTexte, gPal.HxChaud, gPal.HxEncre, gPal.HxEncre2)
+            X: =0
+            Y: =0
+            Width: =1366
+            Height: =768
+            ImagePosition: =ImagePosition.Fill
+            Visible: =!IsBlank(gCharge)
+            OnSelect: =false
+            AccessibleLabel: |-
+              =gCharge & ", merci de patienter"
+      - prm_tmrCharge:
+          Control: Timer@2.1.0
+          Properties:
+            Duration: =60000
+            Start: =!IsBlank(gCharge)
+            AutoStart: =false
+            Repeat: =false
+            OnTimerEnd: |-
+              =Set(gCharge, "")
+            Visible: =false
+            X: =0
+            Y: =0
+            Width: =1
+            Height: =1

@@ -1,4 +1,4 @@
-"""MIHA, T20, table A : essai du lot 1 du module Projets (patch_tools.py + t20_a.py).
+"""MIHA, T20, table A (v2, tour 2) : essai du lot 1 du module Projets (patch_tools.py + t20_a.py).
 
 Régénère trois fois en mémoire, chacune dans un processus neuf (generation_a.py) : « base » (outils intacts, sans T20), « outils »
 (outils patchés, sans t20_a) et « t20 » (outils patchés + t20_a), puis vérifie :
@@ -6,22 +6,29 @@ Régénère trois fois en mémoire, chacune dans un processus neuf (generation_a
   1. YAML valide (16 écrans et la variante des noms de colonnes) ;
   2. noms de contrôles uniques dans l'appli ; aucune variable à la fois globale (Set) et de contexte (UpdateContext) ;
   3. fxcheck sur toutes les formules (écrans, App.Formulas), to_fr sur les formules nouvelles ou modifiées et sur App.Formulas ;
-  4. IfError : la branche d'erreur rend le même type que la branche normale (formules nouvelles ou modifiées, UDF T20) ;
+  4. IfError : la branche d'erreur rend le même type que la branche normale (formules nouvelles ou modifiées, UDF T20 ; With et If
+     sont suivis jusqu'à leurs branches) ;
   5. Concurrent : ni UpdateContext, ni double affectation (formules nouvelles ou modifiées) ;
   6. aucune formule sur une ligne YAML simple contenant « : » ou « # » (bloc |-) ;
   7. effet du patch des outils limité à la liste fermée (rails, garde, MenuMetiers, Emblemes, GardeImg) ; t20_a ne touche aucun
      écran existant ; App.Formulas = celle des outils + Icones2C.x_reglages + bloc T20 ;
   8. garde : 6 boutons 88 x 112 aux positions de -75 à +75 degrés (Projets en 943, 658), GardeImg identique au rendu de référence
-     rounds/T17/C/garde_6_noeuds_pas30.svg, pas de coche ; Projets mène au module (clic et avance automatique) ;
+     rounds/T17/C/garde_6_noeuds_pas30.svg, pas de coche ; Projets mène au module (clic et avance automatique) sans toucher gNav,
+     les autres nœuds effacent ce choix (le dernier clic gagne) ;
   9. menus : 8 entrées, Projets à l'ordre 6 (groupe 1, Site false, Pret true), séparateur avant l'ordre 7, galeries de 384 px ;
      évalués avec l'interprète (fxmini) dans chaque écran à rail ;
- 10. navigation : toute cible de Navigate est un écran ; tout Select vise un contrôle du même écran ; Projets ne vide pas gNav
-     (simulé : rail de Scr_Etage, panneau ouvert, garde) ; sortie du module vers Scr_Pole ou Scr_Coupe, site gardé ;
+ 10. navigation : toute cible de Navigate est un écran ; tout Select vise un contrôle du même écran ; aucune formule ne pose
+     gNav.Metier = « projets » ; Projets laisse gNav identique (simulé : 20 rails des 10 écrans existants, garde, clics pendant le
+     chargement) ; sortie du module vers un métier patrimonial : seul Metier change, toujours Scr_Pole (Anand, 22 h 17) ; emblème et
+     entrée active du module posés par le module ; « Aller à » identique à celui des autres écrans ;
  11. écritures : aucune nouvelle hors de Scr_ProjParam ; dans Scr_ProjParam, seul Patch('MIHA - Paramètres', …, {Valeur: …}) ;
      aucune lecture de « Liste des projets » ; « MIHA - Paramètres » lue seulement au chargement de Scr_ProjParam ;
  12. simulation de Scr_ProjParam sur les 10 lignes de la liste (interprète, formules du YAML et UDF d'App.Formulas) : groupes,
      valeurs affichées, validation (tableau de cas), enregistrement réussi, échec (valeur précédente rétablie), Rétablir, Annuler,
-     lecture seule, règles fixes, vide permis seulement si le défaut est vide, lecture impossible, liste vide, lien Historique ;
+     lecture seule, 4 règles fixes (dont justificatif et adresse de MIHA), vide permis seulement si le défaut est vide, lien
+     Historique (GUID de la liste), conflit d'écriture (ligne relue avant Patch), ligne absente, valeurs stockées hors convention,
+     type inconnu, Choix sans options, « Sans groupe », liste déroulante (options simulées), droits inconnus avant la lecture,
+     lecture impossible, liste vide ;
  13. accessibilité : libellé accessible, TabIndex 0, focus visible (2 px ou plus) et cible de 24 px ou plus sur chaque contrôle
      interactif des deux écrans ; un titre de niveau 1 par écran ; contrastes (texte 4,5:1, focus et pastilles 3:1) dans les
      deux thèmes ; aucun texte coupé ni débordant (marge d'estimation de 10 %) dans les états simulés ;
@@ -103,6 +110,13 @@ def derniere(branche):
             continue
         cur += c
     s = (cur if cur.strip() else parts[-1]).strip()
+    m = re.match(r'^(With|If)\(', s)
+    if m and E14.args_haut(s, m.end() - 1) and s.endswith(')'):
+        args = E14.args_haut(s, m.end() - 1)    # With : type du corps ; If : toutes les branches doivent avoir le même type
+        if m.group(1) == 'With':
+            return derniere(args[-1])
+        tys = {derniere(x) for x in args[1::2] + (args[-1:] if len(args) % 2 else [])}
+        return tys.pop() if len(tys) == 1 else 'mixte:' + '/'.join(sorted(tys))[:30]
     if re.match(r'^(Set|Navigate|Select|Reset|true|false|DataSourceInfo|IsBlank|IsEmpty)\b', s):
         return 'booléen'
     if re.match(r'^(Clear|ClearCollect|Collect|RemoveIf|UpdateIf|Patch)\(', s):
@@ -153,7 +167,7 @@ def main():
         etapes(err, doit)
     except Exception as e:  # noqa: BLE001  une exception est un échec de l'essai, rapporté comme les autres
         import traceback
-        err.append(f'exception {type(e).__name__} : {e} ({traceback.extract_tb(e.__traceback__)[-1].name})')
+        err.append(f"exception {type(e).__name__} : {e} ({[f.name + ":" + str(f.lineno) for f in traceback.extract_tb(e.__traceback__) if f.filename.endswith("essai_a.py")][-1:]})")
     doit(empreinte_dossiers() == avant_fichiers, 'tools/ ou v8/ modifié pendant l\'essai')
     print()
     if err:
@@ -244,9 +258,12 @@ def etapes(err, doit):
         if nom == 'Scr_Garde':
             nouveaux_ctl = [n for n, _, _ in c1 if n not in {m for m, _, _ in c0}]
             doit(nouveaux_ctl == ['gar_btnM_projets'], f'garde : contrôles ajoutés {nouveaux_ctl}')
-            hors = {k for k in diff if k[0] != 'gar_btnM_projets' and not (k[0].startswith('gar_btnM_') and k[1] in ('X', 'Y')) and
+            hors = {k for k in diff if k[0] != 'gar_btnM_projets' and not (k[0].startswith('gar_btnM_') and k[1] in ('X', 'Y', 'OnSelect')) and
                     k not in {('gar_tmrMin', 'OnTimerEnd'), ('gar_lblReessayer', 'OnSelect'), ('gar_btnCharger', 'OnSelect')}}
             doit(not hors, f'garde : changements hors liste {sorted(hors)[:4]}')
+            for n0, _, _ in c0:
+                if n0.startswith('gar_btnM_'):
+                    doit(p1[(n0, 'OnSelect')] == 'Set(gGardeProjets, false); ' + p0[(n0, 'OnSelect')], f'garde : {n0} OnSelect')
         else:
             doit([n for n, _, _ in c0] == [n for n, _, _ in c1], f'{nom} : contrôles changés par le patch des outils')
             hors = {k for k in diff if (k[0][4:], k[1]) not in LISTE_FERMEE}
@@ -279,9 +296,14 @@ def etapes(err, doit):
         b = f'gar_btnM_{k}'
         doit((pg[(b, 'X')], pg[(b, 'Y')], pg[(b, 'Width')], pg[(b, 'Height')]) == (str(x - 44), str(y - 40), '88', '112'),
              f'garde : {b} mal placé')
-        cible = 'Scr_Projets' if k == 'projets' else 'Scr_Pole'
-        doit(f'Navigate({cible}, ScreenTransition.Fade)' in pg[(b, 'OnSelect')] and pg[(b, 'OnSelect')].startswith(f'Set(gNav, Patch(gNav, {{Metier: "{k}"}}))'),
-             f'garde : {b} OnSelect')
+        if k == 'projets':
+            doit(pg[(b, 'OnSelect')].startswith('Set(gGardeProjets, true); ') and 'gNav' not in pg[(b, 'OnSelect')] and
+                 'Navigate(Scr_Projets, ScreenTransition.Fade)' in pg[(b, 'OnSelect')] and 'Scr_Pole' not in pg[(b, 'OnSelect')],
+                 f'garde : {b} OnSelect')
+            doit(pg[(b, 'AccessibleLabel')] == '"Projets : ouvrir le module Projets"', f'garde : {b} libellé {pg[(b, "AccessibleLabel")]}')
+        else:
+            doit(pg[(b, 'OnSelect')].startswith(f'Set(gGardeProjets, false); Set(gNav, Patch(gNav, {{Metier: "{k}"}}))') and
+                 'Navigate(Scr_Pole, ScreenTransition.Fade)' in pg[(b, 'OnSelect')], f'garde : {b} OnSelect')
     for kk in (('gar_tmrMin', 'OnTimerEnd'), ('gar_lblReessayer', 'OnSelect'), ('gar_btnCharger', 'OnSelect')):
         doit(patch_tools.ENTREE in pg[kk] and 'Navigate(Scr_Pole' not in pg[kk].replace(patch_tools.ENTREE, ''), f'garde : avance automatique {kk}')
     garde = urllib.parse.unquote(re.search(r'\nGardeImg = "([^"]*)";', en).group(1))
@@ -321,51 +343,81 @@ def etapes(err, doit):
         noms_ctl = {n for n, _, _ in props[nom][0]}
         for s in set(re.findall(r'\bSelect\((\w+)\)', y)):
             doit(s in noms_ctl, f'{nom} : Select({s}) hors de l\'écran')
-        for fx in props[nom][1].values():
-            if 'Navigate(Scr_Projets' in fx:
-                sets = re.findall(r'Set\(gNav, ([^;]*?)\)\)?;', fx)
-                doit('NavVide' not in fx.split('Navigate(Scr_Projets')[0][-200:] and
-                     all(s.startswith('Patch(gNav, {Metier: ') for s in sets), f'{nom} : un chemin vers Projets modifie gNav au-delà du métier')
-    nav0 = {'Metier': 'locaux', 'Pole': 'PO1', 'Site': 'CHJ', 'SiteId': 3.0, 'Bloc': 'A', 'Etage': 'N00', 'Local': '013'}
-    for nom, ctl in (('Scr_Etage', 'eta_btnRailM'), ('Scr_Etage', 'eta_btnRailO'), ('Scr_Local', 'loc_btnRailO')):
+    # invariant v2 (position de la table B, reprise) : gNav.Metier ne vaut jamais « projets », donc aucun écran existant (coupe, pôle,
+    # « Aller à », dialogue du métier) ne le voit ; les écrans du module posent eux-mêmes l'emblème et l'entrée active
+    for nom, y in t20['ecrans'].items():
+        doit(not re.search(r'Metier:\s*"projets"', y) and not re.search(r'gNav\.Metier\s*=\s*"projets"', y), f'{nom} : gNav.Metier « projets »')
+    doit(not re.search(r'Metier:\s*"projets"', en), 'App.Formulas : gNav.Metier « projets »')
+    nav0 = {'Metier': 'entretien', 'Pole': 'PO1', 'Site': 'CHJ', 'SiteId': 3.0, 'Bloc': 'A', 'Etage': 'N00', 'Local': '013'}
+    rails = [(n, f'{props[n][0][0][0][:3]}_btnRail{m}') for n in A.AVEC_RAIL for m in 'MO']
+    for nom, ctl in rails:
         env = R.environnement(t20)
         env.glob['gNav'] = dict(nav0)
         e = R.Ecran(nom, t20['ecrans'][nom], env)
         e.agit(ctl, 'OnSelect', e.ligne(ctl.replace('btnRailM', 'galRail').replace('btnRailO', 'galRailOuvert'), Cle='projets'))
-        doit(env.glob['gNav'] == dict(nav0, Metier='projets') and env.journal[-1] == ('Navigate', 'Scr_Projets') and env.glob.get('gDlgMetier') is None,
+        doit(env.glob['gNav'] == nav0 and env.journal[-1] == ('Navigate', 'Scr_Projets') and env.glob.get('gDlgMetier') is None,
              f'{nom}.{ctl} : Projets {env.glob["gNav"]} {env.journal[-1:]}')
     env = R.environnement(t20)
     env.glob['gNav'] = dict(nav0)
     env.glob.update({'gC1': True, 'gC2': True, 'gC3': True})
     e = R.Ecran('Scr_Garde', t20['ecrans']['Scr_Garde'], env)
     e.agit('gar_btnM_projets')
-    doit(env.glob['gNav'] == dict(nav0, Metier='projets') and env.journal[-1] == ('Navigate', 'Scr_Projets'), 'garde : Projets')
-    env.glob.update({'gGardeAuto': False, 'gGardeMin': False})
-    e.agit('gar_tmrMin', 'OnTimerEnd')
-    doit(env.journal[-1] == ('Navigate', 'Scr_Projets'), 'garde : avance automatique avec Projets choisi pendant le chargement')
-    for site, attendu_ecran in (('CHJ', 'Scr_Coupe'), ('', 'Scr_Pole')):
+    doit(env.glob['gNav'] == nav0 and env.glob['gGardeProjets'] is True and env.journal[-1] == ('Navigate', 'Scr_Projets'), 'garde : Projets')
+    for ordre, attendu_ecran in ((['projets'], 'Scr_Projets'), (['projets', 'locaux'], 'Scr_Pole'), (['locaux', 'projets'], 'Scr_Projets')):
         env = R.environnement(t20)
-        env.glob['gNav'] = dict(nav0, Metier='projets', Site=site)
-        e = R.ouvre(t20, 'Scr_Projets', env)
-        e.agit('prj_btnRailO', 'OnSelect', e.ligne('prj_galRailOuvert', Cle='locaux'))
-        doit(env.glob['gNav'] == dict(nav0, Metier='locaux', Site=site) and env.journal[-1] == ('Navigate', attendu_ecran),
-             f'Scr_Projets : sortie vers Locaux, site « {site} » : {env.journal[-1:]}')
-        e.agit('prj_btnRailM', 'OnSelect', e.ligne('prj_galRail', Cle='documents'))
-        doit('En préparation' in env.glob['gMsg'], 'Scr_Projets : Documents et BIM, message « en préparation »')
+        env.glob['gNav'] = dict(nav0)
+        e = R.Ecran('Scr_Garde', t20['ecrans']['Scr_Garde'], env)
+        env.glob.pop('gGardeProjets', None)       # premier lancement : variable jamais posée (vide = faux)
+        env.glob.update({'gC1': False, 'gGardeAuto': False, 'gGardeMin': False})        # chargement en cours : le clic est retenu
+        n0 = len(env.journal)
+        for k in ordre:
+            e.agit(f'gar_btnM_{k}')
+        doit(len(env.journal) == n0, f'garde : clic pendant le chargement {ordre} navigue trop tôt')
+        env.glob.update({'gC1': True, 'gC2': True, 'gC3': True})
+        e.agit('gar_tmrMin', 'OnTimerEnd')
+        doit(env.journal[-1] == ('Navigate', attendu_ecran) and env.glob['gNav'] == (dict(nav0, Metier='locaux') if 'locaux' in ordre else nav0),
+             f'garde : avance automatique après {ordre} : {env.journal[-1:]} {env.glob["gNav"]["Metier"]}')
+    # sortie du module vers un métier patrimonial : toujours le choix du pôle (Anand, 22 h 17), seul Metier change
+    for site in ('CHJ', ''):
+        for nom, P in (('Scr_Projets', 'prj'), ('Scr_ProjParam', 'prm')):
+            for gal, btn, k in ((f'{P}_galRailOuvert', f'{P}_btnRailO', 'locaux'), (f'{P}_galRail', f'{P}_btnRailM', 'incendie')):
+                env = R.environnement(t20)
+                env.glob['gNav'] = dict(nav0, Site=site)
+                e = R.ouvre(t20, nom, env)
+                e.agit(btn, 'OnSelect', e.ligne(gal, Cle=k))
+                doit(env.glob['gNav'] == dict(nav0, Metier=k, Site=site) and env.journal[-1] == ('Navigate', 'Scr_Pole'),
+                     f'{nom} : sortie vers {k}, site « {site} » : {env.journal[-1:]} {env.glob["gNav"]}')
+            e.agit(f'{P}_btnRailM', 'OnSelect', e.ligne(f'{P}_galRail', Cle='documents'))
+            doit('En préparation' in env.glob['gMsg'] and env.journal[-1] == ('Navigate', 'Scr_Pole'), f'{nom} : Documents et BIM, « en préparation »')
+    for nom in NOUVEAUX:
+        _, pz = props[nom]
+        doit(all('Scr_Coupe' not in fx and 'Scr_Pole' in fx for (c, k), fx in pz.items() if c[4:] in ('btnRailM', 'btnRailO') and k == 'OnSelect'),
+             f'{nom} : une sortie du rail mène ailleurs qu\'au choix du pôle')
     env = R.environnement(t20)
     env.glob['gNav'] = dict(nav0)
-    R.ouvre(t20, 'Scr_Projets', env)
-    doit(env.glob['gNav'] == dict(nav0, Metier='projets'), 'Scr_Projets.OnVisible : seul le métier change')
+    e = R.ouvre(t20, 'Scr_Projets', env)
+    doit(env.glob['gNav'] == nav0, 'Scr_Projets.OnVisible : gNav changé')
+    for nom, P in (('Scr_Projets', 'prj'), ('Scr_ProjParam', 'prm')):
+        e = R.ouvre(t20, nom, env)
+        emb = urllib.parse.unquote(str(e.valeur(e.index[f'{P}_imgMetier'], 'Image')))
+        doit("d='M15 11.5h4V15h-4z'" in emb and 'M5 12h11' not in emb, f'{nom} : emblème Projets absent quand gNav.Metier = entretien')
+        for g, b2 in ((f'{P}_galRail', f'{P}_btnRailM'), (f'{P}_galRailOuvert', f'{P}_btnRailO')):
+            actifs = [it['Cle'] for it in e.items(e.index[g]) if FX.texte(e.valeur(e.index[b2], 'AccessibleLabel', it)).endswith(', module actuel')]
+            doit(actifs == ['projets'], f'{nom} : entrée active du rail {actifs}')
     e = R.ouvre(t20, 'Scr_ProjParam', env)
+    doit(env.glob['gNav'] == nav0, 'Scr_ProjParam.OnVisible : gNav changé')
     e.agit('prm_btnRailO', 'OnSelect', e.ligne('prm_galRailOuvert', Cle='projets'))
-    doit(env.journal[-1] == ('Navigate', 'Scr_Projets') and env.glob['gNav'] == dict(nav0, Metier='projets'), 'Scr_ProjParam : rail Projets -> accueil')
+    doit(env.journal[-1] == ('Navigate', 'Scr_Projets') and env.glob['gNav'] == nav0, 'Scr_ProjParam : rail Projets -> accueil')
     e = R.ouvre(t20, 'Scr_Projets', env)
     n0 = len(env.journal)
     e.agit('prj_btnRailM', 'OnSelect', e.ligne('prj_galRail', Cle='projets'))
     doit(len(env.journal) == n0, 'Scr_Projets : rail Projets (écran actuel) sans effet')
+    # « Aller à » : la recherche des locaux des autres écrans, inchangée (elle garde le métier courant, jamais « projets »)
+    ref = next((n, c) for n in base['ecrans'] for c, _, _ in props[n][0] if c.endswith('_txtAller'))
+    fx_ref = props[ref[0]][1][(ref[1], 'OnChange')]
     for P in ('prj', 'prm'):
         fx = props['Scr_Projets' if P == 'prj' else 'Scr_ProjParam'][1][(f'{P}_txtAller', 'OnChange')]
-        doit(A.RECH_AP in fx and A.RECH_AV not in fx, f'{P}_txtAller : « Aller à » repasse au métier Locaux')
+        doit(fx == fx_ref.replace(ref[1][:4], P + '_'), f'{P}_txtAller : « Aller à » différent de celui de {ref[0]}')
     _, pp = props['Scr_ProjParam']
     doit(pp[('prm_btnRetour', 'OnSelect')] == 'Navigate(Scr_Projets, ScreenTransition.None)' and
          pp[('prm_btnFil0', 'OnSelect')] == 'Navigate(Scr_Projets, ScreenTransition.None)', 'Scr_ProjParam : retour vers Scr_Projets')
@@ -373,7 +425,8 @@ def etapes(err, doit):
     doit(pj[('prj_btnParam', 'OnSelect')] == pj[('prj_btnTParam', 'OnSelect')] == 'Navigate(Scr_ProjParam, ScreenTransition.None)', 'Scr_Projets : Paramètres')
     vues = [n for n, _, _ in props['Scr_Projets'][0] if n.startswith('prj_') and ('Vue' in n or 'Lot' in n and 'Lot2' not in n)]
     doit(all((n, 'OnSelect') not in pj and (n, 'TabIndex') not in pj for n in vues) and len(vues) == 10, f'barre des vues : cliquable ? {vues}')
-    print('10. navigation : cibles existantes, Projets ne change que gNav.Metier (rail, garde, avance automatique), sortie du module, retours')
+    print('10. navigation : gNav.Metier jamais « projets » ; Projets laisse gNav intact (20 rails, garde, avance automatique) ; sorties du '
+          'module vers le choix du pôle ; emblème et entrée active posés par le module ; « Aller à » inchangé ; retours')
 
     # 11. écritures et lectures
     for nom in base['ecrans']:
@@ -419,7 +472,7 @@ def etapes(err, doit):
     # 15. variante des noms de colonnes
     _, pv = E14.controles(t20['variante'])
     _, pn = props['Scr_ProjParam']
-    rempl = [("r.'Clé'", 'r.Title'), ('r.ValeurParDefaut', "r.'Valeur par défaut'"), ('r.TypeValeur', 'r.Type'), ('r.Unite', "r.'Unité'")]
+    rempl = [("r.'Clé'", 'r.Title'), ('r.ValeurParDefaut', "r.'Valeur par défaut'"), ('r.TypeValeur', "r.'Type'"), ('r.Unite', "r.'Unité'")]
     for kk, fx in pv.items():
         doit(check(fx) == 'ok', f'variante {kk} : fxcheck')
         if fx != pn[kk]:
@@ -441,18 +494,21 @@ def simulation(t20, doit):
     col = env.glob['colPrm']
     doit(env.glob['gPrmEtat'] == 'lu' and len(col) == 10 and env.glob['gPrmEdit'] is True, 'chargement : 10 lignes, droit de modification')
     gr = [(g['Groupe'], int(g['N']), int(g['Fixes'])) for g in env.glob['colPrmGr']]
-    doit(gr == [("Points d'attention", 4, 1), ('Suivi et planning', 3, 0), ('Journal', 2, 1), ('Export', 1, 0)], f'groupes : {gr}')
+    doit(gr == [("Points d'attention", 4, 1), ('Suivi et planning', 3, 0), ('Journal', 2, 2), ('Export', 1, 1)], f'groupes : {gr}')
     doit(env.ctx['locPrmGroupe'] == "Points d'attention", 'groupe affiché au départ')
     doit(e.texte('prm_lblSous') == '10 réglages · tous à leur valeur par défaut', f'sous-titre : {e.texte("prm_lblSous")}')
     doit(e.texte('prm_lblGrS') == '4 réglages · 1 règle fixe', 'sous-titre du groupe')
-    aff = {r['Cle'].split('.')[1]: e.env.eval('ParamTexte(Typ, Val, Unite)', **r) for r in col}
+    aff = {r['Cle'].split('.')[1]: e.env.eval('ParamVu(Typ, Val, Unite, Vide, Zero)', **r) for r in col}
     attendu = {'SeuilEstimation': f'10{NB}%', 'SeuilEngage': f'0{NB}%', 'FactureSupEngage': 'Oui', 'Budget0AVerifier': 'Oui',
-               'SuiviAncienJours': 'désactivé', 'PlanningHorizonMois': f'0{NB}mois', 'ClotureRecenteMois': f'12{NB}mois',
+               'SuiviAncienJours': 'désactivé', 'PlanningHorizonMois': 'calé sur les dates', 'ClotureRecenteMois': f'12{NB}mois',
                'Justificatif': 'Demandé', 'LignesFictives': 'Exclues', 'AdresseMIHA': 'non renseigné'}
     doit(aff == attendu, f'valeurs affichées : {aff}')
-    doit([r['Lib'] for r in col] == [t for _, t, _ in A.LIBELLES], 'libellés lisibles, ordre des libellés')
-    doit({r['Cle']: r['Ed'] for r in col}['Projets.Justificatif'] == 'choix' and {r['Cle']: r['Ed'] for r in col}['Projets.FactureSupEngage'] == 'ouinon',
-         'éditeurs par type')
+    doit([r['Lib'] for r in col] == [x[1] for x in A.LIBELLES], 'libellés lisibles, ordre des libellés')
+    ed = {r['Cle'].split('.')[1]: (r['Ed'], r['Modif']) for r in col}
+    doit(ed['Justificatif'] == ('aucun', False) and ed['AdresseMIHA'] == ('texte', False) and ed['FactureSupEngage'] == ('ouinon', True) and
+         ed['SeuilEstimation'] == ('texte', True), f'éditeurs par type : {ed}')
+    doit([r['ID'] for r in col if not r['Modif']] == [4.0, 7.0, 8.0, 9.0], 'règles fixes : 4, 7 (justificatif), 8, 9 (adresse de MIHA)')
+    doit(env.eval('ParamListe.Id') == 'df75c11e-d590-465a-b2d6-6dd74c130ed9', 'GUID de la liste')
     # validation : (type, saisie, vide permis) -> (erreur ?, texte stocké)
     cas = [('Pourcentage', '10', False, '', '0.10'), ('Pourcentage', '12,5', False, '', '0.125'), ('Pourcentage', '12.5', False, '', '0.125'),
            ('Pourcentage', '0', False, '', '0.00'), ('Pourcentage', '100', False, '', '1.00'), ('Pourcentage', '100,5', False, 'entre 0 et 100', None),
@@ -471,8 +527,15 @@ def simulation(t20, doit):
     for typ, a, b, eq in (('Pourcentage', '0', '0.00', True), ('Pourcentage', '0.1', '0.10', True), ('Pourcentage', '0.1', '0.15', False),
                           ('Nombre', '', '', True), ('Nombre', '0', '', False), ('Texte', 'Exclues', 'Exclues ', True)):
         doit(env.eval('ParamEgal(t, a, b)', t=typ, a=a, b=b) == eq, f'ParamEgal({typ}, {a!r}, {b!r})')
-    for typ, v, a in (('Pourcentage', '0.10', '10'), ('Pourcentage', '0.125', '12,5'), ('Pourcentage', 'abc', 'abc'), ('Nombre', '12', '12'), ('Nombre', '', '')):
-        doit(env.eval('ParamAff(t, v)', t=typ, v=v) == a, f'ParamAff({typ}, {v!r})')
+    # valeur stockée -> champ et texte : hors convention, le champ reste vide et le texte le dit (jamais deviné)
+    for typ, v, a, tx in (('Pourcentage', '0.10', '10', f'10{NB}%'), ('Pourcentage', '0.125', '12,5', f'12,5{NB}%'),
+                          ('Pourcentage', 'abc', '', 'illisible : abc'), ('Pourcentage', '0,15', '', 'illisible : 0,15'),
+                          ('Pourcentage', '10', '', 'hors limites : 10'), ('Pourcentage', '-0.1', '', 'hors limites : -0.1'),
+                          ('Nombre', '12', '12', f'12{NB}mois'), ('Nombre', '3.5', '', 'hors limites : 3.5'), ('Nombre', '1,000', '', 'illisible : 1,000'),
+                          ('Nombre', '', '', 'désactivé'), ('Texte', '', '', 'non renseigné')):
+        doit(env.eval('ParamAff(t, v)', t=typ, v=v) == a, f'ParamAff({typ}, {v!r}) = {env.eval("ParamAff(t, v)", t=typ, v=v)!r}')
+        u = '%' if typ == 'Pourcentage' else 'mois' if typ == 'Nombre' else ''
+        doit(env.eval('ParamTexte(t, v, u)', t=typ, v=v, u=u) == tx, f'ParamTexte({typ}, {v!r}) = {env.eval("ParamTexte(t, v, u)", t=typ, v=v, u=u)!r}')
     # état initial d'une ligne : rien à enregistrer, pas de « Rétablir »
     r1 = e.ligne('prm_galReglages', Cle='Projets.SeuilEstimation')
     vis = lambda n, r: e.visible(n, r)  # noqa: E731
@@ -485,6 +548,9 @@ def simulation(t20, doit):
     e.agit('prm_btnEcrire', 'OnSelect', r1)
     patchs = [j for j in env.journal[n0:] if j[0] == 'Patch']
     doit(patchs == [('Patch', 'MIHA - Paramètres', {'Valeur': '0.15'})], f'Patch : {patchs}')
+    fx_ecr = e.index['prm_btnEcrire'].props['OnSelect']
+    doit(env.glob['gCharge'] == '' and fx_ecr.index('Set(gCharge, "Enregistrement du réglage…")') < fx_ecr.index('IfError(') and
+         fx_ecr.rstrip(')').endswith('Set(gCharge, ""'), 'voile pendant l\'écriture, retiré après')
     r1 = e.ligne('prm_galReglages', Cle='Projets.SeuilEstimation')
     sp = next(x for x in env.sources['MIHA - Paramètres'] if x['Title'] == 'Projets.SeuilEstimation')
     doit(sp['Valeur'] == '0.15' and r1['Val'] == '0.15' and r1['Aff'] == '15' and r1['Saisie'] == '15' and not r1['Err'], 'après enregistrement')
@@ -518,25 +584,33 @@ def simulation(t20, doit):
     e.agit('prm_imgBascule', 'OnSelect', r3)
     r3 = e.ligne('prm_galReglages', Cle='Projets.FactureSupEngage')
     doit(r3['Saisie'] == 'Oui' and not vis('prm_btnEcrire', r3), 'bascule : Oui -> Non -> Oui, jamais vide')
-    # échec d'écriture : valeur précédente rétablie, messages
-    e.agit('prm_btnGr', 'OnSelect', e.ligne('prm_galGr', Groupe='Journal'))
-    rj = e.ligne('prm_galReglages', Cle='Projets.Justificatif')
-    e.saisies[('prm_ddChoix', rj['ID'])] = 'Désactivé'
-    e.agit('prm_ddChoix', 'OnChange', rj)
+    # échec d'écriture : valeur précédente rétablie, messages ; l'erreur reste affichée jusqu'à la saisie suivante
+    e.agit('prm_imgBascule', 'OnSelect', r3)
     env.echec_ecriture = "Accès refusé. Vous n'avez pas l'autorisation d'effectuer cette action."
-    rj = e.ligne('prm_galReglages', Cle='Projets.Justificatif')
-    e.agit('prm_btnEcrire', 'OnSelect', rj)
-    rj = e.ligne('prm_galReglages', Cle='Projets.Justificatif')
-    spj = next(x for x in env.sources['MIHA - Paramètres'] if x['Title'] == 'Projets.Justificatif')
-    doit(spj['Valeur'] == 'Demandé' and rj['Saisie'] == 'Demandé' and rj['Err'] and ('prm_ddChoix', rj['ID']) not in e.saisies, 'échec : valeur rétablie')
-    doit(rj['Msg'].startswith('Échec de l\'enregistrement : valeur précédente rétablie (Demandé). Détail : Accès refusé.'), f'échec : {rj["Msg"]!r}')
-    doit(env.glob['gMsg'].startswith("Justificatif d'une mise à jour : échec de l'enregistrement. Accès refusé.") and
-         e.valeur(e.index['prm_lblLigneMsg'], 'Color', rj) == env.eval('gPal.Danger'), f'gMsg : {env.glob["gMsg"]!r}')
+    n0 = len(env.journal)
+    e.agit('prm_btnEcrire', 'OnSelect', e.ligne('prm_galReglages', Cle='Projets.FactureSupEngage'))
+    r3 = e.ligne('prm_galReglages', Cle='Projets.FactureSupEngage')
+    sp3 = next(x for x in env.sources['MIHA - Paramètres'] if x['Title'] == 'Projets.FactureSupEngage')
+    doit([j for j in env.journal[n0:] if j[0] == 'Patch'] == [('Patch', 'MIHA - Paramètres', {'Valeur': 'Non'})], 'échec : une tentative')
+    doit(sp3['Valeur'] == 'Oui' and r3['Saisie'] == 'Oui' and r3['Err'], 'échec : valeur rétablie')
+    doit(r3['Msg'].startswith('Échec de l\'enregistrement : valeur précédente rétablie (Oui). Détail : Accès refusé.') and
+         e.texte('prm_lblLigneMsg', r3).startswith('Échec'), f'échec : {r3["Msg"]!r}')
+    doit(env.glob['gMsg'].startswith("Facturé supérieur à l'engagé : à vérifier : échec de l'enregistrement. Accès refusé.") and
+         e.valeur(e.index['prm_lblLigneMsg'], 'Color', r3) == env.eval('gPal.Danger'), f'gMsg : {env.glob["gMsg"]!r}')
     env.echec_ecriture = None
-    # règles fixes : verrouillées même pour l'administrateur
-    rf = e.ligne('prm_galReglages', Cle='Projets.LignesFictives')
-    doit(not any(vis(n, rf) for n in ('prm_txtValeur', 'prm_ddChoix', 'prm_imgBascule', 'prm_btnEcrire', 'prm_btnRetablir', 'prm_lblDefaut')) and
-         vis('prm_imgCadenas', rf) and vis('prm_lblFixe', rf) and e.texte('prm_lblValeur', rf) == 'Exclues', 'règle fixe')
+    e.agit('prm_imgBascule', 'OnSelect', r3)
+    r3 = e.ligne('prm_galReglages', Cle='Projets.FactureSupEngage')
+    doit(not r3['Err'] and r3['Msg'] == '' and vis('prm_btnEcrire', r3), 'échec : la saisie suivante efface l\'erreur')
+    e.agit('prm_btnAnnuler', 'OnSelect', r3)
+    # règles fixes (dont le justificatif et l'adresse de MIHA, réponses d'Anand de 22 h 17) : verrouillées même pour l'administrateur
+    for g, k, v in (("Points d'attention", 'Budget0AVerifier', 'Oui'), ('Journal', 'Justificatif', 'Demandé'), ('Journal', 'LignesFictives', 'Exclues'),
+                    ('Export', 'AdresseMIHA', 'non renseigné')):
+        e.agit('prm_btnGr', 'OnSelect', e.ligne('prm_galGr', Groupe=g))
+        rf = e.ligne('prm_galReglages', Cle='Projets.' + k)
+        doit(not any(vis(n, rf) for n in ('prm_txtValeur', 'prm_ddChoix', 'prm_imgBascule', 'prm_btnEcrire', 'prm_btnRetablir', 'prm_lblDefaut',
+                                          'prm_btnAnnuler', 'prm_lblUnite')) and
+             vis('prm_imgCadenas', rf) and e.texte('prm_lblFixe', rf) == 'règle fixe' and e.texte('prm_lblValeur', rf) == v and vis('prm_btnHist', rf),
+             f'règle fixe : {k}')
     # vide permis seulement si le défaut est vide
     e.agit('prm_btnGr', 'OnSelect', e.ligne('prm_galGr', Groupe='Suivi et planning'))
     rs = e.ligne('prm_galReglages', Cle='Projets.SuiviAncienJours')
@@ -547,12 +621,101 @@ def simulation(t20, doit):
     doit(not vis('prm_btnEcrire', rs) and not vis('prm_btnAnnuler', rs), 'suivi ancien : vide = désactivé, accepté')
     e.tape('prm_txtValeur', rh, '')
     doit(not vis('prm_btnEcrire', rh) and 'ne peut pas être vide' in e.texte('prm_lblLigneMsg', rh), 'horizon : vide refusé')
-    # lien Historique : masqué sans identifiant de liste ; adresse exacte avec
-    doit(not vis('prm_btnHist', rs), 'Historique masqué tant que ParamListe.Id est vide')
-    env.cache_nom['ParamListe'] = dict(env.eval('ParamListe'), Id='1234')
+    # lien Historique : l'adresse relevée par Anand (CONSIGNE, 21 h 35), ID de la ligne ; masqué si l'identifiant de liste manquait
     e.agit('prm_btnHist', 'OnSelect', rs)
-    doit(env.journal[-1] == ('Launch', 'https://helorabe.sharepoint.com/sites/masterplan/_layouts/15/Versions.aspx?list=%7B1234%7D&ID=5'),
-         f'Historique : {env.journal[-1]}')
+    doit(vis('prm_btnHist', rs) and env.journal[-1] == ('Launch', 'https://helorabe.sharepoint.com/sites/masterplan/_layouts/15/Versions.aspx?'
+                                                        'list=%7Bdf75c11e-d590-465a-b2d6-6dd74c130ed9%7D&ID=5'), f'Historique : {env.journal[-1]}')
+    env.cache_nom['ParamListe'] = dict(env.eval('ParamListe'), Id='')
+    doit(not vis('prm_btnHist', rs), 'Historique masqué sans identifiant de liste')
+    env.cache_nom.pop('ParamListe')
+    # conflit (repris de la table B) : un autre administrateur a écrit pendant la saisie ; rien n'est écrit, la ligne montre sa valeur
+    e.tape('prm_txtValeur', rs, '45')
+    spr = next(x for x in env.sources['MIHA - Paramètres'] if x['Title'] == 'Projets.SuiviAncienJours')
+    spr.update({'Valeur': '30', 'Modifié': R.datetime(2026, 12, 9, 21, 12), 'Modifié par': {'DisplayName': 'Claire Dubois'}})
+    n0 = len(env.journal)
+    e.agit('prm_btnEcrire', 'OnSelect', e.ligne('prm_galReglages', Cle='Projets.SuiviAncienJours'))
+    rs = e.ligne('prm_galReglages', Cle='Projets.SuiviAncienJours')
+    doit(not [j for j in env.journal[n0:] if j[0] == 'Patch'] and spr['Valeur'] == '30', 'conflit : rien n\'est écrit')
+    doit(rs['Val'] == '30' and rs['Saisie'] == '30' and rs['Par'] == 'Claire Dubois' and rs['Err'] and ('prm_txtValeur', rs['ID']) not in e.saisies and
+         rs['Msg'] == f"Modifié entre-temps par Claire Dubois le 09/12 à 21:12 : votre saisie (45) n'a pas été écrite ; valeur actuelle : 30{NB}jours.",
+         f'conflit : ligne {rs["Msg"]!r}')
+    doit(env.glob['gMsg'] == "Suivi ancien : signaler après : modifié entre-temps par Claire Dubois, rien n'a été écrit." and
+         e.texte('prm_lblMeta', rs).startswith('Modifié le 09/12/2026 à 21:12 par Claire Dubois'), f'conflit : gMsg {env.glob["gMsg"]!r}')
+    e.tape('prm_txtValeur', rs, '45')
+    e.agit('prm_btnEcrire', 'OnSelect', e.ligne('prm_galReglages', Cle='Projets.SuiviAncienJours'))
+    doit(spr['Valeur'] == '45' and env.journal[-1] != ('Patch',) and [j for j in env.journal if j[0] == 'Patch'][-1][2] == {'Valeur': '45'},
+         'conflit : après relecture, la saisie suivante est écrite')
+    # ligne supprimée de la liste pendant la saisie : rien n'est écrit
+    e.tape('prm_txtValeur', rh, '6')
+    env.sources['MIHA - Paramètres'].remove(next(x for x in env.sources['MIHA - Paramètres'] if x['Title'] == 'Projets.PlanningHorizonMois'))
+    n0 = len(env.journal)
+    e.agit('prm_btnEcrire', 'OnSelect', e.ligne('prm_galReglages', Cle='Projets.PlanningHorizonMois'))
+    rh = e.ligne('prm_galReglages', Cle='Projets.PlanningHorizonMois')
+    doit(not [j for j in env.journal[n0:] if j[0] == 'Patch'] and rh['Err'] and rh['Msg'].startswith("Ce réglage n'est plus dans la liste"),
+         f'ligne absente : {rh["Msg"]!r}')
+    # valeurs stockées hors convention, type inconnu, choix sans options, groupe vide
+    env = R.environnement(t20)
+    src = env.sources['MIHA - Paramètres']
+    for x in src:
+        x['Valeur'] = {'Projets.SeuilEstimation': '10 %', 'Projets.SeuilEngage': '1.5', 'Projets.ClotureRecenteMois': '1,000'}.get(x['Title'], x['Valeur'])
+    src += [R._ligne(11, 'Projets.Echeance', '2027-01-01', '', 'Date', '–', None, True, 'Type que MIHA ne connaît pas.', R.T0),
+            R._ligne(12, 'Projets.Mode', 'A', 'A', 'Choix', '–', 'Journal', True, 'Choix sans options connues.', R.T0)]
+    src[-2]['Groupe'] = None
+    e = R.ouvre(t20, 'Scr_ProjParam', env)
+    col = {r['Cle'].split('.')[1]: r for r in env.glob['colPrm']}
+    doit(col['SeuilEstimation']['Msg'] == 'Valeur de la liste illisible (10 %) : un administrateur doit la ressaisir.' and col['SeuilEstimation']['Err']
+         and col['SeuilEngage']['Msg'].startswith('Valeur de la liste hors limites (1.5)') and col['ClotureRecenteMois']['Msg'].startswith('Valeur de la liste illisible (1,000)')
+         and col['SeuilEstimation']['Aff'] == '' and not col['SeuilEngage']['Saisie'], 'valeurs hors convention : dites, champ vide')
+    r1 = e.ligne('prm_galReglages', Cle='Projets.SeuilEstimation')
+    doit(e.texte('prm_lblEnCours') == '' and not vis('prm_btnEcrire', r1) and not vis('prm_btnAnnuler', r1) and vis('prm_btnRetablir', r1) and
+         e.texte('prm_lblLigneMsg', r1).startswith('Valeur de la liste illisible') and
+         e.valeur(e.index['prm_txtValeur'], 'BorderColor', r1) != env.eval('gPal.Danger'), 'valeur illisible : rien « en cours », Rétablir proposé')
+    e.tape('prm_txtValeur', r1, '12')
+    r1 = e.ligne('prm_galReglages', Cle='Projets.SeuilEstimation')
+    doit(vis('prm_btnEcrire', r1) and not r1['Err'], 'valeur illisible : ressaisie')
+    e.agit('prm_btnEcrire', 'OnSelect', r1)
+    doit(next(x for x in src if x['Title'] == 'Projets.SeuilEstimation')['Valeur'] == '0.12', 'valeur illisible : 0.12 écrit')
+    gr = [g['Groupe'] for g in env.glob['colPrmGr']]
+    doit(gr == ["Points d'attention", 'Suivi et planning', 'Journal', 'Export', 'Sans groupe'], f'groupe vide : {gr}')
+    for g, k, txt in (('Sans groupe', 'Echeance', 'type inconnu'), ('Journal', 'Mode', 'choix sans options')):
+        e.agit('prm_btnGr', 'OnSelect', e.ligne('prm_galGr', Groupe=g))
+        rx = e.ligne('prm_galReglages', Cle='Projets.' + k)
+        doit(not any(vis(n, rx) for n in ('prm_txtValeur', 'prm_ddChoix', 'prm_imgBascule', 'prm_btnEcrire', 'prm_btnRetablir', 'prm_lblDefaut')) and
+             vis('prm_imgCadenas', rx) and e.texte('prm_lblFixe', rx) == txt and vis('prm_lblValeur', rx), f'{k} : lecture seule ({txt})')
+    doit(e.texte('prm_lblGrS') == '3 réglages · 2 règles fixes', f'Journal : {e.texte("prm_lblGrS")}')
+    # valeur vide dans la liste alors que le défaut ne l'est pas : « vide », signalé, rien « en cours » (constat de la table B)
+    env = R.environnement(t20)
+    next(x for x in env.sources['MIHA - Paramètres'] if x['Title'] == 'Projets.ClotureRecenteMois')['Valeur'] = ''
+    e = R.ouvre(t20, 'Scr_ProjParam', env)
+    rc = next(r for r in env.glob['colPrm'] if r['Cle'] == 'Projets.ClotureRecenteMois')
+    doit(rc['Err'] and rc['Msg'].startswith('Valeur vide dans la liste') and e.env.eval('ParamVu(Typ, Val, Unite, Vide, Zero)', **rc) == 'vide' and
+         e.texte('prm_lblEnCours') == '', f'valeur vide attendue : {rc["Msg"]!r}')
+    doit(e.env.eval('ParamVu("Nombre", "0", "mois", false, "calé sur les dates")') == 'calé sur les dates' and
+         e.env.eval('ParamVu("Nombre", "", "jours", true, "")') == 'désactivé' and
+         e.env.eval('ParamVu("Nombre", "0,0", "mois", false, "calé sur les dates")') == 'illisible : 0,0', 'ParamVu : zéro, vide, illisible')
+    # Relire : caché tant qu'une saisie n'est pas enregistrée (il la remplacerait par la valeur de la liste)
+    r1 = e.ligne('prm_galReglages', Cle='Projets.SeuilEstimation')
+    doit(e.visible('prm_btnRelire'), 'Relire visible au repos')
+    e.tape('prm_txtValeur', r1, '12')
+    doit(not e.visible('prm_btnRelire') and not e.visible('prm_lblRelire'), 'Relire caché pendant une saisie')
+    # liste déroulante (aucun Choix éditable aujourd'hui) : options connues de MIHA simulées, justificatif rendu modifiable
+    env = R.environnement(t20)
+    next(x for x in env.sources['MIHA - Paramètres'] if x['Title'] == 'Projets.Justificatif')['Modifiable'] = True
+    env.cache_nom['ParamLibelles'] = [dict(x, opts='Demandé;Désactivé') if x['k'] == 'Projets.Justificatif' else x for x in env.eval('ParamLibelles')]
+    e = R.ouvre(t20, 'Scr_ProjParam', env)
+    e.agit('prm_btnGr', 'OnSelect', e.ligne('prm_galGr', Groupe='Journal'))
+    rj = e.ligne('prm_galReglages', Cle='Projets.Justificatif')
+    doit(vis('prm_ddChoix', rj) and [o['Value'] for o in e.valeur(e.index['prm_ddChoix'], 'Items', rj)] == ['Demandé', 'Désactivé'], 'liste déroulante')
+    e.saisies[('prm_ddChoix', rj['ID'])] = 'Désactivé'
+    e.agit('prm_ddChoix', 'OnChange', rj)
+    e.saisies.pop(('prm_ddChoix', rj['ID']))
+    e.agit('prm_btnEcrire', 'OnSelect', e.ligne('prm_galReglages', Cle='Projets.Justificatif'))
+    doit([j for j in env.journal if j[0] == 'Patch'][-1] == ('Patch', 'MIHA - Paramètres', {'Valeur': 'Désactivé'}), 'liste déroulante : écrit')
+    # droits : inconnus avant la lecture
+    env = R.environnement(t20)
+    e = R.ouvre(t20, 'Scr_ProjParam', env)
+    env.glob['gPrmEtat'] = ''
+    doit(e.texte('prm_lblQAcces') == f'Connu après la lecture de la liste {A.LST}.', f'droits avant lecture : {e.texte("prm_lblQAcces")!r}')
     # lecture seule
     env = R.environnement(t20, droit=False)
     e = R.ouvre(t20, 'Scr_ProjParam', env)
@@ -577,7 +740,8 @@ def simulation(t20, doit):
     e = R.ouvre(t20, 'Scr_ProjParam', env)
     doit(e.texte('prm_lblEtatT') == 'Aucun réglage pour le module Projets' and not e.visible('prm_btnReessayer'), 'liste sans ligne Projets')
     print('12. simulation : chargement, 4 groupes, 10 valeurs, 21 cas de validation, enregistrement, Rétablir, Annuler, échec (valeur '
-          'rétablie), règles fixes, vide permis, Historique, lecture seule, lecture impossible, liste vide')
+          'rétablie), 4 règles fixes, vide permis, Historique, conflit, ligne absente, valeurs hors convention, type inconnu, choix sans '
+          'options, sans groupe, liste déroulante, droits avant lecture, lecture seule, lecture impossible, liste vide')
 
 
 # ====================================================================== 13. accessibilité

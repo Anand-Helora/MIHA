@@ -217,6 +217,8 @@ METIERS = [
     ('entretien', 'Entretien', 'entretien', "Constats, encodage des locaux et des sols, fiches d'entretien. En préparation.", True, False, 1),
     ('maintenance', 'Maintenance', 'maintenance', 'GMAO, documentation et gestion. En préparation.', True, False, 1),
     ('environnement', 'Environnement', 'environnement', 'Consommations et relevés de compteurs. En préparation.', True, False, 1),
+    # T20 : module Projets, ordre 6, sans choix de pôle ni de site ; ouvre Scr_Projets (lot 1 : paramètres du module)
+    ('projets', 'Projets', 'projets', 'Projets du patrimoine : paramètres du module ; pilotage, atlas, planning et file de travail en préparation.', False, True, 1),
     ('documents', 'Documents et BIM', 'bim', 'PRISME, documents et indices, référentiels documentaires. En préparation.', False, False, 2),
     ('elements', 'Éléments', 'elements', "Éléments et types d'éléments. En préparation.", False, False, 2)]
 

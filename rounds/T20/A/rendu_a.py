@@ -52,12 +52,12 @@ LIGNES = [
      'n\'est pas connue.'),
     (6, 'Projets.PlanningHorizonMois', '0', '0', 'Nombre', 'mois', SP, True,
      '0 : planning calé sur les dates du périmètre affiché ; N : les N derniers mois.'),
-    (7, 'Projets.Justificatif', 'Demandé', 'Demandé', 'Choix', '–', JO, True,
+    (7, 'Projets.Justificatif', 'Demandé', 'Demandé', 'Choix', '–', JO, False,
      'Demandé quand un montant monte ou baisse ; l\'enregistrement n\'est jamais bloqué.'),
     (8, 'Projets.LignesFictives', 'Exclues', 'Exclues', 'Texte', '–', JO, False,
      'Lignes « Donnée fictive » du journal : exclues de tous les calculs et du classeur.'),
-    (9, 'Projets.AdresseMIHA', '', '', 'Texte', '–', EX, True,
-     'Adresse de MIHA : le classeur pose sur chaque n° de projet un lien vers sa vue projet.'),
+    (9, 'Projets.AdresseMIHA', '', '', 'Texte', '–', EX, False,
+     'Adresse de MIHA, renseignée par l\'arbitre : le classeur pose sur chaque n° de projet un lien vers sa vue projet.'),
     (10, 'Projets.ClotureRecenteMois', '12', '12', 'Nombre', 'mois', SP, True,
      'Projets clôturés montrés dans le planning pendant N mois après leur Fin.'),
 ]
@@ -441,10 +441,9 @@ def scenarios(gen):
     e.agit('prm_imgBascule', 'OnSelect', r3)
     e.focus = ('prm_btnEcrire', cle(r1))
     garde('m4_parametres_admin_saisies_sombre', e)
-    # 5. administrateur, clair : suivi et planning, après un enregistrement réussi (6 mois), « Rétablir » proposé ; ParamListe.Id
-    #    renseigné (identifiant de maquette, à relever par l'arbitre) : le lien « Historique » apparaît
+    # 5. administrateur, clair : suivi et planning, après un enregistrement réussi (6 mois), « Rétablir » proposé ; lien
+    #    « Historique » vers Versions.aspx (GUID de la liste relevé par Anand)
     env = environnement(gen, sombre=False)
-    env.cache_nom['ParamListe'] = dict(env.eval('ParamListe'), Id='GUID-DE-LA-LISTE')
     e = ouvre(gen, 'Scr_ProjParam', env)
     e.agit('prm_btnGr', 'OnSelect', e.ligne('prm_galGr', Groupe=SP))
     r = e.ligne('prm_galReglages', Cle='Projets.ClotureRecenteMois')
@@ -456,16 +455,13 @@ def scenarios(gen):
     e = ouvre(gen, 'Scr_ProjParam', env)
     e.agit('prm_btnGr', 'OnSelect', e.ligne('prm_galGr', Groupe=SP))
     garde('m6_parametres_lecture_seule', e)
-    # 7. échec d'écriture : justificatif passé à « Désactivé », SharePoint refuse
+    # 7. échec d'écriture : « facturé > engagé » passé à Non, SharePoint refuse
     env = environnement(gen)
     e = ouvre(gen, 'Scr_ProjParam', env)
-    e.agit('prm_btnGr', 'OnSelect', e.ligne('prm_galGr', Groupe=JO))
-    r = e.ligne('prm_galReglages', Cle='Projets.Justificatif')
-    e.saisies[('prm_ddChoix', cle(r))] = 'Désactivé'
-    e.agit('prm_ddChoix', 'OnChange', r)
-    e.saisies.pop(('prm_ddChoix', cle(r)))          # Default (= Saisie) a suivi le choix
+    r = e.ligne('prm_galReglages', Cle='Projets.FactureSupEngage')
+    e.agit('prm_imgBascule', 'OnSelect', r)
     env.echec_ecriture = "Accès refusé. Vous n'avez pas l'autorisation d'effectuer cette action."
-    e.agit('prm_btnEcrire', 'OnSelect', e.ligne('prm_galReglages', Cle='Projets.Justificatif'))
+    e.agit('prm_btnEcrire', 'OnSelect', e.ligne('prm_galReglages', Cle='Projets.FactureSupEngage'))
     garde('m7_parametres_echec_ecriture', e)
     # 8. lecture impossible (liste absente ou hors connexion)
     env = environnement(gen)
@@ -482,6 +478,26 @@ def scenarios(gen):
     e = ouvre(gen, 'Scr_ProjParam', env)
     env.glob.update({'gPrmEtat': '', 'gCharge': 'Lecture des paramètres…'})
     garde('m10_parametres_lecture_en_cours', e)
+    # 11. conflit : un autre administrateur a écrit 30 jours pendant la saisie de 45 ; rien n'est écrit, la ligne montre 30
+    env = environnement(gen)
+    e = ouvre(gen, 'Scr_ProjParam', env)
+    e.agit('prm_btnGr', 'OnSelect', e.ligne('prm_galGr', Groupe=SP))
+    r = e.ligne('prm_galReglages', Cle='Projets.SuiviAncienJours')
+    e.tape('prm_txtValeur', r, '45')
+    autre = next(x for x in env.sources['MIHA - Paramètres'] if x['Title'] == 'Projets.SuiviAncienJours')
+    autre.update({'Valeur': '30', 'Modifié': datetime(2026, 12, 9, 21, 12), 'Modifié par': {'DisplayName': 'Claire Dubois'}})
+    e.agit('prm_btnEcrire', 'OnSelect', e.ligne('prm_galReglages', Cle='Projets.SuiviAncienJours'))
+    garde('m11_parametres_conflit', e)
+    # 12. réponses d'Anand (22 h 17) : justificatif et adresse de MIHA en règles fixes ; une valeur stockée illisible
+    env = environnement(gen, sombre=False)
+    for x in env.sources['MIHA - Paramètres']:
+        if x['Title'] == 'Projets.SeuilEstimation':
+            x['Valeur'] = '10 %'
+    e = ouvre(gen, 'Scr_ProjParam', env)
+    e.agit('prm_btnGr', 'OnSelect', e.ligne('prm_galGr', Groupe=JO))
+    garde('m12_parametres_regles_fixes_clair', e)
+    e.agit('prm_btnGr', 'OnSelect', e.ligne('prm_galGr', Groupe=PA))
+    garde('m13_parametres_valeur_illisible_clair', e)
     return res
 
 

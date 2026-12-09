@@ -201,13 +201,12 @@ def _e6(rt, liste):
     clic(rt, 'prm_btnEnregistrer', ligne(rt, 'Projets.SuiviAncienJours'))
 
 
-@etat('maquette_7_parametres_journal_choix_sombre.png', 'Scr_ProjParam')
+@etat('maquette_7_parametres_oui_non_sombre.png', 'Scr_ProjParam')
 def _e7(rt, liste):
     ouvre(rt, 'Scr_ProjParam')
-    clic(rt, 'prm_btnGroupe', {'Groupe': 'Journal'})
-    it = ligne(rt, 'Projets.Justificatif')
+    it = ligne(rt, 'Projets.FactureSupEngage')
     clic(rt, 'prm_btnModifier', it)
-    clic(rt, 'prm_btnChoix', {'Value': 'Désactivé'})
+    clic(rt, 'prm_btnChoix', {'Value': 'Non'})
 
 
 @etat('maquette_8_parametres_lecture_seule_clair.png', 'Scr_ProjParam', sombre=False, droit=False)
@@ -223,12 +222,12 @@ def _e9(rt, liste):
 @etat('maquette_10_parametres_echec_ecriture_sombre.png', 'Scr_ProjParam')
 def _e10(rt, liste):
     ouvre(rt, 'Scr_ProjParam')
-    clic(rt, 'prm_btnGroupe', {'Groupe': 'Export'})
-    it = ligne(rt, 'Projets.AdresseMIHA')
+    clic(rt, 'prm_btnGroupe', {'Groupe': 'Suivi et planning'})
+    it = ligne(rt, 'Projets.ClotureRecenteMois')
     clic(rt, 'prm_btnModifier', it)
-    rt.saisies[('prm_txtTexte', it['Id'])] = 'https://apps.powerapps.com/play/e/default/a/MIHA'
+    rt.saisies[('prm_txtValeur', it['Id'])] = '6'
     liste.panne_ecriture = "Accès refusé : vous n'avez pas l'autorisation de modifier cet élément."
-    clic(rt, 'prm_btnEnregistrer', ligne(rt, 'Projets.AdresseMIHA'))
+    clic(rt, 'prm_btnEnregistrer', ligne(rt, 'Projets.ClotureRecenteMois'))
 
 
 @etat('maquette_11_parametres_chargement_sombre.png', 'Scr_ProjParam')
@@ -246,6 +245,18 @@ def _e13(rt, liste):
 @etat('maquette_12_garde_6_noeuds.png', 'Scr_Garde', attente=4500)
 def _e12(rt, liste):
     rt.glob.update({'gC1': True, 'gC2': True, 'gC3': True, 'gE1': False, 'gE2': False, 'gE3': False, 'gGardeAuto': True})
+
+
+@etat('maquette_14_parametres_journal_regles_fixes_clair.png', 'Scr_ProjParam', sombre=False)
+def _e14(rt, liste):
+    ouvre(rt, 'Scr_ProjParam')
+    clic(rt, 'prm_btnGroupe', {'Groupe': 'Journal'})
+
+
+@etat('maquette_15_parametres_export_adresse_fixe_sombre.png', 'Scr_ProjParam')
+def _e15(rt, liste):
+    ouvre(rt, 'Scr_ProjParam')
+    clic(rt, 'prm_btnGroupe', {'Groupe': 'Export'})
 
 
 def main():

@@ -112,3 +112,6 @@ Retour arrière : supprimer les trois listes nouvelles et les deux colonnes du j
 - Constat : un filtre `field_7 eq 'Oui'` (Existe?, non indexé) sur HEL-ISE est refusé par SharePoint (seuil de 5 000).
 Retour arrière : supprimer les 13 colonnes MIHA_* de la liste BU (aucune autre donnée touchée).
 - 9/12 22 h 25 : « MIHA - Paramètres » ligne 7 Projets.Justificatif : Modifiable = Non, description « règle fixe » (Anand 22 h 17 : pas de réglage, juste le spécifié).
+- 9/12 23 h 15 : « MIHA - Paramètres » ligne 9 Projets.AdresseMIHA : Valeur = adresse de lecture de l'appli
+  (apps.powerapps.com/play/e/default-c05b…/a/8f3705c5-5d9d-4b9c-909c-e1e930d3e29c?tenantId=…), Modifiable = Non,
+  description « Fixée par l'administrateur de MIHA ». Retour arrière : vider Valeur, Modifiable = Oui.

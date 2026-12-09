@@ -23,7 +23,10 @@ EMBLEMES = [
     ('maintenance', 'Maintenance', 'M14.5 4.5a4.5 4.5 0 0 0-5.3 5.8L4 15.5 6.5 18l5.2-5.2a4.5 4.5 0 0 0 5.8-5.3l-2.8 2.8-2.5-.5-.5-2.5z',
      'M17 14h3l1.5 2.6-1.5 2.6h-3l-1.5-2.6z'),
     ('environnement', 'Environnement', 'M5 19C5 10 10 5 19 5c0 9-5 14-14 14z', 'M5 19l9-9'),
+    ('projets', 'Projets', 'M8 21V4M4 7h16M8 4l12 3M8 4 4 7M5 21h6M17 7v4.5', 'M15 11.5h4V15h-4z'),
 ]
+# T20 : orbite de la garde, un nœud par emblème de -75° à +75° par pas de 30° (Projets en dernier, en 943, 658)
+A0, PAS = -75, 30
 EMB = {k: (t, d, a) for k, t, d, a in EMBLEMES}
 
 
@@ -54,13 +57,13 @@ def garde_svg():
     s.append(f"<circle class='d' cx='{cx}' cy='{cy}' r='100' fill='none' stroke='#5FD0CA' stroke-opacity='.6' stroke-width='1.5' "
              "stroke-dasharray='1 7' stroke-linecap='round'/>")
     for i, (k, t, d, a) in enumerate(EMBLEMES):
-        th = math.radians(-60 + i * 30)
+        th = math.radians(A0 + i * PAS)
         c, si = math.cos(th), math.sin(th)
         nx, ny = cx + R * c, cy + R * si
         x1, y1, x2, y2 = cx + 104 * c, cy + 104 * si, cx + (R - 38) * c, cy + (R - 38) * si
         dl = f'{0.9 + i * 0.12:.2f}'
         s.append(f"<path class='l' style='animation-delay:{dl}s' d='M{x1:.1f} {y1:.1f}L{x2:.1f} {y2:.1f}' stroke='#3B6E74' stroke-width='1.5' stroke-dasharray='3 6'/>")
-        pd = [.58, .38, .30, .46, .62][i]
+        pd = [.58, .38, .30, .30, .46, .50][i]
         s.append(f"<circle class='l' style='animation-delay:{dl}s' cx='{x1 + (x2 - x1) * pd:.1f}' cy='{y1 + (y2 - y1) * pd:.1f}' r='4' fill='#E39A4B'/>")
         s.append(f"<g class='b' style='animation-delay:{1.0 + i * 0.12:.2f}s'><circle cx='{nx:.1f}' cy='{ny:.1f}' r='34' fill='#0B2C33' stroke='#5FD0CA' stroke-width='1.5'/>"
                  f"<g transform='translate({nx - 22.8:.1f} {ny - 22.8:.1f}) scale(1.9)' fill='none' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'>"
@@ -87,7 +90,7 @@ def noeuds_garde():
     cx, cy, R = 869, 383, 285
     out = []
     for i, (k, t, d, a) in enumerate(EMBLEMES):
-        th = math.radians(-60 + i * 30)
+        th = math.radians(A0 + i * PAS)
         out.append((k, t, round(cx + R * math.cos(th)), round(cy + R * math.sin(th))))
     return out
 
@@ -336,7 +339,7 @@ def resultats(P, choisir):
 
 def choix_metier(dialogue):
     fin = 'Set(gDlgMetier, ThisItem.Cle)' if dialogue else 'Set(gNav, Patch(gNav, {Metier: ThisItem.Cle}))'
-    return ('=Set(gRail, false); If(ThisItem.Cle = gNav.Metier, false, '
+    return ('=Set(gRail, false); If(ThisItem.Cle = "projets", Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None), ThisItem.Cle = gNav.Metier, false, '
             '!ThisItem.Site, Set(gMsg, ThisItem.Titre & " s\'ouvrira directement, sans choix de pôle ni de site. En préparation."), '
             'IsBlank(gNav.Site), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""), ' + fin + ')')
 
@@ -347,14 +350,14 @@ def rail(P, apres_choix='true', dialogue=False):
     ico = 'IcoMetier(ThisItem.Cle, ThisItem.Ico, If(ThisItem.Cle = gNav.Metier, gPal.HxAccentTexte, gPal.HxEncre2), gPal.HxChaud)'
     lab = '=ThisItem.Titre & If(ThisItem.Cle = gNav.Metier, ", métier actuel", If(ThisItem.Pret, "", ", en préparation"))'
     tpl1 = [
-        {f'{P}_rectRailSepG': rect(12, 0, 32, 1, '=gPal.Trait', Visible='=ThisItem.Ordre = 6')},
+        {f'{P}_rectRailSepG': rect(12, 0, 32, 1, '=gPal.Trait', Visible='=ThisItem.Ordre = 7')},
         {f'{P}_btnRailM': bouton(0, 0, 56, 48, choix_metier(dialogue), lab, Fill='=If(ThisItem.Cle = gNav.Metier, gPal.Actif, gPal.Transparent)',
                                  Tooltip='=ThisItem.Titre')},
         {f'{P}_rectRailBarreM': rect(0, 0, 3, 48, '=If(ThisItem.Cle = gNav.Metier, gPal.AccentTexte, gPal.Transparent)')},
         {f'{P}_imgRailM': img('=' + ico, 17, 13, 22, 22)},
     ]
     tpl2 = [
-        {f'{P}_rectRailSepO': rect(14, 0, 204, 1, '=gPal.Trait', Visible='=ThisItem.Ordre = 6')},
+        {f'{P}_rectRailSepO': rect(14, 0, 204, 1, '=gPal.Trait', Visible='=ThisItem.Ordre = 7')},
         {f'{P}_btnRailO': bouton(0, 0, 232, 48, choix_metier(dialogue), lab, Fill='=If(ThisItem.Cle = gNav.Metier, gPal.Actif, gPal.Transparent)')},
         {f'{P}_rectRailBarreO': rect(0, 0, 3, 48, '=If(ThisItem.Cle = gNav.Metier, gPal.AccentTexte, gPal.Transparent)')},
         {f'{P}_imgRailO': img('=' + ico, 17, 13, 22, 22)},
@@ -363,7 +366,7 @@ def rail(P, apres_choix='true', dialogue=False):
         {f'{P}_rectRailPrep': rect(208, 21, 6, 6, '=gPal.Chaud', Visible='=!ThisItem.Pret')},
     ]
     gal = lambda nom, wv, tpl, extra: {nom: C('Gallery@2.15.0', {
-        'Items': items, 'X': '=0', 'Y': '=120', 'Width': f'={wv}', 'Height': '=336', 'TemplateSize': '=48', 'TemplatePadding': '=0',
+        'Items': items, 'X': '=0', 'Y': '=120', 'Width': f'={wv}', 'Height': '=384', 'TemplateSize': '=48', 'TemplatePadding': '=0',
         'ShowScrollbar': '=false', 'Fill': '=gPal.Transparent', 'BorderThickness': '=0', 'AccessibleLabel': '="Menu des métiers"', **extra}, tpl, 'Vertical')}
     return [
         {f'{P}_rectRailFond': rect(0, 56, 56, H - 56, '=gPal.Surface')},
@@ -429,7 +432,7 @@ def scr_garde():
         ');\n'
         'Set(gMsCharge, DateDiff(gT0, Now(), TimeUnit.Milliseconds))')
     # Navigate est interdit dans OnVisible : la minuterie prend le relais (elle se répète tant que rien n'est prêt)
-    charge_nav = charge + ';\nIf(gC1 && gC2 && gC3 && gGardeMin && !gGardeAuto, Set(gGardeAuto, true); Navigate(Scr_Pole, ScreenTransition.Fade))'
+    charge_nav = charge + ';\nIf(gC1 && gC2 && gC3 && gGardeMin && !gGardeAuto, Set(gGardeAuto, true); If(gGardeProjets, Navigate(Scr_Projets, ScreenTransition.Fade), Navigate(Scr_Pole, ScreenTransition.Fade)))'
     n = 'If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)'
     err = 'gE1 || gE2 || gE3'
     ch = [
@@ -449,13 +452,15 @@ def scr_garde():
         {f'{P}_tmrMin': C('Timer@2.1.0', {'Duration': '=If(gGardeMin, 400, 2600)', 'Start': '=gGardeTop', 'AutoStart': '=false', 'Repeat': f'=({n}) < 3 && !({err})',
                                           'Visible': '=false',
                                           # avance seule au premier lancement ; au retour par la marque, la garde reste et sert de choix du métier
-                                          'OnTimerEnd': f'=Set(gGardeMin, true); If(({n}) = 3 && !gGardeAuto, Set(gGardeAuto, true); Navigate(Scr_Pole, ScreenTransition.Fade))'})},
+                                          'OnTimerEnd': f'=Set(gGardeMin, true); If(({n}) = 3 && !gGardeAuto, Set(gGardeAuto, true); If(gGardeProjets, Navigate(Scr_Projets, ScreenTransition.Fade), Navigate(Scr_Pole, ScreenTransition.Fade)))'})},
     ]
     # plaques des métiers : cliquables, elles choisissent le métier
     for k, t, nx, ny in noeuds_garde():
-        ch.append({f'{P}_btnM_{k}': bouton(nx - 44, ny - 40, 88, 112,
-                                           f'=Set(gNav, Patch(gNav, {{Metier: "{k}"}})); If(({n}) = 3, Navigate(Scr_Pole, ScreenTransition.Fade))',
-                                           f'="{t} : ouvrir MIHA sur ce métier"', Fill='=gPal.Transparent', HoverFill='=RGBA(95, 208, 202, 0.10)',
+        sel = (f'=Set(gGardeProjets, true); If(({n}) = 3, Set(gGardeAuto, true); Navigate(Scr_Projets, ScreenTransition.Fade))'
+               if k == 'projets' else
+               f'=Set(gGardeProjets, false); Set(gNav, Patch(gNav, {{Metier: "{k}"}})); If(({n}) = 3, Navigate(Scr_Pole, ScreenTransition.Fade))')
+        ch.append({f'{P}_btnM_{k}': bouton(nx - 44, ny - 40, 88, 112, sel,
+                                           f'="{t} : ouvrir le module"' if k == 'projets' else f'="{t} : ouvrir MIHA sur ce métier"', Fill='=gPal.Transparent', HoverFill='=RGBA(95, 208, 202, 0.10)',
                                            PressedFill='=RGBA(95, 208, 202, 0.18)', FocusedBorderColor='=ColorValue("#5FD0CA")', Tooltip=f'="{t}"')})
     vis = ('=If(!gInit, Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); Set(gRail, false); Set(gNav, NavVide()); Set(gInit, true));\n'
            'Set(gMsg, ""); Set(gDlgMetier, Blank()); Set(gGardeMin, false); Reset(gar_tmrMin); Set(gGardeTop, true);\n'

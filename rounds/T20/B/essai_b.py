@@ -145,8 +145,15 @@ def chaine(branche):
     return [p.strip() for p in parts + [cur] if p.strip()]
 
 
+def sp(s):
+    """Texte affiché, espaces insécables (guillemets) ramenés à des espaces."""
+    return (s or '').replace('\u00a0', ' ')
+
+
 def type_fin(branche):
     s = chaine(branche)[-1]
+    if re.match(r"^DataSourceInfo\('[^']+', DataSourceInfo\.EditPermission\)$", s):
+        return 'booléen'
     if re.match(r'^(Set|Navigate|Select|Reset|UpdateContext|Launch|true|false)\b', s):
         return 'booléen'
     if re.match(r'^(Clear|ClearCollect|Collect|RemoveIf|UpdateIf|Patch)\(', s):
@@ -455,7 +462,7 @@ def main():
     pp = ecr['Scr_ProjParam']
     patches = [p for p in re.findall(r'\bPatch\(([^,]+),', pp) if p != 'gNav']        # gNav : enregistrement en mémoire (rail, recherche)
     doit(patches == [B.LISTE], f'Scr_ProjParam : Patch {patches}')
-    doit(len(re.findall(r"Patch\('MIHA - Paramètres', f, \{Valeur: If\(IsBlank\(v\), Blank\(\), v\)\}\)", pp)) == 1, 'Patch : colonne Valeur seulement')
+    doit(len(re.findall(r"Patch\('MIHA - Paramètres', f, \{Valeur: Coalesce\(v, \"\"\)\}\)", pp)) == 1, 'Patch : colonne Valeur seulement')
     for nom in B.ECRANS:
         doit("'Liste des projets'" not in ecr[nom] and "'Journal des modifications des projets'" not in ecr[nom], f'{nom} : lecture des projets')
     lect = re.findall(r"(Filter|LookUp)\('MIHA - Paramètres'", pp)
@@ -470,7 +477,7 @@ def main():
             if (n, 'OnSelect') in p1 and p1[(n, 'OnSelect')] not in ('false',) and not n.endswith('_btnCharger'):
                 if t.startswith(('Rectangle', 'Image')):
                     doit((n, 'AccessibleLabel') in p1, f'{nom}.{n} : AccessibleLabel')
-                    doit(p1.get((n, 'FocusedBorderThickness')) == '2' or p1.get((n, 'TabIndex')) == '-1' or n.endswith('_imgCharge'), f'{nom}.{n} : focus visible')
+                    doit(p1.get((n, 'FocusedBorderThickness')) in ('2', '3') or p1.get((n, 'TabIndex')) == '-1' or n.endswith('_imgCharge'), f'{nom}.{n} : focus visible')
                 doit(p1.get((n, 'TabIndex')) == '0' or n.endswith(('_imgCharge', 'RailVoile')), f'{nom}.{n} : TabIndex')
             if t.startswith('Classic/TextInput'):
                 doit((n, 'AccessibleLabel') in p1 and (n, 'FocusedBorderThickness') in p1, f'{nom}.{n} : champ accessible')
@@ -483,9 +490,75 @@ def main():
     nsim = simulation(en, ecr, B, pfx, D, doit)
     print('9. simulation :', nsim, 'vérifications sur les formules exécutées')
 
-    # variante du nom de la colonne Clé
-    var = B.CHARGE.replace(f's.{B.CLE}', "s.'Clé'")
-    doit(var.count("s.'Clé'") == 3 and check(var[1:]) == 'ok' and to_fr(var) and B.CHARGE.count(f's.{B.CLE}') == 3, 'variante \'Clé\'')
+    # 10. variante des noms de colonnes (repris de A : tous les noms affichés qui diffèrent du nom interne, à un seul endroit)
+    var = B.lecture(B.COL_VARIANTE)
+    doit(check(var[1:]) == 'ok' and bool(to_fr(var)) and pfx.analyse(var[1:]) is not None, 'variante des colonnes : formule invalide')
+    norm = var
+    for k in B.COL:
+        norm = norm.replace('s.' + B.COL_VARIANTE[k], 's.' + B.COL[k])
+    doit(norm == B.CHARGE and var != B.CHARGE, 'variante : autre chose que les références de colonnes change')
+    pp = ecr['Scr_ProjParam']
+    for k, v in B.COL.items():
+        doit(pp.count('s.' + v) == B.CHARGE.count('s.' + v) > 0 and pp.count('.' + v) == B.CHARGE.count('.' + v), f'colonne {v} citée hors de la lecture')
+    print('10. noms de colonnes : un seul endroit (lecture) ; variante', ', '.join(B.COL_VARIANTE.values()), 'valide')
+
+    # 11. contrastes (repris de A) : textes 4,5:1, bords de champ et focus 3:1, dans les deux thèmes
+    def lum(c):
+        c = str(c)
+        if c.startswith('rgba'):
+            r, g, b_, a_ = (float(x) for x in c[5:-1].split(','))
+            return None if a_ < 1 else lum('#%02X%02X%02X' % (int(r), int(g), int(b_)))
+        f = lambda x: x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4  # noqa: E731
+        r, g, b_ = (int(c[i:i + 2], 16) / 255 for i in (1, 3, 5))
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b_)
+
+    def ratio(a, b):
+        la, lb = sorted([lum(a), lum(b)], reverse=True)
+        return (la + 0.05) / (lb + 0.05)
+    rt0 = pfx.Runtime(en, [], [])
+    for theme in ('PalSombre', 'PalClair'):
+        pal = rt0.nommee(theme)
+        rt0.glob['gPal'] = pal
+        bord, plein = rt0.formule(B.BORD), rt0.formule(B.SUR_PLEIN)
+        paires = [('Encre/Surface', pal['Encre'], pal['Surface'], 4.5), ('Encre2/Surface', pal['Encre2'], pal['Surface'], 4.5),
+                  ('Encre2/Fond', pal['Encre2'], pal['Fond'], 4.5), ('AccentTexte/Surface', pal['AccentTexte'], pal['Surface'], 4.5),
+                  ('Danger/Surface', pal['Danger'], pal['Surface'], 4.5), ('Encre/Actif (choix)', pal['Encre'], pal['Actif'], 4.5),
+                  ('Enregistrer', plein, pal['AccentTexte'], 4.5), ('Enregistrer inactif', pal['Encre2'], pal['Trait'], 4.5),
+                  ('focus Enregistrer', plein, pal['AccentTexte'], 3), ('bord des champs/Fond', bord, pal['Fond'], 3),
+                  ('bord des champs/Surface', bord, pal['Surface'], 3), ('point chaud/Surface', pal['Chaud'], pal['Surface'], 3), ('bord du choix/Actif', pal['AccentTexte'], pal['Actif'], 3)]
+        for nom_p, a_, b_, mini in paires:
+            doit(ratio(a_, b_) >= mini, f'{theme} {nom_p} : {ratio(a_, b_):.2f} < {mini}')
+    print('11. contrastes : 13 paires dans les deux thèmes (texte 4,5:1, bords, focus et points 3:1)')
+
+    # 12. mutations volontaires (repris de A) : chacune doit être détectée par l'essai
+    def detecte(en_m, ecr_m):
+        e2 = []
+        try:
+            simulation(en_m, ecr_m, B, pfx, D, lambda c, m: c or e2.append(m))
+        except Exception as ex:  # noqa: BLE001
+            e2.append(f'exception {ex}')
+        cibles_m = set(re.findall(r'Navigate\((Scr_\w+)', '\n'.join(ecr_m.values()) + en_m))
+        e2 += [f'navigation vers {c}' for c in cibles_m - set(ecr_m)]
+        return e2
+
+    def mute(nom, a_, b_):
+        assert ecr[nom].count(a_) >= 1, (nom, a_[:50])
+        return {**ecr, nom: ecr[nom].replace(a_, b_)}
+    mutations = [
+        ('contrôle de conflit retiré', en, mute('Scr_ProjParam', "f.'Modifié' <> r.Le", 'false')),
+        ('seuil de saisie faussé', en.replace('n < 0 || n > 100, "Entre 0 et 100 %."', 'n < 0 || n > 1000, "Entre 0 et 100 %."'), ecr),
+        ("Reset oublié à l'ouverture d'une saisie", en, mute('Scr_ProjParam', 'locPrmMsg: ""}); Reset(prm_txtValeur); Reset(prm_txtTexte)', 'locPrmMsg: ""})')),
+        ('Projets pose gNav.Metier', en, mute('Scr_Etage', 'If(ThisItem.Cle = "projets", Set(gMsg, "");',
+                                              'If(ThisItem.Cle = "projets", Set(gNav, Patch(gNav, {Metier: "projets"})); Set(gMsg, "");')),
+        ('retour du module vers la coupe', en, mute('Scr_Projets', 'Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None)',
+                                                    'Set(gMsg, ""); Navigate(Scr_Coupe, ScreenTransition.None)')),
+        ('navigation vers un écran absent', en, mute('Scr_Projets', 'Navigate(Scr_ProjParam,', 'Navigate(Scr_ProjParametres,')),
+    ]
+    for nom_m, en_m, ecr_m in mutations:
+        doit(en_m != en or ecr_m != ecr, f'mutation sans effet : {nom_m}')
+        trouves = detecte(en_m, ecr_m)
+        doit(len(trouves) > 0, f'mutation non détectée : {nom_m}')
+    print('12. mutations volontaires détectées :', len(mutations), '/', len(mutations))
     if err:
         print('\n'.join('ÉCHEC : ' + e for e in err[:40]))
         print(f'Résultat : {len(err)} échec(s)')
@@ -523,7 +596,7 @@ def simulation(en, ecr, B, pfx, D, doit):
         return pfx.vrai(rt.prop(rt.ctls[nom], 'Visible', item)) if 'Visible' in rt.ctls[nom].props else True
 
     def txt(rt, nom, item=None):
-        return pfx.texte(rt.prop(rt.ctls[nom], 'Text', item))
+        return pfx.texte(rt.prop(rt.ctls[nom], 'Text', item)).replace('\u00a0', ' ')      # « … » insécables : comparés en espaces
 
     def clic(rt, nom, item=None):
         rt.execute(rt.ctls[nom], 'OnSelect', item)
@@ -562,7 +635,12 @@ def simulation(en, ecr, B, pfx, D, doit):
     ok(not vis(rt, 'prm_btnModifier', b0) and vis(rt, 'prm_lblVerrou', b0) and txt(rt, 'prm_lblVerrou', b0) == 'règle fixe', 'règle fixe verrouillée')
     ok(vis(rt, 'prm_btnModifier', it) and txt(rt, 'prm_lblPied').startswith('« Modifier » sur un réglage'), 'administrateur : Modifier')
     ok(txt(rt, 'prm_lblQuiTexte0').startswith('Vous pouvez modifier') and txt(rt, 'prm_lblQuiTexte2').startswith("Ce groupe n'est pas encore créé"), 'droits dits')
-    ok(txt(rt, 'prm_lblSous') == 'Liste « MIHA - Paramètres » · 10 réglages du module Projets · lus le 09/12/2026 à 21:30', 'sous-titre')
+    ok(txt(rt, 'prm_lblSous') == 'Liste « MIHA - Paramètres » · 10 réglages du module Projets · tous à leur valeur par défaut', 'sous-titre')
+    ok(txt(rt, 'prm_lblQuiLu') == 'Lue le 09/12/2026 à 21:30' and vis(rt, 'prm_btnRelire'), 'dernière lecture et Relire')
+    ok('\u00a0»' in pfx.texte(rt.prop(rt.ctls['prm_lblQuiTexte0'], 'Text')), 'guillemets insécables')
+    for cle, note in (('Projets.Justificatif', 'règle fixe'), ('Projets.LignesFictives', 'fixé dans la liste'), ('Projets.AdresseMIHA', 'fixé dans la liste')):
+        x = [r for r in rt.cols['colParam'] if r['Cle'] == cle][0]
+        ok(not x['Edit'] and x['Note'] == note, f'{cle} verrouillé (réponses d\'Anand, 22 h 17)')
 
     # --- pourcentage : ouvrir, refuser, enregistrer
     clic(rt, 'prm_btnModifier', it)
@@ -588,9 +666,10 @@ def simulation(en, ecr, B, pfx, D, doit):
     ok(liste.ecritures == [(1.0, {'Valeur': '0.125'})] and liste.lectures == 2, f'écriture {liste.ecritures}')
     it2 = lig(rt, 'Projets.SeuilEstimation')
     ok(it2['Valeur'] == '0.125' and it2['Aff'] == '12,5 %' and rt.loc['locPrmEdit'] == 0 and rt.glob['gCharge'] == '', 'ligne mise à jour')
-    ok(rt.loc['locPrmMsg'] == 'Enregistré : « Estimation revue au-delà du budget : seuil » = 12,5 % (avant : 10 %).' and not rt.loc['locPrmMsgErr'],
+    ok(sp(rt.loc['locPrmMsg']) == 'Enregistré : « Estimation revue au-delà du budget : seuil » = 12,5 % (avant : 10 %).' and not rt.loc['locPrmMsgErr'],
        f'message {rt.loc["locPrmMsg"]}')
-    ok(txt(rt, 'prm_lblPied') == rt.loc['locPrmMsg'] and rt.glob['gMsg'] == '', 'compte rendu au pied du panneau')
+    ok(txt(rt, 'prm_lblSous').endswith('· 1 diffère de sa valeur par défaut'), 'sous-titre : écarts au défaut')
+    ok(txt(rt, 'prm_lblPied') == rt.loc['locPrmMsg'].replace('\u00a0', ' ') and rt.glob['gMsg'] == '', 'compte rendu au pied du panneau')
     ok(txt(rt, 'prm_lblDefaut', it2) == 'par défaut : 10 %' and txt(rt, 'prm_lblMeta', it2) == 'Modifié par Anand Reckem le 09/12/2026 à 21:30', 'défaut et date')
     # même valeur que la liste, écrite autrement : rien d'écrit
     clic(rt, 'prm_btnModifier', it2)
@@ -609,7 +688,7 @@ def simulation(en, ecr, B, pfx, D, doit):
     clic(rt, 'prm_btnEnregistrer', e0)
     e1 = lig(rt, 'Projets.SeuilEngage')
     ok(len(liste.ecritures) == 1 and e1['Aff'] == '2 %' and e1['Par'] == 'Directeur financier' and rt.loc['locPrmEdit'] == 0, 'conflit : rien écrit, valeur relue')
-    ok(rt.loc['locPrmMsg'] == '« Engagé supérieur au budget : seuil » a été modifié entre-temps par Directeur financier le 09/12/2026 à 21:20 : '
+    ok(sp(rt.loc['locPrmMsg']) == '« Engagé supérieur au budget : seuil » a été modifié entre-temps par Directeur financier le 09/12/2026 à 21:20 : '
        'rien n\'a été écrit, la ligne affiche maintenant la valeur de la liste.' and rt.loc['locPrmMsgErr'], rt.loc['locPrmMsg'])
 
     # --- échec d'écriture : valeur précédente rétablie
@@ -619,9 +698,9 @@ def simulation(en, ecr, B, pfx, D, doit):
     clic(rt, 'prm_btnEnregistrer', e1)
     e2 = lig(rt, 'Projets.SeuilEngage')
     ok(e2['Valeur'] == '0.02' and e2['Aff'] == '2 %' and rt.loc['locPrmEdit'] == 0 and rt.glob['gCharge'] == '' and len(liste.ecritures) == 1, 'échec : rien changé')
-    ok(rt.loc['locPrmMsg'] == '« Engagé supérieur au budget : seuil » : enregistrement impossible, rien n\'a été écrit ; la ligne garde 2 %. '
+    ok(sp(rt.loc['locPrmMsg']) == '« Engagé supérieur au budget : seuil » : enregistrement impossible, rien n\'a été écrit ; la ligne garde 2 %. '
        'Détail : Accès refusé.' and rt.loc['locPrmMsgErr'], rt.loc['locPrmMsg'])
-    ok(rt.prop(rt.ctls['prm_lblPied'], 'Color') == rt.glob['gPal']['Chaud'], 'échec : pied en couleur d\'alerte')
+    ok(rt.prop(rt.ctls['prm_lblPied'], 'Color') == rt.glob['gPal']['Danger'], 'échec : pied en couleur Danger')
     clic(rt, 'prm_btnModifier', e2)
     ok(txt(rt, 'prm_txtValeur', e2) == '2' and rt.loc['locPrmMsg'] == '', 'après échec, le champ repart de la valeur de la liste')
     liste.panne_ecriture = None
@@ -639,9 +718,8 @@ def simulation(en, ecr, B, pfx, D, doit):
     ok(liste.ecritures[-1] == (3.0, {'Valeur': 'Non'}) and lig(rt, 'Projets.FactureSupEngage')['Aff'] == 'Non', 'Oui/Non enregistré')
     groupe(rt, 'Journal')
     j0 = lig(rt, 'Projets.Justificatif')
-    clic(rt, 'prm_btnModifier', j0)
-    ok([x['Value'] for x in rt.items(rt.ctls['prm_galChoix'], j0)] == ['Demandé', 'Désactivé'], 'options du Choix')
-    ok(not vis(rt, 'prm_btnModifier', lig(rt, 'Projets.LignesFictives')), 'Lignes fictives : règle fixe')
+    ok(not vis(rt, 'prm_btnModifier', j0) and txt(rt, 'prm_lblVerrou', j0) == 'règle fixe', 'Justificatif : règle fixe, verrouillé')
+    ok(not vis(rt, 'prm_btnModifier', lig(rt, 'Projets.LignesFictives')), 'Lignes fictives : verrouillé')
     groupe(rt, 'Suivi et planning')
     ok(rt.loc['locPrmEdit'] == 0, 'changer de groupe ferme l\'édition')
 
@@ -667,23 +745,33 @@ def simulation(en, ecr, B, pfx, D, doit):
     ok(txt(rt, 'prm_lblAide', h0) == 'Une valeur est requise pour ce réglage.' and not pret(rt, h0), 'horizon : vide refusé')
     clic(rt, 'prm_btnAnnuler', h0)
 
-    # --- texte
+    # --- texte (l'adresse de MIHA est fixée dans la liste : ligne d'essai modifiable)
     groupe(rt, 'Export')
-    a0 = lig(rt, 'Projets.AdresseMIHA')
+    ok(not vis(rt, 'prm_btnModifier', lig(rt, 'Projets.AdresseMIHA')) and txt(rt, 'prm_lblVerrou', lig(rt, 'Projets.AdresseMIHA')) == 'fixé dans la liste',
+       'adresse de MIHA : non modifiable ici')
+    rt, liste = rt_(lignes=D.lignes(test=True))
+    ouvre(rt, 'Scr_ProjParam')
+    groupe(rt, 'Export')
+    a0 = lig(rt, 'Projets.TexteEssai')
     clic(rt, 'prm_btnModifier', a0)
+    ok(not vis(rt, 'prm_btnRelire'), 'saisie ouverte : Relire caché (il l\'abandonnerait)')
     ok(vis(rt, 'prm_txtTexte', a0) and not vis(rt, 'prm_txtValeur', a0) and not vis(rt, 'prm_lblMeta', a0), 'champ texte')
     saisit(rt, 'prm_txtTexte', a0, 'x' * 256)
     ok(txt(rt, 'prm_lblAide', a0) == '255 caractères au plus.', 'texte trop long')
     saisit(rt, 'prm_txtTexte', a0, '  https://apps.powerapps.com/play/e/default/a/MIHA  ')
     clic(rt, 'prm_btnEnregistrer', a0)
-    ok(liste.ecritures[-1] == (9.0, {'Valeur': 'https://apps.powerapps.com/play/e/default/a/MIHA'}), 'adresse enregistrée sans espaces')
+    ok(liste.ecritures[-1] == (a0['Id'], {'Valeur': 'https://apps.powerapps.com/play/e/default/a/MIHA'}), 'texte enregistré sans espaces')
+    n_lu = liste.lectures
+    clic(rt, 'prm_btnRelire')
+    ok(liste.lectures == n_lu + 1 and lig(rt, 'Projets.TexteEssai')['Valeur'] == 'https://apps.powerapps.com/play/e/default/a/MIHA', 'Relire relit la liste')
 
     # --- lecture seule
     rt, liste = rt_(droit=False)
     ouvre(rt, 'Scr_ProjParam')
     lignes_vues = rt.items(rt.ctls['prm_galReglages'])
     ok(not any(vis(rt, 'prm_btnModifier', x) for x in lignes_vues) and all(vis(rt, 'prm_lblValeur', x) for x in lignes_vues), 'lecture seule : valeurs, pas de Modifier')
-    ok(txt(rt, 'prm_lblPied').startswith('Lecture seule') and vis(rt, 'prm_imgPied') and txt(rt, 'prm_lblQuiTexte0').startswith('Lecture seule'), 'lecture seule dite')
+    ok(txt(rt, 'prm_lblPied').startswith('Lecture seule') and vis(rt, 'prm_imgPied') and txt(rt, 'prm_lblQuiTexte0').startswith('Lecture seule : MIHA ne vous trouve'),
+       'lecture seule dite')
     clic(rt, 'prm_btnEnregistrer', lignes_vues[0])
     ok(liste.ecritures == [] and 'pas modifiable' in rt.loc['locPrmMsg'], 'lecture seule : aucune écriture même si Enregistrer était appelé')
 
@@ -691,12 +779,13 @@ def simulation(en, ecr, B, pfx, D, doit):
     rt, liste = rt_(panne='Liste introuvable.')
     ouvre(rt, 'Scr_ProjParam')
     ok(rt.loc['locPrmEtat'] == 'erreur' and rt.cols['colParam'] == [] and rt.glob['gCharge'] == '', 'échec de lecture')
-    ok(txt(rt, 'prm_lblEtatT') == 'Lecture impossible' and txt(rt, 'prm_lblEtatTexte').endswith('Détail : Liste introuvable.') and vis(rt, 'prm_lblReessayer'),
+    ok(txt(rt, 'prm_lblEtatT') == 'Lecture impossible' and txt(rt, 'prm_lblEtatTexte').endswith('Détail : Liste introuvable.') and vis(rt, 'prm_btnReessayer'),
        'échec dit, Réessayer')
     ok(not vis(rt, 'prm_galReglages') and not vis(rt, 'prm_galGroupes') and not vis(rt, 'prm_lblPied'), 'aucun réglage supposé')
     ok(txt(rt, 'prm_lblQuiTexte0').startswith('Connus quand'), 'échec de lecture : aucun droit supposé (ni lecture seule, ni écriture)')
     liste.panne_lecture = None
-    clic(rt, 'prm_lblReessayer')
+    ok(txt(rt, 'prm_lblQuiLu') == 'Dernière lecture impossible' and not vis(rt, 'prm_btnRelire'), 'pied de colonne : lecture impossible')
+    clic(rt, 'prm_btnReessayer')
     ok(rt.loc['locPrmEtat'] == 'lu' and len(rt.cols['colParam']) == 10, 'Réessayer relit')
 
     # --- liste vide (aucune ligne Projets) et lignes imprévues
@@ -706,7 +795,7 @@ def simulation(en, ecr, B, pfx, D, doit):
     rt, liste = rt_(lignes=D.lignes(test=True))
     ouvre(rt, 'Scr_ProjParam')
     grp = [(g['Lib'], int(g['N'])) for g in rt.items(rt.ctls['prm_galGroupes'])]
-    ok(('Sans groupe', 1) in grp and sum(n for _, n in grp) == 15, f'aucune ligne cachée {grp}')
+    ok(('Sans groupe', 1) in grp and sum(n for _, n in grp) == 16, f'aucune ligne cachée {grp}')
     groupe(rt, 'Export')
     ok(lig(rt, 'Projets.SaisieVirgule')['Aff'] == 'illisible : 0,15' and lig(rt, 'Projets.SaisieEntiere')['Aff'] == 'hors limites : 10',
        'valeur mal saisie dans la liste : signalée, jamais convertie en silence')
@@ -721,7 +810,7 @@ def simulation(en, ecr, B, pfx, D, doit):
     ok(x0['Lib'] == 'Nouveau' and x0['Desc'].startswith('Réglage sans libellé dans MIHA.') and x0['Aff'] == '3 jours', 'clé inconnue')
     groupe(rt, 'Export')
     x1 = lig(rt, 'Projets.Echeance')
-    ok(not x1['Edit'] and x1['Note'] == 'type inconnu' and x1['NoteAide'] == 'Type « Date » inconnu de MIHA : lecture seule.' and x1['Aff'] == '2027-01-01',
+    ok(not x1['Edit'] and x1['Note'] == 'type inconnu' and sp(x1['NoteAide']) == 'Type « Date » inconnu de MIHA : lecture seule.' and x1['Aff'] == '2027-01-01',
        'type inconnu en lecture seule')
     groupe(rt, 'Journal')
     x2 = lig(rt, 'Projets.AutreChoix')
@@ -741,7 +830,7 @@ def simulation(en, ecr, B, pfx, D, doit):
             if k == 'projets':
                 ok(rt.nav == ([] if ecran == 'Scr_Projets' else ['Scr_Projets']) and rt.glob['gNav'] == nav, f'{ecran} : Projets')
             elif ligne_m['Site']:
-                ok(rt.nav == ['Scr_Coupe'] and rt.glob['gNav'] == dict(nav, Metier=k), f'{ecran} : {k} -> coupe du site, gNav gardé')
+                ok(rt.nav == ['Scr_Pole'] and rt.glob['gNav'] == dict(nav, Metier=k), f'{ecran} : {k} -> choix du pôle (Anand, 22 h 17), gNav gardé')
             else:
                 ok(rt.nav == [] and 'En préparation' in rt.glob['gMsg'] and rt.glob['gNav'] == nav, f'{ecran} : {k} en préparation')
         ok(pfx.vrai(rt.prop(rt.ctls[f'{prefixe}_rectRailBarreM'], 'Fill', menu[5]) != rt.glob['gPal']['Transparent']), f'{ecran} : Projets marqué')

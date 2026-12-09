@@ -82,7 +82,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =If(locPrmEtat = "lu", "Liste « MIHA - Paramètres » · " & CountRows(colParam) & If(CountRows(colParam) > 1, " réglages", " réglage") & " du module Projets · lus le " & Text(locPrmQuand, "dd/mm/yyyy à hh:mm"), locPrmEtat = "erreur", "Liste « MIHA - Paramètres » · lecture impossible", "Liste « MIHA - Paramètres » · lecture en cours…")
+              =If(locPrmEtat = "lu", "Liste « MIHA - Paramètres » · " & CountRows(colParam) & If(CountRows(colParam) > 1, " réglages", " réglage") & " du module Projets · " & With({d: CountIf(colParam, !ParamIdem(Typ, Valeur, Defaut))}, If(d = 0, "tous à leur valeur par défaut", d = 1, "1 diffère de sa valeur par défaut", d & " diffèrent de leur valeur par défaut")), locPrmEtat = "erreur", "Liste « MIHA - Paramètres » · lecture impossible", "Liste « MIHA - Paramètres » · lecture en cours…")
             X: =prm_btnRetour.X + prm_btnRetour.Width + 20
             Y: =98
             Width: =900
@@ -310,7 +310,7 @@ Screens:
                   FocusedBorderThickness: =2
                   OnSelect: =Launch(ThisItem.Histo)
                   AccessibleLabel: |-
-                    ="Historique des modifications de « " & ThisItem.Lib & " », page des versions dans SharePoint"
+                    ="Historique des modifications de « " & ThisItem.Lib & " », page des versions dans SharePoint"
                   TabIndex: =0
                   Visible: |-
                     =!(locPrmEdit = ThisItem.Id) && !IsBlank(ThisItem.Histo)
@@ -424,7 +424,7 @@ Screens:
                   OnSelect: |-
                     =UpdateContext({locPrmEdit: ThisItem.Id, locPrmSaisie: ParamSaisie(ThisItem.Typ, ThisItem.Valeur), locPrmMsg: ""}); Reset(prm_txtValeur); Reset(prm_txtTexte)
                   AccessibleLabel: |-
-                    ="Modifier « " & ThisItem.Lib & " », valeur actuelle " & ThisItem.Aff
+                    ="Modifier « " & ThisItem.Lib & " », valeur actuelle " & ThisItem.Aff
                   TabIndex: =0
                   BorderThickness: =0
                   Visible: |-
@@ -438,7 +438,7 @@ Screens:
                   Size: =11
                   Fill: =gPal.Fond
                   Color: =gPal.Encre
-                  BorderColor: =gPal.Bouton
+                  BorderColor: =If(gPal.Sombre, gPal.Bouton, gPal.Encre2)
                   BorderThickness: =1
                   HoverBorderColor: =gPal.Encre2
                   FocusedBorderColor: =gPal.Focus
@@ -484,7 +484,7 @@ Screens:
                   Size: =11
                   Fill: =gPal.Fond
                   Color: =gPal.Encre
-                  BorderColor: =gPal.Bouton
+                  BorderColor: =If(gPal.Sombre, gPal.Bouton, gPal.Encre2)
                   BorderThickness: =1
                   HoverBorderColor: =gPal.Encre2
                   FocusedBorderColor: =gPal.Focus
@@ -532,8 +532,8 @@ Screens:
                         Width: =80
                         Height: =36
                         Fill: =If(locPrmSaisie = ThisItem.Value, gPal.Actif, gPal.Transparent)
-                        BorderColor: =If(locPrmSaisie = ThisItem.Value, gPal.AccentTexte, gPal.Bouton)
-                        BorderThickness: =1
+                        BorderColor: =If(locPrmSaisie = ThisItem.Value, gPal.AccentTexte, If(gPal.Sombre, gPal.Bouton, gPal.Encre2))
+                        BorderThickness: =If(locPrmSaisie = ThisItem.Value, 2, 1)
                   - prm_lblChoix:
                       Control: Label@2.5.1
                       Properties:
@@ -545,7 +545,7 @@ Screens:
                         Font: |-
                           =Font.'Segoe UI'
                         Size: =11
-                        Color: =If(locPrmSaisie = ThisItem.Value, gPal.AccentTexte, gPal.Encre)
+                        Color: =gPal.Encre
                         PaddingLeft: =0
                         FontWeight: =If(locPrmSaisie = ThisItem.Value, FontWeight.Semibold, FontWeight.Normal)
                         Align: =Align.Center
@@ -582,7 +582,7 @@ Screens:
                     =Font.'Segoe UI'
                   Size: =10
                   Color: |-
-                    =If(!IsBlank(ParamErreur(ThisItem.Typ, If(ThisItem.Typ = "Pourcentage" || ThisItem.Typ = "Nombre", prm_txtValeur.Text, ThisItem.Typ = "Texte", prm_txtTexte.Text, locPrmSaisie), IsBlank(ThisItem.Defaut))), gPal.Chaud, gPal.Encre2)
+                    =If(!IsBlank(ParamErreur(ThisItem.Typ, If(ThisItem.Typ = "Pourcentage" || ThisItem.Typ = "Nombre", prm_txtValeur.Text, ThisItem.Typ = "Texte", prm_txtTexte.Text, locPrmSaisie), IsBlank(ThisItem.Defaut))), gPal.Danger, gPal.Encre2)
                   PaddingLeft: =0
                   Align: =Align.Right
                   VerticalAlign: =VerticalAlign.Top
@@ -672,7 +672,7 @@ Screens:
                   OnSelect: |-
                     =UpdateContext({locPrmEdit: 0}); Reset(prm_txtValeur); Reset(prm_txtTexte)
                   AccessibleLabel: |-
-                    ="Annuler la modification de « " & ThisItem.Lib & " »"
+                    ="Annuler la modification de « " & ThisItem.Lib & " »"
                   TabIndex: =0
                   BorderThickness: =0
                   Visible: =locPrmEdit = ThisItem.Id
@@ -699,7 +699,7 @@ Screens:
                     =Font.'Segoe UI'
                   Size: =11
                   Color: |-
-                    =If(ParamPret(ThisItem.Typ, If(ThisItem.Typ = "Pourcentage" || ThisItem.Typ = "Nombre", prm_txtValeur.Text, ThisItem.Typ = "Texte", prm_txtTexte.Text, locPrmSaisie), ThisItem.Defaut, ThisItem.Valeur), gPal.SurAccent, gPal.Encre2)
+                    =If(ParamPret(ThisItem.Typ, If(ThisItem.Typ = "Pourcentage" || ThisItem.Typ = "Nombre", prm_txtValeur.Text, ThisItem.Typ = "Texte", prm_txtTexte.Text, locPrmSaisie), ThisItem.Defaut, ThisItem.Valeur), If(gPal.Sombre, gPal.SurAccent, gPal.Blanc), gPal.Encre2)
                   PaddingLeft: =0
                   FontWeight: =FontWeight.Semibold
                   Align: =Align.Center
@@ -716,12 +716,12 @@ Screens:
                   Fill: =gPal.Transparent
                   HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
                   PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-                  FocusedBorderColor: =gPal.Focus
-                  FocusedBorderThickness: =2
+                  FocusedBorderColor: =If(gPal.Sombre, gPal.SurAccent, gPal.Blanc)
+                  FocusedBorderThickness: =3
                   OnSelect: |-
-                    =With({r: ThisItem, s: If(ThisItem.Typ = "Pourcentage" || ThisItem.Typ = "Nombre", prm_txtValeur.Text, ThisItem.Typ = "Texte", prm_txtTexte.Text, locPrmSaisie)}, With({v: ParamEcrit(r.Typ, s), e: ParamErreur(r.Typ, s, IsBlank(r.Defaut))}, If(!locPrmDroit || !r.Edit, UpdateContext({locPrmMsg: "« " & r.Lib & " » n'est pas modifiable ici.", locPrmMsgErr: true}), !IsBlank(e), UpdateContext({locPrmMsg: "« " & r.Lib & " » : " & e, locPrmMsgErr: true}), ParamIdem(r.Typ, v, r.Valeur), UpdateContext({locPrmEdit: 0}); UpdateContext({locPrmMsg: "« " & r.Lib & " » : valeur inchangée, rien n'a été écrit.", locPrmMsgErr: false}), Set(gCharge, "Enregistrement du réglage…"); IfError(With({f: LookUp('MIHA - Paramètres', ID = r.Id)}, If(IsBlank(f), UpdateContext({locPrmMsg: "« " & r.Lib & " » n'existe plus dans la liste « MIHA - Paramètres » : rien n'a été écrit.", locPrmMsgErr: true}); false, f.'Modifié' <> r.Le, UpdateIf(colParam, Id = r.Id, {Valeur: f.Valeur, Aff: ParamAffiche(r.Typ, f.Valeur, r.Unite, r.Vide, r.Zero), Le: f.'Modifié', Par: f.'Modifié par'.DisplayName}); UpdateContext({locPrmMsg: "« " & r.Lib & " » a été modifié entre-temps par " & f.'Modifié par'.DisplayName & " le " & Text(f.'Modifié', "dd/mm/yyyy à hh:mm") & " : rien n'a été écrit, la ligne affiche maintenant la valeur de la liste.", locPrmMsgErr: true}); false, With({p: Patch('MIHA - Paramètres', f, {Valeur: If(IsBlank(v), Blank(), v)})}, UpdateIf(colParam, Id = r.Id, {Valeur: p.Valeur, Aff: ParamAffiche(r.Typ, p.Valeur, r.Unite, r.Vide, r.Zero), Le: p.'Modifié', Par: p.'Modifié par'.DisplayName}); UpdateContext({locPrmMsg: "Enregistré : « " & r.Lib & " » = " & ParamAffiche(r.Typ, p.Valeur, r.Unite, r.Vide, r.Zero) & " (avant : " & r.Aff & ").", locPrmMsgErr: false}); true))), UpdateContext({locPrmMsg: "« " & r.Lib & " » : enregistrement impossible, rien n'a été écrit ; la ligne garde " & r.Aff & ". Détail : " & FirstError.Message, locPrmMsgErr: true}); false); UpdateContext({locPrmEdit: 0}); Set(gCharge, ""))))
+                    =With({r: ThisItem, s: If(ThisItem.Typ = "Pourcentage" || ThisItem.Typ = "Nombre", prm_txtValeur.Text, ThisItem.Typ = "Texte", prm_txtTexte.Text, locPrmSaisie)}, With({v: ParamEcrit(r.Typ, s), e: ParamErreur(r.Typ, s, IsBlank(r.Defaut))}, If(!locPrmDroit || !r.Edit, UpdateContext({locPrmMsg: "« " & r.Lib & " » n'est pas modifiable ici.", locPrmMsgErr: true}), !IsBlank(e), UpdateContext({locPrmMsg: "« " & r.Lib & " » : " & e, locPrmMsgErr: true}), ParamIdem(r.Typ, v, r.Valeur), UpdateContext({locPrmEdit: 0}); UpdateContext({locPrmMsg: "« " & r.Lib & " » : valeur inchangée, rien n'a été écrit.", locPrmMsgErr: false}), Set(gCharge, "Enregistrement du réglage…"); IfError(With({f: LookUp('MIHA - Paramètres', ID = r.Id)}, If(IsBlank(f), UpdateContext({locPrmMsg: "« " & r.Lib & " » n'existe plus dans la liste « MIHA - Paramètres » : rien n'a été écrit.", locPrmMsgErr: true}); false, f.'Modifié' <> r.Le, UpdateIf(colParam, Id = r.Id, {Valeur: f.Valeur, Aff: ParamAffiche(r.Typ, f.Valeur, r.Unite, r.Vide, r.Zero), Le: f.'Modifié', Par: f.'Modifié par'.DisplayName}); UpdateContext({locPrmMsg: "« " & r.Lib & " » a été modifié entre-temps par " & f.'Modifié par'.DisplayName & " le " & Text(f.'Modifié', "dd/mm/yyyy à hh:mm") & " : rien n'a été écrit, la ligne affiche maintenant la valeur de la liste.", locPrmMsgErr: true}); false, With({p: Patch('MIHA - Paramètres', f, {Valeur: Coalesce(v, "")})}, UpdateIf(colParam, Id = r.Id, {Valeur: p.Valeur, Aff: ParamAffiche(r.Typ, p.Valeur, r.Unite, r.Vide, r.Zero), Le: p.'Modifié', Par: p.'Modifié par'.DisplayName}); UpdateContext({locPrmMsg: "Enregistré : « " & r.Lib & " » = " & ParamAffiche(r.Typ, p.Valeur, r.Unite, r.Vide, r.Zero) & " (avant : " & r.Aff & ").", locPrmMsgErr: false}); true))), UpdateContext({locPrmMsg: "« " & r.Lib & " » : enregistrement impossible, rien n'a été écrit ; la ligne garde " & r.Aff & ". Détail : " & FirstError.Message, locPrmMsgErr: true}); false); UpdateContext({locPrmEdit: 0}); Set(gCharge, ""))))
                   AccessibleLabel: |-
-                    ="Enregistrer « " & ThisItem.Lib & " »"
+                    ="Enregistrer « " & ThisItem.Lib & " »"
                   TabIndex: =0
                   DisplayMode: |-
                     =If(ParamPret(ThisItem.Typ, If(ThisItem.Typ = "Pourcentage" || ThisItem.Typ = "Nombre", prm_txtValeur.Text, ThisItem.Typ = "Texte", prm_txtTexte.Text, locPrmSaisie), ThisItem.Defaut, ThisItem.Valeur) && IsBlank(gCharge), DisplayMode.Edit, DisplayMode.Disabled)
@@ -740,7 +740,7 @@ Screens:
               =Font.'Segoe UI'
             Size: =15
             Color: |-
-              =If(locPrmEtat = "erreur", gPal.Chaud, gPal.Encre)
+              =If(locPrmEtat = "erreur", gPal.Danger, gPal.Encre)
             PaddingLeft: =0
             FontWeight: =FontWeight.Semibold
             Role: =TextRole.Heading2
@@ -752,7 +752,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =If(locPrmEtat = "lecture", "Liste « MIHA - Paramètres », site masterplan.", locPrmEtat = "erreur", "La liste « MIHA - Paramètres » n'a pas pu être lue. Aucun réglage n'est affiché, et aucune valeur n'est supposée à leur place. Détail : " & locPrmErreur, "La liste a été lue, mais aucune ligne n'a « Projets » dans sa colonne Module. Vérifiez la liste dans SharePoint.")
+              =If(locPrmEtat = "lecture", "Liste « MIHA - Paramètres », site masterplan.", locPrmEtat = "erreur", "La liste « MIHA - Paramètres » n'a pas pu être lue. Aucun réglage n'est affiché, et aucune valeur n'est supposée à leur place. Détail : " & locPrmErreur, "La liste a été lue, mais aucune ligne n'a « Projets » dans sa colonne Module. Vérifiez la liste dans SharePoint.")
             X: =348
             Y: =214
             Width: =560
@@ -781,9 +781,27 @@ Screens:
             Color: =gPal.AccentTexte
             PaddingLeft: =0
             Underline: =true
-            OnSelect: =Select(prm_btnCharger)
-            TabIndex: =0
+            Align: =Align.Left
             Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =locPrmEtat = "erreur" || (locPrmEtat = "lu" && IsEmpty(colParam))
+      - prm_btnReessayer:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =348
+            Y: =310
+            Width: =160
+            Height: =32
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: =Select(prm_btnCharger)
+            AccessibleLabel: |-
+              =If(locPrmEtat = "erreur", "Réessayer la lecture de la liste « MIHA - Paramètres »", "Relire la liste « MIHA - Paramètres »")
+            TabIndex: =0
             Visible: |-
               =locPrmEtat = "erreur" || (locPrmEtat = "lu" && IsEmpty(colParam))
       - prm_rectPiedSep:
@@ -808,19 +826,31 @@ Screens:
             ImagePosition: =ImagePosition.Fit
             Visible: |-
               =locPrmEtat = "lu" && !IsEmpty(colParam) && !locPrmDroit
+      - prm_rectPiedEdit:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =352
+            Y: =716
+            Width: =8
+            Height: =8
+            Fill: =gPal.Chaud
+            Visible: |-
+              =locPrmEtat = "lu" && !IsEmpty(colParam) && locPrmDroit && (locPrmEdit <> 0 && IsBlank(locPrmMsg))
       - prm_lblPied:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =If(!IsBlank(locPrmMsg), CoupeTexte(locPrmMsg, 10, 1351), !locPrmDroit, "Lecture seule : vous n'avez pas le droit d'écrire dans la liste « MIHA - Paramètres ».", locPrmEdit <> 0, "Modification en cours : rien n'est écrit avant « Enregistrer » ; changer de groupe ou quitter l'écran l'abandonne.", "« Modifier » sur un réglage : chaque réglage s'enregistre seul, avec son historique dans SharePoint.")
-            X: =If(locPrmDroit, 348, 372)
+              =If(!IsBlank(locPrmMsg), CoupeTexte(locPrmMsg, 10, 1351), !locPrmDroit, "Lecture seule : modification réservée aux personnes qui ont le droit d'écrire dans la liste « MIHA - Paramètres ».", locPrmEdit <> 0, "Modification en cours : rien n'est écrit avant « Enregistrer » ; changer de groupe ou quitter l'écran l'abandonne.", "« Modifier » sur un réglage : chaque réglage s'enregistre seul, avec son historique dans SharePoint.")
+            X: |-
+              =If(!locPrmDroit || (locPrmEdit <> 0 && IsBlank(locPrmMsg)), 372, 348)
             Y: =692
-            Width: =If(locPrmDroit, 612, 588)
+            Width: |-
+              =If(!locPrmDroit || (locPrmEdit <> 0 && IsBlank(locPrmMsg)), 588, 612)
             Height: =56
             Font: |-
               =Font.'Segoe UI'
             Size: =10
-            Color: =If(!IsBlank(locPrmMsg), If(locPrmMsgErr, gPal.Chaud, gPal.Encre), locPrmEdit <> 0, gPal.Chaud, gPal.Encre2)
+            Color: =If(!IsBlank(locPrmMsg), If(locPrmMsgErr, gPal.Danger, gPal.Encre), locPrmEdit <> 0, gPal.Encre, gPal.Encre2)
             PaddingLeft: =0
             Live: =Live.Polite
             Tooltip: =locPrmMsg
@@ -881,7 +911,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =If(locPrmEtat <> "lu", "Connus quand la liste « MIHA - Paramètres » aura été lue.", locPrmDroit, "Vous pouvez modifier ces réglages : vous avez le droit d'écrire dans la liste « MIHA - Paramètres ».", "Lecture seule : vous n'avez pas le droit d'écrire dans la liste « MIHA - Paramètres ».")
+              =If(locPrmEtat <> "lu", "Connus quand la liste « MIHA - Paramètres » aura été lue.", locPrmDroit, "Vous pouvez modifier ces réglages : vous avez le droit d'écrire dans la liste « MIHA - Paramètres ».", "Lecture seule : MIHA ne vous trouve pas de droit d'écriture sur la liste « MIHA - Paramètres ».")
             X: =1018
             Y: =220
             Width: =314
@@ -922,7 +952,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              ="La Top direction, le directeur financier, le chef du bureau d'études et Anand Reckem, réunis dans le groupe SharePoint « MIHA Projets - Administrateurs »."
+              ="La Top direction, le directeur financier, le chef du bureau d'études et Anand Reckem, réunis dans le groupe SharePoint « MIHA Projets - Administrateurs »."
             X: =1018
             Y: =302
             Width: =314
@@ -942,14 +972,22 @@ Screens:
             Width: =314
             Height: =1
             Fill: =gPal.Trait
+      - prm_rectQuiPoint2:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1018
+            Y: =389
+            Width: =8
+            Height: =8
+            Fill: =gPal.Chaud
       - prm_lblQui2:
           Control: Label@2.5.1
           Properties:
             Text: |-
               ="Aujourd'hui"
-            X: =1018
+            X: =1032
             Y: =384
-            Width: =314
+            Width: =300
             Height: =18
             Font: |-
               =Font.'Segoe UI'
@@ -971,7 +1009,7 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =10
-            Color: =gPal.Chaud
+            Color: =gPal.Encre
             PaddingLeft: =0
             VerticalAlign: =VerticalAlign.Top
             PaddingTop: =0
@@ -1004,7 +1042,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              ="SharePoint garde chaque version d'un réglage : qui, quand, ancienne valeur. Lien « Historique » sur chaque ligne."
+              ="SharePoint garde chaque version d'un réglage : qui, quand, ancienne valeur. Lien « Historique » sur chaque ligne."
             X: =1018
             Y: =502
             Width: =314
@@ -1057,6 +1095,60 @@ Screens:
             PaddingLeft: =0
             VerticalAlign: =VerticalAlign.Top
             PaddingTop: =0
+      - prm_lblQuiLu:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(locPrmEtat = "lu", "Lue le " & Text(locPrmQuand, "dd/mm/yyyy à hh:mm"), locPrmEtat = "erreur", "Dernière lecture impossible", "Lecture en cours…")
+            X: =1018
+            Y: =708
+            Width: =220
+            Height: =28
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+            Live: =Live.Polite
+      - prm_lblRelire:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Relire"
+            X: =1272
+            Y: =708
+            Width: =60
+            Height: =28
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            Underline: =true
+            Align: =Align.Right
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =locPrmEtat = "lu" && locPrmEdit = 0
+      - prm_btnRelire:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1272
+            Y: =708
+            Width: =60
+            Height: =28
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: =Select(prm_btnCharger)
+            AccessibleLabel: |-
+              ="Relire la liste « MIHA - Paramètres »"
+            TabIndex: =0
+            Visible: |-
+              =locPrmEtat = "lu" && locPrmEdit = 0
       - prm_btnCharger:
           Control: Label@2.5.1
           Properties:
@@ -1072,7 +1164,7 @@ Screens:
             Color: =gPal.Transparent
             PaddingLeft: =0
             OnSelect: |-
-              =Set(gCharge, "Lecture des paramètres du module…"); UpdateContext({locPrmEtat: "lecture", locPrmEdit: 0, locPrmMsg: ""}); IfError(ClearCollect(colParamSrc, Filter('MIHA - Paramètres', Module.Value = "Projets")); ClearCollect(colParam, ForAll(colParamSrc As s, With({t: LookUp(ParamTextes, Cle = s.Title), ty: s.'Type'.Value}, With({o: If(ty = "Oui/Non", "Oui;Non", Coalesce(t.Options, ""))}, {Id: s.ID, Cle: s.Title, Lib: Coalesce(t.Lib, Substitute(s.Title, "Projets.", "")), Desc: If(IsBlank(t.Cle), "Réglage sans libellé dans MIHA. ", "") & Coalesce(s.Description, ""), Valeur: s.Valeur, Defaut: s.'Valeur par défaut', Typ: ty, Unite: s.'Unité', Groupe: Coalesce(s.Groupe.Value, ""), Modif: Coalesce(s.Modifiable, false), Options: o, Vide: Coalesce(t.Vide, "vide"), Zero: Coalesce(t.Zero, ""), Ordre: Coalesce(t.Ordre, 99), Edit: Coalesce(s.Modifiable, false) && (ty = "Pourcentage" || ty = "Nombre" || ty = "Texte" || ((ty = "Oui/Non" || ty = "Choix") && !IsBlank(o))), Note: If(!Coalesce(s.Modifiable, false), "règle fixe", !(ty = "Pourcentage" || ty = "Nombre" || ty = "Texte" || ty = "Oui/Non" || ty = "Choix"), "type inconnu", IsBlank(o) && ty = "Choix", "choix sans options", ""), NoteAide: If(!Coalesce(s.Modifiable, false), "Non modifiable dans la liste : règle fixe.", !(ty = "Pourcentage" || ty = "Nombre" || ty = "Texte" || ty = "Oui/Non" || ty = "Choix"), "Type « " & ty & " » inconnu de MIHA : lecture seule.", IsBlank(o) && ty = "Choix", "Options de ce choix non définies dans MIHA (ParamTextes) : lecture seule.", ""), Aff: ParamAffiche(ty, s.Valeur, s.'Unité', Coalesce(t.Vide, "vide"), Coalesce(t.Zero, "")), AffDef: ParamAffiche(ty, s.'Valeur par défaut', s.'Unité', Coalesce(t.Vide, "vide"), Coalesce(t.Zero, "")), Le: s.'Modifié', Par: s.'Modifié par'.DisplayName, Histo: ParamVersions & s.ID})))); Clear(colParamSrc); UpdateContext({locPrmEtat: "lu", locPrmQuand: Now(), locPrmDroit: DataSourceInfo('MIHA - Paramètres', DataSourceInfo.EditPermission), locPrmGroupe: If(CountIf(colParam, Groupe = locPrmGroupe) > 0, locPrmGroupe, First(SortByColumns(ForAll(Distinct(colParam, Groupe) As g, {Groupe: g.Value, Lib: If(IsBlank(g.Value), "Sans groupe", g.Value), N: CountIf(colParam, Groupe = g.Value), O: Coalesce(LookUp(ParamGroupes, Nom = g.Value, Ordre), 99)}), "O", SortOrder.Ascending, "Lib", SortOrder.Ascending)).Groupe)}); true, Clear(colParamSrc); Clear(colParam); UpdateContext({locPrmEtat: "erreur", locPrmErreur: FirstError.Message}); false); Set(gCharge, "")
+              =Set(gCharge, "Lecture des paramètres du module…"); UpdateContext({locPrmEtat: "lecture", locPrmEdit: 0, locPrmMsg: ""}); IfError(ClearCollect(colParamSrc, Filter('MIHA - Paramètres', Module.Value = "Projets")); ClearCollect(colParam, ForAll(colParamSrc As s, With({t: LookUp(ParamTextes, Cle = s.Title), ty: s.'Type'.Value}, With({o: If(ty = "Oui/Non", "Oui;Non", Coalesce(t.Options, ""))}, {Id: s.ID, Cle: s.Title, Lib: Coalesce(t.Lib, Substitute(s.Title, "Projets.", "")), Desc: If(IsBlank(t.Cle), "Réglage sans libellé dans MIHA. ", "") & Coalesce(s.Description, ""), Valeur: s.Valeur, Defaut: s.'Valeur par défaut', Typ: ty, Unite: s.'Unité', Groupe: Coalesce(s.Groupe.Value, ""), Modif: Coalesce(s.Modifiable, false), Options: o, Vide: Coalesce(t.Vide, "vide"), Zero: Coalesce(t.Zero, ""), Ordre: Coalesce(t.Ordre, 99), Edit: Coalesce(s.Modifiable, false) && (ty = "Pourcentage" || ty = "Nombre" || ty = "Texte" || ((ty = "Oui/Non" || ty = "Choix") && !IsBlank(o))), Note: If(!Coalesce(s.Modifiable, false), If(ty = "Texte", "fixé dans la liste", "règle fixe"), !(ty = "Pourcentage" || ty = "Nombre" || ty = "Texte" || ty = "Oui/Non" || ty = "Choix"), "type inconnu", IsBlank(o) && ty = "Choix", "choix sans options", ""), NoteAide: If(!Coalesce(s.Modifiable, false), If(ty = "Texte", "Renseigné dans la liste SharePoint par l'administrateur de MIHA : non modifiable ici.", "Non modifiable dans la liste : règle fixe."), !(ty = "Pourcentage" || ty = "Nombre" || ty = "Texte" || ty = "Oui/Non" || ty = "Choix"), "Type « " & ty & " » inconnu de MIHA : lecture seule.", IsBlank(o) && ty = "Choix", "Options de ce choix non définies dans MIHA (ParamTextes) : lecture seule.", ""), Aff: ParamAffiche(ty, s.Valeur, s.'Unité', Coalesce(t.Vide, "vide"), Coalesce(t.Zero, "")), AffDef: ParamAffiche(ty, s.'Valeur par défaut', s.'Unité', Coalesce(t.Vide, "vide"), Coalesce(t.Zero, "")), Le: s.'Modifié', Par: s.'Modifié par'.DisplayName, Histo: ParamVersions & s.ID})))); Clear(colParamSrc); UpdateContext({locPrmEtat: "lu", locPrmQuand: Now(), locPrmDroit: IfError(DataSourceInfo('MIHA - Paramètres', DataSourceInfo.EditPermission), false), locPrmGroupe: If(CountIf(colParam, Groupe = locPrmGroupe) > 0, locPrmGroupe, First(SortByColumns(ForAll(Distinct(colParam, Groupe) As g, {Groupe: g.Value, Lib: If(IsBlank(g.Value), "Sans groupe", g.Value), N: CountIf(colParam, Groupe = g.Value), O: Coalesce(LookUp(ParamGroupes, Nom = g.Value, Ordre), 99)}), "O", SortOrder.Ascending, "Lib", SortOrder.Ascending)).Groupe)}); true, Clear(colParamSrc); Clear(colParam); UpdateContext({locPrmEtat: "erreur", locPrmErreur: FirstError.Message}); false); Set(gCharge, "")
       - prm_rectMsg:
           Control: Rectangle@2.3.0
           Properties:
@@ -1628,7 +1720,7 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =Set(gRail, false); If(ThisItem.Cle = "projets", Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None), !ThisItem.Site, Set(gMsg, ThisItem.Titre & " s'ouvrira directement, sans choix de pôle ni de site. En préparation."), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""); If(IsBlank(gNav.Site), Navigate(Scr_Pole, ScreenTransition.None), Navigate(Scr_Coupe, ScreenTransition.None)))
+                    =Set(gRail, false); If(ThisItem.Cle = "projets", Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None), !ThisItem.Site, Set(gMsg, ThisItem.Titre & " s'ouvrira directement, sans choix de pôle ni de site. En préparation."), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None))
                   AccessibleLabel: |-
                     =ThisItem.Titre & If(ThisItem.Cle = "projets", ", module actuel", If(ThisItem.Pret, "", ", en préparation"))
                   TabIndex: =0
@@ -1824,7 +1916,7 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =Set(gRail, false); If(ThisItem.Cle = "projets", Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None), !ThisItem.Site, Set(gMsg, ThisItem.Titre & " s'ouvrira directement, sans choix de pôle ni de site. En préparation."), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""); If(IsBlank(gNav.Site), Navigate(Scr_Pole, ScreenTransition.None), Navigate(Scr_Coupe, ScreenTransition.None)))
+                    =Set(gRail, false); If(ThisItem.Cle = "projets", Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None), !ThisItem.Site, Set(gMsg, ThisItem.Titre & " s'ouvrira directement, sans choix de pôle ni de site. En préparation."), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None))
                   AccessibleLabel: |-
                     =ThisItem.Titre & If(ThisItem.Cle = "projets", ", module actuel", If(ThisItem.Pret, "", ", en préparation"))
                   TabIndex: =0

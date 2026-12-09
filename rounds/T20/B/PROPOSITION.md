@@ -1,7 +1,24 @@
-# T20 — Table B — Module Projets, lot 1 : garde, menus, Scr_Projets, Scr_ProjParam
+# T20 — Table B — Module Projets, lot 1 : garde, menus, Scr_Projets, Scr_ProjParam (v2, tour 2)
 
 9 décembre 2026. Rien n'est collé dans Studio, rien n'est publié, aucune lecture ni écriture SharePoint. `tools/` et `v8/` sont
-lus seulement. Essai : `python3 -B rounds/T20/B/essai_b.py` finit par « Résultat : OK » (925 vérifications de simulation).
+lus seulement. Essai : `python3 -B rounds/T20/B/essai_b.py` finit par « Résultat : OK » (13 familles de contrôles, 908 vérifications
+de simulation, 13 paires de contraste, 6 mutations volontaires détectées ; environ 5 min 20 s). Revue de la table A : `REVUE_DE_A.md`.
+
+## v2 : ce qui change depuis le tour 1
+
+- **Réponses d'Anand (22 h 17)** : (1) quitter Projets pour un métier patrimonial ramène au **choix du pôle** (`Scr_Pole`, métier posé
+  dans `gNav.Metier`), plus à la coupe du site ; (2) Justificatif : **règle fixe** (Modifiable = Non dans la liste, options retirées de
+  `ParamTextes`), affiché avec le cadenas « règle fixe » ; (3) Adresse de MIHA : renseignée par l'arbitre, **non modifiable** (cadenas
+  « fixé dans la liste », info-bulle « Renseigné dans la liste SharePoint par l'administrateur de MIHA : non modifiable ici. ») ; plus de
+  saisie libre ni de contrôle https. Rien de tout cela ne crée de chemin de code : le verrou vient de la colonne Modifiable.
+- **Repris de A** (détail et raisons : `REVUE_DE_A.md` §2) : texte et anneau de focus d'Enregistrer en `Blanc` (clair) / `SurAccent`
+  (sombre), focus 3 px ; bords de champs et pastilles en `Encre2` (clair) ; erreurs en `Danger` ; `IfError` autour de `DataSourceInfo` ;
+  « Lue le … · Relire » (caché pendant une saisie) ; sous-titre « tous à leur valeur par défaut / n diffèrent… » ; noms de colonnes
+  rassemblés (`COL`, variante `COL_VARIANTE`) ; étiquette de test dans Studio avant collage ; liens texte avec vraie surface de clic ;
+  guillemets « » liés par des espaces insécables ; contrastes et mutations dans l'essai.
+- **Trouvé en v2** : texte de la pastille choisie en `AccentTexte` sur `Actif` = 4,45:1 en clair (sous 4,5) : texte en `Encre`, bord
+  `AccentTexte` 2 px. Lecteur : le pied et « Vos droits » disent la même chose (« MIHA ne vous trouve pas de droit d'écriture »,
+  « modification réservée aux personnes qui ont le droit d'écrire… »).
 
 ## 0. Profils ECC appliqués (code-reviewer, silent-failure-hunter)
 
@@ -35,12 +52,13 @@ l'écran ; nom `Title` ou `'Clé'` à confirmer dans Studio). Verdict : APPROVE 
 |---|---|
 | `patch_tools.py` | 9 remplacements exacts (comptés) dans `tools/miha.py` et `tools/miha_t12.py` ; `installe()` les charge en mémoire, `--ecrire` les écrit (pour l'arbitre seulement). |
 | `t20_b.py` | `formules(en)`, `ecran(nom, yaml)`, `nouveaux()` : icônes, tables (`ParamTextes`, `ParamGroupes`, `ParamVersions`) et fonctions des paramètres, Scr_Projets, Scr_ProjParam. |
-| `essai_b.py` | Essai complet (§6). `--ecrire` : écrit `sortie/`. |
+| `essai_b.py` | Essai complet (§6). `--ecrire` : écrit `sortie/` ; `--base` : base sans T20 (appelé par l'essai). |
 | `pfx.py` | Petit interpréteur Power Fx (sous-ensemble en-US) : exécute les formules générées pour la simulation et les maquettes. |
-| `donnees_b.py` | La liste « MIHA - Paramètres » décrite (10 lignes) et 5 lignes d'essai imprévues. |
+| `donnees_b.py` | La liste « MIHA - Paramètres » décrite (10 lignes, verrous d'Anand compris) et 6 lignes d'essai imprévues. |
 | `rendu_b.py` | Maquettes PNG rendues **depuis le YAML généré** (formules exécutées, positions du YAML, Chromium). |
 | `sortie/` | App.Formulas (en, fr) et les 13 écrans nouveaux ou changés, prêts à coller. |
-| `maquette_*.png` | 13 états (§7). |
+| `maquette_*.png` | 15 états (§7). |
+| `REVUE_DE_A.md` | Revue du code et des maquettes de A (tour 2), reprises, positions sur les désaccords. |
 
 ## 2. Choix
 
@@ -57,7 +75,7 @@ l'écran ; nom `Title` ou `'Clé'` à confirmer dans Studio). Verdict : APPROVE 
    (`IcoMetier("projets", …)`) et marquent Projets dans leur rail (`ThisItem.Cle = "projets"`). Invariant vérifié : aucune formule de
    l'appli ne pose `Metier: "projets"`, `"documents"` ou `"elements"`.
 3. **Retour aux métiers depuis le module** (rail de Scr_Projets et Scr_ProjParam) : le métier choisi est posé dans `gNav.Metier`, rien
-   d'autre ; puis la coupe du site déjà choisi (`Scr_Coupe`, qui recalcule blocs et géométrie), ou le choix du pôle s'il n'y a pas de site.
+   d'autre, puis **le choix du pôle** (`Scr_Pole`), comme l'a demandé Anand (22 h 17), quel que soit l'écran quitté avant Projets.
    Projets depuis Scr_ProjParam ramène à Scr_Projets ; depuis Scr_Projets, ne fait rien. Documents et BIM, Éléments : le message
    « en préparation » habituel.
 4. **Emblème du métier courant, écrans vérifiés** : en-tête (`*_imgMetier`) de 12 écrans, lignes du rail de 12 écrans, dialogue de
@@ -79,19 +97,28 @@ l'écran ; nom `Title` ou `'Clé'` à confirmer dans Studio). Verdict : APPROVE 
      « Historique ».
    - Édition, une ligne à la fois, si `DataSourceInfo('MIHA - Paramètres', DataSourceInfo.EditPermission)` **et** Modifiable :
      Pourcentage et Nombre : champ + unité ; Texte : champ large (255 caractères) ; Oui/Non et Choix : pastilles (options du Choix dans
-     `ParamTextes`, « Demandé;Désactivé » pour Justificatif). Contrôle à la saisie (`ParamErreur`) : pourcentage 0–100, une décimale ;
-     nombre entier ≥ 0 ; vide permis **seulement si la valeur par défaut est vide** (SuiviAncienJours, AdresseMIHA). Écriture
+     `ParamTextes` ; aucun réglage Choix n'est modifiable aujourd'hui, le chemin reste testé sur une ligne d'essai). Contrôle à la saisie
+     (`ParamErreur`) : pourcentage 0–100, une décimale ; nombre entier ≥ 0 ; vide permis **seulement si la valeur par défaut est vide**
+     (SuiviAncienJours). Les 7 réglages modifiables : les deux seuils, FactureSupEngage, SuiviAncienJours, PlanningHorizonMois,
+     ClotureRecenteMois ; les 3 autres sont verrouillés (Budget0AVerifier et Justificatif « règle fixe », LignesFictives et AdresseMIHA
+     « fixé dans la liste »). Écriture
      (`ParamEcrit`) : point décimal, pourcentage en fraction (« 10 » → « 0.10 », « 12,5 » → « 0.125 »).
    - Enregistrer : refus si rien ne change (« 12.5 » = « 0.125 » : comparaison en nombre, `ParamIdem`) ; relecture de la ligne par ID ;
      conflit si « Modifié » a bougé ; sinon `Patch('MIHA - Paramètres', f, {Valeur: …})`, **la seule écriture du lot** ; dans `IfError`
      (branches booléennes) ; la ligne se met à jour depuis l'enregistrement renvoyé (valeur, date, auteur). En cas d'échec : rien
      d'écrit, éditeur fermé, la ligne réaffiche la valeur de la liste (valeur précédente rétablie), compte rendu en couleur d'alerte.
    - « Rétablir la valeur par défaut » remet le défaut **dans le champ** ; on enregistre ensuite. Rien n'est écrit sans « Enregistrer ».
-   - Lecture seule : mêmes valeurs, aucun contrôle d'édition (rien de grisé), cadenas et phrase au pied. Règle fixe : cadenas « règle fixe ».
+   - Lecture seule : mêmes valeurs, aucun contrôle d'édition (rien de grisé), cadenas et phrase au pied. Verrous : « règle fixe »
+     (Oui/Non, Choix, nombres), « fixé dans la liste » (Texte).
+   - Droit : `IfError(DataSourceInfo('MIHA - Paramètres', DataSourceInfo.EditPermission), false)`, lu après une lecture réussie ; tant
+     que la liste n'est pas lue, « Vos droits » dit « Connus quand la liste … aura été lue. » (jamais « lecture seule » supposé).
+   - « Lue le jj/mm/aaaa à hh:mm · Relire » en bas de la colonne de droite ; Relire est caché pendant une saisie (il effacerait la saisie).
    - Historique : page des versions de la ligne, adresse exacte (§5).
-7. **Colonne Clé** : `CLE = 'Title'` dans `t20_b.py`. Power Apps accepte le nom interne `Title` (l'appli l'emploie déjà pour des listes
-   dont le titre s'affiche « Titre »). Si Studio le refuse, `CLE = "'Clé'"` : trois occurrences, toutes dans la lecture ; l'essai
-   vérifie que la variante est lisible et se convertit.
+7. **Noms de colonnes** : `COL = {'cle': 'Title', 'def': "'Valeur par défaut'", 'typ': "'Type'", 'unite': "'Unité'"}` dans
+   `t20_b.py`, cité seulement par `lecture(c)` (la lecture et la relecture avant Patch). Power Apps accepte le nom interne `Title`
+   (l'appli l'emploie déjà pour des listes dont le titre s'affiche « Titre »). Variante prête, reprise de A : `COL_VARIANTE`
+   (`'Clé'`, `ValeurParDefaut`, `TypeValeur`, `Unite`) ; l'essai vérifie qu'elle est valide et ne change que ces noms. `'Type'` entre
+   apostrophes : `Type` est aussi un mot de Power Fx (types nommés d'App.Formulas).
 
 ## 3. Géométrie (1366 × 768)
 
@@ -112,7 +139,7 @@ l'écran ; nom `Title` ou `'Clé'` à confirmer dans Studio). Verdict : APPROVE 
 | Ouvrir les paramètres | 596, 216, 214, 40 |
 | Message (`gMsg`) | 814, 128, 520, 56 |
 
-**Scr_ProjParam** (préfixe `prm`, 127 contrôles)
+**Scr_ProjParam** (préfixe `prm`, 133 contrôles)
 
 | Élément | x, y, w, h |
 |---|---|
@@ -124,8 +151,8 @@ l'écran ; nom `Title` ou `'Clé'` à confirmer dans Studio). Verdict : APPROVE 
 | Panneau central | 324, 140, 660, 612 |
 | Réglages (4 lignes de 134) | 348, 148, 612, 536 |
 | Pied (trait, compte rendu 3 lignes) | trait 348, 688 ; texte 348, 692, 612, 56 (lecture seule : cadenas 348, 712 et texte 372, 588) |
-| États lecture / erreur / vide | titre 348, 180, 612, 30 ; texte 348, 214, 560, 90 ; « Réessayer » ou « Relire la liste » 348, 310, 160, 32 |
-| Qui, où, quand | 1000, 140, 350, 612 ; titre 1018, 154 ; sections à y 202, 284, 384, 484, 566 |
+| États lecture / erreur / vide | titre 348, 180, 612, 30 ; texte 348, 214, 560, 90 ; « Réessayer » ou « Relire la liste » 348, 310, 160, 32 (étiquette et bouton transparent) |
+| Qui, où, quand | 1000, 140, 350, 612 ; titre 1018, 154 ; sections à y 202, 284, 384, 484, 566 ; « Lue le … » 1018, 708, 220, 28 ; Relire 1272, 708, 60, 28 |
 
 Ligne de réglage (612 × 134) : libellé 0, 10, 420, 24 (13 pt) ; description 0, 34, 420, 54 (36 pendant la saisie d'un texte) ; méta 0, 92,
 330, 20 ; Historique 334, 90, 86, 24 ; valeur 436, 8, 176, 30 (15 pt, à droite) ; défaut 436, 38, 176, 20 ; verrou 420, 66, 192, 24 ;
@@ -139,14 +166,16 @@ Modifier 516, 66, 96, 32. Saisie : champ nombre 452, 8, 104, 36 et unité 562, 8
   liste « MIHA - Paramètres ». » ; « Au lot 2 : les vues du module » / « Pilotage par hôpital, Atlas, Planning et File de travail. Leur
   barre est en place, inactive. » ; « Aucune donnée de projet lue » / « La « Liste des projets » n'est pas lue dans ce lot : aucun montant
   ni aucun nombre de projets n'est affiché. » ; « Ouvrir les paramètres ».
-- Scr_ProjParam : fil « Projets ⊢ Paramètres » ; sous-titre « Liste « MIHA - Paramètres » · 10 réglages du module Projets · lus le
-  09/12/2026 à 21:30 » ; pied : « « Modifier » sur un réglage : chaque réglage s'enregistre seul, avec son historique dans SharePoint. »,
-  « Modification en cours : rien n'est écrit avant « Enregistrer » ; changer de groupe ou quitter l'écran l'abandonne. », « Lecture
-  seule : vous n'avez pas le droit d'écrire dans la liste « MIHA - Paramètres ». ».
-- Qui, où, quand : Vos droits (trois cas, dont « Connus quand la liste … aura été lue. ») ; Administrateurs prévus : « La Top direction,
+- Scr_ProjParam : fil « Projets ⊢ Paramètres » ; sous-titre « Liste « MIHA - Paramètres » · 10 réglages du module Projets · tous à leur
+  valeur par défaut » (ou « 1 diffère de sa valeur par défaut », « n diffèrent… ») ; pied : « « Modifier » sur un réglage : chaque réglage
+  s'enregistre seul, avec son historique dans SharePoint. », « Modification en cours : rien n'est écrit avant « Enregistrer » ; changer
+  de groupe ou quitter l'écran l'abandonne. », « Lecture seule : modification réservée aux personnes qui ont le droit d'écrire dans la
+  liste « MIHA - Paramètres ». » ; verrous « règle fixe », « fixé dans la liste ».
+- Qui, où, quand : Vos droits (trois cas : « Vous pouvez modifier ces réglages : vous avez le droit d'écrire dans la liste … »,
+  « Lecture seule : MIHA ne vous trouve pas de droit d'écriture sur la liste … », « Connus quand la liste … aura été lue. ») ; Administrateurs prévus : « La Top direction,
   le directeur financier, le chef du bureau d'études et Anand Reckem, réunis dans le groupe SharePoint « MIHA Projets -
   Administrateurs ». » ; Aujourd'hui (couleur d'alerte) : « Ce groupe n'est pas encore créé : la liste hérite des droits du site
-  masterplan. Toute personne qui peut modifier le site peut donc modifier ces réglages. » ; Historique ; Utilisé par : « Aucun écran ne
+  masterplan. Toute personne qui peut modifier le site peut donc modifier ces réglages. » (point chaud, texte en Encre) ; Historique ; Utilisé par : « Aucun écran ne
   lit encore ces valeurs : le pilotage, le planning, la vue projet et le classeur exporté arrivent au lot 2. »
 - Comptes rendus : « Enregistré : « Estimation revue au-delà du budget : seuil » = 12,5 % (avant : 10 %). » ; « « … » : valeur inchangée,
   rien n'a été écrit. » ; « « … » a été modifié entre-temps par X le jj/mm/aaaa à hh:mm : rien n'a été écrit, la ligne affiche maintenant
@@ -168,17 +197,21 @@ Ma première version tirait le GUID du lien de l'élément ; l'adresse relevée 
 ## 6. Vérifications (`essai_b.py`)
 
 0. Sans T20, régénération en mémoire identique à v8 (14 écrans, App.Formulas en et fr), dans un processus à part. 1. Remplacements de
-`patch_tools` comptés ; garde identique au rendu de référence ; nœuds (943, 108) … (943, 658). 2. YAML valide, fxcheck, `to_fr` sur 2 134
-formules nouvelles ou modifiées et App.Formulas, aucune formule sur une ligne avec « : ». 3. 1 538 noms uniques ; noms nouveaux libres ;
-fonctions appelées connues ; variables lues toutes posées ; icônes présentes. 4. 12 `IfError` de même type ; pas de `Concurrent`.
+`patch_tools` comptés ; garde identique au rendu de référence ; nœuds (943, 108) … (943, 658). 2. YAML valide, fxcheck, `to_fr` sur 2 196
+formules nouvelles ou modifiées et App.Formulas, aucune formule sur une ligne avec « : ». 3. 1 544 noms uniques ; noms nouveaux libres ;
+fonctions appelées connues ; variables lues toutes posées ; icônes présentes. 4. 13 `IfError` de même type ; pas de `Concurrent`.
 5. Écrans existants : seuls 6 propriétés du rail (10 écrans) et la garde changent ; App.Formulas : GardeImg, 3 lignes de MenuMetiers,
 Emblemes, IcoTab, section T20. 6. 8 entrées, séparateur à l'ordre 7 sur 12 écrans. 7. Aucune navigation vers un écran absent ; Projets
 ne touche pas `gNav` ; une seule écriture SharePoint (Patch de Valeur) ; aucune lecture des projets. 8. Libellés accessibles, tabulation,
 focus visible, un titre de niveau 1 par écran, rien de grisé hors Enregistrer. 9. Simulation (pfx.py exécute les formules générées) :
 lecture (une seule), 10 affichages exacts, groupes, droits, chaque type en saisie, 10 refus, enregistrements, conflit, échec d'écriture,
 échec de lecture puis Réessayer, liste vide, 5 lignes imprévues, rail des deux écrans du module (8 entrées × 2), rail de 3 écrans
-existants, garde (chargée, pendant le chargement, dernier clic), emblèmes ; chaque texte visible tient dans son cadre (estimation
-LargeurTexte, marge 10 %), dans tous les états.
+existants, garde (chargée, pendant le chargement, dernier clic), emblèmes ; verrous d'Anand (Justificatif, AdresseMIHA) ; retour au
+choix du pôle ; Relire (et caché pendant une saisie) ; chaque texte visible tient dans son cadre (estimation LargeurTexte, marge 10 %),
+dans tous les états. 10. Noms de colonnes : cités seulement par `lecture()` ; la variante `'Clé'`, `ValeurParDefaut`, `TypeValeur`,
+`Unite` est valide et ne change que ces noms. 11. Contrastes calculés sur `PalSombre` et `PalClair` : 13 paires (texte 4,5:1 ; bords,
+focus, points 3:1). 12. Mutations volontaires, chacune doit faire échouer l'essai : contrôle de conflit retiré, seuil 1000, Reset
+oublié, Projets qui pose `gNav.Metier`, retour vers la coupe, navigation vers un écran absent : 6 / 6 détectées.
 
 ## 7. Maquettes (rendues depuis le YAML, regardées)
 
@@ -187,12 +220,13 @@ chaque contrôle à ses coordonnées et photographie la page (Chromium). Police 
 clair » de l'en-tête commun passe sur deux lignes ici, pas dans Studio. Descriptions des réglages : textes de T18 A (la liste a les siennes).
 
 1 accueil sombre · 2 accueil clair, rail ouvert (8 entrées, séparateur sous Projets) · 3 paramètres, administrateur · 4 saisie 15 % ·
-5 saisie refusée (150) · 6 enregistré (Suivi ancien = 45 jours), clair · 7 Choix (Justificatif) · 8 lecture seule, clair · 9 erreur de
-lecture · 10 échec d'écriture · 11 chargement · 12 garde à 6 nœuds (identique à la référence) · 13 liste vide, clair.
+5 saisie refusée (150) · 6 enregistré (Suivi ancien = 45 jours), clair · 7 Oui/Non (FactureSupEngage, Non choisi) · 8 lecture seule,
+clair · 9 erreur de lecture · 10 échec d'écriture (ClotureRecenteMois) · 11 chargement · 12 garde à 6 nœuds (identique à la référence) ·
+13 liste vide, clair · 14 Journal : deux règles fixes, clair · 15 Export : adresse de MIHA fixée dans la liste.
 
 ## 8. Risques et limites
 
-- `Title` ou `'Clé'` : à confirmer à l'ajout de la source (§2.7). Colonnes citées : `Valeur`, `'Valeur par défaut'`, `'Type'`, `'Unité'`,
+- `Title` ou `'Clé'` : à confirmer à l'ajout de la source (§2.7, §9.2). Colonnes citées : `Valeur`, `'Valeur par défaut'`, `'Type'`, `'Unité'`,
   `Groupe`, `Module`, `Modifiable`, `Description`, `'Modifié'`, `'Modifié par'`.
 - Délégation : le filtre sur la colonne Choix `Module` devrait être délégué ; s'il ne l'est pas, Studio avertit, sans effet à 10 lignes.
 - Droits : `EditPermission` dit le droit sur la liste, aujourd'hui celui du site (groupes non créés) : dit à l'écran.
@@ -205,29 +239,36 @@ lecture · 10 échec d'écriture · 11 chargement · 12 garde à 6 nœuds (ident
 
 1. Outils : `python3 -B rounds/T20/B/patch_tools.py --ecrire`, puis un `tools/miha_t20.py` qui enchaîne comme `essai_b.genere()`
    (chaîne de miha_t16, puis `t20_b.formules / ecran / nouveaux`, puis `bloc`) vers `v9/`. Ou directement `sortie/`.
-2. Données : ajouter la liste SharePoint « MIHA - Paramètres » (site masterplan) ; regarder le nom donné à la colonne Clé (§2.7).
+2. Données : ajouter la liste SharePoint « MIHA - Paramètres » (site masterplan). **Avant tout collage** (repris de A) : une étiquette
+   de test sur un écran vide, `First('MIHA - Paramètres').Title & First('MIHA - Paramètres').'Valeur par défaut' & First('MIHA -
+   Paramètres').'Type'.Value & First('MIHA - Paramètres').'Unité'` ; si un nom est souligné, essayer la variante (§2.7), changer
+   `COL` dans `t20_b.py`, régénérer ; supprimer l'étiquette.
+   Renseigner l'adresse de MIHA dans la ligne AdresseMIHA (ID 9), et passer Justificatif (ID 7) et AdresseMIHA à Modifiable = Non
+   (réponses d'Anand ; à noter dans `docs/T12_journal_sharepoint.md`).
 3. App.Formulas : coller le texte français entier (`sortie/App.Formulas.fr.pfx`).
 4. Coller **Scr_Projets puis Scr_ProjParam** (nouveaux), avant les écrans existants qui naviguent vers Scr_Projets.
 5. Remplacer Scr_Garde et les 10 écrans à rail (Pole, Site, Coupe, Etage, Local, Influences, Relire, Elements, Utilisation,
    Historique) : supprimer, coller, même nom. Bordereau, FicheInfl, HistA4 : inchangés.
-6. Aperçu : rail Projets depuis Scr_Etage (gNav gardé), retour Locaux (coupe du site), nœud Projets de la garde, une valeur modifiée
+6. Aperçu : rail Projets depuis Scr_Etage (gNav gardé), retour Locaux (choix du pôle), nœud Projets de la garde, une valeur modifiée
    puis rétablie (à noter dans `docs/T12_journal_sharepoint.md`), un « Historique ». Publication : seulement avec l'accord d'Anand.
 
-## 10. Questions pour Anand
+## 10. Questions pour Anand : réponses (22 h 17), appliquées en v2
 
-1. Retour de Projets vers Locaux : la coupe du site déjà choisi (proposé), ou exactement l'écran quitté (étage, local) ?
-2. Justificatif : « Demandé » ou « Désactivé » suffisent-ils comme options ?
-3. Adresse de MIHA : faut-il refuser une adresse qui ne commence pas par https:// ?
+1. Retour de Projets vers un métier patrimonial : le choix du pôle (`Scr_Pole`). Appliqué (rail des deux écrans du module).
+2. Justificatif : pas de réglage, règle fixe (Modifiable = Non, affichée verrouillée). Appliqué (options retirées, verrou « règle fixe »).
+3. Adresse de MIHA : renseignée par l'arbitre, non modifiable. Appliqué (verrou « fixé dans la liste », plus de saisie ni de contrôle).
+
+Aucune question nouvelle.
 
 ## Résumé (10 lignes)
 
 1. La garde, le menu et le rail viennent des outils modifiés par `patch_tools.py` (9 remplacements comptés), appliqués en mémoire.
 2. La garde a 6 nœuds de −75° à +75°, Projets en (943, 658) ; elle est identique octet pour octet au rendu de référence de T17.
 3. Projets est l'entrée 6 du rail (8 entrées, séparateur avant l'ordre 7, galeries de 384) et s'ouvre sans dialogue.
-4. Entrer dans Projets ne touche pas `gNav`, même pas le métier : la recherche et les écrans des locaux restent cohérents.
+4. Entrer dans Projets ne touche pas `gNav` ; en sortir vers un métier patrimonial ramène au choix du pôle (Anand, 22 h 17).
 5. Scr_Projets est minimal et honnête : vues « au lot 2 » inactives, Paramètres, aucune donnée de projet lue.
-6. Scr_ProjParam lit « MIHA - Paramètres » une fois, affiche des libellés lisibles par groupe, et l'édition suit les droits de la liste.
-7. Chaque type a sa saisie et ses contrôles ; Enregistrer relit la ligne, détecte le conflit et ne patche que la colonne Valeur.
-8. Les échecs (lecture, écriture, conflit, valeur mal saisie, droit inconnu) sont dits à l'écran ; rien n'est supposé.
-9. `essai_b.py` finit par « Résultat : OK » : base identique à v8, 9 familles de contrôles, 925 vérifications en simulation.
-10. Treize maquettes PNG sont rendues depuis le YAML réel et regardées ; l'arbitre colle App.Formulas, puis les 2 écrans nouveaux et les 11 écrans changés.
+6. Scr_ProjParam lit « MIHA - Paramètres » une fois ; 7 réglages modifiables, Justificatif et adresse verrouillés comme demandé.
+7. Enregistrer relit la ligne, détecte le conflit et ne patche que Valeur ; échecs et droits inconnus sont dits, jamais supposés.
+8. Repris de A : contrastes du bouton, du focus, des bords et des erreurs, Lue le · Relire, colonnes rassemblées, test des noms dans Studio.
+9. `essai_b.py` finit par « Résultat : OK » : base identique à v8, contrastes, variante des colonnes, 6 mutations détectées.
+10. Quinze maquettes PNG rendues depuis le YAML réel et regardées ; `sortie/` régénérée : App.Formulas et 13 écrans (2 nouveaux, 11 changés).

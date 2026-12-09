@@ -30,9 +30,9 @@ from miha import C, lbl, img, rect, bouton, statut, W, H, fx_str, FONT  # noqa: 
 
 # ====================================================================== noms introduits (vérifiés libres)
 NOUVEAUX_ECRANS = ('Scr_Projets', 'Scr_ProjParam')
-NOUVEAUX_FX = ('ParamLibelles', 'ParamGroupes', 'ParamListe', 'ParamNum', 'ParamErreur', 'ParamSto', 'ParamAff', 'ParamTexte',
+NOUVEAUX_FX = ('ParamLibelles', 'ParamGroupes', 'ParamListe', 'ParamNum', 'ParamErreur', 'ParamSto', 'ParamAff', 'ParamTexte', 'ParamVu',
                'ParamEgal', 'ParamModifie', 'x_reglages')
-NOUVEAUX_VARS = ('colPrm', 'colPrmGr', 'gPrmEtat', 'gPrmErr', 'gPrmQuand', 'gPrmEdit', 'locPrmGroupe')
+NOUVEAUX_VARS = ('colPrm', 'colPrmSrc', 'colPrmGr', 'gPrmEtat', 'gPrmErr', 'gPrmQuand', 'gPrmEdit', 'locPrmGroupe')
 PREFIXES = ('prj_', 'prm_')
 LISTE = "'MIHA - Paramètres'"
 NB = '\u00a0'                                   # espace insécable (guillemets français, unités) : jamais de « seul en fin de ligne
@@ -43,7 +43,7 @@ LST = f'«{NB}MIHA{NB}-{NB}Paramètres{NB}»'
 # Si Studio souligne un nom, changer ici seulement : Title -> 'Clé' ; 'Valeur par défaut' -> ValeurParDefaut ; Type -> TypeValeur ;
 # 'Unité' -> Unite (noms internes, rounds/T18/C/SCHEMA_SHAREPOINT.md §3). Aucune autre formule ne cite une colonne de la liste,
 # sauf l'écriture (Valeur, même nom affiché et interne) et ID.
-COL = {'cle': 'Title', 'val': 'Valeur', 'def': "'Valeur par défaut'", 'typ': 'Type', 'unite': "'Unité'", 'module': 'Module',
+COL = {'cle': 'Title', 'val': 'Valeur', 'def': "'Valeur par défaut'", 'typ': "'Type'", 'unite': "'Unité'", 'module': 'Module',
        'groupe': 'Groupe', 'modif': 'Modifiable', 'desc': 'Description', 'quand': "'Modifié'", 'par': "'Modifié par'"}
 COL_VARIANTE = dict(COL, cle="'Clé'", **{'def': 'ValeurParDefaut', 'typ': 'TypeValeur', 'unite': 'Unite'})
 
@@ -79,7 +79,8 @@ def h_texte(n, taille):
 # Charte des icônes (rounds/T13/A/icones.md) : grille 24, trait 1,5, un seul détail chaud. Réglages : trois curseurs, le bouton du milieu chaud.
 ICONE = ('x_reglages', 'M4 6.5h8M16 6.5h4M4 12h2M10 12h10M4 17.5h10M18 17.5h2M12 6.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0'
          'M14 17.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0', 'M6 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0')
-# Libellés lisibles des clés (la liste n'a pas de colonne libellé) ; o : ordre dans le groupe ; opts : choix d'un réglage « Choix ».
+# Libellés lisibles des clés (la liste n'a pas de colonne libellé) ; o : ordre dans le groupe ; opts : choix d'un réglage « Choix » ;
+# z : texte de la valeur 0 quand 0 a un sens propre (v2, repris de la table B : « 0 mois » se lirait « aucun horizon »).
 # Sources : rounds/T18/C/SCHEMA_SHAREPOINT.md §3 (colonne « Imprimé dans le classeur comme ») et maquettes T18 A (v2_A5).
 LIBELLES = [
     ('Projets.SeuilEstimation', 'Estimation revue au-delà du budget : seuil', ''),
@@ -87,17 +88,24 @@ LIBELLES = [
     ('Projets.FactureSupEngage', "Facturé supérieur à l'engagé : à vérifier", ''),
     ('Projets.Budget0AVerifier', 'Budget à 0 € avec une estimation : à vérifier', ''),
     ('Projets.SuiviAncienJours', 'Suivi ancien : signaler après', ''),
-    ('Projets.PlanningHorizonMois', 'Horizon du planning', ''),
+    ('Projets.PlanningHorizonMois', 'Horizon du planning', '', 'calé sur les dates'),
     ('Projets.ClotureRecenteMois', 'Clôturés depuis peu : montrer pendant', ''),
-    ('Projets.Justificatif', "Justificatif d'une mise à jour", 'Demandé;Désactivé'),
+    ('Projets.Justificatif', "Justificatif d'une mise à jour", ''),         # règle fixe (Anand, 22 h 17) : demandé, jamais bloquant
     ('Projets.LignesFictives', 'Lignes fictives du journal', ''),
-    ('Projets.AdresseMIHA', 'Adresse de MIHA (liens du classeur)', ''),
+    ('Projets.AdresseMIHA', 'Adresse de MIHA (liens du classeur)', ''),     # renseignée par l'arbitre, non modifiable (22 h 17)
 ]
 GROUPES = ["Points d'attention", 'Suivi et planning', 'Journal', 'Calculs', 'Export']   # choix de la colonne Groupe, dans cet ordre
 SITE = 'https://helorabe.sharepoint.com/sites/masterplan'
+GUID = 'df75c11e-d590-465a-b2d6-6dd74c130ed9'          # rounds/T20/CONSIGNE.md, relevé de 21 h 35
 UDF = [
-    # nombre saisi ou stocké, virgule ou point ; vide ou illisible -> vide
+    # nombre SAISI, virgule ou point ; vide ou illisible -> vide
     'ParamNum(s: Text): Number = IfError(Value(Substitute(Trim(s), ",", "."), "en-US"), Blank());',
+    # nombre STOCKÉ, lu comme le liront les règles du lot 2 (Value(x, "en-US")) : une virgule (saisie à la main dans la liste, lue en
+    # séparateur de milliers) rend la valeur illisible au lieu de la deviner (v2, constat de la table B)
+    'ParamLu(v: Text): Number = If(IsBlank(Trim(v)) || !IsBlank(Find(",", v)), Blank(), IfError(Value(Trim(v), "en-US"), Blank()));',
+    # valeur stockée conforme à la convention : pourcentage de 0 à 1, nombre entier >= 0 ; vide et autres types : conformes
+    'ParamConforme(typ: Text, v: Text): Boolean = With({n: ParamLu(v)}, If(IsBlank(Trim(v)), true, typ = "Pourcentage", '
+    '!IsBlank(n) && n >= 0 && n <= 1, typ = "Nombre", !IsBlank(n) && n >= 0 && RoundDown(n, 0) = n, true));',
     # message d'erreur de saisie, "" si la saisie est acceptable ; vide permis seulement si la valeur par défaut est vide (= désactivé)
     'ParamErreur(typ: Text, s: Text, vide: Boolean): Text = With({t: Trim(s)}, If(IsBlank(t), If(vide, "", "Une valeur est attendue : ce réglage ne peut pas être vide."), '
     'typ = "Pourcentage", If(!IsMatch(t, "[0-9]{1,3}(?:[.,][0-9]{1,2})?"), "Pourcentage attendu : un nombre de 0 à 100, deux décimales au plus.", '
@@ -107,27 +115,36 @@ UDF = [
     # saisie -> texte stocké : pourcentage 10 -> "0.10" (point, lu par Value(x, "en-US")), nombre 12 -> "12", sinon le texte
     'ParamSto(typ: Text, s: Text): Text = With({t: Trim(s)}, If(IsBlank(t), "", typ = "Pourcentage", Text(ParamNum(t) / 100, "0.00##", "en-US"), '
     'typ = "Nombre", Text(ParamNum(t), "0", "en-US"), t));',
-    # texte stocké -> saisie affichée : "0.10" -> "10", "0.125" -> "12,5" ; une valeur illisible reste telle quelle (signalée)
-    'ParamAff(typ: Text, v: Text): Text = With({n: ParamNum(v)}, If(IsBlank(Trim(v)), "", (typ = "Pourcentage" || typ = "Nombre") && !IsBlank(n), '
-    'NbFr(If(typ = "Pourcentage", n * 100, n)), Trim(v)));',
-    # valeur lisible avec son unité : « 10 % », « 12 mois », « désactivé » (vide)
+    # texte stocké -> texte du champ : "0.10" -> "10", "0.125" -> "12,5" ; valeur non conforme : champ vide, à ressaisir
+    'ParamAff(typ: Text, v: Text): Text = If(IsBlank(Trim(v)), "", typ = "Pourcentage" || typ = "Nombre", '
+    'If(ParamConforme(typ, v), NbFr(If(typ = "Pourcentage", ParamLu(v) * 100, ParamLu(v))), ""), Trim(v));',
+    # valeur lisible avec son unité : « 10 % », « 12 mois », « désactivé » (vide) ; « illisible : 0,15 », « hors limites : 10 »
     'ParamTexte(typ: Text, v: Text, unite: Text): Text = If(IsBlank(Trim(v)), If(typ = "Texte", "non renseigné", "désactivé"), '
+    '!ParamConforme(typ, v), If(IsBlank(ParamLu(v)), "illisible : ", "hors limites : ") & Trim(v), '
     'ParamAff(typ, v) & If(IsBlank(unite), "", Char(160) & unite));',
+    # valeur d'une ligne : ParamTexte, plus « vide » quand une valeur est attendue (v2, constat de la table B : « désactivé » seulement si
+    # le défaut est vide) et le texte du zéro du réglage (« calé sur les dates »)
+    'ParamVu(typ: Text, v: Text, unite: Text, vide: Boolean, zero: Text): Text = If(IsBlank(Trim(v)) && !vide, "vide", '
+    '!IsBlank(zero) && !IsBlank(Trim(v)) && ParamConforme(typ, v) && ParamLu(v) = 0, zero, ParamTexte(typ, v, unite));',
     # égalité de deux valeurs stockées : nombres comparés comme nombres ("0" = "0.00"), le reste comme texte
     'ParamEgal(typ: Text, a: Text, b: Text): Boolean = If(IsBlank(Trim(a)) || IsBlank(Trim(b)), IsBlank(Trim(a)) && IsBlank(Trim(b)), '
-    '(typ = "Pourcentage" || typ = "Nombre") && !IsBlank(ParamNum(a)) && !IsBlank(ParamNum(b)), ParamNum(a) = ParamNum(b), Trim(a) = Trim(b));',
-    # la saisie diffère-t-elle de la valeur stockée ? (une saisie invalide compte comme différente)
-    'ParamModifie(typ: Text, s: Text, val: Text, vide: Boolean): Boolean = !IsBlank(ParamErreur(typ, s, vide)) || !ParamEgal(typ, ParamSto(typ, s), val);',
+    '(typ = "Pourcentage" || typ = "Nombre") && !IsBlank(ParamLu(a)) && !IsBlank(ParamLu(b)), ParamLu(a) = ParamLu(b), Trim(a) = Trim(b));',
+    # la saisie diffère-t-elle de la valeur stockée ? (une saisie invalide compte comme différente) ; valeur stockée non conforme (champ
+    # vide) : modifiée dès qu'on tape quelque chose, sinon rien n'est « en cours »
+    'ParamModifie(typ: Text, s: Text, val: Text, vide: Boolean): Boolean = If(!ParamConforme(typ, val) || (IsBlank(Trim(val)) && !vide), '
+    '!IsBlank(Trim(s)), '
+    '!IsBlank(ParamErreur(typ, s, vide)) || !ParamEgal(typ, ParamSto(typ, s), val));',
 ]
 ICONES2C = re.compile(r'(\nIcones2C = Table\((?:\n  \{k: "[^\n]*\},?)+)\n\);')
 
 
 def _bloc_t20():
     lib = 'ParamLibelles = Table(\n  ' + ',\n  '.join(
-        f'{{k: {fx_str(k)}, t: {fx_str(t)}, o: {i + 1}, opts: {fx_str(o)}}}' for i, (k, t, o) in enumerate(LIBELLES)) + '\n);'
+        f'{{k: {fx_str(k)}, t: {fx_str(t)}, o: {i + 1}, opts: {fx_str(o)}, z: {fx_str((z or [""])[0])}}}'
+        for i, (k, t, o, *z) in enumerate(LIBELLES)) + '\n);'
     gr = 'ParamGroupes = Table(' + ', '.join(f'{{k: {fx_str(g)}, o: {i + 1}}}' for i, g in enumerate(GROUPES)) + ');'
-    # Id : identifiant (GUID) de la liste « MIHA - Paramètres », à relever par l'arbitre ; vide = lien Historique masqué
-    liste = f'ParamListe = {{Site: {fx_str(SITE)}, Id: ""}};'
+    # Id : identifiant (GUID) de la liste « MIHA - Paramètres », relevé par l'arbitre à 21 h 35 (vide = lien Historique masqué)
+    liste = f'ParamListe = {{Site: {fx_str(SITE)}, Id: {fx_str(GUID)}}};'
     return ('\n//=========== T20 : module Projets, lot 1 (paramètres du module, liste « MIHA - Paramètres ») ===========\n'
             + '\n'.join([lib, gr, liste] + UDF) + '\n')
 
@@ -184,9 +201,9 @@ EMBLEME_AV = '=IcoMetier(gNav.Metier, LookUp(MenuMetiers, Cle = gNav.Metier).Ico
 EMBLEME_AP = '=IcoMetier("projets", "pilotage", "#FFFFFF", gPal.HxChaudSurMarque)'
 ACTIF = 'ThisItem.Cle = gNav.Metier'
 MSG_PREP = 'ThisItem.Titre & " s\'ouvrira directement, sans choix de pôle ni de site. En préparation."'
-# un métier patrimonial depuis le module : seul Metier change ; coupe du site gardé, sinon choix du pôle
-RETOUR_METIER = ('Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""); '
-                 'If(IsBlank(gNav.Site), Navigate(Scr_Pole, ScreenTransition.None), Navigate(Scr_Coupe, ScreenTransition.None))')
+# un métier patrimonial depuis le module : seul Metier change, puis le choix du pôle (réponse d'Anand, 22 h 17 : ni la coupe, ni
+# l'écran quitté) ; le site gardé dans gNav reste proposé par la suite comme ailleurs
+RETOUR_METIER = 'Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None)'
 
 
 def choix_module(accueil):
@@ -310,48 +327,74 @@ P2 = 'prm'
 
 
 def charge_fx(c):
+    """Lecture en deux temps (v2, comme la table B et l'OnStart d'origine) : enregistrements entiers dans colPrmSrc, puis la collection
+    propre. Un ForAll posé directement sur une liste SharePoint a rendu des colonnes vides le 08/12 (tools/miha.py, scr_garde)."""
     return (
         'Set(gPrmEtat, ""); '
         f"Set(gPrmEdit, IfError(DataSourceInfo({LISTE}, DataSourceInfo.EditPermission), false)); "
         'IfError('
-        f'ClearCollect(colPrm, Sort(ForAll(Filter({LISTE}, {c["module"]}.Value = "Projets") As r, '
+        f'ClearCollect(colPrmSrc, Filter({LISTE}, {c["module"]}.Value = "Projets")); '
+        'ClearCollect(colPrm, Sort(ForAll(colPrmSrc As r, '
         f'With({{lb: LookUp(ParamLibelles, k = r.{c["cle"]}), ty: Coalesce(r.{c["typ"]}.Value, "Texte"), '
         f'dv: Trim(Coalesce(r.{c["def"]}, "")), va: Trim(Coalesce(r.{c["val"]}, "")), u: Trim(Coalesce(r.{c["unite"]}, ""))}}, '
         f'{{ID: r.ID, Cle: r.{c["cle"]}, Lib: Coalesce(lb.t, Substitute(r.{c["cle"]}, "Projets.", "")), Ordre: Coalesce(lb.o, 100 + r.ID), Typ: ty, '
-        'Ed: If(ty = "Oui/Non", "ouinon", ty = "Choix" && !IsBlank(lb.opts), "choix", "texte"), Opts: Coalesce(lb.opts, ""), '
-        'Val: va, Def: dv, Vide: IsBlank(dv), Unite: If(u = "–" || u = "-", "", u), '
-        f'Groupe: Coalesce(r.{c["groupe"]}.Value, "Autres"), Modif: Coalesce(r.{c["modif"]}, false), Desc: Coalesce(r.{c["desc"]}, ""), '
-        f'Quand: r.{c["quand"]}, Par: r.{c["par"]}.DisplayName, Aff: ParamAff(ty, va), Saisie: ParamAff(ty, va), Msg: "", Err: false}})), Ordre)); '
+        # éditeur : un type inconnu, ou un Choix sans options connues de MIHA, reste en lecture seule (rien d'écrit au hasard)
+        'Ed: If(ty = "Oui/Non", "ouinon", ty = "Choix", If(IsBlank(lb.opts), "aucun", "choix"), '
+        'ty = "Pourcentage" || ty = "Nombre" || ty = "Texte", "texte", "aucun"), Opts: Coalesce(lb.opts, ""), '
+        'Val: va, Def: dv, Vide: IsBlank(dv), Zero: Coalesce(lb.z, ""), Unite: If(u = "–" || u = "-", "", u), '
+        f'Groupe: Coalesce(r.{c["groupe"]}.Value, "Sans groupe"), Modif: Coalesce(r.{c["modif"]}, false), Desc: Coalesce(r.{c["desc"]}, ""), '
+        f'Quand: r.{c["quand"]}, Par: r.{c["par"]}.DisplayName, Aff: ParamAff(ty, va), Saisie: ParamAff(ty, va), '
+        # valeur de la liste hors convention (« 0,15 », « 10 » pour un pourcentage) : dite, jamais devinée
+        'Msg: If(IsBlank(va) && !IsBlank(dv), "Valeur vide dans la liste alors que ce réglage en demande une : un administrateur doit la ressaisir.", '
+        'ParamConforme(ty, va), "", "Valeur de la liste " & If(IsBlank(ParamLu(va)), "illisible", "hors limites") & " (" & va & '
+        '") : un administrateur doit la ressaisir."), Err: !ParamConforme(ty, va) || (IsBlank(va) && !IsBlank(dv))})), Ordre)); '
+        'Clear(colPrmSrc); '
         'ClearCollect(colPrmGr, Sort(ForAll(Distinct(colPrm, Groupe) As g, {Groupe: g.Value, N: CountIf(colPrm, Groupe = g.Value), '
         'Fixes: CountIf(colPrm, Groupe = g.Value && !Modif), O: Coalesce(LookUp(ParamGroupes, k = g.Value, o), 99)}), O)); '
         'UpdateContext({locPrmGroupe: If(IsBlank(LookUp(colPrmGr, Groupe = locPrmGroupe)), First(colPrmGr).Groupe, locPrmGroupe)}); '
         'Set(gPrmQuand, Now()); Set(gPrmEtat, "lu"), '
-        'Clear(colPrm); Clear(colPrmGr); Set(gPrmErr, FirstError.Message); Set(gPrmEtat, "erreur"))')
+        'Clear(colPrmSrc); Clear(colPrm); Clear(colPrmGr); Set(gPrmErr, FirstError.Message); Set(gPrmEtat, "erreur"))')
 
 
 OK = '(gPrmEtat = "lu" && !IsEmpty(colPrm))'
 # ligne : E éditable par cet utilisateur, S saisie en cours, M modifiée, V valide (formules répétées : une galerie n'a pas de variable de ligne)
-E = '(gPrmEdit && ThisItem.Modif)'
+E = '(gPrmEdit && ThisItem.Modif && ThisItem.Ed <> "aucun")'
+FIGE = '(!ThisItem.Modif || ThisItem.Ed = "aucun")'          # verrouillé pour tous
 S = 'If(ThisItem.Ed = "texte", prm_txtValeur.Text, ThisItem.Saisie)'
 M = f'ParamModifie(ThisItem.Typ, {S}, ThisItem.Val, ThisItem.Vide)'
 ERR = f'ParamErreur(ThisItem.Typ, {S}, ThisItem.Vide)'
 V = f'IsBlank({ERR})'
-TXT = 'ParamTexte(ThisItem.Typ, {v}, ThisItem.Unite)'
+TXT = 'ParamVu(ThisItem.Typ, {v}, ThisItem.Unite, ThisItem.Vide, ThisItem.Zero)'
 BORD = 'If(gPal.Sombre, gPal.Bouton, gPal.Encre2)'   # bord des champs d'édition (WCAG 1.4.11)
 
 
 def enregistrer_fx(c):
+    """Enregistrer une ligne (v2) : relecture de la ligne par ID ; absente -> rien n'est écrit ; « Modifié » changé depuis la lecture
+    (autre administrateur) -> rien n'est écrit, la ligne montre la valeur de la liste et dit qui et quand (contrôle repris de la table B) ;
+    sinon Patch de la seule colonne Valeur sur l'enregistrement relu. Toutes les branches finissent par Set (booléen). Pendant
+    l'écriture, le voile de T13 C (gCharge) dit « Enregistrement du réglage… » et bloque un second clic (repris de la table B)."""
+    v = c['val']
+    remet = 'Reset(prm_txtValeur); Reset(prm_ddChoix); '
     return (
-        f'With({{r: ThisItem, s: {S}}}, With({{v: ParamSto(r.Typ, s)}}, IfError('
-        f'With({{p: Patch({LISTE}, LookUp({LISTE}, ID = r.ID), {{{c["val"]}: v}})}}, '
-        f'UpdateIf(colPrm, ID = r.ID, {{Val: Trim(Coalesce(p.{c["val"]}, "")), Aff: ParamAff(r.Typ, p.{c["val"]}), Saisie: ParamAff(r.Typ, p.{c["val"]}), '
+        f'With({{r: ThisItem, s: {S}}}, With({{v: ParamSto(r.Typ, s)}}, Set(gCharge, "Enregistrement du réglage…"); IfError('
+        f'With({{f: LookUp({LISTE}, ID = r.ID)}}, If('
+        'IsBlank(f), UpdateIf(colPrm, ID = r.ID, {Saisie: r.Aff, Msg: "Ce réglage n\'est plus dans la liste : rien n\'a été écrit. Relisez la liste.", '
+        'Err: true}); ' + remet + 'Set(gMsg, r.Lib & " : réglage absent de la liste, rien n\'a été écrit."), '
+        f"f.{c['quand']} <> r.Quand, "
+        f'UpdateIf(colPrm, ID = r.ID, {{Val: Trim(Coalesce(f.{v}, "")), Aff: ParamAff(r.Typ, f.{v}), Saisie: ParamAff(r.Typ, f.{v}), '
+        f'Quand: f.{c["quand"]}, Par: f.{c["par"]}.DisplayName, '
+        f'Msg: "Modifié entre-temps par " & f.{c["par"]}.DisplayName & " le " & Text(f.{c["quand"]}, "dd/mm à hh:mm") & '
+        f'" : votre saisie (" & Trim(s) & ") n\'a pas été écrite ; valeur actuelle : " & ParamVu(r.Typ, f.{v}, r.Unite, r.Vide, r.Zero) & ".", Err: true}}); '
+        + remet + f'Set(gMsg, CoupeTexte(r.Lib & " : modifié entre-temps par " & f.{c["par"]}.DisplayName & ", rien n\'a été écrit.", 10, 640)), '
+        f'With({{p: Patch({LISTE}, f, {{{v}: v}})}}, '
+        f'UpdateIf(colPrm, ID = r.ID, {{Val: Trim(Coalesce(p.{v}, "")), Aff: ParamAff(r.Typ, p.{v}), Saisie: ParamAff(r.Typ, p.{v}), '
         f'Quand: p.{c["quand"]}, Par: p.{c["par"]}.DisplayName, '
-        f'Msg: "Enregistré à " & Text(p.{c["quand"]}, "hh:mm") & " : " & ParamTexte(r.Typ, p.{c["val"]}, r.Unite) & ".", Err: false}})); '
-        'Reset(prm_txtValeur); Set(gMsg, ""), '
-        'UpdateIf(colPrm, ID = r.ID, {Saisie: r.Aff, Msg: "Échec de l\'enregistrement : valeur précédente rétablie (" & ParamTexte(r.Typ, r.Val, r.Unite) & '
-        '"). Détail : " & FirstError.Message, Err: true}); Reset(prm_txtValeur); Reset(prm_ddChoix); '
+        f'Msg: "Enregistré à " & Text(p.{c["quand"]}, "hh:mm") & " : " & ParamVu(r.Typ, p.{v}, r.Unite, r.Vide, r.Zero) & ".", Err: false}})); '
+        'Reset(prm_txtValeur); Set(gMsg, ""))), '
+        'UpdateIf(colPrm, ID = r.ID, {Saisie: r.Aff, Msg: "Échec de l\'enregistrement : valeur précédente rétablie (" & ParamVu(r.Typ, r.Val, r.Unite, r.Vide, r.Zero) & '
+        '"). Détail : " & FirstError.Message, Err: true}); ' + remet +
         # message d'état commun (deux lignes de 420 px) : la cause donnée par SharePoint ; le détail entier reste dans l'info-bulle de la ligne
-        'Set(gMsg, CoupeTexte(r.Lib & " : échec de l\'enregistrement. " & FirstError.Message, 10, 640)))))')
+        'Set(gMsg, CoupeTexte(r.Lib & " : échec de l\'enregistrement. " & FirstError.Message, 10, 640))); Set(gCharge, "")))')
 
 
 ANNULER = 'UpdateIf(colPrm, ID = ThisItem.ID, {Saisie: ThisItem.Aff, Msg: "", Err: false}); Reset(prm_txtValeur); Reset(prm_ddChoix)'
@@ -382,10 +425,10 @@ ETAT_X = ('If(gPrmEtat = "", "", gPrmEtat = "erreur", "La liste ' + LST + ' n\'a
 # panneau de droite : (clé, légende, texte Power Fx, textes possibles pour la mesure, visible)
 QUI = [
     ('Acces', 'Votre accès',
-     'If(gPrmEdit, "Modification permise : vous avez le droit de modifier la liste ' + LST + '.", '
-     '"Lecture seule : seuls les administrateurs du module peuvent modifier ces réglages.")',
-     [f'Modification permise : vous avez le droit de modifier la liste {LST}.',
-      'Lecture seule : seuls les administrateurs du module peuvent modifier ces réglages.'], None),
+     'If(gPrmEtat <> "lu", "Connu après la lecture de la liste ' + LST + '.", gPrmEdit, "Modification permise : vous avez le droit de '
+     'modifier la liste ' + LST + '.", "Lecture seule : MIHA ne vous trouve pas de droit de modification sur la liste ' + LST + '.")',
+     [f'Connu après la lecture de la liste {LST}.', f'Modification permise : vous avez le droit de modifier la liste {LST}.',
+      f'Lecture seule : MIHA ne vous trouve pas de droit de modification sur la liste {LST}.'], None),
     ('Admin', 'Administrateurs prévus', '"La Top direction, le directeur financier, le chef du bureau d\'études et Anand Reckem."',
      ["La Top direction, le directeur financier, le chef du bureau d'études et Anand Reckem."], None),
     ('Auj', "Aujourd'hui", '"Les groupes SharePoint du module ne sont pas encore créés : toute personne qui peut modifier le site masterplan '
@@ -428,7 +471,8 @@ def _qui():
     out += [{f'{P2}_rectQSep': rect(RX + 20, yfx, tx_w, 1, '=gPal.Trait')},
             {f'{P2}_lblQLu': lbl('=' + LU, RX + 20, f'{yfx} + 8', 200, 26, 10, '=gPal.Encre2', Wrap='=false', Live='=Live.Polite')}]
     out += lien(P2, 'Relire', RX + RW - 20 - 60, f'{yfx} + 8', 60, 26, '="Relire"', f'=Select({P2}_btnCharger)',
-                '="Relire la liste « MIHA - Paramètres »"', align='Align.Right')
+                '="Relire la liste « MIHA - Paramètres »"', align='Align.Right',
+                Visible='=CountIf(colPrm, Modif && ParamModifie(Typ, Saisie, Val, Vide)) = 0')
     assert y + 8 + 26 - 0 <= 144 + 608 - 8, f'panneau « Qui, où, quand » trop haut : {y}'
     return out, y
 
@@ -462,9 +506,9 @@ def scr_projparam(c=None):
                              Tooltip='="Modifié le " & Text(ThisItem.Quand, "dd/mm/yyyy à hh:mm") & " par " & ThisItem.Par')},
     ] + lien(P, 'Hist', 360, 77, 76, 24, '="Historique"', '=' + HIST,
              '="Historique des modifications de " & ThisItem.Lib & ", page SharePoint"', Visible='=!IsBlank(ParamListe.Id)') + [
-        {f'{P}_lblLigneMsg': lbl(f'=CoupeTexte(If({E} && {M} && !{V}, {ERR}, ThisItem.Msg), 10, 548)', L_X, 104, GW - 40, 20, 10,
+        {f'{P}_lblLigneMsg': lbl(f'=CoupeTexte(If(!ThisItem.Err && {E} && {M} && !{V}, {ERR}, ThisItem.Msg), 10, 548)', L_X, 104, GW - 40, 20, 10,
                             f'=If(({E} && {M} && !{V}) || ThisItem.Err, gPal.Danger, gPal.Encre2)', Wrap='=false', PaddingTop='=0',
-                            PaddingBottom='=0', Live='=Live.Polite', Tooltip=f'=If({E} && {M} && !{V}, {ERR}, ThisItem.Msg)')},
+                            PaddingBottom='=0', Live='=Live.Polite', Tooltip=f'=If(!ThisItem.Err && {E} && {M} && !{V}, {ERR}, ThisItem.Msg)')},
         # colonne droite : éditeur selon le type (absent en lecture seule et pour une règle fixe), défaut ou cadenas, actions
         {f'{P}_txtValeur': C('Classic/TextInput@2.3.2', {
             'X': f'={R_X}', 'Y': '=12', 'Width': f'=If(IsBlank(ThisItem.Unite), {R_W}, 110)', 'Height': '=36', 'Default': '=ThisItem.Saisie',
@@ -498,11 +542,16 @@ def scr_projparam(c=None):
             'Visible': f'={E} && ThisItem.Ed = "choix"', 'AccessibleLabel': '=ThisItem.Lib'})},
         {f'{P}_lblValeur': lbl('=CoupeTexte(' + TXT.format(v='ThisItem.Val') + ', 13, 166)', R_X, 12, R_W, 36, 13, '=gPal.Encre',
                                '=FontWeight.Semibold', Wrap='=false', PaddingRight='=0', Visible=f'=!{E}', Tooltip='=' + TXT.format(v='ThisItem.Val'))},
-        {f'{P}_lblDefaut': lbl('=CoupeTexte("par défaut : " & ' + TXT.format(v='ThisItem.Def') + ', 10, 171)', R_X, 52, R_W, 20, 10,
-                               '=gPal.Encre2', Wrap='=false', PaddingTop='=0', PaddingBottom='=0', Visible='=ThisItem.Modif')},
-        {f'{P}_imgCadenas': img('=Ico2C("cadenas", gPal.HxEncre2, gPal.HxEncre2)', R_X, 55, 14, 14, Visible='=!ThisItem.Modif')},
-        {f'{P}_lblFixe': lbl('="règle fixe"', R_X + 18, 52, R_W - 18, 20, 10, '=gPal.Encre2', Wrap='=false', PaddingTop='=0', PaddingBottom='=0',
-                             Visible='=!ThisItem.Modif')},
+        {f'{P}_lblDefaut': lbl(f'=If(ParamEgal(ThisItem.Typ, ParamSto(ThisItem.Typ, {S}), ThisItem.Def), "valeur par défaut", CoupeTexte("par défaut : " & '
+                               + TXT.format(v='ThisItem.Def') + ', 10, 171))', R_X, 52, R_W, 20, 10,
+                               '=gPal.Encre2', Wrap='=false', PaddingTop='=0', PaddingBottom='=0', Visible=f'=!{FIGE}')},
+        {f'{P}_imgCadenas': img('=Ico2C("cadenas", gPal.HxEncre2, gPal.HxEncre2)', R_X, 55, 14, 14, Visible=f'={FIGE}')},
+        # verrou : règle fixe (Modifiable = Non), ou type ou choix que MIHA ne sait pas éditer (lecture seule, raison en info-bulle)
+        {f'{P}_lblFixe': lbl('=If(!ThisItem.Modif, "règle fixe", ThisItem.Typ = "Choix", "choix sans options", "type inconnu")', R_X + 18, 52,
+                             R_W - 18, 20, 10, '=gPal.Encre2', Wrap='=false', PaddingTop='=0', PaddingBottom='=0', Visible=f'={FIGE}',
+                             Tooltip='=If(!ThisItem.Modif, "Non modifiable dans la liste : règle fixe.", ThisItem.Typ = "Choix", '
+                                     '"Options de ce choix inconnues de MIHA (ParamLibelles) : lecture seule.", '
+                                     '"Type « " & ThisItem.Typ & " » inconnu de MIHA : lecture seule.")')},
         # Enregistrer (modifiée et valide), Annuler (modifiée), Rétablir la valeur par défaut (non modifiée, différente du défaut)
         {f'{P}_btnEcrire': bouton(R_X, 76, 104, 26, '=' + enregistrer,
                                   '="Enregistrer " & ThisItem.Lib & " : " & ' + TXT.format(v=f'ParamSto(ThisItem.Typ, {S})'),

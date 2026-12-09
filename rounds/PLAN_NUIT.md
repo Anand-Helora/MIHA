@@ -43,3 +43,12 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
 
 ## Journal de la nuit
 - 22 h 28 : instructions reçues ; T20 tour 2 en cours (A et B relancés après un redémarrage du serveur).
+- 22 h 33 : Anand : « le flux a été créé et est fonctionnel » (recalcul nocturne des totaux BU). À l'étape E5 : seulement
+  vérifier MIHA_CalculeLe et les sommes dans « Helora - Business Units », ne pas reconstruire le flux.
+- 23 h 07 : E1 dans Studio : source « MIHA - Paramètres » ajoutée ; App.Formulas (v9) collé ; Scr_Garde remplacé ;
+  Scr_Projets et Scr_ProjParam collés. Reste : rail des 10 écrans (recherche/remplacement), vérificateur, essai, Ctrl+S.
+- 23 h 15 : E1 terminé. Rail des 10 écrans : Ordre 6 → 7 (20), OnSelect projets (20), hauteur 336 → 384 (20 ; les deux
+  exceptions ele_lblVideTexte.Y et his_galSrc.Width laissées à 336). Vérificateur : 0 erreur, 50 avertissements
+  (48 anciens + 2 délégation sur prm_btnEnregistrer, liste de 10 lignes). Essai en lecture : garde → Projets →
+  Paramètres → rail Locaux → choix du pôle → rail Projets : OK. Clé lue comme Title : OK.
+  **Enregistré 23 h 12** (Ctrl+S, pas de publication). AdresseMIHA renseignée (ligne 9, non modifiable).

@@ -10,10 +10,11 @@ Contenu (décisions de rounds/T20/CONSIGNE.md §1 et §2) :
   miha_t12.py  EMBLEMES : grue (tracé de la table A de T17) ; garde : 6 nœuds de -75 à +75 degrés par pas de 30, points chauds des
                liens [.58, .38, .30, .30, .46, .50] (rendu de référence rounds/T17/C/garde_6_noeuds_pas30.svg, identique octet pour
                octet : l'essai le vérifie) ; bouton Projets de la garde (gGardeProjets, gNav intact) et avance automatique vers
-               Scr_Projets si Projets a été choisi (2 endroits) ; garde.OnVisible oublie ce choix ; rail : séparateur avant l'ordre 7,
+               Scr_Projets si Projets a été choisi (2 endroits) ; rail : séparateur avant l'ordre 7,
                galeries de 384 px (8 x 48) ; choix_metier : Projets va directement au module, sans dialogue et sans toucher gNav.
 
-v2 (tour 2) : gNav n'est plus touché pour entrer dans Projets (position de la table B, reprise).
+v2 (tour 2) : gNav n'est plus touché pour entrer dans Projets (position de la table B, reprise) ; la garde retient le choix Projets
+dans gGardeProjets (le dernier nœud cliqué gagne). 9 remplacements (miha.py 1, miha_t12.py 8), même effet que ceux de la table B.
 
 Usage :
   applique(nom_fichier, texte) -> texte       (assert sur chaque remplacement : nombre d'occurrences exact)
@@ -74,15 +75,14 @@ CHOIX_AP = ("    # T20 : Projets va directement au module, sans dialogue et sans
             "            'ThisItem.Cle = \"projets\", Set(gMsg, \"\"); Navigate(Scr_Projets, ScreenTransition.None), '\n"
             "            '!ThisItem.Site, ")
 
-# garde : le choix Projets est oublié à chaque affichage de la garde
-VIS_GARDE_AV = "'Set(gMsg, \"\"); Set(gDlgMetier, Blank()); Set(gGardeMin, false);"
-VIS_GARDE_AP = "'Set(gMsg, \"\"); Set(gDlgMetier, Blank()); Set(gGardeProjets, false); Set(gGardeMin, false);"
+# v2 : pas de remise à zéro de gGardeProjets dans garde.OnVisible (v1) : l'avance automatique n'a lieu qu'une fois par session
+# (gGardeAuto n'est jamais remis à faux) et tout clic sur la garde réécrit gGardeProjets ; la valeur ne peut donc pas servir périmée.
+# Un remplacement de moins dans les outils, et le même patch de garde que la table B.
 
 REMPLACEMENTS = {
     'miha.py': [(METIERS_AV, METIERS_AP, 1)],
     'miha_t12.py': [(EMB_AV, EMB_AP, 1), (ANGLE_AV, ANGLE_AP, 2), (PD_AV, PD_AP, 1), (BTN_GARDE_AV, BTN_GARDE_AP, 1),
-                    (NAV_AUTO_AV, NAV_AUTO_AP, 2), (SEP_AV, SEP_AP, 2), (HAUT_AV, HAUT_AP, 1), (CHOIX_AV, CHOIX_AP, 1),
-                    (VIS_GARDE_AV, VIS_GARDE_AP, 1)],
+                    (NAV_AUTO_AV, NAV_AUTO_AP, 2), (SEP_AV, SEP_AP, 2), (HAUT_AV, HAUT_AP, 1), (CHOIX_AV, CHOIX_AP, 1)],
 }
 
 
