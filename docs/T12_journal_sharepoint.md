@@ -97,3 +97,17 @@ service ne sont PAS créés : à faire avec Anand et l'administrateur du tenant)
   ExportId (indexé), SuiviAu, VersionModele, ControleResultat. Dossiers `Exports` et `Justificatifs`.
 Retour arrière : supprimer les trois listes nouvelles et les deux colonnes du journal (aucune donnée réelle dedans).
 - 9/12 20 h 58 : « MIHA - Paramètres » : 10e ligne **Projets.ClotureRecenteMois** = 12 (mois, Suivi et planning, modifiable), pour les « clôturés depuis peu » du planning (réponse d'Anand 20 h 49).
+
+## Totaux des locaux dans « Helora - Business Units » (9 décembre 2026, 21 h 05 - 21 h 08, accord d'Anand 21 h 06)
+- 13 colonnes ajoutées (Nombre, sauf date) : MIHA_NbLocaux (Locaux existants), MIHA_M2 (Surface renseignée (m²), 1 déc.),
+  MIHA_NbSurface, MIHA_ChampsRenseignes, MIHA_ChampsApplicables, MIHA_AmianteOui, MIHA_AmianteRenseigne,
+  MIHA_DangereuxOui, MIHA_DangereuxRenseigne, MIHA_RXOui, MIHA_RXRenseigne, MIHA_RF, MIHA_CalculeLe (Totaux calculés le).
+- Remplies sur les 402 lignes (statut 204 partout) à 2026-12-09T20:08:30Z, depuis HEL-ISE lu en entier (57 419 lignes,
+  10 214 Existe = Oui ; lecture seule). Clé : colonne BU de HEL-ISE (field_11) = Title de la BU ; « CHM/ » lu « CON/ »
+  (Anand : CHM = Constantinople) — en fait HEL-ISE n'a déjà plus de ligne CHM (3 475 lignes CON, dont 175 ajoutées ce soir).
+- Règle de remplissage : T19 A v2 (19 champs + groupe d'extraction / pulsion si coché), **sauf** personnes, lits et
+  fauteuils comptés seulement s'ils sont > 0 (les 175 nouveaux locaux CON ont 0 partout : valeur par défaut d'import).
+- Vérifié en relisant la liste : sommes par site identiques au calcul ; 2 locaux sans ligne BU non comptés :
+  Id 59004 « TEST » (BU « 29 », CHJ/A/N00) et Id 59006 « Compacteur 1 » (BU « CHJ/PKG/S-2 », absente des BU).
+- Constat : un filtre `field_7 eq 'Oui'` (Existe?, non indexé) sur HEL-ISE est refusé par SharePoint (seuil de 5 000).
+Retour arrière : supprimer les 13 colonnes MIHA_* de la liste BU (aucune autre donnée touchée).

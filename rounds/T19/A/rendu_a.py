@@ -5,18 +5,20 @@ from playwright.sync_api import sync_playwright
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 PAGE = 'file://' + os.path.join(ICI, 'maquette_A.html')
-ETATS = [
-    ('A1_remplissage_groupe_sombre.png', ''),
-    ('A2_remplissage_jolimont_sombre.png', '?site=CHJ'),
-    ('A3_remplissage_kennedy_sombre.png', '?site=KEN'),
-    ('A4_remplissage_champs_x_sites.png', '?mode=matrice'),
-    ('A5_remplissage_le_calcul.png', '?def'),
-    ('A6_donnees_a_verifier.png', '?defauts'),
-    ('A7_risques_groupe_sombre.png', '?vue=risques'),
-    ('A8_risques_jolimont_par_bloc.png', '?vue=risques&site=CHJ'),
-    ('A9_risques_nivelles_vide.png', '?vue=risques&site=CHN'),
-    ('A1b_remplissage_groupe_clair.png', '?clair'),
-    ('A7b_risques_groupe_clair.png', '?vue=risques&clair'),
+ETATS = [  # version 2 (tour 2) ; les PNG A1 à A9 sans préfixe sont ceux de la version 1 (maquette_A_v1.html)
+    ('v2_A1_remplissage_groupe_sombre.png', ''),
+    ('v2_A1c_remplissage_groupe_chm_egal_con.png', '?chm=con'),
+    ('v2_A2_remplissage_jolimont_sombre.png', '?site=CHJ'),
+    ('v2_A3_remplissage_kennedy_sombre.png', '?site=KEN'),
+    ('v2_A4_remplissage_champs_x_sites.png', '?mode=matrice'),
+    ('v2_A5_la_regle_v2.png', '?def'),
+    ('v2_A6_donnees_a_verifier.png', '?defauts'),
+    ('v2_A6c_donnees_a_verifier_chm_egal_con.png', '?defauts&chm=con'),
+    ('v2_A7_risques_groupe_sombre.png', '?vue=risques'),
+    ('v2_A8_risques_jolimont_pkg_hors_coupe.png', '?vue=risques&site=CHJ'),
+    ('v2_A8c_risques_constantinople_chm_egal_con.png', '?vue=risques&site=CHM&chm=con'),
+    ('v2_A9_risques_chm_hors_liste.png', '?vue=risques&site=CHM'),
+    ('v2_A1b_remplissage_groupe_clair.png', '?clair'),
 ]
 # éléments dont le texte ne doit être ni coupé ni débordant
 DEBORD = """() => {const out=[];document.querySelectorAll('.l1,.l2,.fr>div,.mr>div,.dh .meta,.pied span,.df .x,.df .a,.doc p,.ind .d,.kp .s,.hero .f div,.nb,.btn,.ong button').forEach(e=>{

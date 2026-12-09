@@ -1,5 +1,9 @@
 # T19, équipe A : Remplissage et risques (tableau de bord Locaux, niveau groupe)
 
+> **Tour 2** : la règle de remplissage est remplacée par la **règle unique v2** de `CONFRONTATION.md` §2.3 (19 champs + 2
+> conditionnels, groupe 16,2 %). Les chiffres de remplissage ci-dessous (18,0 %) sont ceux du tour 1. Les risques et les
+> défauts restent valables ; la note « hors périmètre » devient un constat daté (voie 1d de C).
+
 9 décembre 2026. Source unique des chiffres : `rounds/T19/data/locaux_agregats.json` (relevé du 09/12/2026 à 20 h 40,
 lecture seule, 57 244 lignes). Chaque chiffre ci-dessous est recalculé par `calcul_a.py` (sortie : `calcul_a.json`) et,
 dans la maquette, par le JavaScript de `maquette_A.html`. Rien n'est saisi à la main.

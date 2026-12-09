@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>MIHA · Tableau de bord des locaux · état « chargement » v2 (T19, équipe C)</title>
+<!--
+  Maquette seulement (T19, équipe C, tour 2). Cadre repris de l'écran de l'équipe B (maquette_B.html : en-tête, rail avec
+  sous-entrée, bandeau, tableau des sites 472 px, panneau de droite 790 px). Le panneau de droite porte la lecture.
+    ?etat=lots     14 tranches lues sur 34 (état d'affichage : aucun chiffre de données inventé)
+    ?etat=calcul   34 tranches lues, calcul en cours (10 029, 606, 7 082, 41, 1 : relevé du 9/12/2026 20 h 40)
+    ?etat=echec    une tranche en échec (tranche 19, choisie pour l'exemple) ; &clair : thème clair
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--Marque:#073A43;--Accent:#2BB5AF;--AT:#5FD0CA;--Chaud:#E39A4B;--Encre:#E4EEEE;--Encre2:#A3B8BA;--Vide:#8FA4A7;
+--Fond:#0E1B1D;--Surface:#15272A;--Couche:#182D31;--Trait:#26393C;--TraitFort:#35504F;--Sel:#12393B;--Alerte:#E0A84A;--Danger:#F2867D;
+--Inactif:#1B2E31;--Voile:rgba(255,255,255,.05);--Focus:#5FD0CA;--SurAccent:#0E1B1D;--Piste:#22393C;--Lu:#2F6F6B;--LuT:#E4EEEE}
+body.clair{--Marque:#044550;--Accent:#009E99;--AT:#007A75;--Chaud:#B8610F;--Encre:#0F2A2F;--Encre2:#4A6166;--Vide:#56696D;
+--Fond:#F3F6F6;--Surface:#FFFFFF;--Couche:#F7FAFA;--Trait:#D6E0E1;--TraitFort:#B7C7C9;--Sel:#E6F4F3;--Alerte:#9A5B00;--Danger:#B3261E;
+--Inactif:#EEF2F2;--Voile:rgba(4,69,80,.05);--Focus:#044550;--SurAccent:#FFFFFF;--Piste:#E1EAEB;--Lu:#2B7C77;--LuT:#FFFFFF}
+html,body{width:1366px;height:768px;overflow:hidden}
+body{font-family:"Segoe UI","Segoe UI Variable",system-ui,sans-serif;background:var(--Fond);color:var(--Encre);font-size:13px;position:relative;line-height:1.35}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--Focus);outline-offset:-2px}
+svg{display:block;flex-shrink:0}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.mut{color:var(--Encre2)}
+.vide{color:var(--Vide);font-style:italic;font-weight:400}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* en-tête et rail : ceux de B */
+#hd{position:absolute;left:0;top:0;width:1366px;height:56px;background:var(--Marque);color:#fff}
+#hd .marque{position:absolute;left:20px;top:0;height:56px;display:flex;align-items:center;gap:8px;font-size:20px;font-weight:600;letter-spacing:.3px}
+#hd .msep{position:absolute;left:132px;top:16px;width:1px;height:24px;background:rgba(255,255,255,.25)}
+#hd .metier{position:absolute;left:146px;top:14px}
+#fil{position:absolute;left:184px;top:0;height:56px;display:flex;align-items:center;gap:8px;font-size:15px;color:#C9D8D9}
+#fil b{color:#fff;font-weight:600}
+#aller{position:absolute;left:880px;top:10px;width:320px;height:36px;background:#DCE6E7;color:#4A6166;display:flex;align-items:center;gap:8px;padding-left:12px;font-size:14px;white-space:nowrap;overflow:hidden}
+body.clair #aller{background:#fff;border:1px solid #B7C7C9}
+#theme{position:absolute;left:1212px;top:10px;width:142px;height:36px;border:1px solid rgba(255,255,255,.35);display:flex;align-items:center;gap:8px;padding-left:12px;font-size:14px;color:#fff}
+#rail{position:absolute;left:0;top:56px;width:56px;height:712px;background:var(--Surface);border-right:1px solid var(--Trait)}
+#rail .it{position:absolute;left:0;width:56px;height:48px;display:flex;align-items:center;justify-content:center}
+#rail .it.sub{height:40px}
+#rail .it.on{background:var(--Sel);box-shadow:inset 3px 0 var(--AT)}
+#rail .rs{position:absolute;left:14px;width:28px;height:1px;background:var(--Trait)}
+/* contenu : positions de B */
+#ct{position:absolute;left:56px;top:56px;width:1310px;height:712px}
+.z{position:absolute}
+h1{font-size:24px;font-weight:600;line-height:30px}
+h2{font-size:18px;font-weight:600;line-height:24px}
+.sous{font-size:13px;color:var(--Encre2)}
+.btn{position:absolute;height:36px;border:1px solid var(--TraitFort);display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;font-size:14px;background:var(--Surface);white-space:nowrap}
+.btn.off{opacity:.45;cursor:default}
+.btn.pt{height:32px;font-size:13px}
+.btn.prim{background:var(--Accent);border-color:var(--Accent);color:var(--SurAccent);font-weight:600}
+body.clair .btn.prim{background:var(--Marque);border-color:var(--Marque);color:#fff}
+.pan{position:absolute;background:var(--Surface);border:1px solid var(--Trait)}
+#band{left:16px;top:60px;width:1278px;height:60px;display:grid;grid-template-columns:repeat(6,1fr)}
+#band>div{padding:8px 0 0 16px;border-left:1px solid var(--Trait);min-width:0}
+#band>div:first-child{border-left:0}
+#band .k{font-size:12px;color:var(--Encre2);white-space:nowrap}
+#band .v{font-size:18px;line-height:24px;color:var(--Encre2)}
+#sites{left:16px;top:132px;width:472px;height:564px}
+.g{display:grid;grid-template-columns:158px 84px 112px 118px;align-items:center}
+.g>div{padding:0 8px;min-width:0}
+.th{height:40px;border-bottom:1px solid var(--Trait);font-size:12px;color:var(--Encre2);line-height:14px}
+.th>div:first-child{padding-left:14px}
+.hr{height:44px;border-bottom:1px solid var(--Trait);width:100%;position:relative}
+.hr>div:first-child{padding-left:28px}
+.hr.ot{background:var(--Inactif)}
+.hr.ot>div:first-child{padding-left:14px}
+.hr.tt{position:absolute;left:0;right:0;bottom:0;height:48px;border-top:1px solid var(--TraitFort);border-bottom:0}
+.hr.tt>div:first-child{padding-left:14px}
+.gh{height:28px;display:flex;align-items:center;gap:8px;padding-left:14px;font-size:12px;color:var(--Encre2);background:var(--Inactif);border-bottom:1px solid var(--Trait)}
+.gh b{color:var(--Encre);font-weight:600;font-size:12.5px}
+.l1{font-size:13.5px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l2{font-size:11.5px;line-height:15px;color:var(--Encre2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt .l1,.ot .l1{font-weight:600}
+.attente{color:var(--Encre2);text-align:right;letter-spacing:1px}
+.snote{padding:8px 14px;font-size:12px;line-height:16px;color:var(--Encre2);display:flex;gap:8px;align-items:flex-start}
+/* panneau de droite : la lecture */
+#droite{left:504px;top:132px;width:790px;height:564px;overflow:hidden}
+.dh{position:absolute;left:0;top:0;right:0;height:62px;padding:11px 16px 0 18px}
+.dh .meta{font-size:12.5px;color:var(--Encre2);margin-top:1px}
+.etapes{position:absolute;left:18px;right:18px;top:74px}
+.et{position:relative;padding-left:32px;margin-bottom:14px}
+.et .ic{position:absolute;left:0;top:1px}
+.et .t{font-size:14px;font-weight:600;line-height:20px}
+.et .d{font-size:12.5px;line-height:17px;color:var(--Encre2);margin-top:1px}
+.et.avenir .t{color:var(--Encre2)}
+.et .d b{color:var(--Encre);font-weight:600;font-variant-numeric:tabular-nums}
+.et .d.err{color:var(--Encre)}
+.cote{margin-top:9px}
+.cote .lg{display:flex;justify-content:space-between;font-size:11.5px;color:var(--Encre2);margin-top:3px;font-variant-numeric:tabular-nums}
+.grille{display:grid;grid-template-columns:repeat(17,39px);gap:3px;margin-top:9px}
+.c{height:24px;border:1px solid var(--TraitFort);font-size:11px;line-height:22px;text-align:center;color:var(--Vide);font-variant-numeric:tabular-nums}
+.c.lu{background:var(--Lu);border-color:var(--Lu);color:var(--LuT)}
+.c.cours{border:1.5px solid var(--AT);color:var(--Encre);background:repeating-linear-gradient(135deg,transparent 0 4px,rgba(95,208,202,.22) 4px 6px)}
+body.clair .c.cours{background:repeating-linear-gradient(135deg,transparent 0 4px,rgba(0,122,117,.16) 4px 6px)}
+.c.ech{border:2px solid var(--Danger);color:var(--Danger);font-weight:600;line-height:20px}
+.leg{display:flex;gap:16px;margin-top:8px;font-size:11.5px;color:var(--Encre2);align-items:center;flex-wrap:wrap}
+.leg span{display:flex;align-items:center;gap:6px}
+.leg i{display:inline-block;width:14px;height:12px;border:1px solid var(--TraitFort)}
+.leg i.lu{background:var(--Lu);border-color:var(--Lu)}
+.leg i.cours{border:1.5px solid var(--AT);background:repeating-linear-gradient(135deg,transparent 0 3px,rgba(95,208,202,.3) 3px 5px)}
+.leg i.plein{border:1.5px solid var(--Alerte)}
+.leg i.ech{border:2px solid var(--Danger)}
+.actions{display:flex;gap:10px;margin-top:10px}
+.actions .btn{position:static}
+.note{margin-top:2px;border-left:2px solid var(--Chaud);padding:7px 12px;background:var(--Couche);font-size:12.5px;line-height:18px}
+.note .mut{display:block}
+.pieds{position:absolute;left:18px;right:18px;bottom:14px;display:grid;grid-template-columns:1fr 1.3fr 1fr;border-top:1px solid var(--Trait);padding-top:9px}
+.pieds div{font-size:12px;color:var(--Encre2);line-height:16px;padding-right:12px}
+.pieds b{display:block;font-size:13.5px;color:var(--Encre);font-weight:600;margin-top:2px}
+.pieds b.vide{font-weight:400}
+@media (prefers-reduced-motion:no-preference){.c.cours{animation:pl 1.6s ease-in-out infinite alternate}@keyframes pl{from{opacity:1}to{opacity:.55}}}
+</style>
+</head>
+<body>
+<header id="hd"></header><aside id="rail" aria-label="Modules"></aside>
+<main id="ct">
+ <div class="z" style="left:16px;top:6px"><h1>Tableau de bord des locaux</h1><p class="sous" id="sous"></p></div>
+ <button class="btn" id="bmeth" style="left:1008px;top:12px;width:132px" aria-haspopup="dialog"></button>
+ <button class="btn off" id="brec" style="left:1148px;top:12px;width:146px" disabled></button>
+ <section class="pan" id="band" aria-label="Le groupe en bref, en attente"></section>
+ <section class="pan" id="sites" aria-label="Locaux par site, en attente"></section>
+ <section class="pan" id="droite" aria-label="Lecture de HEL-ISE"></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const Q=new URLSearchParams(location.search);
+const ETAT=Q.get('etat')||'lots';
+if(Q.has('clair'))document.body.classList.add('clair');
+const css=n=>getComputedStyle(document.body).getPropertyValue(n).trim();
+const ICO={recherche:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4.5-4.5',soleil:'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+ theme:'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',menu:'M4 7h16M4 12h16M4 17h16',actualiser:'M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5',
+ info:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8v.5',bas:'M6 9l6 6 6-6',pilotage:'M4 20h16M7 16v-5M12 16V8M17 16V6',arret:'M7 7h10v10H7z'};
+const ic=(k,c,s=18)=>'<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+ICO[k]+'"/></svg>';
+const EMB=[['locaux','Locaux','M8 20H4V8h16v12h-8M12 20v-4a4 4 0 0 0-4 4','M4 4.5h16M4 3v3M20 3v3'],
+ ['incendie','Sécurité incendie','M9 21V11a3 3 0 0 1 6 0v10zM12 8V5M10 5h6l1.5 1.5M10 5a3.5 3.5 0 0 0-3.5 3.5V14','M9 15h6'],
+ ['entretien','Entretien','M5 12h11l-1.5 8h-8zM7.5 12a3 3 0 0 1 6 0M14 15l6-11','M5 3v4M3 5h4'],
+ ['maintenance','Maintenance','M14.5 4.5a4.5 4.5 0 0 0-5.3 5.8L4 15.5 6.5 18l5.2-5.2a4.5 4.5 0 0 0 5.8-5.3l-2.8 2.8-2.5-.5-.5-2.5z','M17 14h3l1.5 2.6-1.5 2.6h-3l-1.5-2.6z'],
+ ['environnement','Environnement','M5 19C5 10 10 5 19 5c0 9-5 14-14 14z','M5 19l9-9'],
+ ['projets','Projets','M8 21V4M4 7h16M8 4l12 3M8 4 4 7M5 21h6M17 7v4.5','M15 11.5h4V15h-4z']];
+const BAS=[['bim','Bâtiments','M4,21h16M6,21V4h12v17M6,9h12M6,14h12M10,21v-3h4v3'],['elements','Éléments','M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12 4 7.5']];
+const emb=(e,t,c,s)=>'<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+e[2]+'" stroke="'+t+'"/>'+(e[3]?'<path d="'+e[3]+'" stroke="'+c+'"/>':'')+'</svg>';
+const COTE='<svg width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 5h20M1 1v8M21 1v8" stroke="#E39A4B" stroke-width="1.3"/></svg>';
+function chrome(){
+ const clair=document.body.classList.contains('clair');
+ const f=['Locaux','Tableau de bord'];
+ $('hd').innerHTML='<div class="marque"><svg width="30" height="24" viewBox="0 0 34 28" aria-hidden="true"><path d="M2 14h22M13 3v22M30 3v22" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>MIHA</div><div class="msep"></div>'+
+  '<div class="metier">'+emb(EMB[0],'#FFFFFF','#E39A4B',28)+'</div><nav id="fil" aria-label="Fil d\'Ariane">'+f.map((t,i)=>(i?COTE:'')+(i===f.length-1?'<b aria-current="page">'+t+'</b>':'<span>'+t+'</span>')).join('')+'</nav>'+
+  '<div id="aller" role="search">'+ic('recherche','#4A6166')+'Aller à : A +1, CHN reva, CHJ/A/N00/013</div>'+
+  '<button id="theme">'+ic(clair?'theme':'soleil','#FFFFFF')+(clair?'Thème sombre':'Thème clair')+'</button>';
+ const tr=css('--Encre2'),ch=css('--Chaud'),on=css('--AT');
+ let h='<button class="it" style="top:8px" aria-label="Ouvrir le menu">'+ic('menu',tr,22)+'</button><div class="rs" style="top:60px"></div>';let y=64;
+ EMB.forEach(e=>{const act=e[0]==='locaux';h+='<button class="it" style="top:'+y+'px" aria-label="'+e[1]+(act?', métier actuel':'')+'">'+emb(e,act?on:tr,ch,22)+'</button>';y+=48;
+  if(act){h+='<button class="it sub on" style="top:'+y+'px" aria-label="Tableau de bord des locaux" aria-current="page">'+ic('pilotage',on,18)+'</button>';y+=40;}});
+ h+='<div class="rs" style="top:'+(y+2)+'px"></div>';y+=4;
+ BAS.forEach((e,i)=>{h+='<button class="it" style="top:'+(y+i*48)+'px" aria-label="'+e[1]+'">'+emb([0,0,e[2]],tr,ch,22)+'</button>';});
+ $('rail').innerHTML=h;
+ $('sous').textContent='Lecture de HEL-ISE, du journal MIHA, des demandes Heloise et des influences externes…';
+ $('bmeth').innerHTML=ic('info',css('--Encre'))+'Méthode';
+ $('brec').innerHTML=ic('actualiser',css('--Encre'))+'Recalculer';
+}
+function bandeau(){
+ const k=['Locaux existants','Surface renseignée','Remplissage des fiches','Réponses Oui à risque','Locaux RF','Changements'];
+ $('band').innerHTML=k.map(t=>'<div aria-label="'+t+', en attente"><div class="k">'+t+'</div><div class="v">…</div></div>').join('');
+}
+/* Squelette : sites du pôle 1 qui ont une structure dans Helora - Business Units (déjà en mémoire, colBU),
+   ordre alphabétique des noms. Rien ici ne vient de HEL-ISE : ni CHM, ni le nombre de lignes. */
+const PO1=[['Constantinople','CON · Mons'],['Hôtel du Nord','HDN · Lobbes'],['Jolimont','CHJ · La Louvière'],['Kennedy','KEN · Mons'],
+ ['Lobbes','CHL · Lobbes'],['Nivelles','CHN · Nivelles'],['Tubize','CHT · Tubize'],['Warquignies','CHW · Boussu']];
+function sites(){
+ const a='<div class="attente">…</div>';
+ let h='<div class="g th" role="row"><div>Site</div><div class="num">Locaux<br>existants</div><div class="num">Surface<br>renseignée n/N</div><div class="num">Remplissage<br>des fiches</div></div>';
+ h+='<div class="gh" role="presentation"><b>Pôle hospitalier</b>PO1 · 8 sites avec structure</div>';
+ PO1.forEach(s=>{h+='<div class="g hr"><div><div class="l1">'+s[0]+'</div><div class="l2">'+s[1]+'</div></div>'+a+a+a+'</div>';});
+ h+='<div class="g hr ot"><div style="grid-column:1/4"><div class="l1">Autres pôles</div><div class="l2">pôles 2 à 5 · 16 sites avec structure</div></div><div></div></div>';
+ h+='<div class="snote">'+ic('info',css('--Encre2'),16)+'<span>Lignes tirées des Business Units, déjà chargées. À la fin : ordre par locaux existants, et CHM ajouté (absent des Business Units).</span></div>';
+ h+='<div class="g hr tt"><div><div class="l1">Total HELORA</div><div class="l2">calcul au chargement</div></div>'+a+a+a+'</div>';
+ $('sites').innerHTML=h;
+}
+function icEtape(k){
+ const at=css('--AT'),tf=css('--TraitFort'),ch=css('--Chaud'),dg=css('--Danger');
+ if(k==='ok')return '<svg class="ic" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="'+at+'" stroke-width="1.5"/><path d="M6 10.3l2.7 2.7L14 7.6" fill="none" stroke="'+at+'" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ if(k==='cours')return '<svg class="ic" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="'+tf+'" stroke-width="1.5"/><path d="M10 1.5a8.5 8.5 0 0 1 8.5 8.5" fill="none" stroke="'+at+'" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="10" r="2.2" fill="'+ch+'"/></svg>';
+ if(k==='err')return '<svg class="ic" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="'+dg+'" stroke-width="1.5"/><path d="M10 5.5v5.5M10 14v.5" stroke="'+dg+'" stroke-width="1.8" stroke-linecap="round"/></svg>';
+ return '<svg class="ic" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="'+tf+'" stroke-width="1.5" stroke-dasharray="2 3"/></svg>';
+}
+function etape(k,t,d,extra,derr){
+ const lib={ok:'terminé',cours:'en cours',avenir:'à venir',err:'à reprendre'}[k];
+ return '<div class="et '+k+'">'+icEtape(k)+'<div class="t">'+t+'<span class="sr"> : '+lib+'</span></div><div class="d'+(derr?' err':'')+'">'+d+'</div>'+(extra||'')+'</div>';
+}
+/* la jauge est une cote MIHA, comme la cote de surface de B : deux attaches chaudes, la partie lue en turquoise */
+function cote(lus,cours,total,ech){
+ ech=ech||[];
+ const W=711,x0=1,x1=W-1,L=x1-x0,at=css('--AT'),ch=css('--Chaud'),tf=css('--TraitFort'),dg=css('--Danger'),u=L/total;
+ let s='<svg width="'+W+'" height="14" viewBox="0 0 '+W+' 14" aria-hidden="true"><defs><pattern id="hh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(135)"><rect width="2" height="6" fill="'+at+'"/></pattern></defs>'+
+  '<path d="M'+x0+' 1v12M'+x1+' 1v12" stroke="'+ch+'" stroke-width="1.5"/><path d="M'+x0+' 7H'+x1+'" stroke="'+tf+'" stroke-width="1.5"/>';
+ /* une tranche = un segment : lue pleine, en cours hachurée, en échec marquée d'un trait rouge, à lire laissée sur la ligne */
+ const nLus=lus+ech.length;
+ for(let i=1;i<=total;i++){const x=x0+(i-1)*u;
+  if(ech.includes(i))s+='<path d="M'+(x+1)+' 3v8M'+(x+u-1)+' 3v8" stroke="'+dg+'" stroke-width="1.5"/>';
+  else if(i<=nLus)s+='<rect x="'+x+'" y="4" width="'+(u+0.3)+'" height="6" fill="'+at+'"/>';
+  else if(i<=nLus+cours)s+='<rect x="'+x+'" y="4" width="'+(u+0.3)+'" height="6" fill="url(#hh)"/>';}
+ s+='</svg>';
+ return '<div class="cote" role="progressbar" aria-label="Tranches lues" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+lus+'" aria-valuetext="'+lus+' tranches lues sur '+total+'">'+s+
+  '<div class="lg"><span>tranche 1 · Item_ID 1</span><span>tranche 34 · Item_ID 66 505</span></div></div>';
+}
+function grille(lus,cours,ech){
+ let h='<div class="grille" aria-hidden="true">';
+ for(let i=1;i<=34;i++){const k=ech.includes(i)?'ech':(i<=lus?'lu':(i<=lus+cours?'cours':''));h+='<div class="c '+k+'" title="Tranche '+i+' : Item_ID '+((i-1)*2000+1)+' à '+(i*2000)+'">'+i+'</div>';}
+ return h+'</div><div class="leg"><span><i class="lu"></i>lue</span><span><i class="cours"></i>en cours</span><span><i></i>à lire</span><span><i class="plein"></i>pleine (2 000 lignes) : à vérifier</span><span><i class="ech"></i>en échec</span></div>';
+}
+const LISTES='Journal MIHA <b>0</b> ligne · demandes Heloise <b>24</b>, détails <b>14</b> · influences externes <b>34</b> lignes, <b>17</b> familles';
+const QUOI='Lus : les locaux existants, et les lignes non existantes qui portent une surface, un degré RF ou l\'amiante (note « hors périmètre »).';
+function droite(){
+ const enc=css('--Encre');
+ let h='<div class="dh"><h2>Groupe HELORA</h2><div class="meta">Calcul au chargement · lecture seule · 34 tranches de 2 000 numéros Item_ID, quatre à la fois</div></div>';
+ const calc=ETAT==='calcul',ech=ETAT==='echec';
+ h+='<button class="btn pt'+(calc||ech?' off':'')+'" style="right:16px;top:14px"'+(calc||ech?' disabled':'')+'>'+ic('arret',enc,16)+'Arrêter la lecture</button>';
+ h+='<div class="etapes">'+etape('ok','Bornes de la liste','Item_ID de <b>1</b> à <b>66 505</b> : <b>34</b> tranches.')+etape('ok','Petites listes',LISTES);
+ if(ETAT==='lots'){
+  h+=etape('cours','Locaux, tranche par tranche','<b>14</b> tranches lues sur 34 · en cours : tranches 15 à 18.<br>'+QUOI,cote(14,4,34)+grille(14,4,[]))+
+     etape('avenir','Calcul unique','Sites, blocs, services, remplissage champ par champ, risques, changements.');
+ }else if(calc){
+  h+=etape('ok','Locaux, tranche par tranche','<b>34</b> tranches lues · <b>10 029</b> locaux existants · hors périmètre : <b>606</b> lignes avec surface (<b>7 082</b> m²), <b>41</b> avec un degré RF, <b>1</b> amiante = Oui.',cote(34,0,34)+grille(34,0,[]))+
+     etape('cours','Calcul unique','Sites, blocs, services, remplissage champ par champ, risques, changements : une seule fois, puis tout s\'affiche.');
+ }else{
+  h+=etape('err','Locaux, tranche par tranche','<b>33</b> tranches lues sur 34 · la tranche <b>19</b> (Item_ID 36 001 à 38 000) n\'a pas pu être lue. <span class="vide">Le message de SharePoint s\'affiche ici, tel quel.</span>',
+     cote(33,0,34,[19])+grille(34,0,[19])+'<div class="actions"><button class="btn pt prim">'+ic('actualiser',css('--SurAccent'),16)+'Relire la tranche 19</button><button class="btn pt">Afficher sans elle (chiffres incomplets)</button></div>',true)+
+     etape('avenir','Calcul unique','En attente : aucun chiffre tant qu\'une tranche manque, sauf si vous choisissez de les afficher marqués « incomplets ».');
+ }
+ if(ETAT==='lots')h+='<div class="note">Aucun chiffre partiel : une tranche couvre des numéros, pas un site.<span class="mut">Les chiffres s\'affichent quand les 34 tranches sont lues et le calcul fait.</span></div>';
+ if(calc)h+='<div class="note">Le tableau garde l\'heure de lecture. À la prochaine ouverture, seuls les locaux modifiés depuis sont relus.<span class="mut">« Recalculer » relit tout en gardant les chiffres affichés, estompés, jusqu\'à la fin.</span></div>';
+ h+='</div>';
+ h+='<div class="pieds"><div>Temps écoulé<b class="vide">compté en direct</b></div><div>Budget proposé à l\'ouverture<b>15 s, à confirmer par la mesure</b></div><div>Dernière lecture complète<b class="vide">aucune dans cette session</b></div></div>';
+ h+='<div class="sr" aria-live="polite">'+(calc?'34 tranches lues, calcul en cours':ech?'Tranche 19 en échec':'14 tranches lues sur 34')+'</div>';
+ $('droite').innerHTML=h;
+}
+chrome();bandeau();sites();droite();
+</script>
+</body>
+</html>

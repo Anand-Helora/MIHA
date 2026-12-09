@@ -78,3 +78,24 @@ chargement de C ; C chiffre la voie retenue pour les indicateurs de A).
 ## Interdits
 Écrire seulement dans `rounds/T19/<lettre>/`. Pas de SharePoint, pas de Power Apps, pas de publication. Termine par un
 résumé de 10 lignes.
+
+## Proposition d'Anand (21 h 02), citée
+« non on va créer une liste sharepoint reprenant les totaux des m² des sites. rajouter une colonne dans la liste BU et lui
+placer les totaux des m² par BU. et les nombre de locaux RX etc.. qu'en penses tu? »
+→ Voie probable (à confirmer) : des colonnes de totaux dans « Helora - Business Units » (402 lignes site/bloc/étage,
+déjà chargées par MIHA à la garde dans colBU) : locaux existants, m², surfaces renseignées, champs renseignés et
+applicables (remplissage), amiante, produits dangereux, RX, RF, date du calcul. Totaux de site et de groupe = sommes
+dans l'appli. Reste à décider : qui recalcule et quand (MIHA à chaque écriture d'un local, flux planifié, bouton
+« Recalculer » des administrateurs).
+
+## Réponses d'Anand (21 h 06)
+1. **CHM = Constantinople (CON) : oui.** 2. 15 s au premier chargement puis 2 s : oui. 3. Flux si > 30 s : « on va voir,
+normalement pas besoin ». 4. Local supprimé vu seulement par « Recalculer » : hésitation (« heu… ») → à expliquer :
+dans MIHA un local n'est pas supprimé mais passe Existe = Non (47 214 lignes « Non ») ; une suppression réelle dans
+SharePoint est rare et rattrapée par le recalcul complet.
+
+## Décision (21 h 06 – 21 h 08)
+- Anand : oui pour les colonnes de totaux dans la liste BU → **créées et remplies** (voir docs/T12_journal_sharepoint.md).
+- Anand (21 h 08) : « ne pas oublier de créer un flux powerautomate qui toutes les nuits à minuit recalcul les
+  informations pour les BU. » → spécification : `docs/FLUX_RECALCUL_BU.md`.
+- Constat technique : filtrer HEL-ISE sur Existe? côté serveur est refusé (seuil de 5 000, colonne non indexée).
