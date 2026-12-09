@@ -1,0 +1,559 @@
+Screens:
+  Scr_Bordereau:
+    Properties:
+      Fill: |-
+        =ColorValue("#FFFFFF")
+      OnVisible: |-
+        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); ClearCollect(colBordT, ForAll(GroupBy(AddColumns(colElAff, TypeK, Coalesce('Type Element', "Type non renseigné"), OmniK, With({bid: BIM.Id}, LookUp(colElTypes, ID = bid, OmniClass))), Disc, TypeK, Grp) As g, With({s: Sort(g.Grp, Lower(Title)), n: CountRows(g.Grp)}, {Disc: g.Disc, Type: g.TypeK, N: n, Omni: Concat(Distinct(Filter(g.Grp, !IsBlank(OmniK)), OmniK), Value, ", "), Codes: Concat(FirstN(s, 4), Title, ", ") & If(n > 4, " … (+" & (n - 4) & ")", ""), Marque: Concat(Distinct(Filter(g.Grp, !IsBlank(Marque)), Marque), Value, ", ") & With({r: Concat(Distinct(Filter(g.Grp, !IsBlank(Référence)), Référence), Value, ", ")}, If(IsBlank(r), "", " · " & r)), Fourn: Concat(Distinct(Filter(g.Grp, !IsBlank(Fournisseur)), Fournisseur), Value, ", "), GarMin: Min(Filter(g.Grp, !IsBlank(GarFin)), GarFin), NGar: CountIf(g.Grp, !IsBlank(GarFin)), Ent: "", EntMin: Blank()}))); Clear(colBordL); ForAll(Filter(ElDisc, !IsBlank(k) && k in colBordT.Disc) As d, Collect(colBordL, {typ: "disc", Type: d.t, N: Sum(Filter(colBordT, Disc = d.k), N), Omni: "", Codes: "", Marque: "", Fourn: "", Gar: "", Ent: "", Alerte: false}); ForAll(Sort(Filter(colBordT, Disc = d.k), Lower(Type)) As t, Collect(colBordL, {typ: "type", Type: t.Type, N: t.N, Omni: t.Omni, Codes: t.Codes, Marque: t.Marque, Fourn: t.Fourn, Gar: If(t.NGar = 0, "", If(t.GarMin < Today(), "échue ", "") & Text(t.GarMin, "dd/mm/yyyy") & If(t.NGar < t.N, " (" & t.NGar & "/" & t.N & ")", "")), Ent: If(IsBlank(t.Ent), "", t.Ent & If(IsBlank(t.EntMin), "", " · " & Text(t.EntMin, "dd/mm/yyyy"))), Alerte: t.NGar > 0 && t.GarMin < Today()}))); UpdateContext({locPage: 1, locImpr: false, locPages: Max(1, RoundUp(CountRows(colBordL) / 24, 0)), locEdite: Now()})
+    Children:
+      - bor_lblMarque:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="HELORA · MIHA"
+            X: =40
+            Y: =56
+            Width: =300
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =ColorValue("#0F6B6E")
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Wrap: =false
+      - bor_lblTitre:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Bordereau des éléments du local " & gCleLocal
+            X: =40
+            Y: =76
+            Width: =820
+            Height: =34
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =18
+            Color: |-
+              =ColorValue("#14272A")
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Role: =TextRole.Heading1
+            Wrap: =false
+      - bor_lblLocal:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =With({l: LookUp(colLocaux, Title = gCleLocal)}, Coalesce(l.'Nom local', "Local sans nom") & If(IsBlank(l.Service), "", " · service " & l.Service) & If(IsBlank(l.Surface), "", " · " & NbFr(l.Surface) & " m²") & " · bloc " & gNav.Bloc & ", niveau " & gNav.Etage)
+            X: =40
+            Y: =110
+            Width: =820
+            Height: =22
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: |-
+              =ColorValue("#4F6266")
+            PaddingLeft: =0
+            Wrap: =false
+      - bor_lblEdite:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Édité le " & Text(locEdite, "dd/mm/yyyy à hh:mm") & Char(10) & "par " & User().FullName & Char(10) & "Page " & locPage & " / " & locPages
+            X: =1000
+            Y: =58
+            Width: =326
+            Height: =72
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =ColorValue("#4F6266")
+            PaddingLeft: =0
+            Align: =Align.Right
+            VerticalAlign: =VerticalAlign.Top
+      - bor_rectTitreBord:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =40
+            Y: =138
+            Width: =1286
+            Height: =2
+            Fill: |-
+              =ColorValue("#0F6B6E")
+      - bor_lblSynth:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =With({n: CountRows(colElAff), nt: CountRows(colBordT), nd: CountRows(Distinct(colBordT, Disc)), no: CountIf(colBordT, IsBlank(Omni))}, n & If(n > 1, " éléments", " élément") & "   ·   " & nt & If(nt > 1, " types", " type") & "   ·   " & nd & If(nd > 1, " disciplines", " discipline") & If(no = 0, "   ·   tous les types ont un code OmniClass", "   ·   " & no & If(no > 1, " types", " type") & " sans code OmniClass"))
+            X: =40
+            Y: =144
+            Width: =1286
+            Height: =24
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =ColorValue("#14272A")
+            PaddingLeft: =0
+            Wrap: =false
+      - bor_rectEnTete:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =40
+            Y: =172
+            Width: =1286
+            Height: =24
+            Fill: |-
+              =ColorValue("#14272A")
+      - bor_lblTType:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Désignation (type)"
+            X: =48
+            Y: =172
+            Width: =560
+            Height: =24
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =ColorValue("#FFFFFF")
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Left
+            Wrap: =false
+            VerticalAlign: =VerticalAlign.Middle
+      - bor_lblTOmni:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Code OmniClass"
+            X: =628
+            Y: =172
+            Width: =560
+            Height: =24
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =ColorValue("#FFFFFF")
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Left
+            Wrap: =false
+            VerticalAlign: =VerticalAlign.Middle
+      - bor_lblTN:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Quantité"
+            X: =1204
+            Y: =172
+            Width: =120
+            Height: =24
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =ColorValue("#FFFFFF")
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Right
+            Wrap: =false
+            VerticalAlign: =VerticalAlign.Middle
+      - bor_galLignes:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: =LastN(FirstN(colBordL, locPage * 24), Max(0, Min(24, CountRows(colBordL) - (locPage - 1) * 24)))
+            X: =40
+            Y: =196
+            Width: =1286
+            Height: =528
+            TemplateSize: =22
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            Fill: |-
+              =ColorValue("#FFFFFF")
+            BorderThickness: =0
+            AccessibleLabel: |-
+              ="Éléments du local regroupés par discipline et par type"
+          Children:
+            - bor_rectBande:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =Parent.TemplateWidth
+                  Height: =22
+                  Fill: |-
+                    =If(ThisItem.typ = "disc", ColorValue("#EEF3F3"), ColorValue("#FFFFFF"))
+            - bor_rectSep:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =21
+                  Width: =Parent.TemplateWidth
+                  Height: =1
+                  Fill: |-
+                    =ColorValue("#C9D3D4")
+            - bor_lblCType:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =If(ThisItem.typ = "disc", Upper(ThisItem.Type), ThisItem.Type)
+                  X: =8
+                  Y: =0
+                  Width: =560
+                  Height: =22
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Color: |-
+                    =If(ThisItem.typ = "disc", ColorValue("#0F6B6E"), ColorValue("#14272A"))
+                  PaddingLeft: =0
+                  FontWeight: |-
+                    =If(ThisItem.typ = "disc" || "Type" = "N", FontWeight.Semibold, FontWeight.Normal)
+                  Align: =Align.Left
+                  Wrap: =false
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  VerticalAlign: =VerticalAlign.Middle
+                  Italic: =false
+            - bor_lblCOmni:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =If(ThisItem.typ = "disc", "", Coalesce(ThisItem.Omni, "à compléter"))
+                  X: =588
+                  Y: =0
+                  Width: =560
+                  Height: =22
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Color: |-
+                    =If(IsBlank(ThisItem.Omni), ColorValue("#4F6266"), ColorValue("#14272A"))
+                  PaddingLeft: =0
+                  FontWeight: |-
+                    =If(ThisItem.typ = "disc" || "Omni" = "N", FontWeight.Semibold, FontWeight.Normal)
+                  Align: =Align.Left
+                  Wrap: =false
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  VerticalAlign: =VerticalAlign.Middle
+                  Italic: |-
+                    =!(ThisItem.typ = "disc") && IsBlank(ThisItem.Omni)
+            - bor_lblCN:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =If(ThisItem.typ = "disc" && "N" <> "N", "", Text(ThisItem.N))
+                  X: =1164
+                  Y: =0
+                  Width: =120
+                  Height: =22
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Color: |-
+                    =ColorValue("#14272A")
+                  PaddingLeft: =0
+                  FontWeight: |-
+                    =If(ThisItem.typ = "disc" || "N" = "N", FontWeight.Semibold, FontWeight.Normal)
+                  Align: =Align.Right
+                  Wrap: =false
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  VerticalAlign: =VerticalAlign.Middle
+                  Italic: =false
+      - bor_lblVide:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Aucun élément encodé pour ce local."
+            X: =40
+            Y: =206
+            Width: =1286
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =12
+            Color: |-
+              =ColorValue("#4F6266")
+            PaddingLeft: =0
+            Visible: =IsEmpty(colBordL)
+      - bor_rectPied:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =40
+            Y: =730
+            Width: =1286
+            Height: =1
+            Fill: |-
+              =ColorValue("#C9D3D4")
+      - bor_lblSource:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Source : listes SharePoint HEL-Element et HEL-Element-Type (code OmniClass), lues le " & Text(locEdite, "dd/mm/yyyy") & ". Document généré par MIHA, sans valeur contractuelle."
+            X: =40
+            Y: =734
+            Width: =820
+            Height: =28
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: |-
+              =ColorValue("#4F6266")
+            PaddingLeft: =0
+            Wrap: =false
+      - bor_lblVisa:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Visa : ................................................"
+            X: =1000
+            Y: =734
+            Width: =326
+            Height: =28
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =ColorValue("#4F6266")
+            PaddingLeft: =0
+            Align: =Align.Right
+      - bor_rectOutils:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =0
+            Width: =1366
+            Height: =44
+            Fill: =gPal.Marque
+            Visible: =!locImpr
+      - bor_imgRetour:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoSvg("retour", "#FFFFFF", false)
+            X: =22
+            Y: =14
+            Width: =16
+            Height: =16
+            ImagePosition: =ImagePosition.Fit
+            Visible: =!locImpr
+      - bor_lblRetour:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Éléments"
+            X: =46
+            Y: =4
+            Width: =90
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Blanc
+            PaddingLeft: =0
+            Visible: =!locImpr
+      - bor_lblConseil:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Imprimer en A4 paysage, « Ajuster à la page », marges minimales. Une page d'écran par impression."
+            X: =160
+            Y: =4
+            Width: =640
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Blanc
+            PaddingLeft: =0
+            Visible: =!locImpr
+            Wrap: =false
+      - bor_btnRetour:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =12
+            Y: =4
+            Width: =132
+            Height: =36
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            OnSelect: =Navigate(Scr_Elements, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="Revenir aux éléments du local"
+            TabIndex: =0
+            Visible: =!locImpr
+            BorderThickness: =0
+      - bor_lblPrec:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="‹"
+            X: =860
+            Y: =4
+            Width: =36
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =18
+            Color: =gPal.Blanc
+            PaddingLeft: =0
+            Align: =Align.Center
+            Visible: |-
+              =!locImpr && locPages > 1 && locPage > 1
+      - bor_lblPages:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Page " & locPage & " / " & locPages
+            X: =900
+            Y: =4
+            Width: =120
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Blanc
+            PaddingLeft: =0
+            Align: =Align.Center
+            Visible: |-
+              =!locImpr && locPages > 1
+      - bor_btnPrec:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =860
+            Y: =4
+            Width: =36
+            Height: =36
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =UpdateContext({locPage: Max(1, locPage - 1)})
+            AccessibleLabel: |-
+              ="Page précédente"
+            TabIndex: =0
+            Visible: |-
+              =!locImpr && locPages > 1 && locPage > 1
+            BorderThickness: =0
+      - bor_lblSuiv:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="›"
+            X: =1024
+            Y: =4
+            Width: =36
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =18
+            Color: =gPal.Blanc
+            PaddingLeft: =0
+            Align: =Align.Center
+            Visible: |-
+              =!locImpr && locPages > 1 && locPage < locPages
+      - bor_btnSuiv:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1024
+            Y: =4
+            Width: =36
+            Height: =36
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =UpdateContext({locPage: Min(locPages, locPage + 1)})
+            AccessibleLabel: |-
+              ="Page suivante"
+            TabIndex: =0
+            Visible: |-
+              =!locImpr && locPages > 1 && locPage < locPages
+            BorderThickness: =0
+      - bor_fondImprimer:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1196
+            Y: =4
+            Width: =158
+            Height: =36
+            Fill: =gPal.Blanc
+            Visible: =!locImpr
+      - bor_imgImprimer:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoSvg("pdf", gPal.HxMarque, false)
+            X: =1210
+            Y: =14
+            Width: =16
+            Height: =16
+            ImagePosition: =ImagePosition.Fit
+            Visible: =!locImpr
+      - bor_lblImprimer:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Imprimer"
+            X: =1234
+            Y: =4
+            Width: =110
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Marque
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Visible: =!locImpr
+      - bor_tmrImpr:
+          Control: Timer@2.1.0
+          Properties:
+            Duration: =4000
+            Start: =locImpr
+            AutoStart: =false
+            Repeat: =false
+            OnTimerEnd: |-
+              =UpdateContext({locImpr: false})
+            Visible: =false
+            X: =0
+            Y: =0
+            Width: =1
+            Height: =1
+      - bor_btnImprimer:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1196
+            Y: =4
+            Width: =158
+            Height: =36
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Chaud
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =UpdateContext({locImpr: true}); Print()
+            AccessibleLabel: |-
+              ="Imprimer cette page du bordereau"
+            TabIndex: =0
+            Visible: =!locImpr
+            BorderThickness: =0
