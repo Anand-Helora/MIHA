@@ -39,6 +39,14 @@ import miha_t12 as T  # noqa: E402
 from miha import C, lbl, img, rect, bouton, statut, W, fx_str  # noqa: E402
 
 
+def bouton(*a, **kw):
+    """10/12 (Anand) : surface de clic posée au-dessus du texte : survol et appui en voile semi-transparent (miha.SURVOL / miha.APPUI),
+    jamais le fond opaque gPal.Survol qui cachait la ligne (points d'attention, onglets de phase, natures, etc.)."""
+    kw.setdefault('HoverFill', miha.SURVOL)
+    kw.setdefault('PressedFill', miha.APPUI)
+    return miha.bouton(*a, **kw)
+
+
 def _charge(nom, chemin):
     s = importlib.util.spec_from_file_location(nom, chemin)
     m = importlib.util.module_from_spec(s)
