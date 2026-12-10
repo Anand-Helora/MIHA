@@ -80,3 +80,16 @@ Source : `rounds/T11/BRIEF_MIHA.md` (copie du brief d'Anand).
    (fait à 08 h 40, journal T12, sauvegarde docs/sauvegardes/). Les totaux BU en tiennent compte au calcul de la nuit suivante.
 6. (08 h 30) Tableau de bord des locaux : bouton de retour au tableau sur la coupe (oui, coupe seulement) ; bouton Imprimer
    (oui) ; tailles de texte minimum 11 : plus tard.
+
+## K. Réponses d'Anand au questionnaire (10 décembre 2026, 09 h 45)
+1. Constantinople, 382 fiches (ID 59007 à 59388) : les 0 en personnes, lits et fauteuils sont **gardés** dans HEL-ISE (pas de vidage).
+2. Un 0 encodé (personnes, lits, fauteuils) **ne compte pas comme une réponse** : 0 = non renseigné dans le calcul du remplissage.
+3. Après le calcul de la nuit du 10 au 11/12, le constat de Constantinople **reste** dans « Données à vérifier », comme trace.
+4. Origine des « Non / Non / 30 » de l'import du 09/12 : information pas encore connue ; Anand : « tout doit être vide ».
+   Le marquage « à confirmer » reste (J.2).
+5. Services : Anand **ajoute au flux de nuit** les m² et le nombre de locaux par service ; MIHA lira ces colonnes quand elles existeront
+   (noms et emplacement à confirmer par Anand).
+6. Fonctions demandées pour le tableau de bord des locaux : export Excel des listes, historique quotidien, contrôle du flux avec
+   bouton « Recalculer », qui corrige une fiche et qui contacter.
+7. Fiches « test » de CHJ/A/N00 : passage en « Existe = Non » **plus tard** (J.3 inchangé).
+8. Modifications de liste SharePoint (index de « Modifié », marquage « hors périmètre », noms usuels des blocs) : **aucune pour l'instant**.
