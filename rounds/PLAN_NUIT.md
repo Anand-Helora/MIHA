@@ -185,3 +185,30 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
   Récupérationpdf, HeloraDownloadFile), 22 médias hérités de la V2 (aucun référencé par le code).
 - Vérificateur après retraits : formules 65 (inchangé, aucune erreur nouvelle), accessibilité 4 592, performances 76 (98 - 22),
   sources de données 0. Enregistré (Ctrl+S) vers 11 h 58 ; non publié.
+
+## 10/12/2026 12 h 00 - 14 h 45 — T25 : appli corrigée collée dans Studio, vérificateur
+- Collés depuis rounds/T25/app_genere (commit d446a9d, empreintes SHA-256 contrôlées à chaque transfert) : App.Formulas puis
+  les 21 écrans (suppression puis collage, un par un). StartScreen reste Scr_Garde. Enregistré plusieurs fois ; **non publié**.
+- Vérificateur au départ (10 h 10) : formules 65, accessibilité 4 597, performances 98, sources 25.
+- Après collage : formules 12, accessibilité 23, performances 24, sources 0. Corrections suivantes :
+  - Délégation (12) : toutes venaient de ProjOuvrir (Filter sur `Projet.Id`, signalé dans la fonction et à ses 8 appels).
+    Le journal (2 lignes, fictives) a des titres « FICTIF – … » : un StartsWith sur le n° les aurait perdues. ProjOuvrir relit
+    donc comme ProjetsCharger (journal trié par ID, justificatifs filtrés par type), marque la lecture partielle au-delà de
+    ProjLimiteLignes, puis trie par projet en local (rounds/T21/F/t21_a.py, commit 94c5ade). Les 8 avertissements d'appel
+    étaient périmés : réévalués (espace tapé puis effacé, texte inchangé).
+  - Accessibilité : 5 « étiquette manquante » périmées (texte jamais vide), réévaluées de la même façon ; 10 Label cachés
+    (6 déclencheurs appelés par Select, 3 étiquettes de calcul pmj_lblCalc*, uti_btnGo) : TabIndex 0 et cadre de focus 2,
+    DisplayMode inchangé (passe finale de t25_assemble.py, commit a56714e ; posés à la main dans Studio, mêmes valeurs).
+  - Performances : pmj_txtDateF DelayOutput = true (commit bac0237 ; posé à la main dans Studio).
+- Vérificateur final : formules 0, runtime 0, accessibilité 0, sources 0, performances 23 (avertissements) :
+  6 collections « jamais mises à jour » (FilCharger, LocJournalCharger, eta_btnUtil, rel_btnEcrire, Scr_Bordereau),
+  9 écrans « trop de contrôles », 8 ForAll qui écrivent (journal ligne par ligne, voulu). Laissés : décision d'Anand.
+- Aperçu (lecture seule) : Garde « PRÊT » ; Locaux -> pôles -> Pôle hospitalier (clic sur ligne OK) -> Constantinople ->
+  coupe -> case T N00 -> Locaux de l'étage (209 locaux, 3 s) -> N01 (206, noms) ; tableau de bord des locaux, onglet Risques
+  conservé après « Ouvrir la coupe » puis « Tableau de bord » ; Projets (119) -> « Aller à » 000021 ouvre le projet.
+  Aucun bandeau d'erreur. Visible : cadre de focus turquoise sur la ligne d'étage cliquée (effet de la règle « focus visible »).
+- colErreurs pleine (50, plafond) : les 33 lignes historiques + 17 lignes à 12:34 (*_lblIndice.Color de chaque écran,
+  écran actif Scr_ProjParam), pendant le collage (App.Formulas neuf, écrans anciens). Pas de nouvelle ligne possible au-delà
+  de 50 ; le bandeau d'App.OnError, lui, n'est pas plafonné et n'est jamais apparu.
+- Constat SharePoint (lecture REST) : « Exports MIHA » ID 5 « MIHA_Technique_TotauxBU.xlsx » a le type « Justificatif »
+  sans projet ; il n'apparaît dans aucun projet. Non modifié.

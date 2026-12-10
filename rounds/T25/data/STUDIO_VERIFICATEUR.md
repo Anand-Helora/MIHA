@@ -66,3 +66,13 @@ App.OnError n'est PAS dans le dépôt : posé à la main dans Studio (à relever
   ltb_rectServCote.Width, ltb_rectServA2.X (écran actif noté Scr_FicheInfl ou Scr_LocauxTB : l'éditeur évalue tous les écrans).
   Code actuel (rounds/T25/app/screens/Scr_LocauxTB.yaml) : ces quatre formules sont gardées par Max(…, 1) (correctif de ~07 h 50).
 - Aucune ligne après 07:50 : pas d'erreur d'exécution nouvelle depuis. À confirmer par un parcours complet en aperçu.
+
+## Relevé final du 10/12/2026 ~14 h 40 (appli T25 collée)
+- Formules 0, Runtime 0, Accessibilité 0, Source de données 0.
+- Performances 23 avertissements : collection initialisée mais jamais mise à jour 6 (App.FilCharger, App.LocJournalCharger x2,
+  eta_btnUtil, rel_btnEcrire, Scr_Bordereau) ; trop de contrôles sur un écran 9 ; modifier une collection ou une source dans
+  ForAll 8 (loc_lblRejouer, uti_btnGo, inf_lblRejouer, inf_lblNormales, rel_btnEcrire, Scr_Bordereau, pmj_btnRejouer,
+  pmj_btnEnregistrer).
+- Leçon : après un collage, Studio garde des avertissements périmés (délégation d'un appel d'UDF, étiquette « manquante ») ;
+  Revérifier ne suffit pas, il faut réévaluer la formule (taper un espace puis l'effacer dans la barre de formule : toutes les
+  formules de l'écran sont reliées à nouveau pour la délégation, une seule pour l'étiquette).
