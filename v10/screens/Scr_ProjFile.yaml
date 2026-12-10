@@ -2104,7 +2104,7 @@ Screens:
           Variant: Vertical
           Properties:
             Items: |-
-              =With({b: Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), nc: (!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle))}, Ungroup(Table({T: Table({Site: "", Bassin: "", Lib: LookUp(ProjTableau, Type = "total", Nom), N: If(nc, "n. c.", "" & CountRows(b)), Niv: 0})}, {T: ForAll(Filter(ProjTableau, Type <> "total") As l, {Site: If(l.Type = "site", l.Code, ""), Bassin: If(l.Type = "bassin", l.Code, ""), Lib: If(l.Type = "site", PlaSite(l.Code), l.Nom), N: If(nc, "n. c.", "" & If(l.Type = "site", CountIf(b, Site = l.Code), CountIf(b, Bassin = l.Code))), Niv: If(l.Retrait, 1, 0)})}), "T"))
+              =With({b: Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), nc: (!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle))}, Ungroup(Table({T: Table({Site: "", Bassin: "", Lib: LookUp(ProjTableau, Type = "total", Nom), N: If(nc, "n. c.", "" & CountRows(b)), Niv: 0})}, {T: ForAll(Filter(ProjTableau, Type <> "total") As l, {Site: If(l.Type = "site", l.Code, ""), Bassin: If(l.Type = "bassin", l.Code, ""), Lib: If(l.Type = "site", PlaSite(l.Code), l.Nom), N: If(nc, "n. c.", "" & If(l.Type = "site", CountIf(b, Site = l.Code), CountIf(b, Bassin = l.Code))), Niv: If(l.Retrait, 1, 0)})}), T))
             X: =859
             Y: =158
             Width: =260
@@ -2176,7 +2176,7 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =Set(gProj, Patch(gProj, {Site: ThisItem.Site, Bassin: ThisItem.Bassin})); UpdateContext({locFilPerim: false}); SetFocus(fil_btnPerim)
+                    =Set(gProj, Patch(gProj, {Site: ThisItem.Site, Bassin: ThisItem.Bassin})); UpdateContext({locFilPerim: false})
                   AccessibleLabel: |-
                     =ThisItem.Lib & ", " & Substitute(ThisItem.N, "n. c.", "non calculé") & " projets en cours" & If(Coalesce(gProj.Site, "") = ThisItem.Site && Coalesce(gProj.Bassin, "") = ThisItem.Bassin, ", choix actuel", "")
                   TabIndex: =0

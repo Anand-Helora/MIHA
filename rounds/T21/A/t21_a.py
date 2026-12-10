@@ -1021,7 +1021,7 @@ def _vue():
     ch += [
         {f'{P}_lblVuRap': lbl(rap, x0 + 18, y0 + 192, PW - 36, 22, 10, '=gPal.Encre', Wrap='=false', Visible=v)},
         {f'{P}_lblVuSig': lbl(sig, x0 + 18, y0 + 212, PW - 36, 20, 10, '=gPal.Alerte', '=FontWeight.Semibold', Wrap='=false', Visible=v,
-                              Tooltip=sig[1:])},
+                              Tooltip=sig)},
     ]
     # onglets
     nj = f'CountIf(colProjJournal, ProjetId = {PJ}.ID && !Fictif)'
@@ -1600,7 +1600,7 @@ def scr_projets():
     ch += statut(P, 32, 128) + T20.entete_module(P, fil) + T20.rail_module(P, 'Scr_Projets')
     vis = T.ecran_vis('Set(gRail, false)',
                       'UpdateContext({locExport: false, locMesure: Coalesce(locMesure, "engage"), '
-                      'locOnglet: Coalesce(locOnglet, "journal"), locFictif: false})',
+                      'locOnglet: Coalesce(locOnglet, "journal"), locFictif: false, locMsgErr: Coalesce(locMsgErr, false)})',
                       'ProjetsCharger(false)', 'Set(gProj, Patch(gProj, {Vue: "pilotage"}))', 'ProjExportLire()',
                       f'If(!IsBlank(locProjet), With({{p: {PJ}}}, If(IsBlank(p), false, ProjOuvrir(p.ID))))')
     ecran = T20._voile('Scr_Projets', P, {'Properties': {'Fill': '=gPal.Fond', 'OnVisible': vis,

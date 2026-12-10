@@ -86,3 +86,15 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
   Atlas, File ; Maj perdu. **Enregistré 02 h 56** (Ctrl+S). Scr_ProjMaj recollé (session neuve : rapide), **enregistré
   02 h 59**. Ancien Scr_Projets supprimé, nouveau Scr_Projets en cours de collage. Note pour T22 : la file de travail
   (galerie ForAll/Sequence/Index sur colProj) est lourde à analyser — à mesurer en lecture.
+- 03 h 30 : lot 2 entièrement collé. Défauts trouvés par Studio et corrigés à la source (générateurs F/ et A/ ou B/, v10
+  régénéré, essais A et B OK) puis dans Studio :
+  1. Scr_Projets, prj_lblVuSig.Tooltip sans « = » (collage YAML refusé, PA1001) → `Tooltip=sig`.
+  2. Ungroup(…, "T") : Studio exige un identificateur → `Ungroup(…, T)` (5 formules, Planning et File) ; essai_b apprend la
+     forme identificateur et refuse désormais la chaîne.
+  3. SetFocus(pla_btnPerim) / SetFocus(fil_btnPerim) : un Rectangle ne reçoit pas le focus → SetFocus retiré (test B3 adapté).
+  4. locMsgErr inconnu sur Scr_Projets (posé seulement par Navigate depuis Scr_ProjMaj) → initialisé dans OnVisible
+     (`locMsgErr: Coalesce(locMsgErr, false)`).
+  Textes de Scr_ProjParam remplacés (2). Vérificateur : **0 erreur**, 62 avertissements (50 anciens + 12 délégation :
+  App.Formulas 4, Scr_ProjMaj 4, Scr_Projets 4 — à revoir en T22 : le journal peut dépasser 2000 lignes). **Enregistré 03 h 29.**
+  Leçon : « Remplacer » du panneau de recherche échoue (0 instance, et une formule vidée) quand le texte cherché contient
+  « ;; » : utiliser la barre de formule (presse-papiers) pour ces cas.

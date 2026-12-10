@@ -208,6 +208,12 @@ class RT(pfx.Runtime):
                 raise pfx.Err('SetFocus hors comportement')
             s.focus = args[0][1] if args[0][0] == 'id' else str(args[0])
             return True
+        if f == 'Ungroup' and len(args) == 2 and args[1][0] == 'id':
+            # Power Fx actuel : la colonne d'Ungroup est un identificateur (une chaîne est refusée par Studio)
+            t = pfx.table_de(s.eval(args[0], cx))
+            return [dict(r) for g in t for r in pfx.table_de(g[args[1][1]])]
+        if f == 'Ungroup' and len(args) == 2 and args[1][0] == 'str':
+            raise pfx.Err('Ungroup : la colonne doit être un identificateur, pas une chaîne (refusé par Studio)')
         if f == 'Navigate':
             if not cx.comport:
                 raise pfx.Err('Navigate hors comportement')
@@ -984,7 +990,7 @@ def simulation(en, ecr, A, doit):
     ok(pfx.texte(rt.prop(rt.ctls['pla_btnPerim'], 'AccessibleLabel')).endswith('liste ouverte : choisir une ligne, ou appuyer ici pour la fermer'),
        'liste « Hôpital » : état ouvert annoncé (B3)')
     E.clic('pla_btnPerimL', E.ligne('pla_galPerim', Site='KEN'))
-    ok(rt.glob['gProj']['Site'] == 'KEN' and not E.vis('pla_galPerim') and rt.focus == 'pla_btnPerim', 'Kennedy choisi, liste fermée, focus rendu (B3)')
+    ok(rt.glob['gProj']['Site'] == 'KEN' and not E.vis('pla_galPerim'), 'Kennedy choisi, liste fermée (B3 ; pas de SetFocus : un Rectangle ne reçoit pas le focus dans Studio)')
     ok(E.txt('pla_lblSous') == sous_att(EN.replace('Phase)', 'Phase) && Site = "KEN"')), f'Kennedy : {E.txt("pla_lblSous")}')
     ok([E.txt(f'pla_lblFil{i}') for i in range(3)][-1:] == ['Kennedy'] if 'pla_lblFil2' in rt.ctls else True, 'fil d\'Ariane : Kennedy')
     att = tuiles_attendues(LP, site='KEN', mois_clo=12)

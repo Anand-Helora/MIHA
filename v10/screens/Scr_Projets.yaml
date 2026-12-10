@@ -3,7 +3,7 @@ Screens:
     Properties:
       Fill: =gPal.Fond
       OnVisible: |-
-        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); UpdateContext({locExport: false, locMesure: Coalesce(locMesure, "engage"), locOnglet: Coalesce(locOnglet, "journal"), locFictif: false}); ProjetsCharger(false); Set(gProj, Patch(gProj, {Vue: "pilotage"})); ProjExportLire(); If(!IsBlank(locProjet), With({p: LookUp(colProj, Num = locProjet)}, If(IsBlank(p), false, ProjOuvrir(p.ID))))
+        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); UpdateContext({locExport: false, locMesure: Coalesce(locMesure, "engage"), locOnglet: Coalesce(locOnglet, "journal"), locFictif: false, locMsgErr: Coalesce(locMsgErr, false)}); ProjetsCharger(false); Set(gProj, Patch(gProj, {Vue: "pilotage"})); ProjExportLire(); If(!IsBlank(locProjet), With({p: LookUp(colProj, Num = locProjet)}, If(IsBlank(p), false, ProjOuvrir(p.ID))))
       OnHidden: |-
         =UpdateContext({locProjet: "", locRetour: "", locExport: false, locMsg: ""})
     Children:
@@ -2901,7 +2901,7 @@ Screens:
             Visible: |-
               =gProjEtat = "pret" && !IsBlank(locProjet) && !IsBlank(LookUp(colProj, Num = locProjet).Num)
             Tooltip: |-
-              With({p: LookUp(colProj, Num = locProjet)}, Concat(Filter(ProjRegles, ProjRegle(Lettre, p)), Lettre & " · " & Titre & " : " & ProjRegleMotif(Lettre, p), "   ") & If(IsBlank(ProjRegleNc()), "", "   " & ProjRegleNc() & " : non calculé (réglage illisible)"))
+              =With({p: LookUp(colProj, Num = locProjet)}, Concat(Filter(ProjRegles, ProjRegle(Lettre, p)), Lettre & " · " & Titre & " : " & ProjRegleMotif(Lettre, p), "   ") & If(IsBlank(ProjRegleNc()), "", "   " & ProjRegleNc() & " : non calculé (réglage illisible)"))
       - prj_imgVuOjournal:
           Control: Image@2.2.3
           Properties:

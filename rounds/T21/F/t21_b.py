@@ -217,7 +217,7 @@ def perimetre(P, var):
              '{T: ForAll(Filter(ProjTableau, Type <> "total") As l, {Site: If(l.Type = "site", l.Code, ""), Bassin: If(l.Type = "bassin", l.Code, ""), '
              'Lib: If(l.Type = "site", PlaSite(l.Code), l.Nom), N: If(nc, "n. c.", "" & If(l.Type = "site", CountIf(b, Site = l.Code), '
              'CountIf(b, Bassin = l.Code))), '
-             'Niv: If(l.Retrait, 1, 0)})}), "T"))')
+             'Niv: If(l.Retrait, 1, 0)})}), T))')
     sel = 'Coalesce(gProj.Site, "") = ThisItem.Site && Coalesce(gProj.Bassin, "") = ThisItem.Bassin'
     principal = [
         {f'{P}_rectPerimSep': rect(788, YR + 5, 1, 20, '=gPal.Trait', Visible=f'={PRET}')},
@@ -231,7 +231,7 @@ def perimetre(P, var):
     ]
     tpl = [
         {f'{P}_btnPerimL': bouton(0, 0, 260, 30, f'=Set(gProj, Patch(gProj, {{Site: ThisItem.Site, Bassin: ThisItem.Bassin}})); '
-                                                 f'UpdateContext({{{var}: false}}); SetFocus({P}_btnPerim)',
+                                                 f'UpdateContext({{{var}: false}})',
                                   f'=ThisItem.Lib & ", " & Substitute(ThisItem.N, "n. c.", "non calculé") & " projets en cours" & '
                                   f'If({sel}, ", choix actuel", "")')},
         {f'{P}_lblPerimL': lbl('=ThisItem.Lib', '12 + ThisItem.Niv * 14', 0, 180, 30, 11, '=gPal.Encre',
@@ -528,7 +528,7 @@ def _base_planning():
            'Clo: %s, Dep: %s}')
     g = f'If(locPlaGrp = "hop", {ORDRE_SITE.format(s="p.Site")}, PlaEchGroupe({k}))'
     return (f'Ungroup(Table({{T: ForAll({datees} As p, {rec % (k, f"PlaEchGroupe({k})", g, "false", "ProjFinDepassee(p)")})}}, '
-            f'{{T: ForAll({clo} As p, {rec % ("99999", "99999", "99999", "true", "false")})}}), "T")')
+            f'{{T: ForAll({clo} As p, {rec % ("99999", "99999", "99999", "true", "false")})}}), T)')
 
 
 ITEMS_PLA = (
@@ -537,7 +537,7 @@ ITEMS_PLA = (
     'With({d0: PlaD0(Min(v, Debut), auj, mh), d1: PlaD1(With({a: Max(v, Fin), c: Max(v, Debut)}, If(IsBlank(a), c, IsBlank(c) || a > c, '
     'a, c)), auj)}, '
     'ForAll(SortByColumns(Ungroup(Table({T: ForAll(Distinct(v, G) As g, Patch(First(Filter(v, G = g.Value)), {E: 0, '
-    'N: CountRows(Filter(v, G = g.Value))}))}, {T: v}), "T"), "G", SortOrder.Ascending, "E", SortOrder.Ascending, "K", SortOrder.Ascending, '
+    'N: CountRows(Filter(v, G = g.Value))}))}, {T: v}), T), "G", SortOrder.Ascending, "E", SortOrder.Ascending, "K", SortOrder.Ascending, '
     '"Fin", SortOrder.Ascending, "Debut", SortOrder.Ascending, "Num", SortOrder.Ascending) As r, Patch(r, {D0: d0, D1: d1, Auj: auj}))))))')
 
 ITEMS_TUILES = (
@@ -547,7 +547,7 @@ ITEMS_TUILES = (
     f'{{T: Table({{K: 999999, O: 99998.5, N: CountRows({perim(extra="IsBlank(Debut)")}), S: 0, D: 0}})}}, '
     f'{{T: Filter(Table({{K: 99999, O: 99999, N: If(IsBlank(mc), Blank(), CountRows(Filter({CLO_TOUS}, !IsBlank(Fin) && '
     f'Fin >= DateAdd(auj, -mc, TimeUnit.Months)))), S: CountRows({CLO_TOUS}), D: CountRows(Filter({CLO_TOUS}, !IsBlank(Fin)))}}), {SANS_FILTRE_CLO})}}'
-    '), "T"), "O", SortOrder.Ascending)))')
+    '), T), "O", SortOrder.Ascending)))')
 
 
 def _tuiles(P):
