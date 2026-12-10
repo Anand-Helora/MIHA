@@ -206,12 +206,15 @@ def main():
     E.clic('ltb_btnSite', E.ligne('ltb_galSites', Site='CHJ'))
     doit(E.f('LtbNiveau()') == 'site' and E.rt.glob['gLocNav']['Vue'] == 'lieux', 'clic sur Jolimont : ses blocs')
     a = E.ligne('ltb_galLieux', Bloc='A')
-    E.clic('ltb_btnLieu', a)
-    nav = E.rt.glob['gNav']
-    doit(E.rt.nav[-1] == 'Scr_Coupe' and nav['Site'] == 'CHJ' and nav['Bloc'] == 'A' and nav['Pole'] == 'PO1' and nav['Metier'] == 'locaux'
-         and nav['Etage'] == 'N00', f'clic sur le bloc A : coupe de Jolimont, bloc A, étage N00 (gNav {nav}, {E.rt.nav[-1:]})')
     E.clic('ltb_btnLieuEt', a)
-    doit(E.f('LtbNiveau()') == 'bloc' and E.rt.glob['gLocNav']['Bloc'] == 'A', '« Étages » du bloc A : niveau bloc')
+    nav = E.rt.glob['gNav']
+    doit(E.rt.nav[-1:] == ['Scr_Coupe'] and nav['Site'] == 'CHJ' and nav['Bloc'] == 'A' and nav['Pole'] == 'PO1' and nav['Metier'] == 'locaux'
+         and nav['Etage'] == 'N00' and E.rt.glob.get('gLtbDepuisTB') is True,
+         f'lien « Coupe » du bloc A : coupe de Jolimont, bloc A, étage N00, retour permis (gNav {nav}, {E.rt.nav[-1:]})')
+    n0 = len(E.rt.nav)
+    E.clic('ltb_btnLieu', a)
+    doit(E.f('LtbNiveau()') == 'bloc' and E.rt.glob['gLocNav']['Bloc'] == 'A' and len(E.rt.nav) == n0,
+         'clic sur la ligne du bloc A : ses étages, sans quitter le tableau')
     et = E.rt.items(E.rt.ctls['ltb_galLieux'])
     doit(len(et) == 12 and all(r['Niveau'] == 'etage' for r in et), f'étages du bloc A : 12 lignes ({len(et)})')
     E.clic('ltb_btnLieu', et[0])
@@ -231,8 +234,10 @@ def main():
     P.rt.glob['gNav'] = P.f('Patch(NavVide(), {Metier: "locaux"})')
     P.ouvre('Scr_Pole')
     doit(P.rt.prop(P.rt.ctls['pol_btnTdb'], 'Visible') is True, 'tuile active pour le métier Locaux')
+    P.rt.glob['gLocNav'] = {'Site': 'CHJ', 'Bloc': 'A', 'Vue': 'risques'}
     P.clic('pol_btnTdb')
-    doit(P.rt.nav[-1] == 'Scr_LocauxTB' and P.rt.glob['gLocNav'] == {'Site': '', 'Bloc': '', 'Vue': ''}, 'tuile : Scr_LocauxTB, groupe')
+    doit(P.rt.nav[-1] == 'Scr_LocauxTB' and P.rt.glob['gLocNav'] == {'Site': 'CHJ', 'Bloc': 'A', 'Vue': 'risques'},
+         'tuile : Scr_LocauxTB, à la dernière place (gLocNav gardé)')
     P.rt.glob['gNav'] = P.f('Patch(NavVide(), {Metier: "incendie"})')
     P.rt.invalide()
     doit(P.rt.prop(P.rt.ctls['pol_btnTdb'], 'Visible') is False and pfx.texte(P.rt.prop(P.rt.ctls['pol_lblTdbPrep'], 'Text')) == 'En préparation',
@@ -259,7 +264,7 @@ def main():
     # M1-R7 : réponses « à confirmer » séparées
     E.clic('ltb_btnOng', E.ligne('ltb_galOng', Cle='risques'))
     pd = E.ligne('ltb_galRisq', Cle='dangereux')
-    doit((tx(E, 'ltb_lblRisqC', pd), tx(E, 'ltb_lblRisqAC', pd)) == ('1 sur 1', '+ 382 à confirmer'),
+    doit((tx(E, 'ltb_lblRisqC', pd), tx(E, 'ltb_lblRisqAC', pd)) == ('1 Oui sur 1 réponse', '+ 382 à confirmer'),
          f'groupe, produits dangereux : « 1 sur 1 » puis « + 382 à confirmer » ({tx(E, "ltb_lblRisqC", pd)!r}, {tx(E, "ltb_lblRisqAC", pd)!r})')
     # M1-R6 : du compte au lieu
     E.clic('ltb_btnRisq', E.ligne('ltb_galRisq', Cle='amiante'))
@@ -276,15 +281,15 @@ def main():
     E.clic('ltb_btnSite', E.ligne('ltb_galSites', Site='CON'))
     E.clic('ltb_btnOng', E.ligne('ltb_galOng', Cle='lieux'))
     t_ = E.ligne('ltb_galLieux', Bloc='T')
-    doit(tx(E, 'ltb_lblLieuM2', t_) == 'non renseignée' and vu(E, 'ltb_lblLieuPctC', t_) and tx(E, 'ltb_lblLieuPd', t_) == '82'
+    doit(tx(E, 'ltb_lblLieuM2', t_) == 'non renseignée' and vu(E, 'ltb_lblLieuPctC', t_) and tx(E, 'ltb_lblLieuPd', t_) == '82 locaux'
          and tx(E, 'ltb_lblLieuPdC', t_) == 'à confirmer', 'CON/T : « non renseignée », remplissage « à confirmer », « 82 » puis « à confirmer »')
     doit(vu(E, 'ltb_lblConst') and tx(E, 'ltb_lblConst').startswith('Constat du 10/12/2026'), 'CON : constat daté en pied des blocs (M1-R9)')
     # M2-P4 : chantier
     E.clic('ltb_btnTot')
     E.clic('ltb_btnOng', E.ligne('ltb_galOng', Cle='corriger'))
     ch_ = {(r['Site'], r['Bloc']): tx(E, 'ltb_lblCorChantier', r) for r in E.rt.items(E.rt.ctls['ltb_galCor'])}
-    doit(len(ch_) == 38 and ch_[('CON', 'T')] == 'métré, et réponses à confirmer' and ch_[('CHW', 'C')] == 'inventaire entier (aucun champ)'
-         and ch_[('CHJ', 'N')] == 'métré', 'À corriger : 38 blocs, chantier sous le lieu')
+    doit(len(ch_) == 38 and ch_[('CON', 'T')] == 'à mesurer, réponses à confirmer' and ch_[('CHW', 'C')] == 'fiches entières à remplir'
+         and ch_[('CHJ', 'N')] == 'surfaces à mesurer', 'À corriger : 38 blocs, chantier sous le lieu')
     doit(tx(E, 'ltb_lblCorPied').startswith('38 blocs') and 'faire défiler' in tx(E, 'ltb_lblCorPied'), 'À corriger : « 38 blocs … faire défiler »')
     # M2-P8 : étages des blocs habités
     E.clic('ltb_btnSite', E.ligne('ltb_galSites', Site='KEN'))

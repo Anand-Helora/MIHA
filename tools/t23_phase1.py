@@ -14,7 +14,7 @@ for s in ['Scr_Pole']:
     shutil.copy(f'{S}/screens/{s}.yaml', f'{D}/screens/{s}.yaml')
 
 # Retour au tableau de bord sur la coupe (Anand, 10/12 08 h 30 : « Oui, sur la coupe ») : même cadre que « Carte d'identité »,
-# à sa gauche ; visible si l'on vient du tableau (gLocDepuisTB, posé par le tableau avant Navigate(Scr_Coupe)) et pour le même site.
+# à sa gauche ; visible si l'on vient du tableau (gLtbDepuisTB, posé par le tableau avant Navigate(Scr_Coupe)) et pour le même site.
 RETOUR = '''      - cou_fondTdb:
           Control: Rectangle@2.3.0
           Properties:
@@ -25,7 +25,7 @@ RETOUR = '''      - cou_fondTdb:
             Fill: =gPal.Transparent
             BorderColor: =gPal.Bouton
             BorderThickness: =1
-            Visible: =gLocDepuisTB && gNav.Site = gLocNav.Site
+            Visible: =gLtbDepuisTB && gNav.Site = gLocNav.Site
       - cou_imgTdb:
           Control: Image@2.2.3
           Properties:
@@ -36,7 +36,7 @@ RETOUR = '''      - cou_fondTdb:
             Width: =20
             Height: =20
             ImagePosition: =ImagePosition.Fit
-            Visible: =gLocDepuisTB && gNav.Site = gLocNav.Site
+            Visible: =gLtbDepuisTB && gNav.Site = gLocNav.Site
       - cou_lblTdb:
           Control: Label@2.5.1
           Properties:
@@ -51,7 +51,7 @@ RETOUR = '''      - cou_fondTdb:
             Size: =11
             Color: =gPal.Encre
             PaddingLeft: =0
-            Visible: =gLocDepuisTB && gNav.Site = gLocNav.Site
+            Visible: =gLtbDepuisTB && gNav.Site = gLocNav.Site
       - cou_btnTdb:
           Control: Rectangle@2.3.0
           Properties:
@@ -65,12 +65,12 @@ RETOUR = '''      - cou_fondTdb:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
-              =Set(gLocDepuisTB, false); Set(gMsg, ""); Navigate(Scr_LocauxTB, ScreenTransition.None)
+              =Set(gLtbDepuisTB, false); Set(gMsg, ""); Navigate(Scr_LocauxTB, ScreenTransition.None)
             AccessibleLabel: |-
               ="Retour au tableau de bord des locaux, à la même place"
             TabIndex: =0
             BorderThickness: =0
-            Visible: =gLocDepuisTB && gNav.Site = gLocNav.Site
+            Visible: =gLtbDepuisTB && gNav.Site = gLocNav.Site
 '''
 cou = open(f'{S}/screens/Scr_Coupe.yaml', encoding='utf-8').read()
 ancre = '      - cou_rectAside:\n'

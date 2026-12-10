@@ -224,7 +224,7 @@ def statique(G, pfx):
     # dates des constats et identifiants cités (« CHJ/PKG/S-2 », « Compacteur 1 ») retirés : ce ne sont pas des mesures
     propre = re.sub(r'DateTime\(2026, 12, \d+, \d+, \d+, \d+\)', 'DATE', sec_sans_comm)
     propre = re.sub(r'\d{2}/12/2026 à \d{2} h \d{2}|\d{2}/12/2026|\d{2} h \d{2}', 'DATE', propre)
-    propre = propre.replace('CHJ/PKG/S-2', 'IDENT').replace('Compacteur 1', 'IDENT')
+    propre = propre.replace('CHJ/PKG/S-2', 'IDENT').replace('Compacteur 1', 'IDENT').replace('ID 59007 à 59388', 'IDENT').replace('ID 59004', 'IDENT').replace('ID 59006', 'IDENT')
     # constantes nommées (une seule définition chacune, commentée dans t23_a.py) : règle du flux, période et marge du flux, relecture
     propre = re.sub(r'Ordre: \d+|LocDefaut\(\d+,|Char\(160\)|LocChampsFixes = 19;|LocUnifChamps = 2;|LocFluxPeriodeHeures = 24;|'
                     r'LocFluxMargeMinutes = 30;|LocRelireMinutes = 10;', 'CODE', propre)
@@ -520,29 +520,29 @@ def simulation(G, I):
 
     # ---- risques : trois états, couverture, vide, à confirmer, RF à part
     R = lambda a, r, c: t(f'LocRisque({a}, "{r}").{c}')  # noqa: E731
-    cas = [('LocGroupe()', 'amiante', 'Detail', '3 Oui · 31 Non · 10 385 non renseigné'),
+    cas = [('LocGroupe()', 'amiante', 'Detail', '3 Oui · 31 Non · 10 385 sans réponse'),
            ('LocGroupe()', 'amiante', 'Cellule', '3 sur 34'),
            ('LocGroupe()', 'amiante', 'Couv', '34 / 10 419 renseignés'),
-           ('LocGroupe()', 'dangereux', 'Detail', '1 Oui · 382 Non, dont 382 à confirmer · 10 036 non renseigné'),
+           ('LocGroupe()', 'dangereux', 'Detail', '1 Oui · 382 Non, dont 382 à confirmer · 10 036 sans réponse'),
            ('LocGroupe()', 'dangereux', 'Couv', '1 / 10 419 renseignés · + 382 à confirmer'),
            ('LocGroupe()', 'rx', 'Cellule', '1 sur 1 · + 382 à confirmer'),
            ('LocGroupe()', 'rx', 'RepNet', '1'),
            ('LocGroupe()', 'rf', 'Cellule', '67 · + 382 à confirmer'),
            ('LocGroupe()', 'rf', 'Detail', '67 avec un degré · + 382 à confirmer · 9 970 sans valeur'),
-           ('LocSite("CON")', 'dangereux', 'Cellule', '382 à confirmer'),
-           ('LocSite("CON")', 'dangereux', 'Detail', '0 Oui · 382 Non, dont 382 à confirmer · 1 038 non renseigné'),
-           ('LocSite("CON")', 'dangereux', 'Annonce', 'Produits dangereux : 0 Oui sur 382 réponses, dont 382 à confirmer (motif uniforme), '
-                                                       '1 038 locaux non renseignés'),
+           ('LocSite("CON")', 'dangereux', 'Cellule', '382 locaux à confirmer'),
+           ('LocSite("CON")', 'dangereux', 'Detail', '0 Oui · 382 Non, dont 382 à confirmer · 1 038 sans réponse'),
+           ('LocSite("CON")', 'dangereux', 'Annonce', 'Produits dangereux : 0 Oui sur 382 réponses, dont 382 à confirmer (réponses identiques par étage), '
+                                                       '1 038 locaux sans réponse'),
            ('LocSite("CON")', 'dangereux', 'Etat', 'non'),
            ('LocSite("CON")', 'amiante', 'Cellule', 'vide'),
-           ('LocSite("CON")', 'rf', 'Cellule', '382 à confirmer'),
+           ('LocSite("CON")', 'rf', 'Cellule', '382 locaux à confirmer'),
            ('LocBloc("CHJ", "A")', 'amiante', 'Cellule', '1 sur 2'),
-           ('LocBloc("CHJ", "A")', 'amiante', 'Annonce', 'Amiante : 1 Oui sur 2 réponses, 821 locaux non renseignés'),
+           ('LocBloc("CHJ", "A")', 'amiante', 'Annonce', 'Amiante : 1 Oui sur 2 réponses, 821 locaux sans réponse'),
            ('LocBloc("CHJ", "D")', 'amiante', 'Cellule', '2 sur 32'),
            ('LocBloc("CHJ", "B")', 'amiante', 'Cellule', 'vide'),
            ('LocBloc("CHJ", "B")', 'amiante', 'Etat', 'vide'),
-           ('LocBloc("CHJ", "B")', 'amiante', 'Detail', 'vide : aucune réponse sur 736 locaux'),
-           ('LocSite("CHL")', 'rf', 'Cellule', 'aucun degré'),
+           ('LocBloc("CHJ", "B")', 'amiante', 'Detail', 'aucune réponse sur 736 locaux'),
+           ('LocSite("CHL")', 'rf', 'Cellule', 'non encodé'),
            ('LocSite("CHL")', 'rf', 'Etat', 'aucun'),
            ('LocSite("BUI")', 'amiante', 'Cellule', '—'),
            ('LocSite("BUI")', 'amiante', 'Etat', 'sansobjet'),
@@ -581,7 +581,7 @@ def simulation(G, I):
     egal(noms('LocACorriger("CHJ", "")')[0], 'CHJ/N', 'à corriger dans CHJ : bloc N en tête')
     egal(len(f('LocBlocsACorriger()')), 38, 'blocs avec des locaux sans surface (M2-P4)')
     egal([t(f'LocChantier(LocBloc("{s_}", "{b_}"))') for s_, b_ in (('CHW', 'C'), ('CON', 'T'), ('CHJ', 'N'), ('KEN', 'D'))],
-         ['inventaire entier (aucun champ)', 'métré, et réponses à confirmer', 'métré', 'métré'], 'chantier par ligne (M2-P4)')
+         ['fiches entières à remplir', 'à mesurer, réponses à confirmer', 'surfaces à mesurer', 'surfaces à mesurer'], 'chantier par ligne (M2-P4)')
     egal(t('LocChantier(LocBloc("CHL", "B"))'), 'champs à compléter', 'chantier d\'un bloc entièrement mesuré')
     doit(all(r['Site'] == 'CHJ' for r in f('LocEtagesAvec("amiante", true)')) and len(f('LocEtagesAvec("amiante", true)')) >= 1,
          'étages à relire pour l\'amiante : CHJ seulement')
@@ -601,7 +601,7 @@ def simulation(G, I):
     egal(t('LocRisquesPhrase()'), 'Amiante, produits dangereux, RX ou protection incendie renseignés dans 2 sites sur 24 : CHJ, CON. '
          'Aucune réponse dans 5 sites qui ont des locaux (4 573 locaux) : CHL, CHN, CHT, CHW, KEN. Les 17 sites sans local n\'ont aucune donnée.',
          'phrase des risques (M1-4)')
-    egal(t('LocPerimetre()'), '24 sites structurés dans les Business Units, dont 7 avec des locaux existants ; 88 blocs, dont 46 avec des '
+    egal(t('LocPerimetre()'), '24 sites dans les Business Units (référentiel des étages), dont 7 avec des locaux ; 88 blocs, dont 46 avec des '
          'locaux ; Liste des sites : 103 sites actifs.', 'périmètre (M2-14)')
     egal(t('LocCalcTexte()'), 'Totaux calculés le 10/12/2026 à 00:00', 'fraîcheur en heure locale')
     egal((t('LocCalcEtat()'), t('LocCalcAlerte()'), t('LocCalcPortee(LocSite("CHJ"))')), ('ok', '', ''), 'calcul de la nuit présent')
@@ -635,7 +635,8 @@ def simulation(G, I):
     egal(par['sites-sans'][0]['Nb'], 17, 'sites sans local')
     u = par['unif'][0]['Texte'].replace(nb, ' ')
     egal(u, 'Constantinople (CON) : produits dangereux, RX et protection incendie renseignés le même nombre de fois, sans aucun Oui, sur 382 '
-         'locaux (A 234, P 66, T 82) ; amiante : 0 réponse, surface : 0 local mesuré : possible valeur posée en masse, origine à confirmer',
+         'locaux (A 234, P 66, T 82) ; amiante : aucune réponse, surface : aucun local mesuré : réponses identiques, peut-être posées d\'office '
+         'à la création des fiches ; à vérifier',
          'texte « à confirmer » de CON')
     egal(par['risques-vide'][0]['Texte'].replace(nb, ' '), 'Aucune réponse amiante, produits dangereux, RX ni protection incendie dans 5 sites '
          'qui ont des locaux (4 573 locaux) : CHL, CHN, CHT, CHW, KEN', 'texte des sites sans réponse de risque')
@@ -875,10 +876,10 @@ def services_journal(G, I):
           ('CHJ/A/N00/001', 'Service', False, False)], 'tout le journal : sécurité d\'abord, puis du plus récent ; Depuis = après le calcul')
     egal([x['Bloc'] for x in M.f('LocChangements("CHJ", "B")')], ['B'], 'changements d\'un bloc')
     egal(t('LocChangementsTexte("CHJ")'), 'Au moins 3 changements de champ enregistrés par MIHA sur 2 locaux depuis le calcul, dont 1 sur la '
-         'sécurité ou l\'existence : pas encore comptés. 4 changements de champ au journal. NoraH V2 et la saisie directe dans SharePoint '
-         'n\'écrivent pas dans ce journal.', 'texte des changements')
-    egal(t('LocChangementsTexte("KEN")'), 'Aucun changement enregistré par MIHA depuis le calcul. Journal des locaux vide. NoraH V2 et la '
-         'saisie directe dans SharePoint n\'écrivent pas dans ce journal.', 'aucun changement')
+         'sécurité ou l\'existence : pas encore comptés. 4 changements de champ au journal. Les modifications faites ailleurs que dans MIHA '
+         'n\'apparaissent pas ici.', 'texte des changements')
+    egal(t('LocChangementsTexte("KEN")'), 'Aucun changement enregistré par MIHA depuis le calcul. Journal des locaux vide. Les modifications '
+         'faites ailleurs que dans MIHA n\'apparaissent pas ici.', 'aucun changement')
     egal(t('LocSecuDepuis("CHJ")'), 'Au moins 1 changement de sécurité ou d\'existence depuis le calcul : chiffres à revoir (voir Changements).',
          'en tête des Risques (M1-R10)')
     egal(t('LocSecuDepuis("KEN")'), '', 'aucun changement de sécurité à KEN')

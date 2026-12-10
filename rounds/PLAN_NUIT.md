@@ -149,3 +149,4 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
 - Ouvert : bandeau « division par zéro » en choisissant Constantinople (Studio) ; cause non trouvée (interpréteur de C :
   aucune division sur CON) ; onglet Services ~1 min dans Studio. À revoir dans le lecteur publié.
 - E6 lancé : 3 profils (chef de service, responsable de site, BIM support) sur captures + code (rounds/T24/).
+- 10/12 ~08 h 45 : Scr_Coupe recollé (bouton « Tableau de bord » de retour), 0 erreur, enregistré.

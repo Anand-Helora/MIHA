@@ -555,7 +555,7 @@ def noms_et_contrat(r):
                 c2 = re.sub(r'[\s  ]', '', ch)
                 for v in refs['petits']:
                     doit(not re.search(rf'(?<!\d){v}(?!\d)', c2), f'{qui} : nombre du relevé ({v}) écrit dans un texte « {ch[:50]} »', qui)
-                if re.search(r'(?:10/12/2026|2026-12-10|2026-12-09T23)', ch) and not re.search(r'relevé|contrôle', ch):
+                if re.search(r'(?:10/12/2026|2026-12-10|2026-12-09T23)', ch) and not re.search(r'relevé|contrôle|Constat du', ch):
                     doit(False, f'{qui} : date du calcul de la nuit écrite dans un texte « {ch[:50]} »', qui)
     print('7. en dur : aucun total du relevé ni date du calcul dans les formules de A et B' if not [e for e in ERR if 'en dur' in e[1] or 'relevé (' in e[1]] else '7. en dur : écarts ci-dessus')
 

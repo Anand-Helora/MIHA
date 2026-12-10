@@ -115,6 +115,8 @@ LIRE_VUE = ('If(gLoc.Vue = "services" && gLocIdxEtat <> "pret", Set(gCharge, "Le
 RELIRE = 'Set(gCharge, "Lecture des totaux de la nuit…"); LocRelire(); Set(gCharge, "")'
 # constats datés du site affiché (contrat v3, §5 ; M1-R9) : en pied des blocs et des risques du site
 CONSTATS = 'Filter(colLocDefauts, Site = gLoc.Site && !IsBlank(Le))'
+# « Données à vérifier » (T24, R18, D9) : au groupe, tous les points ; sur un site ou un bloc, ceux du site et ceux de tout le groupe
+VERIF = 'Filter(colLocDefauts, IsBlank(gLoc.Site) || IsBlank(Site) || Site = gLoc.Site)'
 ALLER_BLOC = 'Set(gLoc, Patch(gLoc, {{Site: {s}, Bloc: {b}, Vue: LtbVueDe("bloc", gLoc.Vue)}})); UpdateContext({{locLtbPanneau: ""}})'
 
 
@@ -123,10 +125,10 @@ def vers_coupe(r='ThisItem', bloc=True):
     (N00 si le bloc le traverse, sinon le plus haut). Même gNav que Scr_Site (tools/miha.py, sit_btnTuile)."""
     if not bloc:
         return (f'Set(gNav, Patch(gNav, {{Metier: "locaux", Pole: {r}.Pole, Site: {r}.Site, SiteId: {r}.SiteId, Bloc: "", Etage: "", '
-                'Local: ""})); Set(gMsg, ""); Set(gLocDepuisTB, true); Navigate(Scr_Coupe, ScreenTransition.None)')
+                'Local: ""})); Set(gMsg, ""); Set(gLtbDepuisTB, true); Navigate(Scr_Coupe, ScreenTransition.None)')
     return (f'With({{b: LookUp(BlocsDe({r}.Pole, {r}.Site), Bloc = {r}.Bloc)}}, Set(gNav, Patch(gNav, {{Metier: "locaux", Pole: {r}.Pole, '
             f'Site: {r}.Site, SiteId: {r}.SiteId, Bloc: {r}.Bloc, Etage: If(IsBlank(b), "", b.RangMin <= 0 && b.RangMax >= 0, "N00", '
-            'CodeEtage(b.RangMax)), Local: ""})); Set(gMsg, ""); Set(gLocDepuisTB, true); Navigate(Scr_Coupe, ScreenTransition.None))')
+            'CodeEtage(b.RangMax)), Local: ""})); Set(gMsg, ""); Set(gLtbDepuisTB, true); Navigate(Scr_Coupe, ScreenTransition.None))')
 
 
 def vers_etage(r='ThisItem'):
@@ -135,7 +137,7 @@ def vers_etage(r='ThisItem'):
             f'Etage: {r}.Etage, Local: ""}})); Set(gMsg, ""); Navigate(Scr_Etage, ScreenTransition.None)')
 
 
-CLIC_LIEU = (f'=Switch(ThisItem.Niveau, "site", {aller_site("ThisItem.Site")}, "bloc", {vers_coupe()}, "etage", {vers_etage()})')
+CLIC_LIEU = (f'=Switch(ThisItem.Niveau, "site", {aller_site("ThisItem.Site")}, "bloc", {ALLER_BLOC.format(s="ThisItem.Site", b="ThisItem.Bloc")}, "etage", {vers_etage()})')
 
 
 # ====================================================================== App.Formulas (ajouts de B)
@@ -216,7 +218,8 @@ CHOIX_RAIL = 'Set(gRail, false); If(ThisItem.Cle = "projets", '
 CHOIX_RAIL_TB = ('Set(gRail, false); If(ThisItem.Cle = "tdblocaux", Set(gMsg, ""); Navigate(Scr_LocauxTB, ScreenTransition.None), '
                  'ThisItem.Cle = "projets", ')
 LOC = 'gNav.Metier = "locaux"'
-# sous-titre de la tuile : LocTuile() de A, lue dans colBU de la garde (sans LocCharger) ; vide si colBU est vide
+# sous-titre de la tuile : LocTuile() de A, chiffres de la dernière lecture du tableau ; vide avant la première ouverture (colBU de la
+# garde n'a pas les colonnes des totaux : CONSIGNE_TR T24, 08 h 18)
 TUILE_SOUS = 'If(IsBlank(LocTuile()), "Surfaces, remplissage, risques · tout le groupe", LocTuile())'
 TUILE = [  # (contrôle, propriété, valeur) ; seule la tuile change, et seulement pour le métier Locaux
     ('pol_rectTdb', 'BorderColor', f'=If({LOC}, gPal.AccentTexte, gPal.TraitFort)'),
@@ -264,9 +267,10 @@ def ecran(nom, yaml_txt):
             y = _prop(y, c, k, _nav(v))
         y = _insere_apres(y, 'pol_lblTdbPrep', [
             {'pol_imgTdbSuite': img('=IcoSvg("suivant", gPal.HxAccentTexte, false)', 1318, 710, 16, 16, Visible=f'={LOC}')},
-            {'pol_btnTdb': bouton(1062, 680, 284, 76, '=Set(gLoc, LocNav0()); Set(gMsg, ""); '
+            {'pol_btnTdb': bouton(1062, 680, 284, 76, '=Set(gMsg, ""); '
                                   'Navigate(Scr_LocauxTB, ScreenTransition.None)',
-                                  '="Tableau de bord des locaux, tout le groupe : " & ' + TUILE_SOUS,
+                                  '="Tableau de bord des locaux, " & If(IsBlank(gLoc.Site), "tout le groupe", "rouvert sur " & gLoc.Site & If(IsBlank(gLoc.Bloc), "", '
+                                  '" bloc " & gLoc.Bloc)) & " : " & ' + TUILE_SOUS,
                                   HoverFill=miha.SURVOL, PressedFill=miha.APPUI, Visible=f'={LOC}')}], _nav)
     return y
 
@@ -338,7 +342,7 @@ def haut():
         {f'{P}_imgAlerte': img('=IcoSvg("alerte", gPal.HxAlerte, false)', TX, 104, 14, 14, Visible='=' + alerte)},
         {f'{P}_lblSous': lbl(f'=If({GARDE}, LocStatut(), gLocEtat = "erreur", "Totaux de la nuit : lecture impossible", !({PRET}), '
                              '"Totaux de la nuit : lecture en cours…", !IsBlank(LocCalcAlerte()), LocCalcAlerte(), '
-                             'LocCalcTexte() & " par le flux de nuit · locaux « Existe = Oui » de HEL-ISE")',
+                             'LocCalcTexte() & " par le calcul automatique de la nuit · locaux existants de l\'inventaire (HEL-ISE)")',
                              f'If({alerte}, {TX + 20}, {TX})', 100, 960, f'If({GARDE}, 30, 22)', f'If({GARDE}, 9, 10)',
                              f'=If({alerte}, gPal.Alerte, gPal.Encre2)', Wrap=f'={GARDE}', VerticalAlign='=VerticalAlign.Top',
                              PaddingTop='=2', PaddingBottom='=0', Live='=Live.Polite')},
@@ -350,7 +354,7 @@ def haut():
     ] + lien('Relire', 1296, 102, 54, 20, '="Relire"', '=' + RELIRE,
              '="Relire la liste Helora - Business Units (totaux de la nuit) et le journal des locaux"', taille=9, align='Align.Right',
              Visible='=gLocEtat <> "lecture"')
-    nv = 'CountRows(colLocDefauts)'
+    nv = f'CountRows({VERIF})'
     ch += btn_cadre('Verifier', 1000, 62, 214, 36, f'="Données à vérifier" & If({LU}, "  " & {nv}, "")',
                     '=UpdateContext({locLtbPanneau: If(locLtbPanneau = "verifier", "", "verifier")})',
                     f'="Données à vérifier" & If({LU}, ", " & {nv} & " points", "") & If(locLtbPanneau = "verifier", ", ouvertes", "")',
@@ -448,7 +452,7 @@ def tableau():
                               PaddingTop='=0', PaddingBottom='=0', PaddingRight='=0')},
         {f'{P}_lblTabH3': lbl('="Surface connue" & Char(10) & "mesurés / locaux"', TX + xm, TY + 2, wm, 36, 9, '=gPal.Encre2', Align='=Align.Right',
                               PaddingTop='=0', PaddingBottom='=0', PaddingRight='=0')},
-        {f'{P}_lblTabH4': lbl('="Remplissage" & Char(10) & "champs r / a"', TX + xf, TY + 2, wf, 36, 9, '=gPal.Encre2',
+        {f'{P}_lblTabH4': lbl('="Remplissage" & Char(10) & "remplis / total"', TX + xf, TY + 2, wf, 36, 9, '=gPal.Encre2',
                               Align='=Align.Right', PaddingTop='=0', PaddingBottom='=0', PaddingRight='=0')},
         {f'{P}_rectTabSep': rect(TX, TY + 40, TW, 1, '=gPal.Trait')},
         gal(f'{P}_galSites', '=LocSitesAvec("")', TX, TY + 41, TW, f'Min(CountRows(Self.AllItems), 8) * {RH}', RH, tpl,
@@ -457,7 +461,7 @@ def tableau():
         {f'{P}_rectSansFond': rect(TX + 1, yf, TW - 2, 40, '=gPal.Inactif', Visible=f'={CHIF}')},
         {f'{P}_lblSans': lbl('=CountRows(LocSitesSans("")) & " sites sans local existant"', TX + 16, yf, 300, 22, 11, '=gPal.Encre',
                              '=FontWeight.Semibold', Wrap='=false', Visible=f'={CHIF}')},
-        {f'{P}_lblSansSous': lbl('="aucun local « Existe = Oui » dans HEL-ISE"', TX + 16, f'{yf} + 20', 340, 18, 9,
+        {f'{P}_lblSansSous': lbl('="aucun local existant dans l\'inventaire"', TX + 16, f'{yf} + 20', 340, 18, 9,
                                  '=gPal.Encre2', Wrap='=false', Visible=f'={CHIF}')},
         {f'{P}_lblSansVoir': lbl('=If(locLtbSans, "Masquer", "Afficher")', TX + TW - 96, yf, 80, 40, 10, '=gPal.AccentTexte', Underline='=true',
                                  Align='=Align.Right', Wrap='=false', PaddingRight='=0', Visible=f'={CHIF}')},
@@ -498,7 +502,7 @@ def panneau_haut():
            f'D: If({GARDE}, "lus à " & Text(gLocLu, "hh:mm") & " · relecture impossible", '
            'If(IsBlank(a.CalcMax), "", "à " & Text(a.CalcMax, "hh:mm") & " · ") & If(!IsBlank(LocCalcPortee(a)), If(LocNonCalc(a), '
            'LocPluriel(a.NonCalc, "étage non calculé", "étages non calculés"), "calcul plus ancien ici"), '
-           'Switch(e, "ok", "flux de nuit", "manque", "calcul manquant", "relire", "lecture à relire", "ecart", "dates mêlées", "aucune date"))), '
+           'Switch(e, "ok", "calcul de la nuit", "manque", "calcul manquant", "relire", "lecture à relire", "ecart", "dates mêlées", "aucune date"))), '
            f'Vide: IsBlank(a.CalcMax), Al: e <> "ok" || !IsBlank(LocCalcPortee(a)) || {GARDE}, Tip: ""}}))')
     tpl_kpi = [
         {f'{P}_rectKpiSep': rect(0, 10, 1, KH - 20, '=gPal.Trait')},
@@ -522,9 +526,10 @@ def panneau_haut():
     sous = (f'With({{a: {a}}}, Switch(a.Niveau, "groupe", LocNb(a.N) & " locaux existants · " & a.NbSitesAvec & " sites et " & a.NbBlocsAvec & '
             '" blocs avec des locaux · clic sur un site : ses blocs", '
             '"site", a.Site & If(a.SiteId = 0, " · hors Liste des sites", IsBlank(a.Ville), "", " · " & a.Ville) & '
-            '" · " & NomPole(a.Pole) & '
-            '" · " & a.NbBlocsAvec & " blocs avec des locaux sur " & a.NbBlocs & " dans les Business Units", '
-            '"Bloc " & a.Bloc & " · " & a.NbEtages & " étages dans les Business Units · clic sur un étage : l\'étage s\'ouvre"))')
+            '" · " & Coalesce(LookUp(colPoles, Title = a.Pole, Description), NomPole(a.Pole)) & '
+            '" · " & LocNb(a.NbBlocsAvec) & " sur " & LocPluriel(a.NbBlocs, "bloc", "blocs") & If(a.NbBlocsAvec > 1, " ont", " a") & '
+            '" des locaux", '
+            '"Bloc " & a.Bloc & " · " & a.NbEtages & " étages · clic sur un étage : l\'étage s\'ouvre"))')
     haut_vis = f'{CHIF}'
     fermer = f'Switch({NIV}, "bloc", Set(gLoc, Patch(gLoc, {{Bloc: "", Vue: LtbVueDe("site", gLoc.Vue)}})), {ALLER_GROUPE})'
     coupe = (f'If({NIV} = "bloc", {vers_coupe("LocPortee()")}, {vers_coupe("LocPortee()", bloc=False)})')
@@ -599,7 +604,7 @@ def vue_lieux():
     c = COL
     vide_m2 = 'ThisItem.NSurf = 0'
     annonce = ('LocLibelle(ThisItem) & ". " & ThisItem.Am.Annonce & ". " & ThisItem.Pd.Annonce & ". " & ThisItem.Rx.Annonce & ". " & ThisItem.Rf.Annonce & ". " & '
-               'Switch(ThisItem.Niveau, "site", "Voir ses blocs", "bloc", "Ouvrir la coupe, bloc " & ThisItem.Bloc & " choisi", "Ouvrir l\'étage")')
+               'Switch(ThisItem.Niveau, "site", "Voir ses blocs", "bloc", "Voir ses étages", "Ouvrir l\'étage")')
     tpl = [
         {f'{P}_rectLieuLigne': rect(0, LH - 1, PW - 2, 1, '=gPal.Ligne')},
         {f'{P}_lblLieu1': lbl('=If(ThisItem.Niveau = "site", ThisItem.Site, ThisItem.Nom)', c['lieu'][0], 2, c['lieu'][1], 20, 11, '=gPal.Encre',
@@ -625,15 +630,15 @@ def vue_lieux():
         {f'{P}_lblLieuPctC': lbl('="à confirmer"', c['pct'][0], 21, c['pct'][1], 16, 9, '=gPal.Alerte', Align='=Align.Right', Wrap='=false',
                                  PaddingRight='=0', PaddingTop='=0', PaddingBottom='=0', Visible='=ThisItem.Unif > 0', Tooltip='=LocRemplCouv(ThisItem)')},
     ] + cellule('LieuAm', *c['am'], 'Am') + cellule('LieuPd', *c['pd'], 'Pd') + cellule('LieuRx', *c['rx'], 'Rx') + cellule('LieuRf', *c['rf'], 'Rf', icone=False) + [
-        {f'{P}_lblLieuEt': lbl('="Étages"', c['fin'][0], 0, c['fin'][1], LH, 10, '=gPal.AccentTexte', Underline='=true', Align='=Align.Right',
+        {f'{P}_lblLieuEt': lbl('="Coupe"', c['fin'][0], 0, c['fin'][1], LH, 10, '=gPal.AccentTexte', Underline='=true', Align='=Align.Right',
                                Wrap='=false', PaddingRight='=0', Visible='=ThisItem.Niveau = "bloc"')},
         {f'{P}_imgLieuSuite': img('=IcoSvg("suivant", gPal.HxEncre2, false)', PW - 2 - 30, 13, 14, 14, Visible='=ThisItem.Niveau <> "bloc"')},
-        # surface de clic de la ligne : site -> ses blocs ; bloc -> la coupe (bloc choisi) ; étage -> l'écran Étage. Le lien « Étages »
-        # d'un bloc (ses étages ici) a sa propre surface, après celle de la ligne (au premier plan) et hors de sa largeur.
+        # surface de clic de la ligne : site -> ses blocs ; bloc -> ses étages ici ; étage -> l'écran Étage (T24, R17). Le lien « Coupe »
+        # d'un bloc (la coupe, bloc choisi) a sa propre surface, après celle de la ligne (au premier plan) et hors de sa largeur.
         {f'{P}_btnLieu': bouton(0, 0, f'If(ThisItem.Niveau = "bloc", {c["fin"][0] - 8}, {PW - 2})', LH, CLIC_LIEU, '=' + annonce,
                                 HoverFill=miha.SURVOL, PressedFill=miha.APPUI)},
-        {f'{P}_btnLieuEt': bouton(c['fin'][0] - 4, 4, c['fin'][1] + 8, LH - 8, '=' + ALLER_BLOC.format(s='ThisItem.Site', b='ThisItem.Bloc'),
-                                  '="Étages du bloc " & ThisItem.Bloc & " : locaux, surfaces, remplissage et risques par étage"',
+        {f'{P}_btnLieuEt': bouton(c['fin'][0] - 4, 4, c['fin'][1] + 8, LH - 8, '=' + vers_coupe(),
+                                  '="Ouvrir la coupe du site, bloc " & ThisItem.Bloc & " choisi"',
                                   HoverFill=miha.SURVOL, PressedFill=miha.APPUI, Visible='=ThisItem.Niveau = "bloc"')},
     ]
     x0 = PX + 1
@@ -660,15 +665,18 @@ def vue_lieux():
         {f'{P}_lblLieuxPied1': lbl(f'=If({NIV} = "site", With({{v: LocBlocsSans(gLoc.Site)}}, If(IsEmpty(v), "Tous les blocs réels des Business Units '
                                    f'ont des locaux.", LocPluriel(CountRows(v), "bloc", "blocs") & " des Business Units sans local encodé (" & '
                                    f'LocPluriel(Sum(v, NbEtages), "étage", "étages") & ") : " & '
-                                   f'Concat(v, Bloc, ", ") & " (à inventorier ou hors périmètre).")) & If(IsEmpty(LocPseudos(gLoc.Site)), "", " Pseudo-blocs " & '
-                                   f'Concat(LocPseudos(gLoc.Site), Bloc, ", ") & " : hors comptes."), {NIV} = "groupe", LocRisquesPhrase(), '
+                                   f'Concat(v, Bloc, ", ") & " (à inventorier ou hors périmètre).")) & If(IsEmpty(LocPseudos(gLoc.Site)), "", " Codes sans bloc réel (" & '
+                                   f'Concat(LocPseudos(gLoc.Site), Bloc, ", ") & ") : " & With({{n: Sum(LocPseudos(gLoc.Site), N)}}, If(n = 0, '
+                                   f'"aucun local rattaché.", LocPluriel(n, "local rattaché, compté", "locaux rattachés, comptés") & " dans le site, '
+                                   f'pas dans les blocs."))), {NIV} = "groupe", LocRisquesPhrase(), '
                                    'With({e: LocEtages(gLoc.Site, gLoc.Bloc)}, With({z: CountIf(e, N = 0)}, If(z = 0, "Tous les étages du bloc ont des locaux (" & '
                                    'LocPluriel(CountRows(e), "étage", "étages") & ").", LocPluriel(z, "étage sans local", "étages sans local") & " sur " & '
-                                   'CountRows(e) & "."))))',  # Studio 10/12 : « 0 étages sans local sur 13 » (jamais 0 ; 13 = ligne vide d'Ungroup)
+                                   'CountRows(e) & ".") & " L\'écran de l\'étage liste toutes ses fiches, y compris celles marquées comme non existantes (nom en '
+                                   'gris) : son nombre de locaux peut donc dépasser la colonne Locaux, qui ne compte que les locaux existants.")))',  # Studio 10/12 : « 0 étages sans local sur 13 » (jamais 0 ; 13 = ligne vide d'Ungroup)
                                    PX + 18, PY + PH - 56, PW - 36, 32, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', PaddingTop='=0',
                                    PaddingBottom='=0', Visible=v)},
-        {f'{P}_lblLieuxPied2': lbl(f'=Switch({NIV}, "groupe", "Clic sur un site : ses blocs. ", "site", "Clic sur un bloc : sa coupe, bloc choisi ; '
-                                   f'« Étages » : ses étages ici. ", "Clic sur un étage : l\'écran de l\'étage. « — » : aucun local. ") & '
+        {f'{P}_lblLieuxPied2': lbl(f'=Switch({NIV}, "groupe", "Clic sur un site : ses blocs. ", "site", "Clic sur un bloc : ses étages ; '
+                                   f'« Coupe » : la coupe du site, bloc choisi. ", "Clic sur un étage : l\'écran de l\'étage. « — » : aucun local. ") & '
                                    '"Risques : Oui sur réponses ; « vide » : aucune réponse."',
                                    PX + 18, PY + PH - 22, PW - 36, 18, 9, '=gPal.Encre2', Wrap='=false', PaddingTop='=0', PaddingBottom='=0', Visible=v)},
     ]
@@ -704,7 +712,7 @@ def vue_risques():
         {f'{P}_lblRisqD': lbl('=ThisItem.Detail', 44, 28, 420, 18, 10, '=gPal.Encre2', Wrap='=false', PaddingRight='=0', PaddingTop='=0',
                               PaddingBottom='=0')},
         # grand chiffre : la Cellule de A avant « · » (« 1 sur 1 », « 67 », « 382 à confirmer » quand tout est à confirmer)
-        {f'{P}_lblRisqC': lbl('=First(Split(ThisItem.Cellule, " · ")).Value', xr, 2, xd - xr, 28, 15,
+        {f'{P}_lblRisqC': lbl('=If(ThisItem.Etat = "vide", "aucune réponse", ThisItem.Cle <> "rf" && ThisItem.RepNet > 0, LocNb(ThisItem.Oui) & " Oui sur " & LocPluriel(ThisItem.RepNet, "réponse", "réponses"), First(Split(ThisItem.Cellule, " · ")).Value)', xr, 2, xd - xr, 28, 15,
                               f'=If({vide}, gPal.Encre2, {tout_ac}, gPal.Alerte, gPal.Encre)', '=FontWeight.Semibold', Align='=Align.Right',
                               Wrap='=false', PaddingRight='=0', Italic=f'={vide}')},
         # la suite de la Cellule : « + 382 à confirmer », en couleur d'alerte
@@ -716,7 +724,7 @@ def vue_risques():
         {f'{P}_rectRisqB': rect(xr, 52, seg1, 4, '=gPal.AccentTexte', Visible=f'=!({rf}) && ThisItem.RepNet > 0')},
         {f'{P}_rectRisqBC': rect(f'{xr} + If(ThisItem.RepNet > 0, {seg1} + 2, 0)', 52, f'Max(2, RoundDown({wb} * ThisItem.AConf / Max(ThisItem.N, 1), 0))', 4,
                                  '=gPal.Alerte', Visible=f'=!({rf}) && ThisItem.AConf > 0')},
-        {f'{P}_lblRisqN': lbl('=First(Split(ThisItem.Couv, " · ")).Value', f'If({rf}, {xr}, {xr + wb + 8})', 46, f'If({rf}, {xd - xr}, {xd - xr - wb - 8})',
+        {f'{P}_lblRisqN': lbl('=If(ThisItem.RepNet = 0 && ThisItem.AConf > 0, LocFraction(ThisItem.AConf, ThisItem.N) & " à confirmer", First(Split(ThisItem.Couv, " · ")).Value)', f'If({rf}, {xr}, {xr + wb + 8})', 46, f'If({rf}, {xd - xr}, {xd - xr - wb - 8})',
                               16, 9, '=gPal.Encre2', Align='=Align.Right', Wrap='=false', PaddingRight='=0', PaddingTop='=0', PaddingBottom='=0')},
         {f'{P}_imgRisqSuite': img('=IcoSvg("suivant", gPal.HxEncre2, false)', L - 30, 24, 14, 14, Visible='=' + clic)},
         {f'{P}_btnRisq': bouton(0, 0, L, RRH, '=UpdateContext({locLtbPanneau: "risque", locLtbRisque: ThisItem.Cle})',
@@ -728,7 +736,7 @@ def vue_risques():
     y_ph = f'{VY + 30 + 4 * RRH + 6} + {dy}'
     y_av = PY + PH - 40
     return [
-        {f'{P}_lblRisqH': lbl('=LocCalcTexte() & " · réponses encodées dans HEL-ISE, locaux existants" & With({p: LocCalcPortee(LocPortee())}, '
+        {f'{P}_lblRisqH': lbl('=LocCalcTexte() & " · réponses encodées dans l\'inventaire (HEL-ISE), locaux existants" & With({p: LocCalcPortee(LocPortee())}, '
                               'If(IsBlank(p), "", " · " & p))', PX + 18, VY + 6, PW - 36, 20, 10, '=If(IsBlank(LocCalcAlerte()), gPal.Encre2, gPal.Alerte)',
                               Wrap='=false', PaddingTop='=0', PaddingBottom='=0', Visible=v)},
         # changements de sécurité ou d'existence depuis le calcul (A lit le journal à l'ouverture) : en tête, avec le lien vers Changements
@@ -742,8 +750,8 @@ def vue_risques():
             AccessibleLabel='="Risques : Oui, Non et non renseigné, puis protection incendie à part. Clic : les étages concernés"'),
         {f'{P}_lblRisqPhrase': lbl(f'=If({NIV} = "groupe", LocRisquesPhrase(), "Détail par " & If({NIV} = "site", "bloc", "étage") & '
                                    '" : onglet " & If(' + NIV + ' = "site", "Blocs", "Étages") & ".") & With({u: LocPortee()}, If(LocRisque(u, "dangereux").AConf + '
-                                   'LocRisque(u, "rx").AConf + LocRF(u).AConf > 0, " « à confirmer » : réponses d\'un motif uniforme (mêmes nombres pour produits '
-                                   'dangereux, RX et protection incendie, aucun Oui) ; leur origine est à confirmer avant de s\'y fier.", ""))',
+                                   'LocRisque(u, "rx").AConf + LocRF(u).AConf > 0, " « à confirmer » : réponses identiques sur tout un étage (même nombre pour produits '
+                                   'dangereux, RX et protection incendie, aucun Oui), à vérifier avant de s\'y fier.", ""))',
                                    PX + 18, y_ph, PW - 36, f'If({NIV} = "groupe", 68, 36)', 10, '=gPal.Encre', VerticalAlign='=VerticalAlign.Top',
                                    PaddingTop='=0', PaddingBottom='=0', Visible=v)},
     ] + constats(f'{y_ph} + 38', v, 'RisqConst') + [
@@ -766,7 +774,7 @@ def vue_corriger():
              'With({m: Max(t, N - NSurf)}, AddColumns(t, Mx, Max(m, 1))))')
     L = PW - 2
     RC = 40
-    lieu = ('Switch(ThisItem.Niveau, "bloc", If(' + NIV + ' = "groupe", ThisItem.Site & " · bloc " & ThisItem.Bloc, "Bloc " & ThisItem.Bloc), '
+    lieu = ('Switch(ThisItem.Niveau, "bloc", If(' + NIV + ' = "groupe", LocSite(ThisItem.Site).Nom & " · bloc " & ThisItem.Bloc, "Bloc " & ThisItem.Bloc), '
             '"etage", ThisItem.Etage & If(IsBlank(ThisItem.Rang), "", " · " & EtageHumain(ThisItem.Etage)), ThisItem.Nom)')
     tpl = [
         {f'{P}_rectCorLigne': rect(16, RC - 1, L - 32, 1, '=gPal.Ligne')},
@@ -781,10 +789,10 @@ def vue_corriger():
                                Visible='=ThisItem.N - ThisItem.NSurf > 0')},
         {f'{P}_lblCorCh': lbl('=LocNb(ThisItem.CA - ThisItem.CR)', 562, 0, 104, RC, 10, '=gPal.Encre', Align='=Align.Right', Wrap='=false', PaddingRight='=0')},
         {f'{P}_imgCorSuite': img('=IcoSvg("suivant", gPal.HxEncre2, false)', L - 30, RC // 2 - 7, 14, 14)},
-        {f'{P}_btnCor': bouton(0, 0, L, RC, f'=Switch(ThisItem.Niveau, "site", {aller_site("ThisItem.Site")}, "bloc", {vers_coupe()}, {vers_etage()})',
+        {f'{P}_btnCor': bouton(0, 0, L, RC, f'=Switch(ThisItem.Niveau, "site", {aller_site("ThisItem.Site")}, "bloc", {ALLER_BLOC.format(s="ThisItem.Site", b="ThisItem.Bloc")}, {vers_etage()})',
                                '=' + lieu + ' & ", " & LocNb(ThisItem.N) & " locaux, " & LocNb(ThisItem.N - ThisItem.NSurf) & " sans surface, " & '
-                               'LocNb(ThisItem.CA - ThisItem.CR) & " champs à renseigner" & If(IsBlank(LocChantier(ThisItem)), "", ", chantier : " & '
-                               'LocChantier(ThisItem)) & ". " & Switch(ThisItem.Niveau, "site", "Voir le site", "bloc", "Ouvrir la coupe", "Ouvrir l\'étage")',
+                               'LocNb(ThisItem.CA - ThisItem.CR) & " champs à renseigner" & If(IsBlank(LocChantier(ThisItem)), "", ", à faire : " & '
+                               'LocChantier(ThisItem)) & ". " & Switch(ThisItem.Niveau, "site", "Voir le site", "bloc", "Voir ses étages à corriger", "Ouvrir l\'étage")',
                                HoverFill=miha.SURVOL, PressedFill=miha.APPUI)},
     ]
     tpl_ch = [
@@ -795,7 +803,7 @@ def vue_corriger():
     ]
     x0 = PX + 1
     yh = VY + 32 + CH_H
-    hd = [('Lieu', f'=Switch({NIV}, "groupe", "Site · bloc", "site", "Bloc", "Étage") & " · chantier"', 16, 230, 'Align.Left'),
+    hd = [('Lieu', f'=Switch({NIV}, "groupe", "Site · bloc", "site", "Bloc", "Étage") & " · à faire"', 16, 230, 'Align.Left'),
           ('N', '="Locaux"', 250, 60, 'Align.Right'), ('SS', '="Sans" & Char(10) & "surface"', 314, 70, 'Align.Right'),
           ('Ch', '="Champs" & Char(10) & "à renseigner"', 562, 104, 'Align.Right')]
     a = 'LocPortee()'
@@ -814,7 +822,7 @@ def vue_corriger():
                                 'sans surface, les plus nombreux d\'abord", "site", LocPluriel(n, "bloc", "blocs") & " avec des locaux, triés par locaux sans surface", '
                                 'LocPluriel(n, "étage", "étages") & " avec des locaux, triés par locaux sans surface") & If(n * ' + str(RC) +
                                 f' > {PY + PH - 26 - (yh + 33)}, " ; faire défiler", "") & ". Clic : " & If({NIV} = "bloc", "l\'écran de l\'étage.", '
-                                '"la coupe du bloc."))', PX + 18, PY + PH - 22, PW - 36, 18, 9, '=gPal.Encre2', Wrap='=false',
+                                '"ses étages à corriger."))', PX + 18, PY + PH - 22, PW - 36, 18, 9, '=gPal.Encre2', Wrap='=false',
                                 PaddingTop='=0', PaddingBottom='=0', Visible=v)},
     ]
 
@@ -900,7 +908,7 @@ def vue_changements():
         {f'{P}_rectChgSep': rect(PX, VY + 76, PW, 1, '=gPal.Ligne', Visible=v)},
         gal(f'{P}_galChg', '=LocChangements(Coalesce(gLoc.Site, ""), Coalesce(gLoc.Bloc, ""))', PX + 1, VY + 77, L, PY + PH - 30 - (VY + 77), 44, tpl,
             Visible=f'={vue("changements")} && !({nonlu})', AccessibleLabel='="Changements enregistrés par MIHA depuis le calcul, sécurité d\'abord"'),
-        {f'{P}_lblChgPied': lbl('="Sécurité et existence d\'abord, puis du plus récent au plus ancien. Demandes Heloise : pas encore dans le tableau."',
+        {f'{P}_lblChgPied': lbl('="Sécurité et existence d\'abord, puis du plus récent au plus ancien. Demandes de modification de local : pas encore dans le tableau."',
                                 PX + 18, PY + PH - 26, PW - 36, 20, 9, '=gPal.Encre2', Wrap='=false', PaddingTop='=0', PaddingBottom='=0', Visible=v)},
     ]
 
@@ -926,8 +934,8 @@ def etats():
         {f'{P}_lblVideT': lbl(f'="Aucun local existant : " & {s}.Nom', PX + 18, VY - 24, PW - 36, 26, 13, '=gPal.Encre', '=FontWeight.Semibold',
                               Wrap='=false', Visible='=' + vide)},
         {f'{P}_lblVideTx': lbl(f'="Les Business Units décrivent " & {s}.NbBlocs & If({s}.NbBlocs > 1, " blocs", " bloc") & " et " & {s}.NbEtages & '
-                               f'" étages pour ce site, mais aucun local n\'y est encodé avec « Existe = Oui » dans HEL-ISE. Surfaces, remplissage et risques : '
-                               f'sans objet, pas zéro. À inventorier, ou hors périmètre : question pour Anand. La coupe du site reste disponible."',
+                               f'" étages pour ce site, mais aucun local n\'y est encodé comme existant dans l\'inventaire (HEL-ISE). Surfaces, remplissage et risques : '
+                               f'sans objet, pas zéro. À inventorier, ou hors périmètre : à trancher par le BIM support. La coupe du site reste disponible."',
                                PX + 18, VY + 8, PW - 36, 80, 11, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', PaddingTop='=0', Visible='=' + vide)},
     ]
 
@@ -939,23 +947,24 @@ def panneaux():
     tpl = [
         {f'{P}_rectVerLigne': rect(16, 109, L - 32, 1, '=gPal.Ligne')},
         {f'{P}_lblVerFam': lbl('=ThisItem.Famille', 16, 4, 110, 20, 9, '=gPal.Encre2', '=FontWeight.Semibold', Wrap='=false', PaddingRight='=0')},
-        {f'{P}_lblVerLe': lbl('=If(IsBlank(ThisItem.Le), "calculé à l\'ouverture", "constat du " & Text(ThisItem.Le, "dd/mm/yyyy"))', 16, 24, 110, 36, 9,
+        {f'{P}_lblVerLe': lbl('=If(IsBlank(ThisItem.Le), "d\'après les totaux de la nuit", "constat du " & Text(ThisItem.Le, "dd/mm/yyyy"))', 16, 24, 110, 36, 9,
                               '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', PaddingTop='=0', PaddingRight='=0')},
         {f'{P}_lblVerTx': lbl('=ThisItem.Texte', 132, 4, 520, 66, 10, '=gPal.Encre', VerticalAlign='=VerticalAlign.Top', PaddingRight='=0',
                               PaddingTop='=0', PaddingBottom='=0')},
-        {f'{P}_lblVerAff': lbl('=If(IsBlank(ThisItem.Affiche), "", "L\'écran affiche : " & ThisItem.Affiche)', 132, 78, 600, 30, 9, '=gPal.Encre2',
+        {f'{P}_lblVerAff': lbl('=If(IsBlank(ThisItem.Affiche), "", "L\'écran affiche : " & ThisItem.Affiche)', 132, 78, 600, 30, 9, '=gPal.Encre2', Visible='=false',
                                VerticalAlign='=VerticalAlign.Top', PaddingTop='=0', PaddingBottom='=0', PaddingRight='=0')},
         {f'{P}_lblVerNb': lbl('=If(IsBlank(ThisItem.Nb), "", LocNb(ThisItem.Nb))', 660, 2, 90, 26, 13, '=gPal.Encre', '=FontWeight.Semibold',
                               Align='=Align.Right', Wrap='=false', PaddingRight='=0')},
         {f'{P}_imgVerSuite': img('=IcoSvg("suivant", gPal.HxEncre2, false)', L - 30, 9, 14, 14, Visible='=!IsBlank(ThisItem.Site)')},
         {f'{P}_btnVer': bouton(0, 0, L, 110, f'=If(IsBlank(ThisItem.Site), false, Set(gLoc, Patch(gLoc, {{Site: ThisItem.Site, Bloc: Coalesce(ThisItem.Bloc, ""), '
-                                            f'Vue: "corriger"}})); UpdateContext({{locLtbPanneau: ""}}))',
+                                            f'Vue: If(ThisItem.Famille = "sécurité", "risques", !IsBlank(ThisItem.Le), "lieux", "corriger")}})); '
+                                            f'UpdateContext({{locLtbPanneau: ""}}))',
                                '=ThisItem.Famille & " : " & ThisItem.Texte & If(IsBlank(ThisItem.Site), "", ". Ouvrir " & ThisItem.Site & '
-                               'If(IsBlank(ThisItem.Bloc), "", " bloc " & ThisItem.Bloc))', HoverFill=miha.SURVOL, PressedFill=miha.APPUI,
+                               'If(IsBlank(ThisItem.Bloc), "", " bloc " & ThisItem.Bloc) & ", onglet " & If(ThisItem.Famille = "sécurité", "Risques", '
+                               '!IsBlank(ThisItem.Le), "Blocs", "À corriger"))', HoverFill=miha.SURVOL, PressedFill=miha.APPUI,
                                DisplayMode='=If(IsBlank(ThisItem.Site), DisplayMode.View, DisplayMode.Edit)')},
     ]
-    methode = ('=Concat(Sort(LocMethode, Ordre), Titre & Char(10) & Texte, Char(10) & Char(10)) & Char(10) & Char(10) & "Mise en garde" & Char(10) & '
-               'LocAvertRisques')
+    methode = '=Concat(Sort(LocMethode, Ordre), Titre & Char(10) & Texte, Char(10) & Char(10))'  # « Mise en garde » : dernière rubrique (T24, R56)
     fermer = '=UpdateContext({locLtbPanneau: ""})'
     # du compte au lieu (M1-R6) : étages dont la ligne BU a au moins un Oui (un degré pour la protection incendie), dans la portée
     # affichée ; A : LocEtagesAvec (lignes de colLocBU, déjà en mémoire, aucune lecture) ; la case de risque de chaque étage, une fois
@@ -985,18 +994,19 @@ def panneaux():
     n_re = f'CountRows({P}_galRE.AllItems)'
     return [
         {f'{P}_rectOv': rect(PX, PY, PW, PH, '=gPal.Surface', BorderColor='=gPal.TraitFort', BorderThickness='=1', Visible=f'={ouvert}')},
-        {f'{P}_lblOvT': lbl(f'=If({ver}, "Données à vérifier · " & CountRows(colLocDefauts), {met}, "Méthode", {titre_r})', PX + 18, PY + 10, 640, 30, 15,
+        {f'{P}_lblOvT': lbl(f'=If({ver}, "Données à vérifier · " & CountRows({VERIF}), {met}, "Méthode", {titre_r})', PX + 18, PY + 10, 640, 30, 15,
                             '=gPal.Encre', '=FontWeight.Semibold', Role='=TextRole.Heading2', Wrap='=false', Live='=Live.Polite', Visible=f'={ouvert}')},
-        {f'{P}_lblOvS': lbl(f'=If({ver}, "Calculés à l\'ouverture sur les totaux de la nuit, puis constats datés. Clic : le lieu concerné.", {met}, '
-                            '"Règle du flux de nuit, mot pour mot ; elle est la seule source des chiffres du tableau.", "Étages dont la ligne BU compte au moins " & '
-                            'If(locLtbRisque = "rf", "un degré", "un Oui") & " (totaux de la nuit). Clic : l\'écran de l\'étage et ses locaux.")',
+        {f'{P}_lblOvS': lbl(f'=If({ver}, If(IsBlank(gLoc.Site), "Tout le groupe", LocSite(gLoc.Site).Nom & " et points communs à tout le groupe") & ". Clic sur un point : le lieu concerné.", {met}, '
+                            '"Comment les chiffres sont calculés. Services : index de recherche ; changements : journal des locaux.", "Étages où au moins un local " & '
+                            'If(locLtbRisque = "rf", "a un degré de protection incendie", "est déclaré avec ce risque") & " (totaux de la nuit). '
+                            'Clic : l\'écran de l\'étage.")',
                             PX + 18, PY + 40, PW - 80, 20, 10, '=gPal.Encre2', Wrap='=false', PaddingTop='=0', PaddingBottom='=0', Visible=f'={ouvert}')},
         {f'{P}_imgOvFermer': img('=IcoSvg("fermer", gPal.HxEncre, false)', PX + PW - 52, PY + 10, 32, 32, PaddingTop='=8', PaddingBottom='=8',
                                  PaddingLeft='=8', PaddingRight='=8', Visible=f'={ouvert}')},
         {f'{P}_btnOvFermer': bouton(PX + PW - 52, PY + 10, 32, 32, fermer, f'=If({ver}, "Fermer les données à vérifier", {met}, "Fermer la méthode", '
                                     '"Fermer la liste des étages, revenir aux risques")', Tooltip='="Fermer"', Visible=f'={ouvert}')},
         {f'{P}_rectOvSep': rect(PX, PY + 68, PW, 1, '=gPal.Trait', Visible=f'={ouvert}')},
-        gal(f'{P}_galVer', '=Sort(colLocDefauts, Ordre)', PX + 1, PY + 69, L, PH - 70, 110, tpl, Visible=f'={ver} && {LU}',
+        gal(f'{P}_galVer', f'=Sort({VERIF}, Ordre)', PX + 1, PY + 69, L, PH - 70, 110, tpl, Visible=f'={ver} && {LU}',
             AccessibleLabel='="Données à vérifier"'),
         {f'{P}_lblMet': lbl(methode, PX + 18, PY + 80, PW - 36, PH - 92, 10, '=gPal.Encre', VerticalAlign='=VerticalAlign.Top', PaddingTop='=0',
                             Overflow='=Overflow.Scroll', Visible=f'={met}')},
@@ -1004,7 +1014,7 @@ def panneaux():
             AccessibleLabel=f'={titre_r} & " : étages concernés"'),
         {f'{P}_lblREVide': lbl(f'="Aucun étage avec " & If(locLtbRisque = "rf", "un degré", "un Oui") & " ici."', PX + 18, PY + 80, PW - 36, 22, 11,
                                '=gPal.Encre2', Italic='=true', Wrap='=false', Visible=f'={rsq} && {CHIF} && {n_re} = 0')},
-        {f'{P}_lblREPied': lbl(f'=LocPluriel({n_re}, "étage", "étages") & " · répartition des lignes BU, une par étage ; les locaux eux-mêmes sont sur '
+        {f'{P}_lblREPied': lbl(f'=LocPluriel({n_re}, "étage", "étages") & " · un total par étage ; les locaux eux-mêmes sont sur '
                                'l\'écran de chaque étage."', PX + 18, PY + PH - 26, PW - 36, 20, 9, '=gPal.Encre2', Wrap='=false', PaddingTop='=0',
                                PaddingBottom='=0', Visible=f'={rsq} && {CHIF}')},
     ]

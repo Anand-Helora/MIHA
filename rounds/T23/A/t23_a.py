@@ -89,32 +89,38 @@ D = lambda d: f'Text({d}, "dd/mm/yyyy") & " à " & Text({d}, "hh:mm")'  # noqa: 
 AVERT = ('Ce tableau compte les réponses encodées dans HEL-ISE. Il ne remplace ni l\'inventaire amiante, ni les documents de '
          'radioprotection, ni le dossier de prévention incendie du site. Un « Non » vaut ce que vaut sa source.')
 METHODE = [  # (titre, texte Power Fx) : la règle du flux, mot pour mot (docs/FLUX_RECALCUL_BU.md)
-    ('Source', '"Totaux par étage écrits dans « Helora - Business Units » par le flux « MIHA - Recalcul des totaux BU », chaque nuit, '
+    ('En bref', '"Les chiffres viennent des totaux par étage recalculés chaque nuit à partir de l\'inventaire des locaux (HEL-ISE), pour les '
+                'seuls locaux existants : une fiche corrigée aujourd\'hui sera comptée au calcul de la nuit suivante. « vide » : personne n\'a '
+                'répondu, ce qui ne veut pas dire « sans risque ». « à confirmer » : réponses identiques à vérifier avant de s\'y fier. '
+                '« non calculé » : étage sans total. Les surfaces par service et les changements viennent d\'autres listes, datées sur '
+                'leur onglet."'),
+    ('Source', '"Totaux par étage écrits chaque nuit dans « Helora - Business Units » (la liste des étages du groupe) par un traitement '
+               'automatique, le flux « MIHA - Recalcul des totaux BU », '
                'sur tous les locaux de HEL-ISE dont « Existe? » vaut exactement « Oui ». Une fiche modifiée après le calcul n\'est '
                'comptée qu\'au calcul suivant. Site, pôle et groupe sont des sommes d\'étages."'),
     ('Fraîcheur', '"Le calcul est attendu toutes les " & LocFluxPeriodeHeures & " h. Le tableau dit qu\'il manque " & LocFluxPeriodeHeures & '
                   '" h et " & LocFluxMargeMinutes & " min après le dernier calcul : cette marge laisse au flux le temps de tourner. '
-                  'Elle est provisoire (durée du flux non mesurée) et reste à confirmer par Anand. Si la lecture de l\'appli est plus '
+                  'Elle est provisoire (durée du flux non mesurée) et sera fixée par le BIM support. Si la lecture de l\'appli est plus '
                   'ancienne que le calcul attendu, le tableau propose de relire au lieu d\'accuser le flux. Il relit de lui-même à '
                   'l\'ouverture si sa lecture a plus de " & LocRelireMinutes & " min."'),
     ('Remplissage', '"Champs renseignés ÷ champs applicables, sommés sur les locaux de la portée, jamais une moyenne de pourcentages. '
                     '" & LocChampsFixes & " champs par local, plus le groupe d\'extraction si Extraction est cochée et le groupe de pulsion '
                     'si Pulsion est cochée. « 100 % » seulement si rien ne manque, « 0 % » seulement si rien n\'est rempli. Les réponses '
-                    '« à confirmer » (produits dangereux et RX du motif uniforme) y sont comptées et dites à côté."'),
+                    '« à confirmer » (produits dangereux et RX identiques sur tout un étage) y sont comptées et dites à côté."'),
     ('Renseigné', '"Texte (nom, service, département, groupes) : non vide et différent de « NA », « 0 », « - ». Choix : une valeur, « Non » '
                   'compris. Nombres (surface, périmètre, hauteur, personnes, lits, fauteuils) : supérieur à 0 ; un local sans lit ni '
-                  'fauteuil ne peut donc pas atteindre 100 % (la règle v2 de T19 compte 0 comme une réponse : question à Anand). '
+                  'fauteuil ne peut donc pas atteindre 100 % (une autre règle, qui compterait 0 comme une réponse, est à l\'étude). '
                   'Influences externes : toutes les familles du référentiel encodées."'),
-    ('Hors score', '"Extraction, Pulsion, protection incendie, Titre HAP, Projet, Code, BU, Item_ID, Existe."'),
+    ('Non comptés dans le remplissage', '"Extraction, Pulsion, protection incendie, Titre HAP, Projet, Code, BU, Item_ID, Existe."'),
     ('Risques', '"Amiante, produits dangereux, RX : « Oui » compté à part ; renseigné = une valeur, « Non » compris ; « vide » = personne '
                 'n\'a répondu, ce qui ne veut pas dire « sans risque ». « Contrôlé » et « Surveillé » ne sont pas comptés dans les '
                 'risques : leur sens (zones de radioprotection ?) est à confirmer."'),
     ('Protection incendie', '"Locaux avec un degré de protection incendie, quel qu\'il soit. La liste n\'a pas de valeur « sans » : un vide '
                             'veut dire « pas de degré » ou « pas encodé ». C\'est une protection, pas un danger : elle est montrée à part."'),
     ('À confirmer', '"Sur un étage, produits dangereux, RX et protection incendie renseignés le même nombre de fois, sans aucun « Oui » '
-                    'ni aucune réponse amiante : motif uniforme, possible valeur posée en masse. Ces réponses sont comptées à part '
-                    '(« + n à confirmer »). Le motif est recalculé chaque nuit et peut tomber dès qu\'une réponse change sur un étage ; '
-                    'un constat daté garde la liste des étages marqués au premier calcul, jusqu\'à la décision d\'Anand. Le tableau ne '
+                    'ni aucune réponse amiante : réponses identiques, peut-être posées d\'office. Elles sont comptées à part '
+                    '(« + n à confirmer »). Ce marquage est recalculé chaque nuit et disparaît dès qu\'une réponse de l\'étage change ; '
+                    'un constat daté, dans « Données à vérifier », garde la trace de ce qui a été relevé et fait. Le tableau ne '
                     'retire rien de lui-même."'),
     ('Non calculé', '"Un étage sans date de calcul ne compte aucun local : ses cases disent « non calculé », jamais « aucun local », '
                     '« vide » ni « 0 ». Un site ou un bloc qui en contient le dit, et ses sommes sont celles des étages calculés."'),
@@ -200,8 +206,8 @@ UDF = [
     'IsBlank(bloc), Sort(Filter(colLocBloc, Site = site && N > 0), N - NSurf, SortOrder.Descending), '
     'Sort(Filter(colLocBU, Site = site && Bloc = bloc && N > 0), N - NSurf, SortOrder.Descending));',
     'LocBlocsACorriger(): TLocs = Sort(Filter(colLocBloc, N > NSurf), N - NSurf, SortOrder.Descending);',
-    'LocChantier(a: TLoc): Text = If(a.N = 0, "", a.CR = 0, "inventaire entier (aucun champ)", a.NSurf < a.N && a.Unif > 0, '
-    '"métré, et réponses à confirmer", a.NSurf < a.N, "métré", a.Unif > 0, "réponses à confirmer", a.CR < a.CA, "champs à compléter", "");',
+    'LocChantier(a: TLoc): Text = If(a.N = 0, "", a.CR = 0, "fiches entières à remplir", a.NSurf < a.N && a.Unif > 0, '
+    '"à mesurer, réponses à confirmer", a.NSurf < a.N, "surfaces à mesurer", a.Unif > 0, "réponses à confirmer", a.CR < a.CA, "champs à compléter", "");',
     # étages dont la ligne BU a au moins un Oui (oui = true) ou une réponse (oui = false) : seuls étages à relire pour la liste des locaux (M1-9, M1-R6)
     'LocEtagesAvec(r: Text, oui: Boolean): TLocs = Filter(colLocBU, Switch(r, "amiante", If(oui, AmO, AmR), "dangereux", If(oui, PdO, PdR), '
     '"rx", If(oui, RxO, RxR), "rf", RF, 0) > 0);',
@@ -224,27 +230,27 @@ UDF = [
     'nce: LocPluriel(a.NonCalc, "étage sans date de calcul", "étages sans date de calcul")}, If(r = "rf", '
     '{Cle: r, Titre: ti, Oui: o, Non: Blank(), NonRens: a.N - o, Rep: o, RepNet: o - u, N: a.N, AConf: u, '
     'Etat: If(nc && o = 0, "noncalc", a.N = 0, "sansobjet", o = 0, "aucun", "degre"), '
-    'Cellule: If(nc && o = 0, "non calculé", a.N = 0, "—", o = 0, "aucun degré", o - u = 0, LocNb(u) & " à confirmer", '
+    'Cellule: If(nc && o = 0, "non calculé", a.N = 0, "—", o = 0, "non encodé", o - u = 0, LocPluriel(u, "local", "locaux") & " à confirmer", '
     'LocNb(o - u) & If(u > 0, " · + " & LocNb(u) & " à confirmer", "")), '
     'Detail: If(nc && o = 0, "non calculé : " & nce, a.N = 0, "aucun local existant", o = 0, "aucun degré encodé · " & LocNb(a.N) & " sans valeur", '
     'LocNb(o - u) & " avec un degré" & If(u > 0, " · + " & LocNb(u) & " à confirmer", "") & " · " & LocNb(a.N - o) & " sans valeur"), '
     'Couv: If(a.N = 0, "", LocFraction(o - u, a.N) & " avec un degré" & If(u > 0, " · + " & LocNb(u) & " à confirmer", "")), '
     'Annonce: ti & " : " & If(nc && o = 0, "non calculé, " & nce, a.N = 0, "sans objet, aucun local existant", o = 0, '
     '"aucun degré encodé sur " & LocPluriel(a.N, "local", "locaux"), LocPluriel(o, "local avec un degré", "locaux avec un degré") & '
-    'If(u > 0, ", dont " & LocNb(u) & " à confirmer (motif uniforme)", "") & ", " & LocNb(a.N - o) & " sans valeur") & '
+    'If(u > 0, ", dont " & LocNb(u) & " à confirmer (réponses identiques par étage)", "") & ", " & LocNb(a.N - o) & " sans valeur") & '
     'If(nc && o > 0, " ; " & nce, "")}, '
     '{Cle: r, Titre: ti, Oui: o, Non: rep - o, NonRens: a.N - rep, Rep: rep, RepNet: rep - u, N: a.N, AConf: u, '
     'Etat: If(nc && rep = 0, "noncalc", a.N = 0, "sansobjet", rep = 0, "vide", o = 0, "non", "oui"), '
-    'Cellule: If(nc && rep = 0, "non calculé", a.N = 0, "—", rep = 0, "vide", rep - u = 0, LocNb(u) & " à confirmer", '
+    'Cellule: If(nc && rep = 0, "non calculé", a.N = 0, "—", rep = 0, "vide", rep - u = 0, LocPluriel(u, "local", "locaux") & " à confirmer", '
     'LocNb(o) & " sur " & LocNb(rep - u) & If(u > 0, " · + " & LocNb(u) & " à confirmer", "")), '
-    'Detail: If(nc && rep = 0, "non calculé : " & nce, a.N = 0, "aucun local existant", rep = 0, "vide : aucune réponse sur " & '
+    'Detail: If(nc && rep = 0, "non calculé : " & nce, a.N = 0, "aucun local existant", rep = 0, "aucune réponse sur " & '
     'LocPluriel(a.N, "local", "locaux"), LocNb(o) & " Oui · " & LocNb(rep - o) & " Non" & If(u > 0, ", dont " & LocNb(u) & " à confirmer", "") & '
-    '" · " & LocNb(a.N - rep) & " non renseigné"), '
+    '" · " & LocNb(a.N - rep) & " sans réponse"), '
     'Couv: If(a.N = 0, "", LocFraction(rep - u, a.N) & " renseignés" & If(u > 0, " · + " & LocNb(u) & " à confirmer", "")), '
     'Annonce: ti & " : " & If(nc && rep = 0, "non calculé, " & nce, a.N = 0, "sans objet, aucun local existant", rep = 0, '
     '"aucune réponse sur " & LocPluriel(a.N, "local", "locaux"), LocNb(o) & " Oui sur " & LocPluriel(rep, "réponse", "réponses") & '
-    'If(u > 0, ", dont " & LocNb(u) & " à confirmer (motif uniforme)", "") & ", " & '
-    'LocPluriel(a.N - rep, "local non renseigné", "locaux non renseignés")) & If(nc && rep > 0, " ; " & nce, "")}));',
+    'If(u > 0, ", dont " & LocNb(u) & " à confirmer (réponses identiques par étage)", "") & ", " & '
+    'LocPluriel(a.N - rep, "local sans réponse", "locaux sans réponse")) & If(nc && rep > 0, " ; " & nce, "")}));',
     'LocRisques(a: TLoc): TLocRisques = Table(LocRisque(a, "amiante"), LocRisque(a, "dangereux"), LocRisque(a, "rx"));',
     'LocRF(a: TLoc): TLocRisque = LocRisque(a, "rf");',
     # --- champs connus un par un (M2-10) : 4 lignes exactes + « autres champs comptés » (différence)
@@ -287,8 +293,8 @@ UDF = [
     'LocPluriel(CountRows(sans), "site qui a des locaux", "sites qui ont des locaux") & " (" & LocPluriel(Sum(sans, N), "local", "locaux") & ") : " & '
     'Concat(sans, Site, ", ") & ".") & If(vides = 0, "", " " & If(vides > 1, "Les " & vides & " sites sans local n\'ont", "Le site sans local n\'a") & '
     '" aucune donnée.") & If(IsEmpty(nc), "", " Étages non calculés dans : " & Concat(nc, Site, ", ") & ".")));',
-    'LocPerimetre(): Text = If(IsBlank(gLocGroupe.Niveau), "", LocPluriel(gLocGroupe.NbSites, "site structuré", "sites structurés") & '
-    '" dans les Business Units, dont " & gLocGroupe.NbSitesAvec & " avec des locaux existants ; " & LocPluriel(gLocGroupe.NbBlocs, "bloc", "blocs") & '
+    'LocPerimetre(): Text = If(IsBlank(gLocGroupe.Niveau), "", LocPluriel(gLocGroupe.NbSites, "site", "sites") & '
+    '" dans les Business Units (référentiel des étages), dont " & gLocGroupe.NbSitesAvec & " avec des locaux ; " & LocPluriel(gLocGroupe.NbBlocs, "bloc", "blocs") & '
     '", dont " & gLocGroupe.NbBlocsAvec & " avec des locaux" & If(IsEmpty(colSites), "", " ; Liste des sites : " & '
     'LocPluriel(CountIf(colSites, Statut.Value = "Actif"), "site actif", "sites actifs")) & ".");',
     # statut (région Live.Polite) : aucun nombre de locaux quand rien n'est calculé (D-A2) ; « au moins » si des étages ne le sont pas
@@ -350,14 +356,15 @@ DEFAUTS = [  # dans l'ordre d'affichage (M1-R12 : sécurité d'abord) ; calculé
     'ClearCollect(colLocDefauts, ForAll(Filter(colLocSite, Unif > 0) As s, LocDefaut(1, "unif", "sécurité", "site", s.Site, "", s.Unif, '
     + _SITE + ' & " : produits dangereux, RX et protection incendie renseignés le même nombre de fois, sans aucun Oui, sur " & '
     'LocPluriel(s.Unif, "local", "locaux") & " (" & Concat(Filter(colLocBloc, Site = s.Site && Unif > 0), Bloc & " " & LocNb(Unif), ", ") & '
-    '") ; amiante : " & LocPluriel(s.AmR, "réponse", "réponses") & ", surface : " & LocPluriel(s.NSurf, "local mesuré", "locaux mesurés") & '
-    '" : possible valeur posée en masse, origine à confirmer", "« + n à confirmer » à côté des réponses, jamais mêlé aux autres", Blank())))',
+    '") ; amiante : " & If(s.AmR = 0, "aucune réponse", LocPluriel(s.AmR, "réponse", "réponses")) & ", surface : " & If(s.NSurf = 0, '
+    '"aucun local mesuré", LocPluriel(s.NSurf, "local mesuré", "locaux mesurés")) & " : réponses identiques, peut-être posées d\'office à la '
+    'création des fiches ; à vérifier", "« + n à confirmer » à côté des réponses, jamais mêlé aux autres", Blank())))',
     # 2. sécurité : constat durable du motif (M1-R8)
-    _constat(2, 'unif-constat', 'sécurité', 'CON', 'DateTime(2026, 12, 10, 0, 0, 0)', '10/12/2026',
-             'au relevé des Business Units (calcul de la nuit), motif uniforme (à confirmer) sur les étages de Constantinople, blocs A, P et '
-             'T. Le drapeau calculé '
-             'tombe dès qu\'une réponse change sur un étage ; ce constat reste jusqu\'à la décision d\'Anand sur l\'origine de ces valeurs.',
-             'les réponses de ces étages restent à vérifier, même si le drapeau calculé disparaît'),
+    _constat(2, 'unif-constat', 'sécurité', 'CON', 'DateTime(2026, 12, 10, 8, 40, 0)', '10/12/2026',
+             'à Constantinople, les locaux créés le 09/12/2026 (ID 59007 à 59388) avaient tous « Non » (produits dangereux, RX) et un même '
+             'degré de protection incendie. Réponses vidées le 10/12/2026 à 08 h 40, à la demande du responsable ; les totaux en tiendront '
+             'compte au prochain calcul.',
+             '« à confirmer » jusqu\'au prochain calcul de la nuit, puis « vide »'),
     # 3. sécurité : sites calculés sans aucune réponse
     'With({sans: Sort(Filter(colLocSite, N > 0 && NonCalc = 0 && AmR + PdR + RxR + RF = 0), Site)}, If(!IsEmpty(sans), Collect(colLocDefauts, '
     'LocDefaut(3, "risques-vide", "sécurité", "groupe", "", "", CountRows(sans), "Aucune réponse amiante, produits dangereux, RX ni protection '
@@ -365,20 +372,20 @@ DEFAUTS = [  # dans l'ordre d'affichage (M1-R12 : sécurité d'abord) ; calculé
     '"locaux") & ") : " & Concat(sans, Site, ", "), "« vide » dans chaque case de risque de ces sites, jamais 0 ni tiret", Blank()))))',
     # 4. référentiel : locaux sans ligne BU (M1-R9 : rattaché à CHJ, où est le compacteur)
     _constat(4, 'sansbu', 'référentiel', 'CHJ', 'DateTime(2026, 12, 10, 0, 0, 0)', '10/12/2026',
-             'des locaux existants n\'ont pas de ligne BU et ne sont comptés nulle part : « TEST » (BU inexistante) et « Compacteur 1 » '
-             '(BU « CHJ/PKG/S-2 », absente des Business Units), au contrôle du flux du 09/12/2026 et au relevé du 10/12/2026. Le flux ne '
-             'publie pas encore ce compte.', '« locaux sans ligne BU : non suivis par le tableau », en pied des blocs et des risques du site'),
+             'des locaux existants, rattachés à aucun étage des Business Units, ne sont comptés nulle part : ID 59004 « TEST » (BU '
+             'inexistante) et ID 59006 « Compacteur 1 » (BU « CHJ/PKG/S-2 », absente des Business Units). Le calcul de la nuit ne publie '
+             'pas encore ce compte.', '« locaux sans ligne BU : non suivis par le tableau », en pied des blocs et des risques du site'),
     # 5-8. métré, identification, technique
     'Collect(colLocDefauts, ForAll(Filter(colLocSite, N > 0 && NSurf = 0) As s, LocDefaut(5, "surface-site", "métré", "site", s.Site, "", s.N, '
     + _SITE + ' & " : surface non renseignée sur " & LocPluriel(s.N, "local existant", "locaux existants") & If(s.CR > 0, '
-    '" (d\'autres champs sont remplis : métré à faire)", ""), "« surface non renseignée · " & LocSurfaceCouv(s) & " », jamais 0 m²", Blank())))',
+    '" (d\'autres champs sont remplis : surfaces à mesurer)", ""), "« surface non renseignée · " & LocSurfaceCouv(s) & " », jamais 0 m²", Blank())))',
     'Collect(colLocDefauts, ForAll(Filter(colLocBloc, !Pseudo && N > 0 && NSurf = 0 && LocSite(Site).NSurf > 0) As b, LocDefaut(6, "surface-bloc", '
     '"métré", "bloc", b.Site, b.Bloc, b.N, b.Site & "/" & b.Bloc & " : surface non renseignée sur " & LocPluriel(b.N, "local existant", '
     '"locaux existants") & ", dans un site dont les autres blocs sont mesurés", "« surface non renseignée » sur la ligne du bloc ; « m² connus » '
     'pour le site", Blank())))',
     'Collect(colLocDefauts, ForAll(Filter(colLocSite, N > 0 && CR = 0) As s, LocDefaut(7, "champs0", "identification", "site", s.Site, "", s.N, '
     + _SITE + ' & " : aucun des " & LocChampsFixes & " champs renseigné sur " & LocPluriel(s.N, "local existant", "locaux existants") & '
-    '" : inventaire entier à faire (identification, puis métré)", "« 0 % · aucun des " & LocChampsFixes & " champs renseigné »", Blank())))',
+    '" : fiches entières à remplir (identification, puis surfaces)", "« 0 % · aucun des " & LocChampsFixes & " champs renseigné »", Blank())))',
     'Collect(colLocDefauts, ForAll(Filter(colLocSite, N > 0 && CA - LocChampsFixes * N = N) As s, LocDefaut(8, "cases", "technique", "site", s.Site, "", '
     's.N, ' + _SITE + ' & " : autant de cases Extraction ou Pulsion cochées que de locaux (" & LocFraction(LocCases(s), s.N) & ") : à vérifier", '
     '"remplissage tel que calculé ; la case cochée ajoute un groupe à renseigner", Blank())))',
@@ -416,16 +423,15 @@ DEFAUTS = [  # dans l'ordre d'affichage (M1-R12 : sécurité d'abord) ; calculé
     'réponses, ou plus de locaux mesurés que de locaux) : " & Concat(x, Cle, ", "), "chiffres affichés tels que lus ; à signaler au flux", Blank()))))',
     # 17-19. constats datés (identification, calcul)
     _constat(17, 'dept', 'identification', '', 'DateTime(2026, 12, 9, 20, 40, 0)', '09/12/2026',
-             'Nom du Département vide dans toutes les fiches existantes au relevé HEL-ISE de 20 h 40 (T19). Les totaux de la nuit ne le '
+             'Nom du Département vide dans toutes les fiches existantes au relevé de l\'inventaire de 20 h 40. Les totaux de la nuit ne le '
              'détaillent pas : il compte parmi les champs non renseignés.', 'pas de surface par département ; « Par département : non calculable »'),
     _constat(18, 'regle', 'calcul', '', 'DateTime(2026, 12, 9, 21, 8, 0)', '09/12/2026',
-             'personnes, lits et fauteuils comptés seulement s\'ils sont supérieurs à 0 (règle du flux) ; la règle v2 de T19 compte 0 comme '
-             'une réponse. Les locaux de Constantinople ajoutés ce jour-là portent 0 par défaut d\'import (journal T12). Question à Anand.',
+             'personnes, lits et fauteuils ne comptent comme renseignés que s\'ils sont supérieurs à 0 ; une autre règle, qui compterait 0 '
+             'comme une réponse, est à l\'étude. Les locaux de Constantinople créés ce jour-là portent 0 par défaut d\'import.',
              'la règle du flux, dite dans « Méthode »'),
     _constat(19, 'index', 'calcul', '', 'DateTime(2026, 12, 9, 7, 5, 0)', '09/12/2026',
              'surfaces par service : « MIHA - Index de recherche » a été calculé sur les lignes de HEL-ISE des Business Units, « Existe = Non » '
-             'comprises, sans les locaux de Constantinople (alors codés CHM, hors des Business Units) ; il n\'est tenu à jour que par MIHA '
-             '(T13, T19 C).', 'm² par service avec leur source et leur date, rapprochés des m² des Business Units'),
+             'comprises, sans les locaux de Constantinople (alors codés CHM, hors des Business Units) ; il n\'est tenu à jour que par MIHA.', 'm² par service avec leur source et leur date, rapprochés des m² des Business Units'),
 ]
 VIDER = 'Clear(colLocBU); Clear(colLocBloc); Clear(colLocSite); Clear(colLocPole); Clear(colLocDefauts); Set(gLocGroupe, Blank())'
 _MS = 'DateDiff(gLocMs.Le, Now(), TimeUnit.Milliseconds)'
@@ -464,7 +470,9 @@ UDF += [
     '{Site: site, M2Index: mi, M2BU: m, Ecart: mi - m, EtagesIndex: CountRows(e), EtagesSansIndex: sx, HorsBU: hx, '
     'Etat: If(gLocIdxEtat = "erreur", "erreur", gLocIdxEtat <> "pret", "nonlu", IsEmpty(e), "absent", "ok"), '
     'Texte: If(gLocIdxEtat = "erreur", gLocIdxErreur, gLocIdxEtat <> "pret", "Index de recherche pas encore lu.", IsEmpty(e), '
-    '"Aucun service de ce site dans l\'index de recherche.", "Services de l\'index : " & LocM2(mi) & " ; surfaces des Business Units : " & '
+    '"Aucun service de ce site dans l\'index de recherche" & If(IsBlank(gLocIdxDates.Modifie), "", " (mis à jour pour la dernière fois '
+    'le " & ' + D('gLocIdxDates.Modifie') + ' & ")") & " : un site ajouté ou recodé hors de MIHA n\'y figure pas tant que l\'index n\'est pas '
+    'recalculé.", "Services de l\'index : " & LocM2(mi) & " ; surfaces des Business Units : " & '
     'LocM2(m) & " ; écart " & LocSigneM2(mi - m) & If(sx > 0, " ; " & LocPluriel(sx, "étage avec des locaux absent", "étages avec des locaux '
     'absents") & " de l\'index", "") & If(hx > 0, " ; " & LocPluriel(hx, "étage de l\'index absent", "étages de l\'index absents") & '
     '" des Business Units", "") & ".")}));',
@@ -482,7 +490,7 @@ UDF += [
     'LocPluriel(CountRows(Distinct(d, Local)), "local", "locaux") & " depuis le calcul, dont " & CountIf(d, Securite) & " sur la sécurité ou '
     'l\'existence : pas encore comptés") & ". " & If(IsEmpty(j), "Journal des locaux vide", LocPluriel(CountRows(j), "changement de champ", '
     '"changements de champ") & " au journal" & If(gLocJourPartiel, " (les " & ProjLimiteLignes & " plus récents seulement)", "")) & '
-    '". NoraH V2 et la saisie directe dans SharePoint n\'écrivent pas dans ce journal.")), "Journal des locaux pas encore lu.");',
+    '". Les modifications faites ailleurs que dans MIHA n\'apparaissent pas ici.")), "Journal des locaux pas encore lu.");',
     # en tête des Risques (M1-R10) : changements de sécurité depuis le calcul ; "" s'il n'y en a pas ou si le journal n'est pas lu
     'LocSecuDepuis(site: Text): Text = If(gLocJourEtat <> "pret", "", With({m: CountIf(colLocJournal, Depuis && Securite && (IsBlank(site) || '
     'Site = site))}, If(m = 0, "", "Au moins " & LocPluriel(m, "changement de sécurité ou d\'existence", "changements de sécurité ou '

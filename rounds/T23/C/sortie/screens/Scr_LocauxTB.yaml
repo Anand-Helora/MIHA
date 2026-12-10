@@ -38,7 +38,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =If((gLocEtat = "erreur" && gLocGarde), LocStatut(), gLocEtat = "erreur", "Totaux de la nuit : lecture impossible", !(gLocEtat = "pret"), "Totaux de la nuit : lecture en cours…", !IsBlank(LocCalcAlerte()), LocCalcAlerte(), LocCalcTexte() & " par le flux de nuit · locaux « Existe = Oui » de HEL-ISE")
+              =If((gLocEtat = "erreur" && gLocGarde), LocStatut(), gLocEtat = "erreur", "Totaux de la nuit : lecture impossible", !(gLocEtat = "pret"), "Totaux de la nuit : lecture en cours…", !IsBlank(LocCalcAlerte()), LocCalcAlerte(), LocCalcTexte() & " par le calcul automatique de la nuit · locaux existants de l'inventaire (HEL-ISE)")
             X: |-
               =If(((gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && !IsBlank(LocCalcAlerte())) || (gLocEtat = "erreur" && gLocGarde), 92, 72)
             Y: =100
@@ -134,7 +134,7 @@ Screens:
           Control: Image@2.2.3
           Properties:
             Image: |-
-              =IcoSvg("alerte", If((gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && CountRows(colLocDefauts) > 0, gPal.HxAlerte, gPal.HxEncre2), false)
+              =IcoSvg("alerte", If((gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && CountRows(Filter(colLocDefauts, IsBlank(gLocNav.Site) || IsBlank(Site) || Site = gLocNav.Site)) > 0, gPal.HxAlerte, gPal.HxEncre2), false)
             X: =1012
             Y: =72
             Width: =16
@@ -146,7 +146,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              ="Données à vérifier" & If((gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)), "  " & CountRows(colLocDefauts), "")
+              ="Données à vérifier" & If((gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)), "  " & CountRows(Filter(colLocDefauts, IsBlank(gLocNav.Site) || IsBlank(Site) || Site = gLocNav.Site)), "")
             X: =1034
             Y: =62
             Width: =172
@@ -175,7 +175,7 @@ Screens:
             OnSelect: |-
               =UpdateContext({locLtbPanneau: If(locLtbPanneau = "verifier", "", "verifier")})
             AccessibleLabel: |-
-              ="Données à vérifier" & If((gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)), ", " & CountRows(colLocDefauts) & " points", "") & If(locLtbPanneau = "verifier", ", ouvertes", "")
+              ="Données à vérifier" & If((gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)), ", " & CountRows(Filter(colLocDefauts, IsBlank(gLocNav.Site) || IsBlank(Site) || Site = gLocNav.Site)) & " points", "") & If(locLtbPanneau = "verifier", ", ouvertes", "")
             TabIndex: =0
             BorderThickness: =0
       - ltb_fondImprimer:
@@ -355,7 +355,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              ="Remplissage" & Char(10) & "champs r / a"
+              ="Remplissage" & Char(10) & "remplis / total"
             X: =428
             Y: =134
             Width: =100
@@ -625,7 +625,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              ="aucun local « Existe = Oui » dans HEL-ISE"
+              ="aucun local existant dans l'inventaire"
             X: =88
             Y: =173 + CountRows(ltb_galSites.AllItems) * 48 + 20
             Width: =340
@@ -1019,7 +1019,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =With({a: LocPortee()}, Switch(a.Niveau, "groupe", LocNb(a.N) & " locaux existants · " & a.NbSitesAvec & " sites et " & a.NbBlocsAvec & " blocs avec des locaux · clic sur un site : ses blocs", "site", a.Site & If(a.SiteId = 0, " · hors Liste des sites", IsBlank(a.Ville), "", " · " & a.Ville) & " · " & NomPole(a.Pole) & " · " & a.NbBlocsAvec & " blocs avec des locaux sur " & a.NbBlocs & " dans les Business Units", "Bloc " & a.Bloc & " · " & a.NbEtages & " étages dans les Business Units · clic sur un étage : l'étage s'ouvre"))
+              =With({a: LocPortee()}, Switch(a.Niveau, "groupe", LocNb(a.N) & " locaux existants · " & a.NbSitesAvec & " sites et " & a.NbBlocsAvec & " blocs avec des locaux · clic sur un site : ses blocs", "site", a.Site & If(a.SiteId = 0, " · hors Liste des sites", IsBlank(a.Ville), "", " · " & a.Ville) & " · " & Coalesce(LookUp(colPoles, Title = a.Pole, Description), NomPole(a.Pole)) & " · " & LocNb(a.NbBlocsAvec) & " sur " & LocPluriel(a.NbBlocs, "bloc", "blocs") & If(a.NbBlocsAvec > 1, " ont", " a") & " des locaux", "Bloc " & a.Bloc & " · " & a.NbEtages & " étages · clic sur un étage : l'étage s'ouvre"))
             X: =578
             Y: =172
             Width: =754
@@ -1105,7 +1105,7 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
-              =If(LtbNiveau() = "bloc", With({b: LookUp(BlocsDe(LocPortee().Pole, LocPortee().Site), Bloc = LocPortee().Bloc)}, Set(gNav, Patch(gNav, {Metier: "locaux", Pole: LocPortee().Pole, Site: LocPortee().Site, SiteId: LocPortee().SiteId, Bloc: LocPortee().Bloc, Etage: If(IsBlank(b), "", b.RangMin <= 0 && b.RangMax >= 0, "N00", CodeEtage(b.RangMax)), Local: ""})); Set(gMsg, ""); Set(gLocDepuisTB, true); Navigate(Scr_Coupe, ScreenTransition.None)), Set(gNav, Patch(gNav, {Metier: "locaux", Pole: LocPortee().Pole, Site: LocPortee().Site, SiteId: LocPortee().SiteId, Bloc: "", Etage: "", Local: ""})); Set(gMsg, ""); Set(gLocDepuisTB, true); Navigate(Scr_Coupe, ScreenTransition.None))
+              =If(LtbNiveau() = "bloc", With({b: LookUp(BlocsDe(LocPortee().Pole, LocPortee().Site), Bloc = LocPortee().Bloc)}, Set(gNav, Patch(gNav, {Metier: "locaux", Pole: LocPortee().Pole, Site: LocPortee().Site, SiteId: LocPortee().SiteId, Bloc: LocPortee().Bloc, Etage: If(IsBlank(b), "", b.RangMin <= 0 && b.RangMax >= 0, "N00", CodeEtage(b.RangMax)), Local: ""})); Set(gMsg, ""); Set(gLtbDepuisTB, true); Navigate(Scr_Coupe, ScreenTransition.None)), Set(gNav, Patch(gNav, {Metier: "locaux", Pole: LocPortee().Pole, Site: LocPortee().Site, SiteId: LocPortee().SiteId, Bloc: "", Etage: "", Local: ""})); Set(gMsg, ""); Set(gLtbDepuisTB, true); Navigate(Scr_Coupe, ScreenTransition.None))
             AccessibleLabel: |-
               ="Ouvrir la coupe de " & LocSite(gLocNav.Site).Nom & If(LtbNiveau() = "bloc", ", bloc " & gLocNav.Bloc & " choisi", "")
             TabIndex: =0
@@ -1148,7 +1148,7 @@ Screens:
           Variant: Horizontal
           Properties:
             Items: |-
-              =With({a: LocPortee(), e: LocCalcEtat()}, Table({L: "Locaux existants", V: LocNb(a.N), D: Switch(a.Niveau, "groupe", "dans " & a.NbSitesAvec & " sites · " & a.NbBlocsAvec & " blocs", "site", If(a.N = 0, LocPluriel(a.NbBlocs, "bloc", "blocs") & " · " & LocPluriel(a.NbEtages, "étage", "étages") & " sans local", LocPluriel(a.NbBlocsAvec, "bloc", "blocs") & " · " & LocPluriel(a.NbEtagesAvec, "étage", "étages") & " avec des locaux"), LocPluriel(a.NbEtages, "étage", "étages") & If(a.NbEtagesAvec < a.NbEtages, " · " & a.NbEtagesAvec & " avec des locaux", "")), Vide: a.N = 0, Al: false, Tip: ""}, {L: "Surface connue", V: If(a.NSurf = 0, LocSurface(a), LocM2(a.M2)), D: LocSurfaceCouv(a), Vide: a.NSurf = 0, Al: false, Tip: ""}, {L: "Remplissage des fiches", V: LocRemplissage(a), D: Substitute(Substitute(LocRemplCouv(a), " réponses à confirmer", " à confirmer"), " · ", Char(10)), Vide: a.CA = 0, Al: a.Unif > 0, Tip: Concat(LocChamps(a), Annonce, Char(10))}, {L: "Calcul des totaux", V: If(IsBlank(a.CalcMax), "jamais calculé", Text(a.CalcMax, "dd/mm/yyyy")), D: If((gLocEtat = "erreur" && gLocGarde), "lus à " & Text(gLocLu, "hh:mm") & " · relecture impossible", If(IsBlank(a.CalcMax), "", "à " & Text(a.CalcMax, "hh:mm") & " · ") & If(!IsBlank(LocCalcPortee(a)), If(LocNonCalc(a), LocPluriel(a.NonCalc, "étage non calculé", "étages non calculés"), "calcul plus ancien ici"), Switch(e, "ok", "flux de nuit", "manque", "calcul manquant", "relire", "lecture à relire", "ecart", "dates mêlées", "aucune date"))), Vide: IsBlank(a.CalcMax), Al: e <> "ok" || !IsBlank(LocCalcPortee(a)) || (gLocEtat = "erreur" && gLocGarde), Tip: ""}))
+              =With({a: LocPortee(), e: LocCalcEtat()}, Table({L: "Locaux existants", V: LocNb(a.N), D: Switch(a.Niveau, "groupe", "dans " & a.NbSitesAvec & " sites · " & a.NbBlocsAvec & " blocs", "site", If(a.N = 0, LocPluriel(a.NbBlocs, "bloc", "blocs") & " · " & LocPluriel(a.NbEtages, "étage", "étages") & " sans local", LocPluriel(a.NbBlocsAvec, "bloc", "blocs") & " · " & LocPluriel(a.NbEtagesAvec, "étage", "étages") & " avec des locaux"), LocPluriel(a.NbEtages, "étage", "étages") & If(a.NbEtagesAvec < a.NbEtages, " · " & a.NbEtagesAvec & " avec des locaux", "")), Vide: a.N = 0, Al: false, Tip: ""}, {L: "Surface connue", V: If(a.NSurf = 0, LocSurface(a), LocM2(a.M2)), D: LocSurfaceCouv(a), Vide: a.NSurf = 0, Al: false, Tip: ""}, {L: "Remplissage des fiches", V: LocRemplissage(a), D: Substitute(Substitute(LocRemplCouv(a), " réponses à confirmer", " à confirmer"), " · ", Char(10)), Vide: a.CA = 0, Al: a.Unif > 0, Tip: Concat(LocChamps(a), Annonce, Char(10))}, {L: "Calcul des totaux", V: If(IsBlank(a.CalcMax), "jamais calculé", Text(a.CalcMax, "dd/mm/yyyy")), D: If((gLocEtat = "erreur" && gLocGarde), "lus à " & Text(gLocLu, "hh:mm") & " · relecture impossible", If(IsBlank(a.CalcMax), "", "à " & Text(a.CalcMax, "hh:mm") & " · ") & If(!IsBlank(LocCalcPortee(a)), If(LocNonCalc(a), LocPluriel(a.NonCalc, "étage non calculé", "étages non calculés"), "calcul plus ancien ici"), Switch(e, "ok", "calcul de la nuit", "manque", "calcul manquant", "relire", "lecture à relire", "ecart", "dates mêlées", "aucune date"))), Vide: IsBlank(a.CalcMax), Al: e <> "ok" || !IsBlank(LocCalcPortee(a)) || (gLocEtat = "erreur" && gLocGarde), Tip: ""}))
             X: =561
             Y: =201
             Width: =788
@@ -1863,7 +1863,7 @@ Screens:
                 Control: Label@2.5.1
                 Properties:
                   Text: |-
-                    ="Étages"
+                    ="Coupe"
                   X: =726
                   Y: =0
                   Width: =46
@@ -1905,9 +1905,9 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =Switch(ThisItem.Niveau, "site", Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: "", Vue: LtbVueDe("site", gLocNav.Vue)})); UpdateContext({locLtbPanneau: ""}), "bloc", With({b: LookUp(BlocsDe(ThisItem.Pole, ThisItem.Site), Bloc = ThisItem.Bloc)}, Set(gNav, Patch(gNav, {Metier: "locaux", Pole: ThisItem.Pole, Site: ThisItem.Site, SiteId: ThisItem.SiteId, Bloc: ThisItem.Bloc, Etage: If(IsBlank(b), "", b.RangMin <= 0 && b.RangMax >= 0, "N00", CodeEtage(b.RangMax)), Local: ""})); Set(gMsg, ""); Set(gLocDepuisTB, true); Navigate(Scr_Coupe, ScreenTransition.None)), "etage", Set(gNav, Patch(gNav, {Metier: "locaux", Pole: ThisItem.Pole, Site: ThisItem.Site, SiteId: LocSite(ThisItem.Site).SiteId, Bloc: ThisItem.Bloc, Etage: ThisItem.Etage, Local: ""})); Set(gMsg, ""); Navigate(Scr_Etage, ScreenTransition.None))
+                    =Switch(ThisItem.Niveau, "site", Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: "", Vue: LtbVueDe("site", gLocNav.Vue)})); UpdateContext({locLtbPanneau: ""}), "bloc", Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: ThisItem.Bloc, Vue: LtbVueDe("bloc", gLocNav.Vue)})); UpdateContext({locLtbPanneau: ""}), "etage", Set(gNav, Patch(gNav, {Metier: "locaux", Pole: ThisItem.Pole, Site: ThisItem.Site, SiteId: LocSite(ThisItem.Site).SiteId, Bloc: ThisItem.Bloc, Etage: ThisItem.Etage, Local: ""})); Set(gMsg, ""); Navigate(Scr_Etage, ScreenTransition.None))
                   AccessibleLabel: |-
-                    =LocLibelle(ThisItem) & ". " & ThisItem.Am.Annonce & ". " & ThisItem.Pd.Annonce & ". " & ThisItem.Rx.Annonce & ". " & ThisItem.Rf.Annonce & ". " & Switch(ThisItem.Niveau, "site", "Voir ses blocs", "bloc", "Ouvrir la coupe, bloc " & ThisItem.Bloc & " choisi", "Ouvrir l'étage")
+                    =LocLibelle(ThisItem) & ". " & ThisItem.Am.Annonce & ". " & ThisItem.Pd.Annonce & ". " & ThisItem.Rx.Annonce & ". " & ThisItem.Rf.Annonce & ". " & Switch(ThisItem.Niveau, "site", "Voir ses blocs", "bloc", "Voir ses étages", "Ouvrir l'étage")
                   TabIndex: =0
             - ltb_btnLieuEt:
                 Control: Rectangle@2.3.0
@@ -1922,9 +1922,9 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: ThisItem.Bloc, Vue: LtbVueDe("bloc", gLocNav.Vue)})); UpdateContext({locLtbPanneau: ""})
+                    =With({b: LookUp(BlocsDe(ThisItem.Pole, ThisItem.Site), Bloc = ThisItem.Bloc)}, Set(gNav, Patch(gNav, {Metier: "locaux", Pole: ThisItem.Pole, Site: ThisItem.Site, SiteId: ThisItem.SiteId, Bloc: ThisItem.Bloc, Etage: If(IsBlank(b), "", b.RangMin <= 0 && b.RangMax >= 0, "N00", CodeEtage(b.RangMax)), Local: ""})); Set(gMsg, ""); Set(gLtbDepuisTB, true); Navigate(Scr_Coupe, ScreenTransition.None))
                   AccessibleLabel: |-
-                    ="Étages du bloc " & ThisItem.Bloc & " : locaux, surfaces, remplissage et risques par étage"
+                    ="Ouvrir la coupe du site, bloc " & ThisItem.Bloc & " choisi"
                   TabIndex: =0
                   Visible: |-
                     =ThisItem.Niveau = "bloc"
@@ -1964,7 +1964,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =If(LtbNiveau() = "site", With({v: LocBlocsSans(gLocNav.Site)}, If(IsEmpty(v), "Tous les blocs réels des Business Units ont des locaux.", LocPluriel(CountRows(v), "bloc", "blocs") & " des Business Units sans local encodé (" & LocPluriel(Sum(v, NbEtages), "étage", "étages") & ") : " & Concat(v, Bloc, ", ") & " (à inventorier ou hors périmètre).")) & If(IsEmpty(LocPseudos(gLocNav.Site)), "", " Pseudo-blocs " & Concat(LocPseudos(gLocNav.Site), Bloc, ", ") & " : hors comptes."), LtbNiveau() = "groupe", LocRisquesPhrase(), With({e: LocEtages(gLocNav.Site, gLocNav.Bloc)}, With({z: CountIf(e, N = 0)}, If(z = 0, "Tous les étages du bloc ont des locaux (" & LocPluriel(CountRows(e), "étage", "étages") & ").", LocPluriel(z, "étage sans local", "étages sans local") & " sur " & CountRows(e) & "."))))
+              =If(LtbNiveau() = "site", With({v: LocBlocsSans(gLocNav.Site)}, If(IsEmpty(v), "Tous les blocs réels des Business Units ont des locaux.", LocPluriel(CountRows(v), "bloc", "blocs") & " des Business Units sans local encodé (" & LocPluriel(Sum(v, NbEtages), "étage", "étages") & ") : " & Concat(v, Bloc, ", ") & " (à inventorier ou hors périmètre).")) & If(IsEmpty(LocPseudos(gLocNav.Site)), "", " Codes sans bloc réel (" & Concat(LocPseudos(gLocNav.Site), Bloc, ", ") & ") : " & With({n: Sum(LocPseudos(gLocNav.Site), N)}, If(n = 0, "aucun local rattaché.", LocPluriel(n, "local rattaché, compté", "locaux rattachés, comptés") & " dans le site, pas dans les blocs."))), LtbNiveau() = "groupe", LocRisquesPhrase(), With({e: LocEtages(gLocNav.Site, gLocNav.Bloc)}, With({z: CountIf(e, N = 0)}, If(z = 0, "Tous les étages du bloc ont des locaux (" & LocPluriel(CountRows(e), "étage", "étages") & ").", LocPluriel(z, "étage sans local", "étages sans local") & " sur " & CountRows(e) & ".") & " L'écran de l'étage liste toutes ses fiches, y compris celles marquées comme non existantes (nom en gris) : son nombre de locaux peut donc dépasser la colonne Locaux, qui ne compte que les locaux existants.")))
             X: =578
             Y: =696
             Width: =754
@@ -1983,7 +1983,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =Switch(LtbNiveau(), "groupe", "Clic sur un site : ses blocs. ", "site", "Clic sur un bloc : sa coupe, bloc choisi ; « Étages » : ses étages ici. ", "Clic sur un étage : l'écran de l'étage. « — » : aucun local. ") & "Risques : Oui sur réponses ; « vide » : aucune réponse."
+              =Switch(LtbNiveau(), "groupe", "Clic sur un site : ses blocs. ", "site", "Clic sur un bloc : ses étages ; « Coupe » : la coupe du site, bloc choisi. ", "Clic sur un étage : l'écran de l'étage. « — » : aucun local. ") & "Risques : Oui sur réponses ; « vide » : aucune réponse."
             X: =578
             Y: =730
             Width: =754
@@ -2002,7 +2002,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =LocCalcTexte() & " · réponses encodées dans HEL-ISE, locaux existants" & With({p: LocCalcPortee(LocPortee())}, If(IsBlank(p), "", " · " & p))
+              =LocCalcTexte() & " · réponses encodées dans l'inventaire (HEL-ISE), locaux existants" & With({p: LocCalcPortee(LocPortee())}, If(IsBlank(p), "", " · " & p))
             X: =578
             Y: =320
             Width: =754
@@ -2147,7 +2147,7 @@ Screens:
                 Control: Label@2.5.1
                 Properties:
                   Text: |-
-                    =First(Split(ThisItem.Cellule, " · ")).Value
+                    =If(ThisItem.Etat = "vide", "aucune réponse", ThisItem.Cle <> "rf" && ThisItem.RepNet > 0, LocNb(ThisItem.Oui) & " Oui sur " & LocPluriel(ThisItem.RepNet, "réponse", "réponses"), First(Split(ThisItem.Cellule, " · ")).Value)
                   X: =470
                   Y: =2
                   Width: =278
@@ -2218,7 +2218,7 @@ Screens:
                 Control: Label@2.5.1
                 Properties:
                   Text: |-
-                    =First(Split(ThisItem.Couv, " · ")).Value
+                    =If(ThisItem.RepNet = 0 && ThisItem.AConf > 0, LocFraction(ThisItem.AConf, ThisItem.N) & " à confirmer", First(Split(ThisItem.Couv, " · ")).Value)
                   X: |-
                     =If(ThisItem.Cle = "rf", 470, 598)
                   Y: =46
@@ -2268,7 +2268,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =If(LtbNiveau() = "groupe", LocRisquesPhrase(), "Détail par " & If(LtbNiveau() = "site", "bloc", "étage") & " : onglet " & If(LtbNiveau() = "site", "Blocs", "Étages") & ".") & With({u: LocPortee()}, If(LocRisque(u, "dangereux").AConf + LocRisque(u, "rx").AConf + LocRF(u).AConf > 0, " « à confirmer » : réponses d'un motif uniforme (mêmes nombres pour produits dangereux, RX et protection incendie, aucun Oui) ; leur origine est à confirmer avant de s'y fier.", ""))
+              =If(LtbNiveau() = "groupe", LocRisquesPhrase(), "Détail par " & If(LtbNiveau() = "site", "bloc", "étage") & " : onglet " & If(LtbNiveau() = "site", "Blocs", "Étages") & ".") & With({u: LocPortee()}, If(LocRisque(u, "dangereux").AConf + LocRisque(u, "rx").AConf + LocRF(u).AConf > 0, " « à confirmer » : réponses identiques sur tout un étage (même nombre pour produits dangereux, RX et protection incendie, aucun Oui), à vérifier avant de s'y fier.", ""))
             X: =578
             Y: |-
               =598 + If(!IsBlank(LocSecuDepuis(Coalesce(gLocNav.Site, ""))), 24, 0)
@@ -2435,7 +2435,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =Switch(LtbNiveau(), "groupe", "Site · bloc", "site", "Bloc", "Étage") & " · chantier"
+              =Switch(LtbNiveau(), "groupe", "Site · bloc", "site", "Bloc", "Étage") & " · à faire"
             X: =577
             Y: =390
             Width: =230
@@ -2553,7 +2553,7 @@ Screens:
                 Control: Label@2.5.1
                 Properties:
                   Text: |-
-                    =Switch(ThisItem.Niveau, "bloc", If(LtbNiveau() = "groupe", ThisItem.Site & " · bloc " & ThisItem.Bloc, "Bloc " & ThisItem.Bloc), "etage", ThisItem.Etage & If(IsBlank(ThisItem.Rang), "", " · " & EtageHumain(ThisItem.Etage)), ThisItem.Nom)
+                    =Switch(ThisItem.Niveau, "bloc", If(LtbNiveau() = "groupe", LocSite(ThisItem.Site).Nom & " · bloc " & ThisItem.Bloc, "Bloc " & ThisItem.Bloc), "etage", ThisItem.Etage & If(IsBlank(ThisItem.Rang), "", " · " & EtageHumain(ThisItem.Etage)), ThisItem.Nom)
                   X: =16
                   Y: =2
                   Width: =230
@@ -2666,15 +2666,15 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =Switch(ThisItem.Niveau, "site", Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: "", Vue: LtbVueDe("site", gLocNav.Vue)})); UpdateContext({locLtbPanneau: ""}), "bloc", With({b: LookUp(BlocsDe(ThisItem.Pole, ThisItem.Site), Bloc = ThisItem.Bloc)}, Set(gNav, Patch(gNav, {Metier: "locaux", Pole: ThisItem.Pole, Site: ThisItem.Site, SiteId: ThisItem.SiteId, Bloc: ThisItem.Bloc, Etage: If(IsBlank(b), "", b.RangMin <= 0 && b.RangMax >= 0, "N00", CodeEtage(b.RangMax)), Local: ""})); Set(gMsg, ""); Set(gLocDepuisTB, true); Navigate(Scr_Coupe, ScreenTransition.None)), Set(gNav, Patch(gNav, {Metier: "locaux", Pole: ThisItem.Pole, Site: ThisItem.Site, SiteId: LocSite(ThisItem.Site).SiteId, Bloc: ThisItem.Bloc, Etage: ThisItem.Etage, Local: ""})); Set(gMsg, ""); Navigate(Scr_Etage, ScreenTransition.None))
+                    =Switch(ThisItem.Niveau, "site", Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: "", Vue: LtbVueDe("site", gLocNav.Vue)})); UpdateContext({locLtbPanneau: ""}), "bloc", Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: ThisItem.Bloc, Vue: LtbVueDe("bloc", gLocNav.Vue)})); UpdateContext({locLtbPanneau: ""}), Set(gNav, Patch(gNav, {Metier: "locaux", Pole: ThisItem.Pole, Site: ThisItem.Site, SiteId: LocSite(ThisItem.Site).SiteId, Bloc: ThisItem.Bloc, Etage: ThisItem.Etage, Local: ""})); Set(gMsg, ""); Navigate(Scr_Etage, ScreenTransition.None))
                   AccessibleLabel: |-
-                    =Switch(ThisItem.Niveau, "bloc", If(LtbNiveau() = "groupe", ThisItem.Site & " · bloc " & ThisItem.Bloc, "Bloc " & ThisItem.Bloc), "etage", ThisItem.Etage & If(IsBlank(ThisItem.Rang), "", " · " & EtageHumain(ThisItem.Etage)), ThisItem.Nom) & ", " & LocNb(ThisItem.N) & " locaux, " & LocNb(ThisItem.N - ThisItem.NSurf) & " sans surface, " & LocNb(ThisItem.CA - ThisItem.CR) & " champs à renseigner" & If(IsBlank(LocChantier(ThisItem)), "", ", chantier : " & LocChantier(ThisItem)) & ". " & Switch(ThisItem.Niveau, "site", "Voir le site", "bloc", "Ouvrir la coupe", "Ouvrir l'étage")
+                    =Switch(ThisItem.Niveau, "bloc", If(LtbNiveau() = "groupe", LocSite(ThisItem.Site).Nom & " · bloc " & ThisItem.Bloc, "Bloc " & ThisItem.Bloc), "etage", ThisItem.Etage & If(IsBlank(ThisItem.Rang), "", " · " & EtageHumain(ThisItem.Etage)), ThisItem.Nom) & ", " & LocNb(ThisItem.N) & " locaux, " & LocNb(ThisItem.N - ThisItem.NSurf) & " sans surface, " & LocNb(ThisItem.CA - ThisItem.CR) & " champs à renseigner" & If(IsBlank(LocChantier(ThisItem)), "", ", à faire : " & LocChantier(ThisItem)) & ". " & Switch(ThisItem.Niveau, "site", "Voir le site", "bloc", "Voir ses étages à corriger", "Ouvrir l'étage")
                   TabIndex: =0
       - ltb_lblCorPied:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =With({n: CountRows(ltb_galCor.AllItems)}, Switch(LtbNiveau(), "groupe", LocPluriel(n, "bloc", "blocs") & " avec des locaux sans surface, les plus nombreux d'abord", "site", LocPluriel(n, "bloc", "blocs") & " avec des locaux, triés par locaux sans surface", LocPluriel(n, "étage", "étages") & " avec des locaux, triés par locaux sans surface") & If(n * 40 > 303, " ; faire défiler", "") & ". Clic : " & If(LtbNiveau() = "bloc", "l'écran de l'étage.", "la coupe du bloc."))
+              =With({n: CountRows(ltb_galCor.AllItems)}, Switch(LtbNiveau(), "groupe", LocPluriel(n, "bloc", "blocs") & " avec des locaux sans surface, les plus nombreux d'abord", "site", LocPluriel(n, "bloc", "blocs") & " avec des locaux, triés par locaux sans surface", LocPluriel(n, "étage", "étages") & " avec des locaux, triés par locaux sans surface") & If(n * 40 > 303, " ; faire défiler", "") & ". Clic : " & If(LtbNiveau() = "bloc", "l'écran de l'étage.", "ses étages à corriger."))
             X: =578
             Y: =730
             Width: =754
@@ -3150,7 +3150,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              ="Sécurité et existence d'abord, puis du plus récent au plus ancien. Demandes Heloise : pas encore dans le tableau."
+              ="Sécurité et existence d'abord, puis du plus récent au plus ancien. Demandes de modification de local : pas encore dans le tableau."
             X: =578
             Y: =726
             Width: =754
@@ -3288,7 +3288,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              ="Les Business Units décrivent " & LocSite(gLocNav.Site).NbBlocs & If(LocSite(gLocNav.Site).NbBlocs > 1, " blocs", " bloc") & " et " & LocSite(gLocNav.Site).NbEtages & " étages pour ce site, mais aucun local n'y est encodé avec « Existe = Oui » dans HEL-ISE. Surfaces, remplissage et risques : sans objet, pas zéro. À inventorier, ou hors périmètre : question pour Anand. La coupe du site reste disponible."
+              ="Les Business Units décrivent " & LocSite(gLocNav.Site).NbBlocs & If(LocSite(gLocNav.Site).NbBlocs > 1, " blocs", " bloc") & " et " & LocSite(gLocNav.Site).NbEtages & " étages pour ce site, mais aucun local n'y est encodé comme existant dans l'inventaire (HEL-ISE). Surfaces, remplissage et risques : sans objet, pas zéro. À inventorier, ou hors périmètre : à trancher par le BIM support. La coupe du site reste disponible."
             X: =578
             Y: =322
             Width: =754
@@ -3318,7 +3318,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =If(locLtbPanneau = "verifier", "Données à vérifier · " & CountRows(colLocDefauts), locLtbPanneau = "methode", "Méthode", LookUp(LocRisquesDef, Cle = locLtbRisque, Titre) & " · " & Switch(LtbNiveau(), "groupe", "tout le groupe", "site", LocSite(gLocNav.Site).Nom, LocSite(gLocNav.Site).Nom & " · bloc " & gLocNav.Bloc))
+              =If(locLtbPanneau = "verifier", "Données à vérifier · " & CountRows(Filter(colLocDefauts, IsBlank(gLocNav.Site) || IsBlank(Site) || Site = gLocNav.Site)), locLtbPanneau = "methode", "Méthode", LookUp(LocRisquesDef, Cle = locLtbRisque, Titre) & " · " & Switch(LtbNiveau(), "groupe", "tout le groupe", "site", LocSite(gLocNav.Site).Nom, LocSite(gLocNav.Site).Nom & " · bloc " & gLocNav.Bloc))
             X: =578
             Y: =142
             Width: =640
@@ -3338,7 +3338,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =If(locLtbPanneau = "verifier", "Calculés à l'ouverture sur les totaux de la nuit, puis constats datés. Clic : le lieu concerné.", locLtbPanneau = "methode", "Règle du flux de nuit, mot pour mot ; elle est la seule source des chiffres du tableau.", "Étages dont la ligne BU compte au moins " & If(locLtbRisque = "rf", "un degré", "un Oui") & " (totaux de la nuit). Clic : l'écran de l'étage et ses locaux.")
+              =If(locLtbPanneau = "verifier", If(IsBlank(gLocNav.Site), "Tout le groupe", LocSite(gLocNav.Site).Nom & " et points communs à tout le groupe") & ". Clic sur un point : le lieu concerné.", locLtbPanneau = "methode", "Comment les chiffres sont calculés. Services : index de recherche ; changements : journal des locaux.", "Étages où au moins un local " & If(locLtbRisque = "rf", "a un degré de protection incendie", "est déclaré avec ce risque") & " (totaux de la nuit). Clic : l'écran de l'étage.")
             X: =578
             Y: =172
             Width: =710
@@ -3404,7 +3404,8 @@ Screens:
           Control: Gallery@2.15.0
           Variant: Vertical
           Properties:
-            Items: =Sort(colLocDefauts, Ordre)
+            Items: |-
+              =Sort(Filter(colLocDefauts, IsBlank(gLocNav.Site) || IsBlank(Site) || Site = gLocNav.Site), Ordre)
             X: =561
             Y: =201
             Width: =788
@@ -3447,7 +3448,7 @@ Screens:
                 Control: Label@2.5.1
                 Properties:
                   Text: |-
-                    =If(IsBlank(ThisItem.Le), "calculé à l'ouverture", "constat du " & Text(ThisItem.Le, "dd/mm/yyyy"))
+                    =If(IsBlank(ThisItem.Le), "d'après les totaux de la nuit", "constat du " & Text(ThisItem.Le, "dd/mm/yyyy"))
                   X: =16
                   Y: =24
                   Width: =110
@@ -3491,6 +3492,7 @@ Screens:
                   Size: =9
                   Color: =gPal.Encre2
                   PaddingLeft: =0
+                  Visible: =false
                   VerticalAlign: =VerticalAlign.Top
                   PaddingTop: =0
                   PaddingBottom: =0
@@ -3537,16 +3539,16 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =If(IsBlank(ThisItem.Site), false, Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: Coalesce(ThisItem.Bloc, ""), Vue: "corriger"})); UpdateContext({locLtbPanneau: ""}))
+                    =If(IsBlank(ThisItem.Site), false, Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: Coalesce(ThisItem.Bloc, ""), Vue: If(ThisItem.Famille = "sécurité", "risques", !IsBlank(ThisItem.Le), "lieux", "corriger")})); UpdateContext({locLtbPanneau: ""}))
                   AccessibleLabel: |-
-                    =ThisItem.Famille & " : " & ThisItem.Texte & If(IsBlank(ThisItem.Site), "", ". Ouvrir " & ThisItem.Site & If(IsBlank(ThisItem.Bloc), "", " bloc " & ThisItem.Bloc))
+                    =ThisItem.Famille & " : " & ThisItem.Texte & If(IsBlank(ThisItem.Site), "", ". Ouvrir " & ThisItem.Site & If(IsBlank(ThisItem.Bloc), "", " bloc " & ThisItem.Bloc) & ", onglet " & If(ThisItem.Famille = "sécurité", "Risques", !IsBlank(ThisItem.Le), "Blocs", "À corriger"))
                   TabIndex: =0
                   DisplayMode: =If(IsBlank(ThisItem.Site), DisplayMode.View, DisplayMode.Edit)
       - ltb_lblMet:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =Concat(Sort(LocMethode, Ordre), Titre & Char(10) & Texte, Char(10) & Char(10)) & Char(10) & Char(10) & "Mise en garde" & Char(10) & LocAvertRisques
+              =Concat(Sort(LocMethode, Ordre), Titre & Char(10) & Texte, Char(10) & Char(10))
             X: =578
             Y: =212
             Width: =754
@@ -3710,7 +3712,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =LocPluriel(CountRows(ltb_galRE.AllItems), "étage", "étages") & " · répartition des lignes BU, une par étage ; les locaux eux-mêmes sont sur l'écran de chaque étage."
+              =LocPluriel(CountRows(ltb_galRE.AllItems), "étage", "étages") & " · un total par étage ; les locaux eux-mêmes sont sur l'écran de chaque étage."
             X: =578
             Y: =726
             Width: =754

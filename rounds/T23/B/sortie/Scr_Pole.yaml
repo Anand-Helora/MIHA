@@ -317,9 +317,9 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
-              =Set(gLocNav, LocNav0()); Set(gMsg, ""); Navigate(Scr_LocauxTB, ScreenTransition.None)
+              =Set(gMsg, ""); Navigate(Scr_LocauxTB, ScreenTransition.None)
             AccessibleLabel: |-
-              ="Tableau de bord des locaux, tout le groupe : " & If(IsBlank(LocTuile()), "Surfaces, remplissage, risques · tout le groupe", LocTuile())
+              ="Tableau de bord des locaux, " & If(IsBlank(gLocNav.Site), "tout le groupe", "rouvert sur " & gLocNav.Site & If(IsBlank(gLocNav.Bloc), "", " bloc " & gLocNav.Bloc)) & " : " & If(IsBlank(LocTuile()), "Surfaces, remplissage, risques · tout le groupe", LocTuile())
             TabIndex: =0
             Visible: |-
               =gNav.Metier = "locaux"
