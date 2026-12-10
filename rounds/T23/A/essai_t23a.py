@@ -161,7 +161,7 @@ def statique(G, pfx):
     ecr = ''.join(open(x, encoding='utf-8').read() for x in _g.glob(f'{NORAH}/v10/screens/*.yaml'))
     pris = [n for n in A.FX_NOMS + A.COLLECTIONS + A.GLOBAUX if re.search(rf'\b{n}\b', ecr)]
     egal(pris, [], 'noms déjà employés dans les écrans de v10 (gLoc y est un enregistrement de HEL-ISE : d\'où gLocNav)')
-    doit(re.search(r"ShowColumns\('Helora - Business Units', Title, Pôle, Site, Bloc, Etage, 'Locaux existants'", sec) is not None, 'ShowColumns de la source')
+    doit(re.search(r"ClearCollect\(colLocSrc, 'Helora - Business Units'\)", sec) is not None, 'lecture de la source entière (noms d\'affichage, Studio 10/12)')
     doit(not re.search(r"(Filter|LookUp|Search|First)\('Helora - Business Units'", sec), 'aucune requête filtrée sur la source')
     nb_iferror = 0
     for nf in ('LocCharger', 'LocServicesCharger', 'LocJournalCharger'):
@@ -453,7 +453,7 @@ def simulation(G, I):
     f, col = M.f, M.col
     egal(M.g('gLocEtat'), 'pret', 'état après lecture')
     egal(M.g('gLocErreur'), '', 'erreur après lecture')
-    egal(M.rt.lectures, ['Helora - Business Units'], 'une seule lecture de la source')
+    egal((M.bu.lectures, M.rt.lectures), (1, []), 'une seule lecture de la source, entière (aucun ShowColumns)')
     egal(col('colLocSrc'), [], 'colLocSrc vidée')
     egal((len(col('colLocBU')), len(col('colLocBloc')), len(col('colLocSite')), len(col('colLocPole'))), (402, 114, 24, 5),
          'lignes de colLocBU, colLocBloc, colLocSite, colLocPole')

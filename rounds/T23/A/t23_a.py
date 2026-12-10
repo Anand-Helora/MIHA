@@ -307,7 +307,9 @@ UDF = [
 # ====================================================================== LocCharger (fonction de comportement) : une lecture, un calcul
 LIMITE = ('"La liste « Helora - Business Units » a renvoyé " & CountRows(colLocSrc) & " lignes, la limite de lecture de l\'appli : '
           'la lecture est peut-être incomplète. Aucun total n\'est calculé. Relevez la limite de lignes de l\'appli, puis Relire."')
-LIRE = ('ClearCollect(colLocSrc, ShowColumns(' + SOURCE + ', ' + ', '.join(d for _, d, _ in COLONNES) + '))')
+# Studio (10/12, collage T23) : dans une fonction, les lignes d'un ShowColumns perdent les noms d'affichage (s.Bloc refusé, s.Title accepté) ;
+# la liste entière garde les noms d'affichage, comme le journal (colLocJourSrc) et colBU (Scr_Garde).
+LIRE = ('ClearCollect(colLocSrc, ' + SOURCE + ')')
 _n = {k: f'Coalesce(s.{COL[k]}, 0)' for k in NUM}
 LIGNE = (  # une ligne de colLocBU (TLoc, niveau étage) ; les 0 écrits par le flux restent des 0, un vide (jamais calculé) devient 0 + NonCalc
     'With({cle: Trim(s.Title), bl: Trim(s.Bloc), et: Trim(s.Etage), c: s.' + COL['CalcLe'] + ', n: ' + _n['N'] + ', amr: ' + _n['AmR'] +
@@ -490,7 +492,7 @@ UDF += [
     "LocPluriel(Sum(colBU, 'Locaux existants'), \"local existant\", \"locaux existants\") & \" · totaux du \" & " + D('d') +
     " & If(LocCalcAttendu(d) < Now(), \" · calcul de la nuit manquant\", \"\"))));",
 ]
-IDX_LIRE = ('ClearCollect(colLocIdxSrc, ShowColumns(Filter(' + IDX + ', Nature = "Service"), Title, Site, Valeur, M2, \'Créé\', \'Modifié\'))')
+IDX_LIRE = ('ClearCollect(colLocIdxSrc, Filter(' + IDX + ', Nature = "Service"))')  # même raison que LIRE
 SERVICES = (
     'LocServicesCharger(): Void = {Set(gLocIdxEtat, "lecture"); Set(gLocIdxErreur, ""); '
     'IfError(' + IDX_LIRE + '; true, Clear(colLocIdxSrc); Set(gLocIdxErreur, "L\'index de recherche n\'a pas pu être lu. Détail : " & '

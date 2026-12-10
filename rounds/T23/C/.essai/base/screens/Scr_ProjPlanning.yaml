@@ -3,13 +3,14 @@ Screens:
     Properties:
       Fill: =gPal.Fond
       OnVisible: |-
-        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); ProjetsCharger(false); Set(gProj, Patch(gProj, {Vue: "planning"})); UpdateContext({locPlaPerim: false})
+        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); ProjetsCharger(false); Set(gProj, Patch(gProj, {Vue: "planning"})); UpdateContext({locPlaPerim: false, locPlaClo: locPlaClo = true})
+      OnHidden: =Clear(colProjRech)
     Children:
       - pla_lblTitre:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              ="Planning des projets"
+              ="Planning des projets" & If(IsBlank(gProj.Site) && IsBlank(gProj.Bassin), "", " · " & ProjPorteeNom(gProj.Site, gProj.Bassin, ""))
             X: =72
             Y: =62
             Width: =640
@@ -226,8 +227,8 @@ Screens:
             Width: =112
             Height: =36
             Fill: =gPal.Transparent
-            HoverFill: =gPal.Survol
-            PressedFill: =gPal.Actif
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
@@ -878,7 +879,7 @@ Screens:
           Variant: Horizontal
           Properties:
             Items: |-
-              =With({auj: Today(), mc: PlaParamMois("Projets.ClotureRecenteMois")}, With({b: ForAll(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)) && !IsBlank(Debut)) As p, {K: PlaEchGroupe(PlaEchCle(p.Debut, p.Fin, auj))})}, SortByColumns(Ungroup(Table({T: ForAll(Distinct(b, K) As k, {K: k.Value, O: k.Value, N: CountRows(Filter(b, K = k.Value)), S: 0, D: 0})}, {T: Table({K: 999999, O: 99998.5, N: CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)) && IsBlank(Debut))), S: 0, D: 0})}, {T: Filter(Table({K: 99999, O: 99999, N: If(IsBlank(mc), Blank(), CountRows(Filter(Filter(colProj, Phase = "Clôturé" && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin)), !IsBlank(Fin) && Fin >= DateAdd(auj, -mc, TimeUnit.Months)))), S: CountRows(Filter(colProj, Phase = "Clôturé" && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin))), D: CountRows(Filter(Filter(colProj, Phase = "Clôturé" && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin)), !IsBlank(Fin)))}), IsBlank(gProj.Phase) && IsBlank(gProj.Regle))}), T), "O", SortOrder.Ascending)))
+              =With({auj: Today(), mc: PlaParamMois("Projets.ClotureRecenteMois")}, With({b: ForAll(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)) && !IsBlank(Debut)) As p, {K: PlaEchGroupe(PlaEchCle(p.Debut, p.Fin, auj))})}, SortByColumns(Filter(Ungroup(Table({T: ForAll(Table({K: 1}, {K: 10}, {K: 11}, {K: 12}, {K: 13}, {K: 99998}) As k, {K: k.K, O: k.K, N: CountRows(Filter(b, K = k.K)), S: 0, D: 0})}, {T: Table({K: 999999, O: 99998.5, N: CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)) && IsBlank(Debut))), S: 0, D: 0})}, {T: Filter(Table({K: 99999, O: 99999, N: If(IsBlank(mc), Blank(), CountRows(Filter(Filter(colProj, Phase = "Clôturé" && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin)), !IsBlank(Fin) && Fin >= DateAdd(auj, -mc, TimeUnit.Months)))), S: CountRows(Filter(colProj, Phase = "Clôturé" && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin))), D: CountRows(Filter(Filter(colProj, Phase = "Clôturé" && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin)), !IsBlank(Fin)))}), IsBlank(gProj.Phase) && IsBlank(gProj.Regle))}), T), !IsBlank(K)), "O", SortOrder.Ascending)))
             X: =73
             Y: =156
             Width: =1276
@@ -901,7 +902,7 @@ Screens:
                   Width: =Parent.TemplateWidth - 1
                   Height: =56
                   Fill: |-
-                    =If(If(ThisItem.K = 999999, locPlaVue = "sans", locPlaVue <> "sans" && locPlaEch = ThisItem.K), gPal.Actif, gPal.Transparent)
+                    =If(If(ThisItem.K = 999999, locPlaVue = "sans" && !locPlaClo, ThisItem.K = 99999, locPlaVue = "sans" && locPlaClo, locPlaVue <> "sans" && locPlaEch = ThisItem.K), gPal.Actif, gPal.Transparent)
             - pla_rectTuileSep:
                 Control: Rectangle@2.3.0
                 Properties:
@@ -982,7 +983,7 @@ Screens:
                   Height: =2
                   Fill: =gPal.AccentTexte
                   Visible: |-
-                    =If(ThisItem.K = 999999, locPlaVue = "sans", locPlaVue <> "sans" && locPlaEch = ThisItem.K)
+                    =If(ThisItem.K = 999999, locPlaVue = "sans" && !locPlaClo, ThisItem.K = 99999, locPlaVue = "sans" && locPlaClo, locPlaVue <> "sans" && locPlaEch = ThisItem.K)
             - pla_btnTuile:
                 Control: Rectangle@2.3.0
                 Properties:
@@ -996,9 +997,9 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =If(ThisItem.K = 999999, UpdateContext({locPlaVue: If(locPlaVue = "sans", "", "sans"), locPlaEch: Blank()}), UpdateContext({locPlaVue: "", locPlaEch: If(locPlaEch = ThisItem.K, Blank(), ThisItem.K)}))
+                    =If(ThisItem.K = 999999, UpdateContext({locPlaVue: If(locPlaVue = "sans" && !locPlaClo, "", "sans"), locPlaClo: false, locPlaEch: Blank()}), ThisItem.K = 99999, UpdateContext({locPlaVue: If(locPlaVue = "sans" && locPlaClo, "", "sans"), locPlaClo: !(locPlaVue = "sans" && locPlaClo), locPlaEch: Blank()}), UpdateContext({locPlaVue: "", locPlaEch: If(locPlaEch = ThisItem.K, Blank(), ThisItem.K)}))
                   AccessibleLabel: |-
-                    =PlaEchCourt(ThisItem.K, Today()) & ", " & Substitute(If(IsBlank(ThisItem.N), "n. c.", "" & ThisItem.N), "n. c.", "non calculé") & " " & Switch(ThisItem.K, 1, "à vérifier", 999999, "non dessinés", 99999, If(IsBlank(ThisItem.N) && !IsBlank(gProjParamErreur), "paramètres non lus", IsBlank(ThisItem.N), "réglage illisible", ThisItem.S = 0, "aucun clôturé", PlaPluriel(ThisItem.S, "clôturé", "clôturés") & ", " & PlaPluriel(ThisItem.D, "daté", "datés")), "") & If(If(ThisItem.K = 999999, locPlaVue = "sans", locPlaVue <> "sans" && locPlaEch = ThisItem.K), ", filtre actif : cliquer pour le retirer", ", cliquer pour n'afficher que cette case")
+                    =PlaEchCourt(ThisItem.K, Today()) & ", " & Substitute(If(IsBlank(ThisItem.N), "n. c.", "" & ThisItem.N), "n. c.", "non calculé") & " " & Switch(ThisItem.K, 1, "à vérifier", 999999, "non dessinés", 99999, If(IsBlank(ThisItem.N) && !IsBlank(gProjParamErreur), "paramètres non lus", IsBlank(ThisItem.N), "réglage illisible", ThisItem.S = 0, "aucun clôturé", PlaPluriel(ThisItem.S, "clôturé", "clôturés") & ", " & PlaPluriel(ThisItem.D, "daté", "datés")), "") & If(If(ThisItem.K = 999999, locPlaVue = "sans" && !locPlaClo, ThisItem.K = 99999, locPlaVue = "sans" && locPlaClo, locPlaVue <> "sans" && locPlaEch = ThisItem.K), ", filtre actif : cliquer pour le retirer", ThisItem.K >= 99999, ", cliquer pour afficher la liste", ", cliquer pour n'afficher que cette case")
                   TabIndex: =0
                   Tooltip: |-
                     =If(IsBlank(ThisItem.N), PlaEchLib(ThisItem.K, Today()) & " : non calculé", "")
@@ -1376,7 +1377,7 @@ Screens:
           Variant: Vertical
           Properties:
             Items: |-
-              =With({auj: Today(), mc: PlaParamMois("Projets.ClotureRecenteMois"), mh: Coalesce(PlaParamMois("Projets.PlanningHorizonMois"), 0)}, With({b: Ungroup(Table({T: ForAll(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)) && !IsBlank(Debut)) As p, {Num: p.Num, Intitule: p.Intitule, Site: p.Site, Phase: p.Phase, Debut: p.Debut, Fin: p.Fin, K: PlaEchCle(p.Debut, p.Fin, auj), H: PlaEchGroupe(PlaEchCle(p.Debut, p.Fin, auj)), G: If(locPlaGrp = "hop", Coalesce(LookUp(ProjSites, Code = p.Site, Ordre), 99), PlaEchGroupe(PlaEchCle(p.Debut, p.Fin, auj))), E: 1, N: 0, Clo: false, Dep: ProjFinDepassee(p)})}, {T: ForAll(Filter(colProj, Phase = "Clôturé" && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && IsBlank(gProj.Phase) && IsBlank(gProj.Regle) && !IsBlank(mc) && !IsBlank(Fin) && Fin >= DateAdd(auj, -mc, TimeUnit.Months)) As p, {Num: p.Num, Intitule: p.Intitule, Site: p.Site, Phase: p.Phase, Debut: p.Debut, Fin: p.Fin, K: 99999, H: 99999, G: 99999, E: 1, N: 0, Clo: true, Dep: false})}), T)}, With({v: If(IsBlank(locPlaEch), b, Filter(b, H = locPlaEch))}, With({d0: PlaD0(Min(v, Debut), auj, mh), d1: PlaD1(With({a: Max(v, Fin), c: Max(v, Debut)}, If(IsBlank(a), c, IsBlank(c) || a > c, a, c)), auj)}, ForAll(SortByColumns(Ungroup(Table({T: ForAll(Distinct(v, G) As g, Patch(First(Filter(v, G = g.Value)), {E: 0, N: CountRows(Filter(v, G = g.Value))}))}, {T: v}), T), "G", SortOrder.Ascending, "E", SortOrder.Ascending, "K", SortOrder.Ascending, "Fin", SortOrder.Ascending, "Debut", SortOrder.Ascending, "Num", SortOrder.Ascending) As r, Patch(r, {D0: d0, D1: d1, Auj: auj}))))))
+              =With({auj: Today(), mc: PlaParamMois("Projets.ClotureRecenteMois"), mh: Coalesce(PlaParamMois("Projets.PlanningHorizonMois"), 0)}, With({b: Filter(Ungroup(Table({T: ForAll(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)) && !IsBlank(Debut)) As p, {Num: p.Num, Intitule: p.Intitule, Site: p.Site, Phase: p.Phase, Debut: p.Debut, Fin: p.Fin, K: PlaEchCle(p.Debut, p.Fin, auj), H: PlaEchGroupe(PlaEchCle(p.Debut, p.Fin, auj)), G: If(locPlaGrp = "hop", Coalesce(LookUp(ProjSites, Code = p.Site, Ordre), 99), PlaEchGroupe(PlaEchCle(p.Debut, p.Fin, auj))), E: 1, N: 0, Clo: false, Dep: ProjFinDepassee(p), Ko: ProjDatesKo(p), Kt: ProjDatesTexte(p)})}, {T: ForAll(Filter(colProj, Phase = "Clôturé" && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && IsBlank(gProj.Phase) && IsBlank(gProj.Regle) && !IsBlank(mc) && !IsBlank(Fin) && Fin >= DateAdd(auj, -mc, TimeUnit.Months)) As p, {Num: p.Num, Intitule: p.Intitule, Site: p.Site, Phase: p.Phase, Debut: p.Debut, Fin: p.Fin, K: 99999, H: 99999, G: 99999, E: 1, N: 0, Clo: true, Dep: false, Ko: false, Kt: ""})}), T), !IsBlank(K))}, With({v: If(IsBlank(locPlaEch), b, Filter(b, H = locPlaEch))}, With({d0: PlaD0(Min(v, Debut), auj, mh), d1: PlaD1(With({a: Max(v, Fin), c: Max(v, Debut)}, If(IsBlank(a), c, IsBlank(c) || a > c, a, c)), auj)}, ForAll(SortByColumns(Filter(Ungroup(Table({T: ForAll(Distinct(v, G) As g, Patch(First(Filter(v, G = g.Value)), {E: 0, N: CountRows(Filter(v, G = g.Value))}))}, {T: v}), T), !IsBlank(K)), "G", SortOrder.Ascending, "E", SortOrder.Ascending, "K", SortOrder.Ascending, "Fin", SortOrder.Ascending, "Debut", SortOrder.Ascending, "Num", SortOrder.Ascending) As r, Patch(r, {D0: d0, D1: d1, Auj: auj}))))))
             X: =72
             Y: =284
             Width: =1278
@@ -1541,25 +1542,33 @@ Screens:
             - pla_lblFin:
                 Control: Label@2.5.1
                 Properties:
-                  Text: =ProjDate(ThisItem.Fin)
+                  Text: |-
+                    =ProjDate(ThisItem.Fin) & If(ThisItem.Ko, " avant le début", "")
                   X: =If(ThisItem.Dep, 596, 578)
                   Y: =0
                   Width: =96
                   Height: =36
                   Font: |-
                     =Font.'Segoe UI'
-                  Size: =If(IsBlank(ThisItem.Fin), 9, 10)
-                  Color: =If(ThisItem.Dep, gPal.Danger, IsBlank(ThisItem.Fin), gPal.Encre2, gPal.Encre)
+                  Size: |-
+                    =If(IsBlank(ThisItem.Fin) || ThisItem.Ko, 9, 10)
+                  Color: |-
+                    =If((ThisItem.Dep || ThisItem.Ko), gPal.Danger, IsBlank(ThisItem.Fin), gPal.Encre2, gPal.Encre)
                   PaddingLeft: =0
-                  FontWeight: =If(ThisItem.Dep, FontWeight.Semibold, FontWeight.Normal)
+                  FontWeight: |-
+                    =If((ThisItem.Dep || ThisItem.Ko), FontWeight.Semibold, FontWeight.Normal)
                   Italic: =IsBlank(ThisItem.Fin)
-                  Wrap: =false
+                  Wrap: =ThisItem.Ko
+                  PaddingTop: =0
+                  PaddingBottom: =0
                   Visible: =ThisItem.E = 1
+                  Tooltip: |-
+                    =If(ThisItem.Ko, "Dates à vérifier : " & ThisItem.Kt, "")
             - pla_imgLigne:
                 Control: Image@2.2.3
                 Properties:
                   Image: |-
-                    =PlaSvgLigne(ThisItem.Debut, ThisItem.Fin, ThisItem.D0, ThisItem.D1, 574, ThisItem.Auj, ThisItem.Dep, ThisItem.K >= 10 && ThisItem.K < 99998 && locPlaGrp <> "hop", gPal.HxBarre, gPal.HxEncre, gPal.HxDanger, gPal.HxSelection)
+                    =PlaSvgLigne(ThisItem.Debut, ThisItem.Fin, ThisItem.D0, ThisItem.D1, 574, ThisItem.Auj, (ThisItem.Dep || ThisItem.Ko), ThisItem.K >= 10 && ThisItem.K < 99998 && locPlaGrp <> "hop", gPal.HxBarre, gPal.HxEncre, gPal.HxDanger, gPal.HxSelection)
                   X: =679
                   Y: =0
                   Width: =574
@@ -1581,10 +1590,10 @@ Screens:
                   OnSelect: |-
                     =Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None, {locProjet: ThisItem.Num, locOnglet: "dates", locRetour: "planning"})
                   AccessibleLabel: |-
-                    ="Projet " & ThisItem.Num & ", " & ThisItem.Intitule & ", " & PlaSite(ThisItem.Site) & ", phase " & ThisItem.Phase & ", fin du projet " & ProjDate(ThisItem.Fin) & If(ThisItem.Dep, ", dépassée, date à vérifier", "") & ". Ouvrir la vue projet, onglet Dates et suivi"
+                    ="Projet " & ThisItem.Num & ", " & ThisItem.Intitule & ", " & PlaSite(ThisItem.Site) & ", phase " & ThisItem.Phase & ", fin du projet " & ProjDate(ThisItem.Fin) & If(ThisItem.Dep, ", dépassée, date à vérifier", "") & If(ThisItem.Ko, ", dates à vérifier : " & ThisItem.Kt, "") & ". Ouvrir la vue projet, onglet Dates et suivi"
                   TabIndex: =0
                   Tooltip: |-
-                    =ThisItem.Num & " " & ThisItem.Intitule & " · Début du projet " & ProjDate(ThisItem.Debut) & " · Fin du projet " & ProjDate(ThisItem.Fin) & " · phase actuelle " & ThisItem.Phase
+                    =ThisItem.Num & " " & ThisItem.Intitule & " · Début du projet " & ProjDate(ThisItem.Debut) & " · Fin du projet " & ProjDate(ThisItem.Fin) & " · phase actuelle " & ThisItem.Phase & If(ThisItem.Ko, " · dates à vérifier : " & ThisItem.Kt, "")
                   Visible: =ThisItem.E = 1
                   BorderThickness: =0
       - pla_rectAujourdhui:
@@ -1670,7 +1679,7 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
-              =If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), Set(gProj, Patch(gProj, {Regle: ""})), !IsBlank(locPlaEch), UpdateContext({locPlaEch: Blank()}), UpdateContext({locPlaVue: "sans"}))
+              =If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), Set(gProj, Patch(gProj, {Regle: ""})), !IsBlank(locPlaEch), UpdateContext({locPlaEch: Blank()}), UpdateContext({locPlaVue: "sans", locPlaClo: false}))
             AccessibleLabel: |-
               =If(!IsBlank(locPlaEch), "Retirer le filtre de la case", "Afficher les projets sans dates")
             TabIndex: =0
@@ -1680,7 +1689,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =With({n: CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)) && IsBlank(Debut)))}, PlaPluriel(n, "projet en cours", "projets en cours") & " sans Début du projet : aucune barre n'est possible.")
+              =If(locPlaClo, With({c: Filter(colProj, Phase = "Clôturé" && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin))}, PlaPluriel(CountRows(c), "projet clôturé", "projets clôturés") & ", dont " & CountRows(Filter(c, !IsBlank(Fin))) & " avec une Fin du projet."), With({n: CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)) && IsBlank(Debut)))}, PlaPluriel(n, "projet en cours", "projets en cours") & " sans Début du projet : aucune barre n'est possible."))
             X: =88
             Y: =228
             Width: =1060
@@ -1698,7 +1707,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =With({s: Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)) && IsBlank(Debut))}, CountRows(Filter(s, !IsBlank(SuiviAu))) & " avec un suivi budgétaire, " & CountRows(Filter(s, IsBlank(SuiviAu))) & " sans aucun suivi budgétaire. Tri : hôpital, puis phase du cycle, puis budget décroissant.")
+              =If(locPlaClo, "Lecture seule. Un projet clôturé n'est dessiné au planning que s'il a fini depuis peu (réglage des Paramètres). Tri : Fin du projet, la plus récente d'abord.", With({s: Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)) && IsBlank(Debut))}, CountRows(Filter(s, !IsBlank(SuiviAu))) & " avec un suivi budgétaire, " & CountRows(Filter(s, IsBlank(SuiviAu))) & " sans aucun suivi budgétaire. Tri : hôpital, puis phase du cycle, puis budget décroissant."))
             X: =88
             Y: =252
             Width: =1060
@@ -1822,7 +1831,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              ="Suivi budgétaire"
+              =If(locPlaClo, "Fin du projet", "Suivi budgétaire")
             X: =650
             Y: =276
             Width: =150
@@ -1867,7 +1876,7 @@ Screens:
           Variant: Vertical
           Properties:
             Items: |-
-              =With({t: ProjOrdre(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)) && IsBlank(Debut)))}, SortByColumns(ForAll(Sequence(CountRows(t)) As i, With({p: Index(t, i.Value)}, {Num: p.Num, Intitule: p.Intitule, Site: p.Site, Phase: p.Phase, FM: p.FM, SuiviAu: p.SuiviAu, O: Coalesce(LookUp(ProjSites, Code = p.Site, Ordre), 99), I: i.Value})), "O", SortOrder.Ascending, "I", SortOrder.Ascending))
+              =If(locPlaClo, SortByColumns(Filter(colProj, Phase = "Clôturé" && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin)), "Fin", SortOrder.Descending, "Num", SortOrder.Ascending), With({t: ProjOrdre(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)) && IsBlank(Debut)))}, Filter(Ungroup(Table({T: Ungroup(ForAll(SortByColumns(ProjSites, "Ordre", SortOrder.Ascending) As h, {T: Filter(t, Site = h.Code)}), T)}, {T: Filter(t, !(Site in ProjSites.Code))}), T), !IsBlank(Num))))
             X: =72
             Y: =302
             Width: =1278
@@ -1878,7 +1887,7 @@ Screens:
             Fill: =gPal.Transparent
             BorderThickness: =0
             AccessibleLabel: |-
-              ="Projets en cours sans Début du projet"
+              =If(locPlaClo, "Projets clôturés", "Projets en cours sans Début du projet")
             Visible: |-
               =gProjEtat = "pret" && locPlaVue = "sans"
           Children:
@@ -1915,7 +1924,8 @@ Screens:
             - pla_lblSansHopital:
                 Control: Label@2.5.1
                 Properties:
-                  Text: =PlaSite(ThisItem.Site)
+                  Text: |-
+                    =If(IsBlank(ThisItem.Site), "non renseigné", PlaSite(ThisItem.Site))
                   X: =319
                   Y: =0
                   Width: =104
@@ -1925,11 +1935,12 @@ Screens:
                   Size: =10
                   Color: =gPal.Encre2
                   PaddingLeft: =0
+                  Italic: =IsBlank(ThisItem.Site)
                   Wrap: =false
             - pla_imgCranSans:
                 Control: Image@2.2.3
                 Properties:
-                  Image: =ProjCransSvg(ThisItem.Phase, If(false, gPal.HxEncre2, gPal.HxAccentTexte), gPal.HxTraitFort)
+                  Image: =ProjCransSvg(ThisItem.Phase, If(locPlaClo, gPal.HxEncre2, gPal.HxAccentTexte), gPal.HxTraitFort)
                   X: =427
                   Y: =14
                   Width: =37
@@ -1954,7 +1965,7 @@ Screens:
                 Control: Label@2.5.1
                 Properties:
                   Text: |-
-                    =If(IsBlank(ThisItem.SuiviAu), "aucun suivi budgétaire", "au " & ProjDate(ThisItem.SuiviAu))
+                    =If(locPlaClo, ProjDate(ThisItem.Fin), IsBlank(ThisItem.SuiviAu), "aucun suivi budgétaire", "au " & ProjDate(ThisItem.SuiviAu))
                   X: =578
                   Y: =0
                   Width: =150
@@ -1962,9 +1973,9 @@ Screens:
                   Font: |-
                     =Font.'Segoe UI'
                   Size: =10
-                  Color: =If(IsBlank(ThisItem.SuiviAu), gPal.Encre2, gPal.Encre)
+                  Color: =If(If(locPlaClo, IsBlank(ThisItem.Fin), IsBlank(ThisItem.SuiviAu)), gPal.Encre2, gPal.Encre)
                   PaddingLeft: =0
-                  Italic: =IsBlank(ThisItem.SuiviAu)
+                  Italic: =If(locPlaClo, IsBlank(ThisItem.Fin), IsBlank(ThisItem.SuiviAu))
                   Wrap: =false
             - pla_lblSansFM:
                 Control: Label@2.5.1
@@ -1982,6 +1993,26 @@ Screens:
                   PaddingLeft: =0
                   Italic: =IsBlank(ThisItem.FM)
                   Wrap: =false
+            - pla_lblPoserSans:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Poser les dates"
+                  X: =1112
+                  Y: =0
+                  Width: =140
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.AccentTexte
+                  PaddingLeft: =0
+                  Underline: =true
+                  Align: =Align.Right
+                  Wrap: =false
+                  PaddingRight: =0
+                  Visible: |-
+                    =gProjDroit && !locPlaClo
             - pla_btnSans:
                 Control: Rectangle@2.3.0
                 Properties:
@@ -1997,9 +2028,28 @@ Screens:
                   OnSelect: |-
                     =Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None, {locProjet: ThisItem.Num, locOnglet: "dates", locRetour: "planning"})
                   AccessibleLabel: |-
-                    ="Projet " & ThisItem.Num & ", " & ThisItem.Intitule & ", sans Début du projet. Ouvrir la vue projet, onglet Dates et suivi"
+                    ="Projet " & ThisItem.Num & ", " & ThisItem.Intitule & If(locPlaClo, ", clôturé, fin du projet " & ProjDate(ThisItem.Fin), ", sans Début du projet") & ". Ouvrir la vue projet, onglet Dates et suivi"
                   TabIndex: =0
                   BorderThickness: =0
+            - pla_btnPoserSans:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =1112
+                  Y: =0
+                  Width: =140
+                  Height: =36
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =Set(gMsg, ""); Navigate(Scr_ProjMaj, ScreenTransition.None, {locMajProjet: ThisItem.Num, locMajMode: "maj", locMajRetour: "planning", locMajNatureInit: "Dates du projet"})
+                  AccessibleLabel: |-
+                    ="Poser les dates du projet " & ThisItem.Num & " : mise à jour, nature Dates du projet"
+                  TabIndex: =0
+                  Visible: |-
+                    =gProjDroit && !locPlaClo
       - pla_lblPied:
           Control: Label@2.5.1
           Properties:
@@ -2051,7 +2101,7 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
-              =UpdateContext({locPlaVue: "sans", locPlaEch: Blank()})
+              =UpdateContext({locPlaVue: "sans", locPlaClo: false, locPlaEch: Blank()})
             AccessibleLabel: |-
               ="Afficher les projets sans dates"
             TabIndex: =0
@@ -2539,7 +2589,7 @@ Screens:
             Default: |-
               =""
             HintText: |-
-              ="Aller à : A +1, CHN reva, CHJ/A/N00/013"
+              ="Aller à : n° de projet, N° FM, intitulé, ou un local"
             Font: |-
               =Font.'Segoe UI'
             Size: =11
@@ -2551,9 +2601,9 @@ Screens:
             FocusedBorderThickness: =2
             PaddingLeft: =36
             AccessibleLabel: |-
-              ="Aller à un site, un étage ou un local, ou chercher un service ou un nom de local. Exemples : A +1, A/01/12, CHN reva, CHJ/A/N00/013"
+              ="Aller à un projet par son n°, son N° FM ou un mot de son intitulé ; ou à un site, un étage, un local, un service. Exemples : 151, 24/3001202, urgences, A +1, CHN reva"
             OnChange: |-
-              =Set(gCharge, "Recherche dans l'index…"); If(IsBlank(Trim(Self.Text)), false, With({c: Cible(Self.Text, gNav)}, If(!c.Ok, With({k: RechCle(Self.Text, gNav)}, If(Len(k.Q) < 2, Set(gMsg, c.Msg), If(!IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = k.SiteR)), IfError(With({ks: k.SiteR}, Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 1)); Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 2))); Collect(colIdxLus, {Value: k.SiteR}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); If(IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = "*")), IfError(ClearCollect(colIdxServ, Filter('MIHA - Index de recherche', Nature = "Service")); Collect(colIdxLus, {Value: "*"}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); Set(gRech, k); ClearCollect(colRech, FirstN(Sort(With({w: Filter(Split(k.Q, " "), !IsBlank(Value))}, Filter(If(IsBlank(k.SiteR), colIdxServ, Filter(colIdx, Site = k.SiteR)), CountRows(Filter(w, !(Value in SansAccent(Valeur)))) = 0)), If(Nature = "Service", 0, 1000000) - N), 40)); If(IsEmpty(colRech), Set(gMsg, "Rien trouvé pour « " & k.Q & " »" & If(IsBlank(k.SiteR), " dans les services. Pour chercher aussi dans les noms de locaux, commencez par le site : CHN chambre.", " à " & k.SiteR & ". Essayez un autre mot, ou A +1, CHJ/A/N00/013.")), Set(gMsg, "")))), Clear(colRech); Set(gNav, Patch(gNav, {Pole: c.Pole, Site: c.Site, SiteId: c.SiteId, Bloc: c.Bloc, Etage: c.Etage, Local: c.Local})); Set(gMsg, ""); Reset(pla_txtAller); If(IsBlank(c.Bloc) || gNav.Metier <> "locaux", Navigate(Scr_Coupe, ScreenTransition.None), IsBlank(c.Local), Navigate(Scr_Etage, ScreenTransition.None), Navigate(Scr_Local, ScreenTransition.None))))); Set(gCharge, "")
+              =Set(gCharge, "Recherche dans l'index…"); If(IsBlank(Trim(Self.Text)), Clear(colProjRech); false, With({r: ProjCherche(Self.Text)}, If(CountRows(r) = 1, With({p: First(r)}, Clear(colProjRech); Clear(colRech); Set(gMsg, ""); Reset(pla_txtAller); Navigate(Scr_Projets, ScreenTransition.None, {locProjet: p.Num, locRetour: "planning", locOnglet: "dates", locMsg: "", locMsgErr: false})), CountRows(r) > 1, ClearCollect(colProjRech, FirstN(r, 40)); Clear(colRech); Set(gMsg, ""), Clear(colProjRech); If(IsBlank(Trim(Self.Text)), false, With({c: Cible(Self.Text, gNav)}, If(!c.Ok, With({k: RechCle(Self.Text, gNav)}, If(Len(k.Q) < 2, Set(gMsg, c.Msg), If(!IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = k.SiteR)), IfError(With({ks: k.SiteR}, Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 1)); Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 2))); Collect(colIdxLus, {Value: k.SiteR}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); If(IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = "*")), IfError(ClearCollect(colIdxServ, Filter('MIHA - Index de recherche', Nature = "Service")); Collect(colIdxLus, {Value: "*"}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); Set(gRech, k); ClearCollect(colRech, FirstN(Sort(With({w: Filter(Split(k.Q, " "), !IsBlank(Value))}, Filter(If(IsBlank(k.SiteR), colIdxServ, Filter(colIdx, Site = k.SiteR)), CountRows(Filter(w, !(Value in SansAccent(Valeur)))) = 0)), If(Nature = "Service", 0, 1000000) - N), 40)); If(IsEmpty(colRech), Set(gMsg, "Aucun projet ni résultat pour « " & k.Q & " »" & If(IsBlank(k.SiteR), " dans les services. Pour chercher aussi dans les noms de locaux, commencez par le site : CHN chambre.", " à " & k.SiteR & ". Essayez un autre mot, ou A +1, CHJ/A/N00/013.")), Set(gMsg, "")))), Clear(colRech); Set(gNav, Patch(gNav, {Pole: c.Pole, Site: c.Site, SiteId: c.SiteId, Bloc: c.Bloc, Etage: c.Etage, Local: c.Local})); Set(gMsg, ""); Reset(pla_txtAller); If(IsBlank(c.Bloc) || gNav.Metier <> "locaux", Navigate(Scr_Coupe, ScreenTransition.None), IsBlank(c.Local), Navigate(Scr_Etage, ScreenTransition.None), Navigate(Scr_Local, ScreenTransition.None)))))))); Set(gCharge, "")
       - pla_imgLoupe:
           Control: Image@2.2.3
           Properties:
@@ -2623,29 +2673,29 @@ Screens:
             X: =918
             Y: =52
             Width: =300
-            Height: =34
+            Height: =52
             Fill: =gPal.Surface
             BorderColor: =gPal.TraitFort
             BorderThickness: =1
             Visible: |-
-              =!IsBlank(Trim(pla_txtAller.Text)) && IsEmpty(colRech)
+              =!IsBlank(Trim(pla_txtAller.Text)) && IsEmpty(colRech) && IsEmpty(colProjRech)
       - pla_lblIndice:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =With({c: Cible(pla_txtAller.Text, gNav), k: RechCle(pla_txtAller.Text, gNav)}, If(c.Ok, "Entrée : " & NomCourt(LookUp(colSites, ID = c.SiteId, 'nom complèt')) & If(IsBlank(c.Bloc), ", coupe du site", " · Bloc " & c.Bloc & " · " & c.Etage & If(IsBlank(c.Local), "", " · local " & c.Local)), Len(k.Q) >= 2, "Entrée : chercher « " & k.Q & " » " & If(IsBlank(k.SiteR), "dans les services de tous les sites", "à " & k.SiteR & ", services et noms de locaux"), c.Msg))
+              =With({r: ProjCherche(pla_txtAller.Text)}, If(CountRows(r) = 1, "Entrée : ouvrir le projet " & First(r).Num & " · " & First(r).Intitule, CountRows(r) > 1, "Entrée : " & CountRows(r) & " projets pour « " & Trim(pla_txtAller.Text) & " »", "Aucun projet. " & With({c: Cible(pla_txtAller.Text, gNav), k: RechCle(pla_txtAller.Text, gNav)}, If(c.Ok, "Entrée : " & NomCourt(LookUp(colSites, ID = c.SiteId, 'nom complèt')) & If(IsBlank(c.Bloc), ", coupe du site", " · Bloc " & c.Bloc & " · " & c.Etage & If(IsBlank(c.Local), "", " · local " & c.Local)), Len(k.Q) >= 2, "Entrée : chercher « " & k.Q & " » " & If(IsBlank(k.SiteR), "dans les services de tous les sites", "à " & k.SiteR & ", services et noms de locaux"), c.Msg))))
             X: =930
             Y: =52
             Width: =284
-            Height: =34
+            Height: =52
             Font: |-
               =Font.'Segoe UI'
             Size: =10
             Color: |-
-              =If(Cible(pla_txtAller.Text, gNav).Ok || Len(RechCle(pla_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.Chaud)
+              =If(!IsEmpty(ProjCherche(pla_txtAller.Text)) || Cible(pla_txtAller.Text, gNav).Ok || Len(RechCle(pla_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.Chaud)
             PaddingLeft: =0
             Visible: |-
-              =!IsBlank(Trim(pla_txtAller.Text)) && IsEmpty(colRech)
+              =!IsBlank(Trim(pla_txtAller.Text)) && IsEmpty(colRech) && IsEmpty(colProjRech)
             Live: =Live.Polite
       - pla_rectRes:
           Control: Rectangle@2.3.0
@@ -2785,6 +2835,129 @@ Screens:
                     =ThisItem.Valeur & ", " & If(ThisItem.Nature = "Service", "service", "nom de local") & ", " & ThisItem.Site & " bloc " & ThisItem.Bloc & " " & EtageHumain(ThisItem.Etage) & ", " & ThisItem.N & If(ThisItem.N > 1, " locaux", " local") & ". Ouvrir l'étage filtré"
                   TabIndex: =0
                   BorderThickness: =0
+      - pla_rectProjRes:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =838
+            Y: =52
+            Width: =520
+            Height: =Min(8, CountRows(colProjRech)) * 46 + 44
+            Fill: =gPal.Surface
+            BorderColor: =gPal.TraitFort
+            BorderThickness: =1
+            Visible: =!IsEmpty(colProjRech)
+      - pla_lblProjResT:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =CountRows(colProjRech) & If(CountRows(colProjRech) >= 40, " premiers projets", " projets") & " pour « " & Trim(pla_txtAller.Text) & " »"
+            X: =854
+            Y: =52
+            Width: =410
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Visible: =!IsEmpty(colProjRech)
+            Wrap: =false
+            Live: =Live.Polite
+      - pla_lblProjResFermer:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Fermer"
+            X: =1272
+            Y: =52
+            Width: =70
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            Underline: =true
+            Align: =Align.Right
+            Visible: =!IsEmpty(colProjRech)
+            OnSelect: =Clear(colProjRech)
+            TabIndex: =0
+      - pla_galProjRes:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: =colProjRech
+            X: =838
+            Y: =94
+            Width: =520
+            Height: =Min(8, CountRows(colProjRech)) * 46
+            TemplateSize: =46
+            TemplatePadding: =0
+            ShowScrollbar: =true
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            Visible: =!IsEmpty(colProjRech)
+            TabIndex: =0
+            AccessibleLabel: |-
+              ="Projets trouvés"
+          Children:
+            - pla_rectProjResSep:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =12
+                  Y: =0
+                  Width: =Parent.TemplateWidth - 24
+                  Height: =1
+                  Fill: =gPal.Trait
+            - pla_lblProjResV:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =ThisItem.Num & " · " & ThisItem.Intitule
+                  X: =16
+                  Y: =4
+                  Width: =Parent.TemplateWidth - 32
+                  Height: =22
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =12
+                  Color: =gPal.Encre
+                  PaddingLeft: =0
+                  FontWeight: =FontWeight.Semibold
+                  Wrap: =false
+            - pla_lblProjResL:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =ProjSiteNom(ThisItem.Site) & " · " & ThisItem.Phase & If(ProjEnCours(ThisItem.Phase), "", " (hors projets en cours)") & " · N° FM " & Coalesce(ThisItem.FM, "non renseigné")
+                  X: =16
+                  Y: =24
+                  Width: =Parent.TemplateWidth - 32
+                  Height: =20
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre2
+                  PaddingLeft: =0
+                  Wrap: =false
+            - pla_btnProjRes:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =Parent.TemplateWidth
+                  Height: =46
+                  Fill: =gPal.Transparent
+                  HoverFill: =gPal.Voile
+                  PressedFill: =gPal.VoileAppui
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =With({p: ThisItem}, Clear(colProjRech); Reset(pla_txtAller); Navigate(Scr_Projets, ScreenTransition.None, {locProjet: p.Num, locRetour: "planning", locOnglet: "dates", locMsg: "", locMsgErr: false}))
+                  AccessibleLabel: |-
+                    ="Projet " & ThisItem.Num & ", " & ThisItem.Intitule & ", " & ProjSiteNom(ThisItem.Site) & ", " & ThisItem.Phase & ". Ouvrir la vue du projet"
+                  TabIndex: =0
       - pla_rectRailFond:
           Control: Rectangle@2.3.0
           Properties:
