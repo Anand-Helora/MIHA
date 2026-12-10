@@ -1,0 +1,686 @@
+Contrôle statique complet de MIHA (rounds/T25/CODE/controle_complet.py)
+Appli lue : /home/claude/miha/rounds/T25/app ; 21 écrans, 2872 contrôles, 265 définitions dans App.Formulas, 29361 propriétés et définitions analysées.
+Sources réelles : 22 listes (colonnes_sources.txt).
+Règles « S » et « P » : définitions DÉDUITES du relevé de Studio (voir CONSTATS.md) ; colonne Studio : son chiffre.
+Studio « 0 err. » : 0 erreur de formule au relevé ; « méd. » : médias inutilisés (non visibles dans le YAML).
+
+1. Tableau par règle
+----------------------------------------------------------------------------------------------------------------------
+Règle Gravité    Nombre   Studio  Libellé
+----------------------------------------------------------------------------------------------------------------------
+R01   bloquant        0           YAML lisible (safe_load) et définitions App.Formulas lisibles
+R02   bloquant        0           Propriété sans « = » en tête (leçon 1, PA1001)
+R03   bloquant        0           Nom de contrôle en double dans l'appli (leçon 8) ou égal à un écran/une formule
+R03b  majeur          0           Même nom pour deux espaces (variable, collection, contexte, contrôle, formule, écran)
+R04   mineur          0           Préfixe de contrôle non unique par écran (leçon 8)
+R05   bloquant        0           Parenthèses, crochets, accolades déséquilibrés
+R06   majeur          0   0 err.  Identifiant inconnu (ni fonction, contrôle, écran, formule, UDF, variable, collection, source, champ connu)
+R07   bloquant        0   0 err.  Fonction inconnue (ni Power Fx connue, ni UDF)
+R08   bloquant        0           Variable globale lue mais jamais posée (Set)
+R09   mineur          8        8  Variable globale posée mais jamais lue (Studio : « Variable non utilisée » sur App)
+R10   majeur          3           Variable de contexte lue sur un écran où elle n'est jamais posée par UpdateContext (leçon 6)
+R11   mineur          0           Variable de contexte posée mais jamais lue
+R12   bloquant        0           Collection lue mais jamais remplie
+R13   mineur          0        7  Collection remplie mais jamais lue nulle part (Studio : « initialisée mais jamais utilisée »)
+R13b  info           25           Collection de travail : lue seulement dans des formules de comportement (info)
+R14   mineur          5           Formule nommée, UDF ou type jamais utilisés
+R15   majeur          0           Référence à un contrôle d'un autre écran (ou depuis App.Formulas)
+R16   bloquant        0           Navigate vers un nom qui n'est pas un écran ; Select/Reset/SetFocus hors de l'écran
+R17   bloquant        0           Char(n) hors 1..255 (leçon 4)
+R18   bloquant        0           SetFocus sur un contrôle non focalisable (leçon 5)
+R19   bloquant        0           Ungroup avec une chaîne au lieu d'un identificateur (leçon 2)
+R20   bloquant        0           Fonction de comportement dans une propriété de données
+R21   majeur          0           Galerie : rectangle cliquable de ligne recouvert par un décor posé après lui (leçon 3)
+R22   mineur          8           ForAll(Sequence(CountRows(t)), … Index(t, …)) (leçon 7, lenteur)
+R23   mineur         15           Ungroup sans filtre !IsEmpty préalable (leçon 12, ligne vide possible)
+R24   majeur          1           Galerie : division par une colonne de ThisItem sans Max(…, 1) (leçon 13)
+R25   bloquant        0           Galerie aux lignes AddColumns : ThisItem passé à un paramètre de type enregistrement (leçon 11)
+R26   mineur          0           ShowColumns dans une UDF (leçon 9 : noms d'affichage perdus)
+R27   mineur          3           Déclencheur caché (étiquette 1 x 1 sans texte) avec OnSelect jamais appelé par Select() : code mort
+R28   info            7           Déclencheur caché appelé par Select() : remplaçable par une UDF de comportement
+R29   mineur          6           Galerie sur une table fixe d'App.Formulas : hauteur écrite différente de lignes x TemplateSize
+A01   majeur         35           Interactif (OnSelect non trivial) sans TabIndex >= 0
+A02   majeur          0           Interactif sans étiquette accessible (hors Label, qui lit son texte)
+A03   majeur         58           Interactif sans focus visible (FocusedBorderThickness absent ou 0)
+S01   info         1037     1037  Studio « Étiquette accessible manquante » (règle déduite)
+S02   info         2340     2340  Studio « Taquet de tabulation manquant » (règle déduite)
+S03   info         1204     1204  Studio « Le focus n'est pas visible » (règle déduite)
+S04   info           16       16  Studio conseil « Vérifier l'ordre des éléments » : TabIndex > 0
+P01   mineur         16       16  CountRows(galerie.AllItems) : utiliser AllItemsCount (par propriété)
+P02   mineur          6        6  Entrée de texte inefficace : DelayOutput faux et .Text cité >= 20 fois (seuil déduit)
+P03   info            8        9  Trop de contrôles sur un écran (seuil de Studio non publié ; >= 140 ici)
+P04   info           24       24  Liste entière copiée dans une collection depuis un écran (Studio : « Les lignes récupérées… »)
+P04a  info            1           Liste entière copiée dans une collection depuis une UDF de App.Formulas (hors compte Studio)
+P05   info            2       65  Délégation SharePoint : appel probablement non délégable sur une liste (approximation)
+P05b  info           70           Requête Filter/LookUp sur une liste de plus de 2 000 éléments : colonnes du filtre et index
+P06   info           18           Entrée de texte avec OnChange sans DelayOutput
+P07   info            6        6  ForAll qui écrit dans une collection ou une source (Studio : groupe de 6 au titre non relu)
+P08   info           12           CountRows(Self.AllItems) (non compté par Studio)
+D01   bloquant        0           Source de données référencée absente des 22 listes relevées
+D02   info            0           Liste relevée jamais référencée dans le code
+D03   info            0  22 méd.  Média référencé par nom (Image = identifiant)
+D04   bloquant        0        0  Source ou flux déclaré inutilisé par Studio mais nommé dans une formule
+F01   majeur          0           App.Formulas.fr.pfx différent de la conversion de .en.pfx
+
+2. Tableau par écran (constats par règle ; « . » = 0)
+----------------------------------------------------------------------------------------------------------------------
+Écran              R09  R10 R13b  R14  R22  R23  R24  R27  R28  R29  A01  A03  S01  S02  S03  S04  P01  P02  P03  P04 P04a  P05 P05b  P06  P07  P08
+App                  2    .    7    5    1    1    .    .    .    .    .    .    .    .    .    .    .    .    .    .    1    .    1    .    .    .
+Scr_Bordereau        1    .    .    .    .    .    .    .    .    .    .    .    9   30   20    .    .    .    .    .    .    .    .    .    1    .
+Scr_Coupe            1    .    3    .    1    .    .    .    1    2    5    4   52  108   47    .    1    .    .    .    .    .    3    1    .    2
+Scr_Elements         1    .    .    .    .    1    .    .    .    .    1    4   49   92   35    .    .    .    .   10    .    2    3    1    .    2
+Scr_Etage            2    .    5    .    .    .    .    .    2    .    4    6   59  130   66    .    1    .    1    .    .    .    6    1    .    .
+Scr_FicheInfl        .    .    .    .    .    .    .    .    .    .    .    .    8   49   40    .    .    .    .    .    .    .    .    .    .    .
+Scr_Garde            1    .    .    .    .    .    .    1    .    .    1    1    3    8    6    .    .    .    .    9    .    .    .    .    .    .
+Scr_HistA4           .    .    .    .    .    .    .    .    .    .    .    .    9   59   49    .    .    .    .    .    .    .    .    .    .    .
+Scr_Historique       .    .    .    .    6    1    .    .    .    .    1    4   49  107   52    .    .    .    .    .    .    .    3    1    .    2
+Scr_Influences       .    .    3    .    .    .    .    1    .    .    2    5   46   89   41    .    .    .    .    2    .    .    3    1    1    .
+Scr_Local            .    .    4    .    .    .    .    1    2    .    5    7   65  116   49    .    .    .    1    3    .    .    6    2    .    .
+Scr_LocauxTB         .    .    .    .    .    .    .    .    .    2    1    2  100  255  140    .   11    .    1    .    .    .    3    1    .    1
+Scr_Pole             .    .    .    .    .    .    .    .    .    2    1    2   40   67   23    .    .    .    .    .    .    .    3    1    .    .
+Scr_ProjAtlas        .    .    .    .    .    1    .    .    .    .    1    3   71  159   83    .    1    .    1    .    .    .    3    1    .    .
+Scr_ProjFile         .    .    .    .    .    1    .    .    .    .    2    3   66  163   93    .    1    .    1    .    .    .    3    1    .    1
+Scr_ProjMaj          .    3    .    .    .    4    .    .    .    .    1    3   57  137   77   16    .    6    1    .    .    .    3    1    2    .
+Scr_ProjParam        .    .    .    .    .    .    .    .    1    .    2    2   53  109   51    .    .    .    .    .    .    .    3    1    .    1
+Scr_ProjPlanning     .    .    .    .    .    2    .    .    .    .    2    3   75  175   92    .    1    .    1    .    .    .    3    1    .    2
+Scr_Projets          .    .    .    .    .    4    1    .    .    .    2    3  116  270  146    .    .    .    1    .    .    .    3    1    .    1
+Scr_Relire           .    .    2    .    .    .    .    .    .    .    1    2   38   75   33    .    .    .    .    .    .    .    9    1    1    .
+Scr_Site             .    .    .    .    .    .    .    .    .    .    1    2   33   62   24    .    .    .    .    .    .    .    3    1    .    .
+Scr_Utilisation      .    .    1    .    .    .    .    .    1    .    2    2   39   80   37    .    .    .    .    .    .    .    9    1    1    .
+
+Contrôles par écran : Scr_Projets 330, Scr_LocauxTB 291, Scr_ProjPlanning 216, Scr_ProjFile 207, Scr_ProjAtlas 203, Scr_ProjMaj 175, Scr_Etage 160, Scr_Local 147, Scr_Coupe 133, Scr_ProjParam 133, Scr_Historique 130, Scr_Elements 115, Scr_Influences 113, Scr_Utilisation 102, Scr_Relire 94, Scr_Pole 80, Scr_Site 76, Scr_HistA4 64, Scr_FicheInfl 52, Scr_Bordereau 35, Scr_Garde 16
+
+3. Détail par règle
+----------------------------------------------------------------------------------------------------------------------
+[R09] Variable globale posée mais jamais lue (Studio : « Variable non utilisée » sur App) — 8 constat(s) ; gravité mineur ; Studio : 8
+  - screens/Scr_Bordereau.yaml:7 Scr_Bordereau.OnVisible : gAnim posée 21 fois, jamais lue
+  - screens/Scr_Etage.yaml:6 Scr_Etage.OnVisible : gEtageOk posée 6 fois, jamais lue
+  - screens/Scr_Coupe.yaml:6 Scr_Coupe.OnVisible : gMsCarte posée 3 fois, jamais lue
+  - screens/Scr_Garde.yaml:15 Scr_Garde.OnVisible : gMsCharge posée 3 fois, jamais lue
+  - screens/Scr_Elements.yaml:6 Scr_Elements.OnVisible : gMsEl posée 2 fois, jamais lue
+  - screens/Scr_Etage.yaml:6 Scr_Etage.OnVisible : gMsEtage posée 6 fois, jamais lue
+  - App.Formulas.en.pfx:477 ProjExportLire : gProjExportLu posée 1 fois, jamais lue
+  - App.Formulas.en.pfx:475 ProjetsCharger : gProjJustifPartiel posée 1 fois, jamais lue
+
+[R10] Variable de contexte lue sur un écran où elle n'est jamais posée par UpdateContext (leçon 6) — 3 constat(s) ; gravité majeur
+  - screens/Scr_ProjMaj.yaml:13 pmj_lblTitre.Text : locMajMode lue 72 fois ; posée seulement par un Navigate venant d'ailleurs
+  - screens/Scr_ProjMaj.yaml:6 Scr_ProjMaj.OnVisible : locMajProjet lue 239 fois ; posée seulement par un Navigate venant d'ailleurs
+  - screens/Scr_ProjMaj.yaml:91 pmj_btnRetour.OnSelect : locMajRetour lue 6 fois ; posée seulement par un Navigate venant d'ailleurs
+
+[R13b] Collection de travail : lue seulement dans des formules de comportement (info) — 25 constat(s) ; gravité info
+  - screens/Scr_Influences.yaml:6 Scr_Influences.OnVisible : colFamRef remplie dans Scr_Influences, Scr_Local, inf_btnVoir, loc_btnExtra… ; lue 10 fois, seulement dans des formules de comportement
+  - screens/Scr_Local.yaml:6 Scr_Local.OnVisible : colHelDet remplie dans Scr_Local, loc_btnExtra, loc_btnVoir ; lue 3 fois, seulement dans des formules de comportement
+  - screens/Scr_Local.yaml:6 Scr_Local.OnVisible : colHistBrut remplie dans Scr_Local, loc_btnExtra, loc_btnVoir ; lue 3 fois, seulement dans des formules de comportement
+  - screens/Scr_Etage.yaml:6 Scr_Etage.OnVisible : colHistD remplie dans Scr_Etage, eta_btnCharger, eta_btnVoir ; lue 3 fois, seulement dans des formules de comportement
+  - screens/Scr_Etage.yaml:6 Scr_Etage.OnVisible : colHistJ remplie dans Scr_Etage, eta_btnCharger, eta_btnVoir ; lue 3 fois, seulement dans des formules de comportement
+  - screens/Scr_Etage.yaml:6 Scr_Etage.OnVisible : colHistTmp remplie dans Scr_Etage, eta_btnCharger, eta_btnVoir ; lue 3 fois, seulement dans des formules de comportement
+  - screens/Scr_Coupe.yaml:1131 cou_txtAller.OnChange : colIdx remplie dans atl_txtAller, cou_txtAller, ele_txtAller, eta_txtAller… ; lue 17 fois, seulement dans des formules de comportement
+  - screens/Scr_Coupe.yaml:1131 cou_txtAller.OnChange : colIdxLus remplie dans atl_txtAller, cou_txtAller, ele_txtAller, eta_txtAller… ; lue 34 fois, seulement dans des formules de comportement
+  - screens/Scr_Coupe.yaml:1131 cou_txtAller.OnChange : colIdxServ remplie dans atl_txtAller, cou_txtAller, ele_txtAller, eta_txtAller… ; lue 17 fois, seulement dans des formules de comportement
+  - screens/Scr_Influences.yaml:6 Scr_Influences.OnVisible : colInfl remplie dans Scr_Influences, Scr_Local, inf_btnVoir, loc_btnExtra… ; lue 6 fois, seulement dans des formules de comportement
+  - screens/Scr_Relire.yaml:338 rel_btnEcrire.OnSelect : colInflFrais remplie dans rel_btnEcrire ; lue 2 fois, seulement dans des formules de comportement
+  - screens/Scr_Local.yaml:6 Scr_Local.OnVisible : colJournal remplie dans Scr_Local, loc_btnExtra, loc_btnVoir ; lue 3 fois, seulement dans des formules de comportement
+  - App.Formulas.en.pfx:631 LocServicesCharger : colLocIdxSrc remplie dans LocServicesCharger ; lue 6 fois, seulement dans des formules de comportement
+  - App.Formulas.en.pfx:632 LocJournalCharger : colLocJourSrc remplie dans LocJournalCharger ; lue 2 fois, seulement dans des formules de comportement
+  - App.Formulas.en.pfx:630 LocCharger : colLocSrc remplie dans LocCharger ; lue 4 fois, seulement dans des formules de comportement
+  - App.Formulas.en.pfx:475 ProjetsCharger : colParamSrc remplie dans ProjetsCharger, prm_btnCharger ; lue 2 fois, seulement dans des formules de comportement
+  - screens/Scr_Etage.yaml:6 Scr_Etage.OnVisible : colPrisme remplie dans Scr_Etage, Scr_Local, eta_btnVoir, loc_btnVoir ; lue 12 fois, seulement dans des formules de comportement
+  - App.Formulas.en.pfx:475 ProjetsCharger : colProjJSrc remplie dans ProjOuvrir, ProjetsCharger ; lue 3 fois, seulement dans des formules de comportement
+  - App.Formulas.en.pfx:475 ProjetsCharger : colProjSrc remplie dans ProjetsCharger ; lue 3 fois, seulement dans des formules de comportement
+  - App.Formulas.en.pfx:475 ProjetsCharger : colProjXSrc remplie dans ProjOuvrir, ProjetsCharger ; lue 3 fois, seulement dans des formules de comportement
+  - screens/Scr_Relire.yaml:338 rel_btnEcrire.OnSelect : colResI remplie dans rel_btnEcrire ; lue 6 fois, seulement dans des formules de comportement
+  - screens/Scr_Local.yaml:168 loc_btnAction.OnSelect : colServSite remplie dans loc_btnAction ; lue 1 fois, seulement dans des formules de comportement
+  - screens/Scr_Etage.yaml:6 Scr_Etage.OnVisible : colTmp remplie dans Scr_Etage, Scr_Local, eta_btnCharger, eta_btnVoir… ; lue 12 fois, seulement dans des formules de comportement
+  - screens/Scr_Influences.yaml:114 inf_lblNormales.OnSelect : colTmpFam remplie dans inf_lblNormales ; lue 2 fois, seulement dans des formules de comportement
+  - screens/Scr_Utilisation.yaml:567 uti_btnGo.OnSelect : colUtilApres remplie dans uti_btnGo ; lue 2 fois, seulement dans des formules de comportement
+
+[R14] Formule nommée, UDF ou type jamais utilisés — 5 constat(s) ; gravité mineur
+  - App.Formulas.en.pfx:230 EtageNorme : udf jamais utilisée
+  - App.Formulas.en.pfx:590 LocEtage : udf jamais utilisée
+  - App.Formulas.en.pfx:587 LocPole : udf jamais utilisée
+  - App.Formulas.en.pfx:593 LocPoles : udf jamais utilisée
+  - App.Formulas.en.pfx:545 TLocDefauts : type jamais utilisée
+
+[R22] ForAll(Sequence(CountRows(t)), … Index(t, …)) (leçon 7, lenteur) — 8 constat(s) ; gravité mineur
+  - App.Formulas.en.pfx:453 ProjRangDans : ForAll(Sequence(CountRows(t)), … Index(t, …))
+  - screens/Scr_Historique.yaml:6 Scr_Historique.OnVisible : ForAll(Sequence(CountRows(t)), … Index(t, …))
+  - screens/Scr_Coupe.yaml:70 cou_galTours.Items : ForAll(Sequence(CountRows(t)), … Index(t, …))
+  - screens/Scr_Historique.yaml:332 his_btnRub.OnSelect : ForAll(Sequence(CountRows(t)), … Index(t, …))
+  - screens/Scr_Historique.yaml:355 his_lblEffacer.OnSelect : ForAll(Sequence(CountRows(t)), … Index(t, …))
+  - screens/Scr_Historique.yaml:459 his_btnSrc.OnSelect : ForAll(Sequence(CountRows(t)), … Index(t, …))
+  - screens/Scr_Historique.yaml:550 his_btnAn.OnSelect : ForAll(Sequence(CountRows(t)), … Index(t, …))
+  - screens/Scr_Historique.yaml:912 his_lblRetirer.OnSelect : ForAll(Sequence(CountRows(t)), … Index(t, …))
+
+[R23] Ungroup sans filtre !IsEmpty préalable (leçon 12, ligne vide possible) — 15 constat(s) ; gravité mineur
+  - App.Formulas.en.pfx:612 LocChamps : Ungroup sans Filter(…, !IsEmpty(…)) avant ni filtre des lignes vides après
+  - screens/Scr_Elements.yaml:477 ele_galDet.Items : Ungroup sans Filter(…, !IsEmpty(…)) avant ni filtre des lignes vides après
+  - screens/Scr_Historique.yaml:484 his_galAn.Items : Ungroup sans Filter(…, !IsEmpty(…)) avant ni filtre des lignes vides après
+  - screens/Scr_ProjAtlas.yaml:2041 atl_galProjets.Items : Ungroup sans Filter(…, !IsEmpty(…)) avant ni filtre des lignes vides après
+  - screens/Scr_ProjFile.yaml:2262 fil_galPerim.Items : Ungroup sans Filter(…, !IsEmpty(…)) avant ni filtre des lignes vides après
+  - screens/Scr_ProjMaj.yaml:1081 pmj_ddPhase.Items : Ungroup sans Filter(…, !IsEmpty(…)) avant ni filtre des lignes vides après
+  - screens/Scr_ProjMaj.yaml:1376 pmj_lblRes.Text : Ungroup sans Filter(…, !IsEmpty(…)) avant ni filtre des lignes vides après
+  - screens/Scr_ProjMaj.yaml:1394 pmj_lblCalcBloque.Text : Ungroup sans Filter(…, !IsEmpty(…)) avant ni filtre des lignes vides après
+  - screens/Scr_ProjMaj.yaml:1409 pmj_lblCalcPoints.Text : Ungroup sans Filter(…, !IsEmpty(…)) avant ni filtre des lignes vides après
+  - screens/Scr_ProjPlanning.yaml:1879 pla_galSans.Items : Ungroup sans Filter(…, !IsEmpty(…)) avant ni filtre des lignes vides après
+  - screens/Scr_ProjPlanning.yaml:2280 pla_galPerim.Items : Ungroup sans Filter(…, !IsEmpty(…)) avant ni filtre des lignes vides après
+  - screens/Scr_Projets.yaml:2260 prj_galListe.Items : Ungroup sans Filter(…, !IsEmpty(…)) avant ni filtre des lignes vides après
+  - screens/Scr_Projets.yaml:2260 prj_galListe.Items : Ungroup sans Filter(…, !IsEmpty(…)) avant ni filtre des lignes vides après
+  - screens/Scr_Projets.yaml:3186 prj_galJournal.Items : Ungroup sans Filter(…, !IsEmpty(…)) avant ni filtre des lignes vides après
+  - screens/Scr_Projets.yaml:3186 prj_galJournal.Items : Ungroup sans Filter(…, !IsEmpty(…)) avant ni filtre des lignes vides après
+
+[R24] Galerie : division par une colonne de ThisItem sans Max(…, 1) (leçon 13) — 1 constat(s) ; gravité majeur
+  - screens/Scr_Projets.yaml:1579 prj_rectGrMB.Width : division par ThisItem.Total ; garde If(ThisItem.Total = 0, …) présente : effet sur une ligne vide (Blank) non vérifié ; la leçon 13 demande Max(…, 1)
+
+[R27] Déclencheur caché (étiquette 1 x 1 sans texte) avec OnSelect jamais appelé par Select() : code mort — 3 constat(s) ; gravité mineur
+  - screens/Scr_Garde.yaml:139 gar_btnCharger : appelé 0 fois par Select() ; OnSelect de 644 caractères
+  - screens/Scr_Influences.yaml:680 inf_btnVoir : appelé 0 fois par Select() ; OnSelect de 1543 caractères
+  - screens/Scr_Local.yaml:924 loc_btnCharger : appelé 0 fois par Select() ; OnSelect de 872 caractères
+
+[R28] Déclencheur caché appelé par Select() : remplaçable par une UDF de comportement — 7 constat(s) ; gravité info
+  - screens/Scr_Coupe.yaml:872 cou_btnVoir : appelé 1 fois par Select() ; OnSelect de 503 caractères
+  - screens/Scr_Etage.yaml:1161 eta_btnCharger : appelé 1 fois par Select() ; OnSelect de 4216 caractères
+  - screens/Scr_Etage.yaml:1177 eta_btnVoir : appelé 4 fois par Select() ; OnSelect de 5534 caractères
+  - screens/Scr_Local.yaml:940 loc_btnExtra : appelé 4 fois par Select() ; OnSelect de 13347 caractères
+  - screens/Scr_Local.yaml:956 loc_btnVoir : appelé 1 fois par Select() ; OnSelect de 15297 caractères
+  - screens/Scr_ProjParam.yaml:1152 prm_btnCharger : appelé 3 fois par Select() ; OnSelect de 2653 caractères
+  - screens/Scr_Utilisation.yaml:552 uti_btnGo : appelé 1 fois par Select() ; OnSelect de 4926 caractères
+
+[R29] Galerie sur une table fixe d'App.Formulas : hauteur écrite différente de lignes x TemplateSize — 6 constat(s) ; gravité mineur
+  - screens/Scr_Coupe.yaml:1416 cou_galRail : Height 432 ; MenuMetiers a 8 lignes x 48 = 384
+  - screens/Scr_Coupe.yaml:1582 cou_galRailOuvert : Height 432 ; MenuMetiers a 8 lignes x 48 = 384
+  - screens/Scr_LocauxTB.yaml:4264 ltb_galRail : Height 432 ; MenuMetiers a 8 lignes x 48 = 384
+  - screens/Scr_LocauxTB.yaml:4433 ltb_galRailOuvert : Height 432 ; MenuMetiers a 8 lignes x 48 = 384
+  - screens/Scr_Pole.yaml:768 pol_galRail : Height 432 ; MenuMetiers a 8 lignes x 48 = 384
+  - screens/Scr_Pole.yaml:934 pol_galRailOuvert : Height 432 ; MenuMetiers a 8 lignes x 48 = 384
+
+[A01] Interactif (OnSelect non trivial) sans TabIndex >= 0 — 35 constat(s) ; gravité majeur
+  - screens/Scr_Coupe.yaml:119 cou_lblCaseB : Label, TabIndex =-1
+  - screens/Scr_Coupe.yaml:179 cou_lblCase : Label, TabIndex =-1
+  - screens/Scr_Coupe.yaml:872 cou_btnVoir : Label, TabIndex absent (-1) (déclencheur caché 1 x 1 : -1 voulu)
+  - screens/Scr_Coupe.yaml:1513 cou_rectRailVoile : Rectangle, TabIndex =-1 (voile de fermeture : -1 voulu, fermeture au clavier ailleurs)
+  - screens/Scr_Coupe.yaml:1740 cou_dlgVoile : Rectangle, TabIndex =-1 (voile de fermeture : -1 voulu, fermeture au clavier ailleurs)
+  - screens/Scr_Elements.yaml:1384 ele_rectRailVoile : Rectangle, TabIndex =-1 (voile de fermeture : -1 voulu, fermeture au clavier ailleurs)
+  - screens/Scr_Etage.yaml:1161 eta_btnCharger : Label, TabIndex absent (-1) (déclencheur caché 1 x 1 : -1 voulu)
+  - screens/Scr_Etage.yaml:1177 eta_btnVoir : Label, TabIndex absent (-1) (déclencheur caché 1 x 1 : -1 voulu)
+  - screens/Scr_Etage.yaml:1862 eta_rectRailVoile : Rectangle, TabIndex =-1 (voile de fermeture : -1 voulu, fermeture au clavier ailleurs)
+  - screens/Scr_Etage.yaml:2089 eta_dlgVoile : Rectangle, TabIndex =-1 (voile de fermeture : -1 voulu, fermeture au clavier ailleurs)
+  - screens/Scr_Garde.yaml:139 gar_btnCharger : Label, TabIndex absent (-1) (déclencheur caché 1 x 1 : -1 voulu)
+  - screens/Scr_Historique.yaml:1672 his_rectRailVoile : Rectangle, TabIndex =-1 (voile de fermeture : -1 voulu, fermeture au clavier ailleurs)
+  - screens/Scr_Influences.yaml:680 inf_btnVoir : Label, TabIndex absent (-1) (déclencheur caché 1 x 1 : -1 voulu)
+  - screens/Scr_Influences.yaml:1411 inf_rectRailVoile : Rectangle, TabIndex =-1 (voile de fermeture : -1 voulu, fermeture au clavier ailleurs)
+  - screens/Scr_Local.yaml:924 loc_btnCharger : Label, TabIndex absent (-1) (déclencheur caché 1 x 1 : -1 voulu)
+  - screens/Scr_Local.yaml:940 loc_btnExtra : Label, TabIndex absent (-1) (déclencheur caché 1 x 1 : -1 voulu)
+  - screens/Scr_Local.yaml:956 loc_btnVoir : Label, TabIndex absent (-1) (déclencheur caché 1 x 1 : -1 voulu)
+  - screens/Scr_Local.yaml:1685 loc_rectRailVoile : Rectangle, TabIndex =-1 (voile de fermeture : -1 voulu, fermeture au clavier ailleurs)
+  - screens/Scr_Local.yaml:1912 loc_dlgVoile : Rectangle, TabIndex =-1 (voile de fermeture : -1 voulu, fermeture au clavier ailleurs)
+  - screens/Scr_LocauxTB.yaml:4364 ltb_rectRailVoile : Rectangle, TabIndex =-1 (voile de fermeture : -1 voulu, fermeture au clavier ailleurs)
+  - screens/Scr_Pole.yaml:865 pol_rectRailVoile : Rectangle, TabIndex =-1 (voile de fermeture : -1 voulu, fermeture au clavier ailleurs)
+  - screens/Scr_ProjAtlas.yaml:2979 atl_rectRailVoile : Rectangle, TabIndex =-1 (voile de fermeture : -1 voulu, fermeture au clavier ailleurs)
+  - screens/Scr_ProjFile.yaml:2226 fil_lblPerimVoile : Label, TabIndex =-1 (voile de fermeture : -1 voulu, fermeture au clavier ailleurs)
+  - screens/Scr_ProjFile.yaml:3096 fil_rectRailVoile : Rectangle, TabIndex =-1 (voile de fermeture : -1 voulu, fermeture au clavier ailleurs)
+  - screens/Scr_ProjMaj.yaml:2616 pmj_rectRailVoile : Rectangle, TabIndex =-1 (voile de fermeture : -1 voulu, fermeture au clavier ailleurs)
+  - screens/Scr_ProjParam.yaml:1152 prm_btnCharger : Label, TabIndex absent (-1) (déclencheur caché 1 x 1 : -1 voulu)
+  - screens/Scr_ProjParam.yaml:1756 prm_rectRailVoile : Rectangle, TabIndex =-1 (voile de fermeture : -1 voulu, fermeture au clavier ailleurs)
+  - screens/Scr_ProjPlanning.yaml:2244 pla_lblPerimVoile : Label, TabIndex =-1 (voile de fermeture : -1 voulu, fermeture au clavier ailleurs)
+  - screens/Scr_ProjPlanning.yaml:3114 pla_rectRailVoile : Rectangle, TabIndex =-1 (voile de fermeture : -1 voulu, fermeture au clavier ailleurs)
+  - screens/Scr_Projets.yaml:3884 prj_imgExVoile : Image, TabIndex =-1 (voile de fermeture : -1 voulu, fermeture au clavier ailleurs)
+  - screens/Scr_Projets.yaml:4928 prj_rectRailVoile : Rectangle, TabIndex =-1 (voile de fermeture : -1 voulu, fermeture au clavier ailleurs)
+  - screens/Scr_Relire.yaml:1104 rel_rectRailVoile : Rectangle, TabIndex =-1 (voile de fermeture : -1 voulu, fermeture au clavier ailleurs)
+  - screens/Scr_Site.yaml:840 sit_rectRailVoile : Rectangle, TabIndex =-1 (voile de fermeture : -1 voulu, fermeture au clavier ailleurs)
+  - screens/Scr_Utilisation.yaml:552 uti_btnGo : Label, TabIndex absent (-1) (déclencheur caché 1 x 1 : -1 voulu)
+  - screens/Scr_Utilisation.yaml:1239 uti_rectRailVoile : Rectangle, TabIndex =-1 (voile de fermeture : -1 voulu, fermeture au clavier ailleurs)
+
+[A03] Interactif sans focus visible (FocusedBorderThickness absent ou 0) — 58 constat(s) ; gravité majeur
+  - screens/Scr_Coupe.yaml:426 cou_lblFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:795 cou_imgCarteFermer : Image, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:915 cou_lblMsgFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:1254 cou_lblResFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_Elements.yaml:509 ele_lblDetV : Label, FocusedBorderThickness absent
+  - screens/Scr_Elements.yaml:607 ele_lblVoisin : Label, FocusedBorderThickness absent
+  - screens/Scr_Elements.yaml:654 ele_lblMsgFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_Elements.yaml:1125 ele_lblResFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_Etage.yaml:110 eta_lblActualiser : Label, FocusedBorderThickness absent
+  - screens/Scr_Etage.yaml:703 eta_imgPlan : Image, FocusedBorderThickness absent
+  - screens/Scr_Etage.yaml:723 eta_lblPlanOuvrir : Label, FocusedBorderThickness absent
+  - screens/Scr_Etage.yaml:784 eta_lblServEff : Label, FocusedBorderThickness absent
+  - screens/Scr_Etage.yaml:1220 eta_lblMsgFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_Etage.yaml:1603 eta_lblResFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_Garde.yaml:96 gar_lblReessayer : Label, FocusedBorderThickness absent
+  - screens/Scr_Historique.yaml:337 his_lblEffacer : Label, FocusedBorderThickness absent
+  - screens/Scr_Historique.yaml:894 his_lblRetirer : Label, FocusedBorderThickness absent
+  - screens/Scr_Historique.yaml:942 his_lblMsgFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_Historique.yaml:1413 his_lblResFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_Influences.yaml:97 inf_lblNormales : Label, FocusedBorderThickness absent
+  - screens/Scr_Influences.yaml:118 inf_lblRejouer : Label, FocusedBorderThickness absent
+  - screens/Scr_Influences.yaml:189 inf_lblAnnuler : Label, FocusedBorderThickness absent
+  - screens/Scr_Influences.yaml:723 inf_lblMsgFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_Influences.yaml:1152 inf_lblResFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_Local.yaml:97 loc_lblAnnuler : Label, FocusedBorderThickness absent
+  - screens/Scr_Local.yaml:328 loc_lblRejouer : Label, FocusedBorderThickness absent
+  - screens/Scr_Local.yaml:563 loc_imgBascule : Image, FocusedBorderThickness absent
+  - screens/Scr_Local.yaml:622 loc_imgPlan : Image, FocusedBorderThickness absent
+  - screens/Scr_Local.yaml:642 loc_lblPlanOuvrir : Label, FocusedBorderThickness absent
+  - screens/Scr_Local.yaml:999 loc_lblMsgFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_Local.yaml:1426 loc_lblResFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_LocauxTB.yaml:3757 ltb_lblMsgFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_LocauxTB.yaml:4102 ltb_lblResFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_Pole.yaml:353 pol_lblMsgFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_Pole.yaml:606 pol_lblResFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_ProjAtlas.yaml:2249 atl_lblMsgFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_ProjAtlas.yaml:2594 atl_lblResFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_ProjAtlas.yaml:2732 atl_lblProjResFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_ProjFile.yaml:2366 fil_lblMsgFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_ProjFile.yaml:2711 fil_lblResFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_ProjFile.yaml:2849 fil_lblProjResFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_ProjMaj.yaml:1888 pmj_lblMsgFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_ProjMaj.yaml:2231 pmj_lblResFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_ProjMaj.yaml:2369 pmj_lblProjResFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_ProjParam.yaml:1195 prm_lblMsgFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_ProjParam.yaml:1494 prm_lblResFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_ProjPlanning.yaml:2384 pla_lblMsgFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_ProjPlanning.yaml:2729 pla_lblResFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_ProjPlanning.yaml:2867 pla_lblProjResFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_Projets.yaml:4198 prj_lblMsgFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_Projets.yaml:4543 prj_lblResFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_Projets.yaml:4681 prj_lblProjResFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_Relire.yaml:416 rel_lblMsgFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_Relire.yaml:845 rel_lblResFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_Site.yaml:286 sit_lblMsgFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_Site.yaml:581 sit_lblResFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_Utilisation.yaml:595 uti_lblMsgFermer : Label, FocusedBorderThickness absent
+  - screens/Scr_Utilisation.yaml:980 uti_lblResFermer : Label, FocusedBorderThickness absent
+
+[S01] Studio « Étiquette accessible manquante » (règle déduite) — 1037 constat(s) ; gravité info ; Studio : 1037
+    répartition : Rectangle 731, Image 304, Classic/DropDown interactif 1, Classic/TextInput interactif 1
+  - screens/Scr_Bordereau.yaml:77 bor_rectTitreBord : Rectangle, AccessibleLabel absent
+  - screens/Scr_Bordereau.yaml:102 bor_rectEnTete : Rectangle, AccessibleLabel absent
+  - screens/Scr_Bordereau.yaml:186 bor_rectBande : Rectangle, AccessibleLabel absent
+  - screens/Scr_Bordereau.yaml:195 bor_rectSep : Rectangle, AccessibleLabel absent
+  - screens/Scr_Bordereau.yaml:290 bor_rectPied : Rectangle, AccessibleLabel absent
+  - screens/Scr_Bordereau.yaml:331 bor_rectOutils : Rectangle, AccessibleLabel absent
+  - screens/Scr_Bordereau.yaml:340 bor_imgRetour : Image, AccessibleLabel absent
+  - screens/Scr_Bordereau.yaml:491 bor_fondImprimer : Rectangle, AccessibleLabel absent
+  - screens/Scr_Bordereau.yaml:500 bor_imgImprimer : Image, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:244 cou_fondCarte : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:254 cou_imgCarte : Image, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:296 cou_fondTdb : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:307 cou_imgTdb : Image, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:352 cou_rectAside : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:481 cou_fondAcces : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:520 cou_imgAcces : Image, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:548 cou_rectBande : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:578 cou_fondEtageB : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:587 cou_rectEtageBarreB : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:641 cou_fondEtage : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:649 cou_rectEtageBarre : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:741 cou_rectSol : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:750 cou_rectCarteFond : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:835 cou_rectCarteSep : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:888 cou_rectMsg : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:935 cou_rectEntete : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:943 cou_imgSigle : Image, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:967 cou_rectMarqueSep : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:975 cou_imgMetier : Image, AccessibleLabel =""
+  - screens/Scr_Coupe.yaml:1020 cou_imgCote1 : Image, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1062 cou_imgCote2 : Image, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1132 cou_imgLoupe : Image, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1142 cou_fondTheme : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1152 cou_imgTheme : Image, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1195 cou_rectIndice : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1225 cou_rectRes : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1291 cou_rectResSep : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1363 cou_rectRailFond : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1371 cou_rectRailBord : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1379 cou_imgRail : Image, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1389 cou_rectRailSep1 : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1433 cou_rectRailSepG : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1442 cou_fondRailM : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1450 cou_rectRailBarreM : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1458 cou_imgRailM : Image, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1486 cou_fondRailVoile : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1495 cou_rectRailPanneau : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1504 cou_rectRailPanneauBord : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1529 cou_imgRailFermer : Image, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1555 cou_rectRailSep2 : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1600 cou_rectRailSepO : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1609 cou_fondRailO : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1617 cou_rectRailBarreO : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1625 cou_imgRailO : Image, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1649 cou_rectRailPrep : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1676 cou_dlgVoileFond : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1685 cou_dlgPanneau : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1696 cou_dlgImg : Image, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1756 cou_dlgResterFond : Rectangle, AccessibleLabel absent
+  - screens/Scr_Coupe.yaml:1801 cou_dlgSiteFond : Rectangle, AccessibleLabel absent
+  … 977 autres (liste complète : --tout)
+
+[S02] Studio « Taquet de tabulation manquant » (règle déduite) — 2340 constat(s) ; gravité info ; Studio : 2340
+    répartition : Label 1136, Rectangle 731, Image 334, Gallery 104, Rectangle interactif 20, Label interactif 14, Image interactif 1
+  - screens/Scr_Bordereau.yaml:9 bor_lblMarque : Label, TabIndex absent
+  - screens/Scr_Bordereau.yaml:26 bor_lblTitre : Label, TabIndex absent
+  - screens/Scr_Bordereau.yaml:44 bor_lblLocal : Label, TabIndex absent
+  - screens/Scr_Bordereau.yaml:60 bor_lblEdite : Label, TabIndex absent
+  - screens/Scr_Bordereau.yaml:77 bor_rectTitreBord : Rectangle, TabIndex absent
+  - screens/Scr_Bordereau.yaml:86 bor_lblSynth : Label, TabIndex absent
+  - screens/Scr_Bordereau.yaml:102 bor_rectEnTete : Rectangle, TabIndex absent
+  - screens/Scr_Bordereau.yaml:111 bor_lblTType : Label, TabIndex absent
+  - screens/Scr_Bordereau.yaml:130 bor_lblTOmni : Label, TabIndex absent
+  - screens/Scr_Bordereau.yaml:149 bor_lblTN : Label, TabIndex absent
+  - screens/Scr_Bordereau.yaml:168 bor_galLignes : Gallery, TabIndex absent
+  - screens/Scr_Bordereau.yaml:186 bor_rectBande : Rectangle, TabIndex absent
+  - screens/Scr_Bordereau.yaml:195 bor_rectSep : Rectangle, TabIndex absent
+  - screens/Scr_Bordereau.yaml:204 bor_lblCType : Label, TabIndex absent
+  - screens/Scr_Bordereau.yaml:227 bor_lblCOmni : Label, TabIndex absent
+  - screens/Scr_Bordereau.yaml:251 bor_lblCN : Label, TabIndex absent
+  - screens/Scr_Bordereau.yaml:274 bor_lblVide : Label, TabIndex absent
+  - screens/Scr_Bordereau.yaml:290 bor_rectPied : Rectangle, TabIndex absent
+  - screens/Scr_Bordereau.yaml:299 bor_lblSource : Label, TabIndex absent
+  - screens/Scr_Bordereau.yaml:315 bor_lblVisa : Label, TabIndex absent
+  - screens/Scr_Bordereau.yaml:331 bor_rectOutils : Rectangle, TabIndex absent
+  - screens/Scr_Bordereau.yaml:340 bor_imgRetour : Image, TabIndex absent
+  - screens/Scr_Bordereau.yaml:351 bor_lblRetour : Label, TabIndex absent
+  - screens/Scr_Bordereau.yaml:366 bor_lblConseil : Label, TabIndex absent
+  - screens/Scr_Bordereau.yaml:400 bor_lblPrec : Label, TabIndex absent
+  - screens/Scr_Bordereau.yaml:417 bor_lblPages : Label, TabIndex absent
+  - screens/Scr_Bordereau.yaml:454 bor_lblSuiv : Label, TabIndex absent
+  - screens/Scr_Bordereau.yaml:491 bor_fondImprimer : Rectangle, TabIndex absent
+  - screens/Scr_Bordereau.yaml:500 bor_imgImprimer : Image, TabIndex absent
+  - screens/Scr_Bordereau.yaml:511 bor_lblImprimer : Label, TabIndex absent
+  - screens/Scr_Coupe.yaml:8 cou_lblTitre : Label, TabIndex absent
+  - screens/Scr_Coupe.yaml:24 cou_lblSous : Label, TabIndex absent
+  - screens/Scr_Coupe.yaml:38 cou_lblAucun : Label, TabIndex absent
+  - screens/Scr_Coupe.yaml:52 cou_imgCoupe : Image, TabIndex absent
+  - screens/Scr_Coupe.yaml:65 cou_galTours : Gallery, TabIndex absent
+  - screens/Scr_Coupe.yaml:84 cou_galNiv : Gallery, TabIndex absent
+  - screens/Scr_Coupe.yaml:119 cou_lblCaseB [interactif] : Label, TabIndex =-1
+  - screens/Scr_Coupe.yaml:179 cou_lblCase [interactif] : Label, TabIndex =-1
+  - screens/Scr_Coupe.yaml:222 cou_lblNom : Label, TabIndex absent
+  - screens/Scr_Coupe.yaml:244 cou_fondCarte : Rectangle, TabIndex absent
+  - screens/Scr_Coupe.yaml:254 cou_imgCarte : Image, TabIndex absent
+  - screens/Scr_Coupe.yaml:264 cou_lblCarte : Label, TabIndex absent
+  - screens/Scr_Coupe.yaml:296 cou_fondTdb : Rectangle, TabIndex absent
+  - screens/Scr_Coupe.yaml:307 cou_imgTdb : Image, TabIndex absent
+  - screens/Scr_Coupe.yaml:318 cou_lblTdb : Label, TabIndex absent
+  - screens/Scr_Coupe.yaml:352 cou_rectAside : Rectangle, TabIndex absent
+  - screens/Scr_Coupe.yaml:362 cou_lblRienT : Label, TabIndex absent
+  - screens/Scr_Coupe.yaml:378 cou_lblRien1 : Label, TabIndex absent
+  - screens/Scr_Coupe.yaml:393 cou_lblRien2 : Label, TabIndex absent
+  - screens/Scr_Coupe.yaml:409 cou_lblBlocT : Label, TabIndex absent
+  - screens/Scr_Coupe.yaml:446 cou_lblHumain : Label, TabIndex absent
+  - screens/Scr_Coupe.yaml:461 cou_galAcces : Gallery, TabIndex absent
+  - screens/Scr_Coupe.yaml:481 cou_fondAcces : Rectangle, TabIndex absent
+  - screens/Scr_Coupe.yaml:491 cou_lblAccesT : Label, TabIndex absent
+  - screens/Scr_Coupe.yaml:506 cou_lblAccesS : Label, TabIndex absent
+  - screens/Scr_Coupe.yaml:520 cou_imgAcces : Image, TabIndex absent
+  - screens/Scr_Coupe.yaml:548 cou_rectBande : Rectangle, TabIndex absent
+  - screens/Scr_Coupe.yaml:559 cou_galEtages : Gallery, TabIndex absent
+  - screens/Scr_Coupe.yaml:578 cou_fondEtageB : Rectangle, TabIndex absent
+  - screens/Scr_Coupe.yaml:587 cou_rectEtageBarreB : Rectangle, TabIndex absent
+  … 2280 autres (liste complète : --tout)
+
+[S03] Studio « Le focus n'est pas visible » (règle déduite) — 1204 constat(s) ; gravité info ; Studio : 1204
+    répartition : Label 1136, Label interactif 68
+  - screens/Scr_Bordereau.yaml:9 bor_lblMarque : Label, FocusedBorderThickness absent
+  - screens/Scr_Bordereau.yaml:26 bor_lblTitre : Label, FocusedBorderThickness absent
+  - screens/Scr_Bordereau.yaml:44 bor_lblLocal : Label, FocusedBorderThickness absent
+  - screens/Scr_Bordereau.yaml:60 bor_lblEdite : Label, FocusedBorderThickness absent
+  - screens/Scr_Bordereau.yaml:86 bor_lblSynth : Label, FocusedBorderThickness absent
+  - screens/Scr_Bordereau.yaml:111 bor_lblTType : Label, FocusedBorderThickness absent
+  - screens/Scr_Bordereau.yaml:130 bor_lblTOmni : Label, FocusedBorderThickness absent
+  - screens/Scr_Bordereau.yaml:149 bor_lblTN : Label, FocusedBorderThickness absent
+  - screens/Scr_Bordereau.yaml:204 bor_lblCType : Label, FocusedBorderThickness absent
+  - screens/Scr_Bordereau.yaml:227 bor_lblCOmni : Label, FocusedBorderThickness absent
+  - screens/Scr_Bordereau.yaml:251 bor_lblCN : Label, FocusedBorderThickness absent
+  - screens/Scr_Bordereau.yaml:274 bor_lblVide : Label, FocusedBorderThickness absent
+  - screens/Scr_Bordereau.yaml:299 bor_lblSource : Label, FocusedBorderThickness absent
+  - screens/Scr_Bordereau.yaml:315 bor_lblVisa : Label, FocusedBorderThickness absent
+  - screens/Scr_Bordereau.yaml:351 bor_lblRetour : Label, FocusedBorderThickness absent
+  - screens/Scr_Bordereau.yaml:366 bor_lblConseil : Label, FocusedBorderThickness absent
+  - screens/Scr_Bordereau.yaml:400 bor_lblPrec : Label, FocusedBorderThickness absent
+  - screens/Scr_Bordereau.yaml:417 bor_lblPages : Label, FocusedBorderThickness absent
+  - screens/Scr_Bordereau.yaml:454 bor_lblSuiv : Label, FocusedBorderThickness absent
+  - screens/Scr_Bordereau.yaml:511 bor_lblImprimer : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:8 cou_lblTitre : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:24 cou_lblSous : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:38 cou_lblAucun : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:119 cou_lblCaseB [interactif] : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:179 cou_lblCase [interactif] : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:222 cou_lblNom : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:264 cou_lblCarte : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:318 cou_lblTdb : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:362 cou_lblRienT : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:378 cou_lblRien1 : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:393 cou_lblRien2 : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:409 cou_lblBlocT : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:426 cou_lblFermer [interactif] : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:446 cou_lblHumain : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:491 cou_lblAccesT : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:506 cou_lblAccesS : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:596 cou_lblEtageCodeB : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:611 cou_lblEtageHB : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:625 cou_lblEtageNB : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:658 cou_lblEtageCode : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:673 cou_lblEtageH : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:688 cou_lblEtageN : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:761 cou_lblCarteOv : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:777 cou_lblCarteNom : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:844 cou_lblCarteL : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:857 cou_lblCarteV : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:872 cou_btnVoir [interactif] : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:899 cou_lblMsg : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:915 cou_lblMsgFermer [interactif] : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:953 cou_lblApp : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:988 cou_lblFil0 : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:1047 cou_lblFil1 : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:1089 cou_lblFil2 : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:1163 cou_lblTheme : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:1207 cou_lblIndice : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:1236 cou_lblResTitre : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:1254 cou_lblResFermer [interactif] : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:1299 cou_lblResV : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:1314 cou_lblResT : Label, FocusedBorderThickness absent
+  - screens/Scr_Coupe.yaml:1330 cou_lblResL : Label, FocusedBorderThickness absent
+  … 1144 autres (liste complète : --tout)
+
+[S04] Studio conseil « Vérifier l'ordre des éléments » : TabIndex > 0 — 16 constat(s) ; gravité info ; Studio : 16
+  - screens/Scr_ProjMaj.yaml:449 pmj_galNat : Gallery, TabIndex =1
+  - screens/Scr_ProjMaj.yaml:539 pmj_txtFichier [interactif] : Classic/TextInput, TabIndex =2
+  - screens/Scr_ProjMaj.yaml:586 pmj_txtDateF [interactif] : Classic/TextInput, TabIndex =3
+  - screens/Scr_ProjMaj.yaml:632 pmj_txtEvt [interactif] : Classic/TextInput, TabIndex =4
+  - screens/Scr_ProjMaj.yaml:701 pmj_btnRepris [interactif] : Rectangle, TabIndex =5
+  - screens/Scr_ProjMaj.yaml:809 pmj_txtBudget [interactif] : Classic/TextInput, TabIndex =6
+  - screens/Scr_ProjMaj.yaml:876 pmj_txtEstim [interactif] : Classic/TextInput, TabIndex =7
+  - screens/Scr_ProjMaj.yaml:943 pmj_txtEngage [interactif] : Classic/TextInput, TabIndex =8
+  - screens/Scr_ProjMaj.yaml:1010 pmj_txtFacture [interactif] : Classic/TextInput, TabIndex =9
+  - screens/Scr_ProjMaj.yaml:1077 pmj_ddPhase [interactif] : Classic/DropDown, TabIndex =10
+  - screens/Scr_ProjMaj.yaml:1138 pmj_txtDebut [interactif] : Classic/TextInput, TabIndex =11
+  - screens/Scr_ProjMaj.yaml:1205 pmj_txtFin [interactif] : Classic/TextInput, TabIndex =12
+  - screens/Scr_ProjMaj.yaml:1253 pmj_txtMotif [interactif] : Classic/TextInput, TabIndex =13
+  - screens/Scr_ProjMaj.yaml:1535 pmj_btnRejouer [interactif] : Rectangle, TabIndex =14
+  - screens/Scr_ProjMaj.yaml:1586 pmj_btnAnnuler [interactif] : Rectangle, TabIndex =15
+  - screens/Scr_ProjMaj.yaml:1638 pmj_btnEnregistrer [interactif] : Rectangle, TabIndex =16
+
+[P01] CountRows(galerie.AllItems) : utiliser AllItemsCount (par propriété) — 16 constat(s) ; gravité mineur ; Studio : 16
+  - screens/Scr_Coupe.yaml:756 cou_rectCarteFond.Height : CountRows(cou_galCarte.AllItems) -> cou_galCarte.AllItemsCount
+  - screens/Scr_Etage.yaml:812 eta_lblServS.Text : CountRows(eta_galServices.AllItems) -> eta_galServices.AllItemsCount
+  - screens/Scr_LocauxTB.yaml:600 ltb_rectSansFond.Y : CountRows(ltb_galSites.AllItems) -> ltb_galSites.AllItemsCount
+  - screens/Scr_LocauxTB.yaml:612 ltb_lblSans.Y : CountRows(ltb_galSites.AllItems) -> ltb_galSites.AllItemsCount
+  - screens/Scr_LocauxTB.yaml:630 ltb_lblSansSous.Y : CountRows(ltb_galSites.AllItems) -> ltb_galSites.AllItemsCount
+  - screens/Scr_LocauxTB.yaml:647 ltb_lblSansVoir.Y : CountRows(ltb_galSites.AllItems) -> ltb_galSites.AllItemsCount
+  - screens/Scr_LocauxTB.yaml:665 ltb_btnSans.Y : CountRows(ltb_galSites.AllItems) -> ltb_galSites.AllItemsCount
+  - screens/Scr_LocauxTB.yaml:687 ltb_galSans.Y : CountRows(ltb_galSites.AllItems) -> ltb_galSites.AllItemsCount
+  - screens/Scr_LocauxTB.yaml:689 ltb_galSans.Height : CountRows(ltb_galSites.AllItems) -> ltb_galSites.AllItemsCount
+  - screens/Scr_LocauxTB.yaml:763 ltb_lblPerim.Y : CountRows(ltb_galSites.AllItems) -> ltb_galSites.AllItemsCount
+  - screens/Scr_LocauxTB.yaml:2677 ltb_lblCorPied.Text : CountRows(ltb_galCor.AllItems) -> ltb_galCor.AllItemsCount
+  - screens/Scr_LocauxTB.yaml:3710 ltb_lblREVide.Visible : CountRows(ltb_galRE.AllItems) -> ltb_galRE.AllItemsCount
+  - screens/Scr_LocauxTB.yaml:3715 ltb_lblREPied.Text : CountRows(ltb_galRE.AllItems) -> ltb_galRE.AllItemsCount
+  - screens/Scr_ProjAtlas.yaml:2209 atl_lblPiedDroite.Text : CountRows(atl_galProjets.AllItems) -> atl_galProjets.AllItemsCount
+  - screens/Scr_ProjFile.yaml:2251 fil_rectPerimListe.Height : CountRows(fil_galPerim.AllItems) -> fil_galPerim.AllItemsCount
+  - screens/Scr_ProjPlanning.yaml:2269 pla_rectPerimListe.Height : CountRows(pla_galPerim.AllItems) -> pla_galPerim.AllItemsCount
+
+[P02] Entrée de texte inefficace : DelayOutput faux et .Text cité >= 20 fois (seuil déduit) — 6 constat(s) ; gravité mineur ; Studio : 6
+  - screens/Scr_ProjMaj.yaml:809 pmj_txtBudget : DelayOutput =false, .Text cité 27 fois
+  - screens/Scr_ProjMaj.yaml:876 pmj_txtEstim : DelayOutput =false, .Text cité 27 fois
+  - screens/Scr_ProjMaj.yaml:943 pmj_txtEngage : DelayOutput =false, .Text cité 25 fois
+  - screens/Scr_ProjMaj.yaml:1010 pmj_txtFacture : DelayOutput =false, .Text cité 25 fois
+  - screens/Scr_ProjMaj.yaml:1138 pmj_txtDebut : DelayOutput =false, .Text cité 27 fois
+  - screens/Scr_ProjMaj.yaml:1205 pmj_txtFin : DelayOutput =false, .Text cité 27 fois
+
+[P03] Trop de contrôles sur un écran (seuil de Studio non publié ; >= 140 ici) — 8 constat(s) ; gravité info ; Studio : 9
+  - screens/Scr_Projets.yaml : 330 contrôles
+  - screens/Scr_LocauxTB.yaml : 291 contrôles
+  - screens/Scr_ProjPlanning.yaml : 216 contrôles
+  - screens/Scr_ProjFile.yaml : 207 contrôles
+  - screens/Scr_ProjAtlas.yaml : 203 contrôles
+  - screens/Scr_ProjMaj.yaml : 175 contrôles
+  - screens/Scr_Etage.yaml : 160 contrôles
+  - screens/Scr_Local.yaml : 147 contrôles
+
+[P04] Liste entière copiée dans une collection depuis un écran (Studio : « Les lignes récupérées… ») — 24 constat(s) ; gravité info ; Studio : 24
+  - screens/Scr_Elements.yaml:6 Scr_Elements.OnVisible : ClearCollect(colGar, 'BIM-Garanties') : liste entière (2 éléments)
+  - screens/Scr_Elements.yaml:6 Scr_Elements.OnVisible : ClearCollect(colEnt, 'BIM-Entretien') : liste entière (2 éléments)
+  - screens/Scr_Elements.yaml:6 Scr_Elements.OnVisible : ClearCollect(colElSheet, 'BIM-DataSheet') : liste entière (2 éléments)
+  - screens/Scr_Elements.yaml:6 Scr_Elements.OnVisible : ClearCollect(colElTypes, 'HEL-Element-Type') : liste entière (70 éléments)
+  - screens/Scr_Elements.yaml:6 Scr_Elements.OnVisible : ClearCollect(colElFich, 'HEL-ELEMENT-FILES') : liste entière (130 éléments)
+  - screens/Scr_Garde.yaml:11 Scr_Garde.OnVisible : ClearCollect(colPoles, 'Liste des pôles') : liste entière (8 éléments)
+  - screens/Scr_Garde.yaml:12 Scr_Garde.OnVisible : ClearCollect(colSites, 'Liste des sites') : liste entière (108 éléments)
+  - screens/Scr_Garde.yaml:13 Scr_Garde.OnVisible : ClearCollect(colBU, 'Helora - Business Units') : liste entière (402 éléments)
+  - screens/Scr_Influences.yaml:6 Scr_Influences.OnVisible : ClearCollect(colRefInfl, 'REF_Influences_Externes_RGIE_COMPLETE') : liste entière (68 éléments)
+  - screens/Scr_Local.yaml:6 Scr_Local.OnVisible : ClearCollect(colRefInfl, 'REF_Influences_Externes_RGIE_COMPLETE') : liste entière (68 éléments)
+  - screens/Scr_Elements.yaml:626 ele_lblVoisin.OnSelect : ClearCollect(colGar, 'BIM-Garanties') : liste entière (2 éléments)
+  - screens/Scr_Elements.yaml:626 ele_lblVoisin.OnSelect : ClearCollect(colEnt, 'BIM-Entretien') : liste entière (2 éléments)
+  - screens/Scr_Elements.yaml:626 ele_lblVoisin.OnSelect : ClearCollect(colElSheet, 'BIM-DataSheet') : liste entière (2 éléments)
+  - screens/Scr_Elements.yaml:626 ele_lblVoisin.OnSelect : ClearCollect(colElTypes, 'HEL-Element-Type') : liste entière (70 éléments)
+  - screens/Scr_Elements.yaml:626 ele_lblVoisin.OnSelect : ClearCollect(colElFich, 'HEL-ELEMENT-FILES') : liste entière (130 éléments)
+  - screens/Scr_Garde.yaml:117 gar_lblReessayer.OnSelect : ClearCollect(colPoles, 'Liste des pôles') : liste entière (8 éléments)
+  - screens/Scr_Garde.yaml:118 gar_lblReessayer.OnSelect : ClearCollect(colSites, 'Liste des sites') : liste entière (108 éléments)
+  - screens/Scr_Garde.yaml:119 gar_lblReessayer.OnSelect : ClearCollect(colBU, 'Helora - Business Units') : liste entière (402 éléments)
+  - screens/Scr_Garde.yaml:156 gar_btnCharger.OnSelect : ClearCollect(colPoles, 'Liste des pôles') : liste entière (8 éléments)
+  - screens/Scr_Garde.yaml:157 gar_btnCharger.OnSelect : ClearCollect(colSites, 'Liste des sites') : liste entière (108 éléments)
+  - screens/Scr_Garde.yaml:158 gar_btnCharger.OnSelect : ClearCollect(colBU, 'Helora - Business Units') : liste entière (402 éléments)
+  - screens/Scr_Influences.yaml:695 inf_btnVoir.OnSelect : ClearCollect(colRefInfl, 'REF_Influences_Externes_RGIE_COMPLETE') : liste entière (68 éléments)
+  - screens/Scr_Local.yaml:955 loc_btnExtra.OnSelect : ClearCollect(colRefInfl, 'REF_Influences_Externes_RGIE_COMPLETE') : liste entière (68 éléments)
+  - screens/Scr_Local.yaml:971 loc_btnVoir.OnSelect : ClearCollect(colRefInfl, 'REF_Influences_Externes_RGIE_COMPLETE') : liste entière (68 éléments)
+
+[P04a] Liste entière copiée dans une collection depuis une UDF de App.Formulas (hors compte Studio) — 1 constat(s) ; gravité info
+  - App.Formulas.en.pfx:630 LocCharger : ClearCollect(colLocSrc, 'Helora - Business Units') : liste entière (402 éléments)
+
+[P05] Délégation SharePoint : appel probablement non délégable sur une liste (approximation) — 2 constat(s) ; gravité info ; Studio : 65
+  - screens/Scr_Elements.yaml:6 Scr_Elements.OnVisible : ForAll('HEL-Element', …) jamais délégué à SharePoint ; 128 éléments, sous la limite de 2 000
+  - screens/Scr_Elements.yaml:626 ele_lblVoisin.OnSelect : ForAll('HEL-Element', …) jamais délégué à SharePoint ; 128 éléments, sous la limite de 2 000
+
+[P05b] Requête Filter/LookUp sur une liste de plus de 2 000 éléments : colonnes du filtre et index — 70 constat(s) ; gravité info
+  - App.Formulas.en.pfx:631 LocServicesCharger : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_Etage.yaml:6 Scr_Etage.OnVisible : Filter('HEL-ISE' 57626 éléments) sur Title : au moins une colonne indexée
+  - screens/Scr_Local.yaml:6 Scr_Local.OnVisible : Filter('HEL-ISE' 57626 éléments) sur Title : au moins une colonne indexée
+  - screens/Scr_Coupe.yaml:1131 cou_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Coupe.yaml:1131 cou_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Coupe.yaml:1131 cou_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_Elements.yaml:1002 ele_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Elements.yaml:1002 ele_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Elements.yaml:1002 ele_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_Etage.yaml:1176 eta_btnCharger.OnSelect : Filter('HEL-ISE' 57626 éléments) sur Title : au moins une colonne indexée
+  - screens/Scr_Etage.yaml:1192 eta_btnVoir.OnSelect : Filter('HEL-ISE' 57626 éléments) sur Title : au moins une colonne indexée
+  - screens/Scr_Etage.yaml:1480 eta_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Etage.yaml:1480 eta_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Etage.yaml:1480 eta_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_Historique.yaml:1290 his_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Historique.yaml:1290 his_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Historique.yaml:1290 his_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_Influences.yaml:1029 inf_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Influences.yaml:1029 inf_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Influences.yaml:1029 inf_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_Local.yaml:939 loc_btnCharger.OnSelect : Filter('HEL-ISE' 57626 éléments) sur Title : au moins une colonne indexée
+  - screens/Scr_Local.yaml:971 loc_btnVoir.OnSelect : Filter('HEL-ISE' 57626 éléments) sur Title : au moins une colonne indexée
+  - screens/Scr_Local.yaml:1303 loc_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Local.yaml:1303 loc_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Local.yaml:1303 loc_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_LocauxTB.yaml:3979 ltb_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_LocauxTB.yaml:3979 ltb_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_LocauxTB.yaml:3979 ltb_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_Pole.yaml:466 pol_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Pole.yaml:466 pol_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Pole.yaml:466 pol_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_ProjAtlas.yaml:2471 atl_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_ProjAtlas.yaml:2471 atl_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_ProjAtlas.yaml:2471 atl_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_ProjFile.yaml:2588 fil_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_ProjFile.yaml:2588 fil_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_ProjFile.yaml:2588 fil_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_ProjMaj.yaml:2108 pmj_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_ProjMaj.yaml:2108 pmj_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_ProjMaj.yaml:2108 pmj_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_ProjParam.yaml:1371 prm_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_ProjParam.yaml:1371 prm_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_ProjParam.yaml:1371 prm_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_ProjPlanning.yaml:2606 pla_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_ProjPlanning.yaml:2606 pla_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_ProjPlanning.yaml:2606 pla_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_Projets.yaml:4420 prj_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Projets.yaml:4420 prj_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Projets.yaml:4420 prj_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_Relire.yaml:338 rel_btnEcrire.OnSelect : LookUp('HEL-ISE' 57626 éléments) sur ID : au moins une colonne indexée
+  - screens/Scr_Relire.yaml:338 rel_btnEcrire.OnSelect : LookUp('MIHA - Index de recherche' 6051 éléments) sur Title : au moins une colonne indexée
+  - screens/Scr_Relire.yaml:338 rel_btnEcrire.OnSelect : LookUp('MIHA - Index de recherche' 6051 éléments) sur Nature, Title, Valeur : au moins une colonne indexée
+  - screens/Scr_Relire.yaml:338 rel_btnEcrire.OnSelect : LookUp('MIHA - Index de recherche' 6051 éléments) sur Nature, Title, Valeur : au moins une colonne indexée
+  - screens/Scr_Relire.yaml:338 rel_btnEcrire.OnSelect : LookUp('MIHA - Index de recherche' 6051 éléments) sur Nature, Title, Valeur : au moins une colonne indexée
+  - screens/Scr_Relire.yaml:338 rel_btnEcrire.OnSelect : LookUp('MIHA - Index de recherche' 6051 éléments) sur Nature, Title, Valeur : au moins une colonne indexée
+  - screens/Scr_Relire.yaml:722 rel_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Relire.yaml:722 rel_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Relire.yaml:722 rel_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_Site.yaml:458 sit_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Site.yaml:458 sit_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Site.yaml:458 sit_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_Utilisation.yaml:567 uti_btnGo.OnSelect : LookUp('HEL-ISE' 57626 éléments) sur ID : au moins une colonne indexée
+  - screens/Scr_Utilisation.yaml:567 uti_btnGo.OnSelect : LookUp('MIHA - Index de recherche' 6051 éléments) sur Title : au moins une colonne indexée
+  - screens/Scr_Utilisation.yaml:567 uti_btnGo.OnSelect : LookUp('MIHA - Index de recherche' 6051 éléments) sur Nature, Title, Valeur : au moins une colonne indexée
+  - screens/Scr_Utilisation.yaml:567 uti_btnGo.OnSelect : LookUp('MIHA - Index de recherche' 6051 éléments) sur Nature, Title, Valeur : au moins une colonne indexée
+  - screens/Scr_Utilisation.yaml:567 uti_btnGo.OnSelect : LookUp('MIHA - Index de recherche' 6051 éléments) sur Nature, Title, Valeur : au moins une colonne indexée
+  - screens/Scr_Utilisation.yaml:567 uti_btnGo.OnSelect : LookUp('MIHA - Index de recherche' 6051 éléments) sur Nature, Title, Valeur : au moins une colonne indexée
+  - screens/Scr_Utilisation.yaml:857 uti_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Utilisation.yaml:857 uti_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Utilisation.yaml:857 uti_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+
+[P06] Entrée de texte avec OnChange sans DelayOutput — 18 constat(s) ; gravité info
+  - screens/Scr_Coupe.yaml:1107 cou_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_Elements.yaml:978 ele_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_Etage.yaml:1456 eta_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_Historique.yaml:1266 his_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_Influences.yaml:1005 inf_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_Local.yaml:491 loc_txtVal : OnChange avec DelayOutput absent
+  - screens/Scr_Local.yaml:1279 loc_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_LocauxTB.yaml:3955 ltb_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_Pole.yaml:442 pol_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_ProjAtlas.yaml:2447 atl_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_ProjFile.yaml:2564 fil_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_ProjMaj.yaml:2084 pmj_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_ProjParam.yaml:1347 prm_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_ProjPlanning.yaml:2582 pla_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_Projets.yaml:4396 prj_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_Relire.yaml:698 rel_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_Site.yaml:434 sit_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_Utilisation.yaml:833 uti_txtAller : OnChange avec DelayOutput absent
+
+[P07] ForAll qui écrit dans une collection ou une source (Studio : groupe de 6 au titre non relu) — 6 constat(s) ; gravité info ; Studio : 6
+  - screens/Scr_Bordereau.yaml:7 Scr_Bordereau.OnVisible : ForAll qui écrit : Collect(colBordL)
+  - screens/Scr_Influences.yaml:114 inf_lblNormales.OnSelect : ForAll qui écrit : Patch(colInflAff)
+  - screens/Scr_ProjMaj.yaml:1548 pmj_btnRejouer.OnSelect : ForAll qui écrit : Patch(Journal des modifications des projets)
+  - screens/Scr_ProjMaj.yaml:1651 pmj_btnEnregistrer.OnSelect : ForAll qui écrit : Patch(Journal des modifications des projets), RemoveIf(colProjAttente)
+  - screens/Scr_Relire.yaml:338 rel_btnEcrire.OnSelect : ForAll qui écrit : Collect(colJournalAttente), Collect(colResI), Patch(HEL-ISE_Influences_Externes)
+  - screens/Scr_Utilisation.yaml:567 uti_btnGo.OnSelect : ForAll qui écrit : Collect(Heloise - Room Change Request Details), Collect(MIHA - Journal des locaux), Collect(colLocaux), Collect(colRes), Patch(HEL-ISE), Patch(MIHA - Index de recherche), Remove(MIHA - Index de recherche), RemoveIf(colIdx), RemoveIf(colIdxLus), RemoveIf(colLocaux)
+
+[P08] CountRows(Self.AllItems) (non compté par Studio) — 12 constat(s) ; gravité info
+  - screens/Scr_Coupe.yaml:568 cou_galEtages.Height : CountRows(Self.AllItems)
+  - screens/Scr_Coupe.yaml:825 cou_galCarte.Height : CountRows(Self.AllItems)
+  - screens/Scr_Elements.yaml:166 ele_galDisc.Height : CountRows(Self.AllItems)
+  - screens/Scr_Elements.yaml:596 ele_galVoisins.Height : CountRows(Self.AllItems)
+  - screens/Scr_Historique.yaml:249 his_galRub.Height : CountRows(Self.AllItems)
+  - screens/Scr_Historique.yaml:492 his_galAn.ShowNavigation : CountRows(Self.AllItems)
+  - screens/Scr_LocauxTB.yaml:389 ltb_galSites.Height : CountRows(Self.AllItems)
+  - screens/Scr_ProjFile.yaml:2266 fil_galPerim.Height : CountRows(Self.AllItems)
+  - screens/Scr_ProjParam.yaml:114 prm_galGroupes.Height : CountRows(Self.AllItems)
+  - screens/Scr_ProjPlanning.yaml:887 pla_galTuiles.TemplateSize : CountRows(Self.AllItems)
+  - screens/Scr_ProjPlanning.yaml:2284 pla_galPerim.Height : CountRows(Self.AllItems)
+  - screens/Scr_Projets.yaml:3200 prj_galJournal.Visible : CountRows(Self.AllItems)
+
+Sources référencées (nombre de références) : MIHA - Index de recherche 82, HEL-ISE 23, MIHA - Journal des locaux 15, HEL-ISE_Influences_Externes 11, Heloise - Room Change Request Details 10, Journal des modifications des projets 9, Liste des projets 8, HEL-Element 7, Liste des sites 6, MIHA - Paramètres 5, REF_Influences_Externes_RGIE_COMPLETE 5, Helora - Business Units 4, PRISME 4, Liste des pôles 3, Heloise - Room Change Request 3, Exports MIHA 2, BIM-Garanties 2, BIM-Entretien 2, BIM-DataSheet 2, HEL-Element-Type 2, HEL-ELEMENT-FILES 2, Journal des exports 1
