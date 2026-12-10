@@ -111,8 +111,9 @@ def assemble(racine: Path) -> Path:
 # Recette d'accessibilité retenue par le coordinateur (rounds/T25/COORD/ESSAIS_STUDIO.md, essais Studio de gar_lblTitre,
 # gar_imgGarde et pol_galPoles), appliquée au YAML assemblé : on insère ou remplace des LIGNES de propriétés, sans
 # reformater le reste (le YAML produit reste comparable ligne à ligne avec celui de la chaîne).
-#   - contrôle Visible = false en dur, hors galerie : rien (Studio ne le compte pas) ;
-#   - déclencheur caché (Label 1 x 1, Text vide, OnSelect) : retiré s'il n'est jamais appelé par Select(), sinon Visible = false ;
+#   - contrôle Visible = false en dur, hors galerie : rien, sauf Label : TabIndex 0 et cadre de focus 2 (Studio le compte) ;
+#   - déclencheur caché (Label 1 x 1, Text vide, OnSelect) : retiré s'il n'est jamais appelé par Select(), sinon Visible = false,
+#     TabIndex 0 et cadre de focus 2 (DisplayMode inchangé : Select() doit rester possible) ;
 #   - TabIndex > 0 : 0 (conseil « ordre ») ;
 #   - galerie : TabIndex 0 si absent ou négatif ;
 #   - Label, Rectangle, Image interactifs (OnSelect non trivial) : TabIndex 0 si absent ou négatif,
@@ -214,6 +215,19 @@ def passe_ecran(texte: str, selects: set[str], journal: collections.Counter, det
             props = {k: str(v.value).strip() for k, (_, v) in mp(pv).items()}
             fam = typ.split('@')[0]
             if props.get('Visible') == '=false' and not gal:
+                # Label caché (déclencheur ou étiquette de calcul) : Studio le compte quand même (taquet manquant, focus non
+                # visible ; vérificateur du 10/12, 9 contrôles) : TabIndex 0 et cadre 2, sans toucher DisplayMode (Select).
+                if fam == 'Label':
+                    a = {}
+                    if _absent_ou_negatif(props.get('TabIndex')):
+                        a['TabIndex'] = '=0'
+                    if props.get('FocusedBorderThickness') is None or _nb(props.get('FocusedBorderThickness')) == 0:
+                        a['FocusedBorderThickness'] = '=2'
+                    if a:
+                        poser(d, kn, a)
+                        journal['Label caché : TabIndex 0, cadre de focus 2'] += 1
+                        detail.append(f'{fichier} {nom} : Label caché, TabIndex 0 et cadre 2')
+                        continue
                 journal['rien : Visible = false en dur'] += 1
                 continue
             dm = props.get('DisplayMode')
@@ -232,6 +246,10 @@ def passe_ecran(texte: str, selects: set[str], journal: collections.Counter, det
                     and _nb(props.get('Height')) == 1:
                 if nom in selects:
                     a['Visible'] = '=false'
+                    if _absent_ou_negatif(ti):
+                        a['TabIndex'] = '=0'
+                    if fbt is None or _nb(fbt) == 0:
+                        a['FocusedBorderThickness'] = '=2'
                     journal['déclencheur caché appelé par Select : Visible = false'] += 1
                     detail.append(f'{fichier} {nom} : Visible = false')
                 else:
