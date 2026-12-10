@@ -32,8 +32,9 @@ Deux outils sont dans `rounds/T22/A/` :
 - `ProjRegle("C", p)` et `ProjRegleMotif("C", p)` la portent ;
 - `ProjRegleTexte("C")` dit « budget à 0 € avec une estimation, ou facturé > engagé, ou fin avant le début ».
 
-L'onglet C de la File la montre donc sans changement chez B. Dans les données de T17, aucun projet n'a une fin avant le début : les
-comptes de référence ne bougent pas (A 3, B 10, C 2, D 13).
+L'onglet C de la File la montre donc sans changement chez B. Dans les données de T17, aucun projet n'a une fin avant le début : la
+règle ne change aucun compte. Comptes de référence : A 3, B 10, C 3, D 13 (C = 3 avec les centimes réels de la liste, décision 2 de
+`X/ARBITRE_2.md` : 000121, facturé 6 740,31 € > engagé 6 740,30 € ; « C 2 » au moment du TR1, sur les données arrondies de T17).
 
 **Vue projet.** Dans « Dates et suivi », la ligne Échéance devient « Fin avant le début : dates à vérifier (point C) », en alerte.
 

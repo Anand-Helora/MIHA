@@ -1289,8 +1289,15 @@ def simulation(en, ecr, A, doit):
         notes = [E.txt('fil_lblNote', x) for x in l]
         q = {'A': 'With({{p: LookUp(colProj, Num = "{n}")}}, "engagé − budget : " & ProjEcartTexte(p.Engage, p.Budget))',
              'B': 'With({{p: LookUp(colProj, Num = "{n}")}}, "écart " & ProjEcartTexte(p.Estim, p.Budget))',
-             'C': 'ProjRegleMotif("C", LookUp(colProj, Num = "{n}"))', 'D': 'ProjRegleMotif("D", LookUp(colProj, Num = "{n}"))'}[r]
-        ok(notes == [nb(f(q.format(n=x['Num']))) for x in l] and all(notes), f'point {r} : note de A ({notes[:2]})')
+             'C': 'ProjRegleMotif("C", LookUp(colProj, Num = "{n}"))',
+             # T22, tour 3 : sur l'onglet D, le motif de A (« aucun suivi budgétaire », « suivi budgétaire au … ») répétait la colonne
+             # « Suivi budgétaire » de la ligne ; la note y est celle des autres onglets (suivi daté sans montant repris, sinon rien)
+             'D': 'With({{p: LookUp(colProj, Num = "{n}")}}, If(IsBlank(p.SuiviAu), "", "suivi au " & ProjDate(p.SuiviAu) & '
+                  '" sans aucun montant repris"))'}[r]
+        ok(notes == [nb(f(q.format(n=x['Num']))) for x in l] and (all(notes) or r == 'D'), f'point {r} : note ({notes[:2]})')
+        if r == 'D':
+            ok(not any(E.txt('fil_lblNote', x) and E.txt('fil_lblNote', x) == E.txt('fil_lblSuivi', x) for x in l) and
+               'aucun suivi budgétaire' not in notes, f'point D : la note ne répète plus la colonne Suivi budgétaire ({notes[:3]})')
     E.clic(f'fil_btnOnglet{FILC.index("ecart")}')
     ok(E.items('fil_galLignes')[0]['Num'] == '000180' and E.txt('fil_lblNote', E.items('fil_galLignes')[0]).startswith('écart +2 925 300 €') and
        E.vis('fil_lblEcarts') and E.txt('fil_lblEcarts') == 'Voir les 12 écarts calculables', f'point B : {E.txt("fil_lblEcarts")}')

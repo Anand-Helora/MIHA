@@ -1767,6 +1767,23 @@ def t22(G, I):
     doit(M.txt('prj_lblVuDepot') == 'Justificatif · bientôt', 'T22 : dépôt « bientôt » (D14, F11)')
     # « Aller à » depuis la mise à jour : l'hôpital posé est dit (D5)
     doit('Projet ouvert dans Kennedy' in str(M2.rt.navs[-1][1].get('locMsg')) if M2.rt.navs else False, 'T22 : hôpital posé par la recherche, dit (D5)')
+    # --- tour 3 : « 1 baisse » ouvre les écarts calculables de la File (entrée de B) ; Annuler revient sur l'onglet d'origine
+    M = Monde(G, I).ouvre('Scr_Projets')
+    re_ = M.ligne('prj_galMontants', Lib='Estimation revue')
+    doit(M.vis('prj_btnGrMEcarts', re_) and not M.vis('prj_btnGrMEcarts', M.ligne('prj_galMontants', Lib='Engagé')), 'T22 : lien des écarts, ligne Estimation seule')
+    M.rt.execute(M.rt.ctls['prj_btnGrMEcarts'], 'OnSelect', re_)
+    doit(M.rt.navs and M.rt.navs[-1] == ('Scr_ProjFile', {'locFilOnglet': 'ecart', 'locFilEcarts': True}) and M.rt.glob['gProj']['Vue'] == 'file',
+         f'T22 : « 1 baisse » vers la File {M.rt.navs[-1:]}')
+    for depart, attendu in (('justif', 'justif'), ('dates', 'dates'), ('journal', 'journal')):
+        M = Monde(G, I).ouvre('Scr_Projets', locProjet='000021', locOnglet=depart)
+        M.clic('prj_btnVuMaj')
+        M.clic('pmj_btnAnnuler')
+        doit(M.rt.courant == 'Scr_Projets' and M.rt.loc.get('locOnglet') == attendu, f'T22 : Annuler revient sur « {depart} » : {M.rt.loc.get("locOnglet")}')
+    M = Monde(G, I)
+    M.rt.ouvre('Scr_ProjMaj', {'locMajProjet': '000210', 'locMajMode': 'maj', 'locMajRetour': 'planning', 'locMajNatureInit': 'Dates du projet'})
+    M.clic('pmj_btnRetour')
+    doit(M.rt.courant == 'Scr_Projets' and M.rt.loc.get('locOnglet') == 'dates' and M.rt.loc.get('locRetour') == 'planning',
+         'T22 : « Revenir au projet » après « Poser les dates » : Dates et suivi')
     # barre des vues : survol et appui translucides sur les quatre surfaces (C13, constat de B : le survol opaque masquait l'onglet actif)
     M = Monde(G, I).ouvre('Scr_Projets')
     doit(all('RGBA(' in M.rt.ctls[f'prj_btnVue{i}'].props['HoverFill'] and 'RGBA(' in M.rt.ctls[f'prj_btnVue{i}'].props['PressedFill'] for i in range(4)),

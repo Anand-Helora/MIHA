@@ -2058,7 +2058,7 @@ Screens:
                 Control: Label@2.5.1
                 Properties:
                   Text: |-
-                    =Switch(Coalesce(locFilOnglet, "budget"), "ecart", "écart " & ThisItem.EcartB, "depasse", "engagé − budget : " & ThisItem.EcartA, "verifier", ThisItem.MotifC, "sansmontant", ThisItem.MotifD, If(ThisItem.Vide4 && !IsBlank(ThisItem.SuiviAu), "suivi au " & ProjDate(ThisItem.SuiviAu) & " sans aucun montant repris", ""))
+                    =Switch(Coalesce(locFilOnglet, "budget"), "ecart", "écart " & ThisItem.EcartB, "depasse", "engagé − budget : " & ThisItem.EcartA, "verifier", ThisItem.MotifC, If(ThisItem.Vide4 && !IsBlank(ThisItem.SuiviAu), "suivi au " & ProjDate(ThisItem.SuiviAu) & " sans aucun montant repris", ""))
                   X: =596
                   Y: =24
                   Width: |-
@@ -2108,7 +2108,7 @@ Screens:
                   OnSelect: |-
                     =Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None, {locProjet: ThisItem.Num, locOnglet: "dates", locRetour: "file"})
                   AccessibleLabel: |-
-                    ="Projet " & ThisItem.Num & ", " & ThisItem.Intitule & ", " & PlaSite(ThisItem.Site) & ", phase " & ThisItem.Phase & If(ThisItem.Vide4, ", aucun des quatre montants renseigné", ", budget TVAC " & ProjEurExact(ThisItem.Budget)) & With({n: Switch(Coalesce(locFilOnglet, "budget"), "ecart", "écart " & ThisItem.EcartB, "depasse", "engagé − budget : " & ThisItem.EcartA, "verifier", ThisItem.MotifC, "sansmontant", ThisItem.MotifD, If(ThisItem.Vide4 && !IsBlank(ThisItem.SuiviAu), "suivi au " & ProjDate(ThisItem.SuiviAu) & " sans aucun montant repris", ""))}, If(IsBlank(n), "", ", " & n)) & ". Ouvrir la vue projet, onglet Dates et suivi"
+                    ="Projet " & ThisItem.Num & ", " & ThisItem.Intitule & ", " & PlaSite(ThisItem.Site) & ", phase " & ThisItem.Phase & If(ThisItem.Vide4, ", aucun des quatre montants renseigné", ", budget TVAC " & ProjEurExact(ThisItem.Budget)) & With({n: Switch(Coalesce(locFilOnglet, "budget"), "ecart", "écart " & ThisItem.EcartB, "depasse", "engagé − budget : " & ThisItem.EcartA, "verifier", ThisItem.MotifC, If(ThisItem.Vide4 && !IsBlank(ThisItem.SuiviAu), "suivi au " & ProjDate(ThisItem.SuiviAu) & " sans aucun montant repris", ""))}, If(IsBlank(n), "", ", " & n)) & ". Ouvrir la vue projet, onglet Dates et suivi"
                   TabIndex: =0
                   Tooltip: |-
                     =ThisItem.Num & " " & ThisItem.Intitule

@@ -862,6 +862,12 @@ def _groupe():
                               PaddingRight='=0', Tooltip='=ThisItem.X')},
         {f'{P}_lblGrMR2': lbl('=ThisItem.R2', 336, 23, L - 336, 18, 9, '=gPal.Encre2', Wrap='=false', PaddingRight='=0', PaddingTop='=0', PaddingBottom='=0',
                               Tooltip='=ThisItem.X', Visible='=!IsBlank(ThisItem.R2)')},
+        # T22, tour 3 (F4) : « n hausses … · 1 baisse … » ouvre la liste des écarts calculables de la File (hausses et baisses ; entrée de B)
+        {f'{P}_btnGrMEcarts': bouton(336, 23, L - 336, 18, '=Set(gProj, Patch(gProj, {Vue: "file"})); '
+                                     'Navigate(Scr_ProjFile, ScreenTransition.None, {locFilOnglet: "ecart", locFilEcarts: true})',
+                                     '="Voir dans la File les écarts calculables, hausses et baisses : " & ThisItem.R2',
+                                     HoverFill=miha.SURVOL, PressedFill=miha.APPUI, Tooltip='="Voir les écarts calculables (hausses et baisses) dans la File"',
+                                     Visible=f'={PRET} && ThisItem.Lib = "{COURT["Estim"]}" && !IsBlank(ThisItem.R2)')},
     ]
     phases = '=ForAll(Filter(ProjPhases, Rang <= 4) As ph, {Nom: ph.Nom, N: CountIf(colProj, Phase = ph.Nom)})'
     sel = 'gProj.Phase = ThisItem.Nom'
@@ -1169,7 +1175,7 @@ def _vue():
         # pied : mettre à jour (encodeurs), déposer un justificatif (tout le monde), suivi
         {f'{P}_rectVuPied': rect(x0, y0 + 540, PW, 1, '=gPal.Trait', Visible=v)},
     ]
-    vers = 'Navigate(Scr_ProjMaj, ScreenTransition.None, {{locMajProjet: locProjet, locMajMode: "{}", locMajRetour: locRetour}})'
+    vers = 'Navigate(Scr_ProjMaj, ScreenTransition.None, {{locMajProjet: locProjet, locMajMode: "{}", locMajRetour: locRetour, locMajOnglet: locOnglet}})'
     ch += btn_cadre('VuMaj', x0 + 18, y0 + 548, 150, 36, '="Mettre à jour"', '=' + vers.format('maj'), f'="Mettre à jour le projet " & {PJ}.Num',
                     ico='modifier', plein=True, Visible=f'{v} && gProjDroit')
     ch += btn_cadre('VuDepot', f'If(gProjDroit, {x0 + 178}, {x0 + 18})', y0 + 548, 210, 36, '="Justificatif · bientôt"', '=' + vers.format('depot'),
@@ -1435,7 +1441,10 @@ PATCH_PROJET = R(
         ('vb', 'Budget', 'montant', 'p_budget', 'Budget TVAC'), ('ve', 'Estim', 'montant', 'p_estim', 'Estimation revue TVAC'),
         ('vg', 'Engage', 'montant', 'p_engage', 'Engagé réel TVAC'), ('vf', 'Facture', 'montant', 'p_facture', 'Facturé TVAC'),
         ('vd', 'Debut', 'date', 'p_debut', 'Début'), ('vn', 'Fin', 'date', 'p_fin', 'Fin')]})
-RETOUR_Q = ('Navigate(Scr_Projets, ScreenTransition.None, {locProjet: locMajProjet, locOnglet: "journal", locRetour: locMajRetour, '
+# T22, tour 3 : après Enregistrer, « Journal » (la ligne écrite) ; après Annuler ou « Revenir au projet », l'onglet d'où l'on venait
+# (locMajOnglet, posé dans l'OnVisible ; « dates » après « Poser les dates » ou s'il n'est pas connu)
+RETOUR_ONGLET = 'If(IsBlank(locMajOnglet), "dates", locMajOnglet)'
+RETOUR_Q = ('Navigate(Scr_Projets, ScreenTransition.None, {locProjet: locMajProjet, locOnglet: ‹o›, locRetour: locMajRetour, '
             'locMsg: ‹m›, locMsgErr: false})')
 # Enregistrer : contrôles ; relecture de l'élément (conflit sur « Modifié ») ; écriture « annoncée avant » (R1 de B) : les lignes du journal
 # (avant relu dans f) sont posées dans colProjAttente AVANT le Patch du projet, puis retirées une à une quand elles sont écrites. Une
@@ -1466,7 +1475,7 @@ ENREGISTRER = R(
     'Set(gCharge, "")))',
     manque=BLOQUE_LU, chg=CHG, qj=QJ, lot=LOT, patch=PATCH_PROJET, instant=INSTANT, lj=LIGNE_J, ligne_f=PREC.replace('s.', 'f.'),
     ligne_g=PREC.replace('s.', 'g.'),
-    retour=R(RETOUR_Q, m='"Mise à jour enregistrée : " & CountRows(ch) & If(CountRows(ch) > 1, " changements, inscrits au journal", " changement, inscrit au journal") '
+    retour=R(RETOUR_Q, o='"journal"', m='"Mise à jour enregistrée : " & CountRows(ch) & If(CountRows(ch) > 1, " changements, inscrits au journal", " changement, inscrit au journal") '
                          '& " (Mise à jour du " & Text(Now(), "dd/mm/yyyy à hh:mm") & ")."'))
 REJOUER = R(
     '=With({att: colProjAttente}, Set(gCharge, "Écriture du journal…"); '
@@ -1641,7 +1650,7 @@ def _formulaire():
     ]
     ch += btn_cadre('Rejouer', x0 + 386, y0 + 548, 170, 36, '="Réessayer le journal"', REJOUER, '="Réessayer d\'écrire les lignes de journal manquantes"',
                     ico='actualiser', pre=Q, Visible=f'=gProjEtat = "pret" && !IsEmpty(colProjAttente)')
-    ch += btn_cadre('Annuler', x0 + 566, y0 + 548, 92, 36, '="Annuler"', '=' + R(RETOUR_Q, m='""'), '="Annuler la mise à jour, abandonner la saisie et revenir au projet"',
+    ch += btn_cadre('Annuler', x0 + 566, y0 + 548, 92, 36, '="Annuler"', '=' + R(RETOUR_Q, o=RETOUR_ONGLET, m='""'), '="Annuler la mise à jour, abandonner la saisie et revenir au projet"',
                     pre=Q, Visible=v)
     ch += btn_cadre('Enregistrer', x0 + 664, y0 + 548, 108, 36, '="Enregistrer"', ENREGISTRER, '="Enregistrer la mise à jour et l\'inscrire au journal"',
                     plein=True, actif=f'IsBlank({BLOQUE_LU}) && IsEmpty(colProjAttente)', pre=Q, Visible=v)
@@ -1678,7 +1687,7 @@ def _depot():
                                 'Exports MIHA › Justificatifs › n° du projet, avec le n° du projet, la date du document et votre nom. Déposer un justificatif ne change '
                                 'aucun montant et n\'écrit rien au journal. Il est demandé, jamais exigé."', x0 + 18, y0 + 196, 560, 92, 10, '=gPal.Encre2',
                                 VerticalAlign='=VerticalAlign.Top', PaddingTop='=0', Visible=v)},
-    ] + btn_cadre('DeRetour', x0 + 18, y0 + 300, 170, 36, '="Revenir au projet"', '=' + R(RETOUR_Q, m='""'), '="Revenir au projet"', ico='retour', pre=Q,
+    ] + btn_cadre('DeRetour', x0 + 18, y0 + 300, 170, 36, '="Revenir au projet"', '=' + R(RETOUR_Q, o=RETOUR_ONGLET, m='""'), '="Revenir au projet"', ico='retour', pre=Q,
                   Visible=v)
 
 
@@ -1687,21 +1696,22 @@ def scr_projmaj():
     ch = [
         {f'{Q}_lblTitre': lbl(titre, 72, 62, 900, 36, 21, '=gPal.Encre', '=FontWeight.Semibold', Role='=TextRole.Heading1', Wrap='=false')},
         {f'{Q}_lblSous': lbl(f'=If(IsBlank({QJ}.Num), "", {QJ}.Intitule)', 72, 98, 900, 22, 11, '=gPal.Encre2', Wrap='=false')},
-    ] + btn_cadre('Retour', 1132, 68, 218, 36, '="Revenir au projet"', '=' + R(RETOUR_Q, m='""'), '="Revenir au projet sans enregistrer"', ico='retour', pre=Q)
+    ] + btn_cadre('Retour', 1132, 68, 218, 36, '="Revenir au projet"', '=' + R(RETOUR_Q, o=RETOUR_ONGLET, m='""'), '="Revenir au projet sans enregistrer"', ico='retour', pre=Q)
     ch += [{f'{Q}_rectEtat': rect(PX, PY, PW, PH, '=gPal.Surface', BorderColor='=gPal.Trait', BorderThickness='=1', Visible='=gProjEtat <> "pret"')},
            {f'{Q}_lblEtat': lbl('=If(gProjEtat = "erreur", "Lecture impossible : " & gProjErreur & " Rien ne peut être écrit.", "Lecture de la « Liste des projets »…")',
                                 PX + 18, PY + 18, PW - 36, 80, 11, '=If(gProjEtat = "erreur", gPal.Danger, gPal.Encre)', VerticalAlign='=VerticalAlign.Top',
                                 Live='=Live.Polite', Visible='=gProjEtat <> "pret"')}]
     ch += _carte_projet() + _formulaire() + _depot()
     ch = insecables(ch)
-    fil = [('"Projets"', '=' + R(RETOUR_Q, m='""')), ('locMajProjet', '=' + R(RETOUR_Q, m='""')),
+    fil = [('"Projets"', '=' + R(RETOUR_Q, o=RETOUR_ONGLET, m='""')), ('locMajProjet', '=' + R(RETOUR_Q, o=RETOUR_ONGLET, m='""')),
            ('If(locMajMode = "depot", "Déposer un justificatif", "Mettre à jour")', None)]
     ch += statut(Q, 32, 128) + T20.entete_module(Q, fil) + T20.rail_module(Q, 'Scr_ProjMaj')
     aller_projets(Q, ch, retour='')
     resets = '; '.join(f'Reset({Q}_txt{k})' for k in ('Fichier', 'DateF', 'Evt', 'Motif', 'Budget', 'Estim', 'Engage', 'Facture', 'Debut', 'Fin'))
     vis = T.ecran_vis('Set(gRail, false)', 'ProjetsCharger(false)',
                       f'UpdateContext({{locMajNature: If(IsBlank(LookUp(ProjNatures, Nom = locMajNatureInit).Nom), "", locMajNatureInit), '
-                      f'locMajNatureInit: "", locMajMsg: "", locMajErr: false, locMajFichier: "", locMajDateF: "", locMajEtape: "", locMajLe: {QJ}.Le}})',
+                      f'locMajNatureInit: "", locMajOnglet: If(!IsBlank(LookUp(ProjNatures, Nom = locMajNatureInit).Nom), "dates", Coalesce(locMajOnglet, "dates")), '
+                      f'locMajMsg: "", locMajErr: false, locMajFichier: "", locMajDateF: "", locMajEtape: "", locMajLe: {QJ}.Le}})',
                       resets, f'Reset({Q}_ddPhase)')
     ecran = T20._voile('Scr_ProjMaj', Q, {'Properties': {'Fill': '=gPal.Fond', 'OnVisible': vis, 'OnHidden': '=Clear(colProjRech)'}, 'Children': ch})
     return miha.emit_screen('Scr_ProjMaj', ecran)

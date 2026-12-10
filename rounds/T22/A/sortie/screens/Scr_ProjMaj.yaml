@@ -3,7 +3,7 @@ Screens:
     Properties:
       Fill: =gPal.Fond
       OnVisible: |-
-        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); ProjetsCharger(false); UpdateContext({locMajNature: If(IsBlank(LookUp(ProjNatures, Nom = locMajNatureInit).Nom), "", locMajNatureInit), locMajNatureInit: "", locMajMsg: "", locMajErr: false, locMajFichier: "", locMajDateF: "", locMajEtape: "", locMajLe: LookUp(colProj, Num = locMajProjet).Le}); Reset(pmj_txtFichier); Reset(pmj_txtDateF); Reset(pmj_txtEvt); Reset(pmj_txtMotif); Reset(pmj_txtBudget); Reset(pmj_txtEstim); Reset(pmj_txtEngage); Reset(pmj_txtFacture); Reset(pmj_txtDebut); Reset(pmj_txtFin); Reset(pmj_ddPhase)
+        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); ProjetsCharger(false); UpdateContext({locMajNature: If(IsBlank(LookUp(ProjNatures, Nom = locMajNatureInit).Nom), "", locMajNatureInit), locMajNatureInit: "", locMajOnglet: If(!IsBlank(LookUp(ProjNatures, Nom = locMajNatureInit).Nom), "dates", Coalesce(locMajOnglet, "dates")), locMajMsg: "", locMajErr: false, locMajFichier: "", locMajDateF: "", locMajEtape: "", locMajLe: LookUp(colProj, Num = locMajProjet).Le}); Reset(pmj_txtFichier); Reset(pmj_txtDateF); Reset(pmj_txtEvt); Reset(pmj_txtMotif); Reset(pmj_txtBudget); Reset(pmj_txtEstim); Reset(pmj_txtEngage); Reset(pmj_txtFacture); Reset(pmj_txtDebut); Reset(pmj_txtFin); Reset(pmj_ddPhase)
       OnHidden: =Clear(colProjRech)
     Children:
       - pmj_lblTitre:
@@ -88,7 +88,7 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
-              =Navigate(Scr_Projets, ScreenTransition.None, {locProjet: locMajProjet, locOnglet: "journal", locRetour: locMajRetour, locMsg: "", locMsgErr: false})
+              =Navigate(Scr_Projets, ScreenTransition.None, {locProjet: locMajProjet, locOnglet: If(IsBlank(locMajOnglet), "dates", locMajOnglet), locRetour: locMajRetour, locMsg: "", locMsgErr: false})
             AccessibleLabel: |-
               ="Revenir au projet sans enregistrer"
             TabIndex: =0
@@ -1596,7 +1596,7 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
-              =Navigate(Scr_Projets, ScreenTransition.None, {locProjet: locMajProjet, locOnglet: "journal", locRetour: locMajRetour, locMsg: "", locMsgErr: false})
+              =Navigate(Scr_Projets, ScreenTransition.None, {locProjet: locMajProjet, locOnglet: If(IsBlank(locMajOnglet), "dates", locMajOnglet), locRetour: locMajRetour, locMsg: "", locMsgErr: false})
             AccessibleLabel: |-
               ="Annuler la mise à jour, abandonner la saisie et revenir au projet"
             TabIndex: =15
@@ -1851,7 +1851,7 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
-              =Navigate(Scr_Projets, ScreenTransition.None, {locProjet: locMajProjet, locOnglet: "journal", locRetour: locMajRetour, locMsg: "", locMsgErr: false})
+              =Navigate(Scr_Projets, ScreenTransition.None, {locProjet: locMajProjet, locOnglet: If(IsBlank(locMajOnglet), "dates", locMajOnglet), locRetour: locMajRetour, locMsg: "", locMsgErr: false})
             AccessibleLabel: |-
               ="Revenir au projet"
             TabIndex: =0
@@ -2015,7 +2015,7 @@ Screens:
             FocusedBorderColor: =gPal.Blanc
             FocusedBorderThickness: =2
             OnSelect: |-
-              =Navigate(Scr_Projets, ScreenTransition.None, {locProjet: locMajProjet, locOnglet: "journal", locRetour: locMajRetour, locMsg: "", locMsgErr: false})
+              =Navigate(Scr_Projets, ScreenTransition.None, {locProjet: locMajProjet, locOnglet: If(IsBlank(locMajOnglet), "dates", locMajOnglet), locRetour: locMajRetour, locMsg: "", locMsgErr: false})
             AccessibleLabel: |-
               ="Revenir à : " & "Projets"
             TabIndex: =0
@@ -2058,7 +2058,7 @@ Screens:
             FocusedBorderColor: =gPal.Blanc
             FocusedBorderThickness: =2
             OnSelect: |-
-              =Navigate(Scr_Projets, ScreenTransition.None, {locProjet: locMajProjet, locOnglet: "journal", locRetour: locMajRetour, locMsg: "", locMsgErr: false})
+              =Navigate(Scr_Projets, ScreenTransition.None, {locProjet: locMajProjet, locOnglet: If(IsBlank(locMajOnglet), "dates", locMajOnglet), locRetour: locMajRetour, locMsg: "", locMsgErr: false})
             AccessibleLabel: |-
               ="Revenir à : " & locMajProjet
             TabIndex: =0

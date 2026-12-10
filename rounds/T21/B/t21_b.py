@@ -455,7 +455,7 @@ UDF_FIL = [
     'V: If(IsBlank(p.Estim), 1, 0), X: If(IsBlank(p.Estim), 0, -p.Estim), '
     'RA: ProjRegle("A", p), RB: ProjRegle("B", p), RC: ProjRegle("C", p), RD: ProjRegle("D", p), AmA: Round(ProjAmpleur("A", p), 0), '
     'AmB: Round(ProjAmpleur("B", p), 0), AmC: Round(ProjAmpleur("C", p), 0), EcartA: ProjEcartTexte(p.Engage, p.Budget), EcartB: ProjEcartTexte(p.Estim, p.Budget), '
-    'MotifC: ProjRegleMotif("C", p), MotifD: ProjRegleMotif("D", p), Ko: ProjDatesKo(p), '
+    'MotifC: ProjRegleMotif("C", p), Ko: ProjDatesKo(p), '
     'Cmp: !IsBlank(p.Estim) && !IsBlank(p.Budget) && p.Budget > 0, Ec: If(!IsBlank(p.Estim) && !IsBlank(p.Budget) && p.Budget > 0, '
     'p.Estim - p.Budget, Blank()), Vide4: IsBlank(p.Budget) && IsBlank(p.Estim) && IsBlank(p.Engage) && '
     'IsBlank(p.Facture)}))};',
@@ -1092,9 +1092,10 @@ def scr_file():
     items = f'=With({{o: {ONG}}}, With({{t: Filter({b}, {cond})}}, {tri}))'
     # T22, tour 2 (décision 3 de l'arbitre, D5 de la direction) : toute liste et « Aller à » ouvrent la vue projet sur « Dates et suivi »
     ONGLET_VUE = '"dates"'
-    # écart d'un projet : la seule écriture de A, en € et % du budget (arbitrage 2.1, D25) ; motifs de C et D : ProjRegleMotif de A
+    # écart d'un projet : la seule écriture de A, en € et % du budget (arbitrage 2.1, D25) ; motif de C : ProjRegleMotif de A. Point D
+    # (T22, tour 3) : pas de motif, il répétait la colonne « Suivi budgétaire » ; la note est celle des autres onglets
     note = ('Switch(' + ONG + ', "ecart", "écart " & ThisItem.EcartB, "depasse", "engagé − budget : " & ThisItem.EcartA, "verifier", '
-            'ThisItem.MotifC, "sansmontant", ThisItem.MotifD, If(ThisItem.Vide4 && !IsBlank(ThisItem.SuiviAu), "suivi au " & '
+            'ThisItem.MotifC, If(ThisItem.Vide4 && !IsBlank(ThisItem.SuiviAu), "suivi au " & '
             'ProjDate(ThisItem.SuiviAu) & " sans aucun montant repris", ""))')
     montants = [('Budget', 596), ('Estim', 728), ('Engage', 860), ('Facture', 992)]
     label = ('="Projet " & ThisItem.Num & ", " & ThisItem.Intitule & ", " & ' + NOM_SITE + ' & ", phase " & ThisItem.Phase & If(ThisItem.Vide4, '

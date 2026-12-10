@@ -1631,6 +1631,27 @@ Screens:
                   PaddingBottom: =0
                   Tooltip: =ThisItem.X
                   Visible: =!IsBlank(ThisItem.R2)
+            - prj_btnGrMEcarts:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =336
+                  Y: =23
+                  Width: =418
+                  Height: =18
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =Set(gProj, Patch(gProj, {Vue: "file"})); Navigate(Scr_ProjFile, ScreenTransition.None, {locFilOnglet: "ecart", locFilEcarts: true})
+                  AccessibleLabel: |-
+                    ="Voir dans la File les écarts calculables, hausses et baisses : " & ThisItem.R2
+                  TabIndex: =0
+                  Tooltip: |-
+                    ="Voir les écarts calculables (hausses et baisses) dans la File"
+                  Visible: |-
+                    =gProjEtat = "pret" && ThisItem.Lib = "Estimation revue" && !IsBlank(ThisItem.R2)
       - prj_lblGrHorsT:
           Control: Label@2.5.1
           Properties:
@@ -3661,7 +3682,7 @@ Screens:
             FocusedBorderColor: =If(gPal.Sombre, gPal.SurAccent, gPal.Blanc)
             FocusedBorderThickness: =3
             OnSelect: |-
-              =Navigate(Scr_ProjMaj, ScreenTransition.None, {locMajProjet: locProjet, locMajMode: "maj", locMajRetour: locRetour})
+              =Navigate(Scr_ProjMaj, ScreenTransition.None, {locMajProjet: locProjet, locMajMode: "maj", locMajRetour: locRetour, locMajOnglet: locOnglet})
             AccessibleLabel: |-
               ="Mettre à jour le projet " & LookUp(colProj, Num = locProjet).Num
             TabIndex: =0
@@ -3774,7 +3795,7 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
-              =Navigate(Scr_ProjMaj, ScreenTransition.None, {locMajProjet: locProjet, locMajMode: "depot", locMajRetour: locRetour})
+              =Navigate(Scr_ProjMaj, ScreenTransition.None, {locMajProjet: locProjet, locMajMode: "depot", locMajRetour: locRetour, locMajOnglet: locOnglet})
             AccessibleLabel: |-
               ="Déposer un justificatif pour le projet " & LookUp(colProj, Num = locProjet).Num & " : pas encore disponible dans MIHA"
             TabIndex: =0
