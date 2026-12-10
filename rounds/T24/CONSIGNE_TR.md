@@ -49,3 +49,19 @@ Les changements doivent tenir dans les générateurs existants (`t23_a.py`, `t23
 - Origine des 382 réponses de Constantinople : à investiguer ; le « à confirmer » reste.
 - Fiches « test » de CHJ/A/N00 : gardées pour l'instant, « Existe = Non » à la fin (plus une question ; ne rien écrire).
 - « Projet Par » = gestionnaire (module Projets, hors de ces tables rondes).
+- Origine des 382 réponses de Constantinople : trouvée (rounds/T24/ENQUETE_CON_382.md) : création en lot de 382 fiches le
+  09/12/2026 entre 20 h 51 et 21 h 24 (ID 59007 à 59388), toutes Non / Non / 30, amiante vide. Une seule question reste
+  pour Anand : ces valeurs viennent-elles du fichier source ou du modèle d'import ?
+- Tuile alimentée par colBU (R42 de TR1) : impossible. Vérifié dans Studio ce matin : Power Apps ne demande à SharePoint que
+  les colonnes qu'il voit utilisées ; colBU (Scr_Garde) n'a pas les colonnes des totaux (la tuile affichait « 01/01/1970 »).
+  La tuile utilise la dernière lecture du tableau, sinon son texte de repli. Pour l'avoir sans ouvrir le tableau, il
+  faudrait recoller Scr_Garde (ShowColumns avec les colonnes MIHA_*) : coût M, écran commun, plus tard.
+
+## Décisions d'Anand (10/12, 08 h 30 - 08 h 33) — s'imposent à TR2
+- Bouton de retour au tableau sur la **coupe** : oui (visible quand on vient du tableau ; l'étage plus tard).
+- Bouton **Imprimer** (Print) sur le tableau : oui. « Copier le résumé » : non.
+- Tailles de texte minimum 11 : plus tard (rendu inchangé cette fois).
+- Constantinople : les 382 valeurs (Non / Non / 30) sont **vidées dans HEL-ISE** (fait à 08 h 40). Jusqu'au calcul de la nuit
+  prochaine, la liste BU montre encore les anciens totaux (382 « à confirmer ») ; le constat daté du tableau doit le dire
+  (« vidées le 10/12 à la demande du responsable ; les totaux en tiendront compte au prochain calcul ») ; après le calcul, le
+  drapeau « motif uniforme » tombe de lui-même (aucune réponse sur ces fiches).

@@ -76,3 +76,7 @@ Source : `rounds/T11/BRIEF_MIHA.md` (copie du brief d'Anand).
 3. Fiches « test » de Jolimont A N00 : gardées pour l'instant ; passées en « Existe = Non » à la fin (par Anand ou sur son
    accord explicite, jamais par MIHA de sa propre initiative).
 4. « Projet Par » désigne le gestionnaire du projet (module Projets, prochain lot).
+5. (08 h 33) Constantinople : les valeurs Non / Non / 30 des 382 fiches créées le 09/12 au soir sont **vidées dans HEL-ISE**
+   (fait à 08 h 40, journal T12, sauvegarde docs/sauvegardes/). Les totaux BU en tiennent compte au calcul de la nuit suivante.
+6. (08 h 30) Tableau de bord des locaux : bouton de retour au tableau sur la coupe (oui, coupe seulement) ; bouton Imprimer
+   (oui) ; tailles de texte minimum 11 : plus tard.

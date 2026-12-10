@@ -146,3 +146,5 @@ Retour arrière : supprimer les 13 colonnes MIHA_* de la liste BU (aucune autre 
 - Sauvegarde : docs/sauvegardes/HEL-ISE_CON_382_avant_vidage_2026-12-10.md.
 - Retour arrière : remettre « Non », « Non », « 30 » sur les ID 59007 à 59388.
 - Effet sur le tableau de bord : les totaux de la liste BU ne changent qu'au calcul de la nuit suivante (flux d'Anand).
+- Fait : ID 59007 (essai, relu) puis 59008 à 59388 (validateUpdateListItem, 381 statuts 200, aucune exception).
+  Relecture des 382 : aucune des trois valeurs restante ; toujours « Existe = Oui », BU CON/… ; rien d'autre touché.
