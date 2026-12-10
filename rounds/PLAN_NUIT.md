@@ -72,3 +72,12 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
 - 01 h 40 : Studio : sources « Journal des modifications des projets », « Exports MIHA », « Journal des exports » ajoutées ;
   App.Formulas du tour 2 collé pour essai → 7 erreurs → « Liste des projets » actualisée, `DescriptionDoc` renommé
   « Description du justificatif » → **0 erreur**. (Enregistrement automatique actif.) `X/ARBITRAGE_2.md` écrit ; tour 3 lancé.
+- 01 h 50 : tour 3 lancé (A a157f5bc5a9e05b1f, B a13b7656ccf654a6f ; experts : finance a7bee7f083e5ebed6, direction
+  a079e7050041e3b61). E3 étape 1 lancée en parallèle : six personas écrivent leurs scénarios (`rounds/T22/S_*.md`) —
+  EXP a64c96c729b322422, MAN a865e41fc9056d70b, TOP a5e2316d52f185df5, ASM a65061a44d52bd93b, BIM ad306219e37f54095,
+  BEA af76be0d4eb573696 (à reprendre par SendMessage pour l'étape 4 : remarques sur captures).
+- 02 h 10 : tour 3 livré et figé (`rounds/T21/F/`), intégration `tools/miha_t21.py` → `v10/` (App.Formulas FR 107 861 car. ;
+  Scr_Projets 321 contrôles, Scr_ProjMaj, Scr_ProjPlanning, Scr_ProjAtlas, Scr_ProjFile ; 2 textes de Scr_ProjParam).
+  Session Studio expirée (redémarrage de l'environnement) → nouvelle session, tout est renvoyé.
+- 02 h 20 : App.Formulas v10 collé (formules nommées nouvelles visibles : ProjSites…). Scr_ProjPlanning collé
+  (marques d'erreur en attente des autres écrans). Scr_ProjAtlas en cours de collage.
