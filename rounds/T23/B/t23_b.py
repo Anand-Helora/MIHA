@@ -773,7 +773,7 @@ def vue_corriger():
         {f'{P}_lblCorN': lbl('=LocNb(ThisItem.N)', 250, 0, 60, RC, 10, '=gPal.Encre2', Align='=Align.Right', Wrap='=false', PaddingRight='=0')},
         {f'{P}_lblCorSS': lbl('=LocNb(ThisItem.N - ThisItem.NSurf)', 314, 0, 70, RC, 11, '=gPal.Encre', '=FontWeight.Semibold', Align='=Align.Right',
                               Wrap='=false', PaddingRight='=0')},
-        {f'{P}_rectCorB': rect(394, RC // 2 - 2, 'RoundDown(160 * (ThisItem.N - ThisItem.NSurf) / ThisItem.Mx, 0)', 4, '=gPal.AccentTexte',
+        {f'{P}_rectCorB': rect(394, RC // 2 - 2, 'RoundDown(160 * (ThisItem.N - ThisItem.NSurf) / Max(ThisItem.Mx, 1), 0)', 4, '=gPal.AccentTexte',
                                Visible='=ThisItem.N - ThisItem.NSurf > 0')},
         {f'{P}_lblCorCh': lbl('=LocNb(ThisItem.CA - ThisItem.CR)', 562, 0, 104, RC, 10, '=gPal.Encre', Align='=Align.Right', Wrap='=false', PaddingRight='=0')},
         {f'{P}_imgCorSuite': img('=IcoSvg("suivant", gPal.HxEncre2, false)', L - 30, RC // 2 - 7, 14, 14)},
@@ -822,7 +822,7 @@ def vue_services():
     items = '=With({t: LocServices(gLoc.Site)}, With({m: Max(t, M2)}, AddColumns(t, Mx, Max(Coalesce(m, 0), 1))))'
     L = PW - 2
     x_c, w_c = 500, 250                              # la cote de surface : trait de 2 px et deux attaches (charte, DECISIONS C.1)
-    lg = f'Max(3, RoundDown({w_c} * ThisItem.M2 / ThisItem.Mx, 0))'
+    lg = f'Max(3, RoundDown({w_c} * ThisItem.M2 / Max(ThisItem.Mx, 1), 0))'  # Studio 10/12 : modèle de galerie vide évalué avec Mx vide (division par zéro, colErreurs)
     tpl = [
         {f'{P}_rectServLigne': rect(16, 29, L - 32, 1, '=gPal.Ligne')},
         {f'{P}_lblServNom': lbl('=ThisItem.Service', 16, 0, 300, 30, 10, '=gPal.Encre', Wrap='=false', PaddingRight='=0')},
