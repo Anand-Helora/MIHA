@@ -129,7 +129,7 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
   écriture réelle sur TEST (estimation 2 000,50, journal ID 7, centimes au journal). TEST + journal 3-7 à la corbeille ;
   Relire : 119 projets, 38,48 M€ 57/119, C = 3 (Kennedy 1, Warquignies 2) = C01. Enregistré puis **PUBLIÉ 06 h 51**.
 
-## 10/12/2026 ~07 h 35 — T23 phase 1 collée dans Studio (non publiée)
+## 10/12/2026 ~07 h 20 — T23 phase 1 collée dans Studio (non publiée)
 - App.Formulas T23 : 43 erreurs au premier collage (« Le nom n'est pas valide » sur Bloc, Etage, Pôle, Site, colonnes MIHA_*, M2, Créé, Modifié).
   Cause relevée : dans une fonction (UDF), les lignes d'un ShowColumns perdent les noms d'affichage ; seuls les noms dont nom interne = nom d'affichage passent (Title, Site, Valeur).
   Correctif (t23_a.py, LIRE et IDX_LIRE) : lecture de la liste entière, comme le journal et colBU ; essai_t23a OK, essai_t23 --autotest OK.
@@ -139,7 +139,7 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
 - Aperçu dans l'éditeur : Total HELORA 10 419 locaux existants, 112 539 m² connus, remplissage 16,1 %, calcul du 10/12/2026 : le flux a bien écrit les sommes dans la BU.
 - Enregistré (Ctrl+S) ; pas de publication à ce stade.
 
-## 10/12/2026 ~08 h 10 — essais en aperçu et correctifs (enregistré, non publié)
+## 10/12/2026 ~07 h 50 — essais en aperçu et correctifs (enregistré, non publié)
 - Vérifié contre l'API SharePoint : groupe 10 419 locaux, 112 539 m², 7 248 mesurés, 32 138 / 199 254 champs ; CHJ 4 426,
   amiante 3 sur 34, RF 67 ; CHJ bloc A 823, amiante 1 sur 2, RF 36 ; « Totaux calculés le 10/12/2026 à 00:00 » (pas 09/12 23:00).
 - Parcours : tuile Scr_Pole -> tableau -> site -> bloc (coupe, bloc choisi) -> Locaux de l'étage (Scr_Etage) : OK.

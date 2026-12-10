@@ -68,3 +68,11 @@ Source : `rounds/T11/BRIEF_MIHA.md` (copie du brief d'Anand).
 4. **Page de garde** : HELORA, puis MIHA, puis le nom développé (initiales M, I, H, A en vert), puis la signature sur deux lignes. Le H centré reste : c'est le H d'Hélora, présent dans MIHA.
 5. **Pas de fonction nouvelle** sur la seule base du brief : les ambitions (IA, langage naturel, tablette et téléphone, nouveaux métiers) vont dans la feuille de route.
 6. **Conflit relevé** : le brief demande ordinateur, tablette et smartphone, alors que G.7 dit « PC uniquement ». G.7 reste en vigueur tant qu'Anand n'a pas tranché.
+
+## J. Réponses d'Anand (10 décembre 2026, 08 h 18)
+1. Droits sur le journal et sur les seuils : Anand seul.
+2. Origine des 382 réponses identiques de Constantinople (produits dangereux, RX, protection incendie) : inconnue, à investiguer ;
+   le marquage « à confirmer » reste en place tant que l'origine n'est pas connue.
+3. Fiches « test » de Jolimont A N00 : gardées pour l'instant ; passées en « Existe = Non » à la fin (par Anand ou sur son
+   accord explicite, jamais par MIHA de sa propre initiative).
+4. « Projet Par » désigne le gestionnaire du projet (module Projets, prochain lot).

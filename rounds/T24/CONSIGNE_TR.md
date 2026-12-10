@@ -32,3 +32,20 @@ Relire TR1 avec un œil neuf ; trancher les désaccords ; produire la **liste fi
 formule avant / après (syntaxe invariante en-US, virgules, comme dans les générateurs), essai qui prouve le changement, risque.
 Les changements doivent tenir dans les générateurs existants (`t23_a.py`, `t23_b.py`, ou un correctif localisé dans
 `tools/t23_phase1.py`) et respecter les leçons de Studio. Lister à part : plus tard, et questions à Anand.
+
+## Faits nouveaux depuis les essais (10/12, 08 h)
+- Division par zéro trouvée (collection `colErreurs` de App.OnError) : `ltb_rectServCote.Width` et `ltb_rectServA2.X`
+  (onglet Services) quand la liste des services du site est vide (Studio évalue le modèle de galerie avec un ThisItem vide) ;
+  corrigé par `Max(ThisItem.Mx, 1)`, aussi sur `ltb_rectCorB` (dans `t23_b.py`, à recoller). Ne plus en débattre.
+- `Scr_Etage` (écran existant de la V10, hors T23) compte toutes les fiches de l'étage, « Existe = Non » comprises (201 pour
+  CHJ/A/N00 contre 67 locaux existants au tableau). Toucher à Scr_Etage veut dire le recoller : possible, mais c'est un écran
+  commun à tous les métiers ; préférer un libellé clair côté tableau, ou une phrase dans l'étage, au moindre coût.
+- Les fiches « test » de CHJ/A/N00 : non vérifiées (la liste HEL-ISE dépasse le seuil de requête SharePoint) ; question à Anand.
+- Tout ce qui demande une nouvelle liste SharePoint, un historique quotidien, un export Excel ou une modification du flux
+  est « plus tard » ou « question à Anand » cette nuit ; une impression par `Print()` ou une copie de texte sont faisables.
+
+## Décisions d'Anand (10/12, 08 h 18) — à appliquer dans les tables rondes
+- Droits sur le journal et les seuils : Anand seul (plus une question).
+- Origine des 382 réponses de Constantinople : à investiguer ; le « à confirmer » reste.
+- Fiches « test » de CHJ/A/N00 : gardées pour l'instant, « Existe = Non » à la fin (plus une question ; ne rien écrire).
+- « Projet Par » = gestionnaire (module Projets, hors de ces tables rondes).
