@@ -1505,7 +1505,7 @@ Screens:
           Variant: Vertical
           Properties:
             Items: |-
-              =With({t: Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Phase) || Phase = gProj.Phase))}, ForAll(Table({k: "Budget", Lib: "Budget TVAC"}, {k: "Estim", Lib: "Estimation revue"}, {k: "Engage", Lib: "Engagé"}, {k: "Facture", Lib: "Facturé"}) As m, {Lib: m.Lib, Somme: ProjSomme(t, m.k), N: ProjNb(t, m.k), Total: CountRows(t), R1: Switch(m.k, "Budget", "montant de référence des rapports", "Estim", If(ProjNbComp(t, "Estim") = 0, "écart non calculable", "écart net " & ProjSigne(ProjEcart(t)) & " · " & ProjPctSigne(ProjEcart(t) / ProjBase(t, "Estim")) & " de leur budget"), If(ProjNbComp(t, m.k) = 0, "non calculable", ProjPct(ProjTaux(t, m.k)) & " du budget")), R2: Switch(m.k, "Budget", "", "Estim", If(ProjNbComp(t, "Estim") = 0, "aucun projet n'a une estimation et un budget > 0 €", ProjNbComp(t, "Estim") & " projets, budget " & ProjCourt(ProjBase(t, "Estim")) & " · " & ProjNbHausse(t) & If(ProjNbHausse(t) > 1, " hausses ", " hausse ") & ProjSigne(ProjHausse(t)) & " · " & ProjNbBaisse(t) & If(ProjNbBaisse(t) > 1, " baisses ", " baisse ") & ProjSigne(ProjBaisse(t))), ProjBaseTexte(t, m.k)), X: Switch(m.k, "Budget", ProjMontant(ProjSomme(t, "Budget")), "Estim", "écart net " & ProjEurSigne(ProjEcart(t)) & " ; hausses " & ProjEurSigne(ProjHausse(t)) & " ; baisses " & ProjEurSigne(ProjBaisse(t)) & " ; budget des comparables " & ProjMontant(ProjBase(t, "Estim")), ProjMontant(ProjSommeComp(t, m.k)) & " sur " & ProjMontant(ProjBase(t, m.k)) & " de budget")}))
+              =With({t: Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Phase) || Phase = gProj.Phase))}, ForAll(Table({k: "Budget", Lib: "Budget TVAC"}, {k: "Estim", Lib: "Estimation revue"}, {k: "Engage", Lib: "Engagé"}, {k: "Facture", Lib: "Facturé"}) As m, {Lib: m.Lib, Somme: ProjSomme(t, m.k), N: ProjNb(t, m.k), Total: CountRows(t), R1: Switch(m.k, "Budget", If(ProjNb(t, "Budget") = 0, "aucun projet n'a de budget", ProjNb(t, "Budget") = CountRows(t), "sur les " & CountRows(t) & " projets", "sur " & ProjNb(t, "Budget") & " des " & CountRows(t) & " projets · " & (CountRows(t) - ProjNb(t, "Budget")) & " sans budget"), "Estim", If(ProjNbComp(t, "Estim") = 0, "écart non calculable", "écart net " & ProjSigne(ProjEcart(t)) & " · " & ProjPctSigne(ProjEcart(t) / ProjBase(t, "Estim")) & " de leur budget"), If(ProjNbComp(t, m.k) = 0, "non calculable", ProjPct(ProjTaux(t, m.k)) & " du budget")), R2: Switch(m.k, "Budget", "", "Estim", If(ProjNbComp(t, "Estim") = 0, "aucun projet n'a une estimation et un budget > 0 €", ProjNbComp(t, "Estim") & " projets, budget " & ProjCourt(ProjBase(t, "Estim")) & " · " & ProjNbHausse(t) & If(ProjNbHausse(t) > 1, " hausses ", " hausse ") & ProjSigne(ProjHausse(t)) & " · " & ProjNbBaisse(t) & If(ProjNbBaisse(t) > 1, " baisses ", " baisse ") & ProjSigne(ProjBaisse(t))), ProjBaseTexte(t, m.k)), X: Switch(m.k, "Budget", ProjMontant(ProjSomme(t, "Budget")), "Estim", "écart net " & ProjEurSigne(ProjEcart(t)) & " ; hausses " & ProjEurSigne(ProjHausse(t)) & " ; baisses " & ProjEurSigne(ProjBaisse(t)) & " ; budget des comparables " & ProjMontant(ProjBase(t, "Estim")), ProjMontant(ProjSommeComp(t, m.k)) & " sur " & ProjMontant(ProjBase(t, m.k)) & " de budget")}))
             X: =578
             Y: =464
             Width: =754
@@ -1806,7 +1806,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =With({r: Filter(colProjJournal, !Fictif), f: CountIf(colProjJournal, Fictif)}, If(!IsBlank(gProjJournalErreur), "Journal des modifications illisible : " & gProjJournalErreur, IsEmpty(r), "Aucune modification enregistrée dans MIHA à ce jour" & If(f = 0, ".", " (" & f & If(f > 1, " lignes fictives d'essai, exclues).", " ligne fictive d'essai, exclue).")), With({m: CountRows(Distinct(r, If(IsBlank(MiseAJour), "ligne-" & ID, MiseAJour))), h: ProjNbHorsJournal(), lots: Distinct(Filter(r, Champ in ["Budget TVAC", "Estimation revue TVAC", "Engagé réel TVAC", "Facturé TVAC"] && !IsBlank(MiseAJour)), MiseAJour)}, m & If(m > 1, " mises à jour enregistrées", " mise à jour enregistrée") & " dans MIHA, la dernière le " & Text(Max(r, Le), "dd/mm/yyyy") & If(h > 0, " · " & h & If(h > 1, " projets dont la liste diffère du journal", " projet dont la liste diffère du journal") & " : à vérifier", "") & With({k: ProjNbHorsRepris()}, If(k = 0, "", " · " & k & If(k > 1, " projets probablement repris", " projet probablement repris") & " d'un fichier de contrôle après MIHA")) & If(IsEmpty(lots), "", " · mises à jour de montants sans justificatif : " & CountIf(ForAll(lots As l, IsBlank(LookUp(colProjJustif, MiseAJour = l.Value).ID)), Value) & " sur " & CountRows(lots)) & If(gProjJournalPartiel, " (" & ProjLimiteLignes & " dernières lignes lues)", "") & ".")))
+              =With({r: Filter(colProjJournal, !Fictif && ProjetId in colProj.ID), f: CountIf(colProjJournal, Fictif)}, If(!IsBlank(gProjJournalErreur), "Journal des modifications illisible : " & gProjJournalErreur, IsEmpty(r), "Aucune modification enregistrée dans MIHA à ce jour" & If(f = 0, ".", " (" & f & If(f > 1, " lignes fictives d'essai, exclues).", " ligne fictive d'essai, exclue).")), With({m: CountRows(Distinct(r, If(IsBlank(MiseAJour), "ligne-" & ID, MiseAJour))), h: ProjNbHorsJournal(), lots: Distinct(Filter(r, Champ in ["Budget TVAC", "Estimation revue TVAC", "Engagé réel TVAC", "Facturé TVAC"] && !IsBlank(MiseAJour)), MiseAJour)}, m & If(m > 1, " mises à jour enregistrées", " mise à jour enregistrée") & " dans MIHA, la dernière le " & Text(Max(r, Le), "dd/mm/yyyy") & If(h > 0, " · " & h & If(h > 1, " projets dont la liste diffère du journal", " projet dont la liste diffère du journal") & " : à vérifier", "") & With({k: ProjNbHorsRepris()}, If(k = 0, "", " · " & k & If(k > 1, " projets probablement repris", " projet probablement repris") & " d'un fichier de contrôle après MIHA")) & If(IsEmpty(lots), "", " · mises à jour de montants sans justificatif : " & CountIf(ForAll(lots As l, IsBlank(LookUp(colProjJustif, MiseAJour = l.Value).ID)), Value) & " sur " & CountRows(lots)) & If(gProjJournalPartiel, " (" & ProjLimiteLignes & " dernières lignes lues)", "") & ".")))
             X: =578
             Y: =720
             Width: =754
@@ -1846,7 +1846,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =If(!IsBlank(gProj.Site), ProjSiteSous(gProj.Site) & If(IsBlank(gProj.Bassin) && !IsBlank(ProjBassin(gProj.Site)), " · Bassin " & ProjBassin(gProj.Site), ""), !IsBlank(gProj.Bassin), CountRows(Filter(ProjSites, Bassin = gProj.Bassin)) & " hôpitaux", ProjRegleTexte(gProj.Regle) & ", trié par ampleur") & " · " & CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))) & If(CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))) > 1, " projets", " projet") & If(IsBlank(gProj.Phase), "", " en " & gProj.Phase)
+              =If(!IsBlank(gProj.Site), ProjSiteSous(gProj.Site) & If(IsBlank(gProj.Bassin) && !IsBlank(ProjBassin(gProj.Site)), " · Bassin " & ProjBassin(gProj.Site), ""), !IsBlank(gProj.Bassin), CountRows(Filter(ProjSites, Bassin = gProj.Bassin)) & " hôpitaux", ProjRegleTexte(gProj.Regle) & ", trié par ampleur") & " · " & CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))) & If(CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))) > 1, " projets", " projet") & If(IsBlank(gProj.Phase), "", " en " & gProj.Phase) & If(!IsBlank(gProj.Regle), "", With({m: ProjMarques(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))))}, If(IsBlank(m), "", " · points " & m)))
             X: =578
             Y: =202
             Width: =720
@@ -2461,7 +2461,7 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =UpdateContext({locProjet: ThisItem.Num, locOnglet: "journal", locRetour: "", locMsg: "", locFictif: false}); ProjOuvrir(ThisItem.ID)
+                    =UpdateContext({locProjet: ThisItem.Num, locOnglet: "dates", locRetour: "", locMsg: "", locFictif: false}); ProjOuvrir(ThisItem.ID)
                   AccessibleLabel: |-
                     ="Projet " & ThisItem.Num & ", " & ThisItem.Intitule & ", " & ThisItem.Phase & ", " & If(ThisItem.Vide2, Switch(locMesure, "facture", "budget et facturé non renseignés", "ecart", "budget et estimation non renseignés", "budget et engagé non renseignés"), Switch(gProj.Regle, "D", "N° FM", "Budget TVAC") & " " & ThisItem.C1 & ", " & Switch(gProj.Regle, "A", "Engagé", "B", "Estimation revue", "C", "Motif", "D", "Suivi budgétaire", Switch(locMesure, "facture", "Facturé", "ecart", "Estimation revue", "Engagé")) & " " & ThisItem.C2) & If(IsBlank(ThisItem.C3), "", ", " & Switch(gProj.Regle, "A", "Engagé − budget", "B", "Écart (% du budget)", "") & " " & ThisItem.C3) & If(IsBlank(ThisItem.Sig), "", ", points " & ThisItem.Sig) & ". Ouvrir la vue projet"
                   TabIndex: =0
@@ -2852,7 +2852,7 @@ Screens:
             - prj_lblVuMV:
                 Control: Label@2.5.1
                 Properties:
-                  Text: =ProjMontant(ThisItem.V)
+                  Text: =ProjEurExact(ThisItem.V)
                   X: =12
                   Y: =26
                   Width: =168
@@ -3162,7 +3162,7 @@ Screens:
           Variant: Vertical
           Properties:
             Items: |-
-              =With({j: Filter(colProjJournal, ProjetId = LookUp(colProj, Num = locProjet).ID && (locFictif || !Fictif))}, With({g: Sort(ForAll(Distinct(j, If(IsBlank(MiseAJour), "ligne-" & ID, MiseAJour)) As k, With({m: Filter(j, If(IsBlank(MiseAJour), "ligne-" & ID, MiseAJour) = k.Value)}, {Cle: k.Value, Le: Max(m, Le), N: CountRows(m), Fictif: CountIf(m, Fictif) > 0, Nature: First(m).Nature, Par: First(m).Par, DateFichier: First(m).DateFichier, Fichier: First(m).Fichier, Motif: First(m).Motif, MiseAJour: First(m).MiseAJour})), Le, SortOrder.Descending)}, Ungroup(ForAll(g As b, {G: Ungroup(Table({L: Table({Entete: true, Cle: b.Cle, Le: b.Le, N: b.N, Fictif: b.Fictif, Nature: b.Nature, Par: b.Par, DateFichier: b.DateFichier, Fichier: b.Fichier, Motif: b.Motif, MiseAJour: b.MiseAJour, Champ: "", Avant: "", Apres: ""})}, {L: ForAll(Filter(j, If(IsBlank(MiseAJour), "ligne-" & ID, MiseAJour) = b.Cle) As x, {Entete: false, Cle: b.Cle, Le: x.Le, N: 0, Fictif: x.Fictif, Nature: x.Nature, Par: x.Par, DateFichier: x.DateFichier, Fichier: x.Fichier, Motif: x.Motif, MiseAJour: x.MiseAJour, Champ: x.Champ, Avant: x.Avant, Apres: x.Apres})}), L)}), G)))
+              =With({j: Filter(colProjJournal, ProjetId = LookUp(colProj, Num = locProjet).ID && (locFictif || !Fictif))}, With({g: Sort(ForAll(Distinct(j, If(IsBlank(MiseAJour), "ligne-" & ID, MiseAJour)) As k, With({m: Filter(j, If(IsBlank(MiseAJour), "ligne-" & ID, MiseAJour) = k.Value)}, {Cle: k.Value, Le: Max(m, Le), N: CountRows(m), Fictif: CountIf(m, Fictif) > 0, Nature: First(m).Nature, Par: First(m).Par, DateFichier: First(m).DateFichier, DateEvt: First(m).DateEvt, Fichier: First(m).Fichier, Motif: First(m).Motif, MiseAJour: First(m).MiseAJour})), Le, SortOrder.Descending)}, Ungroup(ForAll(g As b, {G: Ungroup(Table({L: Table({Entete: true, Cle: b.Cle, Le: b.Le, N: b.N, Fictif: b.Fictif, Nature: b.Nature, Par: b.Par, DateFichier: b.DateFichier, DateEvt: b.DateEvt, Fichier: b.Fichier, Motif: b.Motif, MiseAJour: b.MiseAJour, Champ: "", Avant: "", Apres: ""})}, {L: ForAll(Filter(j, If(IsBlank(MiseAJour), "ligne-" & ID, MiseAJour) = b.Cle) As x, {Entete: false, Cle: b.Cle, Le: x.Le, N: 0, Fictif: x.Fictif, Nature: x.Nature, Par: x.Par, DateFichier: x.DateFichier, DateEvt: x.DateEvt, Fichier: x.Fichier, Motif: x.Motif, MiseAJour: x.MiseAJour, Champ: x.Champ, Avant: x.Avant, Apres: x.Apres})}), L)}), G)))
             X: =578
             Y: =438
             Width: =754
@@ -3243,7 +3243,7 @@ Screens:
                 Control: Label@2.5.1
                 Properties:
                   Text: |-
-                    ="Nature : " & Coalesce(ThisItem.Nature, "non renseignée") & " · " & Coalesce(ThisItem.Par, "auteur non relevé") & If(IsBlank(ThisItem.Fichier), "", " · " & ThisItem.Fichier)
+                    ="Nature : " & Coalesce(ThisItem.Nature, "non renseignée") & " · " & Coalesce(ThisItem.Par, "auteur non relevé") & If(IsBlank(ThisItem.Fichier), "", " · " & ThisItem.Fichier) & If(IsBlank(ThisItem.DateFichier) || ThisItem.Fictif, "", " du " & Text(ThisItem.DateFichier, "dd/mm/yyyy")) & If(IsBlank(ThisItem.DateEvt), "", " · événement du " & Text(ThisItem.DateEvt, "dd/mm/yyyy"))
                   X: =10
                   Y: =23
                   Width: =560
@@ -3255,6 +3255,7 @@ Screens:
                   PaddingLeft: =0
                   Wrap: =false
                   Visible: =ThisItem.Entete
+                  Tooltip: =Self.Text
             - prj_imgJoJus:
                 Control: Image@2.2.3
                 Properties:
@@ -3697,7 +3698,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              ="Déposer un justificatif"
+              ="Justificatif · bientôt"
             X: =If(gProjDroit, 738, 578) + 32
             Y: =708
             Width: =170
@@ -3775,7 +3776,7 @@ Screens:
             OnSelect: |-
               =Navigate(Scr_ProjMaj, ScreenTransition.None, {locMajProjet: locProjet, locMajMode: "depot", locMajRetour: locRetour})
             AccessibleLabel: |-
-              ="Déposer un justificatif pour le projet " & LookUp(colProj, Num = locProjet).Num
+              ="Déposer un justificatif pour le projet " & LookUp(colProj, Num = locProjet).Num & " : pas encore disponible dans MIHA"
             TabIndex: =0
             BorderThickness: =0
             Visible: |-
@@ -4395,7 +4396,7 @@ Screens:
             AccessibleLabel: |-
               ="Aller à un projet par son n°, son N° FM ou un mot de son intitulé ; ou à un site, un étage, un local, un service. Exemples : 151, 24/3001202, urgences, A +1, CHN reva"
             OnChange: |-
-              =Set(gCharge, "Recherche dans l'index…"); If(IsBlank(Trim(Self.Text)), Clear(colProjRech); false, With({r: ProjCherche(Self.Text)}, If(CountRows(r) = 1, With({p: First(r)}, Clear(colProjRech); Clear(colRech); Set(gMsg, ""); Reset(prj_txtAller); Set(gProj, Patch(gProj, {Site: p.Site, Bassin: "", Regle: "", Phase: If(gProj.Phase = p.Phase, gProj.Phase, "")})); UpdateContext({locProjet: p.Num, locOnglet: "journal", locRetour: "", locMsg: "", locFictif: false, locExport: false}); ProjOuvrir(p.ID)), CountRows(r) > 1, ClearCollect(colProjRech, FirstN(r, 40)); Clear(colRech); Set(gMsg, ""), Clear(colProjRech); If(IsBlank(Trim(Self.Text)), false, With({c: Cible(Self.Text, gNav)}, If(!c.Ok, With({k: RechCle(Self.Text, gNav)}, If(Len(k.Q) < 2, Set(gMsg, c.Msg), If(!IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = k.SiteR)), IfError(With({ks: k.SiteR}, Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 1)); Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 2))); Collect(colIdxLus, {Value: k.SiteR}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); If(IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = "*")), IfError(ClearCollect(colIdxServ, Filter('MIHA - Index de recherche', Nature = "Service")); Collect(colIdxLus, {Value: "*"}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); Set(gRech, k); ClearCollect(colRech, FirstN(Sort(With({w: Filter(Split(k.Q, " "), !IsBlank(Value))}, Filter(If(IsBlank(k.SiteR), colIdxServ, Filter(colIdx, Site = k.SiteR)), CountRows(Filter(w, !(Value in SansAccent(Valeur)))) = 0)), If(Nature = "Service", 0, 1000000) - N), 40)); If(IsEmpty(colRech), Set(gMsg, "Aucun projet ni résultat pour « " & k.Q & " »" & If(IsBlank(k.SiteR), " dans les services. Pour chercher aussi dans les noms de locaux, commencez par le site : CHN chambre.", " à " & k.SiteR & ". Essayez un autre mot, ou A +1, CHJ/A/N00/013.")), Set(gMsg, "")))), Clear(colRech); Set(gNav, Patch(gNav, {Pole: c.Pole, Site: c.Site, SiteId: c.SiteId, Bloc: c.Bloc, Etage: c.Etage, Local: c.Local})); Set(gMsg, ""); Reset(prj_txtAller); If(IsBlank(c.Bloc) || gNav.Metier <> "locaux", Navigate(Scr_Coupe, ScreenTransition.None), IsBlank(c.Local), Navigate(Scr_Etage, ScreenTransition.None), Navigate(Scr_Local, ScreenTransition.None)))))))); Set(gCharge, "")
+              =Set(gCharge, "Recherche dans l'index…"); If(IsBlank(Trim(Self.Text)), Clear(colProjRech); false, With({r: ProjCherche(Self.Text)}, If(CountRows(r) = 1, With({p: First(r)}, Clear(colProjRech); Clear(colRech); Set(gMsg, ""); Reset(prj_txtAller); UpdateContext({locMsg: If(gProj.Site = p.Site, "", "Projet ouvert dans " & ProjSiteNom(p.Site) & " : le tableau et les autres vues suivent cet hôpital ; « Total HELORA » pour revenir au groupe.")}); Set(gProj, Patch(gProj, {Site: p.Site, Bassin: "", Regle: "", Phase: If(gProj.Phase = p.Phase, gProj.Phase, "")})); UpdateContext({locProjet: p.Num, locOnglet: "dates", locRetour: "", locFictif: false, locExport: false}); ProjOuvrir(p.ID)), CountRows(r) > 1, ClearCollect(colProjRech, FirstN(r, 40)); Clear(colRech); Set(gMsg, ""), Clear(colProjRech); If(IsBlank(Trim(Self.Text)), false, With({c: Cible(Self.Text, gNav)}, If(!c.Ok, With({k: RechCle(Self.Text, gNav)}, If(Len(k.Q) < 2, Set(gMsg, c.Msg), If(!IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = k.SiteR)), IfError(With({ks: k.SiteR}, Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 1)); Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 2))); Collect(colIdxLus, {Value: k.SiteR}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); If(IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = "*")), IfError(ClearCollect(colIdxServ, Filter('MIHA - Index de recherche', Nature = "Service")); Collect(colIdxLus, {Value: "*"}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); Set(gRech, k); ClearCollect(colRech, FirstN(Sort(With({w: Filter(Split(k.Q, " "), !IsBlank(Value))}, Filter(If(IsBlank(k.SiteR), colIdxServ, Filter(colIdx, Site = k.SiteR)), CountRows(Filter(w, !(Value in SansAccent(Valeur)))) = 0)), If(Nature = "Service", 0, 1000000) - N), 40)); If(IsEmpty(colRech), Set(gMsg, "Aucun projet ni résultat pour « " & k.Q & " »" & If(IsBlank(k.SiteR), " dans les services. Pour chercher aussi dans les noms de locaux, commencez par le site : CHN chambre.", " à " & k.SiteR & ". Essayez un autre mot, ou A +1, CHJ/A/N00/013.")), Set(gMsg, "")))), Clear(colRech); Set(gNav, Patch(gNav, {Pole: c.Pole, Site: c.Site, SiteId: c.SiteId, Bloc: c.Bloc, Etage: c.Etage, Local: c.Local})); Set(gMsg, ""); Reset(prj_txtAller); If(IsBlank(c.Bloc) || gNav.Metier <> "locaux", Navigate(Scr_Coupe, ScreenTransition.None), IsBlank(c.Local), Navigate(Scr_Etage, ScreenTransition.None), Navigate(Scr_Local, ScreenTransition.None)))))))); Set(gCharge, "")
       - prj_imgLoupe:
           Control: Image@2.2.3
           Properties:
@@ -4746,7 +4747,7 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =With({p: ThisItem}, Clear(colProjRech); Reset(prj_txtAller); Set(gProj, Patch(gProj, {Site: p.Site, Bassin: "", Regle: "", Phase: If(gProj.Phase = p.Phase, gProj.Phase, "")})); UpdateContext({locProjet: p.Num, locOnglet: "journal", locRetour: "", locMsg: "", locFictif: false, locExport: false}); ProjOuvrir(p.ID))
+                    =With({p: ThisItem}, Clear(colProjRech); Reset(prj_txtAller); UpdateContext({locMsg: If(gProj.Site = p.Site, "", "Projet ouvert dans " & ProjSiteNom(p.Site) & " : le tableau et les autres vues suivent cet hôpital ; « Total HELORA » pour revenir au groupe.")}); Set(gProj, Patch(gProj, {Site: p.Site, Bassin: "", Regle: "", Phase: If(gProj.Phase = p.Phase, gProj.Phase, "")})); UpdateContext({locProjet: p.Num, locOnglet: "dates", locRetour: "", locFictif: false, locExport: false}); ProjOuvrir(p.ID))
                   AccessibleLabel: |-
                     ="Projet " & ThisItem.Num & ", " & ThisItem.Intitule & ", " & ProjSiteNom(ThisItem.Site) & ", " & ThisItem.Phase & ". Ouvrir la vue du projet"
                   TabIndex: =0

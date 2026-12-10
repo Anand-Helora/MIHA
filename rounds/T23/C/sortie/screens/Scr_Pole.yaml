@@ -220,20 +220,24 @@ Screens:
             X: =1062
             Y: =680
             Width: =284
-            Height: =64
+            Height: |-
+              =If(gNav.Metier = "locaux", 76, 64)
             Fill: =gPal.Transparent
-            BorderColor: =gPal.TraitFort
+            BorderColor: |-
+              =If(gNav.Metier = "locaux", gPal.AccentTexte, gPal.TraitFort)
             BorderThickness: =1
-            BorderStyle: =BorderStyle.Dashed
+            BorderStyle: |-
+              =If(gNav.Metier = "locaux", BorderStyle.Solid, BorderStyle.Dashed)
             AccessibleLabel: |-
-              ="Tableau de bord des locaux"
+              =If(gNav.Metier = "locaux", "", "Tableau de bord, en préparation")
       - pol_imgTdb:
           Control: Image@2.2.3
           Properties:
             Image: |-
-              =IcoSvg("pilotage", gPal.HxEncre2, false)
+              =IcoSvg("pilotage", If(gNav.Metier = "locaux", gPal.HxAccentTexte, gPal.HxEncre2), false)
             X: =1076
-            Y: =701
+            Y: |-
+              =If(gNav.Metier = "locaux", 707, 701)
             Width: =22
             Height: =22
             ImagePosition: =ImagePosition.Fit
@@ -241,7 +245,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              ="Tableau de bord"
+              =If(gNav.Metier = "locaux", "Tableau de bord des locaux", "Tableau de bord")
             X: =1110
             Y: =690
             Width: =220
@@ -251,6 +255,8 @@ Screens:
             Size: =11
             Color: =gPal.Encre
             PaddingLeft: =0
+            FontWeight: |-
+              =If(gNav.Metier = "locaux", FontWeight.Semibold, FontWeight.Normal)
       - pol_rectTdbPrep:
           Control: Rectangle@2.3.0
           Properties:
@@ -259,36 +265,64 @@ Screens:
             Width: =8
             Height: =8
             Fill: =gPal.Chaud
+            Visible: |-
+              =!(gNav.Metier = "locaux")
       - pol_lblTdbPrep:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              ="Locaux · tout le groupe"
-            X: =1124
-            Y: =714
-            Width: =200
-            Height: =20
+              =If(gNav.Metier = "locaux", If(IsBlank(LocTuile()), "Surfaces, remplissage, risques · tout le groupe", LocTuile()), "En préparation")
+            X: |-
+              =If(gNav.Metier = "locaux", 1110, 1124)
+            Y: |-
+              =If(gNav.Metier = "locaux", 709, 714)
+            Width: |-
+              =If(gNav.Metier = "locaux", 200, 200)
+            Height: |-
+              =If(gNav.Metier = "locaux", 46, 20)
             Font: |-
               =Font.'Segoe UI'
-            Size: =10
+            Size: |-
+              =If(gNav.Metier = "locaux", 9, 10)
             Color: =gPal.Encre2
             PaddingLeft: =0
+            VerticalAlign: |-
+              =If(gNav.Metier = "locaux", VerticalAlign.Top, VerticalAlign.Middle)
+            PaddingTop: |-
+              =If(gNav.Metier = "locaux", 0, 5)
+            PaddingBottom: |-
+              =If(gNav.Metier = "locaux", 0, 5)
+      - pol_imgTdbSuite:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoSvg("suivant", gPal.HxAccentTexte, false)
+            X: =1318
+            Y: =710
+            Width: =16
+            Height: =16
+            ImagePosition: =ImagePosition.Fit
+            Visible: |-
+              =gNav.Metier = "locaux"
       - pol_btnTdb:
           Control: Rectangle@2.3.0
           Properties:
             X: =1062
             Y: =680
             Width: =284
-            Height: =64
+            Height: =76
             Fill: =gPal.Transparent
-            HoverFill: =gPal.Survol
-            PressedFill: =gPal.Actif
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
-            OnSelect: =Navigate(Scr_LocauxTB, ScreenTransition.None)
+            OnSelect: |-
+              =Set(gLocNav, LocNav0()); Set(gMsg, ""); Navigate(Scr_LocauxTB, ScreenTransition.None)
             AccessibleLabel: |-
-              ="Ouvrir le tableau de bord des locaux, tout le groupe"
+              ="Tableau de bord des locaux, tout le groupe : " & If(IsBlank(LocTuile()), "Surfaces, remplissage, risques · tout le groupe", LocTuile())
             TabIndex: =0
+            Visible: |-
+              =gNav.Metier = "locaux"
       - pol_rectMsg:
           Control: Rectangle@2.3.0
           Properties:
@@ -739,7 +773,7 @@ Screens:
             X: =0
             Y: =120
             Width: =56
-            Height: =384
+            Height: =432
             TemplateSize: =48
             TemplatePadding: =0
             ShowScrollbar: =false
@@ -795,7 +829,7 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =Set(gRail, false); If(ThisItem.Cle = "projets", Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None), ThisItem.Cle = gNav.Metier, false, !ThisItem.Site, Set(gMsg, ThisItem.Titre & " s'ouvrira directement, sans choix de pôle ni de site. En préparation."), IsBlank(gNav.Site), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})))
+                    =Set(gRail, false); If(ThisItem.Cle = "tdblocaux", Set(gMsg, ""); Navigate(Scr_LocauxTB, ScreenTransition.None), ThisItem.Cle = "projets", Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None), ThisItem.Cle = gNav.Metier, false, !ThisItem.Site, Set(gMsg, ThisItem.Titre & " s'ouvrira directement, sans choix de pôle ni de site. En préparation."), IsBlank(gNav.Site), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})))
                   AccessibleLabel: |-
                     =ThisItem.Titre & If(ThisItem.Cle = gNav.Metier, ", métier actuel", If(ThisItem.Pret, "", ", en préparation"))
                   TabIndex: =0
@@ -905,7 +939,7 @@ Screens:
             X: =0
             Y: =120
             Width: =232
-            Height: =384
+            Height: =432
             TemplateSize: =48
             TemplatePadding: =0
             ShowScrollbar: =false
@@ -986,7 +1020,7 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =Set(gRail, false); If(ThisItem.Cle = "projets", Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None), ThisItem.Cle = gNav.Metier, false, !ThisItem.Site, Set(gMsg, ThisItem.Titre & " s'ouvrira directement, sans choix de pôle ni de site. En préparation."), IsBlank(gNav.Site), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})))
+                    =Set(gRail, false); If(ThisItem.Cle = "tdblocaux", Set(gMsg, ""); Navigate(Scr_LocauxTB, ScreenTransition.None), ThisItem.Cle = "projets", Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None), ThisItem.Cle = gNav.Metier, false, !ThisItem.Site, Set(gMsg, ThisItem.Titre & " s'ouvrira directement, sans choix de pôle ni de site. En préparation."), IsBlank(gNav.Site), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})))
                   AccessibleLabel: |-
                     =ThisItem.Titre & If(ThisItem.Cle = gNav.Metier, ", métier actuel", If(ThisItem.Pret, "", ", en préparation"))
                   TabIndex: =0

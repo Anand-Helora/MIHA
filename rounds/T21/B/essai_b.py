@@ -77,6 +77,12 @@ def liste_projets():
                     'Engagé réel TVAC': p['engaged'], 'Facturé TVAC': p['invoiced'], 'Début': _d(d.get('debut')), 'Fin': _d(d.get('fin')),
                     'Suivi budgétaire au': _d(suivi.get(p['id'])), 'Source du suivi': None, 'Nature de ligne': {'Value': 'Projet'},
                     'Modifié': datetime(2026, 12, 8, 14, 0)})
+    # T22 (décision 2 de l'arbitre, ARBITRE_2.md) : centimes réels relevés par lecture REST de la liste (10/12, 04 h 28), perdus dans
+    # rounds/T17/data : 000121 (facturé dépasse engagé de 0,01 €, au point C) et 000249 ; point C de référence = 3
+    reel = {'000121': (6740.30, 6740.31), '000249': (68456.17, 75207.97)}
+    for r in out:
+        if r['Title'] in reel:
+            r['Engagé réel TVAC'], r['Facturé TVAC'] = reel[r['Title']]
     n = len(out)
     out.append({'ID': float(n + 1), 'Title': '000011', 'NumFM': None, 'Description': 'A +3 : HDJ MED/CHIRURGICAL', 'Statut': {'Value': 'Clôturé'},
                 'Site': {'Value': 'CHJ'}, 'Budget TVAC': None, 'Estimation revue TVAC': None, 'Engagé réel TVAC': None, 'Facturé TVAC': None,
@@ -277,7 +283,9 @@ class RT(pfx.Runtime):
             xs = [x for x in v if x is not None]
             return (min if f == 'Min' else max)(xs, key=_cle_tri) if xs else None
         if f == 'Text' and len(v) > 1 and v[0] is not None and not isinstance(v[0], datetime) and '#,##0' in pfx.texte(v[1]):
-            return f'{round(pfx.nombre(v[0])):,}'
+            fmt = pfx.texte(v[1])                        # « #,##0 » ou « #,##0.00 » (en-US) : décimales gardées (T22, centimes)
+            dec = len(fmt.split('.', 1)[1]) if '.' in fmt else 0
+            return f'{pfx.nombre(v[0]):,.{dec}f}'
         return super().fn_simple(f, v)
 
     def binaire(s, op, a, b):
@@ -758,7 +766,7 @@ def main():
     nav_proj = re.findall(r'Navigate\(Scr_Projets, ScreenTransition\.None, \{([^}]*)\}\)', tout_b)
     # ouverture par une ligne de B, ou par la recherche de l'en-tête (aller_projets de A : locProjet p.Num, locRetour = la vue de B)
     doit(nav_proj and all(re.fullmatch(r'locProjet: (ThisItem\.Num|""), locOnglet: .+, locRetour: "(planning|atlas|file|)"', x) or
-                          re.fullmatch(r'locProjet: p\.Num, locRetour: "(planning|atlas|file)", locOnglet: "journal", locMsg: "", locMsgErr: false', x)
+                          re.fullmatch(r'locProjet: p\.Num, locRetour: "(planning|atlas|file)", locOnglet: "dates", locMsg: "", locMsgErr: false', x)
                           for x in nav_proj),
          f'ouverture d\'un projet hors contrat : {set(nav_proj)}')
     # retour au pilotage sans contexte : seulement la barre de vues de A (Scr_Projets.OnHidden de A vide locProjet et locRetour)
@@ -910,7 +918,7 @@ def simulation(en, ecr, A, doit):
            round(f(f'Sum({comp.format(c="Engage")}, Engage) / Sum({comp.format(c="Engage")}, Budget)') * 100, 1), f(f'CountRows({comp.format(c="Engage")})'),
            round(f(f'Sum({comp.format(c="Facture")}, Facture) / Sum({comp.format(c="Facture")}, Budget)') * 100, 1), f(f'CountRows({comp.format(c="Facture")})'),
            [f(f'CountRows(Filter(colProj, ProjEnCours(Phase) && ProjRegle("{l}", ThisRecord)))') for l in 'ABCD'])
-    ok(ref == (5744718, 12, 57.5, 41, 15.5, 45, [3, 10, 2, 13]), f'totaux de référence : {ref}')
+    ok(ref == (5744718, 12, 57.5, 41, 15.5, 45, [3, 10, 3, 13]), f'totaux de référence (point C à 3 avec les centimes réels de 000121) : {ref}')
     att = tuiles_attendues(LP, mois_clo=12)
     ok(tuiles(E) == att, f'tuiles : {tuiles(E)} au lieu de {att}')
     ok(att == [(1, 3), (10, 7), (11, 12), (12, 8), (13, 2), (99998, 5), (999999, 82), (99999, 0)], f'tuiles recalculées : {att}')
@@ -984,6 +992,11 @@ def simulation(en, ecr, A, doit):
     ok('non renseigné' in fm and any(t.endswith(' · provisoire') for t in fm) and 'vide' not in fm, f'N° FM : {sorted(fm)[:4]}')
     E.clic('pla_btnSans', sd[0])
     ok(rt.contextes[-1][1]['locOnglet'] == 'dates', 'sans dates : vue projet, onglet Dates et suivi')
+    # T22, tour 2 (BEA R6) : « Poser les dates » ouvre la mise à jour de A, nature « Dates du projet » déjà choisie (poser_dates de A)
+    ok(all(E.vis('pla_btnPoserSans', r) and E.vis('pla_lblPoserSans', r) for r in sd), 'sans dates : « Poser les dates » sur chaque ligne')
+    E.clic('pla_btnPoserSans', sd[0])
+    ok(rt.contextes[-1] == ('Scr_ProjMaj', {'locMajProjet': sd[0]['Num'], 'locMajMode': 'maj', 'locMajRetour': 'planning',
+                                            'locMajNatureInit': 'Dates du projet'}), f'poser les dates : {rt.contextes[-1:]}')
     E.clic('pla_btnRetourPlanning')
     ok(E.vis('pla_galLignes') and not E.vis('pla_galSans'), 'retour au planning')
     # case « Clôturés depuis peu » : la liste de tous les clôturés du périmètre (T22 : comptés mais introuvables, BIM 8)
@@ -994,6 +1007,7 @@ def simulation(en, ecr, A, doit):
        and E.txt('pla_lblSansCol4') == 'Fin du projet', f'clôturés : {len(cl)} {E.txt("pla_lblSansT")}')
     E.clic('pla_btnSans', cl[0])
     ok(rt.contextes[-1][1] == {'locProjet': '000011', 'locOnglet': 'dates', 'locRetour': 'planning'}, 'clôturé : vue projet')
+    ok(not any(E.vis('pla_btnPoserSans', r) for r in cl), 'clôturés (lecture seule) : pas de « Poser les dates »')
     E.clic('pla_btnTuile', E.ligne('pla_galTuiles', K=99999))
     ok(E.vis('pla_galLignes') and not E.vis('pla_galSans'), 'second clic : retour au planning')
     # liste des hôpitaux (D16) : ProjTableau de A, bassin puis ses hôpitaux en retrait, HEL sans retrait
@@ -1089,7 +1103,8 @@ def simulation(en, ecr, A, doit):
     gproj(E, Site='CHJ')
     rT = E.ligne('pla_galLignes', Num='TEST', E=1)
     kt = nb(E.rt.formule('ProjDatesTexte(LookUp(colProj, Num = "TEST"))'))
-    ok(rT['Ko'] and kt.startswith('fin 31/12/2026 avant le début 01/01/2027') and E.vis('pla_imgFin', rT) and
+    ok(rT['Ko'] and kt.startswith('fin 31/12/2026 avant le début 01/01/2027') and not E.vis('pla_imgFin', rT) and
+       E.txt('pla_lblFin', rT) == '31/12/2026 avant le début' and
        E.rt.prop(E.rt.ctls['pla_lblFin'], 'Color', rT) == E.rt.glob['gPal']['Danger'] and
        nb(E.rt.prop(E.rt.ctls['pla_lblFin'], 'Tooltip', rT)) == 'Dates à vérifier : ' + kt and
        kt in nb(E.rt.prop(E.rt.ctls['pla_btnLigne'], 'AccessibleLabel', rT)), f'TEST : dates incohérentes signalées ({kt}) {rT["Ko"]} '
@@ -1103,6 +1118,11 @@ def simulation(en, ecr, A, doit):
     att = E.rt.formule('CountRows(Filter(colProj, ProjEnCours(Phase) && Site = "CHJ" && ProjRegle("C", ThisRecord)))')
     ok(len(cT) == att and ('TEST' in cT) == bool(E.rt.formule('ProjRegle("C", LookUp(colProj, Num = "TEST"))')),
        f'File, point C : mêmes projets que ProjRegle("C") de A, TEST compris si A le porte ({cT})')
+    if 'TEST' in cT:
+        E.clic('fil_btnLigne', E.ligne('fil_galLignes', Num='TEST'))
+        ok(E.rt.contextes[-1][1]['locOnglet'] == 'dates', 'point C, dates incohérentes : onglet Dates et suivi')
+    for nom in B.ECRANS:
+        ok(re.search(r'OnHidden: (?:\|-\n\s+)?=Clear\(colProjRech\)', ecr[nom]) is not None, f'{nom} : colProjRech vidée en quittant l\'écran')
     # T22 (C13) : la surface du dernier onglet de la barre ne couvre plus son libellé au survol ni à l'appui
     for nom in B.ECRANS:
         pp = ctl_props(ecr[nom])[1]
@@ -1120,12 +1140,16 @@ def simulation(en, ecr, A, doit):
             rt2.touche()
         cherche('151')
         ok(rt2.contextes and rt2.contextes[-1][0] == 'Scr_Projets' and rt2.contextes[-1][1].get('locProjet') == '000151' and
-           rt2.contextes[-1][1].get('locRetour') == vue, f'{scr} : « 151 » ouvre 000151 ({rt2.contextes[-1:]})')
+           rt2.contextes[-1][1].get('locRetour') == vue and rt2.contextes[-1][1].get('locOnglet') == 'dates',
+           f'{scr} : « 151 » ouvre 000151 sur Dates et suivi ({rt2.contextes[-1:]})')
         cherche('24/3001202')
         ok(sorted(r['Num'] for r in rt2.cols['colProjRech']) == ['000021', '000139'] and E.vis(f'{P}_galProjRes'),
            f'{scr} : N° FM partagé, deux projets listés ({[r["Num"] for r in rt2.cols["colProjRech"]]})')
     E = Etat(en, ecr, A, droit=False).ouvre('Scr_ProjPlanning')
     ok(E.rt.glob['gProjDroit'] is False and E.vis('pla_btnVue3') and E.vis('pla_lblVue3'), 'sans droit d\'écriture : File de travail visible (arbitrage 1)')
+    E.clic('pla_btnTuile', E.ligne('pla_galTuiles', K=999999))
+    ok(E.items('pla_galSans') and not any(E.vis('pla_btnPoserSans', r) or E.vis('pla_lblPoserSans', r) for r in E.items('pla_galSans')),
+       'sans droit d\'écriture : pas de « Poser les dates » (planning)')
     E = Etat(en, ecr, A).ouvre('Scr_ProjPlanning')
     E.clic('pla_btnFil0')
     ok(E.rt.contextes[-1] == ('Scr_Projets', {'locProjet': '', 'locOnglet': '', 'locRetour': ''}), 'fil d\'Ariane : Pilotage sans projet ouvert')
@@ -1186,6 +1210,10 @@ def simulation(en, ecr, A, doit):
     ok(E.txt('atl_lblBudget', gb[0]) == nb(rt.formule(f'With({{p: LookUp(colProj, Num = "{gb[0]["Num"]}")}}, ProjEcartTexte(p.Estim, p.Budget))'))
        and '%' in E.txt('atl_lblBudget', gb[0]) and
        E.txt('atl_lblBudget2', gb[0]).startswith('budget '), f'point B : {E.txt("atl_lblBudget", gb[0])} / {E.txt("atl_lblBudget2", gb[0])}')
+    gproj(E, Regle='C')
+    r121 = E.ligne('atl_galProjets', Num='000121')
+    ok(E.txt('atl_lblBudget', r121) == '+0,01 €' and E.txt('atl_lblBudget2', r121) == 'facturé > engagé',
+       f'atlas, point C : 000121 au centime ({E.txt("atl_lblBudget", r121)})')
     svgv = Etat(en, ecr, A).ouvre('Scr_ProjAtlas')
     svgv.clic('atl_btnOngPhase1')
     sv = urllib.parse.unquote(pfx.texte(svgv.rt.prop(svgv.rt.ctls['atl_imgCarte'], 'Image')))
@@ -1236,7 +1264,20 @@ def simulation(en, ecr, A, doit):
     ok(sm == {'000110': 'suivi au 07/12/2026 sans aucun montant repris', '000251': 'suivi au 08/12/2026 sans aucun montant repris'},
        f'suivi daté sans montant (F12) : {sm}')
     E.clic('fil_btnLigne', l[0])
-    ok(rt.contextes[-1][1] == {'locProjet': l[0]['Num'], 'locOnglet': 'dates', 'locRetour': 'file'}, 'file : vue projet, onglet Dates et suivi (D14)')
+    ok(rt.contextes[-1][1] == {'locProjet': l[0]['Num'], 'locOnglet': 'dates', 'locRetour': 'file'},
+       'file : vue projet, onglet Dates et suivi (décision 3 de l\'arbitre)')
+    # T22, tour 2 (BEA R6) : « Poser les dates » sous la date de suivi, seulement pour un projet sans Début ou aux dates incohérentes
+    E.clic(f'fil_btnOnglet{FILC.index("dates")}')
+    ld = E.items('fil_galLignes')
+    ok(len(ld) == 82 and all(E.vis('fil_btnPoser', r) for r in ld), f'file, sans dates : « Poser les dates » sur les {len(ld)} lignes')
+    E.clic('fil_btnPoser', ld[0])
+    ok(rt.contextes[-1] == ('Scr_ProjMaj', {'locMajProjet': ld[0]['Num'], 'locMajMode': 'maj', 'locMajRetour': 'file',
+                                            'locMajNatureInit': 'Dates du projet'}), f'file : poser les dates {rt.contextes[-1:]}')
+    E.clic(f'fil_btnOnglet{FILC.index("tous")}')
+    lt = E.items('fil_galLignes')
+    ok(sorted(r['Num'] for r in lt if E.vis('fil_btnPoser', r)) == sorted(r['Num'] for r in lt if r['Debut'] is None or r['Ko']),
+       'file, tous : le lien seulement sans Début ou dates incohérentes')
+    E.clic(f'fil_btnOnglet{FILC.index("budget")}')
     # points A, B, C, D : même ordre que ProjOrdreRegle de A, montant ou motif de A
     for i, (k, r) in enumerate(B.REGLE_FIL.items()):
         E.clic(f'fil_btnOnglet{FILC.index(k)}')
@@ -1252,7 +1293,28 @@ def simulation(en, ecr, A, doit):
         ok(notes == [nb(f(q.format(n=x['Num']))) for x in l] and all(notes), f'point {r} : note de A ({notes[:2]})')
     E.clic(f'fil_btnOnglet{FILC.index("ecart")}')
     ok(E.items('fil_galLignes')[0]['Num'] == '000180' and E.txt('fil_lblNote', E.items('fil_galLignes')[0]).startswith('écart +2 925 300 €') and
-       ' · 10 des 12 écarts calculables · ' in E.txt('fil_lblAide'), f'point B : {E.txt("fil_lblAide")}')
+       E.vis('fil_lblEcarts') and E.txt('fil_lblEcarts') == 'Voir les 12 écarts calculables', f'point B : {E.txt("fil_lblEcarts")}')
+    # F4 et décision 9 de l'arbitre : les baisses restent listées (tous les écarts calculables, depuis l'onglet B)
+    E.clic('fil_btnEcarts')
+    le = E.items('fil_galLignes')
+    ec = [x['Ec'] for x in le]
+    ok(len(le) == 12 and ec == sorted(ec, reverse=True) and le[-1]['Num'] == '000165' and ec[-1] < 0 and
+       E.txt('fil_lblNote', le[-1]).startswith('écart −470 700 €') and E.txt('fil_lblAide').startswith('Écarts calculables') and
+       ' · dont 10 au point B.' in E.txt('fil_lblAide') and E.txt('fil_lblOngletN3') == '10' and E.txt('fil_lblEcarts') == 'Revenir au point B',
+       f'écarts calculables : {[x["Num"] for x in le][-2:]} {E.txt("fil_lblAide")}')
+    E.clic('fil_btnEcarts')
+    ok(len(E.items('fil_galLignes')) == 10, 'retour au point B')
+    E.clic('fil_btnEcarts')
+    E.clic(f'fil_btnOnglet{FILC.index("depasse")}')
+    E.clic(f'fil_btnOnglet{FILC.index("ecart")}')
+    ok(len(E.items('fil_galLignes')) == 10, 'changer d\'onglet remet le point B')
+    # décision 1 et 2 de l'arbitre : 000121 au centime (facturé 6 740,31 € > engagé 6 740,30 €)
+    E.clic(f'fil_btnOnglet{FILC.index("verifier")}')
+    r121 = E.ligne('fil_galLignes', Num='000121')
+    ok(E.txt('fil_lblEngage', r121) == '6 740,30 €' and E.txt('fil_lblFacture', r121) == '6 740,31 €' and
+       E.txt('fil_lblNote', r121) == nb(f('ProjRegleMotif("C", LookUp(colProj, Num = "000121"))')) and
+       'facturé 6 740,31 € > engagé 6 740,30 €' in E.txt('fil_lblNote', r121),
+       f'000121 au centime : {E.txt("fil_lblEngage", r121)} / {E.txt("fil_lblFacture", r121)} · {E.txt("fil_lblNote", r121)}')
     rt.glob['gProj'] = {'Site': 'LNI', 'Bassin': '', 'Phase': '', 'Regle': '', 'Vue': 'file'}
     E.clic(f'fil_btnOnglet{FILC.index("depasse")}')
     ok(E.vis('fil_lblVide') and E.txt('fil_lblVide') == 'Aucun projet dans la file « A · Engagé » pour Labo de Nimy.', f'vide : {E.txt("fil_lblVide")}')
@@ -1262,10 +1324,15 @@ def simulation(en, ecr, A, doit):
     ok(int(E.txt(f'fil_lblOngletN{FILC.index("tous")}')) == att, f'filtres hôpital, phase et point B posés : {att}')
     E = Etat(en, ecr, A).ouvre('Scr_ProjFile', {'locFilOnglet': 'ecart'})
     ok(E.rt.loc['locFilOnglet'] == 'ecart' and len(E.items('fil_galLignes')) == 10, 'entrée par Navigate(…, {locFilOnglet: "ecart"}) : point B')
+    # F4 (option offerte à A) : « 1 baisse » du pilotage peut ouvrir directement la liste des écarts calculables
+    E = Etat(en, ecr, A).ouvre('Scr_ProjFile', {'locFilOnglet': 'ecart', 'locFilEcarts': True})
+    le = E.items('fil_galLignes')
+    ok(len(le) == 12 and le[-1]['Num'] == '000165' and E.txt('fil_lblEcarts') == 'Revenir au point B',
+       'entrée par Navigate(…, {locFilOnglet: "ecart", locFilEcarts: true}) : les 12 écarts, baisse comprise')
     E = Etat(en, ecr, A).ouvre('Scr_ProjFile', {'locFilOnglet': 'inconnu'})
     ok(E.rt.loc['locFilOnglet'] == 'budget', 'onglet inconnu : Budget à encoder')
     E = Etat(en, ecr, A, params={'Projets.SeuilEngage': 'dix'}).ouvre('Scr_ProjFile')
-    ok(E.txt('fil_lblOngletN2') == 'n. c.' and E.txt('fil_lblOngletN4') == '2' and
+    ok(E.txt('fil_lblOngletN2') == 'n. c.' and E.txt('fil_lblOngletN4') == '3' and
        nb(E.rt.prop(E.rt.ctls['fil_btnOnglet2'], 'Tooltip')) == 'A · ' + nb(E.rt.formule('ProjRegleTitre("A")')) + ' : non calculé',
        'A illisible : « n. c. » avec info-bulle, C compté')
     E.clic('fil_btnOnglet2')
@@ -1273,6 +1340,7 @@ def simulation(en, ecr, A, doit):
        'A illisible : aucune liste, « non calculé »')
     E = Etat(en, ecr, A, droit=False).ouvre('Scr_ProjFile')
     ok(len(E.items('fil_galLignes')) == 62 and E.txt('fil_lblPiedClic').endswith(' · lecture seule'), 'file en lecture seule (arbitrage 1)')
+    ok(not any(E.vis('fil_btnPoser', r) for r in E.items('fil_galLignes')), 'sans droit d\'écriture : pas de « Poser les dates » (file)')
     E = Etat(en, ecr, A, panne='Réseau indisponible.').ouvre('Scr_ProjFile')
     ok(not E.vis('fil_lblOngletN0') and not E.vis('fil_galLignes') and E.vis('fil_lblEtatT'), 'file : erreur de lecture, aucun compte')
     return n[0]
@@ -1297,6 +1365,8 @@ ETATS = [  # (fichier, écran, options, actions) ; T22, table ronde 1 : préfixe
     ('t22b_5_file_C_jolimont_TEST_sombre.png', 'Scr_ProjFile', {'projets': 'TEST'}, [('glob', {'gProj': dict(GP, Site='CHJ')}),
                                                                                       ('onglet', 'verifier')]),
     ('t22b_6_planning_recherche_FM_sombre.png', 'Scr_ProjPlanning', {}, [('cherche', 'pla', '24/3001202')]),
+    # T22, tour 2 : « Poser les dates » sur la liste « Sans dates » (BEA R6, poser_dates de A)
+    ('t22b_7_planning_sans_dates_poser_clair.png', 'Scr_ProjPlanning', {'sombre': False}, [('tuile', 999999)]),
 ]
 
 

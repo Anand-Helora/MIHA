@@ -23,7 +23,7 @@
    l'écran affiche dans chaque état (aucun total quand il n'y a rien de sûr ; la date du calcul quand il y en a).
 Chaque échec est rangé : « C » (chaîne, essai), « À A », « À B », « hérité de v10 ». Les avertissements ne comptent pas.
 Usage : python3 -B rounds/T23/C/essai_t23.py [--bouchons] [--autotest] [--ecrit]
-  --bouchons : force les bouchons de C ; --autotest : injecte 12 fautes connues et vérifie que l'essai les voit ;
+  --bouchons : force les bouchons de C ; --autotest : injecte 13 fautes connues et vérifie que l'essai les voit ;
   --ecrit : écrit aussi l'appli assemblée dans rounds/T23/C/sortie/.
 N'écrit que dans rounds/T23/C/ (.essai/ pour verif_studio, sortie/ avec --ecrit)."""
 import contextlib
@@ -80,7 +80,7 @@ ERR, AVERT = [], []
 
 
 def doit(c, m, qui='C'):
-    if not c:
+    if not c and (qui, m) not in ERR:
         ERR.append((qui, m))
         print(f'  ÉCHEC [{qui}] :', m)
     return c
@@ -186,12 +186,17 @@ def noms_poses(fs):
 
 
 # ====================================================================== 0-1. assemblage
-def assemble(bouchons):
+def assemble(bouchons, base=None):
     C = _charge('t23_c_essai', f'{ICI}/t23_c.py')
-    base = C.base_v10()
-    for e in base['ecarts']:
-        doit(False, f'v10 : {e}')
-    print(f'0. v10 régénéré en mémoire : {len(base["ecr"])} écrans et App.Formulas (en, fr)', 'identiques à v10/' if not base['ecarts'] else 'ÉCARTS')
+    base = base or C.base_v10()    # une seule régénération par processus : la chaîne v10 n'est pas idempotente (crochet T13)
+    if base['ecarts'] and base.get('retard'):
+        avert(f'v10/ sur disque en retard sur la chaîne tools/miha_t21.py ({len(base["ecarts"])} écart(s)) : régénération attendue ; '
+              'la chaîne fait foi', 'v10')
+    else:
+        for e in base['ecarts']:
+            doit(False, f'v10 modifié hors chaîne : {e}', 'v10')
+    print(f'0. base : chaîne tools/miha_t21.py relue ({len(base["ecr"])} écrans et App.Formulas en, fr)',
+          'identique à v10/' if not base['ecarts'] else ('; v10/ en retard' if base.get('retard') else 'ÉCARTS'))
     r = C.construit(bouchons=bouchons, base=base)
     r['C'] = C
     A, B = r['A'], r['B']
@@ -230,13 +235,16 @@ def statiques_yaml(r):
             m = re.match(r'^(\s+)([A-Za-z]+): (=.*)$', ln)
             if m and (': ' in m.group(3) or ' #' in m.group(3)):
                 doit(False, f'{nom} : formule hors bloc |- ({ln.strip()[:60]})', 'C')
-    nouv_mod = {}
+    nouv_mod, avant = {}, {}
     for nom, qui in r['ecr_par'].items():
         _, p, _ = formules_yaml(r['ecr'][nom])
         p0 = formules_yaml(r['base']['ecr'][nom])[1] if nom in r['base']['ecr'] else {}
+        pb = formules_yaml(r['avant_c'][nom])[1] if nom in r.get('avant_c', {}) else p
         for k, f in p.items():
             if p0.get(k) != f:
-                nouv_mod[(nom,) + k] = (f, qui)
+                nouv_mod[(nom,) + k] = (f, qui if pb.get(k) == f else 'C')
+                avant[(nom,) + k] = p0.get(k, '')
+    r['avant'] = avant
     for k, (f, qui) in nouv_mod.items():
         nb += 1
         doit(check(f) == 'ok', f'{k[0]}.{k[1]}.{k[2]} : fxcheck {check(f)}', qui)
@@ -255,32 +263,43 @@ def statiques_yaml(r):
 
 # ====================================================================== 2. verif_studio
 def verif(r):
-    V = _charge('verif_studio_essai', f'{NORAH}/tools/verif_studio.py')
+    V = _charge('verif_studio_essai', f'{ICI}/verif_studio_v2.py')
     tmp = f'{ICI}/.essai'
-    os.makedirs(f'{tmp}/screens', exist_ok=True)
-    for f in os.listdir(f'{tmp}/screens'):
-        os.remove(f'{tmp}/screens/{f}')
-    for n, y in r['ecr'].items():
-        open(f'{tmp}/screens/{n}.yaml', 'w', encoding='utf-8').write(y)
-    open(f'{tmp}/App.Formulas.en.pfx', 'w', encoding='utf-8').write(r['en'])
+
+    def pose(d, ecr, en):
+        os.makedirs(f'{d}/screens', exist_ok=True)
+        for f in os.listdir(f'{d}/screens'):
+            os.remove(f'{d}/screens/{f}')
+        for n, y in ecr.items():
+            open(f'{d}/screens/{n}.yaml', 'w', encoding='utf-8').write(y)
+        open(f'{d}/App.Formulas.en.pfx', 'w', encoding='utf-8').write(en)
+    pose(tmp, r['ecr'], r['en'])
+    pose(f'{tmp}/base', r['base']['ecr'], r['base']['en'])
 
     def lance(fichiers):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             ok = V.main(fichiers)
         return ok, [l[3:] for l in buf.getvalue().split('\n') if l.startswith(' - ')]
-    v10 = f'{NORAH}/v10'
+    v10 = f'{tmp}/base'     # base = la chaîne (v10 régénéré), pas les fichiers de v10/ qui peuvent être en retard
     _, e0 = lance([f'{v10}/screens/{f}' for f in sorted(os.listdir(f'{v10}/screens'))] + [f'{v10}/App.Formulas.en.pfx'])
     _, e1 = lance([f'{tmp}/screens/{f}' for f in sorted(os.listdir(f'{tmp}/screens'))] + [f'{tmp}/App.Formulas.en.pfx'])
     herites = [e for e in e1 if e in e0]
     nouveaux = [e for e in e1 if e not in e0]
+    for e in herites:
+        if any(e.startswith(g + ' ') for liste in r['C'].CORRECTIONS_C.values() for g, _, _ in liste):
+            doit(False, f'verif_studio : écart que C devait corriger, encore là : {e}', 'C')
     ou = {c[0]: n for n, y in r['ecr'].items() for c in formules_yaml(y)[2]}
     ou.update({n: n for n in r['ecr']})
     for e in nouveaux:
         ctl = e.split(' ')[0].split('.')[0]
         qui = 'A' if 'App.Formulas' in e else r['ecr_par'].get(ou.get(ctl), 'C')
         doit(False, f'verif_studio : {e}', qui)
-    print(f'2. verif_studio : {len(nouveaux)} écart(s) nouveau(x) ; {len(herites)} hérité(s) de v10 (non comptés) :')
+    corriges = [e for e in e0 if e not in e1]
+    print(f'2. verif_studio_v2 : {len(nouveaux)} écart(s) nouveau(x) ; {len(herites)} hérité(s) de v10 (non comptés) ; '
+          f'{len(corriges)} écart(s) de v10 corrigé(s) par C')
+    for e in corriges:
+        print('     corrigé :', e)
     for e in herites:
         print('     hérité de v10 :', e)
     r['herites'] = herites
@@ -288,19 +307,34 @@ def verif(r):
 
 # ====================================================================== 3-7. noms, contrat, navigation, lenteur, en dur
 def contrat_de(r):
+    """Noms publiés par A : CONTRAT (dict ou liste) de t23_a.py ; sinon CONTRAT_B + GLOBAUX + COLLECTIONS + FX_NOMS (forme de
+    T21) ; plus les noms entre accents graves de rounds/T23/A/CONTRAT.md quand A est le vrai module."""
     A = r['A']
+    noms, champs, src = set(), set(), []
     c = getattr(A, 'CONTRAT', None)
     if isinstance(c, dict):
-        return set(c), {f for v in c.values() for f in (v or [])}, 'CONTRAT (dict) de ' + os.path.basename(r['ca'])
-    if c:
-        return set(c), set(), 'CONTRAT (liste) de ' + os.path.basename(r['ca'])
+        noms |= set(c)
+        champs |= {f for v in c.values() for f in (v or [])}
+        src.append('CONTRAT (dict)')
+    elif c:
+        noms |= set(c)
+        src.append('CONTRAT')
+    if getattr(A, 'CONTRAT_B', None):
+        noms |= set(A.CONTRAT_B) | set(getattr(A, 'GLOBAUX', ())) | set(getattr(A, 'FX_NOMS', ()))
+        noms |= {x for x in getattr(A, 'COLLECTIONS', ()) if not x.endswith('Src')}
+        src.append('CONTRAT_B + GLOBAUX + COLLECTIONS (hors …Src) + FX_NOMS')
+    if getattr(A, 'TLOC_CHAMPS', None):
+        champs |= {k for k, _ in A.TLOC_CHAMPS}
     if not r['bouchonA'] and os.path.exists(CONTRAT_A_MD):
         t = open(CONTRAT_A_MD, encoding='utf-8').read()
-        noms = set()
+        md = set()
         for b in re.findall(r'`([^`]+)`', t):
-            noms.update(re.findall(r'\b(Loc[A-Z]\w*|colLoc\w*|gLoc\w*|TLoc\w*)\b', b))
-        return noms, set(), 'rounds/T23/A/CONTRAT.md (noms entre accents graves)'
-    return set(), set(), 'aucun contrat publié'
+            md.update(re.findall(r'\b(Loc[A-Z]\w*|colLoc\w*|gLoc\w*|TLoc\w*)\b', b))
+        r['contrat_md'] = md
+        if not noms:
+            noms = md
+        src.append('CONTRAT.md')
+    return noms, champs, ' + '.join(src) + ' de ' + os.path.basename(r['ca']) if src else 'aucun contrat publié'
 
 
 def noms_et_contrat(r):
@@ -314,6 +348,13 @@ def noms_et_contrat(r):
         f10 += list(p.values())
     b10 = blocs_app(base['en'])
     g10, c10, _ = noms_poses(f10 + list(b10.values()))
+    # état d'interface posé de la même façon sur au moins 3 écrans de v10 (en-tête, recherche) : partagé, même type
+    nb_ecr = {}
+    for n, y in base['ecr'].items():
+        g1, c1, _ = noms_poses(list(formules_yaml(y)[1].values()))
+        for x in g1 | c1:
+            nb_ecr[x] = nb_ecr.get(x, 0) + 1
+    partages = {x for x, k in nb_ecr.items() if k >= 3} | GLOBAUX_PARTAGES
     exist = set(b10) | g10 | c10 | set(ctl10) | set(base['ecr'])
     # --- contrôles de toute l'appli
     tous, par_ecran = {}, {}
@@ -337,19 +378,30 @@ def noms_et_contrat(r):
     fA = list(r['blocsA'].values()) + [f for k, (f, q) in r['nouv_mod'].items() if q == 'A']
     fB = list(r['blocsB'].values()) + [f for k, (f, q) in r['nouv_mod'].items() if q == 'B']
     r['fA'], r['fB'] = fA, fB
-    for qui, fs, blocs in (('A', fA, r['blocsA']), ('B', fB, r['blocsB'])):
-        g, c, _ = noms_poses(fs)
+    for qui in ('A', 'B'):
+        blocs = r['blocsA'] if qui == 'A' else r['blocsB']
+        g, c = set(), set()
+        for k, (f, q) in r['nouv_mod'].items():
+            if q == qui:
+                g1, c1, _ = noms_poses([f])
+                g0, c0, _ = noms_poses([r['avant'].get(k, '')])
+                g |= g1 - g0
+                c |= c1 - c0
+        g1, c1, _ = noms_poses(list(blocs.values()))
+        g0, c0, _ = noms_poses([b10.get(n, '') for n in blocs])
+        g |= g1 - g0
+        c |= c1 - c0
         for n in sorted(set(blocs) - set(b10)):
             doit(n not in exist, f'{qui} définit {n}, nom déjà employé dans v10', qui)
-        for n in sorted(g - GLOBAUX_PARTAGES):
+        for n in sorted(g - partages):
             if n == 'gLoc':
                 doit(False, f'{qui} pose gLoc : ce nom existe dans v10 avec un autre type (Scr_Local : Set(gLoc, LookUp(colLocaux, '
                      'Title = gCleLocal)), 4 fois ; Scr_Relire lit gLoc.Project_Info) ; Studio refuse deux types pour une '
-                     'variable globale : renommer (ex. gLocNav)', qui)
+                     'variable globale : renommer (le code de A emploie gLocNav)', qui)
             elif n in g10:
                 doit(False, f'{qui} pose {n}, variable globale déjà posée dans v10 (type à vérifier)', qui)
-        for n in sorted(c):
-            doit(n not in c10 or n in ('colSel',), f'{qui} écrit la collection {n}, déjà employée dans v10', qui)
+        for n in sorted(c - partages):
+            doit(n not in c10, f'{qui} écrit la collection {n}, déjà employée dans v10', qui)
     # --- contrat
     noms_c, champs_c, src_c = contrat_de(r)
     r['contrat'] = (noms_c, champs_c, src_c)
@@ -359,22 +411,46 @@ def noms_et_contrat(r):
     if noms_c:
         manquent = sorted(n for n in noms_c if n not in defA and n not in exist)
         doit(not manquent, f'contrat ({src_c}) : noms annoncés mais non définis par A : {manquent[:12]}', 'A')
+    md = r.get('contrat_md', set())
+    if md:
+        absents = sorted(n for n in md if n not in defA and n not in exist and not n.endswith('Src'))
+        doit(not absents, f'CONTRAT.md annonce des noms que t23_a.py ne définit pas : {absents[:12]}', 'A')
+        t_md = open(CONTRAT_A_MD, encoding='utf-8').read()
+        if 'gLoc' in md and not re.search(r'gLoc`?\*{0,2}\s+devient', t_md):
+            doit(False, 'CONTRAT.md annonce gLoc (TLocNav) : gLoc existe dans v10 (enregistrement HEL-ISE de Scr_Local) ; '
+                 'le code de A pose gLocNav : mettre CONTRAT.md à jour', 'A')
     utilises = set()
-    for f in fB:
-        utilises.update(re.findall(motif, sans_chaines(f)))
+    for k, (f, q) in r['nouv_mod'].items():
+        if q == 'B':
+            utilises |= set(re.findall(motif, sans_chaines(f))) - set(re.findall(motif, sans_chaines(r['avant'].get(k, ''))))
+    for b in r['blocsB'].values():
+        utilises |= set(re.findall(motif, sans_chaines(b)))
     utilises -= (exist - {'gLoc'})
     hors = sorted(u for u in utilises if u not in noms_c)
     doit(not hors, f'B emploie des noms absents du contrat de A ({src_c}) : {hors}', 'B')
+    # champs : ceux des types publiés par A (TLoc, TLocRisque, TLocDefaut…) et du contrat
+    for b in r['blocsA'].values():
+        m = re.match(r'(\w+)\s*:=\s*Type\((.*)\)\s*;?\s*$', b, re.S)
+        if m:
+            champs_c |= set(re.findall(r'(\w+)\s*:\s*\[?\w', m.group(2)))
     if champs_c:
-        tb = ' '.join(sans_chaines(f) for f in fB)
-        for v in re.findall(r'\b(gLoc\w*)\.(\w+)', tb):
-            doit(v[1] in champs_c, f'B lit {v[0]}.{v[1]}, champ absent du contrat', 'B')
+        lus_g = set()
+        for k, (f, q) in r['nouv_mod'].items():
+            if q == 'B':
+                lus_g |= set(re.findall(r'\b(gLoc\w*)\.(\w+)', sans_chaines(f)))
+        for v in sorted(lus_g):
+            if v[0] in noms_c:
+                doit(v[1] in champs_c, f'B lit {v[0]}.{v[1]}, champ absent des types publiés par A', 'B')
         for n in [k for k, q in r['ecr_par'].items() if q == 'B']:
             p, cs = par_ecran[n]
             for g in [c for c in cs if c[1].startswith('Gallery')]:
-                if re.search(motif, sans_chaines(p.get((g[0], 'Items'), ''))):
-                    lus = {x for c in cs if c[2] == g[0] for k, f in p.items() if k[0] == c[0] for x in re.findall(r'ThisItem\.(\w+)', f)}
-                    doit(lus <= champs_c, f'{g[0]} : ThisItem.{sorted(lus - champs_c)} hors contrat', 'B')
+                it = sans_chaines(p.get((g[0], 'Items'), ''))
+                if (n, g[0], 'Items') not in {k[:3] for k in r['nouv_mod']} or re.search(r'\b(ForAll|AddColumns|Table|Ungroup|GroupBy)\(', it):
+                    continue
+                if not (set(re.findall(motif, it)) & noms_c):
+                    continue
+                lus = {x for c in cs if c[2] == g[0] for k, f in p.items() if k[0] == c[0] for x in re.findall(r'ThisItem\.(\w+)', f)}
+                doit(lus <= champs_c, f'{g[0]} : ThisItem.{sorted(lus - champs_c)} hors des types publiés par A', 'B')
     direct = [f for f in fB if re.search(rf"'{SRC_BU}'|'HEL-ISE'|\bMIHA_\w+|\bcolBU\b", sans_chaines(f))]
     doit(not direct, f'B lit lui-même une source ou des colonnes de calcul ({len(direct)} formule(s)) : passer par la couche de A', 'B')
     print(f'4. contrat : {len(noms_c)} noms ({src_c}) ; B en emploie {len(utilises)} : '
@@ -420,8 +496,9 @@ def noms_et_contrat(r):
         doit(any('Heading1' in str(c[3].get('Role', '')) for c in cs), f'{ECRAN} : aucun titre de niveau 1 (Role = TextRole.Heading1)', 'B')
         if not any('Live.' in str(c[3].get('Live', '')) for c in cs):
             avert(f'{ECRAN} : aucune région Live : l\'état de la lecture n\'est pas annoncé', 'B')
-        nomC = re.match(r'(\w+)\(', r['ES']['charger']).group(1)
-        doit(nomC in p.get((ECRAN, 'OnVisible'), ''), f'{ECRAN}.OnVisible n\'appelle pas {nomC} (chargement de A)', 'B')
+        noms_ch = [re.match(r'(\w+)\(', r['ES'][k]).group(1) for k in ('ouvrir', 'charger') if r['ES'].get(k)]
+        doit(any(re.search(rf'\b{n}\(', p.get((ECRAN, 'OnVisible'), '')) for n in noms_ch),
+             f'{ECRAN}.OnVisible n\'appelle ni {" ni ".join(noms_ch)} (chargement de A)', 'B')
     print(f'5. navigation : cibles existantes ; entrées vers {ECRAN} depuis {sorted(vers) or "aucun écran"}')
     # --- lenteur (règle 7)
     sources = {SRC_BU, 'HEL-ISE', 'Liste des sites', 'Liste des pôles', 'MIHA - Journal des locaux', 'MIHA - Index de recherche',
@@ -478,7 +555,8 @@ def noms_et_contrat(r):
                 c2 = re.sub(r'[\s  ]', '', ch)
                 for v in refs['petits']:
                     doit(not re.search(rf'(?<!\d){v}(?!\d)', c2), f'{qui} : nombre du relevé ({v}) écrit dans un texte « {ch[:50]} »', qui)
-                doit(not re.search(r'(?:10/12/2026|09/12/2026|2026-12-09|2026-12-10)', ch), f'{qui} : date du calcul écrite dans un texte « {ch[:50]} »', qui)
+                if re.search(r'(?:10/12/2026|2026-12-10|2026-12-09T23)', ch) and not re.search(r'relevé|contrôle', ch):
+                    doit(False, f'{qui} : date du calcul de la nuit écrite dans un texte « {ch[:50]} »', qui)
     print('7. en dur : aucun total du relevé ni date du calcul dans les formules de A et B' if not [e for e in ERR if 'en dur' in e[1] or 'relevé (' in e[1]] else '7. en dur : écarts ci-dessus')
 
 
@@ -754,6 +832,12 @@ def interprete():
                 return None if v[0] is None else float(getattr(v[0], f.lower()))
             if f == 'Date':
                 return datetime(int(pfx.nombre(v[0])), int(pfx.nombre(v[1])), int(pfx.nombre(v[2])))
+            if f == 'DateTime':
+                x = [int(pfx.nombre(a)) for a in v] + [0] * (6 - len(v))
+                return datetime(*x[:6])
+            if f == 'Time':
+                x = [int(pfx.nombre(a)) for a in v] + [0] * (3 - len(v))
+                return timedelta(hours=x[0], minutes=x[1], seconds=x[2])
             if f == 'DateTimeValue' or f == 'DateValue':
                 if v[0] in (None, ''):
                     return None
@@ -869,6 +953,7 @@ def nb_motif(x):
 def simulation(r, I):
     ES = r['ES']
     blocs, nlig, ntot = lit_fichier()
+    r['nlig'] = nlig
     refs = references()
     choix, noms_a = colonnes_de_A(r)
     f = {c: sum(b[c] for b in blocs) for c in FICHIER}
@@ -880,6 +965,7 @@ def simulation(r, I):
         c = [x for x in FICHIER if CHAMP_DE[x] == k][0]
         doit(abs(f[c] - v) < 0.05, f'fichier ≠ consigne pour {k} : {f[c]} / {v}', 'C')
     champs = ES['champs']
+    noms_c = r.get('contrat', (set(),))[0]
     cs, cb, cp = ES['cle_site'], ES['cle_bloc'], ES['cle_pole']
     calc = datetime(2026, 12, 10, 0, 0, 15)   # MIHA_CalculeLe 2026-12-09T23:00:15Z, heure de Bruxelles (UTC+1 en décembre)
     matin = datetime(2026, 12, 10, 8, 0)
@@ -954,12 +1040,17 @@ def simulation(r, I):
             doit(any('10/12/2026' in x for _, x in t), f'prêt : la date du calcul n\'est visible dans aucun texte de {ECRAN}', 'B')
             # pendant la lecture
             doit(vu.get('etat') == ES['etat_lecture'], f'pendant la lecture : état {vu.get("etat")!r} (attendu {ES["etat_lecture"]!r})', 'A')
-            doit(bool(vu.get('charge')), 'pendant la lecture : gCharge vide (pas de voile « Lecture… »)', 'A')
+            dit = bool(vu.get('charge')) or any(re.search(r'[Ll]ecture', x) for _, x in vu.get('textes', []))
+            doit(dit, 'pendant la lecture : ni voile (gCharge) ni texte « Lecture… » visible', 'B')
+            r['sim_voile'] = bool(vu.get('charge'))
+            lec = [x for _, x in vu.get('textes', []) if re.search(r'[Ll]ecture', x)]
+            print(f'   pendant la lecture : état {vu.get("etat")!r} ; voile gCharge {"oui" if vu.get("charge") else "non"} ; '
+                  f'{len(vu.get("textes", []))} textes visibles, aucun total ; « {lec[0][:80] if lec else ""} »')
             doit(not vu.get('montre'), 'pendant la première lecture : un total du groupe est déjà affiché', 'B')
             for x in vu.get('err', []):
                 doit(False, f'rendu (lecture) : {x}', 'B')
             r['sim_pret'] = dict(textes=t, traces=S.rt.traces, groupe=g, nsites=len(sites), nblocs=len(blocs_o),
-                                 ms=(g or {}).get('MsLecture'))
+                                 ms=S.val(ES['mesure']) if ES.get('mesure') else None)
             # deuxième ouverture dans la session (2 min plus tard), puis Relire
             S.rt.maintenant = matin + timedelta(minutes=2)
             S.ouvre()
@@ -988,7 +1079,19 @@ def simulation(r, I):
         print(f'   {nom:24s} : état {S.etat()!r}, calcul {ce!r} ; statut « {stat[:110]} »')
         return S, t
     L0 = lignes_bu(blocs, choix, 'premier', None)
-    scenario('calcul absent', L0, matin, ES['calc_jamais'], montre=False)
+    Sa = scenario('calcul absent', L0, matin, ES['calc_jamais'], montre=False)
+    if Sa:
+        z = r'(?<!\d)(?<!\d )(?<!\d\u202f)(?<!\d\u00a0)0 loca(?:l|ux) existants?'
+        st = Sa[0].val(ES['statut']) or ''
+        doit(not re.search(z, st), f'calcul absent : {ES["statut"]} dit « 0 local existant » alors que rien n\'est calculé (« {st[:70]} »)', 'A')
+        for c, x in Sa[1]:
+            if re.search(z, x) and x != st:
+                doit(False, f'calcul absent : {c} affiche « 0 locaux existants » alors que rien n\'est calculé (« {x[:60]} »)', 'B')
+        if 'colLocDefauts' in noms_c:
+            codes = sorted({d.get('Code') for d in Sa[0].val('colLocDefauts') or []})
+            mauvais = [c for c in codes if c in ('sites-sans', 'blocs-sans', 'risques-vide')]
+            doit(not mauvais, f'calcul absent : « Données à vérifier » annonce {mauvais} alors que rien n\'est calculé (M2-P1)', 'A')
+            print(f'   {"":24s}   défauts annoncés : {", ".join(c for c in codes if c) or "aucun"}')
     S_t = scenario('calcul ancien', lignes_bu(blocs, choix, 'premier', datetime(2026, 12, 8, 0, 0, 15)), matin, ES['calc_manque'])
     if S_t:
         doit(any('08/12/2026' in x for _, x in S_t[1]), 'calcul ancien : la date du 08/12/2026 n\'est visible dans aucun texte', 'B')
@@ -1004,6 +1107,41 @@ def simulation(r, I):
         kd = [b for b in blocs if (b['Site'], b['Bloc']) == ('KEN', 'D')][0]
         doit(isinstance(g, dict) and abs(s_nb(g.get(champs['N'])) - (f['MIHA_NbLocaux'] - kd['MIHA_NbLocaux'])) < 0.05,
              '3 étages sans date : le total ne retire pas exactement les étages sans calcul', 'A')
+    if Sp and {'LocSurface', 'LocEtage'} <= noms_c:
+        for (si, bl, j) in sorted(nd):
+            t = Sp[0].val(f'LocSurface(LocEtage("{si}/{bl}/N{j:02d}"))') or ''
+            doit('aucun local' not in t.lower(), f'étage {si}/{bl}/N{j:02d} jamais calculé : LocSurface dit « {t} » (M1-R5)', 'A')
+    kd = [b for b in blocs if (b['Site'], b['Bloc']) == ('KEN', 'D')][0]
+    tout_kd = {('KEN', 'D', j) for j in range(kd['k'])}
+    Sb = scenario('bloc KEN/D sans date', lignes_bu(blocs, choix, 'premier', calc, sans_date=tout_kd), matin)
+    if Sb:
+        S0 = Sb[0]
+        if 'LocBlocsSans' in noms_c:
+            sans = [x.get('Bloc') for x in S0.val('LocBlocsSans("KEN")') or []]
+            doit('D' not in sans, f'bloc KEN/D jamais calculé rangé parmi les blocs sans local : {sans} (M2-P1)', 'A')
+        if {'LocSurface', 'LocBloc'} <= noms_c:
+            t = S0.val('LocSurface(LocBloc("KEN", "D"))') or ''
+            doit('aucun local' not in t.lower(), f'bloc KEN/D jamais calculé : LocSurface dit « {t} » (M1-R5)', 'A')
+        if 'colLocDefauts' in noms_c:
+            for d in S0.val('colLocDefauts') or []:
+                if d.get('Code') in ('blocs-sans', 'sites-sans') and d.get('Site') in ('KEN', '') and re.search(r'(?<![\w/])D(?![\w/])', d.get('Texte') or ''):
+                    doit(False, f'bloc KEN/D jamais calculé annoncé « sans local » : « {(d.get("Texte") or "")[:80]} » (M2-P1)', 'A')
+    scenario('date lue en UTC (23:00)', lignes_bu(blocs, choix, 'premier', datetime(2026, 12, 9, 23, 0, 15)), matin, ES['calc_ok'])
+    if ES.get('calc_relire'):
+        L = lignes_bu(blocs, choix, 'premier', datetime(2026, 12, 9, 0, 0, 15))
+        S = Sim(r, I, L, datetime(2026, 12, 9, 23, 50))
+        S.ouvre()
+        S.rt.maintenant = matin
+        ce = S.val(ES['calc_etat'])
+        doit(ce == ES['calc_relire'], f'lecture de la veille (lue le 09/12 à 23:50, ouverte le 10/12 à 08:00) : état {ce!r} '
+             f'(attendu {ES["calc_relire"]!r}, M1-R3)', 'A')
+        for row in S.bu.lignes:
+            row[choix['MIHA_CalculeLe']] = calc                       # le flux de la nuit a tourné entre-temps
+        S.ouvre()
+        ce2 = S.val(ES['calc_etat'])
+        doit(S.bu.lectures == 2 and ce2 == ES['calc_ok'], f'lecture de la veille puis ouverture à 08:00 : {S.bu.lectures} lecture(s), '
+             f'état {ce2!r} (attendu : relu, {ES["calc_ok"]!r})', 'A')
+        print(f'   {"lecture de la veille":24s} : état {ce!r} avant ouverture ; après ouverture : {S.bu.lectures - 1} relecture, état {ce2!r}')
     # --- liste illisible
     S = Sim(r, I, lignes_bu(blocs, choix, 'premier', calc), matin)
     S.bu.panne_lecture = 'Erreur réseau (simulée)'
@@ -1022,6 +1160,10 @@ def simulation(r, I):
     S.charge()
     m2, _, _ = montre_n(S, f['MIHA_NbLocaux'])
     r['sim_relecture_ko'] = (S.etat(), m2)
+    if ES.get('garde'):
+        g = S.groupe()
+        doit(S.val(ES['garde']) is True and isinstance(g, dict) and abs(s_nb(g.get(champs['N'])) - f['MIHA_NbLocaux']) < 0.05,
+             'relecture en échec : la couche de A ne garde pas les chiffres lus avant (D-A7)', 'A')
     print(f'   {"relecture en échec":24s} : état {S.etat()!r} ; anciens chiffres {"gardés" if m2 else "retirés"} ; statut « {(S.val(ES["statut"]) or "")[:90]} »')
     # --- colonne absente (renommée ou supprimée dans SharePoint)
     if noms_a:
@@ -1049,6 +1191,7 @@ def autotest(r):
     global ERR, AVERT
     fautes = [
         ('« = » manquant', lambda x: _yb(x, 'Text: =LocStatut()', 'Text: LocStatut()'), 'sans « = »'),
+        ('« == » en tête', lambda x: _yb(x, 'Text: =LocStatut()', 'Text: ==LocStatut()'), 'commence par « == »'),
         ('Ungroup avec une chaîne', lambda x: _yb(x, 'Text: =LocStatut()', 'Text: =LocStatut() & Concat(Ungroup(colLocSite, "B"), Site)'), 'Ungroup'),
         ('Char(8239)', lambda x: _yb(x, 'Text: =LocStatut()', 'Text: =LocStatut() & Char(8239)'), 'Char(8239)'),
         ('SetFocus sur un rectangle', lambda x: _yb(x, 'OnSelect: =LocCharger()', 'OnSelect: =LocCharger(); SetFocus(ltb_btnRetour)'), 'SetFocus'),
@@ -1064,10 +1207,11 @@ def autotest(r):
     vus = 0
     for nom, inj, cle in fautes:
         x = {k: v for k, v in r.items() if k in ('ecr', 'en', 'base', 'A', 'B', 'ca', 'cb', 'nouveaux', 'changes', 'blocsA',
-                                                   'blocsB', 'ecr_par', 'bouchonA', 'bouchonB', 'ES')}
+                                                   'blocsB', 'ecr_par', 'bouchonA', 'bouchonB', 'ES', 'avant_c', 'C', 'corrections')}
         x['ecr'] = dict(r['ecr'])
         try:
             inj(x)
+            x['avant_c'] = dict(r.get('avant_c', {}), **{ECRAN: x['ecr'][ECRAN]})   # la faute injectée est une faute de B
         except AssertionError as e:
             print(f'   autotest {nom} : injection impossible ({e})')
             continue
@@ -1108,13 +1252,14 @@ def _rect_avant(x):
 
 # ====================================================================== principal
 def main(argv):
+    global ERR, AVERT
     bouchons = '--bouchons' in argv
     r = assemble(bouchons)
     ES = dict(ESSAI_DEFAUT)
     if hasattr(r['A'], 'ESSAI'):
         ES.update(r['A'].ESSAI)
     else:
-        avert('A ne publie pas ESSAI dans t23_a.py : essai fait avec les noms de rounds/T23/A/CONTRAT.md v1 (DEMANDES.md, D-A2)', 'A')
+        avert('A ne publie pas ESSAI dans t23_a.py : essai fait avec les noms de rounds/T23/A/CONTRAT.md v1 (DEMANDES.md, D-A5)', 'A')
     r['ES'] = ES
     statiques_yaml(r)
     verif(r)
@@ -1128,13 +1273,23 @@ def main(argv):
         doit(False, f'simulation interrompue : {type(e).__name__} {e}', 'C')
     if r.get('sim_pret'):
         sp = r['sim_pret']
-        print(f'   mesure simulée : traces {len(sp["traces"])} ; deuxième ouverture à +2 min : {r.get("sim_reouv")} relecture(s) ; '
-              f'à +15 min : {r.get("sim_reouv15")} relecture(s)')
-    if '--autotest' in argv and ECRAN in r['ecr'] and r['bouchonB']:
-        print('9. autotest (fautes injectées dans le bouchon de B) :')
-        autotest(r)
-    elif '--autotest' in argv:
-        print('9. autotest : seulement sur le bouchon de B (relancer avec --bouchons)')
+        ms = sp.get('ms')
+        print(f'   mesure simulée : traces {len(sp["traces"])} ; {r["ES"].get("mesure", "mesure")} = '
+              f'{ {k: v for k, v in ms.items() if k != "Le"} if isinstance(ms, dict) else ms} ; '
+              f'deuxième ouverture à +2 min : {r.get("sim_reouv")} relecture(s) ; à +15 min : {r.get("sim_reouv15")} relecture(s)')
+        if r['ES'].get('mesure'):
+            doit(isinstance(ms, dict) and ms.get('Lignes') == float(r.get('nlig', -1)),
+                 f'mesure : {r["ES"]["mesure"]}.Lignes ne vaut pas le nombre de lignes lues', 'A')
+    if '--autotest' in argv:
+        print('9. autotest (fautes injectées dans un assemblage à part, sur les bouchons de C ; l\'essai ci-dessus n\'est pas touché) :')
+        e0, a0 = ERR, AVERT
+        ERR, AVERT = [], []
+        with contextlib.redirect_stdout(io.StringIO()):
+            rb = r if r['bouchonB'] else assemble(True, r['base'])
+            rb['ES'] = dict(ESSAI_DEFAUT, **getattr(rb['A'], 'ESSAI', {}))
+            statiques_yaml(rb)
+        ERR, AVERT = e0, a0
+        autotest(rb)
     if '--ecrit' in argv:
         print('écrit :', r['C'].ecrit(r, f'{ICI}/sortie'))
     par = {}

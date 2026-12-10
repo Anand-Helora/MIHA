@@ -75,7 +75,7 @@ def scr_locaux_tb():
     ]
     vis = ('=If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), '
            'Set(gNav, NavVide()))); Set(gRail, false); UpdateContext({locSite: "", locPole: ""}); '
-           # relecture si la dernière a plus de 10 min (règle T14) : 10 en attendant un nom publié par A (DEMANDES.md D-A4)
+           # relecture si la dernière a plus de 10 min (règle T14) : 10 en attendant un nom publié par A (DEMANDES.md D-A3)
            'If(gLocEtat <> "pret" || DateDiff(gLocLu, Now(), TimeUnit.Minutes) >= 10, LocCharger())')
     return miha.emit_screen('Scr_LocauxTB', _voile('Scr_LocauxTB', {'Properties': {'Fill': '=gPal.Fond', 'OnVisible': vis}, 'Children': ch}))
 

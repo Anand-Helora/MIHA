@@ -220,7 +220,8 @@ Screens:
             X: =1062
             Y: =680
             Width: =284
-            Height: =64
+            Height: |-
+              =If(gNav.Metier = "locaux", 76, 64)
             Fill: =gPal.Transparent
             BorderColor: |-
               =If(gNav.Metier = "locaux", gPal.AccentTexte, gPal.TraitFort)
@@ -235,7 +236,8 @@ Screens:
             Image: |-
               =IcoSvg("pilotage", If(gNav.Metier = "locaux", gPal.HxAccentTexte, gPal.HxEncre2), false)
             X: =1076
-            Y: =701
+            Y: |-
+              =If(gNav.Metier = "locaux", 707, 701)
             Width: =22
             Height: =22
             ImagePosition: =ImagePosition.Fit
@@ -269,25 +271,34 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =If(gNav.Metier = "locaux", If(gLocEtat = "pret", LocNb(LocGroupe().N) & " locaux existants · tout le groupe", "Surfaces, remplissage, risques · tout le groupe"), "En préparation")
+              =If(gNav.Metier = "locaux", If(IsBlank(LocTuile()), "Surfaces, remplissage, risques · tout le groupe", LocTuile()), "En préparation")
             X: |-
               =If(gNav.Metier = "locaux", 1110, 1124)
-            Y: =714
+            Y: |-
+              =If(gNav.Metier = "locaux", 709, 714)
             Width: |-
               =If(gNav.Metier = "locaux", 200, 200)
-            Height: =20
+            Height: |-
+              =If(gNav.Metier = "locaux", 46, 20)
             Font: |-
               =Font.'Segoe UI'
-            Size: =10
+            Size: |-
+              =If(gNav.Metier = "locaux", 9, 10)
             Color: =gPal.Encre2
             PaddingLeft: =0
+            VerticalAlign: |-
+              =If(gNav.Metier = "locaux", VerticalAlign.Top, VerticalAlign.Middle)
+            PaddingTop: |-
+              =If(gNav.Metier = "locaux", 0, 5)
+            PaddingBottom: |-
+              =If(gNav.Metier = "locaux", 0, 5)
       - pol_imgTdbSuite:
           Control: Image@2.2.3
           Properties:
             Image: |-
               =IcoSvg("suivant", gPal.HxAccentTexte, false)
             X: =1318
-            Y: =704
+            Y: =710
             Width: =16
             Height: =16
             ImagePosition: =ImagePosition.Fit
@@ -299,16 +310,16 @@ Screens:
             X: =1062
             Y: =680
             Width: =284
-            Height: =64
+            Height: =76
             Fill: =gPal.Transparent
             HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
             PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
-              =Set(gLoc, {Site: "", Bloc: "", Vue: ""}); Set(gMsg, ""); Navigate(Scr_LocauxTB, ScreenTransition.None)
+              =Set(gLocNav, LocNav0()); Set(gMsg, ""); Navigate(Scr_LocauxTB, ScreenTransition.None)
             AccessibleLabel: |-
-              ="Tableau de bord des locaux, tout le groupe : " & If(gLocEtat = "pret", LocNb(LocGroupe().N) & " locaux existants · tout le groupe", "Surfaces, remplissage, risques · tout le groupe")
+              ="Tableau de bord des locaux, tout le groupe : " & If(IsBlank(LocTuile()), "Surfaces, remplissage, risques · tout le groupe", LocTuile())
             TabIndex: =0
             Visible: |-
               =gNav.Metier = "locaux"

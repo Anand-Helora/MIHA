@@ -192,3 +192,9 @@ modèle, ajouter à `tControle` et à la page « L'essentiel » :
   {Indicateur: "Estimations sans budget comparable : projets", Valeur: CountRows(ProjEstimHors(t))},
 ```
 et l'impression de « non calculé » pour une règle dont la valeur est vide. Sans v3, rien de cela n'est envoyé.
+
+## 10. T22 (10/12/2026, tour 2) : le point C a trois conditions
+Depuis la T22, `ProjRegle("C", p)` compte aussi une **fin avant le début** (`ProjDatesKo`, règle fixe), en plus de « budget à 0 € avec
+une estimation » et de « facturé > engagé » (réglable). La page Méthode du modèle de classeur v2 n'en décrit que deux : à ajouter le
+jour où le flux d'export est construit (remarque F10 de l'avis financier). Les motifs (`ProjRegleMotif`) sont écrits au centime quand
+le montant en a (`ProjEurExact`, décision 1 de `rounds/T22/X/ARBITRE_2.md` : 000121, facturé 6 740,31 € > engagé 6 740,30 €).

@@ -1,0 +1,55 @@
+0. base : chaîne tools/miha_t21.py relue (20 écrans et App.Formulas en, fr) identique à v10/
+1. couche A : rounds/T23/A/t23_a.py
+   écran B  : rounds/T23/B/t23_b.py
+   21 écrans, YAML valides ; nouveaux : Scr_LocauxTB ; changés depuis v10 : Scr_Coupe, Scr_Elements, Scr_Etage, Scr_Historique, Scr_Influences, Scr_Local, Scr_Pole, Scr_ProjAtlas, Scr_ProjFile, Scr_ProjMaj, Scr_ProjParam, Scr_ProjPlanning, Scr_Projets, Scr_Relire, Scr_Site, Scr_Utilisation ; 3185 formules d'écran nouvelles ou modifiées et 81 + 6 formules d'App.Formulas (A + B) : fxcheck et FR
+2. verif_studio_v2 : 0 écart(s) nouveau(x) ; 0 hérité(s) de v10 (non comptés) ; 2 écart(s) de v10 corrigé(s) par C
+     corrigé : cou_galEtages : rectangle de ligne cou_btnEtageB sous 8 décor(s) (cou_rectEtageBarreB, cou_lblEtageCodeB, cou_lblEtageHB…)
+     corrigé : cou_galEtages : rectangle de ligne cou_btnEtage sous 4 décor(s) (cou_rectEtageBarre, cou_lblEtageCode, cou_lblEtageH…)
+3. noms : 2809 contrôles uniques dans 21 écrans ; préfixe ltb_ seulement dans Scr_LocauxTB
+4. contrat : 103 noms (CONTRAT_B + GLOBAUX + COLLECTIONS (hors …Src) + FX_NOMS + CONTRAT.md de t23_a.py) ; B en emploie 57 : LocACorriger, LocAvertRisques, LocBlocs, LocBlocsACorriger, LocBlocsSans, LocCalcAlerte, LocCalcEtat, LocCalcPortee, LocCalcTexte, LocChamps, LocChangements, LocChangementsTexte, LocChantier, LocEtages …
+5. navigation : cibles existantes ; entrées vers Scr_LocauxTB depuis ['Scr_Coupe', 'Scr_Elements', 'Scr_Etage', 'Scr_Historique', 'Scr_Influences', 'Scr_Local', 'Scr_Pole', 'Scr_ProjAtlas', 'Scr_ProjFile', 'Scr_ProjMaj', 'Scr_ProjParam', 'Scr_ProjPlanning', 'Scr_Projets', 'Scr_Relire', 'Scr_Site', 'Scr_Utilisation']
+  avertissement [B] : ltb_galLieux.Items : GroupBy, AddColumns ou ForAll dans les Items (à précalculer une fois)
+  avertissement [B] : ltb_galCor.Items : GroupBy, AddColumns ou ForAll dans les Items (à précalculer une fois)
+  avertissement [B] : ltb_galServ.Items : GroupBy, AddColumns ou ForAll dans les Items (à précalculer une fois)
+  avertissement [B] : ltb_galRE.Items : GroupBy, AddColumns ou ForAll dans les Items (à précalculer une fois)
+6. lenteur : aucune ForAll(Sequence(CountRows…)) ni Index dans les Items ni source dans une galerie ; 0 calcul(s) par ligne signalés
+7. en dur : aucun total du relevé ni date du calcul dans les formules de A et B
+  avertissement [A] : noms affichés lus par A sans relevé dans le dépôt (à relever dans Studio) : ['Amiante Oui', 'Amiante renseigné', 'Produits dangereux Oui', 'Produits dangereux renseigné', 'RX Oui', 'RX renseigné']
+8. simulation : rounds/T23/data/bu_par_bloc.txt : 114 blocs, 402 lignes BU, 10419 locaux (en-tête : 402 lignes, 10419 locaux)
+   pendant la lecture : état 'lecture' ; voile gCharge oui ; 19 textes visibles, aucun total ; « Totaux de la nuit : lecture en cours… »
+   premier  : 1 lecture, groupe, 24 sites et 114 blocs identiques au fichier
+   moities  : 1 lecture, groupe, 24 sites et 114 blocs identiques au fichier
+   dernier  : 1 lecture, groupe, 24 sites et 114 blocs identiques au fichier
+   calcul absent            : état 'pret', calcul 'jamais' ; statut « Business Units lues (402 étages) : aucun total calculé. »
+                              défauts annoncés : dept, doublon-liste, hors-liste, index, jamais, regle, sansbu, unif-constat
+   calcul ancien            : état 'pret', calcul 'manque' ; statut « Totaux lus : 402 étages, 10 419 locaux existants. Totaux calculés le 08/12/2026 à 00:00. »
+   dates mêlées             : état 'pret', calcul 'ecart' ; statut « Totaux lus : 402 étages, 10 419 locaux existants. Totaux calculés le 10/12/2026 à 00:00. »
+   bord de minuit (flux)    : état 'pret', calcul 'ok' ; statut « Totaux lus : 402 étages, 10 419 locaux existants. Totaux calculés le 09/12/2026 à 00:00. »
+   3 étages sans date       : état 'pret', calcul 'ecart' ; statut « Totaux lus : 402 étages, au moins 10 082 locaux existants (3 étages non calculés). Totaux calculés le 10/12/20 »
+   bloc KEN/D sans date     : état 'pret', calcul 'ecart' ; statut « Totaux lus : 402 étages, au moins 10 082 locaux existants (10 étages non calculés). Totaux calculés le 10/12/2 »
+   date lue en UTC (23:00)  : état 'pret', calcul 'ok' ; statut « Totaux lus : 402 étages, 10 419 locaux existants. Totaux calculés le 09/12/2026 à 23:00. »
+   lecture de la veille     : état 'relire' avant ouverture ; après ouverture : 1 relecture, état 'ok'
+   liste illisible          : état 'erreur' ; statut « La liste « Helora - Business Units » n'a pas pu être lue. Détail : Erreur réseau (simulée) »
+   relecture en échec       : état 'erreur' ; anciens chiffres gardés ; statut « Relecture impossible. La liste « Helora - Business Units » n'a pas pu être lue. Détail : D »
+   colonne absente          : état 'erreur' ; « La liste « Helora - Business Units » n'a pas pu être lue. Détail : La colonne «  »
+   lecture tronquée         : état 'erreur' ; « La liste « Helora - Business Units » a renvoyé 402 lignes, la limite de lecture de l'appli »
+   mesure simulée : traces 2 ; gLocMs = {'Lecture': 0.0, 'Calcul': 0.0, 'Lignes': 402.0} ; deuxième ouverture à +2 min : 0 relecture(s) ; à +15 min : 1 relecture(s)
+9. autotest (fautes injectées dans un assemblage à part, sur les bouchons de C ; l'essai ci-dessus n'est pas touché) :
+   autotest « = » manquant                             : détectée (verif_studio : ltb_lblStatut.Text : sans « = »)
+   autotest « == » en tête                             : détectée (verif_studio : ltb_lblStatut.Text : commence par « == »)
+   autotest Ungroup avec une chaîne                    : détectée (verif_studio : ltb_lblStatut.Text : Ungroup avec une chaîne (identific)
+   autotest Char(8239)                                 : détectée (verif_studio : ltb_lblStatut.Text : Char(8239) hors 1..255 (UniChar))
+   autotest SetFocus sur un rectangle                  : détectée (verif_studio : ltb_btnRelire.OnSelect : SetFocus(ltb_btnRetour) sur un)
+   autotest rectangle de ligne sous ses étiquettes     : détectée (verif_studio : ltb_galSites : rectangle de ligne ltb_btnSite sous 2 dé)
+   autotest nom de contrôle en double                  : détectée (contrôle pol_lblTdb présent dans Scr_Pole et Scr_LocauxTB)
+   autotest gLoc réutilisé                             : détectée (B pose gLoc : ce nom existe dans v10 avec un autre type (Scr_Local : S)
+   autotest nom hors contrat                           : détectée (B emploie des noms absents du contrat de A (CONTRAT (dict) de t23_a_bo)
+   autotest Navigate vers un écran absent              : détectée (Scr_LocauxTB : Navigate vers Scr_Inexistant, écran inexistant)
+   autotest ForAll(Sequence(CountRows))                : détectée (B : ForAll(Sequence(CountRows(…))) (ForAll(Sequence(CountRows(colLocBl)
+   autotest total écrit en dur                         : détectée (B : total du relevé écrit en dur (locaux = 10419) dans « LocStatut() &)
+   autotest source lue par une galerie                 : détectée (ltb_galBlocs.Items : source SharePoint 'Helora - Business Units' lue p)
+   autotest : 13/13 fautes détectées
+écrit : /home/claude/norah/rounds/T23/C/sortie
+
+Résumé : aucun échec ; 5 avertissement(s)  
+Résultat : OK

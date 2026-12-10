@@ -28,7 +28,10 @@ Scr_ProjParam), puis du code de la table B appliqué après A.
 11. T22 (table ronde 1, remarques des personas) : recherche « Aller à » des projets (ProjCherche, aller_projets), sous-titre par portée,
    marqueurs avec un projet ouvert, N° FM vide non provisoire, fin avant le début (point C, vue, saisie refusée), phase et dates dans
    « Changement de phase », messages « À corriger » / « À compléter », titre qui compte, constat et points après enregistrement,
-   centimes au journal, ordre de tabulation, survol de la barre des vues.
+   centimes au journal, ordre de tabulation, survol de la barre des vues. Tour 2 (AVIS_FIN_2, AVIS_DIR_2, ARBITRE_2) : cas réels à centimes
+   (000121, 000249 ; point C de référence 3), motifs et écarts au centime, vue au centime, fraîcheur « du … au … pour n/N projets »,
+   couverture du budget, seuil par défaut ou modifié, pied du journal limité aux projets lus, « Dates et suivi » depuis les listes et la
+   recherche, hôpital posé dit, « À savoir, sans blocage » et points nommés avec leur motif, repli D12, « Poser les dates ».
 Usage : python3 -B rounds/T21/A/essai_a.py               (doit finir par « Résultat : OK »)
         python3 -B rounds/T21/A/essai_a.py --maquettes  (en plus : maquettes PNG v3_*.png rendues depuis le YAML, dans rounds/T21/A/)
 Rien n'est écrit ailleurs que dans rounds/T21/A/ (et seulement avec --maquettes)."""
@@ -219,6 +222,25 @@ Notify Blank Not And Or Int Ungroup Date Year Month Day Defaults Average'''.spli
 REF_NOMBRES = None
 
 
+ARBITRE_T22 = f'{NORAH}/rounds/T22/X/ARBITRE_2.md'
+
+
+def cas_reels(P):
+    """T22 (ARBITRE_2, décision 2) : montants à centimes relevés par l'arbitre dans la liste réelle (lecture REST du 10/12, 04 h 28) ;
+    rounds/T17/data les a arrondis. Une valeur du json n'est remplacée que si elle est l'arrondi de la valeur relevée. Rien n'est écrit ici."""
+    if not os.path.exists(ARBITRE_T22):
+        return P
+    t = open(ARBITRE_T22, encoding='utf-8').read()
+    par = {p['id']: p for p in P}
+    for m in re.finditer(r'^\| \d+ \| (\d{6}) \| [^|]+\| [^|]+\|([^|]+)\|([^|]+)\|([^|]+)\|([^|]+)\|', t, re.M):
+        p = par.get(m.group(1))
+        for c, v in zip(('budget', 'revised', 'engaged', 'invoiced'), m.groups()[1:]):
+            v = v.strip()
+            if p and re.fullmatch(r'\d+(\.\d+)?', v) and p[c] is not None and round(float(v)) == p[c]:
+                p[c] = float(v)
+    return P
+
+
 def references():
     """Totaux de référence lus dans les consignes (jamais écrits dans ce script) : {nom: valeur}."""
     t17 = re.sub(r'\s+', ' ', open(f'{NORAH}/rounds/T17/CONSIGNE.md', encoding='utf-8').read())
@@ -234,6 +256,11 @@ def references():
     m = re.search(rf'écart \+{nb} € sur (\d+), engagement ([\d,]+) % sur (\d+), facturation ([\d,]+) % sur (\d+) ; A (\d+), B (\d+), C (\d+), D (\d+)', t21)
     g = m.groups()
     ref.update(ecart=n(g[0]), nEcart=n(g[1]), tEng=n(g[2]), nEng=n(g[3]), tFact=n(g[4]), nFact=n(g[5]), A=n(g[6]), B=n(g[7]), C=n(g[8]), D=n(g[9]))
+    # T22 : décision de l'arbitre (point C de référence avec les centimes réels)
+    if os.path.exists(ARBITRE_T22):
+        m = re.search(r'point C de référence = (\d+)', open(ARBITRE_T22, encoding='utf-8').read())
+        if m:
+            ref['C'] = float(m.group(1))
     return ref
 
 
@@ -550,7 +577,7 @@ def interprete():
 
 def donnees():
     """Données réelles (rounds/T17/data) mises sous la forme des listes SharePoint (noms affichés) ; ce qui n'y est pas est dit."""
-    P = json.load(open(f'{DATA}/projets_actifs.json', encoding='utf-8'))
+    P = cas_reels(json.load(open(f'{DATA}/projets_actifs.json', encoding='utf-8')))
     D = json.load(open(f'{DATA}/dates_projets.json', encoding='utf-8'))
     S = json.load(open(f'{DATA}/suivi_au.json', encoding='utf-8'))
     d = lambda x: datetime.strptime(x, '%Y-%m-%d') if x else None  # noqa: E731
@@ -685,7 +712,7 @@ def pct(x):
 
 def calcul_python():
     """R1 à R6, bases, décomposition de l'écart, points A à D, fraîcheur : en Python, sur rounds/T17/data, sans aucune formule de MIHA."""
-    P = json.load(open(f'{DATA}/projets_actifs.json', encoding='utf-8'))
+    P = cas_reels(json.load(open(f'{DATA}/projets_actifs.json', encoding='utf-8')))
     S = json.load(open(f'{DATA}/suivi_au.json', encoding='utf-8'))
     num = lambda x: x is not None  # noqa: E731
     py = {'N': len(P)}
@@ -754,10 +781,13 @@ def simulation(G, I):
     doit(abs(M.f(f'ProjHausse({EC}) + ProjBaisse({EC})') - py['ecart']) < 0.5, 'hausses + baisses = écart net')
     # en-tête : fraîcheur (arbitrage 10, 14)
     d, a, plus, aucun = ex['suivi']
-    attendu = f'suivi budgétaire au {d} · {a + plus}/{py["N"]} suivis'                # le même que B (arbitrage 2, décision 3)
+    S_ = json.load(open(f'{DATA}/suivi_au.json', encoding='utf-8'))
+    d_min = datetime.strptime(min(S_[p['id']] for p in ex['P'] if S_.get(p['id'])), '%Y-%m-%d').strftime('%d/%m/%Y')
+    plage = f'au {d}' if d_min == d else f'du {d_min} au {d}'
+    attendu = f'suivi budgétaire {plage} pour {a + plus}/{py["N"]} projets'          # le même que B (arbitrage 2, décision 3) ; T22 : F6, TOP R5
     doit(M.txt('prj_lblSous') == attendu, f'sous-titre : {M.txt("prj_lblSous")}')
     detail = f'suivi budgétaire au {d} pour {a} projets, plus ancien pour {plus}, aucun pour {aucun} · aucune mise à jour dans MIHA'
-    doit(M.f(f'ProjFraicheurDetail({EC})') == detail and M.txt('prj_lblSous') in attendu, 'fraîcheur : détail au survol')
+    doit(M.f(f'ProjFraicheurDetail({EC})') == detail, 'fraîcheur : détail au survol')
     doit(M.txt('prj_lblLu') == 'Liste lue le 09/12/2026 à 23:40', M.txt('prj_lblLu'))
     # panneau Total HELORA : ordre, points, montants et leurs bases
     doit(M.txt('prj_lblTabPied') == "A 1 : un projet de l'hôpital au point A · M€ TVAC arrondis, exact au survol", f'légende : {M.txt("prj_lblTabPied")}')
@@ -840,6 +870,8 @@ def simulation(G, I):
     # vue 000021
     r21 = next(r for r in li if r.get('Num') == '000021')
     M.clic('prj_btnLiLigne', r21)
+    doit(M.rt.loc.get('locOnglet') == 'dates', 'T22 : liste → « Dates et suivi » (ARBITRE_2, décision 3)')
+    M.rt.loc['locOnglet'] = 'journal'
     vue = [M.txt('prj_lblVuNum'), M.txt('prj_lblVuInt'), M.txt('prj_lblVuRap'), M.txt('prj_lblVuRang'), M.txt('prj_lblVuRetour')]
     doit('51,0 %' in vue[2] and '30,9 %' in vue[2] and 'non calculable' in vue[2], f'vue 000021 : {vue[2]}')
     doit(not M.vis('prj_galJournal') and M.vis('prj_lblJoVide') and M.txt('prj_lblJoVide') == 'Aucune modification enregistrée dans MIHA pour ce projet.',
@@ -992,13 +1024,13 @@ def maj(G, I):
     M.tape('pmj_txtEngage', '600 000')                             # valeur d'essai
     M.tape('pmj_txtFacture', 'vide')                               # effacement explicite
     doit(M.txt('pmj_lblRes') == '2 changements · 2 lignes de journal' and M.txt('pmj_lblManque') == 'Prêt à enregistrer.' and
-         M.txt('pmj_lblSavoir').startswith('À savoir : 1 valeur effacée (Facturé) : non renseigné, jamais 0 €'), M.txt('pmj_lblManque') + ' | ' + M.txt('pmj_lblSavoir'))
+         M.txt('pmj_lblSavoir').startswith('À savoir, sans blocage : 1 valeur effacée (Facturé) : non renseigné, jamais 0 €'), M.txt('pmj_lblManque') + ' | ' + M.txt('pmj_lblSavoir'))
     # T22 : « Prêt à enregistrer » en vert, seul ; « À savoir » à part, neutre ; points d'attention après enregistrement dits (pas « seront recalculés »)
     pal = M.rt.glob['gPal']
     M.rt.loc['locMajMsg'] = ''                                    # le refus simulé plus haut (bouton grisé à l'écran) a laissé son compte rendu
     doit(M.p('pmj_lblManque', 'Color') == pal['Succes'] and M.p('pmj_lblSavoir', 'Color') == pal['Encre2'] and M.vis('pmj_lblSavoir'),
          'T22 : « Prêt à enregistrer » en vert, « À savoir » à part, neutre')
-    doit('points d\'attention après enregistrement : ' in M.txt('pmj_lblSavoir') and 'seront recalculés' not in M.txt('pmj_lblSavoir'), M.txt('pmj_lblSavoir'))
+    doit('enregistrement : point' not in M.txt('pmj_lblSavoir') and 'seront recalculés' not in M.txt('pmj_lblSavoir'), M.txt('pmj_lblSavoir'))
     # F22 : pièce reprise du dernier suivi : dite avant d'enregistrer ; retirée dès que le fichier change
     M.clic('pmj_btnRepris')
     sj = M.f('Text(LookUp(colProj, Num = "000021").SuiviAu, "dd/mm/yyyy")')
@@ -1522,7 +1554,7 @@ def integration_b(G, I):
         Gb2 = dict(Gb, ecr=dict(Gb['ecr'], **{n: ecr[n] for n in eb}))
         sa = Monde(Gb2, I, ecrans=eb).ouvre('Scr_Projets').txt('prj_lblSous')
         sb = {n: Monde(Gb2, I, ecrans=eb).ouvre(n).txt(f'{pre}_lblSous') for n, pre in zip(eb, ('pla', 'atl', 'fil')) if f'{pre}_lblSous' in ecr[n]}
-        doit(sa.startswith('suivi budgétaire au ') and sb and all(v == sa for v in sb.values()),
+        doit(sa.startswith('suivi budgétaire ') and sb and all(v == sa for v in sb.values()),
              f'A + B : sous-titre commun : A « {sa} » ; B {sb}')
         G['sous_commun'] = (sa, sorted(sb))
     except Exception as e:  # noqa: BLE001
@@ -1542,7 +1574,7 @@ def integration_b(G, I):
 def t22(G, I):
     """T22, table ronde 1 : remarques communes des six personas (rounds/T22/R_*.md) traitées par A. Valeurs d'essai, jamais en maquette."""
     nb = lambda x: x.replace('\xa0', ' ') if isinstance(x, str) else x  # noqa: E731
-    P = json.load(open(f'{DATA}/projets_actifs.json', encoding='utf-8'))
+    P = cas_reels(json.load(open(f'{DATA}/projets_actifs.json', encoding='utf-8')))
     S = json.load(open(f'{DATA}/suivi_au.json', encoding='utf-8'))
     sans = lambda t: ''.join({'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e', 'à': 'a', 'â': 'a', 'î': 'i', 'ï': 'i', 'ô': 'o', 'û': 'u', 'ù': 'u', 'ç': 'c'}.get(ch, ch)
                                for ch in t.lower())  # noqa: E731
@@ -1551,7 +1583,7 @@ def t22(G, I):
     doit(nb(M.f('ProjEurExact(1234.56)')) == '1 234,56 €' and nb(M.f('ProjEurExact(1167650)')) == '1 167 650 €' and
          nb(M.f('ProjValJournal("Estimation revue TVAC", "1234.56")')) == '1 234,56 €' and nb(M.f('ProjEurExact(Blank())')) == 'non renseigné',
          'T22 : montant exact (centimes gardés)')
-    err = {('-5', 'montant'): 'montant négatif refusé', ('abc', 'montant'): 'montant attendu en euros, par exemple 1 167 650 ou 1167650,50',
+    err = {('-5', 'montant'): 'montant négatif refusé : saisissez le nouveau cumul', ('abc', 'montant'): 'montant attendu en euros, par exemple 1 167 650 ou 1167650,50',
            ('1 234,56', 'montant'): '', ('vide', 'montant'): '', ('31/02/2026', 'date'): "le 31/02/2026 n'existe pas",
            ('2026-02-01', 'date'): 'date attendue jj/mm/aaaa', ('01/01/2027', 'date'): ''}
     for (t, typ), att in err.items():
@@ -1592,7 +1624,7 @@ def t22(G, I):
     chj = [p for p in P if p['site'] == 'CHJ']
     n_s = sum(1 for p in chj if S.get(p['id']))
     st = M.txt('prj_lblSous')
-    doit(st == nb(M.f('ProjFraicheur(Filter(colProj, ProjEnCours(Phase) && Site = "CHJ"))')) and st.endswith(f' · {n_s}/{len(chj)} suivis'), f'T22 : sous-titre de Jolimont : {st}')
+    doit(st == nb(M.f('ProjFraicheur(Filter(colProj, ProjEnCours(Phase) && Site = "CHJ"))')) and st.endswith(f' pour {n_s}/{len(chj)} projets'), f'T22 : sous-titre de Jolimont : {st}')
     # --- projet ouvert : les marqueurs de l'hôpital restent ; « projet ouvert » sur la ligne du dessous
     M = Monde(G, I).ouvre('Scr_Projets', locProjet='000021')
     r = M.ligne('prj_galTab', Code='CHJ')
@@ -1610,7 +1642,7 @@ def t22(G, I):
     l210 = next(l for l in M.lp.lignes if l['Title'] == '000210')
     l210['Fin'] = datetime(2026, 1, 1)                             # valeur d'essai : fin avant le début (01/06/2026)
     M.rt.eval(M.pfx.analyse('ProjetsCharger(true)'), M.pfx.Ctx(M.rt, comport=True))
-    doit(M.f('CountIf(Filter(colProj, ProjEnCours(Phase)), ProjRegle("C", ThisRecord))') == 3 and
+    doit(M.f('CountIf(Filter(colProj, ProjEnCours(Phase)), ProjRegle("C", ThisRecord))') == references()['C'] + 1 and
          M.f('ProjDatesKo(LookUp(colProj, Num = "000210"))') is True and
          M.f('ProjRegleMotif("C", LookUp(colProj, Num = "000210"))') == 'fin 01/01/2026 avant le début 01/06/2026', 'T22 : fin avant le début : point C')
     M.rt.loc.update({'locProjet': '000210', 'locOnglet': 'dates'})
@@ -1656,17 +1688,25 @@ def t22(G, I):
     M.tape('pmj_txtEvt', '31/02/2026')
     t = M.txt('pmj_lblManque')
     doit(M.txt('pmj_lblRes') == '3 saisies à corriger' and t.startswith('À corriger : Budget TVAC : montant attendu en euros') and
-         'Estimation revue : montant négatif refusé' in t and "Date de l'événement : le 31/02/2026 n'existe pas" in t and
+         'Estimation revue : montant négatif refusé : saisissez le nouveau cumul' in t and "Date de l'événement : le 31/02/2026 n'existe pas" in t and
          t.endswith('À compléter : motif.') and 'au moins un changement' not in t and 'illisible' not in t, f'T22 : C07 : {M.txt("pmj_lblRes")} | {t}')
     # --- constat avant d'enregistrer : estimation à 0,1 % du budget, points d'attention après enregistrement (sans seuil ajouté)
     M = form('000021')
     M.clic('pmj_btnNat', M.ligne('pmj_galNat', Nom='Révision de montant'))
     M.tape('pmj_txtEstim', '1 234,56')
     sv = M.txt('pmj_lblSavoir')
-    doit('après enregistrement : estimation revue 1 234,56 € pour 1 167 650 € de budget, écart −1 166 415 € · −99,9 %' in sv and
-         "points d'attention après enregistrement : aucun (inchangés)" in sv, f'T22 : constat : {sv}')
+    doit(sv == 'À savoir, sans blocage : estimation 1 234,56 € pour 1 167 650 € de budget (écart −1 166 415,44 € · −99,9 %).' and
+         M.p('pmj_lblSavoir', 'Color') == M.rt.glob['gPal']['Encre2'], f'T22 : constat : {sv}')
     M.tape('pmj_txtEstim', '2 000 000')
-    doit("points d'attention après enregistrement : B (avant : aucun)" in M.txt('pmj_lblSavoir'), M.txt('pmj_lblSavoir'))
+    pbs = [x for x in tient(M, 'Scr_ProjMaj') if 'pmj_lblSavoir' in x]
+    doit(not pbs, f'T22 : « À savoir » tient dans son cadre : {pbs}')
+    doit(M.txt('pmj_lblSavoir').endswith('après enregistrement : point B (estimation 2 000 000 € pour 1 167 650 € de budget).') and
+         M.p('pmj_lblSavoir', 'Color') == M.rt.glob['gPal']['Alerte'], f'T22 : point d\'attention nouveau, dit avec son motif, en alerte : {M.txt("pmj_lblSavoir")}')
+    # repli D12 : sans l'étiquette des points (Text ="" si Studio refuse le Patch), le constat et Enregistrer restent
+    M.rt.ctls['pmj_lblCalcPoints'].props['Text'] = '=""'
+    doit(M.txt('pmj_lblSavoir').startswith('À savoir, sans blocage : estimation 2 000 000 €') and 'point B' not in M.txt('pmj_lblSavoir') and
+         M.txt('pmj_lblManque') == 'Prêt à enregistrer.', 'T22 : repli D12')
+    M.rt.ctls['pmj_lblCalcPoints'].props['Text'] = '=' + G['A'].POINTS
     # --- centimes : la valeur exacte au journal (format brut unique) et à l'écran du journal ; euros entiers dans la vue, exact au survol
     M.tape('pmj_txtEstim', '1 234,56')
     M.clic('pmj_btnEnregistrer')
@@ -1677,11 +1717,56 @@ def t22(G, I):
     ent = [r for r in M.items('prj_galJournal') if r['Entete'] and not r['Fictif']]
     doit(ent and M.txt('prj_lblJoEnt2', ent[0]).endswith(' · événement du 10/12/2026'), f'T22 : date de l\'événement au journal : {M.txt("prj_lblJoEnt2", ent[0]) if ent else ent}')
     re_ = M.ligne('prj_galVuMont', Lib='Estimation revue')
-    doit(M.txt('prj_lblVuMV', re_) == '1 235 €' and nb(M.p('prj_lblVuMV', 'Tooltip', re_)) == 'Estimation revue : 1 234,56 €', 'T22 : vue en euros, exact au survol')
+    doit(M.txt('prj_lblVuMV', re_) == '1 234,56 €' and nb(M.p('prj_lblVuMV', 'Tooltip', re_)) == 'Estimation revue : 1 234,56 €', 'T22 : vue au centime (F8)')
     # --- ordre de tabulation : lecture du formulaire, le motif après les champs, puis Annuler et Enregistrer
     ti = {n: int(float(str(M.rt.ctls[f'pmj_{n}'].props['TabIndex']).lstrip('='))) for n in ('galNat', 'txtEvt', 'txtBudget', 'txtFin', 'txtMotif', 'btnAnnuler', 'btnEnregistrer')}
     doit(ti['galNat'] < ti['txtEvt'] < ti['txtBudget'] < ti['txtFin'] < ti['txtMotif'] < ti['btnAnnuler'] < ti['btnEnregistrer'] and ti['galNat'] >= 1,
          f'T22 : ordre de tabulation {ti}')
+    # tour 2 : une seule règle pour l'onglet ouvert (ProjOnglet) ; « Poser les dates » (nature passée par Navigate, posée dans OnVisible)
+    M = Monde(G, I).ouvre('Scr_Projets')
+    M.clic('prj_btnGrA', M.ligne('prj_galRegles', Lettre='D'))
+    M.clic('prj_btnLiLigne', next(r for r in M.items('prj_galListe') if not r['Entete']))
+    o2 = M.rt.loc.get('locOnglet')
+    M.tape('prj_txtAller', '151')
+    M.rt.execute(M.rt.ctls['prj_txtAller'], 'OnChange')
+    msg = M.txt('prj_lblVuMsg')
+    doit((o2, M.rt.loc.get('locOnglet')) == ('dates', 'dates') and msg.startswith('Projet ouvert dans Jolimont : le tableau et les autres vues suivent cet hôpital'),
+         f'T22 : onglet ouvert : point D {o2}, recherche {M.rt.loc.get("locOnglet")} ; message {msg[:60]}')
+    M = Monde(G, I)
+    M.rt.ouvre('Scr_ProjMaj', {'locMajProjet': '000021', 'locMajMode': 'maj', 'locMajRetour': 'planning', 'locMajNatureInit': 'Dates du projet'})
+    ok1 = M.rt.loc.get('locMajNature') == 'Dates du projet' and M.rt.loc.get('locMajNatureInit') == ''
+    M.rt.ouvre('Scr_Projets', {})
+    M.rt.ouvre('Scr_ProjMaj', {'locMajProjet': '000021', 'locMajMode': 'maj', 'locMajRetour': ''})
+    doit(ok1 and M.rt.loc.get('locMajNature') == '' and 'locMajNatureInit: "Dates du projet"' in G['A'].poser_dates('ThisItem.Num', 'planning'),
+         'T22 : « Poser les dates » : nature passée par Navigate, oubliée ensuite')
+    # --- tour 2 (avis F, D et ARBITRE_2)
+    M = Monde(G, I).ouvre('Scr_Projets')
+    doit(nb(M.f('ProjRegleMotif("C", LookUp(colProj, Num = "000121"))')) == 'facturé 6 740,31 € > engagé 6 740,30 €' and
+         nb(M.f('ProjEcartTexte(2382169.45, 2291667)')) == '+90 502,45 € · +3,9 %' and nb(M.f('ProjEcartTexte(1167650, 1167650)')) == '0 € · 0,0 %',
+         'T22 : motifs et écarts au centime (ARBITRE_2, décision 1 ; 000121 réel)')
+    rb = next(r for r in M.items('prj_galMontants') if r['Lib'] == 'Budget TVAC')
+    doit(M.txt('prj_lblGrMR1', rb) == f'sur {references()["nBudget"]:.0f} des {references()["N"]:.0f} projets · {references()["N"] - references()["nBudget"]:.0f} sans budget',
+         f'T22 : couverture du budget en clair (F7, D1) : {M.txt("prj_lblGrMR1", rb)}')
+    doit(nb(M.f('ProjRegleTexte("B")')) == 'estimation revue > budget + 10 %, seuil par défaut', 'T22 : seuil par défaut (F9, D4)')
+    _, _, _, prm = donnees()
+    for x in prm:
+        if x['Title'] == 'Projets.SeuilEstimation':
+            x['Valeur'], x['Modifié'], x['Modifié par'] = '0.5', datetime(2026, 12, 10, 4, 0), {'DisplayName': 'compte d\'essai', 'Email': ''}
+    M5 = Monde(G, I, params=prm).ouvre('Scr_Projets')
+    doit(nb(M5.f('ProjRegleTexte("B")')) == "estimation revue > budget + 50 %, seuil modifié le 10/12/2026 par compte d'essai, défaut 10 %",
+         'T22 : seuil modifié, date et auteur (F9, D4)')
+    # F1 : le pied du journal ne compte pas une ligne dont le projet n'est pas lu (projet « Essai » ou supprimé)
+    j0 = dict(M.rt.cols['colProjJournal'][0], Fictif=False, ProjetId=-1.0, MiseAJour='essai-hors-liste')
+    M.rt.cols['colProjJournal'].append(j0)
+    doit(M.txt('prj_lblGrPied').startswith('Aucune modification enregistrée dans MIHA'), f'T22 : pied du journal (F1) : {M.txt("prj_lblGrPied")[:60]}')
+    M.rt.cols['colProjJournal'].pop()
+    # D2 : points de la portée dans le sous-titre de la liste ; D14 : dépôt « bientôt »
+    M.clic('prj_btnTab', M.ligne('prj_galTab', Code='CHJ'))
+    doit(M.txt('prj_lblLiSous').endswith(' · points B 5 · D 4') and M.txt('prj_lblTabMarq', M.ligne('prj_galTab', Code='CHJ')) == 'B 5 · D 4', M.txt('prj_lblLiSous'))
+    M.ouvre('Scr_Projets', locProjet='000021')
+    doit(M.txt('prj_lblVuDepot') == 'Justificatif · bientôt', 'T22 : dépôt « bientôt » (D14, F11)')
+    # « Aller à » depuis la mise à jour : l'hôpital posé est dit (D5)
+    doit('Projet ouvert dans Kennedy' in str(M2.rt.navs[-1][1].get('locMsg')) if M2.rt.navs else False, 'T22 : hôpital posé par la recherche, dit (D5)')
     # barre des vues : survol et appui translucides sur les quatre surfaces (C13, constat de B : le survol opaque masquait l'onglet actif)
     M = Monde(G, I).ouvre('Scr_Projets')
     doit(all('RGBA(' in M.rt.ctls[f'prj_btnVue{i}'].props['HoverFill'] and 'RGBA(' in M.rt.ctls[f'prj_btnVue{i}'].props['PressedFill'] for i in range(4)),

@@ -1,0 +1,34 @@
+0. base : chaîne tools/miha_t21.py relue (20 écrans et App.Formulas en, fr) identique à v10/
+1. couche A : rounds/T23/C/bouchons/t23_a_bouchon.py  (BOUCHON de C : A n'a pas livré t23_a.py)
+   écran B  : rounds/T23/C/bouchons/t23_b_bouchon.py  (BOUCHON de C : B n'a pas livré t23_b.py)
+   21 écrans, YAML valides ; nouveaux : Scr_LocauxTB ; changés depuis v10 : Scr_Coupe, Scr_Pole ; 216 formules d'écran nouvelles ou modifiées et 9 + 0 formules d'App.Formulas (A + B) : fxcheck et FR
+2. verif_studio_v2 : 0 écart(s) nouveau(x) ; 0 hérité(s) de v10 (non comptés) ; 2 écart(s) de v10 corrigé(s) par C
+     corrigé : cou_galEtages : rectangle de ligne cou_btnEtageB sous 8 décor(s) (cou_rectEtageBarreB, cou_lblEtageCodeB, cou_lblEtageHB…)
+     corrigé : cou_galEtages : rectangle de ligne cou_btnEtage sous 4 décor(s) (cou_rectEtageBarre, cou_lblEtageCode, cou_lblEtageH…)
+3. noms : 2538 contrôles uniques dans 21 écrans ; préfixe ltb_ seulement dans Scr_LocauxTB
+4. contrat : 13 noms (CONTRAT (dict) de t23_a_bouchon.py) ; B en emploie 9 : LocCalcEtat, LocCharger, LocNb, LocStatut, colLocBloc, colLocSite, gLocEtat, gLocGroupe, gLocLu
+  ÉCHEC [B] : entrée dans le rail : aucun écran (hors Scr_Pole) ne mène à Scr_LocauxTB
+5. navigation : cibles existantes ; entrées vers Scr_LocauxTB depuis ['Scr_Pole']
+6. lenteur : aucune ForAll(Sequence(CountRows…)) ni Index dans les Items ni source dans une galerie ; 0 calcul(s) par ligne signalés
+7. en dur : aucun total du relevé ni date du calcul dans les formules de A et B
+  avertissement [A] : noms affichés lus par A sans relevé dans le dépôt (à relever dans Studio) : ['Amiante Oui', 'Amiante renseigné', 'Produits dangereux Oui', 'Produits dangereux renseigné', 'RX Oui', 'RX renseigné']
+8. simulation : rounds/T23/data/bu_par_bloc.txt : 114 blocs, 402 lignes BU, 10419 locaux (en-tête : 402 lignes, 10419 locaux)
+   pendant la lecture : état 'lecture' ; voile gCharge oui ; 5 textes visibles, aucun total ; « Lecture des totaux des Business Units… »
+   premier  : 1 lecture, groupe, 24 sites et 114 blocs identiques au fichier
+   moities  : 1 lecture, groupe, 24 sites et 114 blocs identiques au fichier
+   dernier  : 1 lecture, groupe, 24 sites et 114 blocs identiques au fichier
+   calcul absent            : état 'pret', calcul 'jamais' ; statut « Totaux jamais calculés · Aucune ligne des Business Units ne porte de date de calcul : le flux de nuit n'a enco »
+   calcul ancien            : état 'pret', calcul 'manque' ; statut « Totaux calculés le 08/12/2026 à 00:00 · Le calcul de la nuit n'a pas eu lieu : chiffres du 08/12/2026 à 00:00. »
+   dates mêlées             : état 'pret', calcul 'ecart' ; statut « Totaux calculés le 10/12/2026 à 00:00 · Étages calculés à des dates différentes : du 09/12/2026 à 00:00 au 10/ »
+   bord de minuit (flux)    : état 'pret', calcul 'ok' ; statut « Totaux calculés le 09/12/2026 à 00:00 »
+   3 étages sans date       : état 'pret', calcul 'ok' ; statut « Totaux calculés le 10/12/2026 à 00:00 · 3 étages sans date de calcul. »
+   bloc KEN/D sans date     : état 'pret', calcul 'ok' ; statut « Totaux calculés le 10/12/2026 à 00:00 · 10 étages sans date de calcul. »
+   date lue en UTC (23:00)  : état 'pret', calcul 'ok' ; statut « Totaux calculés le 09/12/2026 à 23:00 »
+   liste illisible          : état 'erreur' ; statut « Les Business Units n'ont pas pu être lues : Erreur réseau (simulée) Aucun total affiché. »
+   relecture en échec       : état 'erreur' ; anciens chiffres retirés ; statut « Les Business Units n'ont pas pu être lues : Délai dépassé (simulé) Aucun total affiché. »
+   colonne absente          : état 'erreur' ; « La colonne « Locaux RF » n'existe pas dans la source »
+   lecture tronquée         : état 'erreur' ; « les Business Units ont renvoyé 402 lignes, la limite de lecture de l'appli : lecture peut- »
+   mesure simulée : traces 2 ; mesure = None ; deuxième ouverture à +2 min : 0 relecture(s) ; à +15 min : 1 relecture(s)
+
+Résumé : B 1 ; 1 avertissement(s) ; bouchon A ; bouchon B
+Résultat : ÉCHEC (1)

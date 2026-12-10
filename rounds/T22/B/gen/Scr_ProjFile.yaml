@@ -3,7 +3,8 @@ Screens:
     Properties:
       Fill: =gPal.Fond
       OnVisible: |-
-        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); ProjetsCharger(false); Set(gProj, Patch(gProj, {Vue: "file"})); UpdateContext({locFilPerim: false}); If(IsBlank(LookUp(FilOnglets, Cle = locFilOnglet)), UpdateContext({locFilOnglet: "budget"})); FilCharger()
+        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); ProjetsCharger(false); Set(gProj, Patch(gProj, {Vue: "file"})); UpdateContext({locFilPerim: false}); If(IsBlank(LookUp(FilOnglets, Cle = locFilOnglet)), UpdateContext({locFilOnglet: "budget"})); UpdateContext({locFilEcarts: locFilEcarts = true}); FilCharger()
+      OnHidden: =Clear(colProjRech)
     Children:
       - fil_lblTitre:
           Control: Label@2.5.1
@@ -937,7 +938,7 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
-              =UpdateContext({locFilOnglet: "budget"})
+              =UpdateContext({locFilOnglet: "budget", locFilEcarts: false})
             AccessibleLabel: |-
               ="File " & "Budget à encoder" & " : " & Substitute(If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & CountIf(Filter(colFil, (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || Switch(gProj.Regle, "A", RA, "B", RB, "C", RC, "D", RD, false))), IsBlank(Budget))), "n. c.", "non calculé") & If(Coalesce(locFilOnglet, "budget") = "budget", ", affichée", "")
             TabIndex: =0
@@ -1009,7 +1010,7 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
-              =UpdateContext({locFilOnglet: "suivi"})
+              =UpdateContext({locFilOnglet: "suivi", locFilEcarts: false})
             AccessibleLabel: |-
               ="File " & "Aucun suivi" & " : " & Substitute(If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & CountIf(Filter(colFil, (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || Switch(gProj.Regle, "A", RA, "B", RB, "C", RC, "D", RD, false))), IsBlank(SuiviAu))), "n. c.", "non calculé") & If(Coalesce(locFilOnglet, "budget") = "suivi", ", affichée", "")
             TabIndex: =0
@@ -1081,7 +1082,7 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
-              =UpdateContext({locFilOnglet: "depasse"})
+              =UpdateContext({locFilOnglet: "depasse", locFilEcarts: false})
             AccessibleLabel: |-
               ="File " & "A · " & ProjRegleTitre("A") & " : " & Substitute(If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & If(ProjRegleOk("A"), "" & CountIf(Filter(colFil, (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || Switch(gProj.Regle, "A", RA, "B", RB, "C", RC, "D", RD, false))), RA), "n. c.")), "n. c.", "non calculé") & If(Coalesce(locFilOnglet, "budget") = "depasse", ", affichée", "")
             TabIndex: =0
@@ -1153,7 +1154,7 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
-              =UpdateContext({locFilOnglet: "ecart"})
+              =UpdateContext({locFilOnglet: "ecart", locFilEcarts: false})
             AccessibleLabel: |-
               ="File " & "B · " & ProjRegleTitre("B") & " : " & Substitute(If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & If(ProjRegleOk("B"), "" & CountIf(Filter(colFil, (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || Switch(gProj.Regle, "A", RA, "B", RB, "C", RC, "D", RD, false))), RB), "n. c.")), "n. c.", "non calculé") & If(Coalesce(locFilOnglet, "budget") = "ecart", ", affichée", "")
             TabIndex: =0
@@ -1225,7 +1226,7 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
-              =UpdateContext({locFilOnglet: "verifier"})
+              =UpdateContext({locFilOnglet: "verifier", locFilEcarts: false})
             AccessibleLabel: |-
               ="File " & "C · " & ProjRegleTitre("C") & " : " & Substitute(If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & If(ProjRegleOk("C"), "" & CountIf(Filter(colFil, (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || Switch(gProj.Regle, "A", RA, "B", RB, "C", RC, "D", RD, false))), RC), "n. c.")), "n. c.", "non calculé") & If(Coalesce(locFilOnglet, "budget") = "verifier", ", affichée", "")
             TabIndex: =0
@@ -1297,7 +1298,7 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
-              =UpdateContext({locFilOnglet: "sansmontant"})
+              =UpdateContext({locFilOnglet: "sansmontant", locFilEcarts: false})
             AccessibleLabel: |-
               ="File " & "D · " & ProjRegleTitre("D") & " : " & Substitute(If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & If(ProjRegleOk("D"), "" & CountIf(Filter(colFil, (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || Switch(gProj.Regle, "A", RA, "B", RB, "C", RC, "D", RD, false))), RD), "n. c.")), "n. c.", "non calculé") & If(Coalesce(locFilOnglet, "budget") = "sansmontant", ", affichée", "")
             TabIndex: =0
@@ -1369,7 +1370,7 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
-              =UpdateContext({locFilOnglet: "dates"})
+              =UpdateContext({locFilOnglet: "dates", locFilEcarts: false})
             AccessibleLabel: |-
               ="File " & "Sans dates" & " : " & Substitute(If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & CountIf(Filter(colFil, (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || Switch(gProj.Regle, "A", RA, "B", RB, "C", RC, "D", RD, false))), IsBlank(Debut))), "n. c.", "non calculé") & If(Coalesce(locFilOnglet, "budget") = "dates", ", affichée", "")
             TabIndex: =0
@@ -1441,7 +1442,7 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
-              =UpdateContext({locFilOnglet: "fm"})
+              =UpdateContext({locFilOnglet: "fm", locFilEcarts: false})
             AccessibleLabel: |-
               ="File " & "FM provisoire" & " : " & Substitute(If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & CountIf(Filter(colFil, (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || Switch(gProj.Regle, "A", RA, "B", RB, "C", RC, "D", RD, false))), Fp)), "n. c.", "non calculé") & If(Coalesce(locFilOnglet, "budget") = "fm", ", affichée", "")
             TabIndex: =0
@@ -1513,7 +1514,7 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
-              =UpdateContext({locFilOnglet: "tous"})
+              =UpdateContext({locFilOnglet: "tous", locFilEcarts: false})
             AccessibleLabel: |-
               ="File " & "Tous" & " : " & Substitute(If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & CountIf(Filter(colFil, (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || Switch(gProj.Regle, "A", RA, "B", RB, "C", RC, "D", RD, false))), true)), "n. c.", "non calculé") & If(Coalesce(locFilOnglet, "budget") = "tous", ", affichée", "")
             TabIndex: =0
@@ -1526,21 +1527,61 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "Point d'attention " & gProj.Regle & " non calculé : son réglage est illisible ou absent dans « MIHA - Paramètres ». Aucun projet n'est listé à sa place ; retirez le filtre, ou demandez à un administrateur de corriger le réglage.", Switch(Coalesce(locFilOnglet, "budget"), "budget", With({n: CountIf(Filter(colFil, (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || Switch(gProj.Regle, "A", RA, "B", RB, "C", RC, "D", RD, false))), IsBlank(Budget)), e: CountIf(Filter(colFil, (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || Switch(gProj.Regle, "A", RA, "B", RB, "C", RC, "D", RD, false))), IsBlank(Budget) && !IsBlank(Estim)), z: Filter(Filter(colFil, (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || Switch(gProj.Regle, "A", RA, "B", RB, "C", RC, "D", RD, false))), !IsBlank(Budget) && Budget = 0 && !IsBlank(Estim))}, "Budget TVAC non renseigné : " & PlaPluriel(n, "projet", "projets") & " ; les " & e & " qui ont une estimation revue en tête, de la plus forte à la plus faible" & If(IsEmpty(z), ".", " · budget à 0 € avec une estimation : " & Concat(z, Num, ", ") & " (point C).")), "depasse", If(ProjRegleOk("A"), "Point d'attention A · " & ProjRegleTitre("A") & " : " & ProjRegleTexte("A") & " · tri : écart engagé − budget, du plus fort au plus faible.", "Point d'attention A non calculé : son réglage est illisible ou absent dans « MIHA - Paramètres ». Aucun projet n'est listé à sa place."), "ecart", If(ProjRegleOk("B"), "Point d'attention B · " & ProjRegleTitre("B") & " : " & ProjRegleTexte("B") & " · " & CountIf(Filter(colFil, (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || Switch(gProj.Regle, "A", RA, "B", RB, "C", RC, "D", RD, false))), RB) & " des " & CountIf(Filter(colFil, (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || Switch(gProj.Regle, "A", RA, "B", RB, "C", RC, "D", RD, false))), !IsBlank(Estim) && !IsBlank(Budget) && Budget > 0) & " écarts calculables" & " · tri : écart estimation − budget, du plus fort au plus faible.", "Point d'attention B non calculé : son réglage est illisible ou absent dans « MIHA - Paramètres ». Aucun projet n'est listé à sa place."), "verifier", If(ProjRegleOk("C"), "Point d'attention C · " & ProjRegleTitre("C") & " : " & ProjRegleTexte("C") & " · tri : montant en cause, du plus fort au plus faible.", "Point d'attention C non calculé : son réglage est illisible ou absent dans « MIHA - Paramètres ». Aucun projet n'est listé à sa place."), "sansmontant", If(ProjRegleOk("D"), "Point d'attention D · " & ProjRegleTitre("D") & " : " & ProjRegleTexte("D") & " · tri : n°.", "Point d'attention D non calculé : son réglage est illisible ou absent dans « MIHA - Paramètres ». Aucun projet n'est listé à sa place."), LookUp(FilOnglets, Cle = Coalesce(locFilOnglet, "budget"), Aide)))
+              =If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "Point d'attention " & gProj.Regle & " non calculé : son réglage est illisible ou absent dans « MIHA - Paramètres ». Aucun projet n'est listé à sa place ; retirez le filtre, ou demandez à un administrateur de corriger le réglage.", Switch(Coalesce(locFilOnglet, "budget"), "budget", With({n: CountIf(Filter(colFil, (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || Switch(gProj.Regle, "A", RA, "B", RB, "C", RC, "D", RD, false))), IsBlank(Budget)), e: CountIf(Filter(colFil, (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || Switch(gProj.Regle, "A", RA, "B", RB, "C", RC, "D", RD, false))), IsBlank(Budget) && !IsBlank(Estim)), z: Filter(Filter(colFil, (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || Switch(gProj.Regle, "A", RA, "B", RB, "C", RC, "D", RD, false))), !IsBlank(Budget) && Budget = 0 && !IsBlank(Estim))}, "Budget TVAC non renseigné : " & PlaPluriel(n, "projet", "projets") & " ; les " & e & " qui ont une estimation revue en tête, de la plus forte à la plus faible" & If(IsEmpty(z), ".", " · budget à 0 € avec une estimation : " & Concat(z, Num, ", ") & " (point C).")), "depasse", If(ProjRegleOk("A"), "Point d'attention A · " & ProjRegleTitre("A") & " : " & ProjRegleTexte("A") & " · tri : écart engagé − budget, du plus fort au plus faible.", "Point d'attention A non calculé : son réglage est illisible ou absent dans « MIHA - Paramètres ». Aucun projet n'est listé à sa place."), "ecart", If(locFilEcarts, "Écarts calculables (estimation revue et budget > 0 € renseignés) : " & CountIf(Filter(colFil, (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || Switch(gProj.Regle, "A", RA, "B", RB, "C", RC, "D", RD, false))), Cmp) & ", hausses et baisses, de la plus forte hausse à la plus forte baisse" & If(ProjRegleOk("B"), " · dont " & CountIf(Filter(colFil, (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || Switch(gProj.Regle, "A", RA, "B", RB, "C", RC, "D", RD, false))), RB) & " au point B.", " · point B non calculé."), If(ProjRegleOk("B"), "Point d'attention B · " & ProjRegleTitre("B") & " : " & ProjRegleTexte("B") & " · tri : écart décroissant.", "Point d'attention B non calculé : son réglage est illisible ou absent dans « MIHA - Paramètres ». Aucun projet n'est listé à sa place.")), "verifier", If(ProjRegleOk("C"), "Point d'attention C · " & ProjRegleTitre("C") & " : " & ProjRegleTexte("C") & " · tri : montant en cause, du plus fort au plus faible.", "Point d'attention C non calculé : son réglage est illisible ou absent dans « MIHA - Paramètres ». Aucun projet n'est listé à sa place."), "sansmontant", If(ProjRegleOk("D"), "Point d'attention D · " & ProjRegleTitre("D") & " : " & ProjRegleTexte("D") & " · tri : n°.", "Point d'attention D non calculé : son réglage est illisible ou absent dans « MIHA - Paramètres ». Aucun projet n'est listé à sa place."), LookUp(FilOnglets, Cle = Coalesce(locFilOnglet, "budget"), Aide)))
             X: =88
             Y: =198
-            Width: =1262
+            Width: |-
+              =If(Coalesce(locFilOnglet, "budget") = "ecart", 1004, 1262)
             Height: =26
             Font: |-
               =Font.'Segoe UI'
             Size: =10
             Color: |-
-              =If(((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B"), "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false)), gPal.Danger, gPal.Encre2)
+              =If(((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B") && !locFilEcarts, "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false)), gPal.Danger, gPal.Encre2)
             PaddingLeft: =0
             Wrap: =false
             Live: =Live.Polite
             Visible: |-
               =gProjEtat = "pret"
+      - fil_lblEcarts:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(locFilEcarts, "Revenir au point B", "Voir les " & CountIf(Filter(colFil, (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || Switch(gProj.Regle, "A", RA, "B", RB, "C", RC, "D", RD, false))), Cmp) & " écarts calculables")
+            X: =1096
+            Y: =198
+            Width: =238
+            Height: =26
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            Underline: =true
+            Align: =Align.Right
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =gProjEtat = "pret" && Coalesce(locFilOnglet, "budget") = "ecart" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)))
+      - fil_btnEcarts:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1096
+            Y: =198
+            Width: =238
+            Height: =26
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =UpdateContext({locFilEcarts: !locFilEcarts})
+            AccessibleLabel: |-
+              =If(locFilEcarts, "Revenir à la liste du point B", "Voir tous les écarts calculables, hausses et baisses : " & CountIf(Filter(colFil, (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || Switch(gProj.Regle, "A", RA, "B", RB, "C", RC, "D", RD, false))), Cmp))
+            TabIndex: =0
+            Visible: |-
+              =gProjEtat = "pret" && Coalesce(locFilOnglet, "budget") = "ecart" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)))
       - fil_rectPanneau:
           Control: Rectangle@2.3.0
           Properties:
@@ -1647,7 +1688,7 @@ Screens:
             Wrap: =false
             PaddingRight: =0
             Visible: |-
-              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B"), "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false))
+              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B") && !locFilEcarts, "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false))
       - fil_lblCol1:
           Control: Label@2.5.1
           Properties:
@@ -1666,7 +1707,7 @@ Screens:
             Wrap: =false
             PaddingRight: =0
             Visible: |-
-              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B"), "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false))
+              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B") && !locFilEcarts, "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false))
       - fil_lblCol2:
           Control: Label@2.5.1
           Properties:
@@ -1685,7 +1726,7 @@ Screens:
             Wrap: =false
             PaddingRight: =0
             Visible: |-
-              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B"), "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false))
+              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B") && !locFilEcarts, "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false))
       - fil_lblCol3:
           Control: Label@2.5.1
           Properties:
@@ -1704,7 +1745,7 @@ Screens:
             Wrap: =false
             PaddingRight: =0
             Visible: |-
-              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B"), "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false))
+              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B") && !locFilEcarts, "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false))
       - fil_lblCol4:
           Control: Label@2.5.1
           Properties:
@@ -1723,7 +1764,7 @@ Screens:
             Wrap: =false
             PaddingRight: =0
             Visible: |-
-              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B"), "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false))
+              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B") && !locFilEcarts, "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false))
       - fil_lblCol5:
           Control: Label@2.5.1
           Properties:
@@ -1742,7 +1783,7 @@ Screens:
             Wrap: =false
             PaddingRight: =0
             Visible: |-
-              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B"), "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false))
+              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B") && !locFilEcarts, "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false))
       - fil_lblCol6:
           Control: Label@2.5.1
           Properties:
@@ -1761,7 +1802,7 @@ Screens:
             Wrap: =false
             PaddingRight: =0
             Visible: |-
-              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B"), "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false))
+              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B") && !locFilEcarts, "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false))
       - fil_lblCol7:
           Control: Label@2.5.1
           Properties:
@@ -1780,7 +1821,7 @@ Screens:
             Wrap: =false
             PaddingRight: =0
             Visible: |-
-              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B"), "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false))
+              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B") && !locFilEcarts, "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false))
       - fil_rectColSep:
           Control: Rectangle@2.3.0
           Properties:
@@ -1790,13 +1831,13 @@ Screens:
             Height: =1
             Fill: =gPal.Trait
             Visible: |-
-              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B"), "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false))
+              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B") && !locFilEcarts, "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false))
       - fil_galLignes:
           Control: Gallery@2.15.0
           Variant: Vertical
           Properties:
             Items: |-
-              =With({o: Coalesce(locFilOnglet, "budget")}, With({t: Filter(Filter(colFil, (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || Switch(gProj.Regle, "A", RA, "B", RB, "C", RC, "D", RD, false))), Switch(o, "budget", IsBlank(Budget), "suivi", IsBlank(SuiviAu), "depasse", RA, "ecart", RB, "verifier", RC, "sansmontant", RD, "dates", IsBlank(Debut), "fm", Fp, true))}, Switch(o, "budget", SortByColumns(t, "V", SortOrder.Ascending, "X", SortOrder.Ascending, "R", SortOrder.Ascending, "Num", SortOrder.Ascending), "depasse", SortByColumns(t, "AmA", SortOrder.Descending, "Num", SortOrder.Ascending), "ecart", SortByColumns(t, "AmB", SortOrder.Descending, "Num", SortOrder.Ascending), "verifier", SortByColumns(t, "AmC", SortOrder.Descending, "Num", SortOrder.Ascending), "sansmontant", SortByColumns(t, "Num", SortOrder.Ascending), t)))
+              =With({o: Coalesce(locFilOnglet, "budget")}, With({t: Filter(Filter(colFil, (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || Switch(gProj.Regle, "A", RA, "B", RB, "C", RC, "D", RD, false))), Switch(o, "budget", IsBlank(Budget), "suivi", IsBlank(SuiviAu), "depasse", RA, "ecart", If(locFilEcarts, Cmp, RB), "verifier", RC, "sansmontant", RD, "dates", IsBlank(Debut), "fm", Fp, true))}, Switch(o, "budget", SortByColumns(t, "V", SortOrder.Ascending, "X", SortOrder.Ascending, "R", SortOrder.Ascending, "Num", SortOrder.Ascending), "depasse", SortByColumns(t, "AmA", SortOrder.Descending, "Num", SortOrder.Ascending), "ecart", If(locFilEcarts, SortByColumns(t, "Ec", SortOrder.Descending, "Num", SortOrder.Ascending), SortByColumns(t, "AmB", SortOrder.Descending, "Num", SortOrder.Ascending)), "verifier", SortByColumns(t, "AmC", SortOrder.Descending, "Num", SortOrder.Ascending), "sansmontant", SortByColumns(t, "Num", SortOrder.Ascending), t)))
             X: =72
             Y: =256
             Width: =1278
@@ -1809,7 +1850,7 @@ Screens:
             AccessibleLabel: |-
               ="File " & LookUp(FilOnglets, Cle = Coalesce(locFilOnglet, "budget"), Lib)
             Visible: |-
-              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B"), "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false))
+              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B") && !locFilEcarts, "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false))
           Children:
             - fil_rectLigneSep:
                 Control: Rectangle@2.3.0
@@ -1907,7 +1948,7 @@ Screens:
             - fil_lblBudget:
                 Control: Label@2.5.1
                 Properties:
-                  Text: =ProjMontant(ThisItem.Budget)
+                  Text: =ProjEurExact(ThisItem.Budget)
                   X: =596
                   Y: =4
                   Width: =128
@@ -1925,7 +1966,7 @@ Screens:
             - fil_lblEstim:
                 Control: Label@2.5.1
                 Properties:
-                  Text: =ProjMontant(ThisItem.Estim)
+                  Text: =ProjEurExact(ThisItem.Estim)
                   X: =728
                   Y: =4
                   Width: =128
@@ -1943,7 +1984,7 @@ Screens:
             - fil_lblEngage:
                 Control: Label@2.5.1
                 Properties:
-                  Text: =ProjMontant(ThisItem.Engage)
+                  Text: =ProjEurExact(ThisItem.Engage)
                   X: =860
                   Y: =4
                   Width: =128
@@ -1961,7 +2002,7 @@ Screens:
             - fil_lblFacture:
                 Control: Label@2.5.1
                 Properties:
-                  Text: =ProjMontant(ThisItem.Facture)
+                  Text: =ProjEurExact(ThisItem.Facture)
                   X: =992
                   Y: =4
                   Width: =128
@@ -2032,6 +2073,26 @@ Screens:
                   Align: =Align.Right
                   Wrap: =false
                   PaddingRight: =0
+            - fil_lblPoser:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Poser les dates"
+                  X: =1124
+                  Y: =24
+                  Width: =138
+                  Height: =20
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =9
+                  Color: =gPal.AccentTexte
+                  PaddingLeft: =0
+                  Underline: =true
+                  Align: =Align.Right
+                  Wrap: =false
+                  PaddingRight: =0
+                  Visible: |-
+                    =gProjDroit && (IsBlank(ThisItem.Debut) || ThisItem.Ko)
             - fil_btnLigne:
                 Control: Rectangle@2.3.0
                 Properties:
@@ -2047,11 +2108,30 @@ Screens:
                   OnSelect: |-
                     =Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None, {locProjet: ThisItem.Num, locOnglet: "dates", locRetour: "file"})
                   AccessibleLabel: |-
-                    ="Projet " & ThisItem.Num & ", " & ThisItem.Intitule & ", " & PlaSite(ThisItem.Site) & ", phase " & ThisItem.Phase & If(ThisItem.Vide4, ", aucun des quatre montants renseigné", ", budget TVAC " & ProjMontant(ThisItem.Budget)) & With({n: Switch(Coalesce(locFilOnglet, "budget"), "ecart", "écart " & ThisItem.EcartB, "depasse", "engagé − budget : " & ThisItem.EcartA, "verifier", ThisItem.MotifC, "sansmontant", ThisItem.MotifD, If(ThisItem.Vide4 && !IsBlank(ThisItem.SuiviAu), "suivi au " & ProjDate(ThisItem.SuiviAu) & " sans aucun montant repris", ""))}, If(IsBlank(n), "", ", " & n)) & ". Ouvrir la vue projet, onglet Dates et suivi"
+                    ="Projet " & ThisItem.Num & ", " & ThisItem.Intitule & ", " & PlaSite(ThisItem.Site) & ", phase " & ThisItem.Phase & If(ThisItem.Vide4, ", aucun des quatre montants renseigné", ", budget TVAC " & ProjEurExact(ThisItem.Budget)) & With({n: Switch(Coalesce(locFilOnglet, "budget"), "ecart", "écart " & ThisItem.EcartB, "depasse", "engagé − budget : " & ThisItem.EcartA, "verifier", ThisItem.MotifC, "sansmontant", ThisItem.MotifD, If(ThisItem.Vide4 && !IsBlank(ThisItem.SuiviAu), "suivi au " & ProjDate(ThisItem.SuiviAu) & " sans aucun montant repris", ""))}, If(IsBlank(n), "", ", " & n)) & ". Ouvrir la vue projet, onglet Dates et suivi"
                   TabIndex: =0
                   Tooltip: |-
                     =ThisItem.Num & " " & ThisItem.Intitule
                   BorderThickness: =0
+            - fil_btnPoser:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =1124
+                  Y: =24
+                  Width: =138
+                  Height: =20
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =Set(gMsg, ""); Navigate(Scr_ProjMaj, ScreenTransition.None, {locMajProjet: ThisItem.Num, locMajMode: "maj", locMajRetour: "file", locMajNatureInit: "Dates du projet"})
+                  AccessibleLabel: |-
+                    ="Poser les dates du projet " & ThisItem.Num & " : mise à jour, nature Dates du projet"
+                  TabIndex: =0
+                  Visible: |-
+                    =gProjDroit && (IsBlank(ThisItem.Debut) || ThisItem.Ko)
       - fil_lblVide:
           Control: Label@2.5.1
           Properties:
@@ -2070,7 +2150,7 @@ Screens:
             Wrap: =false
             Live: =Live.Polite
             Visible: |-
-              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B"), "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false)) && IsEmpty(fil_galLignes.AllItems)
+              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B") && !locFilEcarts, "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false)) && IsEmpty(fil_galLignes.AllItems)
       - fil_lblNcT:
           Control: Label@2.5.1
           Properties:
@@ -2089,7 +2169,7 @@ Screens:
             Wrap: =false
             Live: =Live.Polite
             Visible: |-
-              =gProjEtat = "pret" && ((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B"), "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false))
+              =gProjEtat = "pret" && ((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B") && !locFilEcarts, "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false))
       - fil_lblNcTexte:
           Control: Label@2.5.1
           Properties:
@@ -2107,7 +2187,7 @@ Screens:
             VerticalAlign: =VerticalAlign.Top
             PaddingTop: =0
             Visible: |-
-              =gProjEtat = "pret" && ((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B"), "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false))
+              =gProjEtat = "pret" && ((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B") && !locFilEcarts, "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false))
       - fil_lblPied:
           Control: Label@2.5.1
           Properties:
@@ -2124,7 +2204,7 @@ Screens:
             PaddingLeft: =0
             Wrap: =false
             Visible: |-
-              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B"), "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false))
+              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B") && !locFilEcarts, "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false))
       - fil_lblPiedClic:
           Control: Label@2.5.1
           Properties:
@@ -2142,7 +2222,7 @@ Screens:
             Align: =Align.Right
             Wrap: =false
             Visible: |-
-              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B"), "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false))
+              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || Switch(Coalesce(locFilOnglet, "budget"), "depasse", !ProjRegleOk("A"), "ecart", !ProjRegleOk("B") && !locFilEcarts, "verifier", !ProjRegleOk("C"), "sansmontant", !ProjRegleOk("D"), false))
       - fil_lblPerimVoile:
           Control: Label@2.5.1
           Properties:
@@ -2505,7 +2585,7 @@ Screens:
             AccessibleLabel: |-
               ="Aller à un projet par son n°, son N° FM ou un mot de son intitulé ; ou à un site, un étage, un local, un service. Exemples : 151, 24/3001202, urgences, A +1, CHN reva"
             OnChange: |-
-              =Set(gCharge, "Recherche dans l'index…"); If(IsBlank(Trim(Self.Text)), Clear(colProjRech); false, With({r: ProjCherche(Self.Text)}, If(CountRows(r) = 1, With({p: First(r)}, Clear(colProjRech); Clear(colRech); Set(gMsg, ""); Reset(fil_txtAller); Navigate(Scr_Projets, ScreenTransition.None, {locProjet: p.Num, locRetour: "file", locOnglet: "journal", locMsg: "", locMsgErr: false})), CountRows(r) > 1, ClearCollect(colProjRech, FirstN(r, 40)); Clear(colRech); Set(gMsg, ""), Clear(colProjRech); If(IsBlank(Trim(Self.Text)), false, With({c: Cible(Self.Text, gNav)}, If(!c.Ok, With({k: RechCle(Self.Text, gNav)}, If(Len(k.Q) < 2, Set(gMsg, c.Msg), If(!IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = k.SiteR)), IfError(With({ks: k.SiteR}, Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 1)); Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 2))); Collect(colIdxLus, {Value: k.SiteR}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); If(IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = "*")), IfError(ClearCollect(colIdxServ, Filter('MIHA - Index de recherche', Nature = "Service")); Collect(colIdxLus, {Value: "*"}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); Set(gRech, k); ClearCollect(colRech, FirstN(Sort(With({w: Filter(Split(k.Q, " "), !IsBlank(Value))}, Filter(If(IsBlank(k.SiteR), colIdxServ, Filter(colIdx, Site = k.SiteR)), CountRows(Filter(w, !(Value in SansAccent(Valeur)))) = 0)), If(Nature = "Service", 0, 1000000) - N), 40)); If(IsEmpty(colRech), Set(gMsg, "Aucun projet ni résultat pour « " & k.Q & " »" & If(IsBlank(k.SiteR), " dans les services. Pour chercher aussi dans les noms de locaux, commencez par le site : CHN chambre.", " à " & k.SiteR & ". Essayez un autre mot, ou A +1, CHJ/A/N00/013.")), Set(gMsg, "")))), Clear(colRech); Set(gNav, Patch(gNav, {Pole: c.Pole, Site: c.Site, SiteId: c.SiteId, Bloc: c.Bloc, Etage: c.Etage, Local: c.Local})); Set(gMsg, ""); Reset(fil_txtAller); If(IsBlank(c.Bloc) || gNav.Metier <> "locaux", Navigate(Scr_Coupe, ScreenTransition.None), IsBlank(c.Local), Navigate(Scr_Etage, ScreenTransition.None), Navigate(Scr_Local, ScreenTransition.None)))))))); Set(gCharge, "")
+              =Set(gCharge, "Recherche dans l'index…"); If(IsBlank(Trim(Self.Text)), Clear(colProjRech); false, With({r: ProjCherche(Self.Text)}, If(CountRows(r) = 1, With({p: First(r)}, Clear(colProjRech); Clear(colRech); Set(gMsg, ""); Reset(fil_txtAller); Navigate(Scr_Projets, ScreenTransition.None, {locProjet: p.Num, locRetour: "file", locOnglet: "dates", locMsg: "", locMsgErr: false})), CountRows(r) > 1, ClearCollect(colProjRech, FirstN(r, 40)); Clear(colRech); Set(gMsg, ""), Clear(colProjRech); If(IsBlank(Trim(Self.Text)), false, With({c: Cible(Self.Text, gNav)}, If(!c.Ok, With({k: RechCle(Self.Text, gNav)}, If(Len(k.Q) < 2, Set(gMsg, c.Msg), If(!IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = k.SiteR)), IfError(With({ks: k.SiteR}, Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 1)); Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 2))); Collect(colIdxLus, {Value: k.SiteR}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); If(IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = "*")), IfError(ClearCollect(colIdxServ, Filter('MIHA - Index de recherche', Nature = "Service")); Collect(colIdxLus, {Value: "*"}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); Set(gRech, k); ClearCollect(colRech, FirstN(Sort(With({w: Filter(Split(k.Q, " "), !IsBlank(Value))}, Filter(If(IsBlank(k.SiteR), colIdxServ, Filter(colIdx, Site = k.SiteR)), CountRows(Filter(w, !(Value in SansAccent(Valeur)))) = 0)), If(Nature = "Service", 0, 1000000) - N), 40)); If(IsEmpty(colRech), Set(gMsg, "Aucun projet ni résultat pour « " & k.Q & " »" & If(IsBlank(k.SiteR), " dans les services. Pour chercher aussi dans les noms de locaux, commencez par le site : CHN chambre.", " à " & k.SiteR & ". Essayez un autre mot, ou A +1, CHJ/A/N00/013.")), Set(gMsg, "")))), Clear(colRech); Set(gNav, Patch(gNav, {Pole: c.Pole, Site: c.Site, SiteId: c.SiteId, Bloc: c.Bloc, Etage: c.Etage, Local: c.Local})); Set(gMsg, ""); Reset(fil_txtAller); If(IsBlank(c.Bloc) || gNav.Metier <> "locaux", Navigate(Scr_Coupe, ScreenTransition.None), IsBlank(c.Local), Navigate(Scr_Etage, ScreenTransition.None), Navigate(Scr_Local, ScreenTransition.None)))))))); Set(gCharge, "")
       - fil_imgLoupe:
           Control: Image@2.2.3
           Properties:
@@ -2856,7 +2936,7 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =With({p: ThisItem}, Clear(colProjRech); Reset(fil_txtAller); Navigate(Scr_Projets, ScreenTransition.None, {locProjet: p.Num, locRetour: "file", locOnglet: "journal", locMsg: "", locMsgErr: false}))
+                    =With({p: ThisItem}, Clear(colProjRech); Reset(fil_txtAller); Navigate(Scr_Projets, ScreenTransition.None, {locProjet: p.Num, locRetour: "file", locOnglet: "dates", locMsg: "", locMsgErr: false}))
                   AccessibleLabel: |-
                     ="Projet " & ThisItem.Num & ", " & ThisItem.Intitule & ", " & ProjSiteNom(ThisItem.Site) & ", " & ThisItem.Phase & ". Ouvrir la vue du projet"
                   TabIndex: =0

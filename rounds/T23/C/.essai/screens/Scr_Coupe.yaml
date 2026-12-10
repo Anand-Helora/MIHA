@@ -519,24 +519,15 @@ Screens:
             AccessibleLabel: |-
               ="Étages du bloc " & gNav.Bloc & ", du plus haut au plus bas"
           Children:
-            - cou_btnEtageB:
+            - cou_fondEtageB:
                 Control: Rectangle@2.3.0
                 Properties:
-                  Visible: =ThisItem.Mi
                   X: =0
                   Y: =0
                   Width: =323
                   Height: =RoundDown(locGeo.R / 2, 0)
                   Fill: =If(gNav.Etage = ThisItem.CodeB, gPal.Actif, gPal.Transparent)
-                  HoverFill: =gPal.Survol
-                  PressedFill: =gPal.Actif
-                  FocusedBorderColor: =gPal.Focus
-                  FocusedBorderThickness: =2
-                  OnSelect: |-
-                    =Set(gNav, Patch(gNav, {Bloc: gNav.Bloc, Etage: ThisItem.CodeB, Local: ""})); Set(gMsg, "")
-                  AccessibleLabel: |-
-                    ="Étage " & ThisItem.CodeB & ", " & Lower(EtageHumain(ThisItem.CodeB)) & If(gNav.Etage = ThisItem.CodeB, ", choisi", "")
-                  TabIndex: =0
+                  Visible: =ThisItem.Mi
             - cou_rectEtageBarreB:
                 Control: Rectangle@2.3.0
                 Properties:
@@ -591,24 +582,14 @@ Screens:
                   Color: =gPal.Encre2
                   PaddingLeft: =0
                   Align: =Align.Right
-            - cou_btnEtage:
+            - cou_fondEtage:
                 Control: Rectangle@2.3.0
                 Properties:
                   X: =0
                   Y: =If(ThisItem.Mi, RoundDown(locGeo.R / 2, 0), 0)
                   Width: =323
-                  Height: |-
-                    =If(ThisItem.Mi, locGeo.R - RoundDown(locGeo.R / 2, 0), locGeo.R)
+                  Height: =If(ThisItem.Mi, locGeo.R - RoundDown(locGeo.R / 2, 0), locGeo.R)
                   Fill: =If(gNav.Etage = ThisItem.Code, gPal.Actif, gPal.Transparent)
-                  HoverFill: =gPal.Survol
-                  PressedFill: =gPal.Actif
-                  FocusedBorderColor: =gPal.Focus
-                  FocusedBorderThickness: =2
-                  OnSelect: |-
-                    =Set(gNav, Patch(gNav, {Bloc: gNav.Bloc, Etage: ThisItem.Code, Local: ""})); Set(gMsg, "")
-                  AccessibleLabel: |-
-                    ="Étage " & ThisItem.Code & ", " & Lower(EtageHumain(ThisItem.Code)) & If(gNav.Etage = ThisItem.Code, ", choisi", "")
-                  TabIndex: =0
             - cou_rectEtageBarre:
                 Control: Rectangle@2.3.0
                 Properties:
@@ -664,6 +645,43 @@ Screens:
                   Color: =gPal.Encre2
                   PaddingLeft: =0
                   Align: =Align.Right
+            - cou_btnEtageB:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Visible: =ThisItem.Mi
+                  X: =0
+                  Y: =0
+                  Width: =323
+                  Height: =RoundDown(locGeo.R / 2, 0)
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =Set(gNav, Patch(gNav, {Bloc: gNav.Bloc, Etage: ThisItem.CodeB, Local: ""})); Set(gMsg, "")
+                  AccessibleLabel: |-
+                    ="Étage " & ThisItem.CodeB & ", " & Lower(EtageHumain(ThisItem.CodeB)) & If(gNav.Etage = ThisItem.CodeB, ", choisi", "")
+                  TabIndex: =0
+                  BorderThickness: =0
+            - cou_btnEtage:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =If(ThisItem.Mi, RoundDown(locGeo.R / 2, 0), 0)
+                  Width: =323
+                  Height: =If(ThisItem.Mi, locGeo.R - RoundDown(locGeo.R / 2, 0), locGeo.R)
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =Set(gNav, Patch(gNav, {Bloc: gNav.Bloc, Etage: ThisItem.Code, Local: ""})); Set(gMsg, "")
+                  AccessibleLabel: |-
+                    ="Étage " & ThisItem.Code & ", " & Lower(EtageHumain(ThisItem.Code)) & If(gNav.Etage = ThisItem.Code, ", choisi", "")
+                  TabIndex: =0
+                  BorderThickness: =0
       - cou_rectSol:
           Control: Rectangle@2.3.0
           Properties:

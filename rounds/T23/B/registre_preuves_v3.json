@@ -1,0 +1,77 @@
+{
+ "contract": "T23 tour 3, écran Power Apps Scr_LocauxTB (préfixe ltb_), 1366x768, thèmes sombre et clair (gPal), grammaire des écrans Projets (tableau des sites à gauche, détail à droite). Parcours groupe -> site -> bloc ; clic sur un bloc : Scr_Coupe existant (bloc choisi) ; « Étages » : étages du bloc ; clic sur un étage : Scr_Etage existant. Données : seulement les noms du contrat v2 de A (rounds/T23/A/CONTRAT.md). Maquettes rendues depuis le YAML généré par t23_b.py, sur les vraies sommes par bloc (rounds/T23/data/bu_par_bloc.txt).",
+ "targetViewports": [
+  "1366x768"
+ ],
+ "accessibility": {
+  "status": "pass",
+  "evidence": "Contrastes WCAG mesurés sur les paires employées : Encre/Surface 13,10 et 15,08:1 ; Encre2/Surface 7,47 et 6,58:1 ; Encre2/Sélection 6,05 et 5,83:1 ; Alerte/Surface 7,28 et 5,43:1 ; Alerte/Fond 8,27 et 4,99:1 ; AccentTexte/Surface 8,38 et 5,20:1 ; jauge AccentTexte/Trait 6,56 et 3,86:1 (graphique, 3:1). controle_t23b.py : 28 cliquables de B, chacun avec AccessibleLabel, TabIndex 0 et focus de 2 px ; un Heading1, des Heading2 ; Live.Polite sur la fraîcheur, le titre du panneau, les états et les textes de services et de changements. Couleur jamais seule : icône + mot pour Oui, « à confirmer » écrit, sélection par barre + fond + nom accessible. Limite : parcours clavier réel dans Power Apps non testé ici (à faire dans Studio par C)."
+ },
+ "responsive": {
+  "status": "pass",
+  "evidence": "Cible fixe 1366x768 (PC, DECISIONS G.7). Débordements de texte mesurés automatiquement (LargeurTexte) sur les 21 états rendus : 0. Listes longues (blocs de Jolimont, services, données à vérifier) en galeries qui défilent."
+ },
+ "contentStates": {
+  "loading": {
+   "status": "pass",
+   "evidence": "LocCharger dans OnVisible sous le voile gCharge (« Lecture des totaux de la nuit… ») ; pendant la lecture, aucun total (essai de C : « pendant la lecture : aucun total ») ; index et journal lus au premier affichage de leur onglet, avec leur propre voile."
+  },
+  "empty": {
+   "status": "pass",
+   "evidence": "v3_B8 : site sans local existant (BUI) : explication, aucune valeur, « Ouvrir la coupe » ; v3_B14b : totaux jamais calculés, aucun chiffre, pas même zéro ; v3_B12 : journal vide (simulé) dit « Aucun changement enregistré par MIHA depuis le calcul »."
+  },
+  "error": {
+   "status": "pass",
+   "evidence": "v3_B14 : liste illisible, message de A, aucun total, « Réessayer » ; services et journal : « Réessayer » sur leur propre erreur (gLocIdxEtat, gLocJourEtat)."
+  },
+  "partial": {
+   "status": "pass",
+   "evidence": "v3_B1 à v3_B7 : n/N partout, « surface non renseignée », « vide », « 0 sur r », « à confirmer » (CON), « sans objet » ; v3_B13 : calcul de la nuit manquant, alerte avec la date des chiffres."
+  },
+  "success": {
+   "status": "not-applicable",
+   "reason": "Écran en lecture seule : B n'écrit rien dans SharePoint (les seules actions sont des lectures et des navigations)."
+  },
+  "permission": {
+   "status": "not-applicable",
+   "reason": "Mêmes agrégats pour tous les lecteurs de MIHA ; aucune action réservée dans cet écran (le recalcul est un flux de nuit, hors écran)."
+  }
+ },
+ "renderedEvidence": [
+  {
+   "viewport": "1366x768",
+   "artifact": "v3_B1_groupe_sites_sombre.png",
+   "observation": "Groupe, onglet Sites : 7 sites, colonnes surface connue, remplissage, amiante, produits dangereux, RX, protection incendie ; CON « à confirmer » ; phrase de couverture calculée en pied."
+  },
+  {
+   "viewport": "1366x768",
+   "artifact": "v3_B1b_groupe_sites_clair.png",
+   "observation": "Même état en thème clair."
+  },
+  {
+   "viewport": "1366x768",
+   "artifact": "v3_B2_groupe_risques_sombre.png",
+   "observation": "Risques du groupe : Oui / Non / non renseigné, couverture, protection incendie à part, mise en garde."
+  },
+  {
+   "viewport": "1366x768",
+   "artifact": "v3_B3_jolimont_blocs_sombre.png",
+   "observation": "Jolimont : 18 blocs, risques par bloc, lien Étages, 5 blocs des BU sans local cités."
+  },
+  {
+   "viewport": "1366x768",
+   "artifact": "v3_B3b_jolimont_blocs_clair.png",
+   "observation": "Même état en thème clair."
+  },
+  {
+   "viewport": "1366x768",
+   "artifact": "v3_B13_calcul_de_la_nuit_manquant_sombre.png",
+   "observation": "Calcul de la nuit manquant : alerte (icône, couleur, texte) dans le sous-titre, la tuile et l'onglet Risques."
+  },
+  {
+   "viewport": "1366x768",
+   "artifact": "v3_B15_point_entree_choix_du_pole_sombre.png",
+   "observation": "Choix du pôle : tuile active « Tableau de bord des locaux » avec LocTuile ; rail : Tableau de bord sous Locaux."
+  }
+ ]
+}

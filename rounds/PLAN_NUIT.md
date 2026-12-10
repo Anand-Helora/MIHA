@@ -111,3 +111,9 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
 - 03 h 51 : T23 avis métier livrés (`rounds/T23/X/AVIS_M1_3.md`, `AVIS_M2_3.md`) ; équipes A (calcul), B (écran
   Scr_LocauxTB), C (intégration + essai) lancées pour le tour 3. Questions pour Anand relevées par M1/M2 (origine des
   réponses de CON, blocs NA/TOUS, BU manquante CHJ/PKG/S-2, blocs de Kennedy sans local, recalcul de l'index par le flux).
+- 04 h 20 : T22 TR1 de A livré (`rounds/T22/A/TR1.md`) ; essai_a OK, essai_b --avec-a OK (150 vérifications). Table ronde 2
+  lancée : A, B (revue croisée), experts finance et direction (`rounds/T22/X/AVIS_FIN_2.md`, `AVIS_DIR_2.md`). Points à
+  trancher : vue ouverte depuis recherche/liste (journal ou dates), « Poser les dates », libellé « n/N suivis ».
+  Journal SP vérifié par REST : lignes 3 à 6 pour ProjetId 281. Second essai TEST consigné dans T12_journal.
+  T23 tour 3 : équipe A (calcul) livrée, essai OK ; gLoc renommé gLocNav (gLoc déjà pris dans v10) ; 71 définitions Loc*.
+- 04 h 22 : sauvegarde horaire Studio (Ctrl+S ; aucun changement depuis 03 h 25).
