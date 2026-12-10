@@ -139,3 +139,11 @@ Reste à faire (dans l'ordre) :
 
 Verdict : **APPROUVÉ avec réserves**. Le code de B s'applique après A sans erreur, emploie la couche et la barre de A, et l'essai de B passe
 avec la vraie couche A. B1 et B4 sont à faire avant de montrer les écrans à Anand (« mêmes nombres, mêmes mots »).
+
+## 5. Tour 3 : essai d'intégration final
+
+10/12/2026, 02 h 07 : `essai_a.py` avec le dernier `t21_b.py` de B (10/12, 01 h 42) : B s'applique après A (20 écrans), 6 110 formules de
+B contrôlées, noms uniques, navigation, barre de vues, contrat (36 noms) ; même sous-titre sur `Scr_Projets` et les trois écrans de B
+(« suivi budgétaire au 08/12/2026 · 70/119 suivis ») ; `essai_b.py --avec-a` : « Résultat : OK ». Aucun échec dû à B. B1 à B9 sont
+repris par B (`B/CONFRONTATION.md` §1) ; l'essai de A le vérifie sur le code de B : B1 et décision 1 (aucun `ProjCourt` dans les écrans
+de B, `ProjEcartTexte` employé), B2 (aucun `Set(gProj, {…})`), décision 8 (« Tous les hôpitaux » absent), B4 (« Groupe HELORA » absent).

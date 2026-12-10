@@ -1,5 +1,5 @@
-"""MIHA, T21, table B, version 2 (tour 2) : essai du lot 2 de B (Scr_ProjPlanning, Scr_ProjAtlas, Scr_ProjFile) et maquettes PNG
-rendues depuis le YAML (préfixe v2_).
+"""MIHA, T21, table B, version 3 finale (tour 3) : essai du lot 2 de B (Scr_ProjPlanning, Scr_ProjAtlas, Scr_ProjFile) et maquettes PNG
+rendues depuis le YAML (préfixe v3_).
 
 0. Sans T21, tools/miha_t20.py (ecrans(), formules()) redonne exactement v9/ (16 écrans, App.Formulas en et fr).
 1. Module appliqué : la vraie couche A (rounds/T21/A/t21_a.py, lue telle quelle ; plus aucun bouchon), puis t21_b.py ; mêmes étapes
@@ -23,7 +23,7 @@ Données de simulation (lecture seule, aucune ne vient de A ni n'est écrite par
     Les 52 autres clôturés ne sont connus que par leur nombre : ils entrent ici SANS site, sans intitulé et sans date (n° « CLO-k »).
   - « MIHA - Paramètres » : rounds/T20/B/donnees_b.py ; journal, exports : listes vides (aucune ligne réelle connue).
 Usage : python3 -B rounds/T21/B/essai_b.py            (doit finir par « Résultat : OK »)
-        python3 -B rounds/T21/B/essai_b.py --rendu    (en plus : maquettes PNG v2_*.png dans rounds/T21/B/)"""
+        python3 -B rounds/T21/B/essai_b.py --rendu    (en plus : maquettes PNG v3_*.png dans rounds/T21/B/)"""
 import calendar
 import contextlib
 import html
@@ -163,6 +163,7 @@ class RT(pfx.Runtime):
                 s.effets.add(nom)
         s.cache = {}
         s.contextes = []
+        s.focus = None
 
     def touche(s):
         s.cache = {}
@@ -202,6 +203,11 @@ class RT(pfx.Runtime):
             if cx.comport:
                 s.touche()
             return r
+        if f == 'SetFocus':
+            if not cx.comport:
+                raise pfx.Err('SetFocus hors comportement')
+            s.focus = args[0][1] if args[0][0] == 'id' else str(args[0])
+            return True
         if f == 'Navigate':
             if not cx.comport:
                 raise pfx.Err('Navigate hors comportement')
@@ -451,7 +457,7 @@ FONCTIONS_FX = set('''If Switch With IfError IsError IsBlank IsEmpty Coalesce Co
 Value Text Len Left Right Mid Find Substitute Trim Upper Lower StartsWith EndsWith Split Concat Concatenate Char EncodeUrl Table ForAll
 Filter LookUp Sort SortByColumns Distinct First Last FirstN LastN Index Sequence AddColumns IsMatch Match RGBA ColorValue Now Today
 DateDiff User DataSourceInfo Launch Navigate Set UpdateContext Select Reset ClearCollect Collect Clear UpdateIf RemoveIf Patch Back
-Print Notify Blank Not And Or Int Ungroup Date DateAdd Year Month Day Sqrt Param'''.split())
+Print Notify Blank Not And Or Int Ungroup Date DateAdd Year Month Day Sqrt Param SetFocus'''.split())
 
 
 # ====================================================================== rendu HTML -> PNG (repris de T20 B, rendu_b.py)
@@ -897,9 +903,14 @@ def simulation(en, ecr, A, doit):
     ok(E.txt('pla_lblTuileS', E.ligne('pla_galTuiles', K=1)) == 'à vérifier' and
        E.txt('pla_lblTuileS', E.ligne('pla_galTuiles', K=999999)) == 'non dessinés', 'cases : « à vérifier », « non dessinés » (D17, D21)')
     ok(E.txt('pla_lblTuile', E.ligne('pla_galTuiles', K=13)) == 'Fin après le 30/06/27', f'case fusionnée : {E.txt("pla_lblTuile", E.ligne("pla_galTuiles", K=13))}')
-    sous = E.txt('pla_lblSous')
-    fr = nb(rt.formule('ProjFraicheur(Filter(colProj, ProjEnCours(Phase)))'))
-    ok(sous == '37 projets datés sur 119 en cours · ' + fr and fr.startswith('suivi budgétaire au 08/12/2026'), f'sous-titre : {sous}')
+    import t21_b as B
+    sous_att = lambda t: nb(rt.formule(B.SUIVI.format(t=t)))  # noqa: E731     (phrase de fraîcheur de A, évaluée : B9)
+    EN = 'Filter(colProj, ProjEnCours(Phase))'
+    ok(E.txt('pla_lblSous') == sous_att(EN) and '08/12/2026' in E.txt('pla_lblSous'), f'sous-titre commun : {E.txt("pla_lblSous")}')
+    ok(len(E.txt('pla_lblSous')) <= 110, f'sous-titre court (D24) : {len(E.txt("pla_lblSous"))} caractères')
+    ok([E.txt(f'pla_lblFil{i}') for i in range(3)] == ['Projets', 'Planning', 'Total HELORA'], 'fil : Total HELORA (arbitrage 8)')
+    ok(rt.glob['gProj']['Vue'] == 'planning' and 'Set(gProj, {' not in open(f'{ICI}/t21_b.py', encoding='utf-8').read(),
+       'gProj créé par ProjetsCharger de A, B ne pose que la vue (B2)')
     li = E.items('pla_galLignes')
     ok(li[0]['E'] == 0 and li[0]['G'] == 1 and li[0]['N'] == 3 and li[1]['Num'] == '000210', 'planning : 000210 en tête, sous « Fin dépassée »')
     ok([r['Num'] for r in li if r['E'] == 1 and r['Dep']] == ['000210', '000231', '000103'], 'fins dépassées (ProjFinDepassee de A)')
@@ -913,7 +924,7 @@ def simulation(en, ecr, A, doit):
     ok(E.txt('pla_lblGroupe', g13) == 'Fin après le 30/06/2027' and g13['N'] == 2, f'groupe fusionné : {E.txt("pla_lblGroupe", g13)} ({g13["N"]})')
     pied = E.txt('pla_lblPied')
     ok(pied.endswith('Jolimont 21, Lobbes 11, Nivelles 10, Tubize 7, Kennedy 8, Constantinople 9, Warquignies 14, Labo de Nimy 1, '
-                     'HEL · hors bassin 1'), f'pied (ProjSites de A, HEL : arbitrage 5) : {pied}')
+                     + nb(rt.formule('ProjSiteNom("HEL")')) + ' 1') and 'Groupe HELORA' not in pied, f'pied (ProjSites de A, arbitrage 5) : {pied}')
     r210 = li[1]
     s210 = urllib.parse.unquote(pfx.texte(rt.prop(rt.ctls['pla_imgLigne'], 'Image', r210)))
     ok(rt.glob['gPal']['HxDanger'] in s210 and s210.count('<rect') == 3, f'000210 : barre, trait Danger, butée Danger ({s210.count("<rect")})')
@@ -952,7 +963,7 @@ def simulation(en, ecr, A, doit):
     for code in ordre:
         att += [r['Num'] for r in rt.formule(f'ProjOrdre(Filter(colProj, ProjEnCours(Phase) && IsBlank(Debut) && Site = "{code}"))')]
     ok([r['Num'] for r in sd] == att, 'sans dates : hôpital puis ProjOrdre (phase du cycle, budget décroissant)')
-    ok(E.txt('pla_lblSansS').startswith('33 avec un suivi budgétaire, 49 jamais suivis.'), f'sans dates : {E.txt("pla_lblSansS")}')
+    ok(E.txt('pla_lblSansS').startswith('33 avec un suivi budgétaire, 49 sans aucun suivi budgétaire.'), f'sans dates : {E.txt("pla_lblSansS")}')
     fm = {E.txt('pla_lblSansFM', r) for r in sd}
     ok('non renseigné' in fm and any(t.endswith(' · provisoire') for t in fm) and 'vide' not in fm, f'N° FM : {sorted(fm)[:4]}')
     E.clic('pla_btnSans', sd[0])
@@ -967,12 +978,14 @@ def simulation(en, ecr, A, doit):
     # liste des hôpitaux (D16) : ProjTableau de A, bassin puis ses hôpitaux en retrait, HEL sans retrait
     E.clic('pla_btnPerim')
     gp = E.items('pla_galPerim')
-    ok(E.vis('pla_galPerim') and [(r['Lib'], int(r['Niv'])) for r in gp] == [('Tous les hôpitaux', 0), ('Bassin Est', 0), ('Jolimont', 1), ('Lobbes', 1),
+    ok(E.vis('pla_galPerim') and [(r['Lib'], int(r['Niv'])) for r in gp] == [('Total HELORA', 0), ('Bassin Est', 0), ('Jolimont', 1), ('Lobbes', 1),
        ('Nivelles', 1), ('Tubize', 1), ('Bassin Ouest', 0), ('Kennedy', 1), ('Constantinople', 1), ('Warquignies', 1), ('Labo de Nimy', 1),
        ('HEL · hors bassin', 0)], f'liste des hôpitaux : {[(r["Lib"], r["Niv"]) for r in gp]}')
+    ok(pfx.texte(rt.prop(rt.ctls['pla_btnPerim'], 'AccessibleLabel')).endswith('liste ouverte : choisir une ligne, ou appuyer ici pour la fermer'),
+       'liste « Hôpital » : état ouvert annoncé (B3)')
     E.clic('pla_btnPerimL', E.ligne('pla_galPerim', Site='KEN'))
-    ok(rt.glob['gProj']['Site'] == 'KEN' and not E.vis('pla_galPerim'), 'Kennedy choisi, liste fermée')
-    ok(E.txt('pla_lblSous').startswith('Kennedy : 17 projets datés sur 25 en cours · suivi budgétaire au '), f'Kennedy : {E.txt("pla_lblSous")}')
+    ok(rt.glob['gProj']['Site'] == 'KEN' and not E.vis('pla_galPerim') and rt.focus == 'pla_btnPerim', 'Kennedy choisi, liste fermée, focus rendu (B3)')
+    ok(E.txt('pla_lblSous') == sous_att(EN.replace('Phase)', 'Phase) && Site = "KEN"')), f'Kennedy : {E.txt("pla_lblSous")}')
     ok([E.txt(f'pla_lblFil{i}') for i in range(3)][-1:] == ['Kennedy'] if 'pla_lblFil2' in rt.ctls else True, 'fil d\'Ariane : Kennedy')
     att = tuiles_attendues(LP, site='KEN', mois_clo=12)
     ok(tuiles(E) == att, f'Kennedy : tuiles {tuiles(E)} au lieu de {att}')
@@ -1000,8 +1013,10 @@ def simulation(en, ecr, A, doit):
     E = Etat(en, ecr, A, params={'Projets.SeuilEngage': '10 %'}).ouvre('Scr_ProjPlanning')
     gproj(E, Regle='A')
     ok(E.txt('pla_lblRegle') == 'A · non calculé' and E.txt('pla_lblVideT') == 'Point d\'attention A non calculé' and not E.vis('pla_galTuiles')
+       and E.txt('pla_lblOngPhaseN0') == 'n. c.' and nb(E.rt.prop(E.rt.ctls['pla_btnOngPhase0'], 'Tooltip')) == 'Toutes : non calculé'
        and E.txt('pla_lblSous') == 'Point d\'attention A non calculé : réglage illisible', f'A non calculé : {E.txt("pla_lblVideT")} / {E.txt("pla_lblSous")}')
-    ok(not re.search(r'\b0 projet', ' '.join(E.textes('Scr_ProjPlanning'))), 'A non calculé : aucun « 0 projet » à l\'écran')
+    tx = ' '.join(E.textes('Scr_ProjPlanning'))
+    ok(not re.search(r'\b0 projet', tx) and 'n.c.' not in tx, 'A non calculé : aucun « 0 projet », aucun « n.c. »')
     # réglages : clôturés 24 mois, horizon 18 mois, valeurs illisibles, paramètres non lus
     E = Etat(en, ecr, A, params={'Projets.ClotureRecenteMois': '24', 'Projets.PlanningHorizonMois': '18'}).ouvre('Scr_ProjPlanning')
     li = E.items('pla_galLignes')
@@ -1012,7 +1027,8 @@ def simulation(en, ecr, A, doit):
     ok(E.txt('pla_lblHorizon') == 'Horizon : les 18 derniers mois (Paramètres)', 'horizon affiché')
     E = Etat(en, ecr, A, params={'Projets.ClotureRecenteMois': 'douze', 'Projets.PlanningHorizonMois': '1,5'}).ouvre('Scr_ProjPlanning')
     t = E.ligne('pla_galTuiles', K=99999)
-    ok(t['N'] is None and E.txt('pla_lblTuileS', t) == 'réglage illisible' and E.txt('pla_lblTuileN', t) == 'n.c.', 'clôturés : réglage illisible')
+    ok(t['N'] is None and E.txt('pla_lblTuileS', t) == 'réglage illisible' and E.txt('pla_lblTuileN', t) == 'n. c.' and
+       nb(E.rt.prop(E.rt.ctls['pla_btnTuile'], 'Tooltip', t)) == 'Clôturés depuis peu : non calculé', 'clôturés : réglage illisible')
     ok(E.txt('pla_lblHorizon').startswith('Horizon : réglage illisible') and E.items('pla_galLignes')[0]['D0'] == d('01/07/2024'),
        'horizon illisible : calé sur les dates, et dit')
     E = Etat(en, ecr, A, panne_param='Liste introuvable : MIHA - Paramètres.').ouvre('Scr_ProjPlanning')
@@ -1043,22 +1059,25 @@ def simulation(en, ecr, A, doit):
     t = {r['Site']: int(r['N']) for r in rt.formule(re.sub(r'^=', '', _prop(ecr, 'Scr_ProjAtlas', 'atl_imgCarte', 'Image'))
                                                       .split('AtlCarteSvg(', 1)[1].rsplit(', Coalesce(gProj.Site', 1)[0])}
     ok(t == {'CHJ': 25, 'CHL': 13, 'CHN': 13, 'CHT': 7, 'KEN': 25, 'CON': 14, 'CHW': 20, 'LNI': 1}, f'bulles : {t}')
-    ok(E.txt('atl_lblSous') == '119 projets en cours sur 9 sites · ' + nb(rt.formule('ProjFraicheur(Filter(colProj, ProjEnCours(Phase)))')),
-       f'atlas : {E.txt("atl_lblSous")}')
+    ok(E.txt('atl_lblSous') == nb(rt.formule(B.SUIVI.format(t='Filter(colProj, ProjEnCours(Phase))'))), f'atlas : {E.txt("atl_lblSous")}')
+    bul = [n[len('atl_btnBulle'):] for n in rt.ctls if n.startswith('atl_btnBulle')]
+    ok(bul == [r['Code'] for r in sorted(rt.nommee('ProjSites'), key=lambda r: r['Ordre']) if r['Code'] in bul],
+       f'bulles dans l\'ordre de ProjSites (B8) : {bul}')
     gal = E.items('atl_galProjets')
-    ok(len(gal) == 119 and E.txt('atl_lblSelT') == 'Tous les hôpitaux', 'atlas : 119 projets listés')
+    ok(len(gal) == 119 and E.txt('atl_lblSelT') == 'Total HELORA', 'atlas : 119 projets listés, Total HELORA')
     att = []
     for code in ordre:
         att += [r['Num'] for r in rt.formule(f'ProjOrdre(Filter(colProj, ProjEnCours(Phase) && Site = "{code}"))')]
     ok([r['Num'] for r in gal] == att, 'atlas : hôpital, puis ProjOrdre de A (phase du cycle, budget décroissant)')
     r0 = gal[0]
-    ok(E.txt('atl_lblBudget', r0) == nb(rt.formule(f'ProjCourt(LookUp(colProj, Num = "{r0["Num"]}").Budget)')), 'atlas : montant compact (ProjCourt, D7)')
+    ok(E.txt('atl_lblBudget', r0) == nb(rt.formule(f'ProjMontant(LookUp(colProj, Num = "{r0["Num"]}").Budget)')) and
+       all('k€' not in E.txt('atl_lblBudget', r) and 'M€' not in E.txt('atl_lblBudget', r) for r in gal), 'atlas : euros entiers (ProjMontant, B1)')
     ok([E.txt(f'atl_lblCouvN{i}') for i in range(6)] == ['57/119 renseignés', '24/119 renseignés', '41/119 renseignés', '45/119 renseignés',
                                                         '37/119 renseignés', '70/119 renseignés'], f'couverture : {[E.txt(f"atl_lblCouvN{i}") for i in range(6)]}')
     E.clic('atl_btnBulleKEN')
     ok(rt.glob['gProj']['Site'] == 'KEN' and len(E.items('atl_galProjets')) == 25 and E.txt('atl_lblCouvN0') == '19/25 renseignés',
        f'clic KEN : {len(E.items("atl_galProjets"))} / {E.txt("atl_lblCouvN0")}')
-    ok(E.txt('atl_lblSelT') == 'Kennedy' and E.txt('atl_lblSelS') == 'KEN · Mons · bassin Ouest · 25 projets en cours',
+    ok(E.txt('atl_lblSelT') == 'Kennedy' and E.txt('atl_lblSelS') == 'KEN · Mons · Bassin Ouest · 25 projets en cours',
        f'sélection KEN : {E.txt("atl_lblSelT")} / {E.txt("atl_lblSelS")}')
     svg = urllib.parse.unquote(pfx.texte(rt.prop(rt.ctls['atl_imgCarte'], 'Image')))
     ok("stroke-width='3'" in svg and svg.count("fill-opacity='.5'") == 7, 'carte : KEN sélectionné, les 7 autres atténués')
@@ -1073,9 +1092,9 @@ def simulation(en, ecr, A, doit):
     ok(rt.glob['gProj']['Bassin'] == '', 'bassin Est : second clic, filtre retiré')
     gproj(E)
     ok([E.txt(f'atl_lblBassinN{i}') for i in range(2)] == ['58', '60'], 'bassins : 58, 60')
-    ok(E.txt('atl_lblHel') == 'HEL · hors bassin, hors carte : 1', f'HEL : {E.txt("atl_lblHel")}')
+    ok(E.txt('atl_lblHel') == nb(rt.formule('ProjSiteNom("HEL")')) + ' : 1 projet, hors carte', f'HEL : {E.txt("atl_lblHel")}')
     E.clic('atl_btnHel')
-    ok(rt.glob['gProj']['Site'] == 'HEL' and len(E.items('atl_galProjets')) == 1 and E.txt('atl_lblSelT') == 'HEL · hors bassin',
+    ok(rt.glob['gProj']['Site'] == 'HEL' and len(E.items('atl_galProjets')) == 1 and E.txt('atl_lblSelT') == nb(rt.formule('ProjSiteNom("HEL")')),
        'HEL hors carte : 1 projet')
     E.clic('atl_btnLigne', E.items('atl_galProjets')[0])
     ok(rt.contextes[-1] == ('Scr_Projets', {'locProjet': '000000', 'locOnglet': 'dates', 'locRetour': 'atlas'}), f'atlas : clic {rt.contextes[-1:]}')
@@ -1083,8 +1102,9 @@ def simulation(en, ecr, A, doit):
     gproj(E, Regle='B')
     gb = E.items('atl_galProjets')
     amp = [r['R'] for r in gb]
-    ok(len(gb) == 10 and amp == sorted(amp, reverse=True) and E.txt('atl_lblListeCol2') == 'Estimation − budget', f'point B : {len(gb)} {amp[:3]}')
-    ok(E.txt('atl_lblBudget', gb[0]) == '+' + nb(rt.formule(f'ProjCourt(ProjAmpleur("B", LookUp(colProj, Num = "{gb[0]["Num"]}")))')) and
+    ok(len(gb) == 10 and amp == sorted(amp, reverse=True) and E.txt('atl_lblListeCol2').startswith('Estimation − budget'), f'point B : {len(gb)} {amp[:3]}')
+    ok(E.txt('atl_lblBudget', gb[0]) == nb(rt.formule(f'With({{p: LookUp(colProj, Num = "{gb[0]["Num"]}")}}, ProjEcartTexte(p.Estim, p.Budget))'))
+       and '%' in E.txt('atl_lblBudget', gb[0]) and
        E.txt('atl_lblBudget2', gb[0]).startswith('budget '), f'point B : {E.txt("atl_lblBudget", gb[0])} / {E.txt("atl_lblBudget2", gb[0])}')
     svgv = Etat(en, ecr, A).ouvre('Scr_ProjAtlas')
     svgv.clic('atl_btnOngPhase1')
@@ -1101,21 +1121,21 @@ def simulation(en, ecr, A, doit):
     E = Etat(en, ecr, A).ouvre('Scr_ProjFile')
     rt = E.rt
     FILC = ['budget', 'suivi', 'ecart', 'depasse', 'verifier', 'dates', 'fm', 'tous']
-    ok([E.txt(f'fil_lblOnglet{i}') for i in range(8)] == ['Budget à encoder', 'Jamais suivi', 'Écarts', 'A · Engagé > budget', 'C · Donnée à vérifier',
+    ok([E.txt(f'fil_lblOnglet{i}') for i in range(8)] == ['Budget à encoder', 'Aucun suivi', 'Écarts', 'A · Engagé > budget', 'C · Donnée à vérifier',
                                                           'Sans dates', 'FM provisoire', 'Tous'], 'onglets : lettres et titres du pilotage (D8)')
     comptes = {k: int(E.txt(f'fil_lblOngletN{i}')) for i, k in enumerate(FILC)}
     ok(comptes == {'budget': 62, 'suivi': 49, 'ecart': 12, 'depasse': 3, 'verifier': 2, 'dates': 82, 'fm': 46, 'tous': 119}, f'file : {comptes}')
-    ok(E.txt('fil_lblSous') == '119 projets en cours · montants TVAC · ' + nb(rt.formule('ProjFraicheur(Filter(colProj, ProjEnCours(Phase)))')),
+    ok(E.txt('fil_lblSous') == E.txt('fil_lblSous') and E.txt('fil_lblSous') == nb(rt.formule(B.SUIVI.format(t='Filter(colProj, ProjEnCours(Phase))'))),
        f'file : sous-titre {E.txt("fil_lblSous")}')
     l = E.items('fil_galLignes')
     ne = sum(1 for r in l if r['Estim'] is not None)
     est = [r['Estim'] for r in l[:ne]]
     ok(len(l) == 62 and ne > 0 and est == sorted(est, reverse=True) and all(r['Estim'] is None for r in l[ne:]), f'Budget à encoder : estimations d\'abord ({ne})')
-    ok(E.txt('fil_lblAide') == f'Budget TVAC non renseigné : 62 projets, dont {ne} avec une estimation revue, en tête (de la plus forte à la plus '
-       'faible) ; puis phase du cycle et n°.', f'aide : {E.txt("fil_lblAide")}')
+    ok(E.txt('fil_lblAide') == f'Budget TVAC non renseigné : 62 projets ; les {ne} qui ont une estimation revue en tête, de la plus forte à la '
+       'plus faible · budget à 0 € avec une estimation : 000209 (point C).', f'aide : {E.txt("fil_lblAide")}')
     v4 = [r for r in l if r['Vide4']]
     ok(v4 and E.vis('fil_lblVide4', v4[0]) and not E.vis('fil_lblBudget', v4[0]), 'quatre montants vides : une seule mention (D18)')
-    ok(E.txt('fil_lblPied').startswith('62 projets dans la file · renseignés : Budget TVAC 0/62'), f'pied : {E.txt("fil_lblPied")}')
+    ok(E.txt('fil_lblPied').startswith('62 projets · montants TVAC · renseignés : Budget TVAC 0/62'), f'pied : {E.txt("fil_lblPied")}')
     sm = {r['Num']: E.txt('fil_lblNote', r) for r in l if E.txt('fil_lblNote', r)}
     ok(sm == {'000110': 'suivi au 07/12/2026 sans aucun montant repris', '000251': 'suivi au 08/12/2026 sans aucun montant repris'},
        f'suivi daté sans montant (F12) : {sm}')
@@ -1123,21 +1143,22 @@ def simulation(en, ecr, A, doit):
     ok(rt.contextes[-1][1] == {'locProjet': l[0]['Num'], 'locOnglet': 'dates', 'locRetour': 'file'}, 'file : vue projet, onglet Dates et suivi (D14)')
     E.clic('fil_btnOnglet2')
     l = E.items('fil_galLignes')
-    ok(len(l) == 12 and l[0]['Num'] == '000180' and E.txt('fil_lblNote', l[0]) == 'écart +2 925 300 €' and '%' not in E.txt('fil_lblNote', l[0]),
+    ok(len(l) == 12 and l[0]['Num'] == '000180' and E.txt('fil_lblNote', l[0]) == 'écart ' + nb(rt.formule('With({p: LookUp(colProj, Num = "000180")}, '
+       'ProjEcartTexte(p.Estim, p.Budget))')) and E.txt('fil_lblNote', l[0]).startswith('écart +2 925 300 €'),
        f'écarts : {l[0]["Num"]} {E.txt("fil_lblNote", l[0])}')
     ok(E.txt('fil_lblAide').startswith('Estimation revue et budget (> 0 €) renseignés : 12 écarts, des plus fortes hausses aux plus fortes baisses. '
                                        'Le point B en retient 10 ('), f'écarts : {E.txt("fil_lblAide")}')
     E.clic('fil_btnOnglet3')
     l = E.items('fil_galLignes')
     ok([r['Num'] for r in l] == ['000199', '000068', '000234'], f'A : {[r["Num"] for r in l]}')
-    ok(E.txt('fil_lblNote', l[0]) == 'engagé − budget : +' + nb(rt.formule('ProjEur(ProjAmpleur("A", LookUp(colProj, Num = "000199")))')),
+    ok(E.txt('fil_lblNote', l[0]) == 'engagé − budget : ' + nb(rt.formule('With({p: LookUp(colProj, Num = "000199")}, ProjEcartTexte(p.Engage, p.Budget))')),
        f'A : {E.txt("fil_lblNote", l[0])}')
     ok(E.txt('fil_lblAide') == 'Point d\'attention A : ' + nb(rt.formule('ProjRegleTexte("A")')) + '. Tri : engagé − budget, du plus fort au plus faible.',
        f'A : aide {E.txt("fil_lblAide")}')
     E.clic('fil_btnOnglet4')
     notes = {r['Num']: E.txt('fil_lblNote', r) for r in E.items('fil_galLignes')}
-    ok(set(notes) == {'000209', '000249'} and notes['000209'].startswith('budget à 0 € avec une estimation') and notes['000249'].startswith('facturé '),
-       f'C : {notes}')
+    ok(set(notes) == {'000209', '000249'} and all(v == nb(rt.formule(f'ProjRegleMotif("C", LookUp(colProj, Num = "{k}"))')) and v for k, v in notes.items()),
+       f'C : motif de A, évalué (B9) : {notes}')
     rt.glob['gProj'] = {'Site': 'LNI', 'Bassin': '', 'Phase': '', 'Regle': '', 'Vue': 'file'}
     E.clic('fil_btnOnglet3')
     ok(E.vis('fil_lblVide') and E.txt('fil_lblVide') == 'Aucun projet dans la file « A · Engagé > budget » pour Labo de Nimy.', f'vide : {E.txt("fil_lblVide")}')
@@ -1146,7 +1167,8 @@ def simulation(en, ecr, A, doit):
     E = Etat(en, ecr, A).ouvre('Scr_ProjFile', {'locFilOnglet': 'inconnu'})
     ok(E.rt.loc['locFilOnglet'] == 'budget', 'onglet inconnu : Budget à encoder')
     E = Etat(en, ecr, A, params={'Projets.SeuilEngage': 'dix'}).ouvre('Scr_ProjFile')
-    ok(E.txt('fil_lblOngletN3') == 'n.c.' and E.txt('fil_lblOngletN4') == '2', 'A illisible : « n.c. », C compté')
+    ok(E.txt('fil_lblOngletN3') == 'n. c.' and E.txt('fil_lblOngletN4') == '2' and
+       nb(E.rt.prop(E.rt.ctls['fil_btnOnglet3'], 'Tooltip')) == 'A · Engagé > budget : non calculé', 'A illisible : « n. c. » avec info-bulle, C compté')
     E.clic('fil_btnOnglet3')
     ok(E.vis('fil_lblNcT') and not E.vis('fil_galLignes') and E.txt('fil_lblAide').startswith('Point d\'attention A non calculé'),
        'A illisible : aucune liste, « non calculé »')
@@ -1163,27 +1185,21 @@ def _prop(ecr, ecran, ctl, prop):
 
 # ====================================================================== maquettes
 GP = {'Site': '', 'Bassin': '', 'Phase': '', 'Regle': '', 'Vue': ''}
-ETATS = [  # (fichier, écran, options, actions) ; version 2 : préfixe v2_
-    ('v2_1_planning_sombre.png', 'Scr_ProjPlanning', {}, []),
-    ('v2_2_planning_clair.png', 'Scr_ProjPlanning', {'sombre': False}, []),
-    ('v2_3_planning_kennedy_par_hopital_sombre.png', 'Scr_ProjPlanning', {}, [('glob', {'gProj': dict(GP, Site='KEN')}),
-                                                                             ('clic', 'pla_btnGrpHop', None)]),
-    ('v2_4_planning_sans_dates_sombre.png', 'Scr_ProjPlanning', {}, [('tuile', 999999)]),
-    ('v2_5_planning_clotures_24mois_horizon18_clair.png', 'Scr_ProjPlanning',
-     {'sombre': False, 'params': {'Projets.ClotureRecenteMois': '24', 'Projets.PlanningHorizonMois': '18'}}, [('defile_clo', 'pla_galLignes')]),
-    ('v2_6_planning_liste_hopitaux_sombre.png', 'Scr_ProjPlanning', {}, [('clic', 'pla_btnPerim', None)]),
-    ('v2_7_planning_point_A_non_calcule_sombre.png', 'Scr_ProjPlanning', {'params': {'Projets.SeuilEngage': '10 %'}},
+ETATS = [  # (fichier, écran, options, actions) ; version 3 (finale) : préfixe v3_
+    ('v3_1_planning_sombre.png', 'Scr_ProjPlanning', {}, []),
+    ('v3_2_planning_clair.png', 'Scr_ProjPlanning', {'sombre': False}, []),
+    ('v3_3_planning_kennedy_liste_hopitaux_sombre.png', 'Scr_ProjPlanning', {}, [('glob', {'gProj': dict(GP, Site='KEN')}),
+                                                                                 ('clic', 'pla_btnPerim', None)]),
+    ('v3_4_planning_point_A_non_calcule_sombre.png', 'Scr_ProjPlanning', {'params': {'Projets.SeuilEngage': '10 %'}},
      [('glob', {'gProj': dict(GP, Regle='A')})]),
-    ('v2_8_planning_erreur_lecture_clair.png', 'Scr_ProjPlanning', {'sombre': False, 'panne': 'Liste introuvable.'}, []),
-    ('v2_9_atlas_sombre.png', 'Scr_ProjAtlas', {}, []),
-    ('v2_10_atlas_kennedy_clair.png', 'Scr_ProjAtlas', {'sombre': False}, [('clic', 'atl_btnBulleKEN', None)]),
-    ('v2_11_atlas_point_B_sombre.png', 'Scr_ProjAtlas', {}, [('glob', {'gProj': dict(GP, Regle='B')})]),
-    ('v2_12_atlas_faisabilite_sombre.png', 'Scr_ProjAtlas', {}, [('phase', 'atl', 'Faisabilité')]),
-    ('v2_13_file_budget_a_encoder_sombre.png', 'Scr_ProjFile', {}, [('defile', 'fil_galLignes', 6)]),
-    ('v2_14_file_ecarts_clair.png', 'Scr_ProjFile', {'sombre': False}, [('onglet', 'ecart')]),
-    ('v2_15_file_C_donnee_a_verifier_sombre.png', 'Scr_ProjFile', {}, [('onglet', 'verifier')]),
-    ('v2_16_file_A_lecture_seule_sombre.png', 'Scr_ProjFile', {'droit': False}, [('onglet', 'depasse')]),
-    ('v2_17_file_A_non_calcule_clair.png', 'Scr_ProjFile', {'sombre': False, 'params': {'Projets.SeuilEngage': 'dix'}}, [('onglet', 'depasse')]),
+    ('v3_5_atlas_sombre.png', 'Scr_ProjAtlas', {}, []),
+    ('v3_6_atlas_point_B_clair.png', 'Scr_ProjAtlas', {'sombre': False}, [('glob', {'gProj': dict(GP, Regle='B')})]),
+    ('v3_7_atlas_kennedy_sombre.png', 'Scr_ProjAtlas', {}, [('clic', 'atl_btnBulleKEN', None)]),
+    ('v3_8_file_budget_a_encoder_sombre.png', 'Scr_ProjFile', {}, [('defile', 'fil_galLignes', 6)]),
+    ('v3_9_file_ecarts_clair.png', 'Scr_ProjFile', {'sombre': False}, [('onglet', 'ecart')]),
+    ('v3_10_file_A_non_calcule_sombre.png', 'Scr_ProjFile', {'params': {'Projets.SeuilEngage': 'dix'}}, [('onglet', 'depasse')]),
+    ('v3_11_file_C_lecture_seule_clair.png', 'Scr_ProjFile', {'sombre': False, 'droit': False}, [('onglet', 'verifier')]),
+    ('v3_12_planning_lecture_seule_sombre.png', 'Scr_ProjPlanning', {'droit': False}, [('tuile', 999999)]),
 ]
 
 

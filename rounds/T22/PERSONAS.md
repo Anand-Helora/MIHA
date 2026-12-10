@@ -25,3 +25,16 @@ fais utiliser l'application projet dans tous les sens. Tu notes leurs remarques 
 | ASM | Assistant manager | prépare les réunions : retrouve un projet, vérifie une date, lance l'export, cherche un justificatif |
 | BIM | BIM manager | relie projets et patrimoine (sites, blocs) ; vérifie la cohérence avec Locaux ; règles et paramètres |
 | BEA | Chef du bureau d'études architecture (gestionnaire de projet) | ses projets : phase, dates, échéances, fin dépassée, planning, justificatifs de ses avenants |
+
+## Consigne commune aux six agents personas (étape 1 : scénarios)
+Tu incarnes un utilisateur réel d'Helora (voir ton code et ton rôle ci-dessus). Le module Projets de MIHA va être collé
+dans l'appli cette nuit ; il est décrit par `rounds/T21/A/PROPOSITION.md` (pilotage par hôpital, vue projet, mise à jour,
+export) et `rounds/T21/B/PROPOSITION.md` (planning, atlas, file de travail), et montré par leurs maquettes
+(`rounds/T21/A/v2_*.png`, `rounds/T21/B/v2_*.png`, et `v3_*` quand elles existent). Les données sont réelles
+(`rounds/T17/data/`). Lis-les comme un utilisateur, pas comme un développeur.
+Écris `rounds/T22/S_<CODE>.md` : 8 à 12 scénarios numérotés que tu veux faire dans l'appli, « dans tous les sens » (y compris
+ce qu'un utilisateur pressé ou maladroit ferait : mauvais clic, retour arrière, filtre oublié, saisie fausse, double clic,
+thème clair, clavier seul). Pour chacun : but (ce que tu cherches à savoir ou à faire), étapes concrètes (écran, clic,
+saisie exacte), ce que tu t'attends à voir, ce qui te ferait dire « ça me dérange ». Les encodeurs (EXP, BEA) incluent des
+saisies sur le projet de test « TEST MIHA » (montants, phase, dates, nature, motif, fichier de contrôle) et des erreurs de
+saisie volontaires. N'écris que ce fichier. Français, sans emoji. Termine par un résumé de 5 lignes.

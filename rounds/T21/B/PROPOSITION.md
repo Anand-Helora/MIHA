@@ -1,22 +1,73 @@
-# T21, table B, tour 2 — Planning, Atlas, File de travail, version 2
+# T21, table B — Planning, Atlas, File de travail, version 3 finale (à coller)
 
-10 décembre 2026, nuit. Livré dans `rounds/T21/B/` :
-- `t21_b.py` version 2 (module : `Scr_ProjPlanning`, `Scr_ProjAtlas`, `Scr_ProjFile`) ;
-- `essai_b.py` version 2 (essai avec la **vraie** couche A, plus aucun bouchon : `bouchon_a.py` est retiré du dossier) ;
-- `REVUE_DE_A.md` (revue croisée du code de A, avec un suivi sur la version 2 de A) ;
-- 17 maquettes `v2_*.png`, rendues depuis le YAML généré et toutes regardées ;
-- ce document.
+10 décembre 2026, nuit. Livré dans `rounds/T21/B/` : `t21_b.py` (version 3), `essai_b.py`, `CONFRONTATION.md` (tour 3),
+`REVUE_DE_A.md` (tour 2), ce document, 12 maquettes `v3_*.png` regardées. Les maquettes `t21b_*` (tour 1) et `v2_*` (tour 2) restent
+pour comparaison. Rien n'est collé dans Studio, rien n'est écrit dans SharePoint, rien n'est publié.
 
-Les PNG `t21b_*.png` du tour 1 restent dans le dossier pour comparaison. Rien n'est collé dans Studio, rien n'est écrit dans
-SharePoint, rien n'est publié.
+## 0. Version 3 (tour 3) : ce qui change, et ce qui remplace la version 2 décrite plus bas
 
-`python3 -B rounds/T21/B/essai_b.py --rendu`, avec `rounds/T21/A/t21_a.py` de 01 h 02 (dernière version de A au moment du rendu), donne **Résultat : OK** :
-- v9 régénéré à l'identique : 16 écrans, App.Formulas en et fr ;
-- A puis B appliqués : 20 écrans, 2 537 noms de contrôles uniques ;
-- 112 vérifications de simulation sur les données réelles ;
-- 17 PNG, aucun texte qui déborde (estimation `LargeurTexte`).
+Essai final : `python3 -B rounds/T21/B/essai_b.py --rendu` avec la vraie couche A (`rounds/T21/A/t21_a.py`, heure notée au §0.4)
+donne **Résultat : OK** : v9 identique, 20 écrans, 117 vérifications, 12 PNG, aucun texte qui déborde.
 
-L'essai charge le même module A que `t21_b.py` (une seule lecture) et affiche sa date de modification.
+### 0.1 Arbitrage 2 appliqué
+| Décision | Version 3 de B |
+|---|---|
+| 1. Une écriture par montant | Montant d'un projet en euros entiers partout : l'atlas passe de `ProjCourt` à `ProjMontant`. L'écart d'un projet passe par la seule fonction de A, `ProjEcartTexte(v, budget)` (€ et %) : note des Écarts et du point A dans la File, colonne de l'atlas sous les points A et B (elle s'élargit à 214 px, l'intitulé se raccourcit). |
+| 3. Alléger | Sous-titre court, le même sur les trois écrans : `ProjFraicheur(t)` de A, sur les projets affichés (« suivi budgétaire au 08/12/2026 · 70/119 suivis »). Les comptes du planning (« 37 projets datés sur 119 ») et de l'atlas (« 119 projets sur 9 sites ») quittent le sous-titre : le bandeau, les onglets et le panneau les donnent déjà. Au survol : `ProjFraicheurDetail(t)` et `ProjFraicheurAide()`. « montants TVAC » passe au pied de la File. |
+| 4. Fraîcheur par portée | Faite par A (`ProjMajTexte(t)`). B passait déjà les projets affichés. |
+| 7. « non calculé » | En toutes lettres dans les textes, les puces et à la place des listes. « n. c. » reste seulement dans les comptes de 40 à 48 px (onglets de phase et de la File, liste « Hôpital », case du bandeau). Chacun a l'info-bulle « … : non calculé », et son nom accessible dit « non calculé ». |
+| 8. Même nom de portée | « Total HELORA » (`ProjPorteeNom` de A) dans le fil et le titre de l'atlas, et comme premier choix de la liste « Hôpital » (ligne « total » de `ProjTableau`). |
+| 2, 5, 6 | Côté A. B n'affiche ni taux ni jauge colorée. |
+| 9. D26, D27 | D26 : les intitulés du planning et de la File sont déjà sur deux lignes. D27 : tableau de A. |
+
+### 0.2 Revue de B par A (B1 à B9) : toutes reprises
+- **B1** : euros entiers dans l'atlas.
+- **B2** : `gProj` créé par `ProjetsCharger(false)`. B ne pose que `Vue` (plus de `Set(gProj, {…})`).
+- **B3** : liste « Hôpital » au clavier. Son état est annoncé, `SetFocus` rend le focus au bouton après un choix, la galerie a
+  `TabIndex 0`.
+- **B4** : mêmes mots que A.
+  - « aucun suivi budgétaire » dans les cellules, onglet « Aucun suivi » ;
+  - « Bassin Est » ;
+  - « HEL · hors bassin : 1 projet, hors carte ».
+- **B5** : `LIRE = ProjetsCharger(true)`, `LIRE_SI = ProjetsCharger(false)`.
+- **B6** : `ProjTableau.Retrait`.
+- **B7** : survol des bulles par `miha.SURVOL`.
+- **B8** : bulles dans l'ordre de `ProjSites` (lecture = tabulation = dessin). Leur nom accessible commence par le bassin.
+- **B9** : l'essai évalue les fonctions de A au lieu de recopier leurs textes.
+
+Également, D30 et F24 : la définition de « Budget à encoder » nomme le projet à budget 0 € qui est au point C (« 000209 (point C) »,
+calculé).
+
+### 0.3 Contrat employé (26 fonctions de A)
+- lecture : `ProjetsCharger` ;
+- phases et sites : `ProjEnCours`, `ProjSiteNom`, `ProjSiteSous`, `ProjBassin`, `ProjPorteeNom`, `ProjCransSvg`, `ProjCransTexte` ;
+- règles : `ProjRegle`, `ProjRegleOk`, `ProjRegleTitre`, `ProjRegleTexte`, `ProjRegleMotif`, `ProjAmpleur` ;
+- ordre : `ProjOrdre`, `ProjOrdreRegle` ;
+- montants et dates : `ProjMontant`, `ProjEurSigne`, `ProjEcartTexte`, `ProjCouv`, `ProjDate`, `ProjFinDepassee`, `ProjFmProvisoire` ;
+- fraîcheur : `ProjFraicheur`, `ProjFraicheurDetail`, `ProjFraicheurAide`.
+
+`ProjCourt` n'est plus employé. `formules()` refuse de générer si l'une manque.
+
+### 0.4 Essai avec la dernière version de A
+Voir la ligne « 1. couche » de la sortie de l'essai, qui donne l'heure de `t21_a.py`. Dernier passage noté : **10/12 à 01 h 43, avec `t21_a.py` modifié à 01 h 42 : Résultat : OK** (117 vérifications, 12 PNG, aucun débordement). A peut encore publier après cette heure : l'essai est à refaire au collage, avec A et B générés ensemble.
+
+### 0.5 Maquettes version 3 (regardées)
+| Fichier | État |
+|---|---|
+| `v3_1_planning_sombre.png`, `v3_2_planning_clair.png` | Défaut : sous-titre court, fil « Total HELORA » |
+| `v3_3_planning_kennedy_liste_hopitaux_sombre.png` | Kennedy choisi, liste « Hôpital » ouverte (Total HELORA, bassins, retraits) |
+| `v3_4_planning_point_A_non_calcule_sombre.png` | Point A illisible : « non calculé », comptes « n. c. » avec info-bulle |
+| `v3_5_atlas_sombre.png` | Atlas, euros entiers, « HEL · hors bassin : 1 projet, hors carte » |
+| `v3_6_atlas_point_B_clair.png` | Point B : `ProjEcartTexte` (« +2 925 300 € · +19 502 % »), budget en euros dessous |
+| `v3_7_atlas_kennedy_sombre.png` | Kennedy : « KEN · Mons · Bassin Ouest » |
+| `v3_8_file_budget_a_encoder_sombre.png` | Budget à encoder (défilé), « 000209 (point C) » dans la définition |
+| `v3_9_file_ecarts_clair.png` | Écarts : `ProjEcartTexte` sous Budget et Estimation |
+| `v3_10_file_A_non_calcule_sombre.png` | Point A non calculable : « n. c. » dans l'onglet, aucune liste |
+| `v3_11_file_C_lecture_seule_clair.png` | Lecture seule (sans droit d'écriture) : motifs de C, « · lecture seule » |
+| `v3_12_planning_lecture_seule_sombre.png` | Lecture seule, vue « Sans dates » : barre complète, rien d'écrit |
+
+Les sections 1 à 11 ci-dessous décrivent la version 2. Elles restent justes, sauf pour ce que le §0 remplace : atlas en euros,
+sous-titre court, « Total HELORA », « non calculé » et « n. c. », `gProj` créé par A.
 
 ## 1. Arbitrage appliqué (décisions qui touchent B)
 
@@ -283,15 +334,13 @@ Aucun CRITICAL, aucun HIGH : **APPROVE**. Défaillances silencieuses cherchées,
 | `v2_17_file_A_non_calcule_clair.png` | Seuil A illisible : « n.c. », aucune liste, texte en Danger |
 
 ## Résumé (10 lignes)
-
-1. Version 2 livrée : `t21_b.py`, `essai_b.py` (vraie couche A, plus de bouchon), `REVUE_DE_A.md`, 17 PNG `v2_*` regardés.
-2. Essai avec `t21_a.py` de 01 h 02 : v9 identique, 20 écrans, 112 vérifications, aucun débordement, **Résultat : OK**.
-3. Arbitrage appliqué : barre de vues et « Liste lue le » de A ; `ProjSites`, `ProjTableau` ; 24 fonctions de A au lieu de recalculer.
-4. La File est visible par tous ; HEL devient « HEL · hors bassin » ; l'ordre du cycle (`ProjOrdre`) vaut dans toutes les listes.
-5. Point d'attention illisible : « n.c. » ou « non calculé » partout, aucune liste, jamais 0 (testé sur les 3 écrans).
-6. Point d'attention ouvert : montant de la règle (`ProjAmpleur`), tri par ampleur (`ProjOrdreRegle`), motif de A.
-7. La date du suivi (`ProjFraicheur`) est dans les trois sous-titres ; « montants TVAC » dans la file.
-8. Experts : D16, D17, D18, D19, F3 et F12 (en partie) sont faits ; seuls le libellé long des écarts et l'onglet « FM partagé » sont
-   écartés, faute de place.
-9. Revue de A : 1 HIGH, 6 MEDIUM, 4 LOW. A en a traité 8 dans sa version 2 ; R9 (« 00-0000000 ») reste ouvert.
-10. Risque principal : A et B sont liés par 24 fonctions ; la génération s'arrête si l'une manque. Il faut les générer ensemble.
+1. Version 3 finale : `t21_b.py`, `essai_b.py`, `CONFRONTATION.md`, ce document et 12 maquettes `v3_*` regardées.
+2. Essai avec le vrai A (`t21_a.py` de 01 h 42), passé à 01 h 43 : v9 identique, 20 écrans, 117 vérifications, 0 débordement, **Résultat : OK**.
+3. Montant d'un projet en euros entiers partout, atlas compris ; écart d'un projet par la seule fonction de A, `ProjEcartTexte`.
+4. Sous-titre court commun : `ProjFraicheur(t)` de A sur les projets affichés, détail au survol ; « montants TVAC » passe au pied.
+5. « Total HELORA » (`ProjPorteeNom`) dans le fil, le titre de l'atlas et la liste « Hôpital » ; « non calculé » en toutes lettres.
+6. « n. c. » seulement dans les comptes de 40 à 48 px, avec l'info-bulle et le nom accessible « non calculé ».
+7. `gProj` créé par A (`ProjetsCharger`), B ne pose que la vue ; plus de second voile `gCharge`.
+8. Liste « Hôpital » au clavier (état annoncé, focus rendu) ; bulles dans l'ordre de `ProjSites` ; mêmes mots que A.
+9. Revue de A : B1 à B9 repris ; réserves notées (pourcentage « +19 502 % » dans les listes, ordre des phases, onglet FM partagé).
+10. Six questions courtes pour Anand dans `CONFRONTATION.md` §4 ; refaire l'essai au collage, avec A et B générés ensemble.

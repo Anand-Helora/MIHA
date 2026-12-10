@@ -1,8 +1,12 @@
-# T21, table A : module Projets, lot 2 (Pilotage, vue projet, mise à jour, export), tour 2
+# T21, table A : module Projets, lot 2 (Pilotage, vue projet, mise à jour, export), tour 3 (version finale, à coller)
 
 10 décembre 2026, nuit. Appli MIHA, dossier `/home/claude/norah`. Rien n'a été collé dans Studio, rien n'a été publié, aucune
 écriture SharePoint n'a été faite. Les données des maquettes viennent de `rounds/T17/data/` et sont calculées par les formules du
 YAML : aucun montant ni aucun compte n'est écrit à la main.
+
+**Tour 3 (version finale)** : l'arbitrage `X/ARBITRAGE_2.md` (essai réel dans Studio et 9 décisions) et les remarques F16 à F24, D22
+à D30 sont traités au §0 bis ; la confrontation avec B et les experts, et ce qui reste ouvert pour Anand, sont dans `CONFRONTATION.md`.
+Le reste du document décrit la version finale ; les §2 et §3 gardent la réponse du tour 2.
 
 Tour 2 : l'arbitrage `X/ARBITRAGE_1.md` est appliqué point par point (§2) ; chaque remarque des experts qui touche A (F1 à F15,
 D1 à D21) et chaque constat de la revue de B (`B/REVUE_DE_A.md`, R1 à R11) a sa réponse, fait ou pourquoi non (§3) ; le contrat
@@ -12,35 +16,84 @@ pour B est complet, avec les signatures exactes (§4) ; le code de B est revu (`
 
 | Fichier | Contenu |
 |---|---|
-| `t21_a.py` | v2 : `formules(en)` (couche de données et de calcul), `ecran(nom, yaml)` (textes de `Scr_ProjParam`), `nouveaux()` (`Scr_Projets`, `Scr_ProjMaj`), et pour B : `barre_vues(P, active)`, `lue_relire(P)` |
-| `essai_a.py` | essai complet : « Résultat : OK » (§10) ; étape 10 : le dernier `t21_b.py` appliqué après A ; `--maquettes` rend les PNG v2 |
-| `REVUE_DE_B.md` | revue croisée du code de B (profils `code-architect`, `a11y-architect`) et résultat de l'essai d'intégration |
+| `t21_a.py` | v3 : `formules(en)` (couche de données et de calcul), `ecran(nom, yaml)` (textes de `Scr_ProjParam`), `nouveaux()` (`Scr_Projets`, `Scr_ProjMaj`), et pour B : `barre_vues(P, active)`, `lue_relire(P)` |
+| `essai_a.py` | essai complet : « Résultat : OK » (§10) ; étape 10 : le dernier `t21_b.py` appliqué après A ; `--maquettes` rend les PNG v3 |
+| `CONFRONTATION.md` | tour 3 : accords, désaccords restants avec B et les experts, ce que A reprend ; questions ouvertes pour Anand |
+| `REVUE_DE_B.md` | revue croisée du code de B (tour 2) et résultat de l'essai d'intégration |
 | `SPEC_FLUX_EXPORT.md`, `SPEC_FLUX_JUSTIFICATIF.md` | mis à jour (F6, F8, F11, D13) |
-| `v2_a1…v2_a7*.png` | 21 maquettes 1366 × 768 rendues depuis le YAML (15 sombres, 6 claires), toutes regardées (§10.2) |
-| `a1…a7*.png` | maquettes du tour 1, gardées pour comparaison |
+| `v3_a1…v3_a7*.png` | 17 maquettes finales 1366 × 768 rendues depuis le YAML (11 sombres, 6 claires), toutes regardées (§10.2) |
+| `v2_*.png`, `a1…a7*.png` | maquettes des tours 2 et 1, gardées pour comparaison |
 
 Commande : `python3 -B rounds/T21/A/essai_a.py` (environ 1 min, dont l'essai de B) ; `--maquettes` ajoute environ 1 min.
 
 ---
 
-## 1. Profils et regards appliqués (ce qui a changé au tour 2)
+## 0 bis. Tour 3 : arbitrage 2 et dernières remarques
+
+### Essai réel dans Studio (arbitrage 2)
+- App.Formulas du tour 2 : 0 erreur après les deux corrections de données de l'arbitre. Types, fonctions `Void` et fonctions sans
+  paramètre acceptés.
+- **Fait** : `x.Description` remplacé par `x.'Description du justificatif'` (nom `SP['x_desc']`, lecture `XREC`) et dans
+  `SPEC_FLUX_JUSTIFICATIF.md`. `Description` (native) n'est plus employée.
+
+### Décisions 1 à 9
+| # | Décision | Fait (A) |
+|---|---|---|
+| 1 | Une écriture par montant | montant d'un projet : `ProjMontant` partout chez A ; écart d'un projet : **`ProjEcartTexte(v, budget)`** (« +2 925 300 € · +19 502,0 % »), une seule fonction pour A (liste des points A et B, vue projet) et B (atlas, file) |
+| 2 | Marqueur au lieu de l'orange | taux et jauge neutres ; à droite du nom de l'hôpital, **`ProjMarques(s)`** : « A 1 · B 2 · C 1 » (Kennedy), même couleur que les lettres du panneau, seulement en état prêt et sans point ouvert ; légende « A 1 : un projet de l'hôpital au point A · M€ TVAC arrondis, exact au survol » |
+| 3 | Alléger | sous-titre court, le même sur les quatre écrans : « suivi budgétaire au 08/12/2026 · 70/119 suivis » (+ « · mise à jour dans MIHA le … » s'il y en a une) ; détail au survol (`ProjFraicheurDetail`) ; une ligne de méthode au pied ; « 62 projets sans budget » retiré ; phrases d'en-tête retirées ; points C et D : seule la colonne du nombre au tableau |
+| 4 | Fraîcheur par portée | `ProjMajTexte(t)` et `ProjFraicheur(t)` ne lisent que le journal des projets de `t` (essai : une mise à jour à Jolimont n'apparaît pas sur Kennedy) |
+| 5 | Rapprochement nuancé | suivi daté après le dernier changement journalisé : « À noter : Début — valeur probablement reprise du fichier de contrôle du 10/12/2026 (hors MIHA)… » ; même jour : « cas ambigu » ; pied : « n à vérifier » et « k probablement repris » comptés à part (`ProjHorsRepris`, `ProjNbHorsRepris`) ; question à Anand sur le canal d'entrée des montants |
+| 6 | Contrôle d'export | `ProjControle` limité aux 23 indicateurs du modèle v2 ; les 6 du tour 2 attendent une v3 (SPEC §9) |
+| 7 | « non calculé » en toutes lettres | déjà le cas chez A (panneau, liste, vue) |
+| 8 | Total HELORA | déjà le cas chez A ; « 9 hôpitaux et entités » |
+| 9 | D26, D27 | **D26** : sans point, la colonne « rapport par projet » est retirée ; intitulé sur deux lignes au plus (`CoupeTexte`), 60 caractères environ ; budget et montant comparé vides : une mention « budget et engagé non renseignés ». **D27** : point A → colonne engagé / budget ; point B → écart ; C et D → seulement le nombre |
+
+### Remarques F16 à F24 (finance) et D22 à D30 (direction)
+| # | Réponse |
+|---|---|
+| F16, D23 | **Fait** (décision 2). |
+| F17 | **Fait** (décision 5) ; question 7 à Anand. |
+| F18 | **Fait** (décision 4) ; B n'a rien à changer (il passe déjà `t`). |
+| F19, D25 | Atlas : table B. A fournit `ProjMontant` et `ProjEcartTexte`. |
+| F20 | **Fait** (décision 6) ; question 8 à Anand (v3 du modèle). |
+| F21 | **Fait** : « arrondis, exact au survol » dans la ligne de méthode ; montants exacts au survol de chaque rapport (champ `X`). |
+| F22 | **Fait** : après « Reprendre le suivi », « À savoir : pièce reprise du dernier suivi (fichier du 08/12/2026) : à n'employer que si les nouvelles valeurs viennent de ce fichier ». |
+| F23 | **Fait** : plus aucune couleur sur les taux ; marqueurs seulement en état prêt (essai). |
+| F24 | **Fait** pour A : une seule écriture de l'écart (`ProjEcartTexte`, € et %) ; « 1 à 0 € : point C » dans la ligne des estimations sans budget comparable ; vue projet « N° FM 24/3001202 · aussi porté par 000139 » (hors provisoires). |
+| D22, D24 | **Fait** (décision 3). |
+| D26, D27 | **Fait** (décision 9). |
+| D28, D29 | Table B. |
+| D30 | **Fait** : bouton d'export masqué sous un titre « Planning · projet … » (essai) ; « 1 à 0 € : point C » (avec F24). |
+
+### Suivi de la revue de B (`B/REVUE_DE_A.md` §5)
+R1 à R6, R8, R10 traités et vérifiés par B. R7 : plus de couleur du tout sur les taux (décision 2). R9 (« 00-0000000 ») et R11 (Patch
+de toutes les colonnes) : questions à Anand (`CONFRONTATION.md`).
+
+---
+
+## 1. Profils et regards appliqués (tours 2 et 3)
+
+Tour 3 : plus aucune couleur d'alerte (décision 2) ; le marqueur « A 1 · B 2 » écrit la lettre et le nombre, il ne repose pas sur la
+couleur ; le sous-titre est court et le même sur les quatre écrans (décision 3) ; textes vérifiés dans leur cadre sur 17 états v3.
+
 
 - **`code-architect`** : une seule source par donnée et par mot. Ce qui était calculé deux fois (A et B) est maintenant publié par A et
   consommé par B : la barre de vues et « Liste lue le … · Relire » (fonctions Python partagées), `ProjSites` et `ProjTableau` (avec
   `Retrait`), la fraîcheur (`ProjFraicheur`), le motif et l'ampleur d'un point d'attention (`ProjRegleMotif`, `ProjAmpleur`,
   `ProjOrdreRegle`), les formats (`ProjMontant`, `ProjPct`, `ProjEurSigne`). L'essai vérifie, sur le code réel de B, que B les emploie et
   ne les redéfinit pas. Écriture « annoncée avant » (R1) : aucune erreur après le Patch ne peut perdre le journal en silence.
-- **`a11y-architect`** : la couleur d'alerte n'est jamais seule (lettre du point et légende sous le tableau) ; état et origine dits par
+- **`a11y-architect`** : aucune information portée par la seule couleur (marqueur écrit « A 1 » et légende sous le tableau) ; état et origine dits par
   le titre, le fil et la barre (D12) ; « non calculé » écrit, jamais un 0 ; nom accessible des lignes de la liste qui reprend les
-  colonnes de la règle ; même ordre de lecture et mêmes mots partout ; textes vérifiés dans leur cadre sur 21 états.
+  colonnes de la règle ; même ordre de lecture et mêmes mots partout ; textes vérifiés dans leur cadre sur 17 états.
 - **`frontend-design-direction`** : la hiérarchie suit la décision (D1) : ce qui demande une décision en haut, la méthode en une ligne
-  au pied (D2), les crans de phase gardés comme signature, l'orange réservé aux points d'attention (lettres A à D et rapports qui en
-  contiennent).
+  au pied (D2), les crans de phase gardés comme signature ; taux et jauges neutres, les lettres A à D seules portent la couleur
+  des points d'attention (panneau, marqueurs, liste).
 - **Contrôleur de gestion** : chaque taux montre sa base (F2) ; l'écart net est décomposé (F3) ; « non renseigné » et « 0 € » restent
   distincts ; la piste d'audit est protégée (F1, R1, F14) et rapprochable (F7).
 - **Haute direction** : en 10 secondes, le haut du panneau dit combien de projets demandent une décision (A 3, B 10, C 2, D 13) et la
-  date des chiffres (« suivi budgétaire au 08/12/2026 pour 69 projets, plus ancien pour 1, aucun pour 49 · aucune mise à jour dans
-  MIHA »).
+  date des chiffres (« suivi budgétaire au 08/12/2026 · 70/119 suivis » ; détail au survol : « … pour 69 projets, plus ancien pour 1,
+  aucun pour 49 · aucune mise à jour dans MIHA »).
 
 ---
 
@@ -53,7 +106,7 @@ Commande : `python3 -B rounds/T21/A/essai_a.py` (environ 1 min, dont l'essai de 
 | 3 | Mots et formats uniques | montant d'un projet : `ProjMontant` (euros entiers) partout chez A ; agrégat : `ProjCourt` + n/N, montant exact au survol ; « non renseigné » partout (l'essai refuse « vide » affiché) ; libellés Budget TVAC, Estimation revue, Engagé, Facturé ; pied du tableau « M€ arrondis au centième, totaux sur les montants exacts (survol) » |
 | 4 | Ordre du cycle | `ProjOrdre` : Faisabilité → Exécution, budget décroissant, vides, n° (clé texte exacte) ; B l'emploie |
 | 5 | HEL · hors bassin | `ProjSites` : « HEL · hors bassin », sous-titre « entité du groupe » ; « Total HELORA » pour le total, le panneau et le fil ; « 9 hôpitaux et entités » ; « Groupe HELORA » n'apparaît plus (contrôlé) |
-| 6 | Aucun seuil en dur | `Mes > 1` retiré ; orange seulement sur une ligne d'hôpital qui a un projet au point A (engagé) ou B (écart), par `ProjRegle` et le seuil lu ; facturé : jamais ; « non calculé » au panneau, à la liste, à la vue (jamais 0, jamais « aucun projet ») |
+| 6 | Aucun seuil en dur | `Mes > 1` retiré ; marqueur par `ProjRegle` et le seuil lu (tour 3 : « A 1 · B 2 » au lieu de l'orange, décision 2 de l'arbitrage 2) ; « non calculé » au panneau, à la liste, à la vue (jamais 0, jamais « aucun projet ») |
 | 7 | Panneau Groupe | points d'attention, puis montants, puis phases sur une ligne |
 | 8 | Point ouvert | liste plate triée par ampleur, colonnes de la règle ; le tableau de gauche compte les projets du point par hôpital, les autres en gris |
 | 9 | Bases, écart décomposé | « 57,5 % du budget » / « 18,16 M€ engagés sur 31,58 M€ de budget, 41 projets qui ont les deux » ; « écart net +5,74 M€ · +62,2 % de leur budget » / « 12 projets, budget 9,24 M€ · 11 hausses +6,22 M€ · 1 baisse −471 k€ » ; « Estimations sans budget comparable : 12, soit 4,58 M€ (11 sans budget, 1 à 0 €), hors de l'écart » |
@@ -93,7 +146,7 @@ Commande : `python3 -B rounds/T21/A/essai_a.py` (environ 1 min, dont l'essai de 
 | # | Réponse |
 |---|---|
 | **D9** | **Fait** (arbitrage 1) : une barre, la même pour tous. |
-| **D3** | **Fait** (arbitrage 6) : plus de rouge à 100 % ; orange seulement sur la ligne d'un hôpital qui a un projet au point A (engagé) ou B (écart), par la règle et son seuil ; légende sous le tableau ; essai : seuil A réglé à 50 % → aucun orange. Tubize reste orange (000068 est au point A) : c'est le point A, dit par la légende. |
+| **D3** | **Fait** (arbitrage 6) : plus de rouge à 100 % ; orange seulement sur la ligne d'un hôpital qui a un projet au point A (engagé) ou B (écart), par la règle et son seuil ; légende sous le tableau ; essai : seuil A réglé à 50 % → aucun orange. Tubize reste orange (000068 est au point A) : c'est le point A, dit par la légende. **Tour 3** : plus aucune couleur ; Tubize porte « A 1 » à droite de son nom (décision 2 de l'arbitrage 2). |
 | **D1** | **Fait** : points d'attention, montants, phases (une ligne de 30 px). |
 | **D4** | **Fait** : colonnes de la règle ; point B : Jolimont 5, Lobbes 1, Nivelles 2, Kennedy 2 au tableau, les autres hôpitaux à 0 en gris. |
 | **D7** | **Fait** pour A : « non renseigné » partout, euros entiers pour un projet (arbitrage 3, qui préfère un seul format à la proposition « compact dans les listes »), mêmes libellés. B : atlas (B1). |
@@ -233,15 +286,25 @@ ProjFmProvisoire(fm: Text): Boolean                                             
 ProjOrdre(t: TProjs): TProjs                  // phase du cycle, budget décroissant, budgets vides, n°                     [B]
 ProjOrdreRegle(t: TProjs, lettre: Text): TProjs // ampleur décroissante, puis n°                                          [B]
 ProjRangDans(t: TProjs, num: Text): Number
-ProjPorteeNom(site: Text, bassin: Text, regle: Text): Text   // « Jolimont », « Bassin Est », « Point d'attention B · … », « Total HELORA »
-// fraîcheur (arbitrage 10 et 14)
+ProjPorteeNom(site: Text, bassin: Text, regle: Text): Text   // « Jolimont », « Bassin Est », « Point d'attention B · … », « Total HELORA »  [B : fil et titre]
+// écart d'un projet (tour 3, arbitrage 2 décision 1) : la seule écriture d'un écart de projet, A et B
+ProjEcartTexte(v: Number, budget: Number): Text // « +2 925 300 € · +19 502,0 % », « −470 700 € · −34,5 % », « non calculable »  [B]
+                                              // point B : ProjEcartTexte(p.Estim, p.Budget) ; point A : ProjEcartTexte(p.Engage, p.Budget)
+// marqueurs d'un hôpital (tour 3, décision 2)
+ProjMarques(t: TProjs): Text                  // « A 1 · B 2 · C 1 » (points calculables, nombre > 0) ; "" sinon             [B : optionnel]
+// fraîcheur (arbitrage 10 et 14 ; tour 3 : courte, par portée)
 ProjSuiviTexte(t: TProjs): Text               // « suivi budgétaire au 08/12/2026 pour 69 projets, plus ancien pour 1, aucun pour 49 »
-ProjMajTexte(): Text                          // « aucune mise à jour dans MIHA » / « dernière mise à jour dans MIHA le jj/mm/aaaa »
-ProjFraicheur(t: TProjs): Text                // les deux, séparés par « · » : sous-titre des quatre écrans                  [B]
-ProjFraicheurAide(): Text                     // d'où viennent les dates : info-bulle du sous-titre                          [B]
-// rapprochement (F7)
+ProjMajTexte(t: TProjs): Text                 // sur les projets de t : « aucune mise à jour dans MIHA » / « dernière mise à jour dans MIHA le jj/mm/aaaa »
+ProjFraicheur(t: TProjs): Text                // sous-titre des quatre écrans : « suivi budgétaire au 08/12/2026 · 70/119 suivis »
+                                              // (+ « · mise à jour dans MIHA le jj/mm/aaaa » si une mise à jour MIHA touche t)  [B]
+ProjFraicheurDetail(t: TProjs): Text          // détail pour l'info-bulle : ProjSuiviTexte(t) & " · " & ProjMajTexte(t)        [B : à mettre au survol]
+ProjFraicheurAide(): Text                     // d'où viennent les dates (inchangée)                                          [B]
+// rapprochement (F7 ; tour 3 : nuancé, F17)
 ProjHorsJournal(p: TProj): Text               // champs dont la liste diffère du dernier changement journalisé
-ProjNbHorsJournal(): Number
+ProjJourJournal(p: TProj): Date               // jour du dernier changement journalisé (lignes réelles)
+ProjHorsRepris(p: TProj): Boolean             // différence et suivi daté après ce jour : reprise probable du fichier de contrôle
+ProjNbHorsJournal(): Number                   // différences à vérifier (hors reprises probables)
+ProjNbHorsRepris(): Number                    // reprises probables
 // saisie et journal (A seulement)
 ProjLitMontant(s: Text): Number ; ProjLitDate(s: Text): Date ; ProjEtatSaisie(s: Text, typ: Text): Text ; ProjBrut(v: Number): Text ;
 ProjBrutDate(d: Date): Text ; ProjBrutSaisie(s: Text, typ: Text): Text ; ProjValJournal(champ: Text, v: Text): Text
@@ -260,20 +323,20 @@ ProjBrutDate(d: Date): Text ; ProjBrutSaisie(s: Text, typ: Text): Text ; ProjVal
 
 ## 5. Géométrie (x, y, l, h sur 1366 × 768)
 
-### 5.1 `Scr_Projets` (320 contrôles)
+### 5.1 `Scr_Projets` (321 contrôles)
 
 | Zone | Position | Contenu |
 |---|---|---|
 | Titre | 72, 62, 640, 36 | « Pilotage par hôpital » ; projet ouvert depuis B : « Planning · projet 000210 » |
-| Sous-titre | 72, 102, 1020, 20 | « 119 projets en cours · montants TVAC · » + `ProjFraicheur` |
+| Sous-titre | 72, 102, 1020, 20 | `ProjFraicheur(t)` seul, le même que sur les trois écrans de B ; au survol `ProjFraicheurDetail(t)` et `ProjFraicheurAide()` ; « TVAC » et le nombre de projets sont au panneau |
 | Liste lue, Relire | 1100, 102, 250, 20 | `lue_relire` |
 | Vues | 732, 68, 330, 36 | Pilotage 78 · Atlas 58 · Planning 82 · File de travail 112 ; vue active ou vue d'origine |
 | Export | 1072, 68, 234, 36 | « Exporter le classeur · bientôt » ou l'état du jour |
 | Paramètres | 1314, 68, 36, 36 | |
 | Phases | 72, 122 ; onglets 120 à 696, h 30 | « Toutes 119 », « Faisabilité 26 »… |
-| Tableau | 72, 160, 472, 592 | en-tête 40 ; 12 lignes de 42 ; pied d'arrondi et de couleur (88, 707, 440, 43) |
-| Panneau Total | 560, 160, 790, 592 | titre (578, 172) ; points d'attention (578, 228) et galerie (578, 254, 754, 160) ; montants (578, 422), en-têtes (578, 446), galerie (578, 464, 754, 176), lignes de 44 ; estimations sans budget comparable (578, 642) et « Voir la file » ; phases (578, 668, 754, 30) ; méthode (578, 702) ; journal (578, 720, 754, 32) |
-| Liste | titre (578, 172) ; bandeau des 4 montants (560, 230, 790, 58) ; en-têtes (560, 292) ; galerie (560, 317, 790, 433), lignes de 31 : crans 16, n° 60, site 114, intitulé 114 ou 156 à 340, colonnes 344 (96), 444 (96, ou 292 fusionnée pour C et D), 544 (192), points 742 |
+| Tableau | 72, 160, 472, 592 | en-tête 40 ; 12 lignes de 44 ; nom de l'hôpital puis marqueur « A 1 · B 2 » (`ProjMarques`, sans point ouvert) ; point C ou D ouvert : seule la colonne du nombre ; légende sur une ligne sous la galerie |
+| Panneau Total | 560, 160, 790, 592 | titre (578, 172) ; points d'attention (578, 228) et galerie (578, 254, 754, 160) ; montants (578, 422), en-têtes (578, 446), galerie (578, 464, 754, 176), lignes de 44 ; estimations sans budget comparable (578, 642) et « Voir la file » ; phases (578, 668, 754, 30) ; méthode, une ligne (578, 702) ; journal (578, 720, 754, 32) |
+| Liste | titre (578, 172) ; bandeau des 4 montants (560, 230, 790, 58) ; en-têtes (560, 292) ; galerie (560, 317, 790, 433), lignes de 36 : crans 16, n° 60, site 114, intitulé sur deux lignes au plus. Sans point : budget 540 (92), montant comparé 634 (94), plus de colonne de rapport (D26). Point ouvert : colonnes 344 (96), 444 (96, ou 292 fusionnée pour C et D), 544 (192, écart `ProjEcartTexte` pour A et B), points 742 |
 | Vue projet | barre (retour, « 16 / 25 », précédent, suivant) ; identité ; 4 montants (578, 288, 754, 62) ; rapports (578, 352) ; points du projet (578, 372) ; onglets (578, 396) ; contenu (578, 438, 754, 224) ; message (578, 666) ; pied (« Mettre à jour », « Déposer un justificatif », suivi) |
 | Export | 934, 126, 416, 300 | sous la ligne du sous-titre |
 
@@ -288,19 +351,23 @@ ProjBrutDate(d: Date): Text ; ProjBrutSaisie(s: Text, typ: Text): Text ; ProjVal
 
 ## 6. Textes exacts (principaux, sur les données réelles)
 
-- Sous-titre : « 119 projets en cours · montants TVAC · suivi budgétaire au 08/12/2026 pour 69 projets, plus ancien pour 1, aucun
-  pour 49 · aucune mise à jour dans MIHA ».
-- Panneau : « Total HELORA » / « 119 projets en cours · 9 hôpitaux et entités » ; « Points d'attention · seuils lus dans « MIHA -
-  Paramètres » ; un projet peut relever de plusieurs points » ; « Montants TVAC · les quatre sommes portent sur des projets différents
-  (n/N) : ne pas les soustraire » ; lignes au §2 (décision 9) ; « Sommes des seuls montants renseignés (n/N) · rapports sur les
-  projets qui ont les deux montants et un budget > 0 € ».
-- Tableau : « M€ arrondis au centième, totaux sur les montants exacts (survol). Orange : l'hôpital a un projet au point A (engagé) ou
-  B (écart). »
+- Sous-titre (tour 3, identique sur les quatre écrans) : « suivi budgétaire au 08/12/2026 · 70/119 suivis » ; au survol :
+  « suivi budgétaire au 08/12/2026 pour 69 projets, plus ancien pour 1, aucun pour 49 · aucune mise à jour dans MIHA » et l'origine
+  des dates.
+- Panneau : « Total HELORA » / « 119 projets en cours · 9 hôpitaux et entités » ; « Points d'attention » (l'en-tête ne parle que
+  d'une erreur de lecture des réglages) ; « Montants TVAC » ; lignes au §2 (décision 9) ; « Estimations sans budget comparable : 12,
+  soit 4,58 M€ (11 sans budget, 1 à 0 € : point C), hors écart » ; méthode : « Sommes des seuls montants renseignés (n/N), à ne pas
+  soustraire · rapports si budget > 0 € · arrondis, exact au survol ».
+- Tableau : légende « A 1 : un projet de l'hôpital au point A · M€ TVAC arrondis, exact au survol » (point A ou B ouvert : « M€ TVAC
+  arrondis, exact au survol » ; point C ou D : aucune) ; marqueurs : CHJ « B 5 · D 4 », CHT
+  « A 1 · D 3 », KEN « A 1 · B 2 · C 1 », CON « A 1 », CHW « C 1 · D 3 », HEL « D 1 ».
 - Point B ouvert : « Point d'attention B · Estimation revue au-delà du budget » / « estimation revue > budget + 10 %, seuil réglable,
   trié par ampleur · 10 projets » ; 1re ligne « 000180 · 15 000 € · 2 940 300 € · +2 925 300 € · +19 502,0 % · B ».
+- Hôpital ouvert sans point : budget, montant comparé ; si les deux manquent : « budget et engagé non renseignés » (une mention).
 - Vue projet : « Engagé / budget 51,0 %    Facturé / budget 30,9 %    Écart estimation − budget non calculable » ; 000033 : « B ·
-  Estimation revue au-delà du budget : estimation 850 000 € pour 168 922 € de budget » ; journal vide : « Aucune modification
-  enregistrée dans MIHA pour ce projet. ».
+  Estimation revue au-delà du budget : estimation 850 000 € pour 168 922 € de budget » ; 000021 : « N° FM 24/3001202 · aussi porté
+  par 000139 » ; journal vide : « Aucune modification enregistrée dans MIHA pour ce projet. » ; suivi daté après un changement
+  journalisé : « À noter : … valeur probablement reprise du fichier de contrôle du … (hors MIHA) ».
 - Mise à jour : « Fichier plus ancien que le dernier suivi du projet (08/12/2026) : vérifiez la pièce. » ; « Prêt à enregistrer.
   À savoir : 1 valeur effacée (Facturé TVAC) : non renseigné, jamais 0 €. » ; « À compléter : … la nature « Dates du projet » ne couvre
   que Début et Fin ».
@@ -311,16 +378,16 @@ ProjBrutDate(d: Date): Text ; ProjBrutSaisie(s: Text, typ: Text): Text ; ProjVal
 
 | État | Ce qui s'affiche | Maquette |
 |---|---|---|
-| Chargement | « … » à la place des chiffres ; « Lecture en cours… » | `v2_a6` |
-| Erreur de lecture (ou 2000 lignes atteintes) | « Lecture impossible », raison, « — » au tableau, « Réessayer » ; `gProjLu` non posé | `v2_a6b` |
-| Réglage illisible | règle « non calculé » au panneau, à la liste, à la vue ; en-tête des points avec l'erreur de lecture | essai |
-| Point d'attention ouvert | liste de la règle, répartition par hôpital | `v2_a2b` à `v2_a2e` |
-| Projet ouvert depuis B | titre, fil, barre de l'origine ; une ligne marquée | `v2_a3c`, `v2_a3e` |
-| Lecture seule | « Mettre à jour » absent ; dépôt présent | `v2_a3d`, `v2_a4b` |
-| Saisie incomplète ou incohérente | « À compléter : … » (date du fichier, nature, effacement) | `v2_a4`, essai |
+| Chargement | « … » à la place des chiffres ; « Lecture en cours… » ; aucun marqueur | `v3_a6` |
+| Erreur de lecture (ou 2000 lignes atteintes) | « Lecture impossible », raison, « — » au tableau, « Réessayer » ; `gProjLu` non posé | `v3_a6b` |
+| Réglage illisible | règle « non calculé » au panneau, à la liste, à la vue ; marqueur de la règle absent ; en-tête des points avec l'erreur de lecture | essai |
+| Point d'attention ouvert | liste de la règle, répartition par hôpital | `v3_a2b`, `v3_a2c` |
+| Projet ouvert depuis B | titre, fil, barre de l'origine ; une ligne marquée ; pas de bouton d'export (D30) | `v3_a3c`, `v3_a3d` |
+| Lecture seule | « Mettre à jour » absent ; dépôt présent | `v3_a3b`, `v3_a4b` |
+| Saisie incomplète ou incohérente | « À compléter : … » (date du fichier, nature, effacement) | `v3_a4`, essai |
 | Conflit, échec, journal incomplet | rien d'écrit ; ou lignes en attente et « Réessayer le journal » | essai |
-| Liste différente du journal | « À vérifier : … » dans la vue ; compte au pied du panneau | essai |
-| Export | pas encore disponible ; En cours, Prêt, À vérifier, Erreur (données lues le …, changé depuis) | `v2_a5`, `v2_a5b`, `v2_a5c` (SIMULÉ) |
+| Liste différente du journal | « À vérifier : … » ou, si le suivi est daté après, « À noter : … probablement reprise » ; deux comptes au pied du panneau | essai |
+| Export | pas encore disponible ; En cours, Prêt, À vérifier, Erreur (données lues le …, changé depuis) | `v3_a5`, `v3_a5b` (SIMULÉ), essai |
 
 ## 8. Calculs (formule et résultat sur `rounds/T17/data/`)
 
@@ -357,42 +424,47 @@ MIHA ne modifie ni ne supprime jamais une ligne du journal (contrôle 6 de l'ess
 
 ### 10.1 `essai_a.py` (« Résultat : OK »)
 
-0. v9 régénéré en mémoire, identique. 1. Module appliqué : 17 écrans, YAML valides. 2. fxcheck et `to_fr` : 5 070 formules nouvelles ou
-modifiées, 139 blocs d'App.Formulas. 3. 1 925 noms uniques ; préfixes ; contrat commun ; **contrat pour B : 31 noms définis** ;
+Dernier passage : **10/12/2026 à 02 h 07** (avec `--maquettes`), avec `t21_b.py` de B du 10/12 à 01 h 42 (sa dernière version) : « Résultat : OK ».
+
+0. v9 régénéré en mémoire, identique. 1. Module appliqué : 17 écrans, YAML valides. 2. fxcheck et `to_fr` : 5 106 formules nouvelles ou
+modifiées, 145 blocs d'App.Formulas. 3. 1 926 noms uniques ; préfixes ; contrat commun ; **contrat pour B : 36 noms définis** ;
 `ProjLimiteLignes = 2000` ; « Groupe HELORA » absent. 4. IfError : 15 paires de même type. 5. Navigation. 6. Écritures : 3 Patch, dans
 `Scr_ProjMaj` seulement. 7. Aucun des 32 nombres de référence écrit en dur. 8. Accessibilité.
 9. Simulation (interprète de T20 B complété en mémoire) sur les données réelles : totaux, bases, hausses + baisses = écart net,
-sous-titre de fraîcheur, ordre du panneau, couleur d'alerte qui suit le point A (et son seuil réglé à 50 %), Jolimont (ordre du cycle,
-budget décroissant, vides par n°), vue 000021 (une seule ligne marquée), les quatre points ouverts (liste plate, ampleur, répartition
-par hôpital égale au calcul Python), ouverture depuis le planning (titre, fil, barre, retour), erreurs, lecture seule, réglage
-illisible (« non calculé » partout), export (pas encore disponible, quatre états, données lues le), mise à jour (date du fichier
-requise, fichier plus ancien, natures incohérentes, effacement refusé, illisibles, conflit, échec sans attente, journal incomplet puis
-complété), rapprochement liste / journal ; sur les 21 états des maquettes : textes qui tiennent, aucun mot interdit à l'écran
+sous-titre court et détail au survol, ordre du panneau, marqueurs par hôpital égaux au calcul Python (et absents si le seuil A est
+réglé à 50 % pour A, en lecture, ou quand un point est ouvert), Jolimont (ordre du cycle, budget décroissant, vides par n°, mention
+unique « budget et engagé non renseignés », pas de colonne de rapport), vue 000021 (une seule ligne marquée, « aussi porté par »),
+les quatre points ouverts (liste plate, ampleur, colonnes de la règle, `ProjEcartTexte` identique pour A et B, C et D réduits au
+nombre), fraîcheur par portée (mise à jour à Jolimont absente de Kennedy), rapprochement nuancé (« À noter » si le suivi est daté
+après, « cas ambigu » le même jour, deux comptes au pied), ouverture depuis le planning (titre, fil, barre, retour, pas d'export),
+erreurs, lecture seule, réglage illisible (« non calculé » partout), export (pas encore disponible, quatre états, données lues le),
+mise à jour (date du fichier requise, fichier plus ancien, natures incohérentes, effacement refusé, illisibles, « pièce reprise du
+dernier suivi » après « Reprendre le suivi » puis retirée si le fichier change (F22), conflit, échec sans attente, journal incomplet
+puis complété) ; sur les 17 états des maquettes : textes qui tiennent, aucun mot interdit à l'écran
 (« vide » pour une valeur, « Groupe HELORA », « flux », « Journal des exports ») ; texte retouché de `Scr_ProjParam` qui tient.
-10. **Intégration avec B** (dernier `t21_b.py`, 01 h 02) : B s'applique après A (20 écrans), noms uniques, fxcheck sur 6 080 formules
-de B, navigation, barre de vues identique, contrat employé ; A + B : totaux de A inchangés, barre vers les trois écrans de B ;
+10. **Intégration avec B** (dernier `t21_b.py`, 10/12 à 01 h 42) : B s'applique après A (20 écrans), noms uniques, fxcheck sur 6 110 formules
+de B, navigation, barre de vues identique, contrat employé ; A + B : totaux de A inchangés, barre vers les trois écrans de B, **même
+sous-titre sur `Scr_Projets` et les trois écrans de B** (« suivi budgétaire au 08/12/2026 · 70/119 suivis », décision 3) ;
 `essai_b.py --avec-a` : **Résultat : OK**. Aucun échec dû à B ; constats dans `REVUE_DE_B.md`.
 
-### 10.2 Maquettes v2 (regardées une à une)
+### 10.2 Maquettes v3 (17, rendues à 02 h 08 depuis le YAML final, regardées)
 
 | Fichier | Ce qu'elle montre |
 |---|---|
-| `v2_a1_pilotage_total_sombre`, `v2_a1b_…_clair` | Total HELORA : points A 3 · B 10 · C 2 · D 13 en tête, montants avec bases et écart décomposé, estimations sans budget comparable, phases sur une ligne, pied ; orange sur Tubize, Kennedy, Constantinople |
-| `v2_a2_pilotage_jolimont_sombre` | Jolimont : ordre du cycle, euros entiers, « non renseigné », colonne « Engagé / budget » du projet |
-| `v2_a2b_point_attention_A_sombre` | point A : budget, engagé, « +90 502 € · +3,9 % », par ampleur ; tableau : Tubize 1, Kennedy 1, Constantinople 1 |
-| `v2_a2c_point_attention_B_sombre` | point B : 000180 « +2 925 300 € · +19 502,0 % » en tête ; Jolimont 5, Lobbes 1, Nivelles 2, Kennedy 2 |
-| `v2_a2d_point_attention_C_clair` | point C : motifs « budget à 0 € avec une estimation de 550 000 € », « facturé 75 208 € > engagé 68 456 € » |
-| `v2_a2e_point_attention_D_jolimont_sombre` | point D à Jolimont : N° FM, « aucun suivi budgétaire » ; fil « Jolimont · point D » |
-| `v2_a2f_bassin_ouest_execution_facture_sombre` | facturé / budget : aucun orange (aucun point sur le facturé), Tubize 101,1 % neutre |
-| `v2_a3_vue_projet_000021_sombre`, `v2_a3b_…_fictif_clair` | vue projet allégée ; « Afficher la ligne fictive (essai) » ; bloc FICTIF |
-| `v2_a3c_depuis_planning_000210_dates_sombre` | « Planning · projet 000210 », fil, « Planning » actif, Kennedy seule marquée, fin dépassée |
-| `v2_a3d_point_B_000033_justificatifs_lecture_seule_clair` | depuis le point B (2 / 10), motif chiffré, lecture seule |
-| `v2_a3e_depuis_file_000209_dates_sombre` | « File de travail · projet 000209 », C avec son motif, 0 € distinct de « non renseigné » |
-| `v2_a4_mise_a_jour_000021_controle_budgetaire_sombre` | nature d'abord, fichier et date « requis », fraîcheur et « Journal non protégé » à gauche |
-| `v2_a4b_depot_justificatif_000208_lecture_seule_sombre` | « Le dépôt de fichiers depuis MIHA n'est pas encore disponible. » |
-| `v2_a5_export_bientot_sombre`, `v2_a5b_export_pret_SIMULE_clair`, `v2_a5c_export_a_verifier_SIMULE_sombre` | export pas encore disponible ; états lus dans une ligne **simulée** (« texte simulé », liens `exemple.invalid`) avec « Données lues le » |
-| `v2_a6_etat_lecture_sombre`, `v2_a6b_etat_erreur_lecture_clair` | chargement ; lecture impossible (« Lecture impossible » aussi en haut à droite) |
-| `v2_a7_clavier_focus_kennedy_sombre` | focus clavier sur Kennedy ; 000209 « 0 € » et C |
+| `v3_a1_pilotage_total_sombre`, `v3_a1b_…_clair` | pilotage groupe : sous-titre court ; Total HELORA, points A 3 · B 10 · C 2 · D 13 en tête, montants avec bases et écart décomposé, « 1 à 0 € : point C », phases sur une ligne, méthode en une ligne ; marqueurs « B 5 · D 4 » (Jolimont), « A 1 · B 2 · C 1 » (Kennedy), « D 1 » (HEL) ; taux neutres |
+| `v3_a2_hopital_jolimont_sombre` | hôpital ouvert : ordre du cycle, euros entiers, budget et engagé seuls, « budget et engagé non renseignés » en une mention, intitulés sur deux lignes au plus, plus de colonne de rapport (D26) |
+| `v3_a2b_point_attention_B_sombre` | point B ouvert : 000180 « +2 925 300 € · +19 502,0 % » (`ProjEcartTexte`) en tête ; tableau : colonne écart, Jolimont 5, Lobbes 1, Nivelles 2, Kennedy 2 ; aucun marqueur |
+| `v3_a2c_point_attention_C_clair` | point C ouvert : seul le nombre au tableau (D27) ; motifs chiffrés |
+| `v3_a2d_bassin_ouest_execution_facture_sombre` | bassin Ouest en exécution, facturé / budget : taux neutres |
+| `v3_a3_vue_projet_000021_journal_fictif_sombre` | vue projet, journal avec la ligne fictive affichée (bloc FICTIF), « N° FM 24/3001202 · aussi porté par 000139 » |
+| `v3_a3b_point_B_000033_justificatifs_lecture_seule_clair` | depuis le point B : justificatifs, motif chiffré, lecture seule |
+| `v3_a3c_depuis_planning_000210_dates_sombre` | « Planning · projet 000210 », fil, « Planning » actif, Kennedy seule marquée, dates, pas de bouton d'export (D30) |
+| `v3_a3d_depuis_file_000021_dates_clair` | « File de travail · projet 000021 », onglet « Dates et suivi » (« non renseignée », source du suivi, « Mise à jour dans MIHA : aucune ») |
+| `v3_a4_mise_a_jour_000021_controle_budgetaire_sombre` | mise à jour : nature d'abord, fichier et date « requis », « Reprendre le suivi » et « À savoir : pièce reprise… » (F22) |
+| `v3_a4b_depot_justificatif_000208_lecture_seule_sombre` | « Le dépôt de fichiers depuis MIHA n'est pas encore disponible. » |
+| `v3_a5_export_bientot_sombre`, `v3_a5b_export_pret_SIMULE_clair` | export pas encore disponible ; « Classeur prêt » lu dans une ligne **simulée** (« texte simulé », liens `exemple.invalid`) |
+| `v3_a6_etat_lecture_sombre`, `v3_a6b_etat_erreur_lecture_clair` | chargement (aucun marqueur) ; lecture impossible |
+| `v3_a7_clavier_focus_kennedy_sombre` | focus clavier sur Kennedy |
 
 Les maquettes sont rendues avec la police du navigateur (plus large que Segoe UI) : un texte qui tient ici tient dans Studio.
 
@@ -402,13 +474,14 @@ Les maquettes sont rendues avec la police du navigateur (plus large que Segoe UI
 
 | Risque | Mesure |
 |---|---|
-| Types d'UDF, fonctions `Void`, UDF sans paramètre (`ProjMajTexte()`, `ProjRegleNc()`, `ProjNbHorsJournal()`) | essai de Studio du 10/12 : types et `Void` acceptés ; une UDF sans paramètre est à confirmer au collage (sinon : formule nommée, même nom sans parenthèses) |
+| Types d'UDF, fonctions `Void`, UDF sans paramètre (`ProjRegleNc()`, `ProjNbHorsJournal()`, `ProjNbHorsRepris()`) | essai de Studio du 10/12 à 01 h 35 (App.Formulas du tour 2) : types, `Void` et UDF sans paramètre acceptés, 0 erreur ; les fonctions ajoutées au tour 3 suivent les mêmes formes |
 | UDF qui lit une collection ou une variable (`colParam`, `colProjJournal`, `gProjJournalErreur`) | déjà le cas au tour 1 (`ProjSeuil`) ; si Studio refuse, passer la collection en paramètre |
 | Calcul répété | `ProjNbHorsJournal()` parcourt le journal réel (0 ligne aujourd'hui, 2000 au plus) ; tableau à 12 lignes recalculé au changement de phase ou de point ; à mesurer (moniteur) |
 | Taille | `Scr_Projets` 219 Ko de YAML, 320 contrôles ; `Scr_ProjMaj` 134 Ko, 163 ; App.Formulas +24 Ko |
 | Écriture non transactionnelle | écriture annoncée (R1) ; les lignes en attente sont perdues si l'appli est fermée avant « Réessayer » : le rapprochement (F7) le révèle ensuite |
 | Noms affichés SharePoint (« Données lues le », « Date de l’événement »…) | tous dans `SP` (`t21_a.py`), un seul endroit |
-| Couleur d'alerte | orange = point A ou B dans la ligne ; si Anand préfère aucune couleur (D3 strict), une ligne à changer (`Alerte`) |
+| Marqueurs du tableau | `ProjMarques(s)` compte quatre règles par ligne d'hôpital (12 lignes) : calcul léger sur 119 projets ; masqués pendant la lecture et quand un point est ouvert |
+| Pourcentage d'écart très grand (« +19 502,0 % ») | une seule écriture (décision 1) ; tri sur les euros ; question 1 à Anand (`CONFRONTATION.md`) |
 
 ## 12. Ce que l'arbitre et Anand doivent faire
 
@@ -418,7 +491,8 @@ Les maquettes sont rendues avec la police du navigateur (plus large que Segoe UI
    encodeur ne voit plus « Journal non protégé » dans `Scr_ProjMaj`.
 2. Générateur : `B.formules(A.formules(M20.formules()))` ; écrans `bloc(B.ecran(n, A.ecran(n, y)))`, puis `A.nouveaux()`, `B.nouveaux()`
    (c'est ce que fait l'étape 10 de l'essai).
-3. Sources : « Journal des modifications des projets », « Exports MIHA », « Journal des exports » (avec « Données lues le »).
+3. Sources : « Journal des modifications des projets », « Exports MIHA », « Journal des exports » : déjà dans l'appli (arbitre, 01 h 35) ;
+   « Description du justificatif » renommée côté SharePoint.
 4. Coller App.Formulas (FR), puis les écrans de B, `Scr_ProjMaj`, `Scr_Projets`, `Scr_ProjParam`.
 5. Essais à deux comptes (encodeur, lecteur) : pilotage, point B, 000021, une mise à jour sur un projet de test, conflit, lecture seule.
 6. Plus tard : les flux (`SPEC_FLUX_EXPORT.md` §6, `SPEC_FLUX_JUSTIFICATIF.md` §6).
@@ -432,7 +506,8 @@ Les maquettes sont rendues avec la police du navigateur (plus large que Segoe UI
 4. MIHA ne touche ni « Suivi budgétaire au » ni « Source du suivi » (question 1) ; la mise à jour MIHA est datée par le journal.
 5. Écriture annoncée avant le Patch ; aucune nouvelle mise à jour tant que le journal est incomplet.
 6. Effacer un montant : seulement par « Correction d'encodage » ou « Révision de montant ».
-7. Couleur d'alerte du tableau : seulement par les points A et B et leurs seuils, sur les lignes d'hôpital (arbitrage 6).
+7. Aucune couleur d'alerte au tableau : marqueur écrit « A 1 · B 2 » par les règles et leurs seuils (arbitrage 2, décision 2) ;
+   suivi daté après un changement journalisé : « À noter », pas « À vérifier » (décision 5).
 8. Ordre du cycle partout (arbitrage 4).
 9. « Total HELORA » pour le total ; « HEL · hors bassin » pour l'entité (arbitrage 5).
 10. Classeur « à vérifier » : « À ne pas diffuser avant vérification par un administrateur du module » (question 4).
@@ -442,24 +517,19 @@ Les maquettes sont rendues avec la police du navigateur (plus large que Segoe UI
 
 ## 14. Questions à poser à Anand (rien n'est bloqué)
 
-1. MIHA doit-il écrire « Suivi budgétaire au » et « Source du suivi » quand la nature est « Contrôle budgétaire » (F5) ?
-2. Colonne « Déposé par » dans « Exports MIHA » (F11) ? Qui supprime un justificatif déposé par erreur ?
-3. Dans les listes, Exécution d'abord (D6) ? (Aujourd'hui : ordre du cycle, arbitrage 4.)
-4. Un classeur « à vérifier » peut-il servir en réunion (D13) ?
-5. « 00-0000000 » est-il un N° FM provisoire (F12, R9) ?
-6. Les droits « Ajouter et lire » du journal (F1) : à créer avant l'ouverture aux encodeurs.
+La liste à jour du tour 3, courte et numérotée, est dans `CONFRONTATION.md` §5.
 
 ---
 
 ## Résumé (10 lignes)
 
-1. Tour 2 livré : `t21_a.py` v2, `essai_a.py` (« Résultat : OK »), `REVUE_DE_B.md`, SPEC mises à jour, 21 maquettes `v2_` regardées.
-2. Arbitrage appliqué en entier : barre et `ProjSites` uniques, « non renseigné », HEL · hors bassin, ordre du cycle, `ProjLimiteLignes = 2000`.
-3. Aucun seuil en dur : l'orange suit les points A et B et leurs seuils (essai : seuil A à 50 % → aucun orange) ; « non calculé » partout.
-4. Panneau : points d'attention en tête, montants avec leur base (57,5 % de 31,58 M€), écart net décomposé (11 hausses, 1 baisse), 12 estimations sans budget comparable.
-5. Point ouvert : colonnes et tri de sa règle, répartition par hôpital au tableau (point B : Jolimont 5, Lobbes 1, Nivelles 2, Kennedy 2).
-6. Fraîcheur partagée (`ProjFraicheur`) sur les quatre écrans ; vue ouverte depuis B qui dit son origine ; export « bientôt », sans « flux ».
-7. Mise à jour : date du fichier requise, natures cohérentes, avant relu dans l'élément, écriture annoncée avant le Patch (R1), rapprochement liste / journal (F7).
-8. Remarques : F1 à F15, D1 à D21, R1 à R11 traitées (§3) ; non faits expliqués : D6 (arbitrage), D8 lien d'écart, R9, R11, F1 côté SharePoint.
-9. Intégration : le dernier `t21_b.py` s'applique après A, emploie le contrat (31 noms) ; l'essai de B passe avec la vraie couche A.
-10. Revue de B : 0 bloquant, 3 MEDIUM (montants de l'atlas en k€, forme de `gProj` dupliquée, liste « Hôpital » au clavier), 6 LOW.
+1. Tour 3 livré : `t21_a.py` v3 (à coller), `essai_a.py` (« Résultat : OK »), `CONFRONTATION.md`, SPEC à jour, 17 maquettes `v3_` regardées.
+2. Studio : `x.'Description du justificatif'` remplace `x.Description` (lecture et SPEC) ; App.Formulas du tour 2 : 0 erreur chez l'arbitre.
+3. Une écriture par montant : `ProjMontant` par projet, `ProjEcartTexte` (€ et %) pour l'écart, partagée et employée par B.
+4. Plus d'orange : marqueur « A 1 · B 2 · C 1 » à côté du nom (`ProjMarques`), taux neutres, rien pendant la lecture.
+5. Allègement : sous-titre court identique sur les quatre écrans (« suivi budgétaire au 08/12/2026 · 70/119 suivis »), détail au survol.
+6. Fraîcheur par portée (`ProjMajTexte(t)`) ; rapprochement nuancé (« À noter : … probablement reprise », « cas ambigu »).
+7. `ProjControle` limité aux 23 indicateurs du modèle v2 ; « non calculé » partout ; « Total HELORA » ; D26, D27, D30 faits.
+8. Contrat pour B : 36 noms (signatures §4.3), dont `ProjEcartTexte`, `ProjFraicheurDetail`, `ProjMarques`, `ProjPorteeNom`.
+9. Intégration avec le dernier `t21_b.py` (01 h 42) : 20 écrans, même sous-titre, essai de B avec la vraie couche A : OK.
+10. Ouvert pour Anand (10 questions courtes, `CONFRONTATION.md` §5) : canal des montants, droits du journal, % d'écart, ordre, modèle v3.

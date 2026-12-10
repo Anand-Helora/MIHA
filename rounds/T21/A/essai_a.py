@@ -26,7 +26,7 @@ Scr_ProjParam), puis du code de la table B appliqué après A.
    fxcheck, navigation, barre de vues et contrat employés ; simulation de A avec les formules de B ; puis l'essai de B
    (rounds/T21/B/essai_b.py --avec-a, qui n'écrit rien). Un échec dû à B est noté « À B » (REVUE_DE_B.md), pas compté dans le résultat.
 Usage : python3 -B rounds/T21/A/essai_a.py               (doit finir par « Résultat : OK »)
-        python3 -B rounds/T21/A/essai_a.py --maquettes  (en plus : maquettes PNG v2_*.png rendues depuis le YAML, dans rounds/T21/A/)
+        python3 -B rounds/T21/A/essai_a.py --maquettes  (en plus : maquettes PNG v3_*.png rendues depuis le YAML, dans rounds/T21/A/)
 Rien n'est écrit ailleurs que dans rounds/T21/A/ (et seulement avec --maquettes)."""
 import contextlib
 import copy
@@ -604,7 +604,7 @@ def export_simule(statut):
 class Monde:
     """Un état simulé de l'appli : listes, droits, thème ; écrans du module chargés dans un Runtime."""
 
-    def __init__(s, G, I, sombre=True, droit=True, panne=None, exports=None, params=None, maintenant=None, journal_protege=False):
+    def __init__(s, G, I, sombre=True, droit=True, panne=None, exports=None, params=None, maintenant=None, journal_protege=False, ecrans=()):
         pfx, Liste, RT = I
         projets, journal, bib, prm = donnees()
         s.lp = Liste('Liste des projets', projets, modifier=droit)
@@ -615,7 +615,7 @@ class Monde:
         s.prm = Liste('MIHA - Paramètres', params if params is not None else prm)
         s.lp.panne_lecture = panne
         ecr = G['ecr']
-        s.rt = RT(G['en'], [ecr[n] for n in ('Scr_Projets', 'Scr_ProjMaj', 'Scr_ProjParam')], [s.lp, s.lj, s.bx, s.le, s.prm],
+        s.rt = RT(G['en'], [ecr[n] for n in ('Scr_Projets', 'Scr_ProjMaj', 'Scr_ProjParam') + tuple(ecrans)], [s.lp, s.lj, s.bx, s.le, s.prm],
                   maintenant=maintenant or datetime(2026, 12, 9, 23, 40), droit=droit)
         rt = s.rt
         rt.glob.update({'gSombre': sombre, 'gPal': rt.nommee('PalSombre' if sombre else 'PalClair'), 'gAnim': True, 'gRail': False, 'gMsg': '',
@@ -747,10 +747,13 @@ def simulation(G, I):
     doit(abs(M.f(f'ProjHausse({EC}) + ProjBaisse({EC})') - py['ecart']) < 0.5, 'hausses + baisses = écart net')
     # en-tête : fraîcheur (arbitrage 10, 14)
     d, a, plus, aucun = ex['suivi']
-    attendu = f'{py["N"]} projets en cours · montants TVAC · suivi budgétaire au {d} pour {a} projets, plus ancien pour {plus}, aucun pour {aucun} · aucune mise à jour dans MIHA'
+    attendu = f'suivi budgétaire au {d} · {a + plus}/{py["N"]} suivis'                # le même que B (arbitrage 2, décision 3)
     doit(M.txt('prj_lblSous') == attendu, f'sous-titre : {M.txt("prj_lblSous")}')
+    detail = f'suivi budgétaire au {d} pour {a} projets, plus ancien pour {plus}, aucun pour {aucun} · aucune mise à jour dans MIHA'
+    doit(M.f(f'ProjFraicheurDetail({EC})') == detail and M.txt('prj_lblSous') in attendu, 'fraîcheur : détail au survol')
     doit(M.txt('prj_lblLu') == 'Liste lue le 09/12/2026 à 23:40', M.txt('prj_lblLu'))
     # panneau Total HELORA : ordre, points, montants et leurs bases
+    doit(M.txt('prj_lblTabPied') == "A 1 : un projet de l'hôpital au point A · M€ TVAC arrondis, exact au survol", f'légende : {M.txt("prj_lblTabPied")}')
     doit(M.txt('prj_lblGrT') == 'Total HELORA' and M.rt.ctls['prj_galRegles'].props['Y'] < M.rt.ctls['prj_galMontants'].props['Y'] <
          M.rt.ctls['prj_galPhases'].props['Y'], 'panneau : points d\'attention, puis montants, puis phases')
     mts = {m['Lib']: m for m in M.items('prj_galMontants')}
@@ -762,7 +765,7 @@ def simulation(G, I):
          aff['Estimation revue'][3] == f'{py["nEcart"]} projets, budget {court(ex["base_est"])} · {nh} hausse{"s" if nh > 1 else ""} +{court(sum(ex["hausses"]))} · '
          f'{nb} baisse{"s" if nb > 1 else ""} {court(sum(ex["baisses"]))}', f'estimation {aff["Estimation revue"]}')
     n_h, s_h, n_sb, n_z = ex['hors']
-    doit(M.txt('prj_lblGrHorsT') == f'Estimations sans budget comparable : {n_h}, soit {court(s_h)} ({n_sb} sans budget, {n_z} à 0 €), hors de l\'écart',
+    doit(M.txt('prj_lblGrHorsT') == f'Estimations sans budget comparable : {n_h}, soit {court(s_h)} ({n_sb} sans budget, {n_z} à 0 € : point C), hors écart',
          M.txt('prj_lblGrHorsT'))
     regles = [(r['Lettre'], M.txt('prj_lblGrAC', r)) for r in M.items('prj_galRegles')]
     doit([int(float(n)) for _, n in regles] == [int(ref[l]) for l in 'ABCD'], f'points d\'attention affichés {regles}')
@@ -780,23 +783,36 @@ def simulation(G, I):
     doit(tab['CHJ']['N'] == 25 and tab['total']['N'] == ref['N'] and tab['HEL']['Nom'] == 'HEL · hors bassin' and not tab['HEL']['Retrait'], 'tableau : Jolimont, HEL, total')
     print('   tableau :', ' | '.join(f'{r["Nom"]} {int(r["N"])} {M.txt("prj_lblTabBudget", r)} {M.txt("prj_lblTabBudgetN", r)} {M.txt("prj_lblTabMes", r)} '
                                    f'{M.txt("prj_lblTabMesN", r)}' for r in M.items('prj_galTab')[:2] + M.items('prj_galTab')[-2:]))
-    # couleur d'alerte du tableau : suit le point A (seuil lu dans les Paramètres), jamais 100 % écrit en dur (arbitrage 6, D3)
+    # marqueur des points d'attention par hôpital (arbitrage 2, décision 2) : taux et jauge neutres, « A 1 · D 3 » calculé par la règle
     gpal = rt.glob['gPal']
     coul = lambda Mx, r: Mx.rt.prop(Mx.rt.ctls['prj_lblTabMes'], 'Color', r)  # noqa: E731
-    sites_a = ex['par_site']['A']
-    doit(all((coul(M, r) == gpal['Alerte']) == (sites_a.get(r['Code'], 0) > 0) for r in M.items('prj_galTab') if r['Type'] == 'site'),
-         'tableau : orange = au moins un projet au point A')
-    doit(not re.search(r'Mes > 1\b', G['ecr']['Scr_Projets']), 'tableau : seuil de 100 % écrit en dur')
+    doit(all(coul(M, r) in (gpal['Encre'], gpal['Encre2']) for r in M.items('prj_galTab')), 'tableau : taux neutres')
+    doit(not re.search(r'Mes > 1\b', G['ecr']['Scr_Projets']) and 'Alerte > 0' not in G['ecr']['Scr_Projets'], 'tableau : aucun seuil ni couleur en dur')
+
+    def marques_py(site, seuil_a=0.0):
+        out = []
+        for l in 'ABCD':
+            n = sum(1 for p in P if p['site'] == site and (ex['regle'][l](p, seuil_a) if l == 'A' else ex['regle'][l](p)))
+            if n:
+                out.append(f'{l} {n}')
+        return ' · '.join(out)
+    marq = {r['Code']: M.txt('prj_lblTabMarq', r) for r in M.items('prj_galTab') if r['Type'] == 'site'}
+    doit(all(marq[c] == marques_py(c) for c in marq), f'marqueurs : {marq}')
+    doit(all(not r['Marques'] for r in M.items('prj_galTab') if r['Type'] != 'site'), 'marqueurs : seulement sur les hôpitaux')
     _, _, _, prm = donnees()
     for x in prm:
         if x['Title'] == 'Projets.SeuilEngage':
             x['Valeur'] = '0.5'
     M6 = Monde(G, I, params=prm).ouvre('Scr_Projets')
     n_a50 = sum(1 for p in P if ex['regle']['A'](p, 0.5))
-    doit(M6.f(f'CountIf({EC}, ProjRegle("A", ThisRecord))') == n_a50 and
-         sum(1 for r in M6.items('prj_galTab') if r['Type'] == 'site' and coul(M6, r) == gpal['Alerte']) ==
-         len({p['site'] for p in P if ex['regle']['A'](p, 0.5)}), 'seuil A à 50 % : couleur et compte suivent le paramètre')
-    print(f'   couleur d\'alerte : sites au point A {sorted(sites_a)} ; seuil A réglé à 50 % : {n_a50} projet(s) au point A, couleur suivie')
+    marq6 = {r['Code']: M6.txt('prj_lblTabMarq', r) for r in M6.items('prj_galTab') if r['Type'] == 'site'}
+    doit(M6.f(f'CountIf({EC}, ProjRegle("A", ThisRecord))') == n_a50 and all(marq6[c] == marques_py(c, 0.5) for c in marq6),
+         'seuil A à 50 % : marqueurs et compte suivent le paramètre')
+    M7 = Monde(G, I).ouvre('Scr_Projets')
+    M7.rt.glob['gProjEtat'] = 'lecture'
+    doit(not any(M7.vis('prj_lblTabMarq', r) for r in M7.items('prj_galTab')), 'marqueurs : rien pendant la lecture')
+    print(f'   marqueurs : {", ".join(f"{c} {m}" for c, m in marq.items() if m)} ; seuil A réglé à 50 % : {n_a50} projet(s) au point A, marqueurs suivis ; '
+          f'rien pendant la lecture')
     # Jolimont : groupes de phase (ordre du cycle), budget décroissant
     M.clic('prj_btnTab', tab['CHJ'])
     li = M.items('prj_galListe')
@@ -810,7 +826,10 @@ def simulation(G, I):
     doit(renseignes == sorted(renseignes, reverse=True) and budgets[:len(renseignes)] == renseignes, 'ordre : budget décroissant, puis vides')
     vides = [r['Num'] for r in li if not r['Entete'] and r['Phase'] == 'Exécution' and bud[r['Num']] is None]
     doit(vides == sorted(vides), 'ordre : budgets vides par n°')
-    doit(all(M.txt('prj_lblLiC1', r) == 'non renseigné' for r in li if not r['Entete'] and bud[r['Num']] is None), 'liste : « non renseigné »')
+    eng = {p['id']: p['engaged'] for p in P}
+    doit(all((r['Vide2'] and M.txt('prj_lblLiVide2', r) == 'budget et engagé non renseignés') if eng[r['Num']] is None else M.txt('prj_lblLiC1', r) == 'non renseigné'
+             for r in li if not r['Entete'] and bud[r['Num']] is None), 'liste : « non renseigné », une seule mention si budget et engagé vides')
+    doit(not any(M.vis('prj_lblLiC3', r) for r in li if not r['Entete']), 'liste d\'un hôpital : pas de colonne de rapport par projet (D26)')
     # vue 000021
     r21 = next(r for r in li if r.get('Num') == '000021')
     M.clic('prj_btnLiLigne', r21)
@@ -846,10 +865,17 @@ def simulation(G, I):
             amp = [pp[r['Num']][c] - pp[r['Num']]['budget'] for r in li]
             doit(amp == sorted(amp, reverse=True), f'point {l} : ampleur décroissante')
             doit(all('%' in r['C3'] and r['C3'].startswith('+') for r in li), f'point {l} : écart et pourcentage')
+            doit(all(r['C3'] == M.f(f'ProjEcartTexte({pp[r["Num"]][c]}, {pp[r["Num"]]["budget"]})') for r in li), f'point {l} : écriture de ProjEcartTexte')
+            h4 = M.txt('prj_lblTabH4').split('\n')[0]
+            doit(h4 == ('Engagé / budget' if l == 'A' else 'Écart estimation'), f'point {l} : la colonne du tableau suit le point (D27) : {h4}')
         if l == 'C':
             doit(any(r['C2'].startswith('budget à 0 € avec une estimation de ') for r in li) and any(r['C2'].startswith('facturé ') for r in li), 'point C : motifs')
         if l == 'D':
             doit(all(r['C2'] == 'aucun suivi budgétaire' or r['C2'].startswith('suivi budgétaire au ') for r in li), 'point D : suivi')
+        if l in 'CD':
+            doit(not any(M.vis('prj_lblTabBudget', r) or M.vis('prj_lblTabMes', r) for r in M.items('prj_galTab')) and not M.vis('prj_lblTabH4'),
+                 f'point {l} : seule la colonne du nombre reste (D27)')
+        doit(M.txt('prj_lblTabPied') == ('' if l in 'CD' else 'M€ TVAC arrondis, exact au survol'), f'point {l} : légende du tableau : {M.txt("prj_lblTabPied")}')
         print(f'   point {l} : {M.txt("prj_lblLiT")} · {M.txt("prj_lblLiH4")} | {M.txt("prj_lblLiH5")} | {M.txt("prj_lblLiH6") if M.vis("prj_lblLiH6") else "—"} ; '
               f'1re ligne {li[0]["Num"]} {li[0]["C1"]} | {li[0]["C2"]} | {li[0]["C3"]} ; par hôpital {tabl}')
         M.clic('prj_btnLiFermer')
@@ -859,6 +885,7 @@ def simulation(G, I):
     M2.ouvre('Scr_Projets', locProjet='000210', locOnglet='dates', locRetour='planning')
     doit(M2.vis('prj_galDates') and M2.txt('prj_lblVuRetour') == 'Planning' and not M2.vis('prj_btnVuSuiv'), 'ouverture depuis le planning')
     doit(M2.txt('prj_lblTitre') == 'Planning · projet 000210' and M2.txt('prj_lblFil1') == 'Planning' and M2.txt('prj_lblFil2') == '000210', 'origine : titre et fil')
+    doit(not M2.vis('prj_btnExport') and not M2.vis('prj_lblExport'), 'origine : pas de bouton d\'export (D30)')
     x_pla = 732 + 78 + 58 + 1
     doit(float(M2.rt.prop(M2.rt.ctls['prj_rectVueActive'], 'X')) == x_pla and 'Semibold' in str(M2.rt.prop(M2.rt.ctls['prj_lblVue2'], 'FontWeight')),
          'origine : « Planning » actif dans la barre')
@@ -958,6 +985,15 @@ def maj(G, I):
     M.tape('pmj_txtFacture', 'vide')                               # effacement explicite
     doit(M.txt('pmj_lblRes') == '2 changements · 2 lignes de journal' and M.txt('pmj_lblManque').startswith('Prêt à enregistrer. À savoir : 1 valeur effacée (Facturé TVAC)'),
          M.txt('pmj_lblManque'))
+    # F22 : pièce reprise du dernier suivi : dite avant d'enregistrer ; retirée dès que le fichier change
+    M.clic('pmj_btnRepris')
+    sj = M.f('Text(LookUp(colProj, Num = "000021").SuiviAu, "dd/mm/yyyy")')
+    doit(f'pièce reprise du dernier suivi (fichier du {sj}) : à n\'employer que si les nouvelles valeurs viennent de ce fichier' in M.txt('pmj_lblManque'),
+         f'F22 : {M.txt("pmj_lblManque")[-160:]}')
+    M.tape('pmj_txtFichier', 'autre.xlsx')
+    doit('pièce reprise' not in M.txt('pmj_lblManque'), 'F22 : note retirée quand le fichier change')
+    M.tape('pmj_txtFichier', '')
+    M.tape('pmj_txtDateF', '')
     # conflit : la ligne a changé dans SharePoint pendant la saisie
     l21 = next(l for l in M.lp.lignes if l['Title'] == '000021')
     av = dict(l21)
@@ -1010,7 +1046,12 @@ def maj(G, I):
     doit(M.rt.courant == 'Scr_Projets' and M.txt('prj_lblVuMsg').startswith('Mise à jour enregistrée : 1 changement'), f'retour : {M.rt.courant}')
     bl = [r for r in M.items('prj_galJournal') if r['Entete']]
     doit(len(bl) == 1 and M.txt('prj_lblJoEnt', bl[0]).startswith('Mise à jour du 09/12/2026 à 23:40 · 1 changement'), 'bloc de journal')
-    doit(M.f('ProjNbHorsJournal()') == 0 and 'dernière mise à jour dans MIHA le 09/12/2026' in M.f('ProjMajTexte()'), 'après MIHA : liste = journal')
+    doit(M.f('ProjNbHorsJournal()') == 0 and 'dernière mise à jour dans MIHA le 09/12/2026' in M.f('ProjMajTexte(Filter(colProj, ProjEnCours(Phase)))'),
+         'après MIHA : liste = journal')
+    # fraîcheur par portée (F18) : la mise à jour de Jolimont n'apparaît pas sur Kennedy
+    doit(M.f('ProjMajTexte(Filter(colProj, Site = "KEN"))') == 'aucune mise à jour dans MIHA' and
+         'mise à jour dans MIHA le 09/12/2026' in M.f('ProjFraicheur(Filter(colProj, Site = "CHJ"))') and
+         'MIHA' not in M.f('ProjFraicheur(Filter(colProj, Site = "KEN"))'), 'fraîcheur par portée')
     print('   succès : retour à la vue projet, « ' + M.txt('prj_lblVuMsg') + ' », bloc « ' + M.txt('prj_lblJoEnt', bl[0]) + ' »')
     l21 = next(l for l in M.lp.lignes if l['Title'] == '000021')
     l21['Début'] = datetime(2026, 7, 1)                            # changé directement dans SharePoint (essai)
@@ -1023,6 +1064,15 @@ def maj(G, I):
     doit('1 projet dont la liste diffère du journal : à vérifier' in M.txt('prj_lblGrPied') and
          'mises à jour de montants sans justificatif' not in M.txt('prj_lblGrPied'), M.txt('prj_lblGrPied'))
     print('   rapprochement : Début changé hors MIHA (essai) → « ' + msg[:70] + '… » ; pied : « ' + M.txt('prj_lblGrPied') + ' »')
+    # suivi daté après le dernier changement journalisé : reprise probable du fichier de contrôle (F17), « À noter », compté à part
+    l21['Suivi budgétaire au'] = datetime(2026, 12, 10)            # date d'essai : une reprise du fichier après la mise à jour MIHA
+    M.rt.eval(M.pfx.analyse('ProjetsCharger(true)'), M.pfx.Ctx(M.rt, comport=True))
+    doit(M.f('ProjNbHorsJournal()') == 0 and M.f('ProjNbHorsRepris()') == 1 and
+         '1 projet probablement repris d\'un fichier de contrôle après MIHA' in M.txt('prj_lblGrPied'), f'reprise probable : {M.txt("prj_lblGrPied")}')
+    M.rt.loc['locProjet'] = '000021'
+    msg2 = M.txt('prj_lblVuMsg')
+    doit(msg2.startswith('À noter : Début — valeur probablement reprise du fichier de contrôle du 10/12/2026'), msg2)
+    print('   reprise probable (suivi après MIHA) → « ' + msg2[:80] + '… »')
     # lecture seule : pas de formulaire
     M = Monde(G, I, droit=False).ouvre('Scr_ProjMaj', locMajProjet='000021', locMajMode='maj', locMajRetour='')
     doit(not M.vis('pmj_txtBudget') and M.vis('pmj_lblSansDroit'), 'formulaire : lecture seule')
@@ -1251,7 +1301,7 @@ def etats_maquettes(G, I):
 
     def etat(nom, ecran='Scr_Projets', focus=None, **kw):
         def deco(f):
-            E.append(('v2_' + nom, ecran, focus, kw, f))
+            E.append(('v3_' + nom, ecran, focus, kw, f))
             return f
         return deco
 
@@ -1263,62 +1313,51 @@ def etats_maquettes(G, I):
     def _a1b(M):
         pass
 
-    @etat('a2_pilotage_jolimont_sombre')
+    @etat('a2_hopital_jolimont_sombre')
     def _a2(M):
         M.clic('prj_btnTab', M.ligne('prj_galTab', Code='CHJ'))
 
-    @etat('a2b_point_attention_A_sombre')
+    @etat('a2b_point_attention_B_sombre')
     def _a2b(M):
-        M.clic('prj_btnGrA', M.ligne('prj_galRegles', Lettre='A'))
-
-    @etat('a2c_point_attention_B_sombre')
-    def _a2c(M):
         M.clic('prj_btnGrA', M.ligne('prj_galRegles', Lettre='B'))
 
-    @etat('a2d_point_attention_C_clair', sombre=False)
-    def _a2d(M):
+    @etat('a2c_point_attention_C_clair', sombre=False)
+    def _a2c(M):
         M.clic('prj_btnGrA', M.ligne('prj_galRegles', Lettre='C'))
 
-    @etat('a2e_point_attention_D_jolimont_sombre')
-    def _a2e(M):
-        M.clic('prj_btnGrA', M.ligne('prj_galRegles', Lettre='D'))
-        M.clic('prj_btnTab', M.ligne('prj_galTab', Code='CHJ'))
-
-    @etat('a2f_bassin_ouest_execution_facture_sombre')
-    def _a2f(M):
+    @etat('a2d_bassin_ouest_execution_facture_sombre')
+    def _a2d(M):
         M.clic('prj_btnOnglet4')
         M.clic('prj_btnTabH4')
         M.clic('prj_btnTab', M.ligne('prj_galTab', Code='Ouest'))
 
-    @etat('a3_vue_projet_000021_sombre')
+    @etat('a3_vue_projet_000021_journal_fictif_sombre')
     def _a3(M):
         M.clic('prj_btnTab', M.ligne('prj_galTab', Code='CHJ'))
         M.clic('prj_btnLiLigne', next(r for r in M.items('prj_galListe') if r.get('Num') == '000021'))
-
-    @etat('a3b_vue_projet_000021_fictif_clair', sombre=False)
-    def _a3b(M):
-        _a3(M)
         M.clic('prj_btnVuFic')
+
+    @etat('a3b_point_B_000033_justificatifs_lecture_seule_clair', sombre=False, droit=False)
+    def _a3b(M):
+        M.clic('prj_btnGrA', M.ligne('prj_galRegles', Lettre='B'))
+        M.clic('prj_btnLiLigne', next(r for r in M.items('prj_galListe') if r.get('Num') == '000033'))
+        M.clic('prj_btnVuOjustif')
 
     @etat('a3c_depuis_planning_000210_dates_sombre')
     def _a3c(M):
         M.rt.ouvre('Scr_Projets', {'locProjet': '000210', 'locOnglet': 'dates', 'locRetour': 'planning'})
 
-    @etat('a3d_point_B_000033_justificatifs_lecture_seule_clair', sombre=False, droit=False)
+    @etat('a3d_depuis_file_000021_dates_clair', sombre=False)
     def _a3d(M):
-        M.clic('prj_btnGrA', M.ligne('prj_galRegles', Lettre='B'))
-        M.clic('prj_btnLiLigne', next(r for r in M.items('prj_galListe') if r.get('Num') == '000033'))
-        M.clic('prj_btnVuOjustif')
-
-    @etat('a3e_depuis_file_000209_dates_sombre')
-    def _a3e(M):
-        M.rt.ouvre('Scr_Projets', {'locProjet': '000209', 'locOnglet': 'dates', 'locRetour': 'file'})
+        M.rt.ouvre('Scr_Projets', {'locProjet': '000021', 'locOnglet': 'dates', 'locRetour': 'file'})
 
     @etat('a4_mise_a_jour_000021_controle_budgetaire_sombre', ecran='Scr_ProjMaj')
     def _a4(M):
-        _a3(M)
+        M.clic('prj_btnTab', M.ligne('prj_galTab', Code='CHJ'))
+        M.clic('prj_btnLiLigne', next(r for r in M.items('prj_galListe') if r.get('Num') == '000021'))
         M.clic('prj_btnVuMaj')
         M.clic('pmj_btnNat', M.ligne('pmj_galNat', Nom='Contrôle budgétaire'))
+        M.clic('pmj_btnRepris')
 
     @etat('a4b_depot_justificatif_000208_lecture_seule_sombre', ecran='Scr_ProjMaj', droit=False)
     def _a4b(M):
@@ -1331,10 +1370,6 @@ def etats_maquettes(G, I):
 
     @etat('a5b_export_pret_SIMULE_clair', sombre=False, exports=[export_simule('Prêt')])
     def _a5b(M):
-        M.clic('prj_btnExport')
-
-    @etat('a5c_export_a_verifier_SIMULE_sombre', exports=[export_simule('À vérifier')])
-    def _a5c(M):
         M.clic('prj_btnExport')
 
     @etat('a6_etat_lecture_sombre')
@@ -1351,7 +1386,7 @@ def etats_maquettes(G, I):
     out = []
     for nom, ecran, focus, kw, f in E:
         M = Monde(G, I, **kw)
-        if ecran == 'Scr_Projets' or nom.startswith('v2_a4'):
+        if ecran == 'Scr_Projets' or nom.startswith('v3_a4'):
             M.ouvre('Scr_Projets')
         f(M)
         out.append((nom, M, ecran, focus))
@@ -1368,7 +1403,7 @@ def maquettes(G, I):
             html_ = Rendu(M, focus).page(ecran)       # focus : contour FocusedBorderColor / FocusedBorderThickness du YAML
             pg.set_content(html_)
             pg.wait_for_timeout(300)
-            pg.screenshot(path=os.path.join(ICI, nom + '.png'))         # nom : préfixe v2_ (tour 2)
+            pg.screenshot(path=os.path.join(ICI, nom + '.png'))         # nom : préfixe v3_ (tour 3)
             print('   maquette :', nom + '.png')
         nav.close()
 
@@ -1452,6 +1487,10 @@ def integration_b(G, I):
     for fx in ('ProjFinDepassee', 'ProjFmProvisoire', 'ProjRegleOk', 'ProjMontant', 'ProjOrdre', 'ProjFraicheur', 'ProjSiteNom'):
         doit_b(fx in texte_b, f'B n\'emploie pas {fx} (contrat pour B)')
     doit_b(not re.search(r'StartsWith\([^)]*"XX"', texte_b), 'B recalcule le N° FM provisoire au lieu de ProjFmProvisoire')
+    # tour 3 (arbitrage 2) : B1 et décision 1 (euros entiers, une écriture de l'écart), B2 (gProj défini par A seul), décision 8 (Total HELORA)
+    doit_b('ProjCourt(' not in ''.join(nouv_b.values()) and 'ProjEcartTexte(' in texte_b, 'B : montant de projet hors ProjMontant ou écart hors ProjEcartTexte (arbitrage 2.1)')
+    doit_b(not re.search(r'Set\(\s*gProj\s*,\s*\{', texte_b), 'B redéfinit la forme de gProj (B2)')
+    doit_b('Tous les hôpitaux' not in texte_b, 'B emploie encore « Tous les hôpitaux » (arbitrage 2.8)')
     # simulation : les formules de B ajoutées ne changent rien aux calculs de A ; la barre mène aux écrans de B
     try:
         pfx, Liste, RT = I
@@ -1464,10 +1503,19 @@ def integration_b(G, I):
             M.rt.navs.clear()
             M.rt.execute(M.rt.ctls[f'prj_btnVue{i_}'], 'OnSelect')
             doit(M.rt.navs and M.rt.navs[-1][0] == cible and cible in ecr, f'A + B : barre vers {cible}')
+        # arbitrage 2, décision 3 : le même sous-titre sur les quatre écrans (même portée : les projets en cours)
+        eb = ('Scr_ProjPlanning', 'Scr_ProjAtlas', 'Scr_ProjFile')
+        Gb2 = dict(Gb, ecr=dict(Gb['ecr'], **{n: ecr[n] for n in eb}))
+        sa = Monde(Gb2, I, ecrans=eb).ouvre('Scr_Projets').txt('prj_lblSous')
+        sb = {n: Monde(Gb2, I, ecrans=eb).ouvre(n).txt(f'{pre}_lblSous') for n, pre in zip(eb, ('pla', 'atl', 'fil')) if f'{pre}_lblSous' in ecr[n]}
+        doit(sa.startswith('suivi budgétaire au ') and sb and all(v == sa for v in sb.values()),
+             f'A + B : sous-titre commun : A « {sa} » ; B {sb}')
+        G['sous_commun'] = (sa, sorted(sb))
     except Exception as e:  # noqa: BLE001
         doit(False, f'A + B : simulation de A avec les formules de B : {type(e).__name__} : {e}')
     print(f'10. intégration : t21_b.py de B ({date_b}) appliqué après A : {len(nouv_b)} écrans de B, {len(ecr)} écrans en tout, {n_fx} formules de B '
           f'contrôlées, noms uniques, navigation, barre de vues et contrat ; A + B : totaux de A inchangés, barre vers les trois écrans de B'
+          + (f' ; même sous-titre sur Scr_Projets et {len(G["sous_commun"][1])} écrans de B : « {G["sous_commun"][0]} »' if G.get('sous_commun') else '')
           + ('' if not ERR_B else f' ; {len(ERR_B)} constat(s) dus à B (REVUE_DE_B.md)'))
     # l'essai de B, avec la vraie couche A (B n'écrit rien sans --rendu)
     r = subprocess.run([sys.executable, '-B', f'{NORAH}/rounds/T21/B/essai_b.py', '--avec-a'], capture_output=True, text=True, timeout=900)

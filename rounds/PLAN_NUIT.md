@@ -81,3 +81,8 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
   Session Studio expirée (redémarrage de l'environnement) → nouvelle session, tout est renvoyé.
 - 02 h 20 : App.Formulas v10 collé (formules nommées nouvelles visibles : ProjSites…). Scr_ProjPlanning collé
   (marques d'erreur en attente des autres écrans). Scr_ProjAtlas en cours de collage.
+- 02 h 55 : collage de Scr_ProjFile : 9 min d'analyse dans Studio ; collage de Scr_ProjMaj : Studio figé ~8 min puis
+  « La connexion a été interrompue » → Actualiser. L'enregistrement automatique avait gardé App.Formulas v10, Planning,
+  Atlas, File ; Maj perdu. **Enregistré 02 h 56** (Ctrl+S). Scr_ProjMaj recollé (session neuve : rapide), **enregistré
+  02 h 59**. Ancien Scr_Projets supprimé, nouveau Scr_Projets en cours de collage. Note pour T22 : la file de travail
+  (galerie ForAll/Sequence/Index sur colProj) est lourde à analyser — à mesurer en lecture.

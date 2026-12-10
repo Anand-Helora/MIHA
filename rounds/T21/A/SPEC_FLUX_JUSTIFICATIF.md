@@ -8,6 +8,7 @@ zone de dépôt. Le formulaire de mise à jour rappelle « justificatif demandé
 jamais d'un justificatif.
 
 Changements du tour 2 : F11 (« Déposé par » recommandé ; mises à jour de montants sans justificatif comptées au pilotage), D13 (textes).
+Tour 3 : MIHA lit le motif court dans `'Description du justificatif'` (essai réel dans Studio, arbitrage 2) ; jamais `Description`.
 
 Sources : `rounds/T18/A/PROPOSITION.md` §8, `rounds/T18/A/CONFRONTATION.md` §3 (n° 1 et 2) et §4.3,
 `rounds/T18/C/SCHEMA_SHAREPOINT.md` §1 (bibliothèque « Exports MIHA », colonnes, droits, niveau « MIHA - Déposer »).
@@ -61,14 +62,15 @@ Sans compte de service, le flux ne se construit pas avec une connexion personnel
 4. **Créer un fichier** dans `/Exports MIHA/Justificatifs/<ProjetNum>/`. Le dossier est créé s'il manque.
 5. **Mettre à jour les propriétés du fichier** : Titre = Description (ou le nom d'origine si elle est vide) ; Type de fichier =
    Justificatif ; Projet = ProjetId (recherche) ; Mise à jour = MiseAJour ; Nature = Nature ; Date du document = DateDocument ;
-   Description = `Déposé par <x-ms-user-name> (<x-ms-user-email>). ` + Description.
+   **Description du justificatif** (colonne `DescriptionDoc`, nom affiché renommé par l'arbitre le 10/12 : la bibliothèque a aussi sa
+   « Description » native, qu'il ne faut pas employer) = `Déposé par <x-ms-user-name> (<x-ms-user-email>). ` + Description.
 6. **Répondre à une application ou à un flux PowerApp** : `statut` = « ok », `id` (nombre) = ID du fichier, `lien` (texte) = lien
    du fichier, `nom` (texte) = nom rangé.
 7. **Étendue « Intercepter »** : si l'étape 5 échoue après l'étape 4, supprimer le fichier créé (aucun fichier sans
    propriétés). Répondre `statut` = « erreur » et `message` = la raison (taille, type, projet, autre).
 
-Remarque pour l'audit (F11) : le déposant n'a pas de colonne à lui. Il est écrit au début de Description, parce que « Créé par »
-sera le compte de service ; mais Description reste modifiable par le groupe Suivi budgétaire (Collaboration sur `Justificatifs`).
+Remarque pour l'audit (F11) : le déposant n'a pas de colonne à lui. Il est écrit au début de « Description du justificatif », parce
+que « Créé par » sera le compte de service ; mais cette colonne reste modifiable par le groupe Suivi budgétaire (Collaboration sur `Justificatifs`).
 **Recommandé** (expert finance, F11) : une colonne « Déposé par » (Texte), écrite par le flux seul (à l'étape 5, valeur
 `x-ms-user-name (x-ms-user-email)`), non modifiable par le groupe Suivi budgétaire. Sa création est une décision d'Anand (question 2
 de PROPOSITION.md) ; ce document ne l'invente pas dans le schéma.
@@ -76,7 +78,7 @@ de PROPOSITION.md) ; ce document ne l'invente pas dans le schéma.
 ## 5. Ce que MIHA lit (déjà en place, ce lot)
 
 - `ProjetsCharger` lit les fichiers d'« Exports MIHA » dont « Type de fichier » = Justificatif, sans les dossiers, dans
-  `colProjJustif` : `{ID, ProjetId, Nom, Titre, Lien, MiseAJour, Nature, DateDoc, Desc, Le, Par}`.
+  `colProjJustif` : `{ID, ProjetId, Nom, Titre, Lien, MiseAJour, Nature, DateDoc, Desc, Le, Par}` ; `Desc` = `'Description du justificatif'`.
 - `ProjOuvrir(id)` relit, à l'ouverture d'une vue projet, les justificatifs de ce projet par `Projet.Id = id` (colonne indexée,
   filtre délégable).
 - Onglet « Justificatifs » de la vue projet : un fichier par ligne (titre, nom, date de dépôt, « rattaché au projet » ou « à une

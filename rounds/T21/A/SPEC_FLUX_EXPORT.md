@@ -5,9 +5,11 @@ classeur · bientôt » et le panneau « L'export du classeur n'est pas encore d
 « flux » et le nom « Journal des exports » ne sont pas montrés à l'écran) ; MIHA lit seulement « Journal des exports » (0 ligne
 aujourd'hui). Ce document décrit le flux à construire et ce que l'arbitre devra coller dans MIHA le jour où il existera.
 
-Changements du tour 2 : F2, F3 (indicateurs de base et d'estimations sans budget comparable), F6 (une règle non calculable n'est jamais
-envoyée comme 0), F8 (données relues avant l'envoi, date des données affichée, détail des dates de suivi, statut décidé par un
-nombre), D13 (textes de l'écran).
+Changements du tour 2 : F6 (une règle non calculable n'est jamais envoyée comme 0), F8 (données relues avant l'envoi, date des données
+affichée, détail des dates de suivi, statut décidé par un nombre), D13 (textes de l'écran).
+Tour 3 (arbitrage 2, décision 6 ; F20) : `ProjControle` ne compare **que ce que le modèle v2 contient** (le modèle reste tel quel,
+décision d'Anand). Les six indicateurs proposés au tour 2 (bases des taux, hausses, baisses, estimations sans budget comparable) sont
+retirés : ils attendent une v3 du modèle, à décider par Anand (§9).
 
 Sources : `rounds/T17/ARBITRAGE.md` §8, `rounds/T18/C/PROPOSITION.md` §9 et §10 (classeur v2, Office Script
 `RemplirClasseurProjets` v2), `rounds/T18/C/SCHEMA_SHAREPOINT.md` §1 et §2, `rounds/T18/A/CONFRONTATION.md` §4.4 (cinq états).
@@ -127,12 +129,7 @@ ProjControle(t: TProjs): Text = JSON(Table(
   {Indicateur: "Facturé TVAC : somme", Valeur: ProjSomme(t, "Facture")}, {Indicateur: "Facturé TVAC : renseignés", Valeur: ProjNb(t, "Facture")},
   {Indicateur: "Écart estimation − budget", Valeur: ProjEcart(t)}, {Indicateur: "Écart : projets comparables", Valeur: ProjNbComp(t, "Estim")},
   {Indicateur: "Taux d'engagement", Valeur: ProjTaux(t, "Engage")}, {Indicateur: "Taux d'engagement : projets", Valeur: ProjNbComp(t, "Engage")},
-  {Indicateur: "Taux d'engagement : budget de référence", Valeur: ProjBase(t, "Engage")},
   {Indicateur: "Taux de facturation", Valeur: ProjTaux(t, "Facture")}, {Indicateur: "Taux de facturation : projets", Valeur: ProjNbComp(t, "Facture")},
-  {Indicateur: "Taux de facturation : budget de référence", Valeur: ProjBase(t, "Facture")},
-  {Indicateur: "Écart : hausses", Valeur: ProjHausse(t)}, {Indicateur: "Écart : baisses", Valeur: ProjBaisse(t)},
-  {Indicateur: "Estimations sans budget comparable : somme", Valeur: With({h: ProjEstimHors(t)}, If(IsEmpty(h), Blank(), Sum(h, Estim)))},
-  {Indicateur: "Estimations sans budget comparable : projets", Valeur: CountRows(ProjEstimHors(t))},
   {Indicateur: "Règle A : engagé > budget", Valeur: If(ProjRegleOk("A"), CountIf(t, ProjRegle("A", ThisRecord)), Blank())},
   {Indicateur: "Règle B : estimation > budget + seuil", Valeur: If(ProjRegleOk("B"), CountIf(t, ProjRegle("B", ThisRecord)), Blank())},
   {Indicateur: "Règle C : données à vérifier", Valeur: If(ProjRegleOk("C"), CountIf(t, ProjRegle("C", ThisRecord)), Blank())},
@@ -144,9 +141,9 @@ ProjControle(t: TProjs): Text = JSON(Table(
 
    Une somme sans montant renseigné reste vide (`null` en JSON). Le script l'écrit vide, jamais 0. Une règle non calculable part
    vide aussi (F6) : le modèle doit imprimer « non calculé » pour une valeur vide de règle (à vérifier dans le script v2, et à
-   ajouter si besoin). Les six indicateurs ajoutés au tour 2 (bases, hausses, baisses, estimations sans budget comparable) doivent
-   exister dans `tControle` du modèle, sinon le contrôle les signalera en écart : à ajouter au modèle avec le script (T18 C). Le
-   « pôle » n'est pas dans `colProj` (contrat commun) : il part vide.
+   ajouter si besoin, au script seulement). Les 23 indicateurs ci-dessus sont ceux du modèle v2 (`gen_classeur.py`, `miha()`) : un
+   indicateur que le modèle n'a pas ferait passer chaque export en « À vérifier » (F20). Le « pôle » n'est pas dans `colProj` (contrat
+   commun) : il part vide.
 3. Scr_Projets, panneau d'export : ajouter le bouton « Lancer l'export » (`prj_btnExLancer`, x 952, y 246, 150 × 36, plein),
    la case « M'envoyer le lien par mail » (`prj_chkExMail`) et le texte de la case du bas. Le bouton est **absent** pendant un
    export « En cours ». Sa formule (en-US) :
@@ -182,3 +179,16 @@ If(gProjEtat <> "pret", Set(gProjExportErreur, "La liste n'a pas pu être relue 
 3. Panne, par exemple un modèle renommé : Erreur et message ; aucun fichier partiel.
 4. Lancement par un utilisateur en lecture seule : la ligne porte son nom (en-têtes), pas celui du compte de service.
 5. Durée mesurée et notée dans « Durée (s) ».
+
+## 9. Ce qui attend une v3 du modèle (question à Anand, F20)
+
+Le papier v2 imprime « 57,5 % sur 41 » sans sa base, alors que l'écran du pilotage la montre (arbitrage 9). Si Anand accepte une v3 du
+modèle, ajouter à `tControle` et à la page « L'essentiel » :
+```
+  {Indicateur: "Taux d'engagement : budget de référence", Valeur: ProjBase(t, "Engage")},
+  {Indicateur: "Taux de facturation : budget de référence", Valeur: ProjBase(t, "Facture")},
+  {Indicateur: "Écart : hausses", Valeur: ProjHausse(t)}, {Indicateur: "Écart : baisses", Valeur: ProjBaisse(t)},
+  {Indicateur: "Estimations sans budget comparable : somme", Valeur: With({h: ProjEstimHors(t)}, If(IsEmpty(h), Blank(), Sum(h, Estim)))},
+  {Indicateur: "Estimations sans budget comparable : projets", Valeur: CountRows(ProjEstimHors(t))},
+```
+et l'impression de « non calculé » pour une règle dont la valeur est vide. Sans v3, rien de cela n'est envoyé.
