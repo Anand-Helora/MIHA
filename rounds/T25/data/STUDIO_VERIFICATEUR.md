@@ -44,3 +44,21 @@ App.OnError n'est PAS dans le dépôt : posé à la main dans Studio (à relever
   Management, Helora - Extincteurs, ATLAS, BIM-Entretien_1.
 - Flux inutilisés : 7 — Send2sharepoint, testNorah, essai, arez, EssaieFME, Récupérationpdf, HeloraDownloadFile.
 (Retirer une source ou un flux de l'appli ne touche pas SharePoint ni les flux eux-mêmes ; c'est réversible en les rajoutant.)
+
+## Propriétés de l'objet App relevées dans Studio (10/12 ~10 h 45)
+- App.StartScreen = `Scr_Garde`.
+- App.OnStart = `// MIHA : l'initialisation et le chargement des listes se font dans Scr_Garde.OnVisible.` (commentaire seul).
+- App.OnError (posé à la main, absent du dépôt) :
+  `If(CountRows(colErreurs) < 50; Collect(colErreurs; {Quand: Now(); Ecran: App.ActiveScreen.Name; Source: FirstError.Source;
+  Propriete: FirstError.Observed; Message: FirstError.Message}));; Notify("Erreur : " & FirstError.Message; NotificationType.Error)`
+- Autres propriétés en gras (non par défaut) : Formulas. BackEnabled, ConfirmExit, MinScreenHeight/Width, SizeBreakpoints,
+  Theme, OnMessage : par défaut.
+
+## Contenu de colErreurs (33 lignes, session Studio en cours, relevé 10 h 45)
+- ~21 lignes à 03:25, écran Scr_ProjMaj, source App.Formulas : « Le premier argument pour la fonction Char doit être entre
+  1 et 255 » (pmj_txtBudget.BorderColor, pmj_lblRes.Text, pmj_lblManque.Text/.Color, pmj_fondEnregistrer.Fill,
+  pmj_lblEnregistrer.Color, pmj_btnEnregistrer.DisplayMode, pmj_txtEstim.BorderColor…). Corrigé à 03 h 25 (Char(8239) -> UniChar).
+- 12 lignes de 07:19 à 07:50 : « Opération non valide : division par zéro » sur ltb_rectRisqBC.Width, ltb_rectCorB.Width,
+  ltb_rectServCote.Width, ltb_rectServA2.X (écran actif noté Scr_FicheInfl ou Scr_LocauxTB : l'éditeur évalue tous les écrans).
+  Code actuel (rounds/T25/app/screens/Scr_LocauxTB.yaml) : ces quatre formules sont gardées par Max(…, 1) (correctif de ~07 h 50).
+- Aucune ligne après 07:50 : pas d'erreur d'exécution nouvelle depuis. À confirmer par un parcours complet en aperçu.
