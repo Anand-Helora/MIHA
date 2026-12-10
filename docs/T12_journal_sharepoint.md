@@ -115,3 +115,6 @@ Retour arrière : supprimer les 13 colonnes MIHA_* de la liste BU (aucune autre 
 - 9/12 23 h 15 : « MIHA - Paramètres » ligne 9 Projets.AdresseMIHA : Valeur = adresse de lecture de l'appli
   (apps.powerapps.com/play/e/default-c05b…/a/8f3705c5-5d9d-4b9c-909c-e1e930d3e29c?tenantId=…), Modifiable = Non,
   description « Fixée par l'administrateur de MIHA ». Retour arrière : vider Valeur, Modifiable = Oui.
+- 10/12 01 h 40 : bibliothèque « Exports MIHA », colonne interne `DescriptionDoc` : nom affiché « Description » →
+  « Description du justificatif » (deux colonnes s'affichaient « Description » ; Power Apps refusait la référence).
+  Retour arrière : renommer l'affichage en « Description ».

@@ -67,3 +67,8 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
 - 01 h 00 : écart BU expliqué (lecture seule de HEL-ISE, 57 626 lignes) : les données ont changé après 20 h — 1 420 lignes
   CON modifiées et 382 créées après 20 h (passage CHM → CON). Aujourd'hui : 10 421 locaux Existe = Oui (= 10 419 avec BU
   + les 2 sans BU), RF 451 (30 : 387, 60 : 58, 90 : 1, 120 : 5). Le flux de nuit est juste ; mes chiffres de 20 h 08 sont périmés.
+- 01 h 30 : T21 tour 2 livré (A : essai OK, 21 maquettes, REVUE_DE_B ; B : essai OK avec le vrai A, 17 maquettes,
+  REVUE_DE_A). Experts tour 2 : AVIS_FINANCE_2, AVIS_DIRECTION_2.
+- 01 h 40 : Studio : sources « Journal des modifications des projets », « Exports MIHA », « Journal des exports » ajoutées ;
+  App.Formulas du tour 2 collé pour essai → 7 erreurs → « Liste des projets » actualisée, `DescriptionDoc` renommé
+  « Description du justificatif » → **0 erreur**. (Enregistrement automatique actif.) `X/ARBITRAGE_2.md` écrit ; tour 3 lancé.
