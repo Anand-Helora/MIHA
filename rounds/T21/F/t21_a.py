@@ -268,7 +268,7 @@ UDF = [
     'ProjMarques(t: TProjs): Text = Concat(Filter(ForAll(ProjRegles As r, {L: r.Lettre, N: If(ProjRegleOk(r.Lettre), '
     'CountIf(t, ProjRegle(r.Lettre, ThisRecord)), 0)}), N > 0), L & Char(160) & N, " · ");',
     # --- saisie de la mise à jour : montant « 1 167 650 » ou « 1167650,50 » ; date jj/mm/aaaa ; « vide » efface ; illisible = vide + erreur
-    'ProjLitMontant(s: Text): Number = With({t: Substitute(Substitute(Substitute(Substitute(Trim(s), " ", ""), Char(160), ""), Char(8239), ""), "€", "")}, '
+    'ProjLitMontant(s: Text): Number = With({t: Substitute(Substitute(Substitute(Substitute(Trim(s), " ", ""), Char(160), ""), UniChar(8239), ""), "€", "")}, '
     'If(IsMatch(t, "\\d+([.,]\\d{1,2})?"), Value(Substitute(t, ",", "."), "en-US"), Blank()));',
     'ProjLitDate(s: Text): Date = With({t: Trim(s)}, If(IsMatch(t, "\\d{1,2}/\\d{1,2}/\\d{4}"), With({p: Split(t, "/")}, '
     'With({d: IfError(Date(Value(Index(p, 3).Value), Value(Index(p, 2).Value), Value(Index(p, 1).Value)), Blank())}, '

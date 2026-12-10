@@ -835,28 +835,6 @@ Screens:
                   Height: =44
                   Fill: |-
                     =If(IsBlank(locProjet) && ((ThisItem.Type = "site" && ThisItem.Code = gProj.Site) || (ThisItem.Type = "bassin" && ThisItem.Code = gProj.Bassin) || (ThisItem.Type = "total" && IsBlank(gProj.Site) && IsBlank(gProj.Bassin))) || (!IsBlank(locProjet) && ThisItem.Type = "site" && ThisItem.Code = LookUp(colProj, Num = locProjet).Site), gPal.AccentTexte, gPal.Transparent)
-            - prj_btnTab:
-                Control: Rectangle@2.3.0
-                Properties:
-                  X: =0
-                  Y: =0
-                  Width: =472
-                  Height: =44
-                  Fill: =gPal.Transparent
-                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-                  FocusedBorderColor: =gPal.Focus
-                  FocusedBorderThickness: =2
-                  OnSelect: |-
-                    =If(ThisItem.Type = "total", Set(gProj, Patch(gProj, {Site: "", Bassin: ""})), ThisItem.Type = "bassin", Set(gProj, Patch(gProj, {Site: "", Bassin: If(gProj.Bassin = ThisItem.Code && IsBlank(locProjet), "", ThisItem.Code)})), Set(gProj, Patch(gProj, {Bassin: "", Site: If(gProj.Site = ThisItem.Code && IsBlank(locProjet), "", ThisItem.Code)}))); UpdateContext({locProjet: "", locMsg: "", locRetour: ""})
-                  AccessibleLabel: |-
-                    =ThisItem.Nom & ", " & ThisItem.N & If(ThisItem.N > 1, " projets", " projet") & If(IsBlank(gProj.Regle), "", " au point " & gProj.Regle) & ". Budget TVAC " & ProjMontant(ThisItem.Budget) & ", " & ProjCouv(ThisItem.NBudget, ThisItem.N) & ". " & ThisItem.Base & If(IsBlank(ThisItem.Marques), "", ". Points d'attention : " & ThisItem.Marques) & If(IsBlank(locProjet) && ((ThisItem.Type = "site" && ThisItem.Code = gProj.Site) || (ThisItem.Type = "bassin" && ThisItem.Code = gProj.Bassin) || (ThisItem.Type = "total" && IsBlank(gProj.Site) && IsBlank(gProj.Bassin))), ". Affiché à droite", "")
-                  TabIndex: =0
-                  DisplayMode: |-
-                    =If(gProjEtat = "pret", DisplayMode.Edit, DisplayMode.Disabled)
-                  Tooltip: |-
-                    =ThisItem.Nom & ", " & ThisItem.N & If(ThisItem.N > 1, " projets", " projet") & If(IsBlank(gProj.Regle), "", " au point " & gProj.Regle) & ". Budget TVAC " & ProjMontant(ThisItem.Budget) & ", " & ProjCouv(ThisItem.NBudget, ThisItem.N) & ". " & ThisItem.Base & If(IsBlank(ThisItem.Marques), "", ". Points d'attention : " & ThisItem.Marques)
-                  BorderThickness: =0
             - prj_rectTabLigne:
                 Control: Rectangle@2.3.0
                 Properties:
@@ -1038,6 +1016,28 @@ Screens:
                   PaddingRight: =0
                   Visible: |-
                     =!(gProj.Regle in ["C", "D"])
+            - prj_btnTab:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =472
+                  Height: =44
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =If(ThisItem.Type = "total", Set(gProj, Patch(gProj, {Site: "", Bassin: ""})), ThisItem.Type = "bassin", Set(gProj, Patch(gProj, {Site: "", Bassin: If(gProj.Bassin = ThisItem.Code && IsBlank(locProjet), "", ThisItem.Code)})), Set(gProj, Patch(gProj, {Bassin: "", Site: If(gProj.Site = ThisItem.Code && IsBlank(locProjet), "", ThisItem.Code)}))); UpdateContext({locProjet: "", locMsg: "", locRetour: ""})
+                  AccessibleLabel: |-
+                    =ThisItem.Nom & ", " & ThisItem.N & If(ThisItem.N > 1, " projets", " projet") & If(IsBlank(gProj.Regle), "", " au point " & gProj.Regle) & ". Budget TVAC " & ProjMontant(ThisItem.Budget) & ", " & ProjCouv(ThisItem.NBudget, ThisItem.N) & ". " & ThisItem.Base & If(IsBlank(ThisItem.Marques), "", ". Points d'attention : " & ThisItem.Marques) & If(IsBlank(locProjet) && ((ThisItem.Type = "site" && ThisItem.Code = gProj.Site) || (ThisItem.Type = "bassin" && ThisItem.Code = gProj.Bassin) || (ThisItem.Type = "total" && IsBlank(gProj.Site) && IsBlank(gProj.Bassin))), ". Affiché à droite", "")
+                  TabIndex: =0
+                  DisplayMode: |-
+                    =If(gProjEtat = "pret", DisplayMode.Edit, DisplayMode.Disabled)
+                  Tooltip: |-
+                    =ThisItem.Nom & ", " & ThisItem.N & If(ThisItem.N > 1, " projets", " projet") & If(IsBlank(gProj.Regle), "", " au point " & gProj.Regle) & ". Budget TVAC " & ProjMontant(ThisItem.Budget) & ", " & ProjCouv(ThisItem.NBudget, ThisItem.N) & ". " & ThisItem.Base & If(IsBlank(ThisItem.Marques), "", ". Points d'attention : " & ThisItem.Marques)
+                  BorderThickness: =0
       - prj_lblTabPied:
           Control: Label@2.5.1
           Properties:

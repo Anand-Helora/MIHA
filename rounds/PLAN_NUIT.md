@@ -98,3 +98,8 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
   App.Formulas 4, Scr_ProjMaj 4, Scr_Projets 4 — à revoir en T22 : le journal peut dépasser 2000 lignes). **Enregistré 03 h 18.**
   Leçon : « Remplacer » du panneau de recherche échoue (0 instance, et une formule vidée) quand le texte cherché contient
   « ;; » : utiliser la barre de formule (presse-papiers) pour ces cas.
+- 03 h 45 : E3 joué. Projet TEST (281) créé ; 16 captures (`rounds/T22/captures/`), journal `rounds/T22/JOURNAL.md`.
+  Deux défauts bloquants trouvés en jouant et corrigés (source + Studio, enregistré 03 h 27) : clic sur une ligne d'hôpital
+  sans effet (z-ordre de prj_btnTab) ; erreur Char(8239) à toute saisie de montant (→ UniChar). Encodage TEST : 2 mises à
+  jour enregistrées (montants ; dates fin < début acceptées : défaut). Journal SP : lignes 3 à 6 (à corbeille en fin).
+  Six personas relancés pour R_<CODE>.md.

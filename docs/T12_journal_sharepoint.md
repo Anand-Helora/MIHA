@@ -124,3 +124,6 @@ Retour arrière : supprimer les 13 colonnes MIHA_* de la liste BU (aucune autre 
   supprimer », Statut « Faisabilité », Site CHJ (1), Nature de ligne « Projet », Projet Par « MIHA essai de nuit ». Aucun
   montant. Sert aux essais d'encodage des personas (écran Mise à jour) ; sera mis à la corbeille avec ses lignes de journal
   à la fin des essais (entrée de clôture ci-dessous).
+- 03 h 30 : essai d'encodage depuis MIHA (aperçu Studio) sur TEST (281) : Budget TVAC 150 000, Estimation revue 1 234,56,
+  nature « Révision de montant ». Écrit : « Liste des projets » 281 (2 champs) et « Journal des modifications des projets »
+  ID 3 et 4 (ProjetId 281). À mettre à la corbeille en fin d'essais.

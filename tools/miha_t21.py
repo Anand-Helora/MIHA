@@ -12,12 +12,39 @@ T21B = _charge('t21b_fige', '/home/claude/norah/rounds/T21/F/t21_b.py')
 OUT = '/home/claude/norah/v10'
 
 
+# Studio (contrôles classiques) : une étiquette posée au-dessus d'un rectangle cliquable prend le clic. Dans ces modèles de
+# galerie, la surface cliquable de la ligne doit être le DERNIER enfant (au premier plan), comme dans les écrans de v9.
+# (Constaté en lecture le 10/12 à 03 h 25 : un clic sur « Jolimont » ne faisait rien.)
+AU_PREMIER_PLAN = {'Scr_Projets': [('prj_galTab', 'prj_btnTab')]}
+
+
+def premier_plan(y, galerie, bouton):
+    L = y.split('\n')
+    g = next(i for i, l in enumerate(L) if l.strip() == f'- {galerie}:')
+    ind_g = len(L[g]) - len(L[g].lstrip())
+    fin_g = next((i for i in range(g + 1, len(L)) if L[i].strip() and len(L[i]) - len(L[i].lstrip()) <= ind_g), len(L))
+    b = next(i for i in range(g, fin_g) if L[i].strip() == f'- {bouton}:')
+    ind_b = len(L[b]) - len(L[b].lstrip())
+    fin_b = next((i for i in range(b + 1, fin_g) if L[i].strip() and len(L[i]) - len(L[i].lstrip()) <= ind_b), fin_g)
+    # dernier enfant frère : on insère le bloc du bouton à la fin des enfants de la galerie (même indentation)
+    dernier = max(i for i in range(b, fin_g) if len(L[i]) - len(L[i].lstrip()) == ind_b and L[i].lstrip().startswith('- '))
+    fin_dernier = next((i for i in range(dernier + 1, fin_g) if L[i].strip() and len(L[i]) - len(L[i].lstrip()) <= ind_b), fin_g)
+    if dernier == b:
+        return y
+    bloc_b = L[b:fin_b]
+    reste = L[:b] + L[fin_b:fin_dernier] + bloc_b + L[fin_dernier:]
+    return '\n'.join(reste)
+
+
 def ecrans():
     out = {}
     for nom, y in M20.ecrans():
         out[nom] = bloc(T21B.ecran(nom, T21A.ecran(nom, y)))
     for nom, y in T21A.nouveaux() + T21B.nouveaux():
         out[nom] = bloc(y)
+    for nom, paires in AU_PREMIER_PLAN.items():
+        for g, b in paires:
+            out[nom] = premier_plan(out[nom], g, b)
     return list(out.items())
 
 

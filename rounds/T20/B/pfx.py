@@ -900,6 +900,11 @@ class Runtime:
         if f == 'EndsWith':
             return texte(v[0]).lower().endswith(texte(v[1]).lower())
         if f == 'Char':
+            n = int(nombre(v[0]))
+            if not 1 <= n <= 255:
+                raise Err(f'Char({n}) : Power Fx exige 1 à 255 (UniChar pour les autres)')
+            return chr(n)
+        if f == 'UniChar':
             return chr(int(nombre(v[0])))
         if f == 'EncodeUrl':
             return encode_url(texte(v[0]))

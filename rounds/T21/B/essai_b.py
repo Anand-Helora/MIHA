@@ -460,7 +460,7 @@ def largeur(t, taille, gras=False):
 
 
 FONCTIONS_FX = set('''If Switch With IfError IsError IsBlank IsEmpty Coalesce CountRows CountIf Sum Min Max Round RoundDown RoundUp Mod Abs
-Value Text Len Left Right Mid Find Substitute Trim Upper Lower StartsWith EndsWith Split Concat Concatenate Char EncodeUrl Table ForAll
+Value Text Len Left Right Mid Find Substitute Trim Upper Lower StartsWith EndsWith Split Concat Concatenate Char UniChar EncodeUrl Table ForAll
 Filter LookUp Sort SortByColumns Distinct First Last FirstN LastN Index Sequence AddColumns IsMatch Match RGBA ColorValue Now Today
 DateDiff User DataSourceInfo Launch Navigate Set UpdateContext Select Reset ClearCollect Collect Clear UpdateIf RemoveIf Patch Back
 Print Notify Blank Not And Or Int Ungroup Date DateAdd Year Month Day Sqrt Param SetFocus'''.split())
