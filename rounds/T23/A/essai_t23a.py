@@ -141,7 +141,7 @@ def statique(G, pfx):
     doit(all(n.startswith(('Loc', 'TLoc')) for n in A.FX_NOMS), 'préfixe Loc / TLoc')
     doit(set(A.CONTRAT_B) <= set(A.FX_NOMS), f'contrat B non défini : {set(A.CONTRAT_B) - set(A.FX_NOMS)}')
     cols = set(re.findall(r'\bcol[A-Z]\w*', sec))
-    egal(sorted(c for c in cols if not c.startswith('colLoc')), ['colBU', 'colSites'], 'collections hors colLoc* (lecture seule : colBU, colSites)')
+    egal(sorted(c for c in cols if not c.startswith('colLoc')), ['colSites'], 'collections hors colLoc* (lecture seule : colSites ; colBU plus lue, Studio 10/12)')
     egal(sorted(c for c in cols if c.startswith('colLoc')), sorted(A.COLLECTIONS), 'collections colLoc*')
     glob = set(re.findall(r'\bg[A-Z]\w*', sec))
     egal(sorted(glob), sorted(A.GLOBAUX), 'variables globales')
@@ -850,7 +850,8 @@ def services_journal(G, I):
     nb = '\u00a0'
     M = Monde(G, I, index=index_simule(), journal=journal_simule()).charge()
     t = lambda src: M.pfx.texte(M.f(src)).replace(nb, ' ')  # noqa: E731
-    egal(t('LocTuile()'), '10 419 locaux existants · totaux du 10/12/2026 à 00:00', 'tuile du choix du pôle (colBU)')
+    egal(t('LocTuile()'), '10 419 locaux existants · totaux du 10/12/2026 à 00:00', 'tuile du choix du pôle (dernière lecture)')
+    egal(Monde(G, I).pfx.texte(Monde(G, I).f('LocTuile()')), '', 'tuile avant toute lecture : rien (texte de repli de Scr_Pole)')
     egal((t('LocServicesRappro("CHT").Etat'), t('LocServicesSource()'), t('LocChangementsTexte("")')),
          ('nonlu', '', 'Journal des locaux pas encore lu.'), 'avant les lectures à la demande')
     M.rt.eval(M.pfx.analyse('LocServicesCharger()'), M.pfx.Ctx(M.rt, comport=True))
@@ -900,7 +901,7 @@ def services_journal(G, I):
     egal((M2.g('gLocJourEtat'), M2.jour.lectures, all(x['Depuis'] for x in M2.col('colLocJournal'))), ('pret', 1, True),
          'sans date de calcul : journal lu, tout « pas encore compté »')
     # tuile : calcul de la nuit manquant (M1-R13)
-    M3 = Monde(G, I, maintenant=datetime(2026, 12, 11, 8, 0))
+    M3 = Monde(G, I, maintenant=datetime(2026, 12, 11, 8, 0)).charge()
     egal(M3.pfx.texte(M3.f('LocTuile()')).replace(nb, ' '), '10 419 locaux existants · totaux du 10/12/2026 à 00:00 · calcul de la nuit manquant',
          'tuile : calcul manquant')
     print('   services (lignes d\'essai simulées) : regroupement par libellé, étages des BU seulement, rapprochement, source datée par '

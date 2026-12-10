@@ -191,9 +191,10 @@ UDF = [
     'LocBlocs(site: Text): TLocs = Sort(Filter(colLocBloc, Site = site && !Pseudo && (N > 0 || NonCalc > 0)), Bloc);',
     'LocBlocsSans(site: Text): TLocs = Sort(Filter(colLocBloc, Site = site && !Pseudo && N = 0 && NonCalc = 0), Bloc);',
     'LocPseudos(site: Text): TLocs = Sort(Filter(colLocBloc, Site = site && Pseudo), Bloc);',
-    # étages : du plus haut au plus bas (comme la coupe), les codes illisibles (NA, TOUS…) à la fin
+    # étages : du plus haut au plus bas (comme la coupe), les codes illisibles (NA, TOUS…) à la fin. Studio 10/12 : Ungroup d'une
+    # table dont un L est vide y ajoute une ligne vide (changements : « vide → vide » sur un journal vide) : on filtre les L vides.
     'LocEtages(site: Text, bloc: Text): TLocs = With({e: Filter(colLocBU, Site = site && Bloc = bloc)}, '
-    'Ungroup(Table({L: Sort(Filter(e, !IsBlank(Rang)), Rang, SortOrder.Descending)}, {L: Sort(Filter(e, IsBlank(Rang)), Etage)}), L));',
+    'Ungroup(Filter(Table({L: Sort(Filter(e, !IsBlank(Rang)), Rang, SortOrder.Descending)}, {L: Sort(Filter(e, IsBlank(Rang)), Etage)}), !IsEmpty(L)), L));',
     # à corriger (M2-3) : groupe -> sites, site -> blocs, bloc -> étages ; triés par locaux sans surface ; LocChantier dit lequel (M2-P4)
     'LocACorriger(site: Text, bloc: Text): TLocs = If(IsBlank(site), Sort(Filter(colLocSite, N > 0), N - NSurf, SortOrder.Descending), '
     'IsBlank(bloc), Sort(Filter(colLocBloc, Site = site && N > 0), N - NSurf, SortOrder.Descending), '
@@ -473,8 +474,8 @@ UDF += [
     'Business Units.");',
     # changements (journal MIHA) : sécurité et existence d'abord, puis du plus récent ; Depuis = après le calcul, pas encore compté
     'LocChangements(site: Text, bloc: Text): TLocJournaux = With({j: Filter(colLocJournal, (IsBlank(site) || Site = site) && '
-    '(IsBlank(bloc) || Bloc = bloc))}, Ungroup(Table({L: Sort(Filter(j, Securite), Le, SortOrder.Descending)}, '
-    '{L: Sort(Filter(j, !Securite), Le, SortOrder.Descending)}), L));',
+    '(IsBlank(bloc) || Bloc = bloc))}, Ungroup(Filter(Table({L: Sort(Filter(j, Securite), Le, SortOrder.Descending)}, '
+    '{L: Sort(Filter(j, !Securite), Le, SortOrder.Descending)}), !IsEmpty(L)), L));',
     'LocChangementsTexte(site: Text): Text = Switch(gLocJourEtat, "erreur", gLocJourErreur, "pret", With({j: Filter(colLocJournal, '
     'IsBlank(site) || Site = site)}, With({d: Filter(j, Depuis)}, If(IsEmpty(d), "Aucun changement enregistré par MIHA depuis le calcul", '
     '"Au moins " & LocPluriel(CountRows(d), "changement de champ", "changements de champ") & " enregistrés par MIHA sur " & '
@@ -486,11 +487,12 @@ UDF += [
     'LocSecuDepuis(site: Text): Text = If(gLocJourEtat <> "pret", "", With({m: CountIf(colLocJournal, Depuis && Securite && (IsBlank(site) || '
     'Site = site))}, If(m = 0, "", "Au moins " & LocPluriel(m, "changement de sécurité ou d\'existence", "changements de sécurité ou '
     'd\'existence") & " depuis le calcul : chiffres à revoir (voir Changements).")));',
-    # tuile du choix du pôle (demande D3 de B) : colBU de la garde, sans lecture ; rien plutôt qu'une phrase fausse (M2-P10) ; calcul
-    # manquant dit (M1-R13)
-    "LocTuile(): Text = If(IsEmpty(colBU), \"\", With({d: Max(colBU, 'Totaux calculés le')}, If(IsBlank(d), \"\", "
-    "LocPluriel(Sum(colBU, 'Locaux existants'), \"local existant\", \"locaux existants\") & \" · totaux du \" & " + D('d') +
-    " & If(LocCalcAttendu(d) < Now(), \" · calcul de la nuit manquant\", \"\"))));",
+    # tuile du choix du pôle (demande D3 de B) : chiffres de la dernière lecture du tableau de bord, rien avant (M2-P10) ; calcul
+    # manquant dit (M1-R13). Studio 10/12 : colBU de la garde ne porte pas les colonnes des totaux (l'appli ne demande à SharePoint
+    # que les colonnes qu'elle voit utilisées ; une fonction sur colBU ne compte pas) : la tuile affichait « totaux du 01/01/1970 ».
+    "LocTuile(): Text = With({d: gLocGroupe.CalcMax}, If(gLocEtat <> \"pret\" || IsBlank(d), \"\", "
+    "LocPluriel(gLocGroupe.N, \"local existant\", \"locaux existants\") & \" · totaux du \" & " + D('d') +
+    " & If(LocCalcAttendu(d) < Now(), \" · calcul de la nuit manquant\", \"\")));",
 ]
 IDX_LIRE = ('ClearCollect(colLocIdxSrc, Filter(' + IDX + ', Nature = "Service"))')  # même raison que LIRE
 SERVICES = (

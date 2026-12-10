@@ -658,7 +658,9 @@ def vue_lieux():
                                    f'LocPluriel(Sum(v, NbEtages), "étage", "étages") & ") : " & '
                                    f'Concat(v, Bloc, ", ") & " (à inventorier ou hors périmètre).")) & If(IsEmpty(LocPseudos(gLoc.Site)), "", " Pseudo-blocs " & '
                                    f'Concat(LocPseudos(gLoc.Site), Bloc, ", ") & " : hors comptes."), {NIV} = "groupe", LocRisquesPhrase(), '
-                                   'With({e: LocEtages(gLoc.Site, gLoc.Bloc)}, CountIf(e, N = 0) & " étages sans local sur " & CountRows(e) & "."))',
+                                   'With({e: LocEtages(gLoc.Site, gLoc.Bloc)}, With({z: CountIf(e, N = 0)}, If(z = 0, "Tous les étages du bloc ont des locaux (" & '
+                                   'LocPluriel(CountRows(e), "étage", "étages") & ").", LocPluriel(z, "étage sans local", "étages sans local") & " sur " & '
+                                   'CountRows(e) & "."))))',  # Studio 10/12 : « 0 étages sans local sur 13 » (jamais 0 ; 13 = ligne vide d'Ungroup)
                                    PX + 18, PY + PH - 56, PW - 36, 32, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', PaddingTop='=0',
                                    PaddingBottom='=0', Visible=v)},
         {f'{P}_lblLieuxPied2': lbl(f'=Switch({NIV}, "groupe", "Clic sur un site : ses blocs. ", "site", "Clic sur un bloc : sa coupe, bloc choisi ; '
@@ -688,7 +690,7 @@ def vue_risques():
     xd = L - 40                             # bord droit des chiffres (le chevron après)
     vide = 'ThisItem.Etat in ["vide", "sansobjet", "aucun", "noncalc"]'
     tout_ac = 'ThisItem.RepNet = 0 && ThisItem.AConf > 0'
-    seg1 = 'If(ThisItem.RepNet > 0, Max(2, RoundDown({w} * ThisItem.RepNet / ThisItem.N, 0)), 0)'.format(w=wb)
+    seg1 = 'If(ThisItem.RepNet > 0, Max(2, RoundDown({w} * ThisItem.RepNet / Max(ThisItem.N, 1), 0)), 0)'.format(w=wb)  # Studio 10/12 : division par zéro
     clic = 'ThisItem.Oui > 0'
     tpl = [
         {f'{P}_rectRisqLigne': rect(16, RRH - 1, L - 32, 1, '=gPal.Ligne')},
@@ -708,7 +710,7 @@ def vue_risques():
         # couverture des dangers : réponses puis « à confirmer », sur les locaux existants (jamais pour la protection incendie : M1-12)
         {f'{P}_rectRisqP': rect(xr, 52, wb, 4, '=gPal.Trait', Visible=f'=!({rf}) && ThisItem.N > 0')},
         {f'{P}_rectRisqB': rect(xr, 52, seg1, 4, '=gPal.AccentTexte', Visible=f'=!({rf}) && ThisItem.RepNet > 0')},
-        {f'{P}_rectRisqBC': rect(f'{xr} + If(ThisItem.RepNet > 0, {seg1} + 2, 0)', 52, f'Max(2, RoundDown({wb} * ThisItem.AConf / ThisItem.N, 0))', 4,
+        {f'{P}_rectRisqBC': rect(f'{xr} + If(ThisItem.RepNet > 0, {seg1} + 2, 0)', 52, f'Max(2, RoundDown({wb} * ThisItem.AConf / Max(ThisItem.N, 1), 0))', 4,
                                  '=gPal.Alerte', Visible=f'=!({rf}) && ThisItem.AConf > 0')},
         {f'{P}_lblRisqN': lbl('=First(Split(ThisItem.Couv, " · ")).Value', f'If({rf}, {xr}, {xr + wb + 8})', 46, f'If({rf}, {xd - xr}, {xd - xr - wb - 8})',
                               16, 9, '=gPal.Encre2', Align='=Align.Right', Wrap='=false', PaddingRight='=0', PaddingTop='=0', PaddingBottom='=0')},
