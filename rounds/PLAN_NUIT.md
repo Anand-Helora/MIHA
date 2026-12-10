@@ -150,3 +150,13 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
   aucune division sur CON) ; onglet Services ~1 min dans Studio. À revoir dans le lecteur publié.
 - E6 lancé : 3 profils (chef de service, responsable de site, BIM support) sur captures + code (rounds/T24/).
 - 10/12 ~08 h 45 : Scr_Coupe recollé (bouton « Tableau de bord » de retour), 0 erreur, enregistré.
+
+## 10/12/2026 09 h 21 — Tableau de bord des locaux PUBLIÉ (T23 phase 1 + T24)
+- E6 : essais par 3 profils (chef de service, responsable de site, BIM support : rounds/T24/*.md, 40 tâches), table ronde 1
+  et table ronde 2 de l'équipe ECC (rounds/T24/TR1.md, TR2.md), 12 changements appliqués (générateurs A et B, essais mis à jour :
+  A, B, C OK), plus les décisions d'Anand : bouton Imprimer, bouton « Tableau de bord » sur la coupe, CON 382 vidés dans HEL-ISE.
+- Collés : App.Formulas, Scr_LocauxTB, Scr_Pole, Scr_Coupe. Vérificateur : 0 erreur (65 avertissements, comme avant).
+- Aperçu : tuile -> tableau à la dernière place ; CON sans division par zéro, « 382 locaux à confirmer », constat du vidage ;
+  clic sur le bloc A -> ses étages ; « Ouvrir la coupe » -> bouton « Tableau de bord » -> retour à Jolimont bloc A ;
+  Services de CON explique l'absence ; colErreurs inchangée (33, aucune erreur nouvelle).
+- Enregistré puis publié : « Publish successful » 10/12/2026 09:21:27.

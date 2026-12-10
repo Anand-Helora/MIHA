@@ -62,3 +62,13 @@ Point de départ : `rounds/T19/` (CONSIGNE, A/B/C : PROPOSITION, CONFRONTATION, 
 ## Interdits
 Écrire seulement dans `rounds/T23/<votre dossier>/`. Pas de SharePoint, pas de Power Apps, pas de navigateur, pas de
 publication. Termine chaque livraison par un résumé de 10 lignes.
+
+## Leçons de Studio ajoutées le 10/12 matin (collage T23/T24)
+9. Dans une fonction (UDF), les lignes d'un ShowColumns perdent les noms d'affichage (s.Bloc refusé si le nom interne est field_3) :
+   lire la liste entière, ou utiliser les noms internes.
+10. Power Apps ne demande à SharePoint que les colonnes qu'il voit utilisées : une collection chargée sur un écran (colBU) n'a pas
+    les colonnes lues seulement dans une fonction ; ne pas compter dessus.
+11. Un enregistrement enrichi par AddColumns n'est pas accepté par un paramètre typé (TLoc) : garder une colonne Loc = ThisRecord.
+12. Ungroup d'une table dont un L est vide ajoute une ligne vide : filtrer !IsEmpty(L) avant.
+13. Le modèle d'une galerie vide est évalué avec un ThisItem vide : toute division par une colonne de ThisItem se protège par Max(…, 1).
+14. Diagnostic : App.OnError remplit colErreurs (écran, contrôle, propriété, message) ; la lire dans le panneau Variables.
