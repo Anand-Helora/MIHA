@@ -103,3 +103,8 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
   sans effet (z-ordre de prj_btnTab) ; erreur Char(8239) à toute saisie de montant (→ UniChar). Encodage TEST : 2 mises à
   jour enregistrées (montants ; dates fin < début acceptées : défaut). Journal SP : lignes 3 à 6 (à corbeille en fin).
   Six personas relancés pour R_<CODE>.md.
+- 03 h 45 : six R_<CODE>.md livrés (EXP, MAN, TOP, ASM, BIM, BEA). Points communs : fin avant début acceptée (bloquant),
+  « Aller à » ne trouve pas les projets, TEST dans les totaux (corbeille avant publication), onglet actif de la File vide,
+  groupe vide au planning, messages de saisie, centimes au journal, sous-titre du pilotage, lenteurs, protection du journal
+  et des seuils (Anand). T22 table ronde 1 lancée (A, B) ; T23 (tableau de bord Locaux) : avis M1 et M2 en cours, en
+  parallèle (consigne `rounds/T23/CONSIGNE.md`, données BU `rounds/T23/data/bu_par_bloc.txt`).
