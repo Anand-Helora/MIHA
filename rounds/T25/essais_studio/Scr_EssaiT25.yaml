@@ -1,0 +1,41 @@
+Screens:
+  Scr_EssaiT25:
+    Properties:
+      Fill: =RGBA(255, 255, 255, 1)
+    Children:
+      - ess_lblA:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="A. Patch groupé : 3 lignes dont la 2e sans titre (requis)"
+            X: =40
+            Y: =30
+            Width: =600
+            Height: =44
+            Fill: =RGBA(220, 235, 235, 1)
+            TabIndex: =0
+            OnSelect: |-
+              =Set(gEssaiMsg, "A en cours"); With({recs: Table({Title: "ESSAI-T25/A1", Champ: "ESSAI T25", Motif: "Essai Patch groupé T25, à supprimer", Origine: "Essai"}, {Title: "", Champ: "ESSAI T25", Motif: "Essai Patch groupé T25, à supprimer", Origine: "Essai"}, {Title: "ESSAI-T25/A3", Champ: "ESSAI T25", Motif: "Essai Patch groupé T25, à supprimer", Origine: "Essai"})}, IfError(With({r: Patch('MIHA - Journal des locaux', ForAll(recs As x, Defaults('MIHA - Journal des locaux')), recs)}, Set(gEssaiMsg, "A : pas d'erreur globale ; lignes rendues : " & CountRows(r) & " ; " & Concat(ForAll(Sequence(CountRows(r)) As i, {t: IfError(If(IsBlank(Index(r, i.Value)), "vide", "ID " & Index(r, i.Value).ID), "erreur : " & FirstError.Message)}), t, " | "))), Set(gEssaiMsg, "A : erreur globale, " & CountRows(AllErrors) & " erreur(s) : " & Concat(AllErrors, Message, " | "))))
+      - ess_lblB:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="B. Patch groupé : 2 lignes valides"
+            X: =680
+            Y: =30
+            Width: =600
+            Height: =44
+            Fill: =RGBA(220, 235, 235, 1)
+            TabIndex: =0
+            OnSelect: |-
+              =Set(gEssaiMsg2, "B en cours"); With({recs: Table({Title: "ESSAI-T25/B1", Champ: "ESSAI T25", Motif: "Essai Patch groupé T25, à supprimer", Origine: "Essai"}, {Title: "ESSAI-T25/B2", Champ: "ESSAI T25", Motif: "Essai Patch groupé T25, à supprimer", Origine: "Essai"})}, IfError(With({r: Patch('MIHA - Journal des locaux', ForAll(recs As x, Defaults('MIHA - Journal des locaux')), recs)}, Set(gEssaiMsg2, "B : pas d'erreur globale ; lignes rendues : " & CountRows(r) & " ; " & Concat(ForAll(Sequence(CountRows(r)) As i, {t: IfError(If(IsBlank(Index(r, i.Value)), "vide", "ID " & Index(r, i.Value).ID), "erreur : " & FirstError.Message)}), t, " | "))), Set(gEssaiMsg2, "B : erreur globale, " & CountRows(AllErrors) & " erreur(s) : " & Concat(AllErrors, Message, " | "))))
+      - ess_lblRes:
+          Control: Label@2.5.1
+          Properties:
+            Text: =gEssaiMsg & Char(10) & Char(10) & gEssaiMsg2
+            X: =40
+            Y: =100
+            Width: =1280
+            Height: =600
+            VerticalAlign: =VerticalAlign.Top
+            Size: =14
