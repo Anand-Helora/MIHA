@@ -127,3 +127,6 @@ Retour arrière : supprimer les 13 colonnes MIHA_* de la liste BU (aucune autre 
 - 03 h 30 : essai d'encodage depuis MIHA (aperçu Studio) sur TEST (281) : Budget TVAC 150 000, Estimation revue 1 234,56,
   nature « Révision de montant ». Écrit : « Liste des projets » 281 (2 champs) et « Journal des modifications des projets »
   ID 3 et 4 (ProjetId 281). À mettre à la corbeille en fin d'essais.
+- 03 h 33 : second essai d'encodage sur TEST (281) : Dates du projet Début 01/01/2027, Fin 31/12/2026 (fin avant début,
+  acceptée à tort : défaut relevé, corrigé au tour T22). Écrit : « Liste des projets » 281 (D_x00e9_but, Fin) et
+  « Journal des modifications des projets » ID 5 et 6 (ProjetId 281). À mettre à la corbeille en fin d'essais.

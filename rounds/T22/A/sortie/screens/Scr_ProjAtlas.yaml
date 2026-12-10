@@ -1,0 +1,3172 @@
+Screens:
+  Scr_ProjAtlas:
+    Properties:
+      Fill: =gPal.Fond
+      OnVisible: |-
+        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); ProjetsCharger(false); Set(gProj, Patch(gProj, {Vue: "atlas"}))
+    Children:
+      - atl_lblTitre:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Atlas des projets" & If(IsBlank(gProj.Site) && IsBlank(gProj.Bassin), "", " · " & ProjPorteeNom(gProj.Site, gProj.Bassin, ""))
+            X: =72
+            Y: =62
+            Width: =640
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =21
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Role: =TextRole.Heading1
+            Wrap: =false
+      - atl_lblSous:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(gProjEtat = "pret", If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "Point d'attention " & gProj.Regle & " non calculé : réglage illisible", ProjFraicheur(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))))), gProjEtat = "erreur", "Liste des projets : lecture impossible", "Liste des projets : lecture en cours…")
+            X: =72
+            Y: =102
+            Width: =1022
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+            Live: =Live.Polite
+            Tooltip: |-
+              =If(gProjEtat = "pret", ProjFraicheurDetail(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))) & ". " & ProjFraicheurAide(), "")
+      - atl_rectVues:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =732
+            Y: =68
+            Width: =330
+            Height: =36
+            Fill: =gPal.Transparent
+            BorderColor: =gPal.TraitFort
+            BorderThickness: =1
+      - atl_rectVueActive:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =811
+            Y: =69
+            Width: =57
+            Height: =34
+            Fill: =gPal.Actif
+      - atl_rectVueBarre:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =811
+            Y: =101
+            Width: =57
+            Height: =2
+            Fill: =gPal.AccentTexte
+      - atl_lblVue0:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Pilotage"
+            X: =732
+            Y: =68
+            Width: =78
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Align: =Align.Center
+            Wrap: =false
+            PaddingRight: =0
+      - atl_rectVueSep1:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =810
+            Y: =68
+            Width: =1
+            Height: =36
+            Fill: =gPal.TraitFort
+      - atl_lblVue1:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Atlas"
+            X: =810
+            Y: =68
+            Width: =58
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            Wrap: =false
+            PaddingRight: =0
+      - atl_btnVue0:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =732
+            Y: =68
+            Width: =78
+            Height: =36
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gProj, Patch(gProj, {Vue: "pilotage"})); Navigate(Scr_Projets, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="Pilotage"
+            TabIndex: =0
+            Tooltip: |-
+              ="Pilotage"
+            BorderThickness: =0
+      - atl_rectVueSep2:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =868
+            Y: =68
+            Width: =1
+            Height: =36
+            Fill: =gPal.TraitFort
+      - atl_lblVue2:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Planning"
+            X: =868
+            Y: =68
+            Width: =82
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Align: =Align.Center
+            Wrap: =false
+            PaddingRight: =0
+      - atl_btnVue1:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =810
+            Y: =68
+            Width: =58
+            Height: =36
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: =false
+            AccessibleLabel: |-
+              ="Atlas, vue actuelle"
+            TabIndex: =0
+            Tooltip: |-
+              ="Atlas"
+            BorderThickness: =0
+      - atl_rectVueSep3:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =950
+            Y: =68
+            Width: =1
+            Height: =36
+            Fill: =gPal.TraitFort
+      - atl_lblVue3:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="File de travail"
+            X: =950
+            Y: =68
+            Width: =112
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Align: =Align.Center
+            Wrap: =false
+            PaddingRight: =0
+      - atl_btnVue2:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =868
+            Y: =68
+            Width: =82
+            Height: =36
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gProj, Patch(gProj, {Vue: "planning"})); Navigate(Scr_ProjPlanning, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="Planning"
+            TabIndex: =0
+            Tooltip: |-
+              ="Planning"
+            BorderThickness: =0
+      - atl_btnVue3:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =950
+            Y: =68
+            Width: =112
+            Height: =36
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gProj, Patch(gProj, {Vue: "file"})); Navigate(Scr_ProjFile, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="File de travail"
+            TabIndex: =0
+            Tooltip: |-
+              ="File de travail"
+      - atl_lblLu:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(gProjEtat = "lecture", "Lecture en cours…", gProjEtat = "erreur", "Lecture impossible", IsBlank(gProjLu), "Liste non lue", "Liste lue le " & Text(gProjLu, "dd/mm/yyyy à hh:mm"))
+            X: =1100
+            Y: =102
+            Width: =192
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: |-
+              =If(gProjEtat = "erreur", gPal.Danger, gPal.Encre2)
+            PaddingLeft: =0
+            Align: =Align.Right
+            Wrap: =false
+            PaddingRight: =0
+            PaddingTop: =0
+            PaddingBottom: =0
+            Live: =Live.Polite
+      - atl_lblRelire:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Relire"
+            X: =1296
+            Y: =102
+            Width: =54
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            Underline: =true
+            Align: =Align.Right
+            Wrap: =false
+            PaddingRight: =0
+            PaddingTop: =0
+            PaddingBottom: =0
+            Visible: |-
+              =gProjEtat <> "lecture"
+      - atl_btnRelire:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1296
+            Y: =102
+            Width: =54
+            Height: =20
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: =ProjetsCharger(true)
+            AccessibleLabel: |-
+              ="Relire les listes du module Projets dans SharePoint"
+            TabIndex: =0
+            Visible: |-
+              =gProjEtat <> "lecture"
+      - atl_fondParam:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1314
+            Y: =68
+            Width: =36
+            Height: =36
+            Fill: =gPal.Transparent
+            BorderColor: =gPal.Bouton
+            BorderThickness: =1
+      - atl_imgParam:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoSvg("reglages", gPal.HxEncre, false)
+            X: =1323
+            Y: =77
+            Width: =18
+            Height: =18
+            ImagePosition: =ImagePosition.Fit
+      - atl_btnParam:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1314
+            Y: =68
+            Width: =36
+            Height: =36
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gMsg, ""); Navigate(Scr_ProjParam, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="Paramètres du module Projets"
+            TabIndex: =0
+            BorderThickness: =0
+            Tooltip: |-
+              ="Paramètres du module"
+      - atl_lblPhaseT:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Phase"
+            X: =72
+            Y: =122
+            Width: =46
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_lblOngPhase0:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Toutes"
+            X: =126
+            Y: =122
+            Width: =58
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: |-
+              =If(Coalesce(gProj.Phase, "") = "", gPal.Encre, gPal.Encre2)
+            PaddingLeft: =0
+            FontWeight: |-
+              =If(Coalesce(gProj.Phase, "") = "", FontWeight.Semibold, FontWeight.Normal)
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_lblOngPhaseN0:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))))
+            X: =184
+            Y: =122
+            Width: =40
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_rectOngPhaseSel0:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =122
+            Y: =149
+            Width: =102
+            Height: =2
+            Fill: =gPal.AccentTexte
+            Visible: |-
+              =gProjEtat = "pret" && Coalesce(gProj.Phase, "") = ""
+      - atl_btnOngPhase0:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =118
+            Y: =122
+            Width: =110
+            Height: =30
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gProj, Patch(gProj, {Phase: ""}))
+            AccessibleLabel: |-
+              ="Phase Toutes, " & Substitute(If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))))), "n. c.", "non calculé") & " projets en cours" & If(Coalesce(gProj.Phase, "") = "", ", filtre actif", "")
+            TabIndex: =0
+            Visible: |-
+              =gProjEtat = "pret"
+            Tooltip: |-
+              =If(If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))))) = "n. c.", "Toutes : non calculé", "")
+            BorderThickness: =0
+      - atl_lblOngPhase1:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Faisabilité"
+            X: =236
+            Y: =122
+            Width: =84
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: |-
+              =If(Coalesce(gProj.Phase, "") = "Faisabilité", gPal.Encre, gPal.Encre2)
+            PaddingLeft: =0
+            FontWeight: |-
+              =If(Coalesce(gProj.Phase, "") = "Faisabilité", FontWeight.Semibold, FontWeight.Normal)
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_lblOngPhaseN1:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & CountIf(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Phase = "Faisabilité"))
+            X: =320
+            Y: =122
+            Width: =40
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_rectOngPhaseSel1:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =232
+            Y: =149
+            Width: =128
+            Height: =2
+            Fill: =gPal.AccentTexte
+            Visible: |-
+              =gProjEtat = "pret" && Coalesce(gProj.Phase, "") = "Faisabilité"
+      - atl_btnOngPhase1:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =228
+            Y: =122
+            Width: =136
+            Height: =30
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gProj, Patch(gProj, {Phase: "Faisabilité"}))
+            AccessibleLabel: |-
+              ="Phase Faisabilité, " & Substitute(If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & CountIf(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Phase = "Faisabilité")), "n. c.", "non calculé") & " projets en cours" & If(Coalesce(gProj.Phase, "") = "Faisabilité", ", filtre actif", "")
+            TabIndex: =0
+            Visible: |-
+              =gProjEtat = "pret"
+            Tooltip: |-
+              =If(If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & CountIf(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Phase = "Faisabilité")) = "n. c.", "Faisabilité : non calculé", "")
+            BorderThickness: =0
+      - atl_lblOngPhase2:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Programmation"
+            X: =372
+            Y: =122
+            Width: =121
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: |-
+              =If(Coalesce(gProj.Phase, "") = "Programmation", gPal.Encre, gPal.Encre2)
+            PaddingLeft: =0
+            FontWeight: |-
+              =If(Coalesce(gProj.Phase, "") = "Programmation", FontWeight.Semibold, FontWeight.Normal)
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_lblOngPhaseN2:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & CountIf(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Phase = "Programmation"))
+            X: =493
+            Y: =122
+            Width: =40
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_rectOngPhaseSel2:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =368
+            Y: =149
+            Width: =165
+            Height: =2
+            Fill: =gPal.AccentTexte
+            Visible: |-
+              =gProjEtat = "pret" && Coalesce(gProj.Phase, "") = "Programmation"
+      - atl_btnOngPhase2:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =364
+            Y: =122
+            Width: =173
+            Height: =30
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gProj, Patch(gProj, {Phase: "Programmation"}))
+            AccessibleLabel: |-
+              ="Phase Programmation, " & Substitute(If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & CountIf(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Phase = "Programmation")), "n. c.", "non calculé") & " projets en cours" & If(Coalesce(gProj.Phase, "") = "Programmation", ", filtre actif", "")
+            TabIndex: =0
+            Visible: |-
+              =gProjEtat = "pret"
+            Tooltip: |-
+              =If(If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & CountIf(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Phase = "Programmation")) = "n. c.", "Programmation : non calculé", "")
+            BorderThickness: =0
+      - atl_lblOngPhase3:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Projet"
+            X: =545
+            Y: =122
+            Width: =50
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: |-
+              =If(Coalesce(gProj.Phase, "") = "Projet", gPal.Encre, gPal.Encre2)
+            PaddingLeft: =0
+            FontWeight: |-
+              =If(Coalesce(gProj.Phase, "") = "Projet", FontWeight.Semibold, FontWeight.Normal)
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_lblOngPhaseN3:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & CountIf(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Phase = "Projet"))
+            X: =595
+            Y: =122
+            Width: =40
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_rectOngPhaseSel3:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =541
+            Y: =149
+            Width: =94
+            Height: =2
+            Fill: =gPal.AccentTexte
+            Visible: |-
+              =gProjEtat = "pret" && Coalesce(gProj.Phase, "") = "Projet"
+      - atl_btnOngPhase3:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =537
+            Y: =122
+            Width: =102
+            Height: =30
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gProj, Patch(gProj, {Phase: "Projet"}))
+            AccessibleLabel: |-
+              ="Phase Projet, " & Substitute(If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & CountIf(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Phase = "Projet")), "n. c.", "non calculé") & " projets en cours" & If(Coalesce(gProj.Phase, "") = "Projet", ", filtre actif", "")
+            TabIndex: =0
+            Visible: |-
+              =gProjEtat = "pret"
+            Tooltip: |-
+              =If(If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & CountIf(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Phase = "Projet")) = "n. c.", "Projet : non calculé", "")
+            BorderThickness: =0
+      - atl_lblOngPhase4:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Exécution"
+            X: =647
+            Y: =122
+            Width: =80
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: |-
+              =If(Coalesce(gProj.Phase, "") = "Exécution", gPal.Encre, gPal.Encre2)
+            PaddingLeft: =0
+            FontWeight: |-
+              =If(Coalesce(gProj.Phase, "") = "Exécution", FontWeight.Semibold, FontWeight.Normal)
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_lblOngPhaseN4:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & CountIf(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Phase = "Exécution"))
+            X: =727
+            Y: =122
+            Width: =40
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_rectOngPhaseSel4:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =643
+            Y: =149
+            Width: =124
+            Height: =2
+            Fill: =gPal.AccentTexte
+            Visible: |-
+              =gProjEtat = "pret" && Coalesce(gProj.Phase, "") = "Exécution"
+      - atl_rectBassinSep:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =788
+            Y: =127
+            Width: =1
+            Height: =20
+            Fill: =gPal.Trait
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_lblBassinT:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Bassin"
+            X: =798
+            Y: =122
+            Width: =50
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_btnOngPhase4:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =639
+            Y: =122
+            Width: =132
+            Height: =30
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gProj, Patch(gProj, {Phase: "Exécution"}))
+            AccessibleLabel: |-
+              ="Phase Exécution, " & Substitute(If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & CountIf(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Phase = "Exécution")), "n. c.", "non calculé") & " projets en cours" & If(Coalesce(gProj.Phase, "") = "Exécution", ", filtre actif", "")
+            TabIndex: =0
+            Visible: |-
+              =gProjEtat = "pret"
+            Tooltip: |-
+              =If(If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & CountIf(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Phase = "Exécution")) = "n. c.", "Exécution : non calculé", "")
+            BorderThickness: =0
+      - atl_lblBassin0:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Est"
+            X: =856
+            Y: =122
+            Width: =30
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: |-
+              =If(gProj.Bassin = "Est", gPal.Encre, gPal.Encre2)
+            PaddingLeft: =0
+            FontWeight: |-
+              =If(gProj.Bassin = "Est", FontWeight.Semibold, FontWeight.Normal)
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_lblBassinN0:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & CountIf(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Bassin = "Est"))
+            X: =886
+            Y: =122
+            Width: =40
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_rectBassinSel0:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =852
+            Y: =149
+            Width: =74
+            Height: =2
+            Fill: =gPal.AccentTexte
+            Visible: |-
+              =gProjEtat = "pret" && gProj.Bassin = "Est"
+      - atl_btnBassin0:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =848
+            Y: =122
+            Width: =82
+            Height: =30
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gProj, Patch(gProj, {Bassin: If(gProj.Bassin = "Est", "", "Est"), Site: ""}))
+            AccessibleLabel: |-
+              ="Bassin Est, " & Substitute(If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & CountIf(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Bassin = "Est")), "n. c.", "non calculé") & " projets en cours" & If(gProj.Bassin = "Est", ", filtre actif : cliquer pour le retirer", "")
+            TabIndex: =0
+            Visible: |-
+              =gProjEtat = "pret"
+            Tooltip: |-
+              =If(If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & CountIf(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Bassin = "Est")) = "n. c.", "Est : non calculé", "")
+            BorderThickness: =0
+      - atl_lblBassin1:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Ouest"
+            X: =938
+            Y: =122
+            Width: =49
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: |-
+              =If(gProj.Bassin = "Ouest", gPal.Encre, gPal.Encre2)
+            PaddingLeft: =0
+            FontWeight: |-
+              =If(gProj.Bassin = "Ouest", FontWeight.Semibold, FontWeight.Normal)
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_lblBassinN1:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & CountIf(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Bassin = "Ouest"))
+            X: =987
+            Y: =122
+            Width: =40
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_rectBassinSel1:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =934
+            Y: =149
+            Width: =93
+            Height: =2
+            Fill: =gPal.AccentTexte
+            Visible: |-
+              =gProjEtat = "pret" && gProj.Bassin = "Ouest"
+      - atl_rectRegle:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1056
+            Y: =124
+            Width: =294
+            Height: =26
+            Fill: =gPal.Actif
+            BorderColor: =gPal.AccentTexte
+            BorderThickness: =1
+            Visible: |-
+              =gProjEtat = "pret" && !IsBlank(gProj.Regle)
+      - atl_lblRegle:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =gProj.Regle & " · " & If(ProjRegleOk(gProj.Regle), ProjRegleTitre(gProj.Regle), "non calculé")
+            X: =1064
+            Y: =124
+            Width: =260
+            Height: =26
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =If(ProjRegleOk(gProj.Regle), gPal.Encre, gPal.Danger)
+            PaddingLeft: =0
+            Wrap: =false
+            Tooltip: |-
+              ="Point d'attention " & gProj.Regle & " · " & ProjRegleTitre(gProj.Regle) & ", filtre posé au pilotage : " & If(ProjRegleOk(gProj.Regle), ProjRegleTexte(gProj.Regle), "non calculé, réglage illisible")
+            Visible: |-
+              =gProjEtat = "pret" && !IsBlank(gProj.Regle)
+      - atl_btnBassin1:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =930
+            Y: =122
+            Width: =101
+            Height: =30
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gProj, Patch(gProj, {Bassin: If(gProj.Bassin = "Ouest", "", "Ouest"), Site: ""}))
+            AccessibleLabel: |-
+              ="Bassin Ouest, " & Substitute(If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & CountIf(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Bassin = "Ouest")), "n. c.", "non calculé") & " projets en cours" & If(gProj.Bassin = "Ouest", ", filtre actif : cliquer pour le retirer", "")
+            TabIndex: =0
+            Visible: |-
+              =gProjEtat = "pret"
+            Tooltip: |-
+              =If(If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "n. c.", "" & CountIf(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Bassin = "Ouest")) = "n. c.", "Ouest : non calculé", "")
+            BorderThickness: =0
+      - atl_imgRegle:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoSvg("fermer", gPal.HxEncre, false)
+            X: =1329
+            Y: =129
+            Width: =16
+            Height: =16
+            ImagePosition: =ImagePosition.Fit
+            Visible: |-
+              =gProjEtat = "pret" && !IsBlank(gProj.Regle)
+      - atl_btnRegle:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1324
+            Y: =124
+            Width: =26
+            Height: =26
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gProj, Patch(gProj, {Regle: ""}))
+            AccessibleLabel: |-
+              ="Retirer le filtre point d'attention " & gProj.Regle
+            TabIndex: =0
+            Visible: |-
+              =gProjEtat = "pret" && !IsBlank(gProj.Regle)
+            BorderThickness: =0
+      - atl_imgFond:
+          Control: Image@2.2.3
+          Properties:
+            Image: =If(gSombre, AtlFondSombre, AtlFondClair)
+            X: =72
+            Y: =160
+            Width: =720
+            Height: =430
+            ImagePosition: =ImagePosition.Fill
+            AccessibleLabel: |-
+              =""
+      - atl_imgCarte:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =If(gProjEtat = "pret", AtlCarteSvg(With({b: Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))}, ForAll(AtlPositions As c, {Site: c.Site, N: CountRows(Filter(b, Site = c.Site)), M: CountRows(Filter(b, Site = c.Site && (!IsBlank(Budget) || !IsBlank(Estim) || !IsBlank(Engage) || !IsBlank(Facture))))})), Coalesce(gProj.Site, ""), Coalesce(gProj.Bassin, ""), gSombre), "")
+            X: =72
+            Y: =160
+            Width: =720
+            Height: =430
+            ImagePosition: =ImagePosition.Fill
+            AccessibleLabel: |-
+              ="Carte des hôpitaux, nombre de projets en cours : " & With({t: With({b: Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))}, ForAll(AtlPositions As c, {Site: c.Site, N: CountRows(Filter(b, Site = c.Site)), M: CountRows(Filter(b, Site = c.Site && (!IsBlank(Budget) || !IsBlank(Estim) || !IsBlank(Engage) || !IsBlank(Facture))))}))}, Concat(Filter(ForAll(AtlPositions As s, {Nom: PlaSite(s.Site), N: LookUp(t, Site = s.Site, N)}), N > 0), Nom & " " & N, ", "))
+      - atl_btnBulleCHJ:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: |-
+              =477 - AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHJ"))) - 3
+            Y: |-
+              =452 - AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHJ"))) - 3
+            Width: |-
+              =2 * AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHJ"))) + 6
+            Height: |-
+              =2 * AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHJ"))) + 6
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =gPal.Actif
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gProj, Patch(gProj, {Site: If(gProj.Site = "CHJ", "", "CHJ"), Bassin: ""}))
+            AccessibleLabel: |-
+              ="Bassin " & ProjBassin("CHJ") & ", " & PlaSite("CHJ") & ", " & PlaPluriel(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHJ")), "projet en cours", "projets en cours") & If(gProj.Site = "CHJ", ", filtre actif : cliquer pour le retirer", ", cliquer pour voir ses projets")
+            TabIndex: =0
+            Tooltip: |-
+              =PlaSite("CHJ") & " · " & PlaPluriel(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHJ")), "projet en cours", "projets en cours")
+            Visible: |-
+              =gProjEtat = "pret" && CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHJ")) > 0
+      - atl_btnBulleCHL:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: |-
+              =530 - AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHL"))) - 3
+            Y: |-
+              =556 - AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHL"))) - 3
+            Width: |-
+              =2 * AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHL"))) + 6
+            Height: |-
+              =2 * AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHL"))) + 6
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =gPal.Actif
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gProj, Patch(gProj, {Site: If(gProj.Site = "CHL", "", "CHL"), Bassin: ""}))
+            AccessibleLabel: |-
+              ="Bassin " & ProjBassin("CHL") & ", " & PlaSite("CHL") & ", " & PlaPluriel(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHL")), "projet en cours", "projets en cours") & If(gProj.Site = "CHL", ", filtre actif : cliquer pour le retirer", ", cliquer pour voir ses projets")
+            TabIndex: =0
+            Tooltip: |-
+              =PlaSite("CHL") & " · " & PlaPluriel(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHL")), "projet en cours", "projets en cours")
+            Visible: |-
+              =gProjEtat = "pret" && CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHL")) > 0
+      - atl_btnBulleCHN:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: |-
+              =575 - AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHN"))) - 3
+            Y: |-
+              =324 - AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHN"))) - 3
+            Width: |-
+              =2 * AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHN"))) + 6
+            Height: |-
+              =2 * AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHN"))) + 6
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =gPal.Actif
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gProj, Patch(gProj, {Site: If(gProj.Site = "CHN", "", "CHN"), Bassin: ""}))
+            AccessibleLabel: |-
+              ="Bassin " & ProjBassin("CHN") & ", " & PlaSite("CHN") & ", " & PlaPluriel(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHN")), "projet en cours", "projets en cours") & If(gProj.Site = "CHN", ", filtre actif : cliquer pour le retirer", ", cliquer pour voir ses projets")
+            TabIndex: =0
+            Tooltip: |-
+              =PlaSite("CHN") & " · " & PlaPluriel(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHN")), "projet en cours", "projets en cours")
+            Visible: |-
+              =gProjEtat = "pret" && CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHN")) > 0
+      - atl_btnBulleCHT:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: |-
+              =487 - AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHT"))) - 3
+            Y: |-
+              =213 - AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHT"))) - 3
+            Width: |-
+              =2 * AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHT"))) + 6
+            Height: |-
+              =2 * AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHT"))) + 6
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =gPal.Actif
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gProj, Patch(gProj, {Site: If(gProj.Site = "CHT", "", "CHT"), Bassin: ""}))
+            AccessibleLabel: |-
+              ="Bassin " & ProjBassin("CHT") & ", " & PlaSite("CHT") & ", " & PlaPluriel(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHT")), "projet en cours", "projets en cours") & If(gProj.Site = "CHT", ", filtre actif : cliquer pour le retirer", ", cliquer pour voir ses projets")
+            TabIndex: =0
+            Tooltip: |-
+              =PlaSite("CHT") & " · " & PlaPluriel(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHT")), "projet en cours", "projets en cours")
+            Visible: |-
+              =gProjEtat = "pret" && CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHT")) > 0
+      - atl_btnBulleKEN:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: |-
+              =304 - AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "KEN"))) - 3
+            Y: |-
+              =460 - AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "KEN"))) - 3
+            Width: |-
+              =2 * AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "KEN"))) + 6
+            Height: |-
+              =2 * AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "KEN"))) + 6
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =gPal.Actif
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gProj, Patch(gProj, {Site: If(gProj.Site = "KEN", "", "KEN"), Bassin: ""}))
+            AccessibleLabel: |-
+              ="Bassin " & ProjBassin("KEN") & ", " & PlaSite("KEN") & ", " & PlaPluriel(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "KEN")), "projet en cours", "projets en cours") & If(gProj.Site = "KEN", ", filtre actif : cliquer pour le retirer", ", cliquer pour voir ses projets")
+            TabIndex: =0
+            Tooltip: |-
+              =PlaSite("KEN") & " · " & PlaPluriel(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "KEN")), "projet en cours", "projets en cours")
+            Visible: |-
+              =gProjEtat = "pret" && CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "KEN")) > 0
+      - atl_btnBulleCON:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: |-
+              =340 - AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CON"))) - 3
+            Y: |-
+              =486 - AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CON"))) - 3
+            Width: |-
+              =2 * AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CON"))) + 6
+            Height: |-
+              =2 * AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CON"))) + 6
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =gPal.Actif
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gProj, Patch(gProj, {Site: If(gProj.Site = "CON", "", "CON"), Bassin: ""}))
+            AccessibleLabel: |-
+              ="Bassin " & ProjBassin("CON") & ", " & PlaSite("CON") & ", " & PlaPluriel(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CON")), "projet en cours", "projets en cours") & If(gProj.Site = "CON", ", filtre actif : cliquer pour le retirer", ", cliquer pour voir ses projets")
+            TabIndex: =0
+            Tooltip: |-
+              =PlaSite("CON") & " · " & PlaPluriel(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CON")), "projet en cours", "projets en cours")
+            Visible: |-
+              =gProjEtat = "pret" && CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CON")) > 0
+      - atl_btnBulleCHW:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: |-
+              =208 - AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHW"))) - 3
+            Y: |-
+              =499 - AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHW"))) - 3
+            Width: |-
+              =2 * AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHW"))) + 6
+            Height: |-
+              =2 * AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHW"))) + 6
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =gPal.Actif
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gProj, Patch(gProj, {Site: If(gProj.Site = "CHW", "", "CHW"), Bassin: ""}))
+            AccessibleLabel: |-
+              ="Bassin " & ProjBassin("CHW") & ", " & PlaSite("CHW") & ", " & PlaPluriel(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHW")), "projet en cours", "projets en cours") & If(gProj.Site = "CHW", ", filtre actif : cliquer pour le retirer", ", cliquer pour voir ses projets")
+            TabIndex: =0
+            Tooltip: |-
+              =PlaSite("CHW") & " · " & PlaPluriel(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHW")), "projet en cours", "projets en cours")
+            Visible: |-
+              =gProjEtat = "pret" && CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "CHW")) > 0
+      - atl_btnBulleLNI:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: |-
+              =318 - AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "LNI"))) - 3
+            Y: |-
+              =430 - AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "LNI"))) - 3
+            Width: |-
+              =2 * AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "LNI"))) + 6
+            Height: |-
+              =2 * AtlRayon(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "LNI"))) + 6
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =gPal.Actif
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gProj, Patch(gProj, {Site: If(gProj.Site = "LNI", "", "LNI"), Bassin: ""}))
+            AccessibleLabel: |-
+              ="Bassin " & ProjBassin("LNI") & ", " & PlaSite("LNI") & ", " & PlaPluriel(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "LNI")), "projet en cours", "projets en cours") & If(gProj.Site = "LNI", ", filtre actif : cliquer pour le retirer", ", cliquer pour voir ses projets")
+            TabIndex: =0
+            Tooltip: |-
+              =PlaSite("LNI") & " · " & PlaPluriel(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "LNI")), "projet en cours", "projets en cours")
+            Visible: |-
+              =gProjEtat = "pret" && CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "LNI")) > 0
+      - atl_rectEtatFond:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =88
+            Y: =280
+            Width: =688
+            Height: =170
+            Fill: =gPal.Surface
+            BorderColor: =gPal.Trait
+            BorderThickness: =1
+            Visible: |-
+              =!(gProjEtat = "pret") || ((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)))
+      - atl_lblEtatT:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(gProjEtat = "erreur", "Lecture impossible", gProjEtat = "lecture", "Lecture de la liste des projets…", "Liste des projets non lue")
+            X: =112
+            Y: =294
+            Width: =640
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =15
+            Color: |-
+              =If(gProjEtat = "erreur", gPal.Danger, gPal.Encre)
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Role: =TextRole.Heading2
+            Wrap: =false
+            Live: =Live.Polite
+            Visible: |-
+              =!(gProjEtat = "pret")
+      - atl_lblEtatTexte:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(gProjEtat = "erreur", "La Liste des projets n'a pas pu être lue (réseau, droits ou liste indisponible). Aucun projet n'est affiché et aucun nombre n'est supposé à leur place.", gProjEtat = "lecture", "Liste des projets, site masterplan.", "La lecture n'a pas été lancée ou n'a pas abouti : aucun nombre n'est affiché.")
+            X: =112
+            Y: =328
+            Width: =640
+            Height: =60
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            VerticalAlign: =VerticalAlign.Top
+            PaddingTop: =0
+            Visible: |-
+              =!(gProjEtat = "pret")
+      - atl_lblReessayer:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(gProjEtat = "erreur", "Réessayer", "Lire la liste")
+            X: =112
+            Y: =394
+            Width: =180
+            Height: =32
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            Underline: =true
+            Align: =Align.Left
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =gProjEtat <> "pret" && gProjEtat <> "lecture"
+      - atl_btnReessayer:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =112
+            Y: =394
+            Width: =180
+            Height: =32
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: =ProjetsCharger(true)
+            AccessibleLabel: |-
+              ="Lire la Liste des projets dans SharePoint"
+            TabIndex: =0
+            Visible: |-
+              =gProjEtat <> "pret" && gProjEtat <> "lecture"
+      - atl_lblNcT:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Point d'attention " & gProj.Regle & " non calculé"
+            X: =112
+            Y: =294
+            Width: =640
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =15
+            Color: =gPal.Danger
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Role: =TextRole.Heading2
+            Wrap: =false
+            Live: =Live.Polite
+            Visible: |-
+              =gProjEtat = "pret" && (!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle))
+      - atl_lblNcTexte:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Point d'attention " & gProj.Regle & " non calculé : son réglage est illisible ou absent dans « MIHA - Paramètres ». Aucun projet n'est listé à sa place ; retirez le filtre, ou demandez à un administrateur de corriger le réglage."
+            X: =112
+            Y: =328
+            Width: =640
+            Height: =70
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            VerticalAlign: =VerticalAlign.Top
+            PaddingTop: =0
+            Visible: |-
+              =gProjEtat = "pret" && (!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle))
+      - atl_lblNcRetirer:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Retirer le filtre du point d'attention"
+            X: =112
+            Y: =400
+            Width: =300
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            Underline: =true
+            Align: =Align.Left
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =gProjEtat = "pret" && (!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle))
+      - atl_btnNcRetirer:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =112
+            Y: =400
+            Width: =300
+            Height: =30
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gProj, Patch(gProj, {Regle: ""}))
+            AccessibleLabel: |-
+              ="Retirer le filtre du point d'attention"
+            TabIndex: =0
+            Visible: |-
+              =gProjEtat = "pret" && (!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle))
+      - atl_imgLegBulle:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =AtlPastille(AtlCoul(gSombre, "bulle"), AtlCoul(gSombre, "sur"), false)
+            X: =72
+            Y: =602
+            Width: =16
+            Height: =16
+            ImagePosition: =ImagePosition.Fit
+      - atl_lblLegBulle:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="surface de la bulle = nombre de projets en cours"
+            X: =92
+            Y: =596
+            Width: =330
+            Height: =28
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+      - atl_imgLegVide:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =AtlPastille(AtlCoul(gSombre, "bulle"), AtlCoul(gSombre, "texte"), true)
+            X: =470
+            Y: =602
+            Width: =16
+            Height: =16
+            ImagePosition: =ImagePosition.Fit
+      - atl_lblLegVide:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="pointillé : aucun montant renseigné"
+            X: =490
+            Y: =596
+            Width: =250
+            Height: =28
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+      - atl_imgAide:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoSvg("info", gPal.HxEncre2, false)
+            X: =72
+            Y: =634
+            Width: =18
+            Height: =18
+            ImagePosition: =ImagePosition.Fit
+      - atl_lblAide:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(IsBlank(gProj.Site), "Cliquez une bulle : les projets de l'hôpital s'affichent à droite. Un second clic retire le filtre.", "Sélection : " & ProjPorteeNom(gProj.Site, gProj.Bassin, "") & " · " & PlaPluriel(CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))), "projet en cours", "projets en cours") & ". Cliquez la bulle de nouveau pour retirer le filtre.")
+            X: =98
+            Y: =628
+            Width: =430
+            Height: =44
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            VerticalAlign: =VerticalAlign.Top
+            PaddingTop: =4
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_lblHel:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =PlaSite("HEL") & " : " & PlaPluriel(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "HEL")), "projet", "projets") & ", hors carte"
+            X: =532
+            Y: =628
+            Width: =260
+            Height: =28
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            Underline: =true
+            Align: =Align.Right
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =gProjEtat = "pret" && CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "HEL")) > 0
+      - atl_btnHel:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =532
+            Y: =628
+            Width: =260
+            Height: =28
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gProj, Patch(gProj, {Site: If(gProj.Site = "HEL", "", "HEL"), Bassin: ""}))
+            AccessibleLabel: |-
+              =PlaSite("HEL") & ", hors carte, " & PlaPluriel(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "HEL")), "projet en cours", "projets en cours") & If(gProj.Site = "HEL", ", filtre actif", "")
+            TabIndex: =0
+            Visible: |-
+              =gProjEtat = "pret" && CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), Site = "HEL")) > 0
+      - atl_lblRetirer:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Retirer le filtre"
+            X: =98
+            Y: =676
+            Width: =160
+            Height: =28
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            Underline: =true
+            Align: =Align.Left
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =gProjEtat = "pret" && (!IsBlank(gProj.Site) || !IsBlank(gProj.Bassin))
+      - atl_btnRetirer:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =98
+            Y: =676
+            Width: =160
+            Height: =28
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gProj, Patch(gProj, {Site: "", Bassin: ""}))
+            AccessibleLabel: |-
+              ="Retirer le filtre d'hôpital ou de bassin"
+            TabIndex: =0
+            Visible: |-
+              =gProjEtat = "pret" && (!IsBlank(gProj.Site) || !IsBlank(gProj.Bassin))
+      - atl_rectDroite:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =808
+            Y: =156
+            Width: =542
+            Height: =596
+            Fill: =gPal.Surface
+            BorderColor: =gPal.Trait
+            BorderThickness: =1
+      - atl_lblSelT:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =ProjPorteeNom(gProj.Site, gProj.Bassin, "")
+            X: =824
+            Y: =164
+            Width: =510
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =15
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Role: =TextRole.Heading2
+            Wrap: =false
+            Live: =Live.Polite
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_lblSelS:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =With({t: Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))}, If(!IsBlank(gProj.Site) && !IsBlank(ProjBassin(gProj.Site)), ProjSiteSous(gProj.Site) & " · Bassin " & ProjBassin(gProj.Site) & " · ", "") & PlaPluriel(CountRows(t), "projet en cours", "projets en cours") & If(!IsBlank(gProj.Phase), " · phase " & gProj.Phase, ""))
+            X: =824
+            Y: =192
+            Width: =510
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_lblCouvT:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Ce que la liste renseigne sur " & With({n: CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))))}, If(n = 1, "ce projet", "ces " & n & " projets"))
+            X: =824
+            Y: =222
+            Width: =330
+            Height: =22
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Wrap: =false
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_lblPilotage:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Montants consolidés : Pilotage"
+            X: =1138
+            Y: =222
+            Width: =196
+            Height: =22
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            Underline: =true
+            Align: =Align.Right
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_btnPilotage:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1138
+            Y: =222
+            Width: =196
+            Height: =22
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None, {locProjet: "", locOnglet: "", locRetour: ""})
+            AccessibleLabel: |-
+              ="Ouvrir le pilotage par hôpital, avec les montants consolidés"
+            TabIndex: =0
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_lblCouv0:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Budget TVAC"
+            X: =824
+            Y: =250
+            Width: =120
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_lblCouvN0:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =ProjCouv(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), !IsBlank(Budget))), CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))))
+            X: =940
+            Y: =250
+            Width: =132
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Align: =Align.Right
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_rectCouvFond0:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =824
+            Y: =271
+            Width: =248
+            Height: =3
+            Fill: =gPal.Trait
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_rectCouv0:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =824
+            Y: =271
+            Width: |-
+              =If(CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))) = 0, 0, 248 * CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), !IsBlank(Budget))) / CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))))
+            Height: =3
+            Fill: =gPal.Barre
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_lblCouv1:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Estimation revue"
+            X: =1086
+            Y: =250
+            Width: =120
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_lblCouvN1:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =ProjCouv(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), !IsBlank(Estim))), CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))))
+            X: =1202
+            Y: =250
+            Width: =132
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Align: =Align.Right
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_rectCouvFond1:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1086
+            Y: =271
+            Width: =248
+            Height: =3
+            Fill: =gPal.Trait
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_rectCouv1:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1086
+            Y: =271
+            Width: |-
+              =If(CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))) = 0, 0, 248 * CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), !IsBlank(Estim))) / CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))))
+            Height: =3
+            Fill: =gPal.Barre
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_lblCouv2:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Engagé"
+            X: =824
+            Y: =280
+            Width: =120
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_lblCouvN2:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =ProjCouv(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), !IsBlank(Engage))), CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))))
+            X: =940
+            Y: =280
+            Width: =132
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Align: =Align.Right
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_rectCouvFond2:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =824
+            Y: =301
+            Width: =248
+            Height: =3
+            Fill: =gPal.Trait
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_rectCouv2:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =824
+            Y: =301
+            Width: |-
+              =If(CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))) = 0, 0, 248 * CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), !IsBlank(Engage))) / CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))))
+            Height: =3
+            Fill: =gPal.Barre
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_lblCouv3:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Facturé"
+            X: =1086
+            Y: =280
+            Width: =120
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_lblCouvN3:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =ProjCouv(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), !IsBlank(Facture))), CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))))
+            X: =1202
+            Y: =280
+            Width: =132
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Align: =Align.Right
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_rectCouvFond3:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1086
+            Y: =301
+            Width: =248
+            Height: =3
+            Fill: =gPal.Trait
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_rectCouv3:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1086
+            Y: =301
+            Width: |-
+              =If(CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))) = 0, 0, 248 * CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), !IsBlank(Facture))) / CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))))
+            Height: =3
+            Fill: =gPal.Barre
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_lblCouv4:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Début du projet"
+            X: =824
+            Y: =310
+            Width: =120
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_lblCouvN4:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =ProjCouv(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), !IsBlank(Debut))), CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))))
+            X: =940
+            Y: =310
+            Width: =132
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Align: =Align.Right
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_rectCouvFond4:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =824
+            Y: =331
+            Width: =248
+            Height: =3
+            Fill: =gPal.Trait
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_rectCouv4:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =824
+            Y: =331
+            Width: |-
+              =If(CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))) = 0, 0, 248 * CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), !IsBlank(Debut))) / CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))))
+            Height: =3
+            Fill: =gPal.Barre
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_lblCouv5:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Suivi budgétaire"
+            X: =1086
+            Y: =310
+            Width: =120
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_lblCouvN5:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =ProjCouv(CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), !IsBlank(SuiviAu))), CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))))
+            X: =1202
+            Y: =310
+            Width: =132
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Align: =Align.Right
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_rectCouvFond5:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1086
+            Y: =331
+            Width: =248
+            Height: =3
+            Fill: =gPal.Trait
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_rectCouv5:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1086
+            Y: =331
+            Width: |-
+              =If(CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))) = 0, 0, 248 * CountRows(Filter(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), !IsBlank(SuiviAu))) / CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))))
+            Height: =3
+            Fill: =gPal.Barre
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_lblListeT:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Projets"
+            X: =824
+            Y: =340
+            Width: =80
+            Height: =22
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Role: =TextRole.Heading3
+            Wrap: =false
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_lblListeTri:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If((gProj.Regle in ["A", "B", "C"] && ProjRegleOk(gProj.Regle)), "tri : " & Lower(Switch(gProj.Regle, "A", "Engagé − budget (% du budget)", "B", "Estimation − budget (% du budget)", "C", "Montant en cause", "D", "Montants", "Budget TVAC")) & ", du plus fort au plus faible", "tri : hôpital, puis phase du cycle, puis budget décroissant")
+            X: =904
+            Y: =340
+            Width: =420
+            Height: =22
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+            Visible: |-
+              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)))
+      - atl_lblListeCol0:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="N°"
+            X: =824
+            Y: =362
+            Width: =60
+            Height: =18
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+            Visible: |-
+              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)))
+      - atl_lblListeCol1:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Intitulé · phase actuelle · hôpital"
+            X: =888
+            Y: =362
+            Width: =260
+            Height: =18
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+            Visible: |-
+              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)))
+      - atl_lblListeCol2:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =Switch(gProj.Regle, "A", "Engagé − budget (% du budget)", "B", "Estimation − budget (% du budget)", "C", "Montant en cause", "D", "Montants", "Budget TVAC")
+            X: =1108
+            Y: =362
+            Width: =214
+            Height: =18
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Align: =Align.Right
+            Wrap: =false
+            PaddingRight: =0
+            Visible: |-
+              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)))
+      - atl_rectListeSep:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =808
+            Y: =381
+            Width: =542
+            Height: =1
+            Fill: =gPal.Trait
+            Visible: |-
+              =gProjEtat = "pret"
+      - atl_galProjets:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: |-
+              =If((gProj.Regle in ["A", "B", "C"] && ProjRegleOk(gProj.Regle)), ProjOrdreRegle(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), gProj.Regle), With({t: ProjOrdre(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))))}, Filter(Ungroup(Table({T: Ungroup(ForAll(SortByColumns(ProjSites, "Ordre", SortOrder.Ascending) As h, {T: Filter(t, Site = h.Code)}), T)}, {T: Filter(t, !(Site in ProjSites.Code))}), T), !IsBlank(Num))))
+            X: =808
+            Y: =382
+            Width: =542
+            Height: =336
+            TemplateSize: =42
+            TemplatePadding: =0
+            ShowScrollbar: =true
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            AccessibleLabel: |-
+              ="Projets de la sélection"
+            Visible: |-
+              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)))
+          Children:
+            - atl_rectLigneSep:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =16
+                  Y: =41
+                  Width: =496
+                  Height: =1
+                  Fill: =gPal.Ligne
+            - atl_lblNum:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Num
+                  X: =16
+                  Y: =4
+                  Width: =62
+                  Height: =18
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre
+                  PaddingLeft: =0
+                  FontWeight: =FontWeight.Semibold
+                  Wrap: =false
+                  PaddingRight: =0
+            - atl_lblIntitule:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =CoupeTexte(ThisItem.Intitule, 10, If(((gProj.Regle in ["A", "B", "C"] && ProjRegleOk(gProj.Regle)) && gProj.Regle in ["A", "B"]), 196, 280))
+                  X: =80
+                  Y: =4
+                  Width: |-
+                    =If(((gProj.Regle in ["A", "B", "C"] && ProjRegleOk(gProj.Regle)) && gProj.Regle in ["A", "B"]), 216, 308)
+                  Height: =18
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre
+                  PaddingLeft: =0
+                  Wrap: =false
+            - atl_imgCran:
+                Control: Image@2.2.3
+                Properties:
+                  Image: =ProjCransSvg(ThisItem.Phase, If(false, gPal.HxEncre2, gPal.HxAccentTexte), gPal.HxTraitFort)
+                  X: =80
+                  Y: =27
+                  Width: =37
+                  Height: =8
+                  ImagePosition: =ImagePosition.Fit
+                  AccessibleLabel: =ProjCransTexte(ThisItem.Phase)
+            - atl_lblPhase:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =ThisItem.Phase & " · " & PlaSite(ThisItem.Site)
+                  X: =122
+                  Y: =21
+                  Width: |-
+                    =If((gProj.Regle in ["A", "B", "C"] && ProjRegleOk(gProj.Regle)), 214, 266)
+                  Height: =18
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =9
+                  Color: =gPal.Encre2
+                  PaddingLeft: =0
+                  Wrap: =false
+            - atl_lblBudget:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =If(IsBlank(gProj.Regle) || !ProjRegleOk(gProj.Regle), ProjMontant(ThisItem.Budget), gProj.Regle = "D", "aucun montant", gProj.Regle = "A", ProjEcartTexte(ThisItem.Engage, ThisItem.Budget), gProj.Regle = "B", ProjEcartTexte(ThisItem.Estim, ThisItem.Budget), !IsBlank(ThisItem.Budget) && ThisItem.Budget = 0 && !IsBlank(ThisItem.Estim), ProjMontant(ThisItem.Estim), ProjEurSigne(ProjAmpleur(gProj.Regle, ThisItem)))
+                  X: |-
+                    =If(((gProj.Regle in ["A", "B", "C"] && ProjRegleOk(gProj.Regle)) && gProj.Regle in ["A", "B"]), 300, 390)
+                  Y: =4
+                  Width: |-
+                    =If(((gProj.Regle in ["A", "B", "C"] && ProjRegleOk(gProj.Regle)) && gProj.Regle in ["A", "B"]), 214, 124)
+                  Height: =18
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: |-
+                    =If(IsBlank(gProj.Regle) && IsBlank(ThisItem.Budget), gPal.Encre2, gPal.Encre)
+                  PaddingLeft: =0
+                  FontWeight: |-
+                    =If((gProj.Regle in ["A", "B", "C"] && ProjRegleOk(gProj.Regle)), FontWeight.Semibold, FontWeight.Normal)
+                  Italic: |-
+                    =IsBlank(gProj.Regle) && IsBlank(ThisItem.Budget)
+                  Align: =Align.Right
+                  Wrap: =false
+                  PaddingRight: =0
+                  Tooltip: |-
+                    =If(IsBlank(gProj.Regle), "", ProjRegleMotif(gProj.Regle, ThisItem))
+            - atl_lblBudget2:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =Switch(gProj.Regle, "A", "budget " & ProjMontant(ThisItem.Budget), "B", "budget " & ProjMontant(ThisItem.Budget), "C", If(!IsBlank(ThisItem.Budget) && ThisItem.Budget = 0 && !IsBlank(ThisItem.Estim), "estimation, budget à 0 €", "facturé > engagé"), "")
+                  X: =340
+                  Y: =21
+                  Width: =174
+                  Height: =18
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =9
+                  Color: =gPal.Encre2
+                  PaddingLeft: =0
+                  Align: =Align.Right
+                  Wrap: =false
+                  PaddingRight: =0
+                  Visible: |-
+                    =(gProj.Regle in ["A", "B", "C"] && ProjRegleOk(gProj.Regle))
+            - atl_btnLigne:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =528
+                  Height: =42
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None, {locProjet: ThisItem.Num, locOnglet: "dates", locRetour: "atlas"})
+                  AccessibleLabel: |-
+                    ="Projet " & ThisItem.Num & ", " & ThisItem.Intitule & ", " & PlaSite(ThisItem.Site) & ", phase " & ThisItem.Phase & ", " & Switch(gProj.Regle, "A", "Engagé − budget (% du budget)", "B", "Estimation − budget (% du budget)", "C", "Montant en cause", "D", "Montants", "Budget TVAC") & " " & If(IsBlank(gProj.Regle) || !ProjRegleOk(gProj.Regle), ProjMontant(ThisItem.Budget), gProj.Regle = "D", "aucun montant", gProj.Regle = "A", ProjEcartTexte(ThisItem.Engage, ThisItem.Budget), gProj.Regle = "B", ProjEcartTexte(ThisItem.Estim, ThisItem.Budget), !IsBlank(ThisItem.Budget) && ThisItem.Budget = 0 && !IsBlank(ThisItem.Estim), ProjMontant(ThisItem.Estim), ProjEurSigne(ProjAmpleur(gProj.Regle, ThisItem))) & ". Ouvrir la vue projet, onglet Dates et suivi"
+                  TabIndex: =0
+                  Tooltip: |-
+                    =ThisItem.Num & " " & ThisItem.Intitule & With({m: If(IsBlank(gProj.Regle), "", ProjRegleMotif(gProj.Regle, ThisItem))}, If(IsBlank(m), "", " · " & m))
+                  BorderThickness: =0
+      - atl_lblListeVide:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), "Point d'attention " & gProj.Regle & " non calculé : son réglage est illisible ou absent dans « MIHA - Paramètres ». Aucun projet n'est listé à sa place ; retirez le filtre, ou demandez à un administrateur de corriger le réglage.", "Aucun projet en cours dans ce filtre.")
+            X: =824
+            Y: =400
+            Width: =510
+            Height: =90
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: |-
+              =If((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)), gPal.Danger, gPal.Encre2)
+            PaddingLeft: =0
+            VerticalAlign: =VerticalAlign.Top
+            Visible: |-
+              =gProjEtat = "pret" && ((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)) || IsEmpty(atl_galProjets.AllItems))
+      - atl_lblPiedDroite:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =PlaPluriel(CountRows(atl_galProjets.AllItems), "projet", "projets") & " · clic sur une ligne : vue du projet, onglet Dates et suivi"
+            X: =824
+            Y: =722
+            Width: =510
+            Height: =26
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+            Visible: |-
+              =gProjEtat = "pret" && !((!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)))
+      - atl_rectMsg:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1366 - 32 - 520
+            Y: =128
+            Width: =520
+            Height: =56
+            Fill: =gPal.Surface
+            BorderColor: =gPal.TraitFort
+            BorderThickness: =1
+            Visible: =!IsBlank(gMsg)
+      - atl_lblMsg:
+          Control: Label@2.5.1
+          Properties:
+            Text: =gMsg
+            X: =1366 - 32 - 506
+            Y: =134
+            Width: =420
+            Height: =44
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Visible: =!IsBlank(gMsg)
+            Live: =Live.Polite
+            VerticalAlign: =VerticalAlign.Middle
+      - atl_lblMsgFermer:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Fermer"
+            X: =1366 - 32 - 74
+            Y: =134
+            Width: =60
+            Height: =44
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            Visible: =!IsBlank(gMsg)
+            Underline: =true
+            OnSelect: |-
+              =Set(gMsg, "")
+            TabIndex: =0
+            Align: =Align.Right
+      - atl_rectEntete:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =0
+            Width: =1366
+            Height: =56
+            Fill: =gPal.Marque
+      - atl_imgSigle:
+          Control: Image@2.2.3
+          Properties:
+            Image: =SigleImg
+            X: =20
+            Y: =16
+            Width: =30
+            Height: =24
+            ImagePosition: =ImagePosition.Fit
+            DisplayMode: =DisplayMode.View
+      - atl_lblApp:
+          Control: Label@2.5.1
+          Properties:
+            Text: =Appli.Nom
+            X: =58
+            Y: =0
+            Width: =66
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =15
+            Color: =gPal.Blanc
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+      - atl_rectMarqueSep:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =132
+            Y: =16
+            Width: =1
+            Height: =24
+            Fill: =RGBA(255, 255, 255, 0.25)
+      - atl_imgMetier:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoMetier("projets", "projets", "#FFFFFF", gPal.HxChaudSurMarque)
+            X: =146
+            Y: =14
+            Width: =28
+            Height: =28
+            ImagePosition: =ImagePosition.Fit
+            AccessibleLabel: |-
+              =""
+            DisplayMode: =DisplayMode.View
+      - atl_lblFil0:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Projets"
+            X: =184
+            Y: =0
+            Width: |-
+              =Min(280, LargeurTexte("Projets", 11, false) + 8)
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.SurMarque
+            PaddingLeft: =0
+            Wrap: =false
+            PaddingRight: =0
+      - atl_btnMarque:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =8
+            Y: =8
+            Width: =118
+            Height: =40
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            OnSelect: =Navigate(Scr_Garde, ScreenTransition.Fade)
+            AccessibleLabel: |-
+              =Appli.Nom & ", page de garde"
+            TabIndex: =0
+            BorderThickness: =0
+      - atl_imgCote1:
+          Control: Image@2.2.3
+          Properties:
+            Image: =CoteImg
+            X: =atl_lblFil0.X + atl_lblFil0.Width + 2
+            Y: =23
+            Width: =22
+            Height: =10
+            ImagePosition: =ImagePosition.Fit
+            DisplayMode: =DisplayMode.View
+      - atl_btnFil0:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =atl_lblFil0.X - 4
+            Y: =10
+            Width: =atl_lblFil0.Width + 8
+            Height: =36
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None, {locProjet: "", locOnglet: "", locRetour: ""})
+            AccessibleLabel: |-
+              ="Revenir à : " & "Projets"
+            TabIndex: =0
+            BorderThickness: =0
+      - atl_lblFil1:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Atlas"
+            X: =atl_imgCote1.X + 30
+            Y: =0
+            Width: |-
+              =Min(280, LargeurTexte("Atlas", 11, false) + 8)
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.SurMarque
+            PaddingLeft: =0
+            Wrap: =false
+            PaddingRight: =0
+      - atl_imgCote2:
+          Control: Image@2.2.3
+          Properties:
+            Image: =CoteImg
+            X: =atl_lblFil1.X + atl_lblFil1.Width + 2
+            Y: =23
+            Width: =22
+            Height: =10
+            ImagePosition: =ImagePosition.Fit
+            DisplayMode: =DisplayMode.View
+      - atl_btnFil1:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =atl_lblFil1.X - 4
+            Y: =10
+            Width: =atl_lblFil1.Width + 8
+            Height: =36
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gProj, Patch(gProj, {Site: "", Bassin: ""}))
+            AccessibleLabel: |-
+              ="Revenir à : " & "Atlas"
+            TabIndex: =0
+            BorderThickness: =0
+      - atl_lblFil2:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =ProjPorteeNom(gProj.Site, gProj.Bassin, "")
+            X: =atl_imgCote2.X + 30
+            Y: =0
+            Width: |-
+              =Min(280, LargeurTexte(ProjPorteeNom(gProj.Site, gProj.Bassin, ""), 11, true) + 8)
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Blanc
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Wrap: =false
+            PaddingRight: =0
+      - atl_txtAller:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            X: =918
+            Y: =10
+            Width: =300
+            Height: =36
+            Default: |-
+              =""
+            HintText: |-
+              ="Aller à : n° de projet, N° FM, intitulé, ou un local"
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Fill: =gPal.Champ
+            Color: =gPal.ChampTexte
+            BorderColor: =gPal.Champ
+            BorderThickness: =0
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            PaddingLeft: =36
+            AccessibleLabel: |-
+              ="Aller à un projet par son n°, son N° FM ou un mot de son intitulé ; ou à un site, un étage, un local, un service. Exemples : 151, 24/3001202, urgences, A +1, CHN reva"
+            OnChange: |-
+              =Set(gCharge, "Recherche dans l'index…"); If(IsBlank(Trim(Self.Text)), Clear(colProjRech); false, With({r: ProjCherche(Self.Text)}, If(CountRows(r) = 1, With({p: First(r)}, Clear(colProjRech); Clear(colRech); Set(gMsg, ""); Reset(atl_txtAller); Navigate(Scr_Projets, ScreenTransition.None, {locProjet: p.Num, locRetour: "atlas", locOnglet: "journal", locMsg: "", locMsgErr: false})), CountRows(r) > 1, ClearCollect(colProjRech, FirstN(r, 40)); Clear(colRech); Set(gMsg, ""), Clear(colProjRech); If(IsBlank(Trim(Self.Text)), false, With({c: Cible(Self.Text, gNav)}, If(!c.Ok, With({k: RechCle(Self.Text, gNav)}, If(Len(k.Q) < 2, Set(gMsg, c.Msg), If(!IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = k.SiteR)), IfError(With({ks: k.SiteR}, Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 1)); Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 2))); Collect(colIdxLus, {Value: k.SiteR}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); If(IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = "*")), IfError(ClearCollect(colIdxServ, Filter('MIHA - Index de recherche', Nature = "Service")); Collect(colIdxLus, {Value: "*"}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); Set(gRech, k); ClearCollect(colRech, FirstN(Sort(With({w: Filter(Split(k.Q, " "), !IsBlank(Value))}, Filter(If(IsBlank(k.SiteR), colIdxServ, Filter(colIdx, Site = k.SiteR)), CountRows(Filter(w, !(Value in SansAccent(Valeur)))) = 0)), If(Nature = "Service", 0, 1000000) - N), 40)); If(IsEmpty(colRech), Set(gMsg, "Aucun projet ni résultat pour « " & k.Q & " »" & If(IsBlank(k.SiteR), " dans les services. Pour chercher aussi dans les noms de locaux, commencez par le site : CHN chambre.", " à " & k.SiteR & ". Essayez un autre mot, ou A +1, CHJ/A/N00/013.")), Set(gMsg, "")))), Clear(colRech); Set(gNav, Patch(gNav, {Pole: c.Pole, Site: c.Site, SiteId: c.SiteId, Bloc: c.Bloc, Etage: c.Etage, Local: c.Local})); Set(gMsg, ""); Reset(atl_txtAller); If(IsBlank(c.Bloc) || gNav.Metier <> "locaux", Navigate(Scr_Coupe, ScreenTransition.None), IsBlank(c.Local), Navigate(Scr_Etage, ScreenTransition.None), Navigate(Scr_Local, ScreenTransition.None)))))))); Set(gCharge, "")
+      - atl_imgLoupe:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoSvg("recherche", gPal.HxDiscret, false)
+            X: =928
+            Y: =19
+            Width: =18
+            Height: =18
+            ImagePosition: =ImagePosition.Fit
+      - atl_fondTheme:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1230
+            Y: =8
+            Width: =128
+            Height: =40
+            Fill: =gPal.Transparent
+            BorderColor: =RGBA(255, 255, 255, 0.35)
+            BorderThickness: =1
+      - atl_imgTheme:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoSvg(If(gSombre, "soleil", "theme"), "#FFFFFF", false)
+            X: =1242
+            Y: =19
+            Width: =18
+            Height: =18
+            ImagePosition: =ImagePosition.Fit
+            DisplayMode: =DisplayMode.View
+      - atl_lblTheme:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(gSombre, "Thème clair", "Vert sombre")
+            X: =1268
+            Y: =8
+            Width: =86
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Blanc
+            PaddingLeft: =0
+      - atl_btnTheme:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1230
+            Y: =8
+            Width: =128
+            Height: =40
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gSombre, !gSombre); Set(gPal, If(gSombre, PalSombre, PalClair))
+            AccessibleLabel: |-
+              =If(gSombre, "Thème vert sombre actif. Passer au thème clair", "Thème clair actif. Passer au thème vert sombre")
+            TabIndex: =0
+            BorderThickness: =0
+      - atl_rectIndice:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =918
+            Y: =52
+            Width: =300
+            Height: =52
+            Fill: =gPal.Surface
+            BorderColor: =gPal.TraitFort
+            BorderThickness: =1
+            Visible: |-
+              =!IsBlank(Trim(atl_txtAller.Text)) && IsEmpty(colRech) && IsEmpty(colProjRech)
+      - atl_lblIndice:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =With({r: ProjCherche(atl_txtAller.Text)}, If(CountRows(r) = 1, "Entrée : ouvrir le projet " & First(r).Num & " · " & First(r).Intitule, CountRows(r) > 1, "Entrée : " & CountRows(r) & " projets pour « " & Trim(atl_txtAller.Text) & " »", "Aucun projet. " & With({c: Cible(atl_txtAller.Text, gNav), k: RechCle(atl_txtAller.Text, gNav)}, If(c.Ok, "Entrée : " & NomCourt(LookUp(colSites, ID = c.SiteId, 'nom complèt')) & If(IsBlank(c.Bloc), ", coupe du site", " · Bloc " & c.Bloc & " · " & c.Etage & If(IsBlank(c.Local), "", " · local " & c.Local)), Len(k.Q) >= 2, "Entrée : chercher « " & k.Q & " » " & If(IsBlank(k.SiteR), "dans les services de tous les sites", "à " & k.SiteR & ", services et noms de locaux"), c.Msg))))
+            X: =930
+            Y: =52
+            Width: =284
+            Height: =52
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =If(!IsEmpty(ProjCherche(atl_txtAller.Text)) || Cible(atl_txtAller.Text, gNav).Ok || Len(RechCle(atl_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.Chaud)
+            PaddingLeft: =0
+            Visible: |-
+              =!IsBlank(Trim(atl_txtAller.Text)) && IsEmpty(colRech) && IsEmpty(colProjRech)
+            Live: =Live.Polite
+      - atl_rectRes:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =838
+            Y: =52
+            Width: =520
+            Height: =Min(8, CountRows(colRech)) * 46 + 44
+            Fill: =gPal.Surface
+            BorderColor: =gPal.TraitFort
+            BorderThickness: =1
+            Visible: =!IsEmpty(colRech)
+      - atl_lblResTitre:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =CountRows(colRech) & If(CountRows(colRech) >= 40, " premiers", "") & If(CountRows(colRech) > 1, " résultats", " résultat") & " pour « " & gRech.Q & " »" & If(IsBlank(gRech.SiteR), " · services de tous les sites", " · " & gRech.SiteR)
+            X: =854
+            Y: =52
+            Width: =410
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Visible: =!IsEmpty(colRech)
+            Wrap: =false
+            Live: =Live.Polite
+      - atl_lblResFermer:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Fermer"
+            X: =1272
+            Y: =52
+            Width: =70
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            Underline: =true
+            Align: =Align.Right
+            Visible: =!IsEmpty(colRech)
+            OnSelect: =Clear(colRech)
+            TabIndex: =0
+      - atl_galRes:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: =colRech
+            X: =838
+            Y: =94
+            Width: =520
+            Height: =Min(8, CountRows(colRech)) * 46
+            TemplateSize: =46
+            TemplatePadding: =0
+            ShowScrollbar: =true
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            Visible: =!IsEmpty(colRech)
+            AccessibleLabel: |-
+              ="Résultats de la recherche"
+          Children:
+            - atl_rectResSep:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =12
+                  Y: =0
+                  Width: =Parent.TemplateWidth - 24
+                  Height: =1
+                  Fill: =gPal.Trait
+            - atl_lblResV:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Valeur
+                  X: =16
+                  Y: =4
+                  Width: =Parent.TemplateWidth - 140
+                  Height: =22
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =12
+                  Color: =gPal.Encre
+                  PaddingLeft: =0
+                  FontWeight: =FontWeight.Semibold
+                  Wrap: =false
+            - atl_lblResT:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =If(ThisItem.Nature = "Service", "Service", "Nom de local")
+                  X: =Parent.TemplateWidth - 120
+                  Y: =4
+                  Width: =104
+                  Height: =22
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: |-
+                    =If(ThisItem.Nature = "Service", gPal.AccentTexte, gPal.Encre2)
+                  PaddingLeft: =0
+                  Align: =Align.Right
+            - atl_lblResL:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =ThisItem.Site & " · Bloc " & ThisItem.Bloc & " · " & ThisItem.Etage & " (" & EtageHumain(ThisItem.Etage) & ") · " & ThisItem.N & If(ThisItem.N > 1, " locaux", " local") & If(Coalesce(ThisItem.M2, 0) > 0, " · " & NbFr(Round(ThisItem.M2, 0)) & " m²", "")
+                  X: =16
+                  Y: =24
+                  Width: =Parent.TemplateWidth - 32
+                  Height: =20
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre2
+                  PaddingLeft: =0
+                  Wrap: =false
+            - atl_btnRes:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =Parent.TemplateWidth
+                  Height: =46
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =With({r: ThisItem, sx: LookUp(colSites, Nom = ThisItem.Site && Statut.Value = "Actif")}, Set(gNav, Patch(gNav, {Metier: "locaux", Pole: sx.Pôle.Value, Site: r.Site, SiteId: sx.ID, Bloc: r.Bloc, Etage: r.Etage, Local: ""})); Set(gFiltre, {Nature: r.Nature, Valeur: r.Valeur}); Set(gMsg, ""); Clear(colRech); Reset(atl_txtAller); Navigate(Scr_Etage, ScreenTransition.None))
+                  AccessibleLabel: |-
+                    =ThisItem.Valeur & ", " & If(ThisItem.Nature = "Service", "service", "nom de local") & ", " & ThisItem.Site & " bloc " & ThisItem.Bloc & " " & EtageHumain(ThisItem.Etage) & ", " & ThisItem.N & If(ThisItem.N > 1, " locaux", " local") & ". Ouvrir l'étage filtré"
+                  TabIndex: =0
+                  BorderThickness: =0
+      - atl_rectProjRes:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =838
+            Y: =52
+            Width: =520
+            Height: =Min(8, CountRows(colProjRech)) * 46 + 44
+            Fill: =gPal.Surface
+            BorderColor: =gPal.TraitFort
+            BorderThickness: =1
+            Visible: =!IsEmpty(colProjRech)
+      - atl_lblProjResT:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =CountRows(colProjRech) & If(CountRows(colProjRech) >= 40, " premiers projets", " projets") & " pour « " & Trim(atl_txtAller.Text) & " »"
+            X: =854
+            Y: =52
+            Width: =410
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Visible: =!IsEmpty(colProjRech)
+            Wrap: =false
+            Live: =Live.Polite
+      - atl_lblProjResFermer:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Fermer"
+            X: =1272
+            Y: =52
+            Width: =70
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            Underline: =true
+            Align: =Align.Right
+            Visible: =!IsEmpty(colProjRech)
+            OnSelect: =Clear(colProjRech)
+            TabIndex: =0
+      - atl_galProjRes:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: =colProjRech
+            X: =838
+            Y: =94
+            Width: =520
+            Height: =Min(8, CountRows(colProjRech)) * 46
+            TemplateSize: =46
+            TemplatePadding: =0
+            ShowScrollbar: =true
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            Visible: =!IsEmpty(colProjRech)
+            TabIndex: =0
+            AccessibleLabel: |-
+              ="Projets trouvés"
+          Children:
+            - atl_rectProjResSep:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =12
+                  Y: =0
+                  Width: =Parent.TemplateWidth - 24
+                  Height: =1
+                  Fill: =gPal.Trait
+            - atl_lblProjResV:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =ThisItem.Num & " · " & ThisItem.Intitule
+                  X: =16
+                  Y: =4
+                  Width: =Parent.TemplateWidth - 32
+                  Height: =22
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =12
+                  Color: =gPal.Encre
+                  PaddingLeft: =0
+                  FontWeight: =FontWeight.Semibold
+                  Wrap: =false
+            - atl_lblProjResL:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =ProjSiteNom(ThisItem.Site) & " · " & ThisItem.Phase & If(ProjEnCours(ThisItem.Phase), "", " (hors projets en cours)") & " · N° FM " & Coalesce(ThisItem.FM, "non renseigné")
+                  X: =16
+                  Y: =24
+                  Width: =Parent.TemplateWidth - 32
+                  Height: =20
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre2
+                  PaddingLeft: =0
+                  Wrap: =false
+            - atl_btnProjRes:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =Parent.TemplateWidth
+                  Height: =46
+                  Fill: =gPal.Transparent
+                  HoverFill: =gPal.Voile
+                  PressedFill: =gPal.VoileAppui
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =With({p: ThisItem}, Clear(colProjRech); Reset(atl_txtAller); Navigate(Scr_Projets, ScreenTransition.None, {locProjet: p.Num, locRetour: "atlas", locOnglet: "journal", locMsg: "", locMsgErr: false}))
+                  AccessibleLabel: |-
+                    ="Projet " & ThisItem.Num & ", " & ThisItem.Intitule & ", " & ProjSiteNom(ThisItem.Site) & ", " & ThisItem.Phase & ". Ouvrir la vue du projet"
+                  TabIndex: =0
+      - atl_rectRailFond:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =56
+            Width: =56
+            Height: =712
+            Fill: =gPal.Surface
+      - atl_rectRailBord:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =55
+            Y: =56
+            Width: =1
+            Height: =712
+            Fill: =gPal.Trait
+      - atl_imgRail:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoSvg("menu", gPal.HxEncre2, false)
+            X: =17
+            Y: =77
+            Width: =22
+            Height: =22
+            ImagePosition: =ImagePosition.Fit
+      - atl_rectRailSep1:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =14
+            Y: =116
+            Width: =28
+            Height: =1
+            Fill: =gPal.Trait
+      - atl_btnRail:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =64
+            Width: =56
+            Height: =48
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: =Set(gRail, true)
+            AccessibleLabel: |-
+              ="Ouvrir le menu"
+            TabIndex: =0
+            Tooltip: |-
+              ="Ouvrir le menu"
+            BorderThickness: =0
+      - atl_galRail:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: =Sort(MenuMetiers, Ordre)
+            X: =0
+            Y: =120
+            Width: =56
+            Height: =384
+            TemplateSize: =48
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            AccessibleLabel: |-
+              ="Menu des métiers"
+          Children:
+            - atl_rectRailSepG:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =12
+                  Y: =0
+                  Width: =32
+                  Height: =1
+                  Fill: =gPal.Trait
+                  Visible: =ThisItem.Ordre = 7
+            - atl_fondRailM:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =56
+                  Height: =48
+                  Fill: |-
+                    =If(ThisItem.Cle = "projets", gPal.Actif, gPal.Transparent)
+            - atl_rectRailBarreM:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =3
+                  Height: =48
+                  Fill: |-
+                    =If(ThisItem.Cle = "projets", gPal.AccentTexte, gPal.Transparent)
+            - atl_imgRailM:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    =IcoMetier(ThisItem.Cle, ThisItem.Ico, If(ThisItem.Cle = "projets", gPal.HxAccentTexte, gPal.HxEncre2), gPal.HxChaud)
+                  X: =17
+                  Y: =13
+                  Width: =22
+                  Height: =22
+                  ImagePosition: =ImagePosition.Fit
+            - atl_btnRailM:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =56
+                  Height: =48
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =Set(gRail, false); If(ThisItem.Cle = "projets", Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None, {locProjet: "", locOnglet: "", locRetour: ""}), !ThisItem.Site, Set(gMsg, ThisItem.Titre & " s'ouvrira directement, sans choix de pôle ni de site. En préparation."), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None))
+                  AccessibleLabel: |-
+                    =ThisItem.Titre & If(ThisItem.Cle = "projets", ", module actuel", If(ThisItem.Pret, "", ", en préparation"))
+                  TabIndex: =0
+                  Tooltip: =ThisItem.Titre
+                  BorderThickness: =0
+      - atl_fondRailVoile:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =232
+            Y: =56
+            Width: =1134
+            Height: =712
+            Fill: =gPal.Scrim
+            Visible: =gRail
+      - atl_rectRailPanneau:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =56
+            Width: =232
+            Height: =712
+            Fill: =gPal.Surface
+            Visible: =gRail
+      - atl_rectRailPanneauBord:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =231
+            Y: =56
+            Width: =1
+            Height: =712
+            Fill: =gPal.TraitFort
+            Visible: =gRail
+      - atl_rectRailVoile:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =232
+            Y: =56
+            Width: =1134
+            Height: =712
+            Fill: =gPal.Transparent
+            Visible: =gRail
+            OnSelect: =Set(gRail, false)
+            TabIndex: =-1
+            AccessibleLabel: |-
+              ="Fermer le menu"
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            BorderThickness: =0
+      - atl_imgRailFermer:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoSvg("reduire", gPal.HxEncre2, false)
+            X: =17
+            Y: =77
+            Width: =22
+            Height: =22
+            ImagePosition: =ImagePosition.Fit
+            Visible: =gRail
+      - atl_lblRailFermer:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Réduire le menu"
+            X: =53
+            Y: =64
+            Width: =170
+            Height: =48
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Visible: =gRail
+      - atl_rectRailSep2:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =14
+            Y: =116
+            Width: =204
+            Height: =1
+            Fill: =gPal.Trait
+            Visible: =gRail
+      - atl_btnRailFermer:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =64
+            Width: =232
+            Height: =48
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: =Set(gRail, false)
+            AccessibleLabel: |-
+              ="Réduire le menu"
+            TabIndex: =0
+            Visible: =gRail
+            BorderThickness: =0
+      - atl_galRailOuvert:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: =Sort(MenuMetiers, Ordre)
+            X: =0
+            Y: =120
+            Width: =232
+            Height: =384
+            TemplateSize: =48
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            AccessibleLabel: |-
+              ="Menu des métiers"
+            Visible: =gRail
+          Children:
+            - atl_rectRailSepO:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =14
+                  Y: =0
+                  Width: =204
+                  Height: =1
+                  Fill: =gPal.Trait
+                  Visible: =ThisItem.Ordre = 7
+            - atl_fondRailO:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =232
+                  Height: =48
+                  Fill: |-
+                    =If(ThisItem.Cle = "projets", gPal.Actif, gPal.Transparent)
+            - atl_rectRailBarreO:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =3
+                  Height: =48
+                  Fill: |-
+                    =If(ThisItem.Cle = "projets", gPal.AccentTexte, gPal.Transparent)
+            - atl_imgRailO:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    =IcoMetier(ThisItem.Cle, ThisItem.Ico, If(ThisItem.Cle = "projets", gPal.HxAccentTexte, gPal.HxEncre2), gPal.HxChaud)
+                  X: =17
+                  Y: =13
+                  Width: =22
+                  Height: =22
+                  ImagePosition: =ImagePosition.Fit
+            - atl_lblRailO:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Titre
+                  X: =53
+                  Y: =0
+                  Width: =150
+                  Height: =48
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Color: |-
+                    =If(ThisItem.Cle = "projets", gPal.Encre, gPal.Encre)
+                  PaddingLeft: =0
+                  FontWeight: |-
+                    =If(ThisItem.Cle = "projets", FontWeight.Semibold, FontWeight.Normal)
+                  Wrap: =false
+            - atl_rectRailPrep:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =208
+                  Y: =21
+                  Width: =6
+                  Height: =6
+                  Fill: =gPal.Chaud
+                  Visible: =!ThisItem.Pret
+            - atl_btnRailO:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =232
+                  Height: =48
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =Set(gRail, false); If(ThisItem.Cle = "projets", Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None, {locProjet: "", locOnglet: "", locRetour: ""}), !ThisItem.Site, Set(gMsg, ThisItem.Titre & " s'ouvrira directement, sans choix de pôle ni de site. En préparation."), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None))
+                  AccessibleLabel: |-
+                    =ThisItem.Titre & If(ThisItem.Cle = "projets", ", module actuel", If(ThisItem.Pret, "", ", en préparation"))
+                  TabIndex: =0
+                  BorderThickness: =0
+      - atl_imgCharge:
+          Control: Image@2.2.3
+          Properties:
+            Image: =ChargeSvg(gCharge, gPal.HxFond, gPal.HxSurface, gPal.HxLigne, gPal.HxAccentTexte, gPal.HxChaud, gPal.HxEncre, gPal.HxEncre2)
+            X: =0
+            Y: =0
+            Width: =1366
+            Height: =768
+            ImagePosition: =ImagePosition.Fill
+            Visible: =!IsBlank(gCharge)
+            OnSelect: =false
+            AccessibleLabel: |-
+              =gCharge & ", merci de patienter"
+      - atl_tmrCharge:
+          Control: Timer@2.1.0
+          Properties:
+            Duration: =60000
+            Start: =!IsBlank(gCharge)
+            AutoStart: =false
+            Repeat: =false
+            OnTimerEnd: |-
+              =Set(gCharge, "")
+            Visible: =false
+            X: =0
+            Y: =0
+            Width: =1
+            Height: =1

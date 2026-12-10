@@ -47,14 +47,15 @@ CARTE = json.load(open('/home/claude/norah/rounds/T17/C/carte_simplifiee.json', 
 # ====================================================================== noms
 ECRANS = ('Scr_ProjPlanning', 'Scr_ProjAtlas', 'Scr_ProjFile')
 PREFIXES = ('pla', 'atl', 'fil')
-VARS = ('locPlaEch', 'locPlaVue', 'locPlaGrp', 'locPlaPerim', 'locFilOnglet', 'locFilPerim')
+VARS = ('locPlaEch', 'locPlaVue', 'locPlaGrp', 'locPlaPerim', 'locPlaClo', 'locFilOnglet', 'locFilPerim')
 FX = ('PlaN', 'PlaPluriel', 'PlaSite', 'PlaTrimDebut', 'PlaTrimFin', 'PlaTrimIdx', 'PlaEchCle', 'PlaEchGroupe', 'PlaEchLib', 'PlaEchCourt', 'PlaD0', 'PlaD1',
       'PlaParamMois', 'PlaSvgLigne', 'PlaSvgAxe', 'PlaSvgGrille', 'PlaSvgMarque', 'AtlPositions', 'AtlCommunes', 'AtlFondD', 'AtlFondSombre',
-      'AtlFondClair', 'AtlTCarte', 'AtlRayon', 'AtlCoul', 'AtlPastille', 'AtlCarteSvg', 'FilOnglets')
+      'AtlFondClair', 'AtlTCarte', 'AtlRayon', 'AtlCoul', 'AtlPastille', 'AtlCarteSvg', 'FilCharger', 'FilOnglets')
 CONTRAT_FX = ('ProjetsCharger', 'ProjPhaseRang', 'ProjEnCours', 'ProjRegle', 'ProjRegleOk', 'ProjRegleTitre', 'ProjRegleTexte', 'ProjRegleMotif',
               'ProjAmpleur', 'ProjMontant', 'ProjEur', 'ProjEurSigne', 'ProjCourt', 'ProjCouv', 'ProjDate', 'ProjSiteNom', 'ProjSiteSous',
               'ProjBassin', 'ProjFinDepassee', 'ProjFmProvisoire', 'ProjOrdre', 'ProjOrdreRegle', 'ProjCransSvg', 'ProjCransTexte',
-              'ProjFraicheur', 'ProjFraicheurAide', 'ProjFraicheurDetail', 'ProjPorteeNom', 'ProjEcartTexte')
+              'ProjFraicheur', 'ProjFraicheurAide', 'ProjFraicheurDetail', 'ProjPorteeNom', 'ProjEcartTexte',
+              'ProjDatesKo', 'ProjDatesTexte', 'ProjCherche')
 CONTRAT_TABLES = ('ProjSites', 'ProjTableau')
 CONTRAT_VAR = ('colProj', 'gProj', 'gProjLu', 'gProjEtat', 'gProjDroit', 'gProjParamErreur', 'colParam')
 CHAMPS_PROJ = ('ID', 'Num', 'FM', 'Intitule', 'Phase', 'Site', 'Bassin', 'Budget', 'Estim', 'Engage', 'Facture', 'Debut', 'Fin', 'SuiviAu',
@@ -166,8 +167,9 @@ def barre_vues(P, actif):
 def haut(P, titre, sous_fx):
     """Titre, puis sous-titre court (jusqu'à « Liste lue le » de A) : ProjFraicheur de A, même phrase sur les quatre écrans ;
     détail (ProjFraicheurDetail) et origine des dates (ProjFraicheurAide) au survol (arbitrage 2.3 et 2.4, D24, F18)."""
-    return [{f'{P}_lblTitre': lbl(f'="{titre}"', 72, 62, 640, 36, 21, '=gPal.Encre', '=FontWeight.Semibold', Role='=TextRole.Heading1',
-                                  Wrap='=false')},
+    # T22 (TOP R6, filtre oublié) : la portée choisie (hôpital ou bassin) est dans le titre, pas seulement dans le fil d'Ariane
+    return [{f'{P}_lblTitre': lbl(f'="{titre}" & If(IsBlank(gProj.Site) && IsBlank(gProj.Bassin), "", " · " & {PERIM_LIB})', 72, 62, 640, 36, 21,
+                                  '=gPal.Encre', '=FontWeight.Semibold', Role='=TextRole.Heading1', Wrap='=false')},
             {f'{P}_lblSous': lbl('=' + sous_fx, 72, 102, 1022, 20, 10, '=gPal.Encre2', Wrap='=false', Live='=Live.Polite',
                                  Tooltip=f'=If({PRET}, ProjFraicheurDetail({perim()}) & ". " & ProjFraicheurAide(), "")')}]
 
@@ -189,18 +191,23 @@ def _lt(t, taille=11, gras=True):
     return int(taille * 1.3333 * (1.06 if gras else 1) * s * 1.1) + 1
 
 
-def onglets(P, nom, x0, y, defs, sel_fx, onsel_fx, label_fx, vis, h=30, gras_n=False):
-    """Onglets soulignés de largeur ajustée au libellé (fixe) : (clé, libellé, compte) ; le compte est une formule."""
+def onglets(P, nom, x0, y, defs, sel_fx, onsel_fx, label_fx, vis, h=30, gras_n=False, wn=40, titres=None):
+    """Onglets soulignés de largeur ajustée au libellé (fixe) : (clé, libellé, compte) ; le compte est une formule. wn : largeur du compte ;
+    titres : {clé : formule du nom complet} (info-bulle et nom accessible d'un onglet au libellé court)."""
     ch, x = [], x0
+    titres = titres or {}
     for i, (cle, lib, n_fx) in enumerate(defs):
-        w = _lt(lib) + 16 + 40
+        w = _lt(lib) + 16 + wn
         sel = sel_fx.format(cle=cle)
         n_acc = f'Substitute({n_fx}, "n. c.", "non calculé")'
-        ch += [{f'{P}_btn{nom}{i}': bouton(x, y, w, h, onsel_fx.format(cle=cle), label_fx.format(lib=lib, n=n_acc, sel=sel), Visible=vis,
-                                           Tooltip=f'=If({n_fx} = "n. c.", "{lib} : non calculé", "")')},
+        t_fx = titres.get(cle, f'"{lib}"')
+        ch += [{f'{P}_btn{nom}{i}': bouton(x, y, w, h, onsel_fx.format(cle=cle), label_fx.format(lib=lib, n=n_acc, sel=sel).replace(
+                                           f'"File {lib} : "', f'"File " & {t_fx} & " : "'), Visible=vis,
+                                           Tooltip=f'={t_fx} & If({n_fx} = "n. c.", " : non calculé", "")' if cle in titres else
+                                           f'=If({n_fx} = "n. c.", "{lib} : non calculé", "")')},
                {f'{P}_lbl{nom}{i}': lbl(f'="{lib}"', x + 8, y, _lt(lib) + 4, h, 11, f'=If({sel}, gPal.Encre, gPal.Encre2)',
                                         f'=If({sel}, FontWeight.Semibold, FontWeight.Normal)', Wrap='=false', PaddingRight='=0', Visible=vis)},
-               {f'{P}_lbl{nom}N{i}': lbl(f'={n_fx}', x + 12 + _lt(lib), y, 40, h, 11 if gras_n else 10, '=gPal.Encre' if gras_n else '=gPal.Encre2',
+               {f'{P}_lbl{nom}N{i}': lbl(f'={n_fx}', x + 12 + _lt(lib), y, wn, h, 11 if gras_n else 10, '=gPal.Encre' if gras_n else '=gPal.Encre2',
                                          '=FontWeight.Semibold' if gras_n else None, Wrap='=false', PaddingRight='=0', Visible=vis)},
                {f'{P}_rect{nom}Sel{i}': rect(x + 4, y + h - 3, w - 8, 3 if h > 30 else 2, '=gPal.AccentTexte', Visible=f'{vis} && {sel}')}]
         x += w
@@ -294,7 +301,8 @@ def etat_lecture(P, x, y, w):
                                   '"Liste des projets, site masterplan.", "La lecture n\'a pas été lancée ou n\'a pas abouti : aucun nombre '
                                   'n\'est affiché.")', x, y + 34, w, 60, 11, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top',
                                   PaddingTop='=0', Visible=vis)},
-    ] + lien(P, 'Reessayer', x, y + 100, 180, 32, '=If(gProjEtat = "erreur", "Réessayer", "Lire la liste")', '=' + LIRE,
+    ] + lien(P, 'Reessayer', x, y + 100, 180, 32, '=If(gProjEtat = "erreur", "Réessayer", "Lire la liste")',
+             '=' + LIRE + (f'; {FIL_CHARGER}' if P == 'fil' else ''),
              '="Lire la Liste des projets dans SharePoint"', taille=11, Visible='=gProjEtat <> "pret" && gProjEtat <> "lecture"')
 
 
@@ -317,6 +325,9 @@ def ecran_b(nom, P, ch, fil, vis_extra, vue):
     ch = T20.insecables(ch)
     crumbs = [('"Projets"', NAV_PILOTAGE), (f'"{fil}"', '=Set(gProj, Patch(gProj, {Site: "", Bassin: ""}))'), (PERIM_LIB, None)]
     ch += statut(P, 32, 128) + T20.entete_module(P, crumbs) + _rail_b(P, nom)
+    # T22 (remarque commune 5) : « Aller à » cherche d'abord les projets (n° avec ou sans zéros, N° FM, mots de l'intitulé), même
+    # comportement que le pilotage : aller_projets et ProjCherche de A ; un projet trouvé s'ouvre avec locRetour = cette vue
+    couche_a().aller_projets(P, ch, retour=vue)
     vis = T.ecran_vis('Set(gRail, false)', LIRE_SI, VUE_GPROJ.format(vue=vue), vis_extra)
     ecran = T20._voile(nom, P, {'Properties': {'Fill': '=gPal.Fond', 'OnVisible': vis}, 'Children': ch})
     return miha.emit_screen(nom, ecran)
@@ -413,20 +424,36 @@ UDF_PLA = [
 COUL_CARTE = {'com': ('#1F5A57', '#BFE3E0')}
 ANNOT_BASSINS = [('BASSIN OUEST', 'Ouest', 168, 400), ('BASSIN EST', 'Est', 586, 262)]   # repères fixes (carte schématique 720 x 430)
 
-FIL = [  # (clé, onglet, définition fixe ; « » = définition calculée dans l'écran, condition sur un projet p)
-    ('budget', 'Budget à encoder', '', 'IsBlank(p.Budget)'),
+FIL = [  # (clé, onglet, définition fixe ; « » = définition calculée dans l'écran, condition sur une ligne de colFil)
+    ('budget', 'Budget à encoder', '', 'IsBlank(Budget)'),
     ('suivi', 'Aucun suivi', 'Aucune date « Suivi budgétaire au » : le projet n\'a encore été repris d\'aucun fichier de contrôle. '
-     'Tri : phase du cycle, puis budget décroissant.', 'IsBlank(p.SuiviAu)'),
-    ('ecart', 'Écarts', '', '!IsBlank(p.Estim) && !IsBlank(p.Budget) && p.Budget > 0'),
-    ('depasse', 'A · Engagé > budget', '', 'ProjRegle("A", p)'),
-    ('verifier', 'C · Donnée à vérifier', '', 'ProjRegle("C", p)'),
+     'Tri : phase du cycle, puis budget décroissant.', 'IsBlank(SuiviAu)'),
+    # T22 (ASM R6, MAN R11) : les quatre points d'attention, mêmes lettres et mêmes nombres qu'au pilotage ; « Écarts » (tous les écarts
+    # calculables) devient le point B ; la clé "ecart" est gardée pour B (liens existants)
+    ('depasse', 'A · Engagé', '', 'RA'),
+    ('ecart', 'B · Estimation', '', 'RB'),
+    ('verifier', 'C · À vérifier', '', 'RC'),
+    ('sansmontant', 'D · Sans montant', '', 'RD'),
     ('dates', 'Sans dates', 'Aucun Début du projet : le projet ne peut pas figurer au planning. Début et Fin se complètent dans la vue projet. '
-     'Tri : phase du cycle, puis budget décroissant.', 'IsBlank(p.Debut)'),
+     'Tri : phase du cycle, puis budget décroissant.', 'IsBlank(Debut)'),
     ('fm', 'FM provisoire', 'N° FM provisoire ou non renseigné : à attribuer. Le rapprochement avec le fichier de contrôle se fait par le n° de '
-     'projet.', 'ProjFmProvisoire(p.FM)'),
+     'projet.', 'Fp'),
     ('tous', 'Tous', 'Tous les projets en cours du périmètre choisi. Tri : phase du cycle, puis budget décroissant.', 'true'),
 ]
-REGLE_FIL = {'depasse': 'A', 'verifier': 'C'}
+REGLE_FIL = {'depasse': 'A', 'ecart': 'B', 'verifier': 'C', 'sansmontant': 'D'}
+# T22 (lenteur, règle 7) : les lignes de la File sont calculées une fois (règles, ampleurs, motifs, écarts), à l'ouverture de l'écran et
+# après « Relire », dans colFil, déjà dans l'ordre de A (ProjOrdre) ; la galerie et les onglets ne font plus que filtrer et trier
+FIL_CHARGER = 'FilCharger()'
+UDF_FIL = [
+    'FilCharger(): Void = {ClearCollect(colFil, ForAll(ProjOrdre(Filter(colProj, ProjEnCours(Phase))) As p, {Num: p.Num, FM: p.FM, '
+    'Intitule: p.Intitule, Site: p.Site, Bassin: p.Bassin, Phase: p.Phase, Budget: p.Budget, Estim: p.Estim, Engage: p.Engage, '
+    'Facture: p.Facture, Debut: p.Debut, SuiviAu: p.SuiviAu, R: ProjPhaseRang(p.Phase), Fp: ProjFmProvisoire(p.FM), '
+    'V: If(IsBlank(p.Estim), 1, 0), X: If(IsBlank(p.Estim), 0, -p.Estim), '
+    'RA: ProjRegle("A", p), RB: ProjRegle("B", p), RC: ProjRegle("C", p), RD: ProjRegle("D", p), AmA: Round(ProjAmpleur("A", p), 0), '
+    'AmB: Round(ProjAmpleur("B", p), 0), AmC: Round(ProjAmpleur("C", p), 0), EcartA: ProjEcartTexte(p.Engage, p.Budget), EcartB: ProjEcartTexte(p.Estim, p.Budget), '
+    'MotifC: ProjRegleMotif("C", p), MotifD: ProjRegleMotif("D", p), Vide4: IsBlank(p.Budget) && IsBlank(p.Estim) && IsBlank(p.Engage) && '
+    'IsBlank(p.Facture)}))};',
+]
 
 
 def _hex(en, pal, cle):
@@ -488,7 +515,7 @@ def _atlas(en):
 
 
 def _file():
-    return ['FilOnglets = Table(\n  ' + ',\n  '.join('{Cle: %s, Lib: %s, Aide: %s, Ordre: %d}' % (fx_str(k), fx_str(l), fx_str(a), i)
+    return UDF_FIL + ['FilOnglets = Table(\n  ' + ',\n  '.join('{Cle: %s, Lib: %s, Aide: %s, Ordre: %d}' % (fx_str(k), fx_str(l), fx_str(a), i)
                                                       for i, (k, l, a, _) in enumerate(FIL, 1)) + '\n);']
 
 
@@ -517,11 +544,10 @@ def ecran(nom, yaml_txt):
 # ====================================================================== Scr_ProjPlanning
 L_AXE, X_AXE, Y_GAL, H_GAL, RH = 574, 751, 284, 400, 36
 COLHOP = 'IsBlank(gProj.Site) && locPlaGrp <> "hop"'
-LISTES = '(locPlaVue in ["sans", "clo"])'                     # vues en liste : sans dates, clôturés (T22)
-V_MAIN = f'{PRET} && !{LISTES}'
+V_MAIN = f'{PRET} && locPlaVue <> "sans"'
 V_LIST = f'{V_MAIN} && !IsEmpty(pla_galLignes.AllItems)'
 V_VIDE = f'{V_MAIN} && IsEmpty(pla_galLignes.AllItems)'
-V_SANS = f'{PRET} && {LISTES}'
+V_SANS = f'{PRET} && locPlaVue = "sans"'      # vue en liste : sans dates, ou clôturés si locPlaClo (T22)
 DEP = 'ThisItem.Dep'                                       # ProjFinDepassee de A (arbitrage 2)
 KO = 'ThisItem.Ko'                                         # ProjDatesKo de A : fin avant le début (T22)
 ALERTE_FIN = f'({DEP} || {KO})'
@@ -566,14 +592,16 @@ ITEMS_TUILES = (
 
 
 def _tuiles(P):
-    sel = 'If(ThisItem.K = 999999, locPlaVue = "sans", ThisItem.K = 99999, locPlaVue = "clo", !' + LISTES + ' && locPlaEch = ThisItem.K)'
+    sel = ('If(ThisItem.K = 999999, locPlaVue = "sans" && !locPlaClo, ThisItem.K = 99999, locPlaVue = "sans" && locPlaClo, '
+           'locPlaVue <> "sans" && locPlaEch = ThisItem.K)')
     ntxt = 'If(IsBlank(ThisItem.N), "n. c.", "" & ThisItem.N)'
     # D17 : « à vérifier » sous la fin dépassée ; « non dessinés » (D21) ; clôturés : « 53 clôturés, 1 daté » (plus jamais lu comme un taux)
     sous = ('Switch(ThisItem.K, 1, "à vérifier", 999999, "non dessinés", 99999, If(IsBlank(ThisItem.N) && !IsBlank(gProjParamErreur), "paramètres non lus", IsBlank(ThisItem.N), "réglage illisible", ThisItem.S = 0, '
             '"aucun clôturé", PlaPluriel(ThisItem.S, "clôturé", "clôturés") & ", " & PlaPluriel(ThisItem.D, "daté", "datés")), "")')
     # « Sans dates » et « Clôturés depuis peu » ouvrent la liste correspondante (clôturés : tous ceux du périmètre, T22 : BIM 8)
-    onsel = ('=If(ThisItem.K = 999999, UpdateContext({locPlaVue: If(locPlaVue = "sans", "", "sans"), locPlaEch: Blank()}), '
-             'ThisItem.K = 99999, UpdateContext({locPlaVue: If(locPlaVue = "clo", "", "clo"), locPlaEch: Blank()}), '
+    onsel = ('=If(ThisItem.K = 999999, UpdateContext({locPlaVue: If(locPlaVue = "sans" && !locPlaClo, "", "sans"), locPlaClo: false, '
+             'locPlaEch: Blank()}), ThisItem.K = 99999, UpdateContext({locPlaVue: If(locPlaVue = "sans" && locPlaClo, "", "sans"), '
+             'locPlaClo: !(locPlaVue = "sans" && locPlaClo), locPlaEch: Blank()}), '
              'UpdateContext({locPlaVue: "", locPlaEch: If(locPlaEch = ThisItem.K, Blank(), ThisItem.K)}))')
     w = 'Parent.TemplateWidth'
     tpl = [
@@ -640,42 +668,58 @@ def _lignes(P):
 
 
 def _sans_dates(P):
+    """Vue en liste du planning : « Sans dates » (projets en cours sans Début) ou « Clôturés » (tous les clôturés du périmètre, T22 :
+    comptés au bandeau, ils étaient introuvables). Lignes de colProj telles quelles, sans ForAll/Sequence/Index (lenteur de Studio)."""
     b = perim(extra='IsBlank(Debut)')
-    # ordre : hôpital (ProjSites), puis l'ordre de A (ProjOrdre : phase du cycle, budget décroissant), rang gardé dans I (arbitrage 4)
-    items = (f'=With({{t: ProjOrdre({b})}}, SortByColumns(ForAll(Sequence(CountRows(t)) As i, With({{p: Index(t, i.Value)}}, {{Num: p.Num, '
-             f'Intitule: p.Intitule, Site: p.Site, Phase: p.Phase, FM: p.FM, SuiviAu: p.SuiviAu, O: {ORDRE_SITE.format(s="p.Site")}, I: i.Value}})), '
-             '"O", SortOrder.Ascending, "I", SortOrder.Ascending))')
+    clo = 'locPlaClo'
+    # sans dates : hôpital dans l'ordre de ProjSites, puis l'ordre de A (ProjOrdre) gardé par Filter ; hôpital inconnu à la fin
+    sans = (f'With({{t: ProjOrdre({b})}}, Filter(Ungroup(Table({{T: Ungroup(ForAll(SortByColumns(ProjSites, "Ordre", SortOrder.Ascending) As h, '
+            '{T: Filter(t, Site = h.Code)}), T)}, {T: Filter(t, !(Site in ProjSites.Code))}), T), !IsBlank(Num)))')
+    # clôturés : Fin du projet la plus récente d'abord, puis sans Fin, par n°
+    clos = (f'SortByColumns(Filter(colProj, Phase = "{CLOTURE}" && {F_SITE} && {F_BASSIN}), "Fin", SortOrder.Descending, "Num", '
+            'SortOrder.Ascending)')
+    items = f'=If({clo}, {clos}, {sans})'
     vis = {'Visible': '=' + V_SANS}
-    label = ('="Projet " & ThisItem.Num & ", " & ThisItem.Intitule & ", sans Début du projet. Ouvrir la vue projet, onglet Dates et suivi"')
+    label = ('="Projet " & ThisItem.Num & ", " & ThisItem.Intitule & If(' + clo + ', ", clôturé, fin du projet " & ProjDate(ThisItem.Fin), '
+             '", sans Début du projet") & ". Ouvrir la vue projet, onglet Dates et suivi"')
     tpl = [
         {f'{P}_btnSans': bouton(0, 0, 1262, RH, nav_projet('"dates"', 'planning'), label)},
         {f'{P}_lblSansNum': lbl('=ThisItem.Num', 16, 0, 55, RH, 10, '=gPal.Encre2', Wrap='=false', PaddingRight='=0')},
         {f'{P}_lblSansIntitule': lbl(f'=CoupeTexte(ThisItem.Intitule, 10, {l2(238)})', 71, 0, 238, RH, 10, '=gPal.Encre', PaddingTop='=0',
                                      PaddingBottom='=0')},
-        {f'{P}_lblSansHopital': lbl('=' + NOM_SITE, 319, 0, 104, RH, 10, '=gPal.Encre2', Wrap='=false')},
-    ] + crans(P, 'CranSans', 427, 14) + [
+        # colonne « Hôpital » de 104 px : site vide écrit « non renseigné » (T22 : clôturés sans hôpital)
+        {f'{P}_lblSansHopital': lbl('=If(IsBlank(ThisItem.Site), "non renseigné", ' + NOM_SITE + ')', 319, 0, 104, RH, 10,
+                                    '=gPal.Encre2', Italic='=IsBlank(ThisItem.Site)', Wrap='=false')},
+    ] + crans(P, 'CranSans', 427, 14, clo=clo) + [
         {f'{P}_lblSansPhase': lbl('=ThisItem.Phase', 468, 0, 104, RH, 10, '=gPal.Encre', Wrap='=false')},
-        {f'{P}_lblSansSuivi': lbl('=If(IsBlank(ThisItem.SuiviAu), "aucun suivi budgétaire", "au " & ProjDate(ThisItem.SuiviAu))', 578, 0, 150,
-                                  RH, 10, '=If(IsBlank(ThisItem.SuiviAu), gPal.Encre2, gPal.Encre)', Italic='=IsBlank(ThisItem.SuiviAu)',
-                                  Wrap='=false')},
+        {f'{P}_lblSansSuivi': lbl(f'=If({clo}, ProjDate(ThisItem.Fin), IsBlank(ThisItem.SuiviAu), "aucun suivi budgétaire", "au " & '
+                                  'ProjDate(ThisItem.SuiviAu))', 578, 0, 150, RH, 10,
+                                  f'=If(If({clo}, IsBlank(ThisItem.Fin), IsBlank(ThisItem.SuiviAu)), gPal.Encre2, gPal.Encre)',
+                                  Italic=f'=If({clo}, IsBlank(ThisItem.Fin), IsBlank(ThisItem.SuiviAu))', Wrap='=false')},
         {f'{P}_lblSansFM': lbl('=If(IsBlank(ThisItem.FM), "non renseigné", ProjFmProvisoire(ThisItem.FM), ThisItem.FM & " · provisoire", ThisItem.FM)',
                                728, 0, 220, RH, 10, '=If(ProjFmProvisoire(ThisItem.FM), gPal.Encre2, gPal.Encre)',
                                Italic='=IsBlank(ThisItem.FM)', Wrap='=false')},
     ]
-    entete = [('N°', 88, 50), ('Intitulé', 143, 238), ('Hôpital', 391, 100), ('Phase actuelle', 499, 140), ('Suivi budgétaire', 650, 150),
-              ('N° FM', 800, 200)]
+    entete = [('N°', 88, 50), ('Intitulé', 143, 238), ('Hôpital', 391, 100), ('Phase actuelle', 499, 140),
+              (f'If({clo}, "Fin du projet", "Suivi budgétaire")', 650, 150), ('N° FM', 800, 200)]
+    titre = (f'If({clo}, With({{c: {CLO_TOUS}}}, PlaPluriel(CountRows(c), "projet clôturé", "projets clôturés") & ", dont " & '
+             'CountRows(Filter(c, !IsBlank(Fin))) & " avec une Fin du projet."), '
+             f'With({{n: CountRows({b})}}, PlaPluriel(n, "projet en cours", "projets en cours") & " sans Début du projet : aucune barre '
+             'n\'est possible."))')
+    sous_t = (f'If({clo}, "Lecture seule. Un projet clôturé n\'est dessiné au planning que s\'il a fini depuis peu (réglage des Paramètres). '
+              f'Tri : Fin du projet, la plus récente d\'abord.", With({{s: {b}}}, CountRows(Filter(s, !IsBlank(SuiviAu))) & " avec un suivi '
+              'budgétaire, " & CountRows(Filter(s, IsBlank(SuiviAu))) & " sans aucun suivi budgétaire. Tri : hôpital, puis phase du cycle, '
+              'puis budget décroissant."))')
     ch = [
-        {f'{P}_lblSansT': lbl(f'=With({{n: CountRows({b})}}, PlaPluriel(n, "projet en cours", "projets en cours") & " sans Début du projet'
-                              ' : aucune barre n\'est possible.")', 88, 228, 1060, 24, 11, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false',
-                              **vis)},
-        {f'{P}_lblSansS': lbl(f'=With({{s: {b}}}, CountRows(Filter(s, !IsBlank(SuiviAu))) & " avec un suivi budgétaire, " & '
-                              'CountRows(Filter(s, IsBlank(SuiviAu))) & " sans aucun suivi budgétaire. Tri : hôpital, puis phase du cycle, puis budget décroissant.")',
-                              88, 252, 1060, 20, 10, '=gPal.Encre2', Wrap='=false', **vis)},
+        {f'{P}_lblSansT': lbl('=' + titre, 88, 228, 1060, 24, 11, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false', **vis)},
+        {f'{P}_lblSansS': lbl('=' + sous_t, 88, 252, 1060, 20, 10, '=gPal.Encre2', Wrap='=false', **vis)},
     ] + lien(P, 'RetourPlanning', 1180, 228, 154, 28, '="Revenir au planning"', '=UpdateContext({locPlaVue: ""})',
              '="Revenir au planning des projets datés"', align='Align.Right', **vis)
-    ch += [{f'{P}_lblSansCol{i}': lbl(f'="{t}"', x, 276, w, 24, 10, '=gPal.Encre2', Wrap='=false', **vis)} for i, (t, x, w) in enumerate(entete)]
+    ch += [{f'{P}_lblSansCol{i}': lbl(f'={t}' if t.startswith('If(') else f'="{t}"', x, 276, w, 24, 10, '=gPal.Encre2', Wrap='=false', **vis)}
+           for i, (t, x, w) in enumerate(entete)]
     ch += [{f'{P}_rectSansSep': rect(72, 300, 1278, 1, '=gPal.Trait', **vis)},
-           gal(f'{P}_galSans', items, 72, 302, 1278, 448, RH, tpl, AccessibleLabel='="Projets en cours sans Début du projet"', **vis)]
+           gal(f'{P}_galSans', items, 72, 302, 1278, 448, RH, tpl, AccessibleLabel=f'=If({clo}, "Projets clôturés", "Projets en cours sans Début du '
+               'projet")', **vis)]
     return ch
 
 
@@ -704,7 +748,7 @@ def _vide(P):
     ] + lien(P, 'VideAction', 88, 410, 320, 30, f'=If({REGLE_NC}, "Retirer le filtre du point d\'attention", !IsBlank(locPlaEch), '
              f'"Retirer le filtre de la case", "Afficher les " & {nsans} & " projets sans dates")',
              f'=If({REGLE_NC}, Set(gProj, Patch(gProj, {{Regle: ""}})), !IsBlank(locPlaEch), UpdateContext({{locPlaEch: Blank()}}), '
-             'UpdateContext({locPlaVue: "sans"}))',
+             'UpdateContext({locPlaVue: "sans", locPlaClo: false}))',
              '=If(!IsBlank(locPlaEch), "Retirer le filtre de la case", "Afficher les projets sans dates")', taille=11,
              Visible=f'={V_VIDE} && ({REGLE_NC} || !IsBlank(locPlaEch) || {nsans} > 0)')
 
@@ -759,7 +803,7 @@ def scr_planning():
             'inconnu " & k, ""))))')
     ch += [{f'{P}_lblPied': lbl('=' + pied, 88, 686, 1090, 34, 10, '=gPal.Encre2', PaddingTop='=0', PaddingBottom='=0',
                                 Visible='=' + V_LIST)}]
-    ch += lien(P, 'VoirSans', 1186, 688, 148, 28, '="Afficher la liste"', '=UpdateContext({locPlaVue: "sans", locPlaEch: Blank()})',
+    ch += lien(P, 'VoirSans', 1186, 688, 148, 28, '="Afficher la liste"', '=UpdateContext({locPlaVue: "sans", locPlaClo: false, locPlaEch: Blank()})',
                '="Afficher les projets sans dates"', align='Align.Right', Visible=f'={V_LIST} && !IsEmpty({sans})')
     leg = [('barre', 'Début → Fin du projet', 88, 150), ('dep', "Fin dépassée : trait jusqu'à aujourd'hui", 278, 256),
            ('nr', 'Début sans fin du projet', 576, 166), ('auj', "Aujourd'hui", 782, 90)]
@@ -770,7 +814,7 @@ def scr_planning():
     ch += [{f'{P}_lblLegPhase': lbl('="Phase : celle d\'aujourd\'hui, la liste n\'a aucune date de phase."', 900, 724, 434, 28, 10, '=gPal.Encre2',
                                     Align='=Align.Right', Wrap='=false', Visible='=' + V_LIST)}]
     ch += perim_liste
-    return ecran_b('Scr_ProjPlanning', P, ch, 'Planning', 'UpdateContext({locPlaPerim: false})', 'planning')
+    return ecran_b('Scr_ProjPlanning', P, ch, 'Planning', 'UpdateContext({locPlaPerim: false, locPlaClo: locPlaClo = true})', 'planning')
 
 
 # ====================================================================== Scr_ProjAtlas
@@ -899,25 +943,24 @@ def scr_atlas():
                {f'{P}_rectCouv{i}': rect(x0, y0 + 21, f'If({N} = 0, 0, 248 * {n} / {N})', 3, '=gPal.Barre', **vp)}]
     # liste : ordre de A (ProjOrdre : phase du cycle, budget décroissant), groupée par hôpital ; sous un point d'attention A, B ou C :
     # son montant, du plus fort au plus faible (arbitrage 8)
-    rm = R_MONTANT.format(r='gProj.Regle', p='p')
-    items = (f'=With({{t: If({R_TRIE}, ProjOrdreRegle({perim()}, gProj.Regle), ProjOrdre({perim()}))}}, SortByColumns(ForAll(Sequence('
-             'CountRows(t)) As i, With({p: Index(t, i.Value)}, {Num: p.Num, Intitule: p.Intitule, Site: p.Site, Phase: p.Phase, Budget: p.Budget, '
-             f'Estim: p.Estim, Engage: p.Engage, Facture: p.Facture, R: {rm}, B0: {C_BUDGET0.format(p="p")}, Motif: If(IsBlank(gProj.Regle), "", '
-             f'ProjRegleMotif(gProj.Regle, p)), O: If({R_TRIE}, 0, {ORDRE_SITE.format(s="p.Site")}), I: i.Value}})), '
-             '"O", SortOrder.Ascending, "I", SortOrder.Ascending))')
+    # T22 (lenteur) : lignes de colProj telles quelles, sans ForAll/Sequence/Index ; hôpital dans l'ordre de ProjSites, puis l'ordre de A
+    # gardé par Filter ; sous un point d'attention A, B, C : ProjOrdreRegle de A. Montant et motif de la règle : calculés à l'affichage
+    items = (f'=If({R_TRIE}, ProjOrdreRegle({perim()}, gProj.Regle), With({{t: ProjOrdre({perim()})}}, Filter(Ungroup(Table({{T: Ungroup(ForAll('
+             'SortByColumns(ProjSites, "Ordre", SortOrder.Ascending) As h, {T: Filter(t, Site = h.Code)}), T)}, {T: Filter(t, !(Site in '
+             'ProjSites.Code))}), T), !IsBlank(Num))))')
     # montant d'un projet en euros entiers partout (arbitrage 2.1, B1, F19) : ProjMontant, ProjEurSigne de A
     val = ('If(IsBlank(gProj.Regle) || !ProjRegleOk(gProj.Regle), ProjMontant(ThisItem.Budget), gProj.Regle = "D", "aucun montant", '
            'gProj.Regle = "A", ProjEcartTexte(ThisItem.Engage, ThisItem.Budget), gProj.Regle = "B", ProjEcartTexte(ThisItem.Estim, '
-           'ThisItem.Budget), ThisItem.B0, ProjMontant(ThisItem.Estim), ProjEurSigne(ThisItem.R))')
+           'ThisItem.Budget), ' + C_BUDGET0.format(p='ThisItem') + ', ProjMontant(ThisItem.Estim), ProjEurSigne(ProjAmpleur(gProj.Regle, ThisItem)))')
     large = f'({R_TRIE} && gProj.Regle in ["A", "B"])'       # écart en € et % : colonne de 214 px, intitulé plus court
     val2 = ('Switch(gProj.Regle, "A", "budget " & ProjMontant(ThisItem.Budget), "B", "budget " & ProjMontant(ThisItem.Budget), "C", '
-            'If(ThisItem.B0, "estimation, budget à 0 €", "facturé > engagé"), "")')
+            'If(' + C_BUDGET0.format(p='ThisItem') + ', "estimation, budget à 0 €", "facturé > engagé"), "")')
     exact = val
     label = ('="Projet " & ThisItem.Num & ", " & ThisItem.Intitule & ", " & ' + NOM_SITE + ' & ", phase " & ThisItem.Phase & ", " & '
              + R_TITRE + ' & " " & ' + exact + ' & ". Ouvrir la vue projet, onglet Dates et suivi"')
     tpl = [
         {f'{P}_btnLigne': bouton(0, 0, DW - 14, 42, nav_projet('"dates"', 'atlas'), label,
-                                 Tooltip='=ThisItem.Num & " " & ThisItem.Intitule & If(IsBlank(ThisItem.Motif), "", " · " & ThisItem.Motif)')},
+                                 Tooltip='=ThisItem.Num & " " & ThisItem.Intitule & With({m: If(IsBlank(gProj.Regle), "", ProjRegleMotif(gProj.Regle, ThisItem))}, If(IsBlank(m), "", " · " & m))')},
         {f'{P}_rectLigneSep': rect(16, 41, DW - 46, 1, '=gPal.Ligne')},
         {f'{P}_lblNum': lbl('=ThisItem.Num', 16, 4, 62, 18, 10, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false', PaddingRight='=0')},
         {f'{P}_lblIntitule': lbl(f'=CoupeTexte(ThisItem.Intitule, 10, If({large}, 196, 280))', 80, 4, f'If({large}, 216, 308)', 18, 10,
@@ -926,7 +969,7 @@ def scr_atlas():
         {f'{P}_lblPhase': lbl('=ThisItem.Phase & " · " & ' + NOM_SITE, 122, 21, f'If({R_TRIE}, 214, 266)', 18, 9, '=gPal.Encre2', Wrap='=false')},
         {f'{P}_lblBudget': lbl('=' + val, f'If({large}, 300, 390)', 4, f'If({large}, 214, 124)', 18, 10, '=If(IsBlank(gProj.Regle) && IsBlank(ThisItem.Budget), gPal.Encre2, gPal.Encre)',
                                '=If(' + R_TRIE + ', FontWeight.Semibold, FontWeight.Normal)', Italic='=IsBlank(gProj.Regle) && IsBlank(ThisItem.Budget)',
-                               Align='=Align.Right', Wrap='=false', PaddingRight='=0', Tooltip='=ThisItem.Motif')},
+                               Align='=Align.Right', Wrap='=false', PaddingRight='=0', Tooltip='=If(IsBlank(gProj.Regle), "", ProjRegleMotif(gProj.Regle, ThisItem))')},
         {f'{P}_lblBudget2': lbl('=' + val2, 340, 21, 174, 18, 9, '=gPal.Encre2', Align='=Align.Right', Wrap='=false', PaddingRight='=0',
                                 Visible='=' + R_TRIE)},
     ]
@@ -958,43 +1001,47 @@ ONG = 'Coalesce(locFilOnglet, "budget")'
 ONG_NC = ('(' + REGLE_NC + ' || Switch(' + ONG + ', ' + ', '.join(f'"{k}", !ProjRegleOk("{r}")' for k, r in REGLE_FIL.items()) + ', false))')
 
 
+F_REGLE_FIL = '(IsBlank(gProj.Regle) || Switch(gProj.Regle, "A", RA, "B", RB, "C", RC, "D", RD, false))'
+FB = f'Filter(colFil, {F_SITE} && {F_BASSIN} && {F_PHASE} && {F_REGLE_FIL})'      # lignes de la File du périmètre (colFil)
+TRI_FIL = {'A': 'écart engagé − budget, du plus fort au plus faible', 'B': 'écart estimation − budget, du plus fort au plus faible',
+           'C': 'montant en cause, du plus fort au plus faible', 'D': 'n°'}
+
+
 def _aide_file(b):
-    """Définition de l'onglet, calculée (F3, F4, D8) : comptes, titres et seuils des points d'attention viennent de A."""
+    """Définition de l'onglet, calculée (F3, F4, D8) : comptes sur colFil ; titres, règles et seuils des points d'attention de A."""
     # D30, F24 : l'estimation dont le budget est à 0 € (et non vide) n'est pas ici, mais au point C : dit, avec son n°
     budget = (f'With({{n: CountIf({b}, IsBlank(Budget)), e: CountIf({b}, IsBlank(Budget) && !IsBlank(Estim)), z: Filter({b}, !IsBlank(Budget) && '
               'Budget = 0 && !IsBlank(Estim))}, "Budget TVAC non renseigné : " & PlaPluriel(n, "projet", "projets") & " ; les " & e & " qui ont '
               'une estimation revue en tête, de la plus forte à la plus faible" & If(IsEmpty(z), ".", " · budget à 0 € avec une estimation : " & '
               'Concat(z, Num, ", ") & " (point C)."))')
-    ecart = (f'With({{n: CountIf({b}, !IsBlank(Estim) && !IsBlank(Budget) && Budget > 0)}}, "Estimation revue et budget (> 0 €) renseignés : " & '
-             'PlaPluriel(n, "écart", "écarts") & ", des plus fortes hausses aux plus fortes baisses. " & If(ProjRegleOk("B"), "Le point B en '
-             f'retient " & CountIf({b} As p, ProjRegle("B", p)) & " (" & ProjRegleTexte("B") & ").", "Point B non calculé : seuil illisible '
-             'dans les Paramètres."))')
     regle = {}
     for k, r in REGLE_FIL.items():
-        tri = 'engagé − budget' if r == 'A' else 'montant en cause'
-        regle[k] = (f'If(ProjRegleOk("{r}"), "Point d\'attention {r} : " & ProjRegleTexte("{r}") & ". Tri : {tri}, du plus fort au plus '
-                    f'faible.", "Point d\'attention {r} non calculé : son réglage est illisible ou absent dans « MIHA - Paramètres ». Aucun '
-                    'projet n\'est listé à sa place.")')
-    return (f'If({REGLE_NC}, {REGLE_NC_TXT}, Switch({ONG}, "budget", {budget}, "ecart", {ecart}, '
+        plus = (f' & " · " & CountIf({b}, RB) & " des " & CountIf({b}, !IsBlank(Estim) && !IsBlank(Budget) && Budget > 0) & " écarts calculables"'
+                if r == 'B' else '')
+        regle[k] = (f'If(ProjRegleOk("{r}"), "Point d\'attention {r} · " & ProjRegleTitre("{r}") & " : " & ProjRegleTexte("{r}"){plus} & '
+                    f'" · tri : {TRI_FIL[r]}.", "Point d\'attention {r} non calculé : son réglage est illisible ou absent dans « MIHA - '
+                    'Paramètres ». Aucun projet n\'est listé à sa place.")')
+    return (f'If({REGLE_NC}, {REGLE_NC_TXT}, Switch({ONG}, "budget", {budget}, '
             + ', '.join(f'"{k}", {v}' for k, v in regle.items()) + f', LookUp(FilOnglets, Cle = {ONG}, Aide)))')
 
 
 def scr_file():
     P = 'fil'
-    b = perim()
+    b = FB
     sous = sous_commun()
     perim_ch, perim_liste = perimetre(P, 'locFilPerim')
     ch = haut(P, 'File de travail', sous) + barre_vues(P, 'file') + onglets_phase(P) + perim_ch + puce_regle(P, 1068, 282)
 
     def n_fx(k, c):
-        n = f'CountIf({b} As p, {c})'
+        n = f'CountIf({b}, {c})'
         if k in REGLE_FIL:
             n = f'If(ProjRegleOk("{REGLE_FIL[k]}"), "" & {n}, "n. c.")'
         return f'If({REGLE_NC}, "n. c.", "" & {n})'
     defs = [(k, l, n_fx(k, c)) for k, l, _, c in FIL]
-    oo, xo = onglets(P, 'Onglet', 76, 156, defs, f'{ONG} = "{{cle}}"', '=UpdateContext({{locFilOnglet: "{cle}"}})',
-                     '="File {lib} : " & {n} & If({sel}, ", affichée", "")', f'={PRET}', h=40, gras_n=True)
-    assert xo <= 1348, xo
+    titres = {k: f'"{r} · " & ProjRegleTitre("{r}")' for k, r in REGLE_FIL.items()}
+    oo, xo = onglets(P, 'Onglet', 72, 156, defs, f'{ONG} = "{{cle}}"', '=UpdateContext({{locFilOnglet: "{cle}"}})',
+                     '="File {lib} : " & {n} & If({sel}, ", affichée", "")', f'={PRET}', h=40, gras_n=True, wn=30, titres=titres)
+    assert xo <= 1350, xo
     vp = {'Visible': '=' + PRET}
     ch += [
         {f'{P}_rectOnglets': rect(72, 156, 1278, 40, '=gPal.Surface', BorderColor='=gPal.Trait', BorderThickness='=1', **vp)},
@@ -1011,25 +1058,23 @@ def scr_file():
         ch.append({f'{P}_lblCol{i}': lbl(f'="{t}"', x, 230, w, 24, 10, '=gPal.Encre2', Align=f'=Align.{al}', Wrap='=false', PaddingRight='=0',
                                          **vl)})
     ch.append({f'{P}_rectColSep': rect(72, 255, 1278, 1, '=gPal.Trait', **vl)})
-    # onglets d'un point d'attention : ordre de A (ProjOrdreRegle : ampleur décroissante) ; les autres : ProjOrdre (phase du cycle, budget)
-    regles = ', '.join(f'"{k}", ProjOrdreRegle(Filter(b As p, {c}), "{REGLE_FIL[k]}")' for k, _, _, c in FIL if k in REGLE_FIL)
-    filtres = ', '.join(f'"{k}", Filter(b As p, {c})' for k, _, _, c in FIL if k not in REGLE_FIL and k != 'tous')
-    # écart d'un projet : la seule écriture de A, en € et % du budget (arbitrage 2.1, D25)
-    note = ('Switch(o, "ecart", "écart " & ProjEcartTexte(p.Estim, p.Budget), "depasse", "engagé − budget : " & '
-            'ProjEcartTexte(p.Engage, p.Budget), "verifier", ProjRegleMotif("C", p), If(!IsBlank(p.SuiviAu) && IsBlank(p.Budget) && '
-            'IsBlank(p.Estim) && IsBlank(p.Engage) && IsBlank(p.Facture), "suivi au " & ProjDate(p.SuiviAu) & " sans aucun montant repris", ""))')
-    # tri (F3, arbitrage 8) : V groupe (budget à encoder : estimation d'abord), X ampleur, I rang dans ProjOrdre (phase du cycle, budget)
-    items = (f'=With({{b: {b}, o: {ONG}}}, With({{t: Switch(o, {regles}, ProjOrdre(Switch(o, {filtres}, b)))}}, SortByColumns(ForAll('
-             'Sequence(CountRows(t)) As i, '
-             'With({p: Index(t, i.Value)}, {Num: p.Num, FM: p.FM, Intitule: p.Intitule, Site: p.Site, Phase: p.Phase, Budget: p.Budget, '
-             'Estim: p.Estim, Engage: p.Engage, Facture: p.Facture, SuiviAu: p.SuiviAu, Vide4: IsBlank(p.Budget) && IsBlank(p.Estim) && '
-             'IsBlank(p.Engage) && IsBlank(p.Facture), V: If(o = "budget" && IsBlank(p.Estim), 1, 0), X: Switch(o, "budget", If(IsBlank(p.Estim), '
-             '0, -p.Estim), "ecart", p.Budget - p.Estim, 0), '
-             f'I: i.Value, Note: {note}}})), "V", SortOrder.Ascending, "X", SortOrder.Ascending, "I", SortOrder.Ascending)))')
+    # T22 (lenteur) : filtre et tri sur colFil, rien n'est recalculé par ligne. Ordres : budget à encoder, estimations d'abord (V, X), puis
+    # l'ordre de A (phase, n°) ; points A, B, C : ampleur décroissante puis n° (comme ProjOrdreRegle) ; D : n° ; les autres : l'ordre de A
+    # (ProjOrdre), gardé par Filter
+    cond = 'Switch(o, ' + ', '.join(f'"{k}", {c}' for k, _, _, c in FIL if k != 'tous') + ', true)'
+    tri = ('Switch(o, "budget", SortByColumns(t, "V", SortOrder.Ascending, "X", SortOrder.Ascending, "R", SortOrder.Ascending, "Num", '
+           'SortOrder.Ascending), ' + ', '.join(f'"{k}", SortByColumns(t, "Am{r}", SortOrder.Descending, "Num", SortOrder.Ascending)'
+                                                 for k, r in REGLE_FIL.items() if r != 'D')
+           + ', "sansmontant", SortByColumns(t, "Num", SortOrder.Ascending), t)')
+    items = f'=With({{o: {ONG}}}, With({{t: Filter({b}, {cond})}}, {tri}))'
+    # écart d'un projet : la seule écriture de A, en € et % du budget (arbitrage 2.1, D25) ; motifs de C et D : ProjRegleMotif de A
+    note = ('Switch(' + ONG + ', "ecart", "écart " & ThisItem.EcartB, "depasse", "engagé − budget : " & ThisItem.EcartA, "verifier", '
+            'ThisItem.MotifC, "sansmontant", ThisItem.MotifD, If(ThisItem.Vide4 && !IsBlank(ThisItem.SuiviAu), "suivi au " & '
+            'ProjDate(ThisItem.SuiviAu) & " sans aucun montant repris", ""))')
     montants = [('Budget', 596), ('Estim', 728), ('Engage', 860), ('Facture', 992)]
     label = ('="Projet " & ThisItem.Num & ", " & ThisItem.Intitule & ", " & ' + NOM_SITE + ' & ", phase " & ThisItem.Phase & If(ThisItem.Vide4, '
-             '", aucun des quatre montants renseigné", ", budget TVAC " & ProjMontant(ThisItem.Budget)) & If(IsBlank(ThisItem.Note), "", ", " & '
-             'ThisItem.Note) & ". Ouvrir la vue projet, onglet Dates et suivi"')
+             '", aucun des quatre montants renseigné", ", budget TVAC " & ProjMontant(ThisItem.Budget)) & With({n: ' + note + '}, If(IsBlank(n), '
+             '"", ", " & n)) & ". Ouvrir la vue projet, onglet Dates et suivi"')
     tpl = [
         {f'{P}_btnLigne': bouton(0, 0, 1262, 46, nav_projet('"dates"', 'file'), label, Tooltip='=ThisItem.Num & " " & ThisItem.Intitule')},
         {f'{P}_rectLigneSep': rect(16, 45, 1246, 1, '=gPal.Ligne')},
@@ -1056,7 +1101,7 @@ def scr_file():
                               '=If(IsBlank(ThisItem.SuiviAu), gPal.Encre2, gPal.Encre)', Italic='=IsBlank(ThisItem.SuiviAu)', Align='=Align.Right',
                               Wrap='=false', PaddingRight='=0')},
         # D19 : la note se place sous les colonnes qu'elle compare (écart : budget et estimation ; dépassement : jusqu'à l'engagé)
-        {f'{P}_lblNote': lbl('=ThisItem.Note', 596, 24, f'Switch({ONG}, "ecart", 260, "depasse", 392, 524)', 18, 9, '=gPal.Encre',
+        {f'{P}_lblNote': lbl('=' + note, 596, 24, f'Switch({ONG}, "ecart", 260, "depasse", 392, 524)', 18, 9, '=gPal.Encre',
                              '=FontWeight.Semibold', Align='=Align.Right', Wrap='=false', PaddingRight='=0')},
     ]
     vide = (f'"Aucun projet dans la file « " & LookUp(FilOnglets, Cle = {ONG}, Lib) & " » pour " & {PERIM_LIB} & If(!IsBlank(gProj.Phase), '
@@ -1082,7 +1127,7 @@ def scr_file():
     ch += perim_liste
     # entrée par Navigate(Scr_ProjFile, …, {locFilOnglet: "…"}) acceptée (D8) ; une clé inconnue revient à « Budget à encoder »
     return ecran_b('Scr_ProjFile', P, ch, 'File de travail', 'UpdateContext({locFilPerim: false}); '
-                   'If(IsBlank(LookUp(FilOnglets, Cle = locFilOnglet)), UpdateContext({locFilOnglet: "budget"}))', 'file')
+                   'If(IsBlank(LookUp(FilOnglets, Cle = locFilOnglet)), UpdateContext({locFilOnglet: "budget"})); ' + FIL_CHARGER, 'file')
 
 
 def nouveaux():

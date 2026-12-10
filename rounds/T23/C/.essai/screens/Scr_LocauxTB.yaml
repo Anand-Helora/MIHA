@@ -1,0 +1,274 @@
+Screens:
+  Scr_LocauxTB:
+    Properties:
+      Fill: =gPal.Fond
+      OnVisible: |-
+        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); UpdateContext({locSite: "", locPole: ""}); If(gLocEtat <> "pret" || DateDiff(gLocLu, Now(), TimeUnit.Minutes) >= 10, LocCharger())
+    Children:
+      - ltb_lblTitre:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Tableau de bord des locaux"
+            X: =88
+            Y: =68
+            Width: =700
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =20
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Role: =TextRole.Heading1
+      - ltb_lblStatut:
+          Control: Label@2.5.1
+          Properties:
+            Text: =LocStatut()
+            X: =88
+            Y: =108
+            Width: =1000
+            Height: =44
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: |-
+              =If(gLocEtat = "erreur" || (gLocEtat = "pret" && LocCalcEtat() <> "ok"), gPal.Alerte, gPal.Encre2)
+            PaddingLeft: =0
+            Live: =Live.Polite
+            Wrap: =true
+            VerticalAlign: =VerticalAlign.Top
+      - ltb_lblTotal:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(gLocEtat = "pret" && LocCalcEtat() <> "jamais", LocNb(gLocGroupe.N) & " locaux existants · " & LocNb(gLocGroupe.NSurf) & " / " & LocNb(gLocGroupe.N) & " avec surface · " & LocNb(gLocGroupe.RF) & " avec un degré RF", gLocEtat = "lecture", "…", "non calculé")
+            X: =88
+            Y: =160
+            Width: =1000
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =14
+            Color: |-
+              =If(gLocEtat = "lecture", gPal.Encre2, gPal.Encre)
+            PaddingLeft: =0
+      - ltb_galSites:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: |-
+              =With({ok: gLocEtat = "pret" && LocCalcEtat() <> "jamais"}, Sort(Filter(colLocSite, ok && N > 0), N, SortOrder.Descending))
+            X: =88
+            Y: =220
+            Width: =420
+            Height: =440
+            TemplateSize: =44
+            TemplatePadding: =0
+            ShowScrollbar: =true
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            AccessibleLabel: |-
+              ="Sites, du plus grand au plus petit"
+          Children:
+            - ltb_lblSite:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Site
+                  X: =12
+                  Y: =0
+                  Width: =200
+                  Height: =44
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =12
+                  Color: =gPal.Encre
+                  PaddingLeft: =0
+            - ltb_lblSiteN:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =LocNb(ThisItem.N) & " locaux"
+                  X: =220
+                  Y: =0
+                  Width: =188
+                  Height: =44
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Color: =gPal.Encre2
+                  PaddingLeft: =0
+                  Align: =Align.Right
+            - ltb_btnSite:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =Parent.TemplateWidth
+                  Height: =44
+                  Fill: =gPal.Transparent
+                  HoverFill: =gPal.Survol
+                  PressedFill: =gPal.Actif
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =UpdateContext({locSite: ThisItem.Site, locPole: ThisItem.Pole})
+                  AccessibleLabel: |-
+                    =ThisItem.Site & ", " & LocNb(ThisItem.N) & " locaux existants, voir ses blocs"
+                  TabIndex: =0
+      - ltb_galBlocs:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: |-
+              =Sort(Filter('Helora - Business Units', Pole = locPole && Site = locSite && N > 0), Bloc)
+            X: =560
+            Y: =220
+            Width: =420
+            Height: =440
+            TemplateSize: =44
+            TemplatePadding: =0
+            ShowScrollbar: =true
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            AccessibleLabel: |-
+              ="Blocs du site choisi"
+          Children:
+            - ltb_lblBloc:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Bloc " & ThisItem.Bloc
+                  X: =12
+                  Y: =0
+                  Width: =200
+                  Height: =44
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =12
+                  Color: =gPal.Encre
+                  PaddingLeft: =0
+            - ltb_lblBlocN:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =LocNb(ThisItem.N) & " locaux"
+                  X: =220
+                  Y: =0
+                  Width: =188
+                  Height: =44
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Color: =gPal.Encre2
+                  PaddingLeft: =0
+                  Align: =Align.Right
+            - ltb_btnBloc:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =Parent.TemplateWidth
+                  Height: =44
+                  Fill: =gPal.Transparent
+                  HoverFill: =gPal.Survol
+                  PressedFill: =gPal.Actif
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =Set(gNav, Patch(gNav, {Metier: "locaux", Pole: ThisItem.Pole, Site: ThisItem.Site, SiteId: ThisItem.SiteId, Bloc: ThisItem.Bloc, Etage: "", Local: ""})); Navigate(Scr_Coupe, ScreenTransition.None)
+                  AccessibleLabel: |-
+                    ="Bloc " & ThisItem.Bloc & ", ouvrir la coupe"
+                  TabIndex: =0
+      - ltb_lblRelire:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Relire"
+            X: =1110
+            Y: =68
+            Width: =120
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            Align: =Align.Center
+      - ltb_lblRetour:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Choix du pôle"
+            X: =1240
+            Y: =68
+            Width: =110
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            Align: =Align.Center
+      - ltb_btnRelire:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1110
+            Y: =68
+            Width: =120
+            Height: =40
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: =LocCharger()
+            AccessibleLabel: |-
+              ="Relire les totaux des Business Units"
+            TabIndex: =0
+            DisplayMode: |-
+              =If(gLocEtat = "lecture", DisplayMode.Disabled, DisplayMode.Edit)
+            BorderThickness: =0
+      - ltb_btnRetour:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1240
+            Y: =68
+            Width: =110
+            Height: =40
+            Fill: =gPal.Transparent
+            HoverFill: =gPal.Survol
+            PressedFill: =gPal.Actif
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: =Navigate(Scr_Pole, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="Revenir au choix du pôle"
+            TabIndex: =0
+      - ltb_imgCharge:
+          Control: Image@2.2.3
+          Properties:
+            Image: =ChargeSvg(gCharge, gPal.HxFond, gPal.HxSurface, gPal.HxLigne, gPal.HxAccentTexte, gPal.HxChaud, gPal.HxEncre, gPal.HxEncre2)
+            X: =0
+            Y: =0
+            Width: =1366
+            Height: =768
+            ImagePosition: =ImagePosition.Fill
+            Visible: =!IsBlank(gCharge)
+            OnSelect: =false
+            AccessibleLabel: |-
+              =gCharge & ", merci de patienter"
+      - ltb_tmrCharge:
+          Control: Timer@2.1.0
+          Properties:
+            Duration: =60000
+            Start: =!IsBlank(gCharge)
+            AutoStart: =false
+            Repeat: =false
+            OnTimerEnd: |-
+              =Set(gCharge, "")
+            Visible: =false
+            X: =0
+            Y: =0
+            Width: =1
+            Height: =1
