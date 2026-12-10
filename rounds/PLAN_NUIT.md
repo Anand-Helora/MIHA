@@ -123,3 +123,8 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
   tools/patch_ops.py) : 6 textes vérifiés par SHA-256 dans la page. Collage Studio en cours.
 - 06 h 41 : collage Studio fait : App.Formulas (barre de formule), puis Scr_ProjMaj, Scr_Projets, Scr_ProjPlanning,
   Scr_ProjAtlas, Scr_ProjFile supprimés et recollés. Enregistré (Ctrl+S). Contrôles à suivre (vérificateur, aperçu).
+- 06 h 46-06 h 51 : vérificateur 0 erreur (65 avertissements). Aperçu : Aller à 151 → 000151 sur « Dates et suivi » ;
+  TEST : fin avant début refusée (« À corriger : Fin (15/12/2026) avant le Début (01/01/2027) »), Enregistrer grisé,
+  Tab du motif → Annuler, Annuler revient sur l'onglet d'origine ; File : onglet actif lisible ; Planning sans groupe vide ;
+  écriture réelle sur TEST (estimation 2 000,50, journal ID 7, centimes au journal). TEST + journal 3-7 à la corbeille ;
+  Relire : 119 projets, 38,48 M€ 57/119, C = 3 (Kennedy 1, Warquignies 2) = C01. Enregistré puis **PUBLIÉ 06 h 51**.
