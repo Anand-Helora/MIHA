@@ -30,3 +30,11 @@ pour Image/Rectangle/Galerie… (étiquette) ; DisplayMode.Disabled sert seuleme
 - Galerie : `TabIndex: =0` (+ AccessibleLabel s'il manque).
 - Contrôles déjà Visible = false en permanence : rien.
 - À appliquer dans UNE passe finale d'assemblage (tools/t25_assemble.py), sur tous les écrans, avec le contrôleur CODE en barrière.
+
+## Essai E-SP4 (11 h 58 - 12 h 05, lecture seule, étiquette temporaire sur Scr_Pole, supprimée ensuite)
+Comptes `CountRows(liste) / CountRows(Filter(liste; 'Créé' >= Date(2000; 1; 1))) / CountRows(Filter(liste; StartsWith(Title; "")))` :
+Liste des pôles 8/8/8 ; Liste des sites 108/108/108 ; Helora - Business Units 402/402/402 ; BIM-Garanties 2/2/2 ;
+BIM-Entretien 2/2/2 ; BIM-DataSheet 2/2/2 ; HEL-Element-Type 70/70/70 ; HEL-ELEMENT-FILES 130/130/130 ;
+REF_Influences_Externes_RGIE_COMPLETE 68/68/68.
+→ `StartsWith(Title, "")` rend toutes les lignes sur les 9 listes : retenu pour les 24 lectures (consigne d'Anand : StartsWith).
+Après suppression de l'étiquette : Formules 65 (retour à l'état d'avant).
