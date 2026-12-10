@@ -1583,7 +1583,7 @@ def _formulaire():
               AccessibleLabel=f'="Fichier de contrôle budgétaire" & If({CB}, ", requis", "")'),
         {f'{Q}_lblDateFL': lbl(f'="Date du fichier" & If({CB}, "  requise", "")', x0 + 330, y0 + 142, 140, 18, 9, '=gPal.Encre2', Wrap='=false',
                                PaddingRight='=0', Visible=v)},
-        champ('DateF', x0 + 330, y0 + 160, 130, Default='=Coalesce(locMajDateF, "")', HintText='="jj/mm/aaaa"',
+        champ('DateF', x0 + 330, y0 + 160, 130, Default='=Coalesce(locMajDateF, "")', HintText='="jj/mm/aaaa"', DelayOutput='=true',
               AccessibleLabel=f'="Date du fichier de contrôle, jj/mm/aaaa" & If({CB}, ", requise", "")', BorderColor='=' + date_ko),
         {f'{Q}_lblEvtL': lbl('="Date de l\'événement  requise"', x0 + 472, y0 + 142, 200, 18, 9, '=gPal.Encre2', Wrap='=false', Visible=v)},
         champ('Evt', x0 + 472, y0 + 160, 140, HintText='="jj/mm/aaaa"', AccessibleLabel='="Date de l\'événement, requise, jj/mm/aaaa"', BorderColor='=' + date_ko),
