@@ -352,14 +352,17 @@ CHARGER = R(
     'Set(gProjJournalLibre, IfError(DataSourceInfo(‹LJ›, DataSourceInfo.EditPermission), false) || IfError(DataSourceInfo(‹LJ›, DataSourceInfo.DeletePermission), false)); '
     'If(IsBlank(gProjErreur), Set(gProjLu, Now())); Set(gProjEtat, If(IsBlank(gProjErreur), "pret", "erreur")); Set(gCharge, ""))};',
     g0=GPROJ0, limite=LIMITE, prec=PREC, jrec=JREC, xrec=XREC, param=PARAM_LIRE)
-# vue d'un projet : son journal et ses justificatifs relus en entier (filtres délégables sur la recherche Projet), quoi qu'ait lu le chargement
+# vue d'un projet : son journal et ses justificatifs relus avec les mêmes lectures que le chargement (sans avertissement de délégation :
+# Studio signale Projet.Id), puis triés par projet en local ; au-delà de ProjLimiteLignes, la lecture est signalée partielle
 OUVRIR = R(
     'ProjOuvrir(idSp: Number): Void = {Set(gProjVueErreur, ""); Set(gProjOuvreId, idSp); '
     # construit d'abord, remplace ensuite (R4 de B) : une ligne illisible ne vide jamais le journal affiché
-    'IfError(ClearCollect(colProjJSrc, Filter(‹LJ›, Projet.Id = gProjOuvreId)); With({n: ForAll(colProjJSrc As j, ‹jrec›)}, RemoveIf(colProjJournal, ProjetId = idSp); '
+    'IfError(ClearCollect(colProjJSrc, Sort(‹LJ›, ID, SortOrder.Descending)); Set(gProjJournalPartiel, CountRows(colProjJSrc) >= ProjLimiteLignes); '
+    'With({n: ForAll(Filter(colProjJSrc, Projet.Id = gProjOuvreId) As j, ‹jrec›)}, RemoveIf(colProjJournal, ProjetId = idSp); '
     'Collect(colProjJournal, n)); Clear(colProjJSrc); true, '
     'Clear(colProjJSrc); Set(gProjVueErreur, "Journal de ce projet non relu (" & FirstError.Message & ") : affichage de la lecture de " & Text(gProjLu, "hh:mm") & "."); false); '
-    'IfError(ClearCollect(colProjXSrc, Filter(‹BX›, Projet.Id = gProjOuvreId)); With({n: ForAll(Filter(colProjXSrc, !‹x_dossier› && ‹x_type›.Value = "Justificatif") As x, ‹xrec›)}, '
+    'IfError(ClearCollect(colProjXSrc, Filter(‹BX›, ‹x_type›.Value = "Justificatif")); Set(gProjJustifPartiel, CountRows(colProjXSrc) >= ProjLimiteLignes); '
+    'With({n: ForAll(Filter(colProjXSrc, !‹x_dossier› && Projet.Id = gProjOuvreId) As x, ‹xrec›)}, '
     'RemoveIf(colProjJustif, ProjetId = idSp); Collect(colProjJustif, n)); Clear(colProjXSrc); true, '
     'Clear(colProjXSrc); Set(gProjVueErreur, gProjVueErreur & " Justificatifs non relus (" & FirstError.Message & ")."); false)};',
     jrec=JREC, xrec=XREC)
