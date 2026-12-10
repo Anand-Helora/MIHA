@@ -137,3 +137,12 @@ Retour arrière : supprimer les 13 colonnes MIHA_* de la liste BU (aucune autre 
 - Mis à la **corbeille** (recycle, récupérable depuis la corbeille du site) : « Journal des modifications des projets »
   ID 3, 4, 5, 6, 7 et « Liste des projets » ID 281 (TEST). Vérifié : plus aucune ligne de journal pour ProjetId 281.
   Retour arrière : restaurer ces 6 éléments depuis la corbeille du site masterplan.
+
+## 10/12/2026 ~08 h 40 — HEL-ISE : vidage de trois champs sur 382 fiches de Constantinople (demande d'Anand)
+- Demande d'Anand (10/12, réponses de 08 h 30 et 08 h 33) : origine des valeurs inconnue, « on ne met aucune valeur » ;
+  précisé : « Vider dans HEL-ISE ».
+- Fiches : ID 59007 à 59388 (382, BU CON/…, Existe = Oui, créées le 09/12/2026 20 h 51 - 21 h 24). Champs vidés :
+  Produit Dangereux? (« Non »), RX? (« Non »), Degré de protection incendie (« 30 »). Rien d'autre n'est touché.
+- Sauvegarde : docs/sauvegardes/HEL-ISE_CON_382_avant_vidage_2026-12-10.md.
+- Retour arrière : remettre « Non », « Non », « 30 » sur les ID 59007 à 59388.
+- Effet sur le tableau de bord : les totaux de la liste BU ne changent qu'au calcul de la nuit suivante (flux d'Anand).
