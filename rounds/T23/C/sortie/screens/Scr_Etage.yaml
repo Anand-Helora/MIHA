@@ -654,7 +654,7 @@ Screens:
             FocusedBorderColor: =If(gPal.Sombre, gPal.SurAccent, gPal.Blanc)
             FocusedBorderThickness: =2
             OnSelect: |-
-              =ClearCollect(colUtil, ForAll(Filter(colLocaux, ID in colSel.ID), {ID: ID, Code: Title, NomAvant: Coalesce('Nom local', ""), ServAvant: Coalesce(Service, "")})); Navigate(Scr_Utilisation, ScreenTransition.None)
+              =Set(gUtil, ForAll(Filter(colLocaux, ID in colSel.ID), {ID: ID, Code: Title, NomAvant: Coalesce('Nom local', ""), ServAvant: Coalesce(Service, "")})); Navigate(Scr_Utilisation, ScreenTransition.None)
             AccessibleLabel: |-
               ="Changer l'utilisation des " & CountRows(colSel) & " locaux sélectionnés"
             TabIndex: =0

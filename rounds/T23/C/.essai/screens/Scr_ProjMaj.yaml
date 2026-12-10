@@ -1547,7 +1547,7 @@ Screens:
             OnSelect: |-
               =With({att: colProjAttente}, Set(gCharge, "Écriture du journal…"); With({res: ForAll(att As c, {Champ: c.Champ, Avant: c.Avant, Apres: c.Apres, Lot: c.Lot, ID: c.ID, Num: c.Num, Site: c.Site, Motif: c.Motif, Nature: c.Nature, Evt: c.Evt, DateF: c.DateF, Fichier: c.Fichier, Ok: IfError(Patch('Journal des modifications des projets', Defaults('Journal des modifications des projets'), {Title: c.Num & " · " & c.Champ, Projet: {Id: c.ID, Value: c.Num}, Site: c.Site, 'Champ modifié': c.Champ, 'Ancienne valeur': c.Avant, 'Nouvelle valeur': c.Apres, Motif: c.Motif, Nature: {Value: c.Nature}, 'Mise à jour': c.Lot, 'Date de l’événement': c.Evt, 'Date du fichier de contrôle budgétaire': c.DateF, 'Fichier de contrôle budgétaire': c.Fichier, 'Donnée fictive': false}); true, false)})}, ClearCollect(colProjAttente, ForAll(Filter(res, !Ok) As c, {Champ: c.Champ, Avant: c.Avant, Apres: c.Apres, Lot: c.Lot, ID: c.ID, Num: c.Num, Site: c.Site, Motif: c.Motif, Nature: c.Nature, Evt: c.Evt, DateF: c.DateF, Fichier: c.Fichier}))); ForAll(Distinct(att, ID) As d, ProjOuvrir(d.Value)); UpdateContext({locMajErr: !IsEmpty(colProjAttente), locMajMsg: If(IsEmpty(colProjAttente), "Journal complété : toutes les lignes de la mise à jour sont écrites.", CountRows(colProjAttente) & " ligne(s) de journal toujours non écrites. Réessayez, ou signalez-le à l'administrateur de MIHA.")}); Set(gCharge, ""))
             AccessibleLabel: |-
-              ="Réessayer d'écrire les lignes de journal manquantes"
+              ="Réessayer le journal : écrire les lignes de journal manquantes"
             TabIndex: =0
             BorderThickness: =0
             Visible: |-

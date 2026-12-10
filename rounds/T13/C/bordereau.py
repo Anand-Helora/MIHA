@@ -20,7 +20,7 @@ LOC = 'LookUp(colLocaux, Title = gCleLocal)'
 COLS = [('Désignation (type)', 40, 560, 'Type', 'Left'), ('Code OmniClass', 620, 560, 'Omni', 'Left'), ('Quantité', 1196, 120, 'N', 'Right')]
 
 CONSTRUIT = (
-    "ClearCollect(colBordT, ForAll(GroupBy(AddColumns(colElAff, TypeK, Coalesce('Type Element', \"Type non renseigné\"), "
+    "Set(gBordT, ForAll(GroupBy(AddColumns(colElAff, TypeK, Coalesce('Type Element', \"Type non renseigné\"), "
     "OmniK, With({bid: BIM.Id}, LookUp(colElTypes, ID = bid, OmniClass))), "
     "Disc, TypeK, Grp) As g, With({s: Sort(g.Grp, Lower(Title)), n: CountRows(g.Grp)}, "
     "{Disc: g.Disc, Type: g.TypeK, N: n, Omni: Concat(Distinct(Filter(g.Grp, !IsBlank(OmniK)), OmniK), Value, \", \"), "
@@ -30,19 +30,21 @@ CONSTRUIT = (
     "Fourn: Concat(Distinct(Filter(g.Grp, !IsBlank(Fournisseur)), Fournisseur), Value, \", \"), "
     "GarMin: Min(Filter(g.Grp, !IsBlank(GarFin)), GarFin), NGar: CountIf(g.Grp, !IsBlank(GarFin)), "
     "Ent: \"\", EntMin: Blank()}))); "
-    "Clear(colBordL); "
-    "ForAll(Filter(ElDisc, !IsBlank(k) && k in colBordT.Disc) As d, "
-    "Collect(colBordL, {typ: \"disc\", Type: d.t, N: Sum(Filter(colBordT, Disc = d.k), N), Omni: \"\", Codes: \"\", Marque: \"\", Fourn: \"\", Gar: \"\", Ent: \"\", Alerte: false}); "
-    "ForAll(Sort(Filter(colBordT, Disc = d.k), Lower(Type)) As t, Collect(colBordL, {typ: \"type\", Type: t.Type, N: t.N, Omni: t.Omni, Codes: t.Codes, "
+    # T25 (vérificateur : « ForAll qui écrit », « collection jamais mise à jour ») : lignes construites d'un bloc, sans Collect dans ForAll ;
+    # pour chaque discipline, sa ligne de titre puis ses types (leçon 12 : !IsEmpty avant chaque Ungroup)
+    "Set(gBordL, Ungroup(Filter(ForAll(Filter(ElDisc, !IsBlank(k) && k in gBordT.Disc) As d, "
+    "{L: Ungroup(Filter(Table("
+    "{x: Table({typ: \"disc\", Type: d.t, N: Sum(Filter(gBordT, Disc = d.k), N), Omni: \"\", Codes: \"\", Marque: \"\", Fourn: \"\", Gar: \"\", Ent: \"\", Alerte: false})}, "
+    "{x: ForAll(Sort(Filter(gBordT, Disc = d.k), Lower(Type)) As t, {typ: \"type\", Type: t.Type, N: t.N, Omni: t.Omni, Codes: t.Codes, "
     "Marque: t.Marque, Fourn: t.Fourn, "
     "Gar: If(t.NGar = 0, \"\", If(t.GarMin < Today(), \"échue \", \"\") & Text(t.GarMin, \"dd/mm/yyyy\") & If(t.NGar < t.N, \" (\" & t.NGar & \"/\" & t.N & \")\", \"\")), "
     "Ent: If(IsBlank(t.Ent), \"\", t.Ent & If(IsBlank(t.EntMin), \"\", \" · \" & Text(t.EntMin, \"dd/mm/yyyy\"))), "
-    "Alerte: t.NGar > 0 && t.GarMin < Today()}))); "
-    f"UpdateContext({{locPage: 1, locImpr: false, locPages: Max(1, RoundUp(CountRows(colBordL) / {R}, 0)), locEdite: Now()}})")
+    "Alerte: t.NGar > 0 && t.GarMin < Today()})}), !IsEmpty(x)), x)}), !IsEmpty(L)), L)); "
+    f"UpdateContext({{locPage: 1, locImpr: false, locPages: Max(1, RoundUp(CountRows(gBordL) / {R}, 0)), locEdite: Now()}})")
 
-LIGNES = f'LastN(FirstN(colBordL, locPage * {R}), Max(0, Min({R}, CountRows(colBordL) - (locPage - 1) * {R})))'
+LIGNES = f'LastN(FirstN(gBordL, locPage * {R}), Max(0, Min({R}, CountRows(gBordL) - (locPage - 1) * {R})))'
 
-SYNTH = ('=With({n: CountRows(colElAff), nt: CountRows(colBordT), nd: CountRows(Distinct(colBordT, Disc)), no: CountIf(colBordT, IsBlank(Omni))}, '
+SYNTH = ('=With({n: CountRows(colElAff), nt: CountRows(gBordT), nd: CountRows(Distinct(gBordT, Disc)), no: CountIf(gBordT, IsBlank(Omni))}, '
          'n & If(n > 1, " éléments", " élément") & "   ·   " & nt & If(nt > 1, " types", " type") & "   ·   " & nd & If(nd > 1, " disciplines", " discipline") & '
          'If(no = 0, "   ·   tous les types ont un code OmniClass", "   ·   " & no & If(no > 1, " types", " type") & " sans code OmniClass"))')
 
@@ -125,7 +127,7 @@ def scr_bordereau():
                                                 'TemplateSize': f'={HL}', 'TemplatePadding': '=0', 'ShowScrollbar': '=false', 'Fill': cv(BLANC),
                                                 'BorderThickness': '=0', 'AccessibleLabel': '="Éléments du local regroupés par discipline et par type"'},
                              ligne_tpl(), 'Vertical')},
-        {f'{P}_lblVide': lbl('="Aucun élément encodé pour ce local."', 40, Y0 + 10, 1286, 30, 12, cv(ENCRE2), Visible='=IsEmpty(colBordL)')},
+        {f'{P}_lblVide': lbl('="Aucun élément encodé pour ce local."', 40, Y0 + 10, 1286, 30, 12, cv(ENCRE2), Visible='=IsEmpty(gBordL)')},
         {f'{P}_rectPied': rect(40, 730, 1286, 1, cv(TRAIT))},
         {f'{P}_lblSource': lbl('="Source : listes SharePoint HEL-Element et HEL-Element-Type (code OmniClass), lues le " & Text(locEdite, "dd/mm/yyyy") & '
                                '". Document généré par MIHA, sans valeur contractuelle."', 40, 734, 820, 28, 9, cv(ENCRE2), Wrap='=false')},

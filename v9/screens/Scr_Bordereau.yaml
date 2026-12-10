@@ -4,7 +4,7 @@ Screens:
       Fill: |-
         =ColorValue("#FFFFFF")
       OnVisible: |-
-        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); ClearCollect(colBordT, ForAll(GroupBy(AddColumns(colElAff, TypeK, Coalesce('Type Element', "Type non renseigné"), OmniK, With({bid: BIM.Id}, LookUp(colElTypes, ID = bid, OmniClass))), Disc, TypeK, Grp) As g, With({s: Sort(g.Grp, Lower(Title)), n: CountRows(g.Grp)}, {Disc: g.Disc, Type: g.TypeK, N: n, Omni: Concat(Distinct(Filter(g.Grp, !IsBlank(OmniK)), OmniK), Value, ", "), Codes: Concat(FirstN(s, 4), Title, ", ") & If(n > 4, " … (+" & (n - 4) & ")", ""), Marque: Concat(Distinct(Filter(g.Grp, !IsBlank(Marque)), Marque), Value, ", ") & With({r: Concat(Distinct(Filter(g.Grp, !IsBlank(Référence)), Référence), Value, ", ")}, If(IsBlank(r), "", " · " & r)), Fourn: Concat(Distinct(Filter(g.Grp, !IsBlank(Fournisseur)), Fournisseur), Value, ", "), GarMin: Min(Filter(g.Grp, !IsBlank(GarFin)), GarFin), NGar: CountIf(g.Grp, !IsBlank(GarFin)), Ent: "", EntMin: Blank()}))); Clear(colBordL); ForAll(Filter(ElDisc, !IsBlank(k) && k in colBordT.Disc) As d, Collect(colBordL, {typ: "disc", Type: d.t, N: Sum(Filter(colBordT, Disc = d.k), N), Omni: "", Codes: "", Marque: "", Fourn: "", Gar: "", Ent: "", Alerte: false}); ForAll(Sort(Filter(colBordT, Disc = d.k), Lower(Type)) As t, Collect(colBordL, {typ: "type", Type: t.Type, N: t.N, Omni: t.Omni, Codes: t.Codes, Marque: t.Marque, Fourn: t.Fourn, Gar: If(t.NGar = 0, "", If(t.GarMin < Today(), "échue ", "") & Text(t.GarMin, "dd/mm/yyyy") & If(t.NGar < t.N, " (" & t.NGar & "/" & t.N & ")", "")), Ent: If(IsBlank(t.Ent), "", t.Ent & If(IsBlank(t.EntMin), "", " · " & Text(t.EntMin, "dd/mm/yyyy"))), Alerte: t.NGar > 0 && t.GarMin < Today()}))); UpdateContext({locPage: 1, locImpr: false, locPages: Max(1, RoundUp(CountRows(colBordL) / 24, 0)), locEdite: Now()})
+        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); Set(gBordT, ForAll(GroupBy(AddColumns(colElAff, TypeK, Coalesce('Type Element', "Type non renseigné"), OmniK, With({bid: BIM.Id}, LookUp(colElTypes, ID = bid, OmniClass))), Disc, TypeK, Grp) As g, With({s: Sort(g.Grp, Lower(Title)), n: CountRows(g.Grp)}, {Disc: g.Disc, Type: g.TypeK, N: n, Omni: Concat(Distinct(Filter(g.Grp, !IsBlank(OmniK)), OmniK), Value, ", "), Codes: Concat(FirstN(s, 4), Title, ", ") & If(n > 4, " … (+" & (n - 4) & ")", ""), Marque: Concat(Distinct(Filter(g.Grp, !IsBlank(Marque)), Marque), Value, ", ") & With({r: Concat(Distinct(Filter(g.Grp, !IsBlank(Référence)), Référence), Value, ", ")}, If(IsBlank(r), "", " · " & r)), Fourn: Concat(Distinct(Filter(g.Grp, !IsBlank(Fournisseur)), Fournisseur), Value, ", "), GarMin: Min(Filter(g.Grp, !IsBlank(GarFin)), GarFin), NGar: CountIf(g.Grp, !IsBlank(GarFin)), Ent: "", EntMin: Blank()}))); Set(gBordL, Ungroup(Filter(ForAll(Filter(ElDisc, !IsBlank(k) && k in gBordT.Disc) As d, {L: Ungroup(Filter(Table({x: Table({typ: "disc", Type: d.t, N: Sum(Filter(gBordT, Disc = d.k), N), Omni: "", Codes: "", Marque: "", Fourn: "", Gar: "", Ent: "", Alerte: false})}, {x: ForAll(Sort(Filter(gBordT, Disc = d.k), Lower(Type)) As t, {typ: "type", Type: t.Type, N: t.N, Omni: t.Omni, Codes: t.Codes, Marque: t.Marque, Fourn: t.Fourn, Gar: If(t.NGar = 0, "", If(t.GarMin < Today(), "échue ", "") & Text(t.GarMin, "dd/mm/yyyy") & If(t.NGar < t.N, " (" & t.NGar & "/" & t.N & ")", "")), Ent: If(IsBlank(t.Ent), "", t.Ent & If(IsBlank(t.EntMin), "", " · " & Text(t.EntMin, "dd/mm/yyyy"))), Alerte: t.NGar > 0 && t.GarMin < Today()})}), !IsEmpty(x)), x)}), !IsEmpty(L)), L)); UpdateContext({locPage: 1, locImpr: false, locPages: Max(1, RoundUp(CountRows(gBordL) / 24, 0)), locEdite: Now()})
     Children:
       - bor_lblMarque:
           Control: Label@2.5.1
@@ -87,7 +87,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =With({n: CountRows(colElAff), nt: CountRows(colBordT), nd: CountRows(Distinct(colBordT, Disc)), no: CountIf(colBordT, IsBlank(Omni))}, n & If(n > 1, " éléments", " élément") & "   ·   " & nt & If(nt > 1, " types", " type") & "   ·   " & nd & If(nd > 1, " disciplines", " discipline") & If(no = 0, "   ·   tous les types ont un code OmniClass", "   ·   " & no & If(no > 1, " types", " type") & " sans code OmniClass"))
+              =With({n: CountRows(colElAff), nt: CountRows(gBordT), nd: CountRows(Distinct(gBordT, Disc)), no: CountIf(gBordT, IsBlank(Omni))}, n & If(n > 1, " éléments", " élément") & "   ·   " & nt & If(nt > 1, " types", " type") & "   ·   " & nd & If(nd > 1, " disciplines", " discipline") & If(no = 0, "   ·   tous les types ont un code OmniClass", "   ·   " & no & If(no > 1, " types", " type") & " sans code OmniClass"))
             X: =40
             Y: =144
             Width: =1286
@@ -169,7 +169,7 @@ Screens:
           Control: Gallery@2.15.0
           Variant: Vertical
           Properties:
-            Items: =LastN(FirstN(colBordL, locPage * 24), Max(0, Min(24, CountRows(colBordL) - (locPage - 1) * 24)))
+            Items: =LastN(FirstN(gBordL, locPage * 24), Max(0, Min(24, CountRows(gBordL) - (locPage - 1) * 24)))
             X: =40
             Y: =196
             Width: =1286
@@ -286,7 +286,7 @@ Screens:
             Color: |-
               =ColorValue("#4F6266")
             PaddingLeft: =0
-            Visible: =IsEmpty(colBordL)
+            Visible: =IsEmpty(gBordL)
       - bor_rectPied:
           Control: Rectangle@2.3.0
           Properties:

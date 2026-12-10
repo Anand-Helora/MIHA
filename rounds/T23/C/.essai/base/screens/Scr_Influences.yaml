@@ -111,7 +111,7 @@ Screens:
             Underline: =true
             Align: =Align.Right
             OnSelect: |-
-              =ClearCollect(colTmpFam, Filter(colInflAff, eRef = 0)); ForAll(colTmpFam As a, With({n: First(Sort(Filter(colRefInfl, CodeFamille = a.Fam && EstValeurNormale.Value = "Oui"), Value(OrdreAffichage)))}, Patch(colInflAff, LookUp(colInflAff, Fam = a.Fam), {eRef: n.ID, eCode: n.CodeComplet, eVal: n.'LibelléCourt', eNormal: true}))); Set(gMsg, CountRows(colTmpFam) & " familles mises à leur valeur normale. À vérifier, car plusieurs valeurs sont normales pour : " & Concat(Filter(Distinct(colRefInfl, CodeFamille), CountIf(colRefInfl, CodeFamille = Value && EstValeurNormale.Value = "Oui") > 1), Value, ", ") & "."); Clear(colTmpFam)
+              =With({fams: Filter(colInflAff, eRef = 0)}, Patch(colInflAff, fams, ForAll(fams As a, With({n: First(Sort(Filter(colRefInfl, CodeFamille = a.Fam && EstValeurNormale.Value = "Oui"), Value(OrdreAffichage)))}, {eRef: n.ID, eCode: n.CodeComplet, eVal: n.'LibelléCourt', eNormal: true}))); Set(gMsg, CountRows(fams) & " familles mises à leur valeur normale. À vérifier, car plusieurs valeurs sont normales pour : " & Concat(Filter(Distinct(colRefInfl, CodeFamille), CountIf(colRefInfl, CodeFamille = Value && EstValeurNormale.Value = "Oui") > 1), Value, ", ") & "."))
             TabIndex: =0
             Visible: |-
               =locEdit && CountIf(colInflAff, eRef = 0) > 0

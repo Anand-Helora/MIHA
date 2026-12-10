@@ -419,12 +419,12 @@ def scr_influences():
               'Avant: If(a.RefID = 0, "", a.Code & " · " & a.Val), Apres: a.eCode & " · " & a.eVal, secu: !a.eNormal, LigneID: a.LigneID, eRef: a.eRef, '
               'note: Trim(If(a.LigneID = 0, "première valeur pour cette famille", "") & If(a.eNormal, "", If(a.LigneID = 0, " · ", "") & "hors valeur normale"))})); '
               'If(IsEmpty(colDiff), Set(gMsg, "Aucun changement à écrire."), Set(gRelire, "infl"); Navigate(Scr_Relire, ScreenTransition.None))')
-    normales = ('=ClearCollect(colTmpFam, Filter(colInflAff, eRef = 0)); '
-                'ForAll(colTmpFam As a, With({n: First(Sort(Filter(colRefInfl, CodeFamille = a.Fam && EstValeurNormale.Value = "Oui"), Value(OrdreAffichage)))}, '
-                "Patch(colInflAff, LookUp(colInflAff, Fam = a.Fam), {eRef: n.ID, eCode: n.CodeComplet, eVal: n.'LibelléCourt', eNormal: true}))); "
-                'Set(gMsg, CountRows(colTmpFam) & " familles mises à leur valeur normale. À vérifier, car plusieurs valeurs sont normales pour : " & '
-                'Concat(Filter(Distinct(colRefInfl, CodeFamille), CountIf(colRefInfl, CodeFamille = Value && EstValeurNormale.Value = "Oui") > 1), Value, ", ") & "."); '
-                'Clear(colTmpFam)')
+    # T25 (vérificateur : « ForAll qui écrit ») : un seul Patch de la collection, sur les familles sans valeur, ForAll ne fait que calculer
+    normales = ('=With({fams: Filter(colInflAff, eRef = 0)}, '
+                'Patch(colInflAff, fams, ForAll(fams As a, With({n: First(Sort(Filter(colRefInfl, CodeFamille = a.Fam && EstValeurNormale.Value = "Oui"), Value(OrdreAffichage)))}, '
+                "{eRef: n.ID, eCode: n.CodeComplet, eVal: n.'LibelléCourt', eNormal: true}))); "
+                'Set(gMsg, CountRows(fams) & " familles mises à leur valeur normale. À vérifier, car plusieurs valeurs sont normales pour : " & '
+                'Concat(Filter(Distinct(colRefInfl, CodeFamille), CountIf(colRefInfl, CodeFamille = Value && EstValeurNormale.Value = "Oui") > 1), Value, ", ") & "."))')
     remise = 'UpdateIf(colInflAff, true, {eRef: RefID, eCode: Code, eVal: Val, eNormal: Normal})'
     droit = ("!IsBlank(gLocalID) && DataSourceInfo('HEL-ISE_Influences_Externes', DataSourceInfo.EditPermission) && "
              "DataSourceInfo('HEL-ISE_Influences_Externes', DataSourceInfo.CreatePermission)")
@@ -511,16 +511,16 @@ def scr_relire():
         f'Set(gGarderSaisie, false); {retour}))))')
     ecrire_infl = (
         'With({lot: Text(Now(), "yyyymmdd-hhmmss") & "-I" & gLocalID}, '
-        "IfError(ClearCollect(colInflFrais, Filter('HEL-ISE_Influences_Externes', StartsWith(Title, gCleInfl))); UpdateContext({locLu: true}), UpdateContext({locLu: false})); "
+        "IfError(Set(gInflFrais, Filter('HEL-ISE_Influences_Externes', StartsWith(Title, gCleInfl))); UpdateContext({locLu: true}), UpdateContext({locLu: false})); "
         'If(!locLu, Set(gMsg, "Les influences n\'ont pas pu être relues : rien n\'a été écrit. Réessayez."), '
-        '!IsEmpty(Filter(colDiff As d, With({f: LookUp(colInflFrais, CodeInfluence = d.k && Local.Value = gCleLocal)}, '
+        '!IsEmpty(Filter(colDiff As d, With({f: LookUp(gInflFrais, CodeInfluence = d.k && Local.Value = gCleLocal)}, '
         "If(d.LigneID = 0, !IsBlank(f), IsBlank(f) || f.'Modifié' <> LookUp(colInfl, ID = d.LigneID).'Modifié')))), "
         'UpdateContext({locConflit: true}); Set(gMsg, "Les influences de ce local ont changé pendant votre saisie. Rien n\'a été écrit : revenez (l\'écran sera relu), puis recommencez."), '
         'Clear(colResI); '
         'ForAll(colDiff As d, With({ref: LookUp(colRefInfl, ID = d.eRef)}, '
         "With({r: IfError(If(d.LigneID = 0, Patch('HEL-ISE_Influences_Externes', Defaults('HEL-ISE_Influences_Externes'), "
         "{Title: gCleInfl & d.k, Local: {Id: gLocalID, Value: gCleLocal}, CodeInfluence: d.k, InfluenceSelectionnee: {Id: ref.ID, Value: ref.'TexteAffiché'}}), "
-        "Patch('HEL-ISE_Influences_Externes', LookUp(colInflFrais, ID = d.LigneID), {InfluenceSelectionnee: {Id: ref.ID, Value: ref.'TexteAffiché'}})), Blank())}, "
+        "Patch('HEL-ISE_Influences_Externes', LookUp(gInflFrais, ID = d.LigneID), {InfluenceSelectionnee: {Id: ref.ID, Value: ref.'TexteAffiché'}})), Blank())}, "
         'If(IsBlank(r), Collect(colResI, {k: d.k, Ok: false}), Collect(colResI, {k: d.k, Ok: true}); '
         f'Collect(colJournalAttente, {{Title: gCleLocal, LocalID: gLocalID, Site: gNav.Site, Champ: d.champ, Avant: d.Avant, Apres: d.Apres, Motif: {motif}, '
         'Origine: "Influences externes", Lot: lot, Demande: ""}))))); '

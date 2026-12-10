@@ -916,7 +916,7 @@ def _groupe():
                                Tooltip='="Estimations dont le projet n\'a pas de budget TVAC, ou un budget à 0 € : comparées à rien, elles ne sont pas dans l\'écart net."')},
     ] + lien('GrHors', x0 + L - 76, y0 + 482, 76, 20, '="Voir la file"',
              '=Set(gProj, Patch(gProj, {Vue: "file"})); Navigate(Scr_ProjFile, ScreenTransition.None, {locFilOnglet: "budget"})',
-             '="Ouvrir la File de travail, onglet Budget à encoder"', taille=9, align='Align.Right', Visible=v) + [
+             '="Voir la file : File de travail, onglet Budget à encoder"', taille=9, align='Align.Right', Visible=v) + [
         # 3. phases, sur une ligne (les onglets de phase portent les mêmes nombres : D1)
         gal('Phases', phases, x0, y0 + 508, L, 30, lph, tpl_ph, 'Horizontal', '="Projets en cours par phase : cliquer pour filtrer"'),
         # pied : une ligne de méthode (D2) ; le journal, calculé (D2, F7, F11)
@@ -1658,7 +1658,7 @@ def _formulaire():
         {f'{Q}_lblCompteRendu': lbl('=locMajMsg', x0 + 18, y0 + 492, 540, 92, 10, '=If(locMajErr, gPal.Danger, gPal.Encre)', VerticalAlign='=VerticalAlign.Top',
                             PaddingTop='=0', Live='=Live.Assertive', Visible=f'{v} && !IsBlank(locMajMsg)')},
     ]
-    ch += btn_cadre('Rejouer', x0 + 386, y0 + 548, 170, 36, '="Réessayer le journal"', REJOUER, '="Réessayer d\'écrire les lignes de journal manquantes"',
+    ch += btn_cadre('Rejouer', x0 + 386, y0 + 548, 170, 36, '="Réessayer le journal"', REJOUER, '="Réessayer le journal : écrire les lignes de journal manquantes"',
                     ico='actualiser', pre=Q, Visible=f'=gProjEtat = "pret" && !IsEmpty(colProjAttente)')
     ch += btn_cadre('Annuler', x0 + 566, y0 + 548, 92, 36, '="Annuler"', '=' + R(RETOUR_Q, o=RETOUR_ONGLET, m='""'), '="Annuler la mise à jour, abandonner la saisie et revenir au projet"',
                     pre=Q, Visible=v)
@@ -1776,7 +1776,7 @@ def _export():
         {f'{P}_lblExApres': lbl(apres, x0 + 50, y0 + 186, w - 80, 56, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', PaddingTop='=0',
                                 Visible=f'{v} && IsBlank({st})')},
         {f'{P}_lblExAncien': lbl(ancien, x0 + 18, y0 + 256, w - 120, 32, 9, '=If(IsBlank(gProjExportErreur), gPal.Encre2, gPal.Danger)', Wrap='=false', Visible=v)},
-    ] + lien('ExRelire', x0 + w - 98, y0 + 258, 80, 28, '="Actualiser"', '=ProjExportLire()', '="Relire l\'état du dernier export"', align='Align.Right',
+    ] + lien('ExRelire', x0 + w - 98, y0 + 258, 80, 28, '="Actualiser"', '=ProjExportLire()', '="Actualiser : relire l\'état du dernier export"', align='Align.Right',
              Visible=v)
     ch += [{f'{P}_tmrExport': C('Timer@2.1.0', {'Duration': '=5000', 'Start': f'=locExport && {st} = "En cours"', 'AutoStart': '=false', 'Repeat': '=true',
                                                 'OnTimerEnd': '=ProjExportLire()', 'Visible': '=false', 'X': '=0', 'Y': '=0', 'Width': '=1', 'Height': '=1'})}]

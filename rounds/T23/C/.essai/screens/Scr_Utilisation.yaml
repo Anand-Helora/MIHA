@@ -60,7 +60,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              ="Changer l'utilisation · " & CountRows(colUtil) & " local" & If(CountRows(colUtil) > 1, "aux", "")
+              ="Changer l'utilisation · " & CountRows(gUtil) & " local" & If(CountRows(gUtil) > 1, "aux", "")
             X: =212
             Y: =62
             Width: =700
@@ -182,7 +182,7 @@ Screens:
             OnSelect: |-
               =UpdateContext({locServTous: uti_ddTous.Selected.Value})
             AccessibleLabel: |-
-              ="Appliquer ce service à tous les locaux"
+              ="Appliquer à tous : ce service sur tous les locaux"
             TabIndex: =0
             BorderThickness: =0
             DisplayMode: =If(locFait, DisplayMode.Disabled, DisplayMode.Edit)
@@ -275,7 +275,7 @@ Screens:
           Control: Gallery@2.15.0
           Variant: Vertical
           Properties:
-            Items: =colUtil
+            Items: =gUtil
             X: =72
             Y: =224
             Width: =1262

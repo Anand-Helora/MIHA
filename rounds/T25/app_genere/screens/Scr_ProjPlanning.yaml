@@ -2615,7 +2615,7 @@ Screens:
             OnSelect: |-
               =UpdateContext({locPlaVue: "sans", locPlaClo: false, locPlaEch: Blank()})
             AccessibleLabel: |-
-              ="Afficher les projets sans dates"
+              ="Afficher la liste : projets sans dates"
             TabIndex: =0
             Visible: |-
               =gProjEtat = "pret" && locPlaVue <> "sans" && !IsEmpty(pla_galLignes.AllItems) && !IsEmpty(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)) && IsBlank(Debut)))
@@ -3353,8 +3353,7 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =10
-            Color: |-
-              =If(!IsEmpty(ProjCherche(pla_txtAller.Text)) || Cible(pla_txtAller.Text, gNav).Ok || Len(RechCle(pla_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.Chaud)
+            Color: =If(!IsEmpty(ProjCherche(pla_txtAller.Text)) || Cible(pla_txtAller.Text, gNav).Ok || Len(RechCle(pla_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.ChaudTexte)
             PaddingLeft: =0
             Visible: |-
               =!IsBlank(Trim(pla_txtAller.Text)) && IsEmpty(colRech) && IsEmpty(colProjRech)

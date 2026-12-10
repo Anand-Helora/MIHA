@@ -1906,7 +1906,7 @@ Screens:
             OnSelect: |-
               =Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None, {locProjet: "", locOnglet: "", locRetour: ""})
             AccessibleLabel: |-
-              ="Ouvrir le pilotage par hôpital, avec les montants consolidés"
+              ="Montants consolidés : Pilotage, par hôpital"
             TabIndex: =0
             Visible: |-
               =gProjEtat = "pret"
@@ -3152,8 +3152,7 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =10
-            Color: |-
-              =If(!IsEmpty(ProjCherche(atl_txtAller.Text)) || Cible(atl_txtAller.Text, gNav).Ok || Len(RechCle(atl_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.Chaud)
+            Color: =If(!IsEmpty(ProjCherche(atl_txtAller.Text)) || Cible(atl_txtAller.Text, gNav).Ok || Len(RechCle(atl_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.ChaudTexte)
             PaddingLeft: =0
             Visible: |-
               =!IsBlank(Trim(atl_txtAller.Text)) && IsEmpty(colRech) && IsEmpty(colProjRech)

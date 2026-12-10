@@ -80,7 +80,7 @@ Screens:
             DisabledFill: =Self.Fill
             FocusedBorderThickness: =2
             Text: |-
-              ="Changer l'utilisation · " & CountRows(colUtil) & " local" & If(CountRows(colUtil) > 1, "aux", "")
+              ="Changer l'utilisation · " & CountRows(gUtil) & " local" & If(CountRows(gUtil) > 1, "aux", "")
             X: =212
             Y: =62
             Width: =700
@@ -232,7 +232,7 @@ Screens:
             OnSelect: |-
               =UpdateContext({locServTous: uti_ddTous.Selected.Value})
             AccessibleLabel: |-
-              ="Appliquer ce service à tous les locaux"
+              ="Appliquer à tous : ce service sur tous les locaux"
             TabIndex: =0
             BorderThickness: =0
             DisplayMode: =If(locFait, DisplayMode.Disabled, DisplayMode.Edit)
@@ -356,7 +356,7 @@ Screens:
           Variant: Vertical
           Properties:
             TabIndex: =0
-            Items: =colUtil
+            Items: =gUtil
             X: =72
             Y: =224
             Width: =1262
@@ -661,7 +661,7 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =11
-            Color: =gPal.Chaud
+            Color: =gPal.ChaudTexte
             PaddingLeft: =0
             Visible: =locConfirm
             Live: =Live.Polite
@@ -1175,8 +1175,7 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =10
-            Color: |-
-              =If(Cible(uti_txtAller.Text, gNav).Ok || Len(RechCle(uti_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.Chaud)
+            Color: =If(Cible(uti_txtAller.Text, gNav).Ok || Len(RechCle(uti_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.ChaudTexte)
             PaddingLeft: =0
             Visible: |-
               =!IsBlank(Trim(uti_txtAller.Text)) && IsEmpty(colRech)

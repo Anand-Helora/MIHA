@@ -10,7 +10,7 @@ Contrat : B lit SEULEMENT les noms publiés par A dans rounds/T23/A/CONTRAT.md (
   de TLocRisque (Cle, Titre, Oui, Rep, RepNet, N, AConf, Etat, Cellule, Detail, Couv, Annonce), de TLocChamps (Ordre, Champ, Unite, Ren,
   App, Pct, Annonce), de TLocDefaut (Ordre, Code, Famille, Site, Bloc, Nb, Texte, Affiche, Le).
   Services et journal : LocServicesCharger, LocServices, LocServicesRappro, LocServicesSource, gLocIdxEtat ; LocJournalCharger,
-  LocChangements (Local, Champ, Avant, Apres, Motif, Par, Le, Depuis, Securite), LocChangementsTexte, LocSecuDepuis, colLocJourLieux,
+  LocChangements (Local, Champ, Avant, Apres, Motif, Par, Le, Depuis, Securite), LocChangementsTexte, LocSecuDepuis, gLocJourLieux,
   gLocJourEtat ; LocTuile (tuile de Scr_Pole).
 Existant de MIHA employé : gNav, gMsg, gRail, gPal, gSombre, gCharge, BlocsDe, CodeEtage, EtageHumain, NomPole, IcoSvg, IcoMetier,
   MenuMetiers, LargeurTexte (en-tête), Scr_Pole, Scr_Coupe, Scr_Etage. (colSites n'est plus lu : la ville vient de TLoc.Ville, D6.)
@@ -65,7 +65,7 @@ CONTRAT_A = ('LocOuvrir', 'LocRelire', 'LocNonCalc', 'LocGroupe', 'LocSite', 'Lo
              'LocServicesCharger', 'LocServices', 'LocServicesRappro', 'LocServicesSource', 'LocJournalCharger', 'LocChangements',
              'LocChangementsTexte', 'LocSecuDepuis', 'LocTuile')
 CONTRAT_A_NOMMEES = ('LocAvertRisques', 'LocMethode', 'LocRisquesDef')
-CONTRAT_A_VAR = ('gLocEtat', 'gLocErreur', 'gLocLu', 'gLocGarde', 'gLocNav', 'colLocDefauts', 'colLocJourLieux', 'gLocIdxEtat', 'gLocJourEtat')
+CONTRAT_A_VAR = ('gLocEtat', 'gLocErreur', 'gLocLu', 'gLocGarde', 'gLocNav', 'colLocDefauts', 'gLocJourLieux', 'gLocIdxEtat', 'gLocJourEtat')
 NB = '\u00a0'
 # variable de navigation du tableau publiée par A : gLocNav (contrat v2 ; v1 : gLoc, qui existe déjà dans v10, Scr_Local : demande D0).
 # Le code de B écrit « gLoc » ; _nav() le remplace par NAV dans ce que B produit, et seulement là.
@@ -896,10 +896,10 @@ def vue_changements():
     ]
     nonlu = 'gLocJourEtat <> "pret"'
     return [
-        # au groupe : le compte par site et bloc (A : colLocJourLieux, calculé une fois ; M2-P9), les plus chargés d'abord
-        {f'{P}_lblChgH': lbl('=LocChangementsTexte(Coalesce(gLoc.Site, "")) & If(IsBlank(gLoc.Site) && gLocJourEtat = "pret" && !IsEmpty(colLocJourLieux), '
-                             'Char(10) & "Par site et bloc : " & Concat(FirstN(Sort(colLocJourLieux, Nb, SortOrder.Descending), 6), Site & If(IsBlank(Bloc), "", '
-                             '"/" & Bloc) & " " & Nb, ", ") & If(CountRows(colLocJourLieux) > 6, " et " & (CountRows(colLocJourLieux) - 6) & " autres", ""), "")', PX + 18, VY + 4, PW - 36 - 120, 68, 10,
+        # au groupe : le compte par site et bloc (A : gLocJourLieux, calculé une fois ; M2-P9), les plus chargés d'abord
+        {f'{P}_lblChgH': lbl('=LocChangementsTexte(Coalesce(gLoc.Site, "")) & If(IsBlank(gLoc.Site) && gLocJourEtat = "pret" && !IsEmpty(gLocJourLieux), '
+                             'Char(10) & "Par site et bloc : " & Concat(FirstN(Sort(gLocJourLieux, Nb, SortOrder.Descending), 6), Site & If(IsBlank(Bloc), "", '
+                             '"/" & Bloc) & " " & Nb, ", ") & If(CountRows(gLocJourLieux) > 6, " et " & (CountRows(gLocJourLieux) - 6) & " autres", ""), "")', PX + 18, VY + 4, PW - 36 - 120, 68, 10,
                              '=If(gLocJourEtat = "erreur", gPal.Alerte, gPal.Encre)', VerticalAlign='=VerticalAlign.Top', PaddingTop='=0',
                              Live='=Live.Polite', Visible=v)},
     ] + lien('ChgLire', PX + PW - 18 - 110, VY + 4, 110, 22, '=If(gLocJourEtat = "erreur", "Réessayer", "Lire le journal")',

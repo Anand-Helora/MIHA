@@ -831,7 +831,7 @@ Screens:
             FocusedBorderColor: =If(gPal.Sombre, gPal.SurAccent, gPal.Blanc)
             FocusedBorderThickness: =2
             OnSelect: |-
-              =ClearCollect(colUtil, ForAll(Filter(colLocaux, ID in colSel.ID), {ID: ID, Code: Title, NomAvant: Coalesce('Nom local', ""), ServAvant: Coalesce(Service, "")})); Navigate(Scr_Utilisation, ScreenTransition.None)
+              =Set(gUtil, ForAll(Filter(colLocaux, ID in colSel.ID), {ID: ID, Code: Title, NomAvant: Coalesce('Nom local', ""), ServAvant: Coalesce(Service, "")})); Navigate(Scr_Utilisation, ScreenTransition.None)
             AccessibleLabel: |-
               ="Changer l'utilisation des " & CountRows(colSel) & " locaux sélectionnés"
             TabIndex: =0
@@ -1972,8 +1972,7 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =10
-            Color: |-
-              =If(Cible(eta_txtAller.Text, gNav).Ok || Len(RechCle(eta_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.Chaud)
+            Color: =If(Cible(eta_txtAller.Text, gNav).Ok || Len(RechCle(eta_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.ChaudTexte)
             PaddingLeft: =0
             Visible: |-
               =!IsBlank(Trim(eta_txtAller.Text)) && IsEmpty(colRech)

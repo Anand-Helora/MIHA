@@ -108,7 +108,8 @@ W, H = 1366, 768
 
 # ---------------------------------------------------------------- palette (sombre = maquette)
 EXTRA_SOMBRE = {'Survol': '#1B2F32', 'Actif': '#173A3C', 'TraitFort': '#3A5457', 'Ligne': '#1E3134', 'Bouton': '#5E7C7F', 'Discret': '#4A6166'}
-EXTRA_CLAIR = {'Survol': '#EAF1F1', 'Actif': '#E0F1EF', 'TraitFort': '#A9BCBE', 'Ligne': '#E3EAEB', 'Bouton': '#8DA3A6', 'Discret': '#8DA3A6'}
+EXTRA_CLAIR = {'Survol': '#EAF1F1', 'Actif': '#E6F4F3',   # T25 AP-18 : Actif clair #E6F4F3 (accent 4,45 -> 4,60:1)
+               'TraitFort': '#A9BCBE', 'Ligne': '#E3EAEB', 'Bouton': '#8DA3A6', 'Discret': '#8DA3A6'}
 
 
 def urlsvg(svg):

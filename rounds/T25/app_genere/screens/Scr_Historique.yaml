@@ -272,7 +272,7 @@ Screens:
                   Font: |-
                     =Font.'Segoe UI'
                   Size: =13
-                  Color: =If(ThisItem.al, gPal.Chaud, gPal.Encre)
+                  Color: =If(ThisItem.al, gPal.ChaudTexte, gPal.Encre)
                   PaddingLeft: =0
                   FontWeight: =FontWeight.Semibold
                   Wrap: =false
@@ -462,7 +462,7 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =10
-            Color: =gPal.Chaud
+            Color: =gPal.ChaudTexte
             PaddingLeft: =0
             VerticalAlign: =VerticalAlign.Bottom
             Visible: =!IsEmpty(colJournalAttente)
@@ -727,7 +727,7 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =10
-            Color: =gPal.Chaud
+            Color: =gPal.ChaudTexte
             PaddingLeft: =0
             Wrap: =false
             Align: =Align.Right
@@ -1713,8 +1713,7 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =10
-            Color: |-
-              =If(Cible(his_txtAller.Text, gNav).Ok || Len(RechCle(his_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.Chaud)
+            Color: =If(Cible(his_txtAller.Text, gNav).Ok || Len(RechCle(his_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.ChaudTexte)
             PaddingLeft: =0
             Visible: |-
               =!IsBlank(Trim(his_txtAller.Text)) && IsEmpty(colRech)

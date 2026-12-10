@@ -428,7 +428,7 @@ UDF_PLA = [
 COUL_CARTE = {'com': ('#1F5A57', '#BFE3E0')}
 ANNOT_BASSINS = [('BASSIN OUEST', 'Ouest', 168, 400), ('BASSIN EST', 'Est', 586, 262)]   # repères fixes (carte schématique 720 x 430)
 
-FIL = [  # (clé, onglet, définition fixe ; « » = définition calculée dans l'écran, condition sur une ligne de colFil)
+FIL = [  # (clé, onglet, définition fixe ; « » = définition calculée dans l'écran, condition sur une ligne de gFil)
     ('budget', 'Budget à encoder', '', 'IsBlank(Budget)'),
     ('suivi', 'Aucun suivi', 'Aucune date « Suivi budgétaire au » : le projet n\'a encore été repris d\'aucun fichier de contrôle. '
      'Tri : phase du cycle, puis budget décroissant.', 'IsBlank(SuiviAu)'),
@@ -446,10 +446,10 @@ FIL = [  # (clé, onglet, définition fixe ; « » = définition calculée dans 
 ]
 REGLE_FIL = {'depasse': 'A', 'ecart': 'B', 'verifier': 'C', 'sansmontant': 'D'}
 # T22 (lenteur, règle 7) : les lignes de la File sont calculées une fois (règles, ampleurs, motifs, écarts), à l'ouverture de l'écran et
-# après « Relire », dans colFil, déjà dans l'ordre de A (ProjOrdre) ; la galerie et les onglets ne font plus que filtrer et trier
+# après « Relire », dans gFil, déjà dans l'ordre de A (ProjOrdre) ; la galerie et les onglets ne font plus que filtrer et trier
 FIL_CHARGER = 'FilCharger()'
 UDF_FIL = [
-    'FilCharger(): Void = {ClearCollect(colFil, ForAll(ProjOrdre(Filter(colProj, ProjEnCours(Phase))) As p, {Num: p.Num, FM: p.FM, '
+    'FilCharger(): Void = {Set(gFil, ForAll(ProjOrdre(Filter(colProj, ProjEnCours(Phase))) As p, {Num: p.Num, FM: p.FM, '
     'Intitule: p.Intitule, Site: p.Site, Bassin: p.Bassin, Phase: p.Phase, Budget: p.Budget, Estim: p.Estim, Engage: p.Engage, '
     'Facture: p.Facture, Debut: p.Debut, SuiviAu: p.SuiviAu, R: ProjPhaseRang(p.Phase), Fp: ProjFmProvisoire(p.FM), '
     'V: If(IsBlank(p.Estim), 1, 0), X: If(IsBlank(p.Estim), 0, -p.Estim), '
@@ -816,7 +816,7 @@ def scr_planning():
     ch += [{f'{P}_lblPied': lbl('=' + pied, 88, 686, 1090, 34, 10, '=gPal.Encre2', PaddingTop='=0', PaddingBottom='=0',
                                 Visible='=' + V_LIST)}]
     ch += lien(P, 'VoirSans', 1186, 688, 148, 28, '="Afficher la liste"', '=UpdateContext({locPlaVue: "sans", locPlaClo: false, locPlaEch: Blank()})',
-               '="Afficher les projets sans dates"', align='Align.Right', Visible=f'={V_LIST} && !IsEmpty({sans})')
+               '="Afficher la liste : projets sans dates"', align='Align.Right', Visible=f'={V_LIST} && !IsEmpty({sans})')
     leg = [('barre', 'Début → Fin du projet', 88, 150), ('dep', "Fin dépassée : trait jusqu'à aujourd'hui", 278, 256),
            ('nr', 'Début sans fin du projet', 576, 166), ('auj', "Aujourd'hui", 782, 90)]
     for k, t, x, w in leg:
@@ -943,7 +943,7 @@ def scr_atlas():
         {f'{P}_lblCouvT': lbl(f'="Ce que la liste renseigne sur " & With({{n: CountRows({perim()})}}, If(n = 1, "ce projet", "ces " & n & '
                               '" projets"))', DX + 16, 222, 330, 22, 10, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false', **vp)},
     ] + lien(P, 'Pilotage', DX + DW - 16 - 196, 222, 196, 22, '="Montants consolidés : Pilotage"', NAV_PILOTAGE,
-             '="Ouvrir le pilotage par hôpital, avec les montants consolidés"', align='Align.Right', **vp)
+             '="Montants consolidés : Pilotage, par hôpital"', align='Align.Right', **vp)
     for i, (t, cond) in enumerate(COUV):
         x0, y0 = DX + 16 + (i % 2) * 262, 250 + (i // 2) * 30
         n = f'CountRows(Filter({perim()}, {cond}))'
@@ -1018,13 +1018,13 @@ ONG_NC = ('(' + REGLE_NC + ' || Switch(' + ONG + ', ' + ', '.join(f'"{k}", !Proj
 
 
 F_REGLE_FIL = '(IsBlank(gProj.Regle) || Switch(gProj.Regle, "A", RA, "B", RB, "C", RC, "D", RD, false))'
-FB = f'Filter(colFil, {F_SITE} && {F_BASSIN} && {F_PHASE} && {F_REGLE_FIL})'      # lignes de la File du périmètre (colFil)
+FB = f'Filter(gFil, {F_SITE} && {F_BASSIN} && {F_PHASE} && {F_REGLE_FIL})'      # lignes de la File du périmètre (gFil)
 TRI_FIL = {'A': 'écart engagé − budget, du plus fort au plus faible', 'B': 'écart décroissant',
            'C': 'montant en cause, du plus fort au plus faible', 'D': 'n°'}
 
 
 def _aide_file(b):
-    """Définition de l'onglet, calculée (F3, F4, D8) : comptes sur colFil ; titres, règles et seuils des points d'attention de A."""
+    """Définition de l'onglet, calculée (F3, F4, D8) : comptes sur gFil ; titres, règles et seuils des points d'attention de A."""
     # D30, F24 : l'estimation dont le budget est à 0 € (et non vide) n'est pas ici, mais au point C : dit, avec son n°
     budget = (f'With({{n: CountIf({b}, IsBlank(Budget)), e: CountIf({b}, IsBlank(Budget) && !IsBlank(Estim)), z: Filter({b}, !IsBlank(Budget) && '
               'Budget = 0 && !IsBlank(Estim))}, "Budget TVAC non renseigné : " & PlaPluriel(n, "projet", "projets") & " ; les " & e & " qui ont '
@@ -1080,7 +1080,7 @@ def scr_file():
         ch.append({f'{P}_lblCol{i}': lbl(f'="{t}"', x, 230, w, 24, 10, '=gPal.Encre2', Align=f'=Align.{al}', Wrap='=false', PaddingRight='=0',
                                          **vl)})
     ch.append({f'{P}_rectColSep': rect(72, 255, 1278, 1, '=gPal.Trait', **vl)})
-    # T22 (lenteur) : filtre et tri sur colFil, rien n'est recalculé par ligne. Ordres : budget à encoder, estimations d'abord (V, X), puis
+    # T22 (lenteur) : filtre et tri sur gFil, rien n'est recalculé par ligne. Ordres : budget à encoder, estimations d'abord (V, X), puis
     # l'ordre de A (phase, n°) ; points A, B, C : ampleur décroissante puis n° (comme ProjOrdreRegle) ; D : n° ; les autres : l'ordre de A
     # (ProjOrdre), gardé par Filter
     cond = 'Switch(o, ' + ', '.join(f'"{k}", ' + ('If(locFilEcarts, Cmp, RB)' if k == 'ecart' else c) for k, _, _, c in FIL if k != 'tous') + ', true)'

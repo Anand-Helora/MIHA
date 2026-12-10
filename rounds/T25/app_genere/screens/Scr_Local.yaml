@@ -408,7 +408,7 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =10
-            Color: =If(locEdit, gPal.Chaud, gPal.Encre2)
+            Color: =If(locEdit, gPal.ChaudTexte, gPal.Encre2)
             PaddingLeft: =0
             Align: =Align.Right
             Visible: |-
@@ -425,7 +425,7 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =11
-            Color: =gPal.Chaud
+            Color: =gPal.ChaudTexte
             PaddingLeft: =0
             Underline: =true
             Visible: |-
@@ -913,8 +913,7 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =11
-            Color: |-
-              =If(CountIf(colInflAff, Saisi && !Normal) > 0, gPal.Chaud, gPal.Encre2)
+            Color: =If(CountIf(colInflAff, Saisi && !Normal) > 0, gPal.ChaudTexte, gPal.Encre2)
             PaddingLeft: =0
             VerticalAlign: =VerticalAlign.Top
       - loc_imgCInfl:
@@ -1123,7 +1122,7 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =11
-            Color: =If((gJourCle = gCleLocal && gHelCle = gCleLocal) || !IsBlank(gCharge), gPal.Encre2, gPal.Chaud)
+            Color: =If((gJourCle = gCleLocal && gHelCle = gCleLocal) || !IsBlank(gCharge), gPal.Encre2, gPal.ChaudTexte)
             PaddingLeft: =0
             VerticalAlign: =VerticalAlign.Top
       - loc_imgCHist:
@@ -1720,8 +1719,7 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =10
-            Color: |-
-              =If(Cible(loc_txtAller.Text, gNav).Ok || Len(RechCle(loc_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.Chaud)
+            Color: =If(Cible(loc_txtAller.Text, gNav).Ok || Len(RechCle(loc_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.ChaudTexte)
             PaddingLeft: =0
             Visible: |-
               =!IsBlank(Trim(loc_txtAller.Text)) && IsEmpty(colRech)

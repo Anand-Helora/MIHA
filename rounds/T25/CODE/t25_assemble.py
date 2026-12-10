@@ -214,6 +214,14 @@ def passe_ecran(texte: str, selects: set[str], journal: collections.Counter, det
             pv = d.get('Properties', (None, None))[1]
             props = {k: str(v.value).strip() for k, (_, v) in mp(pv).items()}
             fam = typ.split('@')[0]
+            # AP-4 (accord d'Anand, 10/12 « corrige tout ») : texte orange des étiquettes en jeton ChaudTexte (contraste en clair) ;
+            # traits, fonds et marqueurs gardent Chaud
+            if fam == 'Label':
+                ch = {k: re.sub(r'\bgPal\.Chaud\b', 'gPal.ChaudTexte', props[k]) for k in ('Color', 'HoverColor', 'PressedColor')
+                      if k in props and re.search(r'\bgPal\.Chaud\b', props[k])}
+                if ch:
+                    poser(d, kn, ch)
+                    journal['Label : texte orange en ChaudTexte (AP-4)'] += 1
             if props.get('Visible') == '=false' and not gal:
                 # Label caché (déclencheur ou étiquette de calcul) : Studio le compte quand même (taquet manquant, focus non
                 # visible ; vérificateur du 10/12, 9 contrôles) : TabIndex 0 et cadre 2, sans toucher DisplayMode (Select).

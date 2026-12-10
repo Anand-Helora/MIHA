@@ -10,8 +10,10 @@ from miha import (C, fx_str, urlsvg, lbl, img, rect, bouton, emit_screen, statut
 from fx_fr import to_fr
 
 # ---------------------------------------------------------------- palettes : jetons ajoutés
-miha.EXTRA_SOMBRE.update({'SurAccent': '#0E1B1D', 'ChaudSurMarque': '#E39A4B', 'Barre': '#2C8A85'})
-miha.EXTRA_CLAIR.update({'SurAccent': '#0F2A2F', 'ChaudSurMarque': '#E39A4B', 'Barre': '#009E99'})
+# T25 AP-4 : ChaudTexte = orange du texte (sombre identique à Chaud ; clair #A4520B, 5,1:1 au moins sur les fonds clairs)
+miha.EXTRA_SOMBRE.update({'SurAccent': '#0E1B1D', 'ChaudSurMarque': '#E39A4B', 'Barre': '#2C8A85', 'ChaudTexte': '#E39A4B'})
+# T25 AP-2 : SurAccent clair blanc (texte des boutons verts : 2,90:1 -> 5,20:1)
+miha.EXTRA_CLAIR.update({'SurAccent': '#FFFFFF', 'ChaudSurMarque': '#E39A4B', 'Barre': '#009E99', 'ChaudTexte': '#A4520B'})
 miha.VOILES['clair']['Scrim'] = (4, 20, 22, 0.6)
 miha.VOILES['sombre']['Scrim'] = (2, 10, 12, 0.7)
 
@@ -774,7 +776,7 @@ def scr_etage():
                              Align='=Align.Right')},
     ]
     pn = lambda nom, x, w: {f'{P}_rect{nom}': rect(x, 144, w, 608, '=gPal.Surface', BorderColor='=gPal.Trait', BorderThickness='=1')}
-    sel_util = ('=ClearCollect(colUtil, ForAll(Filter(colLocaux, ID in colSel.ID), {ID: ID, Code: Title, NomAvant: Coalesce(\'Nom local\', ""), '
+    sel_util = ('=Set(gUtil, ForAll(Filter(colLocaux, ID in colSel.ID), {ID: ID, Code: Title, NomAvant: Coalesce(\'Nom local\', ""), '
                 'ServAvant: Coalesce(Service, "")})); Navigate(Scr_Utilisation, ScreenTransition.None)')
     ch = [
         {f'{P}_btnSite': bouton(72, 72, f'LargeurTexte({SITE_NOM}, 11, false) + 54', 40, '=Navigate(Scr_Coupe, ScreenTransition.None)', '="Revenir à la coupe de " & ' + SITE_NOM,
@@ -1084,8 +1086,8 @@ def scr_local():
         {f'{P}_imgModifier': img('=IcoSvg(If(locEdit, "annuler", "modifier"), gPal.HxEncre, false)', 1010, 87, 18, 18)},
         {f'{P}_lblModifier': lbl('=If(locEdit, "Annuler", "Modifier")', 1034, 76, 90, 40, 11, '=gPal.Encre')},
         {f'{P}_btnUsage': bouton(1140, 76, 210, 40,
-                                 f"=If(locEdit, Select({P}_btnRelire), ClearCollect(colUtil, With({{l: {LOCAL}}}, {{ID: l.ID, Code: l.Title, NomAvant: Coalesce(l.'Nom local', \"\"), "
-                                 "ServAvant: Coalesce(l.Service, \"\")})); Navigate(Scr_Utilisation, ScreenTransition.None))",
+                                 f"=If(locEdit, Select({P}_btnRelire), Set(gUtil, Table(With({{l: {LOCAL}}}, {{ID: l.ID, Code: l.Title, NomAvant: Coalesce(l.'Nom local', \"\"), "
+                                 "ServAvant: Coalesce(l.Service, \"\")}))); Navigate(Scr_Utilisation, ScreenTransition.None))",
                                  '=If(locEdit, "Relire les changements avant de les écrire", "Changer l\'utilisation : nom et service du local")',
                                  Fill='=gPal.AccentTexte', DisplayMode='=If(IsBlank(gLocalID), DisplayMode.Disabled, DisplayMode.Edit)')},
         {f'{P}_lblUsage': lbl('=If(locEdit, "Relire et enregistrer", "Changer l\'utilisation")', 1140, 76, 210, 40, 11, '=gPal.SurAccent', '=FontWeight.Semibold',
@@ -1275,7 +1277,7 @@ def scr_utilisation():
         {f'{P}_btnRetour': bouton(72, 72, 120, 40, '=Back()', '="Revenir sans écrire"', BorderColor='=gPal.Bouton', BorderThickness='=1')},
         {f'{P}_imgRetour': img('=IcoSvg("retour", gPal.HxAccentTexte, false)', 82, 84, 16, 16)},
         {f'{P}_lblRetour': lbl('="Revenir"', 106, 72, 80, 40, 11, '=gPal.Encre')},
-        {f'{P}_lblTitre': lbl('="Changer l\'utilisation · " & CountRows(colUtil) & " local" & If(CountRows(colUtil) > 1, "aux", "")', 212, 62, 700, 36, 21, '=gPal.Encre',
+        {f'{P}_lblTitre': lbl('="Changer l\'utilisation · " & CountRows(gUtil) & " local" & If(CountRows(gUtil) > 1, "aux", "")', 212, 62, 700, 36, 21, '=gPal.Encre',
                               '=FontWeight.Semibold', Role='=TextRole.Heading1')},
         {f'{P}_lblSous': lbl('="Nom et service, comme le circuit Heloise de V2 : la demande, ses détails et le journal MIHA sont écrits avec les locaux."',
                              212, 98, 900, 22, 11, '=gPal.Encre2')},
@@ -1286,7 +1288,7 @@ def scr_utilisation():
             'Items': '=' + serv_site, 'X': '=240', 'Y': '=140', 'Width': '=300', 'Height': '=36', 'Font': FONT, 'Size': '=11', 'Fill': '=gPal.Champ',
             'Color': '=gPal.ChampTexte', 'BorderColor': '=gPal.Bouton', 'BorderThickness': '=1', 'ChevronBackground': '=gPal.Champ', 'ChevronFill': '=gPal.ChampTexte',
             'AccessibleLabel': '="Service existant sur le site"'})},
-        {f'{P}_btnTous': bouton(552, 140, 160, 36, '=UpdateContext({locServTous: uti_ddTous.Selected.Value})', '="Appliquer ce service à tous les locaux"',
+        {f'{P}_btnTous': bouton(552, 140, 160, 36, '=UpdateContext({locServTous: uti_ddTous.Selected.Value})', '="Appliquer à tous : ce service sur tous les locaux"',
                                 BorderColor='=gPal.Bouton', BorderThickness='=1', DisplayMode='=If(locFait, DisplayMode.Disabled, DisplayMode.Edit)')},
         {f'{P}_lblBtnTous': lbl('="Appliquer à tous"', 552, 140, 160, 36, 11, '=gPal.Encre', Align='=Align.Center')},
         {f'{P}_lblTousNote': lbl('="Services relevés dans les étages déjà lus de ce site. Un nouveau service se tape dans sa ligne."', 724, 140, 600, 36, 10, '=gPal.Encre2')},
@@ -1297,7 +1299,7 @@ def scr_utilisation():
         {f'{P}_lblH3': lbl('="Nouveau nom"', 438, 194, 250, 30, 10, '=gPal.Encre2', '=FontWeight.Semibold')},
         {f'{P}_lblH4': lbl('="Service actuel"', 706, 194, 190, 30, 10, '=gPal.Encre2', '=FontWeight.Semibold')},
         {f'{P}_lblH5': lbl('="Nouveau service"', 902, 194, 250, 30, 10, '=gPal.Encre2', '=FontWeight.Semibold')},
-        {f'{P}_galUtil': C('Gallery@2.15.0', {'Items': '=colUtil', 'X': '=72', 'Y': '=224', 'Width': '=1262', 'Height': '=346', 'TemplateSize': '=52', 'TemplatePadding': '=0',
+        {f'{P}_galUtil': C('Gallery@2.15.0', {'Items': '=gUtil', 'X': '=72', 'Y': '=224', 'Width': '=1262', 'Height': '=346', 'TemplateSize': '=52', 'TemplatePadding': '=0',
                                               'ShowScrollbar': '=true', 'Fill': '=gPal.Transparent', 'BorderThickness': '=0',
                                               'AccessibleLabel': '="Locaux à changer : nom et service, actuel et nouveau"'}, tpl, 'Vertical')},
         # raison, dossier, écriture

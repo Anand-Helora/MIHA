@@ -482,10 +482,10 @@ UDF += [
     'lignes de HEL-ISE des Business Units, « Existe = Non » comprises, et tenu à jour par MIHA seulement : ses m² ne sont pas ceux des '
     'Business Units.");',
     # changements (journal MIHA) : sécurité et existence d'abord, puis du plus récent ; Depuis = après le calcul, pas encore compté
-    'LocChangements(site: Text, bloc: Text): TLocJournaux = With({j: Filter(colLocJournal, (IsBlank(site) || Site = site) && '
+    'LocChangements(site: Text, bloc: Text): TLocJournaux = With({j: Filter(gLocJournal, (IsBlank(site) || Site = site) && '
     '(IsBlank(bloc) || Bloc = bloc))}, Ungroup(Filter(Table({L: Sort(Filter(j, Securite), Le, SortOrder.Descending)}, '
     '{L: Sort(Filter(j, !Securite), Le, SortOrder.Descending)}), !IsEmpty(L)), L));',
-    'LocChangementsTexte(site: Text): Text = Switch(gLocJourEtat, "erreur", gLocJourErreur, "pret", With({j: Filter(colLocJournal, '
+    'LocChangementsTexte(site: Text): Text = Switch(gLocJourEtat, "erreur", gLocJourErreur, "pret", With({j: Filter(gLocJournal, '
     'IsBlank(site) || Site = site)}, With({d: Filter(j, Depuis)}, If(IsEmpty(d), "Aucun changement enregistré par MIHA depuis le calcul", '
     '"Au moins " & LocPluriel(CountRows(d), "changement de champ", "changements de champ") & " enregistrés par MIHA sur " & '
     'LocPluriel(CountRows(Distinct(d, Local)), "local", "locaux") & " depuis le calcul, dont " & CountIf(d, Securite) & " sur la sécurité ou '
@@ -493,7 +493,7 @@ UDF += [
     '"changements de champ") & " au journal" & If(gLocJourPartiel, " (les " & ProjLimiteLignes & " plus récents seulement)", "")) & '
     '". Les modifications faites ailleurs que dans MIHA n\'apparaissent pas ici.")), "Journal des locaux pas encore lu.");',
     # en tête des Risques (M1-R10) : changements de sécurité depuis le calcul ; "" s'il n'y en a pas ou si le journal n'est pas lu
-    'LocSecuDepuis(site: Text): Text = If(gLocJourEtat <> "pret", "", With({m: CountIf(colLocJournal, Depuis && Securite && (IsBlank(site) || '
+    'LocSecuDepuis(site: Text): Text = If(gLocJourEtat <> "pret", "", With({m: CountIf(gLocJournal, Depuis && Securite && (IsBlank(site) || '
     'Site = site))}, If(m = 0, "", "Au moins " & LocPluriel(m, "changement de sécurité ou d\'existence", "changements de sécurité ou '
     'd\'existence") & " depuis le calcul : chiffres à revoir (voir Changements).")));',
     # tuile du choix du pôle (demande D3 de B) : chiffres de la dernière lecture du tableau de bord, rien avant (M2-P10) ; calcul
@@ -523,13 +523,13 @@ JOURNAL = (
     'IfError(ClearCollect(colLocJourSrc, Sort(' + JOUR + ', ID, SortOrder.Descending)); true, Clear(colLocJourSrc); '
     'Set(gLocJourErreur, "Le journal des locaux n\'a pas pu être lu. Détail : " & FirstError.Message); false); '
     'Set(gLocJourPartiel, CountRows(colLocJourSrc) >= ProjLimiteLignes); '
-    'ClearCollect(colLocJournal, ForAll(colLocJourSrc As j, With({m: Match(Coalesce(j.Title, ""), "^(?<s>[^/]+)/(?<b>[^/]+)/(?<e>[^/]+)/")}, '
+    'Set(gLocJournal, ForAll(colLocJourSrc As j, With({m: Match(Coalesce(j.Title, ""), "^(?<s>[^/]+)/(?<b>[^/]+)/(?<e>[^/]+)/")}, '
     "{Local: Coalesce(j.Title, \"\"), Site: Coalesce(m.s, j.Site, \"\"), Bloc: Coalesce(m.b, \"\"), Etage: Coalesce(m.e, \"\"), "
     "Champ: Coalesce(j.Champ, \"\"), Avant: Coalesce(j.Avant, \"\"), Apres: Coalesce(j.Apres, \"\"), Motif: Coalesce(j.Motif, \"\"), "
     "Origine: Coalesce(j.Origine, \"\"), Par: Coalesce(j.'Créé par'.DisplayName, \"\"), Le: j.'Créé', "
     "Depuis: IsBlank(gLocGroupe.CalcMax) || j.'Créé' > gLocGroupe.CalcMax, Securite: Coalesce(j.Champ, \"\") in LocChampsSecurite}))); "
     # regroupement par site et bloc (M2-P9), calculé une fois
-    'ClearCollect(colLocJourLieux, ForAll(GroupBy(colLocJournal, Site, Bloc, G) As g, {Site: g.Site, Bloc: g.Bloc, Nb: CountRows(g.G), '
+    'Set(gLocJourLieux, ForAll(GroupBy(gLocJournal, Site, Bloc, G) As g, {Site: g.Site, Bloc: g.Bloc, Nb: CountRows(g.G), '
     'NbDepuis: CountIf(g.G, Depuis), NbSecu: CountIf(g.G, Securite), Locaux: CountRows(Distinct(g.G, Local)), Dernier: Max(g.G, Le)})); '
     'Clear(colLocJourSrc); Set(gLocJourEtat, If(IsBlank(gLocJourErreur), "pret", "erreur"))};')
 # ouverture de l'écran (D-A3 de C) : relit les BU et le journal si rien n'est prêt ou si la lecture a plus de LocRelireMinutes
@@ -543,9 +543,10 @@ FX_NOMS = tuple(re.match(r'(\w+)\s*:=', t).group(1) for t in TYPES) + \
     tuple(re.match(r'(\w+)\s*=', n).group(1) for n in NOMMEES if not n.startswith('//')) + \
     tuple(re.match(r'(\w+)\(', u).group(1) for u in UDF) + tuple(re.match(r'(\w+)\(', c).group(1) for c in COMPORTEMENT)
 COLLECTIONS = ('colLocSrc', 'colLocBU', 'colLocBloc', 'colLocSite', 'colLocPole', 'colLocDefauts', 'colLocIdxSrc', 'colLocServ', 'colLocIdxEt',
-               'colLocJourSrc', 'colLocJournal', 'colLocJourLieux')
+               'colLocJourSrc')
 GLOBAUX = ('gLocNav', 'gLocEtat', 'gLocErreur', 'gLocLu', 'gLocGroupe', 'gLocGarde', 'gLocMs', 'gLocIdxEtat', 'gLocIdxErreur', 'gLocIdxDates',
-           'gLocJourEtat', 'gLocJourErreur', 'gLocJourPartiel', 'gLocIdxMs')
+           'gLocJourEtat', 'gLocJourErreur', 'gLocJourPartiel', 'gLocIdxMs',
+           'gLocJournal', 'gLocJourLieux')
 CONTRAT_B = ('LocCharger', 'LocOuvrir', 'LocRelire', 'LocGroupe', 'LocPole', 'LocSite', 'LocBloc', 'LocEtage', 'LocPortee', 'LocPoles',
              'LocSitesAvec', 'LocSitesSans', 'LocBlocs', 'LocBlocsSans', 'LocPseudos', 'LocEtages', 'LocACorriger', 'LocBlocsACorriger',
              'LocChantier', 'LocEtagesAvec', 'LocNonCalc', 'LocNb', 'LocM2', 'LocPct', 'LocFraction', 'LocPluriel', 'LocSurface', 'LocSurfaceCouv',

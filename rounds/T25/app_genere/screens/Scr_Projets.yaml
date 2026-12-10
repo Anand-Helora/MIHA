@@ -2133,7 +2133,7 @@ Screens:
             OnSelect: |-
               =Set(gProj, Patch(gProj, {Vue: "file"})); Navigate(Scr_ProjFile, ScreenTransition.None, {locFilOnglet: "budget"})
             AccessibleLabel: |-
-              ="Ouvrir la File de travail, onglet Budget à encoder"
+              ="Voir la file : File de travail, onglet Budget à encoder"
             TabIndex: =0
             Visible: |-
               =gProjEtat = "pret" && IsBlank(locProjet) && IsBlank(gProj.Site) && IsBlank(gProj.Bassin) && IsBlank(gProj.Regle)
@@ -4042,7 +4042,7 @@ Screens:
                   Font: |-
                     =Font.'Segoe UI'
                   Size: =8
-                  Color: =gPal.Chaud
+                  Color: =gPal.ChaudTexte
                   PaddingLeft: =0
                   FontWeight: =FontWeight.Semibold
                   Align: =Align.Center
@@ -5165,7 +5165,7 @@ Screens:
             FocusedBorderThickness: =2
             OnSelect: =ProjExportLire()
             AccessibleLabel: |-
-              ="Relire l'état du dernier export"
+              ="Actualiser : relire l'état du dernier export"
             TabIndex: =0
             Visible: =locExport
       - prj_tmrExport:
@@ -5604,8 +5604,7 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =10
-            Color: |-
-              =If(!IsEmpty(ProjCherche(prj_txtAller.Text)) || Cible(prj_txtAller.Text, gNav).Ok || Len(RechCle(prj_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.Chaud)
+            Color: =If(!IsEmpty(ProjCherche(prj_txtAller.Text)) || Cible(prj_txtAller.Text, gNav).Ok || Len(RechCle(prj_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.ChaudTexte)
             PaddingLeft: =0
             Visible: |-
               =!IsBlank(Trim(prj_txtAller.Text)) && IsEmpty(colRech) && IsEmpty(colProjRech)

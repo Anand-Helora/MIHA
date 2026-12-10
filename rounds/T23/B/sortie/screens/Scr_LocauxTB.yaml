@@ -2937,7 +2937,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =LocChangementsTexte(Coalesce(gLocNav.Site, "")) & If(IsBlank(gLocNav.Site) && gLocJourEtat = "pret" && !IsEmpty(colLocJourLieux), Char(10) & "Par site et bloc : " & Concat(FirstN(Sort(colLocJourLieux, Nb, SortOrder.Descending), 6), Site & If(IsBlank(Bloc), "", "/" & Bloc) & " " & Nb, ", ") & If(CountRows(colLocJourLieux) > 6, " et " & (CountRows(colLocJourLieux) - 6) & " autres", ""), "")
+              =LocChangementsTexte(Coalesce(gLocNav.Site, "")) & If(IsBlank(gLocNav.Site) && gLocJourEtat = "pret" && !IsEmpty(gLocJourLieux), Char(10) & "Par site et bloc : " & Concat(FirstN(Sort(gLocJourLieux, Nb, SortOrder.Descending), 6), Site & If(IsBlank(Bloc), "", "/" & Bloc) & " " & Nb, ", ") & If(CountRows(gLocJourLieux) > 6, " et " & (CountRows(gLocJourLieux) - 6) & " autres", ""), "")
             X: =578
             Y: =318
             Width: =634

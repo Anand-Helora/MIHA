@@ -169,7 +169,7 @@ Screens:
                   Font: |-
                     =Font.'Segoe UI'
                   Size: =21
-                  Color: =If(ThisItem.alerte, gPal.Chaud, gPal.Encre)
+                  Color: =If(ThisItem.alerte, gPal.ChaudTexte, gPal.Encre)
                   PaddingLeft: =0
                   FontWeight: =FontWeight.Semibold
                   Wrap: =false
@@ -647,7 +647,7 @@ Screens:
                   Font: |-
                     =Font.'Segoe UI'
                   Size: =11
-                  Color: =If(!IsBlank(ThisItem.url), gPal.AccentTexte, ThisItem.w, gPal.Chaud, IsBlank(ThisItem.v), gPal.Encre2, gPal.Encre)
+                  Color: =If(!IsBlank(ThisItem.url), gPal.AccentTexte, ThisItem.w, gPal.ChaudTexte, IsBlank(ThisItem.v), gPal.Encre2, gPal.Encre)
                   PaddingLeft: =0
                   Italic: =IsBlank(ThisItem.v)
                   Underline: =!IsBlank(ThisItem.url)
@@ -1348,8 +1348,7 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =10
-            Color: |-
-              =If(Cible(ele_txtAller.Text, gNav).Ok || Len(RechCle(ele_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.Chaud)
+            Color: =If(Cible(ele_txtAller.Text, gNav).Ok || Len(RechCle(ele_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.ChaudTexte)
             PaddingLeft: =0
             Visible: |-
               =!IsBlank(Trim(ele_txtAller.Text)) && IsEmpty(colRech)

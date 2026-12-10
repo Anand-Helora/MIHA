@@ -12,7 +12,7 @@
 - **Lecture en échec** : si des chiffres ont déjà été lus, ils sont **gardés** (`gLocGarde` = true, `gLocEtat` = "erreur",
   `gLocLu` inchangé) ; B les montre estompés avec `LocStatut()`.
 - `TLoc` gagne `Ville` et `NbEtagesAvec` ; `NbEtages` ne compte plus les pseudo-blocs. `TLocJournal` gagne `Depuis`.
-- Nouveaux : `LocChantier`, `LocSecuDepuis`, `LocNonCalc`, `LocCalcAttendu`, `colLocJourLieux`, `gLocMs`, `gLocIdxMs` (T25 : durées et lignes de la lecture de l'index des services, lue par Trace), `gLocJourPartiel`,
+- Nouveaux : `LocChantier`, `LocSecuDepuis`, `LocNonCalc`, `LocCalcAttendu`, `gLocJourLieux`, `gLocMs`, `gLocIdxMs` (T25 : durées et lignes de la lecture de l'index des services, lue par Trace), `gLocJourPartiel`,
   constantes `LocFluxPeriodeHeures`, `LocFluxMargeMinutes`, `LocRelireMinutes`, `LocUnifChamps`. `ESSAI` publié dans `t23_a.py`.
 
 Code : `rounds/T23/A/t23_a.py`, `formules(fx) -> fx` (section « T23 A » ajoutée à la fin d'App.Formulas, en-US) ; `ecran()` rend
@@ -51,8 +51,8 @@ l'écran inchangé, `nouveaux()` = [] ; `ESSAI` (dictionnaire pour l'essai de C)
 | `colLocDefauts` | `TLocDefaut`, défauts calculés + constats datés, **déjà dans l'ordre d'affichage** (sécurité d'abord) | 20 |
 | `colLocServ` | `TLocServ` = `{Site, Service, M2, NbEtages}` (index, étages des BU seulement) | après `LocServicesCharger` |
 | `colLocIdxEt` | `{Site, Etage, M2, DansBU}` : m² de l'index par étage (rapprochement) | idem |
-| `colLocJournal` | `TLocJournal` = `{Local, Site, Bloc, Etage, Champ, Avant, Apres, Motif, Origine, Par, Le, Depuis, Securite}` (`Depuis` = après le calcul, pas encore compté) | après `LocJournalCharger` |
-| `colLocJourLieux` | `{Site, Bloc, Nb, NbDepuis, NbSecu, Locaux, Dernier}` : changements regroupés par site et bloc | idem |
+| `gLocJournal` | `TLocJournal` = `{Local, Site, Bloc, Etage, Champ, Avant, Apres, Motif, Origine, Par, Le, Depuis, Securite}` (`Depuis` = après le calcul, pas encore compté) | après `LocJournalCharger` |
+| `gLocJourLieux` | `{Site, Bloc, Nb, NbDepuis, NbSecu, Locaux, Dernier}` : changements regroupés par site et bloc | idem |
 | `gLocNav` | `TLocNav` = `{Site, Bloc, Vue}`, initialisé par `LocNav0()`. **Les valeurs de `Vue` appartiennent à B** | |
 | `gLocIdxDates` | `{Cree, Modifie}` lues dans l'index | |
 | `colLocSrc`, `colLocIdxSrc`, `colLocJourSrc` | temporaires de lecture, vidées après le calcul | 0 |

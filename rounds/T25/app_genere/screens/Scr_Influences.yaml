@@ -115,8 +115,7 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =11
-            Color: |-
-              =If(CountIf(colInflAff, Saisi && !Normal) > 0, gPal.Chaud, gPal.Encre2)
+            Color: =If(CountIf(colInflAff, Saisi && !Normal) > 0, gPal.ChaudTexte, gPal.Encre2)
             PaddingLeft: =0
             Wrap: =false
       - inf_lblNormales:
@@ -136,7 +135,7 @@ Screens:
             Underline: =true
             Align: =Align.Right
             OnSelect: |-
-              =ClearCollect(colTmpFam, Filter(colInflAff, eRef = 0)); ForAll(colTmpFam As a, With({n: First(Sort(Filter(colRefInfl, CodeFamille = a.Fam && EstValeurNormale.Value = "Oui"), Value(OrdreAffichage)))}, Patch(colInflAff, LookUp(colInflAff, Fam = a.Fam), {eRef: n.ID, eCode: n.CodeComplet, eVal: n.'LibelléCourt', eNormal: true}))); Set(gMsg, CountRows(colTmpFam) & " familles mises à leur valeur normale. À vérifier, car plusieurs valeurs sont normales pour : " & Concat(Filter(Distinct(colRefInfl, CodeFamille), CountIf(colRefInfl, CodeFamille = Value && EstValeurNormale.Value = "Oui") > 1), Value, ", ") & "."); Clear(colTmpFam)
+              =With({fams: Filter(colInflAff, eRef = 0)}, Patch(colInflAff, fams, ForAll(fams As a, With({n: First(Sort(Filter(colRefInfl, CodeFamille = a.Fam && EstValeurNormale.Value = "Oui"), Value(OrdreAffichage)))}, {eRef: n.ID, eCode: n.CodeComplet, eVal: n.'LibelléCourt', eNormal: true}))); Set(gMsg, CountRows(fams) & " familles mises à leur valeur normale. À vérifier, car plusieurs valeurs sont normales pour : " & Concat(Filter(Distinct(colRefInfl, CodeFamille), CountIf(colRefInfl, CodeFamille = Value && EstValeurNormale.Value = "Oui") > 1), Value, ", ") & "."))
             TabIndex: =0
             Visible: |-
               =locEdit && CountIf(colInflAff, eRef = 0) > 0
@@ -154,7 +153,7 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =11
-            Color: =gPal.Chaud
+            Color: =gPal.ChaudTexte
             PaddingLeft: =0
             Underline: =true
             Align: =Align.Right
@@ -365,7 +364,7 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =10
-            Color: =If(locEdit, gPal.Chaud, gPal.Encre2)
+            Color: =If(locEdit, gPal.ChaudTexte, gPal.Encre2)
             PaddingLeft: =0
       - inf_galFam:
           Control: Gallery@2.15.0
@@ -515,8 +514,7 @@ Screens:
                   Font: |-
                     =Font.'Segoe UI'
                   Size: =10
-                  Color: |-
-                    =If(locEdit && ThisItem.eRef <> ThisItem.RefID || If(locEdit, ThisItem.eRef <> 0 && !ThisItem.eNormal, ThisItem.Saisi && !ThisItem.Normal), gPal.Chaud, gPal.Encre2)
+                  Color: =If(locEdit && ThisItem.eRef <> ThisItem.RefID || If(locEdit, ThisItem.eRef <> 0 && !ThisItem.eNormal, ThisItem.Saisi && !ThisItem.Normal), gPal.ChaudTexte, gPal.Encre2)
                   PaddingLeft: =0
                   Align: =Align.Right
                   Wrap: =false
@@ -1369,8 +1367,7 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =10
-            Color: |-
-              =If(Cible(inf_txtAller.Text, gNav).Ok || Len(RechCle(inf_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.Chaud)
+            Color: =If(Cible(inf_txtAller.Text, gNav).Ok || Len(RechCle(inf_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.ChaudTexte)
             PaddingLeft: =0
             Visible: |-
               =!IsBlank(Trim(inf_txtAller.Text)) && IsEmpty(colRech)

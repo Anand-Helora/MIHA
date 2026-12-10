@@ -883,7 +883,7 @@ def services_journal(G, I):
     egal(t('LocSecuDepuis("CHJ")'), 'Au moins 1 changement de sécurité ou d\'existence depuis le calcul : chiffres à revoir (voir Changements).',
          'en tête des Risques (M1-R10)')
     egal(t('LocSecuDepuis("KEN")'), '', 'aucun changement de sécurité à KEN')
-    egal([(x['Site'], x['Bloc'], x['Nb'], x['NbDepuis'], x['NbSecu'], x['Locaux']) for x in M.col('colLocJourLieux')],
+    egal([(x['Site'], x['Bloc'], x['Nb'], x['NbDepuis'], x['NbSecu'], x['Locaux']) for x in M.g('gLocJourLieux')],
          [('CHJ', 'A', 3.0, 2.0, 1.0, 1.0), ('CHJ', 'B', 1.0, 1.0, 0.0, 1.0)], 'changements regroupés par site et bloc (M2-P9)')
     # pannes
     M.idx.panne_lecture = 'Refusé (simulé).'
@@ -891,7 +891,7 @@ def services_journal(G, I):
     M.rt.eval(M.pfx.analyse('LocServicesCharger()'), M.pfx.Ctx(M.rt, comport=True))
     M.rt.eval(M.pfx.analyse('LocJournalCharger()'), M.pfx.Ctx(M.rt, comport=True))
     egal((M.g('gLocIdxEtat'), M.col('colLocServ'), t('LocServicesRappro("CHT").Etat')), ('erreur', [], 'erreur'), 'index illisible')
-    egal((M.g('gLocJourEtat'), M.col('colLocJournal')), ('erreur', []), 'journal illisible')
+    egal((M.g('gLocJourEtat'), M.g('gLocJournal')), ('erreur', []), 'journal illisible')
     doit(t('LocChangementsTexte("")').startswith('Le journal des locaux n\'a pas pu être lu.'), 'journal illisible : message')
     # journal sans date de calcul : lu, tout est « pas encore compté »
     L = fixture()[0]
@@ -899,7 +899,7 @@ def services_journal(G, I):
         x['Totaux calculés le'] = None
     M2 = Monde(G, I, L, journal=journal_simule()).charge()
     M2.rt.eval(M2.pfx.analyse('LocJournalCharger()'), M2.pfx.Ctx(M2.rt, comport=True))
-    egal((M2.g('gLocJourEtat'), M2.jour.lectures, all(x['Depuis'] for x in M2.col('colLocJournal'))), ('pret', 1, True),
+    egal((M2.g('gLocJourEtat'), M2.jour.lectures, all(x['Depuis'] for x in M2.g('gLocJournal'))), ('pret', 1, True),
          'sans date de calcul : journal lu, tout « pas encore compté »')
     # tuile : calcul de la nuit manquant (M1-R13)
     M3 = Monde(G, I, maintenant=datetime(2026, 12, 11, 8, 0)).charge()
