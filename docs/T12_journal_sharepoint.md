@@ -160,3 +160,10 @@ Retour arrière : supprimer les 13 colonnes MIHA_* de la liste BU (aucune autre 
 - Relecture des 382 par REST : aucune valeur restante sur les trois champs ; les trois champs vidés à 08 h 40 sont toujours vides ;
   Hauteur sous plafond 2,7 sur les 382 ; modifications entre 08:48:30Z et 08:50:01Z (09 h 48 - 09 h 50, heure de Bruxelles).
 - Effet sur le tableau de bord : au prochain calcul du flux de nuit.
+
+## 10/12/2026 14 h 42 — Exports MIHA : type du classeur technique (demande d'Anand « corrige tout », 14 h 32)
+- Élément : bibliothèque « Exports MIHA », ID 5, « MIHA_Technique_TotauxBU.xlsx » (classeur de l'Office Script du flux de nuit).
+- Constat : TypeFichier = « Justificatif » (valeur par défaut de la colonne au dépôt), sans projet ; ce n'est pas un justificatif.
+- Fait : TypeFichier « Justificatif » → « Classeur Excel » (ValidateUpdateListItem, ErrorCode 0). Rien d'autre n'est touché ;
+  le flux trouve le classeur par son chemin, pas par son type. Modified 2026-12-09T20:30:41Z → 2026-12-10T13:42:01Z.
+- Retour arrière : remettre TypeFichier = « Justificatif » sur l'ID 5 (ou restaurer la version précédente, versions activées).
