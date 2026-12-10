@@ -20,7 +20,7 @@ Point de départ : `rounds/T19/` (CONSIGNE, A/B/C : PROPOSITION, CONFRONTATION, 
 - Le module Projets (lot 2) est dans l'appli (v10 : `v10/`, générateur `tools/miha_t21.py`). Le style des écrans
   Projets (pilotage par hôpital : liste à gauche, détail à droite) est la référence qu'Anand aime.
 
-## Leçons de Studio de cette nuit (obligatoires dans le code)
+## Leçons de Studio de cette nuit (obligatoires dans le code ; contrôle : `python3 tools/verif_studio.py <écrans.yaml> <App.Formulas.en.pfx>`)
 1. Toute propriété YAML commence par « = » (sinon le collage est refusé, PA1001).
 2. `Ungroup(table, Colonne)` : identificateur, pas de chaîne. `SortByColumns` accepte les chaînes.
 3. Dans une galerie, le rectangle cliquable de la ligne est le **dernier enfant** (au premier plan) ; sinon les étiquettes

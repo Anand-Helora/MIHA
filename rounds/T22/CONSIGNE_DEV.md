@@ -7,7 +7,7 @@ nuit (Tooltip « = », `UniChar(8239)`, `locMsgErr` posé dans OnVisible ; `Ungr
 `tools/miha_t21.py` met `prj_btnTab` au premier plan (`AU_PREMIER_PLAN`). L'arbitre fige ensuite vos fichiers dans
 `rounds/T21/F/` et régénère `v10/`. Essais : `rounds/T21/A/essai_a.py`, `rounds/T21/B/essai_b.py --avec-a` doivent finir OK.
 
-## Leçons de Studio (règles, vérifiées cette nuit)
+## Leçons de Studio (règles, vérifiées cette nuit) — vérifiables par `python3 tools/verif_studio.py v10/screens/Scr_Proj*.yaml v10/App.Formulas.en.pfx`
 1. Toute propriété YAML commence par « = » (collage refusé sinon).
 2. `Ungroup(t, Colonne)` : identificateur, pas de chaîne.
 3. Galerie : le rectangle cliquable de la ligne est le **dernier enfant** ; sinon les étiquettes prennent le clic.

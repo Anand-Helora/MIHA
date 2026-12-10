@@ -146,7 +146,16 @@ def barre_vues(P, actif):
     « Liste lue le … · Relire » de A au bout de la ligne du sous-titre (lue_relire), Paramètres à droite. Pas d'export : seulement au
     pilotage dans ce lot (arbitrage 11)."""
     A = couche_a()
-    ch = A.barre_vues(P, actif) + A.lue_relire(P, relire=LIRE)
+    barre = A.barre_vues(P, actif)
+    # T22 (C13) : la surface de clic du dernier onglet n'est suivie d'aucun libellé, l'émission (miha._premier_plan) ne lui donne donc
+    # pas le survol translucide ; son survol opaque (gPal.Survol) et son appui (gPal.Actif) couvraient « File de travail » actif sous la
+    # souris. Survol et appui translucides (miha.SURVOL, miha.APPUI) sur les quatre surfaces de la barre.
+    for item in barre:
+        for nom, c in item.items():
+            if re.search(r'_btnVue\d$', nom):
+                c['Properties']['HoverFill'] = miha.SURVOL
+                c['Properties']['PressedFill'] = miha.APPUI
+    ch = barre + A.lue_relire(P, relire=LIRE + (f'; {FIL_CHARGER}' if P == 'fil' else ''))
     ch += [{f'{P}_btnParam': bouton(1314, 68, 36, 36, '=Set(gMsg, ""); Navigate(Scr_ProjParam, ScreenTransition.None)',
                                     '="Paramètres du module Projets"', BorderColor='=gPal.Bouton', BorderThickness='=1',
                                     Tooltip='="Paramètres du module"')},
@@ -508,11 +517,14 @@ def ecran(nom, yaml_txt):
 # ====================================================================== Scr_ProjPlanning
 L_AXE, X_AXE, Y_GAL, H_GAL, RH = 574, 751, 284, 400, 36
 COLHOP = 'IsBlank(gProj.Site) && locPlaGrp <> "hop"'
-V_MAIN = f'{PRET} && locPlaVue <> "sans"'
+LISTES = '(locPlaVue in ["sans", "clo"])'                     # vues en liste : sans dates, clôturés (T22)
+V_MAIN = f'{PRET} && !{LISTES}'
 V_LIST = f'{V_MAIN} && !IsEmpty(pla_galLignes.AllItems)'
 V_VIDE = f'{V_MAIN} && IsEmpty(pla_galLignes.AllItems)'
-V_SANS = f'{PRET} && locPlaVue = "sans"'
+V_SANS = f'{PRET} && {LISTES}'
 DEP = 'ThisItem.Dep'                                       # ProjFinDepassee de A (arbitrage 2)
+KO = 'ThisItem.Ko'                                         # ProjDatesKo de A : fin avant le début (T22)
+ALERTE_FIN = f'({DEP} || {KO})'
 FIN_TXT = 'ProjDate(ThisItem.Fin)'
 R0 = 'First(pla_galLignes.AllItems)'
 
@@ -525,10 +537,12 @@ def _base_planning():
            'Fin >= DateAdd(auj, -mc, TimeUnit.Months))')
     k = 'PlaEchCle(p.Debut, p.Fin, auj)'
     rec = ('{Num: p.Num, Intitule: p.Intitule, Site: p.Site, Phase: p.Phase, Debut: p.Debut, Fin: p.Fin, K: %s, H: %s, G: %s, E: 1, N: 0, '
-           'Clo: %s, Dep: %s}')
+           'Clo: %s, Dep: %s, Ko: %s, Kt: %s}')
     g = f'If(locPlaGrp = "hop", {ORDRE_SITE.format(s="p.Site")}, PlaEchGroupe({k}))'
-    return (f'Ungroup(Table({{T: ForAll({datees} As p, {rec % (k, f"PlaEchGroupe({k})", g, "false", "ProjFinDepassee(p)")})}}, '
-            f'{{T: ForAll({clo} As p, {rec % ("99999", "99999", "99999", "true", "false")})}}), T)')
+    # T22 (C12) : quand une des tables réunies est vide (aucun clôturé récent), Studio rend une ligne vide après Ungroup ; elle faisait un
+    # groupe « Fin en T2 2024 · 1 projet » sans ligne (H vide), rangé en dernier. Toute ligne sans clé K est écartée.
+    return (f'Filter(Ungroup(Table({{T: ForAll({datees} As p, {rec % (k, f"PlaEchGroupe({k})", g, "false", "ProjFinDepassee(p)", "ProjDatesKo(p)", "ProjDatesTexte(p)")})}}, '
+            f'{{T: ForAll({clo} As p, {rec % ("99999", "99999", "99999", "true", "false", "false", chr(34) * 2)})}}), T), !IsBlank(K))')
 
 
 ITEMS_PLA = (
@@ -536,33 +550,37 @@ ITEMS_PLA = (
     'With({v: If(IsBlank(locPlaEch), b, Filter(b, H = locPlaEch))}, '
     'With({d0: PlaD0(Min(v, Debut), auj, mh), d1: PlaD1(With({a: Max(v, Fin), c: Max(v, Debut)}, If(IsBlank(a), c, IsBlank(c) || a > c, '
     'a, c)), auj)}, '
-    'ForAll(SortByColumns(Ungroup(Table({T: ForAll(Distinct(v, G) As g, Patch(First(Filter(v, G = g.Value)), {E: 0, '
-    'N: CountRows(Filter(v, G = g.Value))}))}, {T: v}), T), "G", SortOrder.Ascending, "E", SortOrder.Ascending, "K", SortOrder.Ascending, '
+    'ForAll(SortByColumns(Filter(Ungroup(Table({T: ForAll(Distinct(v, G) As g, Patch(First(Filter(v, G = g.Value)), {E: 0, '
+    'N: CountRows(Filter(v, G = g.Value))}))}, {T: v}), T), !IsBlank(K)), "G", SortOrder.Ascending, "E", SortOrder.Ascending, "K", SortOrder.Ascending, '
     '"Fin", SortOrder.Ascending, "Debut", SortOrder.Ascending, "Num", SortOrder.Ascending) As r, Patch(r, {D0: d0, D1: d1, Auj: auj}))))))')
 
 ITEMS_TUILES = (
     f'=With({{auj: Today(), mc: {MC}}}, With({{b: ForAll({perim(extra="!IsBlank(Debut)")} As p, {{K: PlaEchGroupe(PlaEchCle(p.Debut, p.Fin, auj))}})}}, '
-    'SortByColumns(Ungroup(Table('
-    '{T: ForAll(Distinct(b, K) As k, {K: k.Value, O: k.Value, N: CountRows(Filter(b, K = k.Value)), S: 0, D: 0})}, '
+    'SortByColumns(Filter(Ungroup(Table('
+    '{T: ForAll(Table({K: 1}, {K: 10}, {K: 11}, {K: 12}, {K: 13}, {K: 99998}) As k, {K: k.K, O: k.K, N: CountRows(Filter(b, K = k.K)), '
+    'S: 0, D: 0})}, '
     f'{{T: Table({{K: 999999, O: 99998.5, N: CountRows({perim(extra="IsBlank(Debut)")}), S: 0, D: 0}})}}, '
     f'{{T: Filter(Table({{K: 99999, O: 99999, N: If(IsBlank(mc), Blank(), CountRows(Filter({CLO_TOUS}, !IsBlank(Fin) && '
     f'Fin >= DateAdd(auj, -mc, TimeUnit.Months)))), S: CountRows({CLO_TOUS}), D: CountRows(Filter({CLO_TOUS}, !IsBlank(Fin)))}}), {SANS_FILTRE_CLO})}}'
-    '), T), "O", SortOrder.Ascending)))')
+    '), T), !IsBlank(K)), "O", SortOrder.Ascending)))')
 
 
 def _tuiles(P):
-    sel = 'If(ThisItem.K = 999999, locPlaVue = "sans", locPlaVue <> "sans" && locPlaEch = ThisItem.K)'
+    sel = 'If(ThisItem.K = 999999, locPlaVue = "sans", ThisItem.K = 99999, locPlaVue = "clo", !' + LISTES + ' && locPlaEch = ThisItem.K)'
     ntxt = 'If(IsBlank(ThisItem.N), "n. c.", "" & ThisItem.N)'
     # D17 : « à vérifier » sous la fin dépassée ; « non dessinés » (D21) ; clôturés : « 53 clôturés, 1 daté » (plus jamais lu comme un taux)
     sous = ('Switch(ThisItem.K, 1, "à vérifier", 999999, "non dessinés", 99999, If(IsBlank(ThisItem.N) && !IsBlank(gProjParamErreur), "paramètres non lus", IsBlank(ThisItem.N), "réglage illisible", ThisItem.S = 0, '
             '"aucun clôturé", PlaPluriel(ThisItem.S, "clôturé", "clôturés") & ", " & PlaPluriel(ThisItem.D, "daté", "datés")), "")')
+    # « Sans dates » et « Clôturés depuis peu » ouvrent la liste correspondante (clôturés : tous ceux du périmètre, T22 : BIM 8)
     onsel = ('=If(ThisItem.K = 999999, UpdateContext({locPlaVue: If(locPlaVue = "sans", "", "sans"), locPlaEch: Blank()}), '
+             'ThisItem.K = 99999, UpdateContext({locPlaVue: If(locPlaVue = "clo", "", "clo"), locPlaEch: Blank()}), '
              'UpdateContext({locPlaVue: "", locPlaEch: If(locPlaEch = ThisItem.K, Blank(), ThisItem.K)}))')
     w = 'Parent.TemplateWidth'
     tpl = [
         {f'{P}_btnTuile': bouton(0, 0, f'{w} - 1', 56, onsel, f'=PlaEchCourt(ThisItem.K, Today()) & ", " & Substitute({ntxt}, "n. c.", '
                                  f'"non calculé") & " " & {sous} & If({sel}, '
-                                 '", filtre actif : cliquer pour le retirer", ", cliquer pour n\'afficher que cette case")',
+                                 '", filtre actif : cliquer pour le retirer", ThisItem.K >= 99999, ", cliquer pour afficher la liste", '
+                                 '", cliquer pour n\'afficher que cette case")',
                                  Tooltip='=If(IsBlank(ThisItem.N), PlaEchLib(ThisItem.K, Today()) & " : non calculé", "")',
                                  Fill=f'=If({sel}, gPal.Actif, gPal.Transparent)')},
         {f'{P}_rectTuileSep': rect(f'{w} - 1', 10, 1, 36, '=gPal.Trait')},
@@ -592,9 +610,10 @@ def _lignes(P):
     hop = {'Visible': f'=ThisItem.E = 1 && {COLHOP}'}
     ligne = '=ThisItem.E = 1'
     label = ('="Projet " & ThisItem.Num & ", " & ThisItem.Intitule & ", " & ' + NOM_SITE + ' & ", phase " & ThisItem.Phase & '
-             '", fin du projet " & ' + FIN_TXT + ' & If(' + DEP + ', ", dépassée, date à vérifier", "") & ". Ouvrir la vue projet, onglet Dates et suivi"')
+             '", fin du projet " & ' + FIN_TXT + ' & If(' + DEP + ', ", dépassée, date à vérifier", "") & If(' + KO + ', ", dates à vérifier : " & '
+             'ThisItem.Kt, "") & ". Ouvrir la vue projet, onglet Dates et suivi"')
     tip = ('=ThisItem.Num & " " & ThisItem.Intitule & " · Début du projet " & ProjDate(ThisItem.Debut) & " · Fin du projet " & '
-           + FIN_TXT + ' & " · phase actuelle " & ThisItem.Phase')
+           + FIN_TXT + ' & " · phase actuelle " & ThisItem.Phase & If(' + KO + ', " · dates à vérifier : " & ThisItem.Kt, "")')
     return [
         {f'{P}_btnLigne': bouton(0, 0, 1262, RH, nav_projet('"dates"', 'planning'), label, Tooltip=tip, Visible=ligne)},
         {f'{P}_rectGroupeSep': rect(0, 0, 1262, 1, '=gPal.Trait', Visible='=ThisItem.E = 0')},
@@ -609,11 +628,12 @@ def _lignes(P):
         {f'{P}_lblHopital': lbl('=' + NOM_SITE, 319, 0, 104, RH, 10, '=gPal.Encre2', Wrap='=false', **hop)},
     ] + crans(P, 'Cran', 427, 14, clo='ThisItem.Clo', Visible=ligne) + [
         {f'{P}_lblPhase': lbl('=ThisItem.Phase', 468, 0, 104, RH, 10, '=gPal.Encre', Wrap='=false', Visible=ligne)},
-        {f'{P}_imgFin': img('=IcoSvg("alerte", gPal.HxDanger, false)', 578, 11, 14, 14, Visible=f'=ThisItem.E = 1 && {DEP}')},
-        {f'{P}_lblFin': lbl('=' + FIN_TXT, f'If({DEP}, 596, 578)', 0, 96, RH, 'If(IsBlank(ThisItem.Fin), 9, 10)',
-                            f'=If({DEP}, gPal.Danger, IsBlank(ThisItem.Fin), gPal.Encre2, gPal.Encre)',
-                            f'=If({DEP}, FontWeight.Semibold, FontWeight.Normal)', Italic='=IsBlank(ThisItem.Fin)', Wrap='=false', Visible=ligne)},
-        {f'{P}_imgLigne': img(f'=PlaSvgLigne(ThisItem.Debut, ThisItem.Fin, ThisItem.D0, ThisItem.D1, {L_AXE}, ThisItem.Auj, {DEP}, '
+        {f'{P}_imgFin': img('=IcoSvg("alerte", gPal.HxDanger, false)', 578, 11, 14, 14, Visible=f'=ThisItem.E = 1 && {ALERTE_FIN}')},
+        {f'{P}_lblFin': lbl('=' + FIN_TXT, f'If({ALERTE_FIN}, 596, 578)', 0, 96, RH, 'If(IsBlank(ThisItem.Fin), 9, 10)',
+                            f'=If({ALERTE_FIN}, gPal.Danger, IsBlank(ThisItem.Fin), gPal.Encre2, gPal.Encre)',
+                            f'=If({ALERTE_FIN}, FontWeight.Semibold, FontWeight.Normal)', Italic='=IsBlank(ThisItem.Fin)', Wrap='=false', Visible=ligne,
+                            Tooltip=f'=If({KO}, "Dates à vérifier : " & ThisItem.Kt, "")')},
+        {f'{P}_imgLigne': img(f'=PlaSvgLigne(ThisItem.Debut, ThisItem.Fin, ThisItem.D0, ThisItem.D1, {L_AXE}, ThisItem.Auj, {ALERTE_FIN}, '
                               'ThisItem.K >= 10 && ThisItem.K < 99998 && locPlaGrp <> "hop", gPal.HxBarre, gPal.HxEncre, gPal.HxDanger, '
                               'gPal.HxSelection)', X_AXE - 72, 0, L_AXE, RH, Visible=ligne, ImagePosition='=ImagePosition.Fill')},
     ]

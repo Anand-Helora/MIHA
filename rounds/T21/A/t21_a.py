@@ -193,17 +193,21 @@ UDF = [
     'ProjRegleOk(lettre: Text): Boolean = Switch(lettre, "A", !IsBlank(ProjSeuil("Projets.SeuilEngage")), "B", !IsBlank(ProjSeuil("Projets.SeuilEstimation")), '
     '"C", LookUp(colParam, Cle = "Projets.FactureSupEngage", Valeur) in ["Oui", "Non"], "D", true, false);',
     # --- points d'attention A à D (rounds/T18/C/gen_classeur.py, regles) ; Budget à 0 € avec estimation : règle fixe (Anand)
+    # T22 (remarque commune 1) : dates incohérentes = Fin avant le Début ; règle fixe, comptée au point C ; B la montre au planning et dans la file
+    'ProjDatesKo(p: TProj): Boolean = !IsBlank(p.Debut) && !IsBlank(p.Fin) && p.Fin < p.Debut;',
+    'ProjDatesTexte(p: TProj): Text = If(ProjDatesKo(p), "fin " & Text(p.Fin, "dd/mm/yyyy") & " avant le début " & Text(p.Debut, "dd/mm/yyyy"), "");',
     'ProjRegle(lettre: Text, p: TProj): Boolean = Switch(lettre, '
     '"A", With({s: ProjSeuil("Projets.SeuilEngage")}, !IsBlank(s) && !IsBlank(p.Budget) && !IsBlank(p.Engage) && p.Budget > 0 && p.Engage > p.Budget * (1 + s)), '
     '"B", With({s: ProjSeuil("Projets.SeuilEstimation")}, !IsBlank(s) && !IsBlank(p.Budget) && !IsBlank(p.Estim) && p.Budget > 0 && p.Estim > p.Budget * (1 + s)), '
-    '"C", (!IsBlank(p.Budget) && p.Budget = 0 && !IsBlank(p.Estim)) || (ProjOui("Projets.FactureSupEngage") && !IsBlank(p.Engage) && !IsBlank(p.Facture) && p.Facture > p.Engage), '
+    '"C", (!IsBlank(p.Budget) && p.Budget = 0 && !IsBlank(p.Estim)) || (ProjOui("Projets.FactureSupEngage") && !IsBlank(p.Engage) && !IsBlank(p.Facture) && p.Facture > p.Engage) || '
+    'ProjDatesKo(p), '
     '"D", p.Phase = "Exécution" && IsBlank(p.Budget) && IsBlank(p.Estim) && IsBlank(p.Engage) && IsBlank(p.Facture), false);',
     'ProjSignaux(p: TProj): Text = Concat(Filter(ProjRegles, ProjRegle(Lettre, p)), Lettre, " ");',
     'ProjRegleTitre(lettre: Text): Text = Coalesce(LookUp(ProjRegles, Lettre = lettre, Titre), lettre);',
     'ProjRegleTexte(lettre: Text): Text = Switch(lettre, '
     '"A", "engagé > budget + " & ProjPctSeuil(ProjSeuil("Projets.SeuilEngage")) & ", seuil réglable", '
     '"B", "estimation revue > budget + " & ProjPctSeuil(ProjSeuil("Projets.SeuilEstimation")) & ", seuil réglable", '
-    '"C", "budget à 0 € avec une estimation" & If(ProjOui("Projets.FactureSupEngage"), ", ou facturé > engagé", ""), '
+    '"C", "budget à 0 € avec une estimation" & If(ProjOui("Projets.FactureSupEngage"), ", ou facturé > engagé", "") & ", ou fin avant le début", '
     '"D", "aucun des quatre montants renseigné", "");',
     # lettres des points d'attention non calculables (réglage illisible) : à dire partout où les lettres s'affichent (R2 de B)
     'ProjRegleNc(): Text = Concat(Filter(ProjRegles, !ProjRegleOk(Lettre)), Lettre, " ");',
@@ -216,10 +220,17 @@ UDF = [
     '"B", "estimation " & ProjEur(p.Estim) & " pour " & ProjEur(p.Budget) & " de budget", '
     '"C", Concat(Filter(Table({t: "budget à 0 € avec une estimation de " & ProjEur(p.Estim), k: !IsBlank(p.Budget) && p.Budget = 0 && !IsBlank(p.Estim)}, '
     '{t: "facturé " & ProjEur(p.Facture) & " > engagé " & ProjEur(p.Engage), k: ProjOui("Projets.FactureSupEngage") && !IsBlank(p.Engage) && '
-    '!IsBlank(p.Facture) && p.Facture > p.Engage}), k), t, " ; "), '
+    '!IsBlank(p.Facture) && p.Facture > p.Engage}, {t: ProjDatesTexte(p), k: ProjDatesKo(p)}), k), t, " ; "), '
     '"D", If(IsBlank(p.SuiviAu), "aucun suivi budgétaire", "suivi budgétaire au " & Text(p.SuiviAu, "dd/mm/yyyy")), ""));',
     'ProjFinDepassee(p: TProj): Boolean = !IsBlank(p.Fin) && p.Fin < Today() && ProjEnCours(p.Phase);',
     'ProjFmProvisoire(fm: Text): Boolean = IsBlank(fm) || StartsWith(fm, "XX");',
+    # T22 (remarque commune 2) : « Aller à » des écrans Projets cherche d'abord les projets : n° avec ou sans zéros (« 151 », « TEST »), N° FM complet
+    # ou partiel sans « / », « - » ni espace (4 caractères au moins), mots de l'intitulé (sans accents ni majuscules) ; projets en cours d'abord
+    'ProjCherche(q: Text): TProjs = With({c: Lower(Trim(q))}, With({n: If(IsMatch(c, "\\d{1,6}"), Right("000000" & c, 6), c), '
+    'f: Substitute(Substitute(Substitute(c, "/", ""), "-", ""), " ", ""), w: Filter(ForAll(Split(SansAccent(c), " "), {m: Trim(Value)}), Len(m) >= 2)}, '
+    'If(Len(c) < 2 && !IsMatch(c, "\\d"), Filter(colProj, false), Sort(Filter(colProj, Lower(Num) = n || '
+    '(Len(f) >= 4 && IsMatch(f, "[0-9a-z]+") && !IsBlank(FM) && f in Lower(Substitute(Substitute(Substitute(FM, "/", ""), "-", ""), " ", ""))) || '
+    '(!IsEmpty(w) && CountRows(Filter(w, !(m in SansAccent(Intitule)))) = 0)), If(Lower(Num) = n, 0, ProjEnCours(Phase), 1, 2)))));',
     # --- ordre de lecture d'une liste : phase du cycle (arbitrage 4), budget décroissant, budgets vides, puis n° ; clé texte exacte
     #     (une clé numérique perdait le n° au-delà de 15 chiffres significatifs : R3 de B)
     'ProjOrdre(t: TProjs): TProjs = Sort(t, Text(ProjPhaseRang(Phase), "0") & If(IsBlank(Budget), "1000000000000", '
@@ -276,12 +287,19 @@ UDF = [
     'ProjEtatSaisie(s: Text, typ: Text): Text = With({t: Trim(s)}, If(IsBlank(t), "inchange", Lower(t) = "vide", "vide", '
     'If(typ = "date", !IsBlank(ProjLitDate(t)), !IsBlank(ProjLitMontant(t))), "ok", "illisible"));',
     'ProjBrut(v: Number): Text = If(IsBlank(v), "", Nb(v));',
+    'ProjEurExact(v: Number): Text = If(IsBlank(v), "non renseigné", Round(v, 0) = Round(v, 2), ProjEur(v), If(v < 0, "−", "") & '
+    'Substitute(Substitute(Substitute(Text(Round(Abs(v), 2), "#,##0.00", "en-US"), ",", "_"), ".", ","), "_", Char(160)) & Char(160) & "€");',
+    # T22 (remarque commune 3) : ce qui est faux dans une case, dit en clair (jamais « illisible » seul) ; "" si la case est vide, « vide » ou juste
+    'ProjErreurSaisie(s: Text, typ: Text): Text = With({t: Trim(s)}, If(IsBlank(t) || Lower(t) = "vide", "", typ = "date", '
+    'If(!IsBlank(ProjLitDate(t)), "", IsMatch(t, "\\d{1,2}/\\d{1,2}/\\d{4}"), "le " & t & " n\'existe pas", "date attendue jj/mm/aaaa"), '
+    '!IsBlank(ProjLitMontant(t)), "", StartsWith(t, "-") || StartsWith(t, "−"), "montant négatif refusé", '
+    '"montant attendu en euros, par exemple 1 167 650 ou 1167650,50"));',
     'ProjBrutDate(d: Date): Text = If(IsBlank(d), "", Text(d, "yyyy-mm-dd"));',
     'ProjBrutSaisie(s: Text, typ: Text): Text = With({t: Trim(s)}, If(IsBlank(t) || Lower(t) = "vide", "", typ = "date", ProjBrutDate(ProjLitDate(t)), '
     'ProjBrut(ProjLitMontant(t))));',
     # --- valeur du journal (texte brut : « 1167650 », « 2026-12-08 ») -> affichage ; ce qui n'est pas brut s'affiche tel quel
     'ProjValJournal(champ: Text, v: Text): Text = If(IsBlank(v), "non renseigné", champ in ["Budget TVAC", "Estimation revue TVAC", "Engagé réel TVAC", "Facturé TVAC"] '
-    '&& IsMatch(v, "-?\\d+(\\.\\d+)?"), ProjEur(Value(v, "en-US")), IsMatch(v, "\\d{4}-\\d{2}-\\d{2}"), Mid(v, 9, 2) & "/" & Mid(v, 6, 2) & "/" & Left(v, 4), v);',
+    '&& IsMatch(v, "-?\\d+(\\.\\d+)?"), ProjEurExact(Value(v, "en-US")), IsMatch(v, "\\d{4}-\\d{2}-\\d{2}"), Mid(v, 9, 2) & "/" & Mid(v, 6, 2) & "/" & Left(v, 4), v);',
 ]
 
 # ---------------------------------------------------------------------- lectures (fonctions de comportement)

@@ -108,3 +108,6 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
   groupe vide au planning, messages de saisie, centimes au journal, sous-titre du pilotage, lenteurs, protection du journal
   et des seuils (Anand). T22 table ronde 1 lancée (A, B) ; T23 (tableau de bord Locaux) : avis M1 et M2 en cours, en
   parallèle (consigne `rounds/T23/CONSIGNE.md`, données BU `rounds/T23/data/bu_par_bloc.txt`).
+- 04 h 00 : T23 avis métier livrés (`rounds/T23/X/AVIS_M1_3.md`, `AVIS_M2_3.md`) ; équipes A (calcul), B (écran
+  Scr_LocauxTB), C (intégration + essai) lancées pour le tour 3. Questions pour Anand relevées par M1/M2 (origine des
+  réponses de CON, blocs NA/TOUS, BU manquante CHJ/PKG/S-2, blocs de Kennedy sans local, recalcul de l'index par le flux).
