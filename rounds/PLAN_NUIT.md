@@ -212,3 +212,19 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
   de 50 ; le bandeau d'App.OnError, lui, n'est pas plafonné et n'est jamais apparu.
 - Constat SharePoint (lecture REST) : « Exports MIHA » ID 5 « MIHA_Technique_TotauxBU.xlsx » a le type « Justificatif »
   sans projet ; il n'apparaît dans aucun projet. Non modifié.
+
+## 10/12/2026 14 h 32 - … — « corrige tout » (Anand), puis « oui » (essais d'écriture et composant)
+- Fait dans le générateur (commit aec59c5 ; tous les essais OK) :
+  - AP-2 SurAccent clair #FFFFFF ; AP-4 jeton ChaudTexte (clair #A4520B, sombre #E39A4B) pour le texte orange des étiquettes
+    (passe finale : Color, HoverColor, PressedColor ; traits et fonds gardent Chaud) ; AP-18 Actif clair #E6F4F3 ;
+  - AP-19 : 6 noms accessibles commencent par le texte affiché ;
+  - 6 collections « jamais mises à jour » en variables de table : gFil, gLocJournal, gLocJourLieux, gUtil, gInflFrais, gBordT ;
+  - bordereau (gBordL) construit d'un bloc et « valeurs normales » en un seul Patch de collection : plus d'écriture dans ForAll.
+- Exports MIHA ID 5 (classeur technique) : type « Justificatif » -> « Classeur Excel » (journal SharePoint).
+- Essais Studio de Patch groupé sur « MIHA - Journal des locaux » (journal SharePoint) : écriture partielle, retour en erreur
+  globale, ordre non garanti -> les 6 écritures SharePoint ligne par ligne restent (suivi exact des lignes à rejouer).
+- Essai conteneur (dialogue de Scr_Coupe) : Studio compte les contrôles des conteneurs -> « trop de contrôles » non résolu ainsi.
+- Essai composant : Studio refuse le collage d'une définition de composant (« utiliser Insérer › Personnalisé »).
+- Oui/Non vides (SP-1 B, écrire Blank()) : demande une fiche test dans HEL-ISE ; « fiches test : plus tard » (questionnaire).
+- Collage dans Studio : App.Formulas, Bordereau, Coupe, Elements, Etage, Historique, Influences faits et enregistrés ;
+  Studio très lent (10 à 15 min par écran, page figée par moments).
