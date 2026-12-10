@@ -118,3 +118,9 @@ Retour arrière : supprimer les 13 colonnes MIHA_* de la liste BU (aucune autre 
 - 10/12 01 h 40 : bibliothèque « Exports MIHA », colonne interne `DescriptionDoc` : nom affiché « Description » →
   « Description du justificatif » (deux colonnes s'affichaient « Description » ; Power Apps refusait la référence).
   Retour arrière : renommer l'affichage en « Description ».
+
+## 10/12/2026 03 h 21 — projet de test pour les essais de nuit (T22)
+- « Liste des projets » : **création** de l'élément ID 281 — Title « TEST », Description « TEST MIHA – essai de nuit, à
+  supprimer », Statut « Faisabilité », Site CHJ (1), Nature de ligne « Projet », Projet Par « MIHA essai de nuit ». Aucun
+  montant. Sert aux essais d'encodage des personas (écran Mise à jour) ; sera mis à la corbeille avec ses lignes de journal
+  à la fin des essais (entrée de clôture ci-dessous).
