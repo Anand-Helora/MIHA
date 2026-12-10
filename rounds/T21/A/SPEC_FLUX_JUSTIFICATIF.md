@@ -1,10 +1,13 @@
 # Spécification du flux de dépôt `MIHA_Projets_Justificatif` (T21, table A)
 
-10 décembre 2026, tour 1. **Ce flux n'existe pas.** Une appli canevas n'écrit pas directement un fichier dans une bibliothèque
+10 décembre 2026, tour 2. **Ce flux n'existe pas.** Une appli canevas n'écrit pas directement un fichier dans une bibliothèque
 de documents : il faut un flux. Ce lot ne contient donc aucun contrôle de dépôt. Le bouton « Déposer un justificatif » de la vue
-projet ouvre `Scr_ProjMaj` en mode dépôt. Ce mode dit honnêtement que le flux n'est pas installé, explique ce qui se passera, et
-ne propose aucune fausse zone de dépôt. Le formulaire de mise à jour rappelle « justificatif demandé, jamais exigé ».
-L'enregistrement des montants ne dépend jamais d'un justificatif.
+projet ouvre `Scr_ProjMaj` en mode dépôt. Ce mode dit honnêtement « Le dépôt de fichiers depuis MIHA n'est pas encore disponible.
+Rien n'a été déposé. » (D13 : le mot « flux » n'est pas montré à l'écran), explique ce qui se passera, et ne propose aucune fausse
+zone de dépôt. Le formulaire de mise à jour rappelle « justificatif demandé, jamais exigé ». L'enregistrement des montants ne dépend
+jamais d'un justificatif.
+
+Changements du tour 2 : F11 (« Déposé par » recommandé ; mises à jour de montants sans justificatif comptées au pilotage), D13 (textes).
 
 Sources : `rounds/T18/A/PROPOSITION.md` §8, `rounds/T18/A/CONFRONTATION.md` §3 (n° 1 et 2) et §4.3,
 `rounds/T18/C/SCHEMA_SHAREPOINT.md` §1 (bibliothèque « Exports MIHA », colonnes, droits, niveau « MIHA - Déposer »).
@@ -64,9 +67,11 @@ Sans compte de service, le flux ne se construit pas avec une connexion personnel
 7. **Étendue « Intercepter »** : si l'étape 5 échoue après l'étape 4, supprimer le fichier créé (aucun fichier sans
    propriétés). Répondre `statut` = « erreur » et `message` = la raison (taille, type, projet, autre).
 
-Remarque pour l'audit : le déposant n'a pas de colonne à lui. Il est écrit au début de Description, parce que « Créé par » sera le
-compte de service. Une colonne « Déposé par » (Texte) dans la bibliothèque serait plus propre. C'est une question pour Anand
-(PROPOSITION.md) ; ce document ne l'invente pas.
+Remarque pour l'audit (F11) : le déposant n'a pas de colonne à lui. Il est écrit au début de Description, parce que « Créé par »
+sera le compte de service ; mais Description reste modifiable par le groupe Suivi budgétaire (Collaboration sur `Justificatifs`).
+**Recommandé** (expert finance, F11) : une colonne « Déposé par » (Texte), écrite par le flux seul (à l'étape 5, valeur
+`x-ms-user-name (x-ms-user-email)`), non modifiable par le groupe Suivi budgétaire. Sa création est une décision d'Anand (question 2
+de PROPOSITION.md) ; ce document ne l'invente pas dans le schéma.
 
 ## 5. Ce que MIHA lit (déjà en place, ce lot)
 
@@ -78,11 +83,14 @@ compte de service. Une colonne « Déposé par » (Texte) dans la bibliothèque 
   mise à jour », description), lien qui ouvre le fichier ; liste vide expliquée ; lecture impossible signalée.
 - Journal : en tête de chaque bloc « Mise à jour du … », le nom du justificatif dont la colonne « Mise à jour » est égale à celle
   du bloc, ou « sans justificatif ».
+- Pilotage, pied du panneau (F11, tour 2) : « mises à jour de montants sans justificatif : n sur m » (blocs « Mise à jour » d'un
+  champ montant, réels, sans fichier de même « Mise à jour » dans `colProjJustif`) ; rien de bloquant.
 
 ## 6. À coller dans MIHA quand le flux existera (l'arbitre)
 
 1. Studio > Power Automate > ajouter `MIHA_Projets_Justificatif`.
-2. `Scr_ProjMaj`, mode dépôt (`locMajMode = "depot"`) : remplacer le cadre « Le flux de dépôt n'est pas encore installé »
+2. `Scr_ProjMaj`, mode dépôt (`locMajMode = "depot"`) : remplacer le cadre « Le dépôt de fichiers depuis MIHA n'est pas encore
+   disponible »
    (`pmj_rectDeZone`, `pmj_imgDeZone`, `pmj_lblDeZone`) par :
    - un contrôle « Pièces jointes » ou « Ajouter un fichier » (`pmj_attJustif`), à la place de `pmj_rectDeZone` (560 × 96) ;
    - « Rattacher à » : « ce projet » (par défaut) ou une de ses mises à jour, choisie dans

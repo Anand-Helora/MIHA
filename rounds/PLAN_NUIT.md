@@ -64,3 +64,6 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
   15 remarques), AVIS_DIRECTION_1 (21 remarques). Essai Studio : types et fonctions Void acceptés ; limite de lignes 2000 ;
   enregistrement automatique actif. **Enregistré 00 h 35.**
 - 00 h 50 : `rounds/T21/X/ARBITRAGE_1.md` (15 décisions) ; tour 2 lancé (A et B reprennent leur contexte).
+- 01 h 00 : écart BU expliqué (lecture seule de HEL-ISE, 57 626 lignes) : les données ont changé après 20 h — 1 420 lignes
+  CON modifiées et 382 créées après 20 h (passage CHM → CON). Aujourd'hui : 10 421 locaux Existe = Oui (= 10 419 avec BU
+  + les 2 sans BU), RF 451 (30 : 387, 60 : 58, 90 : 1, 120 : 5). Le flux de nuit est juste ; mes chiffres de 20 h 08 sont périmés.

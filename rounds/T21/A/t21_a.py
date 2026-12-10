@@ -1,4 +1,10 @@
-"""MIHA, T21, table A : module Projets, lot 2 « Pilotage, vue projet, mise à jour, export ».
+"""MIHA, T21, table A, version 2 (tour 2) : module Projets, lot 2 « Pilotage, vue projet, mise à jour, export ».
+
+Version 2 : arbitrage rounds/T21/X/ARBITRAGE_1.md appliqué (barre de vues et ProjSites uniques pour A et B, « non renseigné »
+partout, HEL · hors bassin, aucun seuil en dur, panneau Groupe dans l'ordre points d'attention / montants / phases, point ouvert
+avec le montant de sa règle, bases des taux, écart net décomposé, fraîcheur du suivi partagée, export honnête, vue projet qui dit
+son origine, date du fichier requise, ProjLimiteLignes = 2000) ; remarques des experts (F*, D*) et de la revue de B (R*) traitées
+comme le dit PROPOSITION.md.
 
 Appliqué après rounds/T20/F/t20.py (chaîne de tools/miha_t20.py), avant le module de la table B. Expose :
   formules(en) -> en          couche de données et de calcul du module (contrat commun de rounds/T21/CONSIGNE.md) : types TProj et
@@ -11,7 +17,8 @@ Appliqué après rounds/T20/F/t20.py (chaîne de tools/miha_t20.py), avant le mo
                               vue projet (Journal, Justificatifs, Dates et suivi), mise à jour (encodeur), dépôt de justificatif et
                               export (honnêtes : aucun flux n'existe), états lecture, erreur, lecture seule.
   barre_vues(P, active)       barre « Pilotage · Atlas · Planning · File de travail » dessinée à l'identique sur chaque écran du module
-                              (fonction partagée avec la table B).
+                              (fonction partagée avec la table B, arbitrage 2) ; lue_relire(P) : « Liste lue le … · Relire » au même
+                              endroit sur les quatre écrans (D10).
 Écritures (seulement ici, seulement dans Scr_Projets) : Patch de « Liste des projets » (champs mis à jour) et une ligne de
 « Journal des modifications des projets » par champ changé, même « Mise à jour » aaaammjj-hhmmss-nnn, après relecture de
 « Modifié » (conflit), sous IfError, si DataSourceInfo donne le droit de modifier la liste et de créer dans le journal.
@@ -54,7 +61,7 @@ SP = {
     'x_nom': "'{FilenameWithExtension}'", 'x_lien': "'{Link}'", 'x_dossier': "'{IsFolder}'", 'x_type': "'Type de fichier'",
     'x_maj': "'Mise à jour'", 'x_date': "'Date du document'",
     'e_etape': "'Étape'", 'e_controle': "'Contrôle'", 'e_par': "'Lancé par'", 'e_email': "'Adresse du lanceur'", 'e_nb': "'Projets exportés'",
-    'e_suivi': "'Suivi budgétaire au'",
+    'e_suivi': "'Suivi budgétaire au'", 'e_lues': "'Données lues le'",
 }
 
 
@@ -70,7 +77,8 @@ def R(modele, **kw):
 # Hôpitaux : noms de rounds/T18/C/gen_classeur.py (SITES), villes de rounds/T17/data/projets_actifs.json, bassins de rounds/T21/CONSIGNE.md.
 SITES = [('CHJ', 'Jolimont', 'La Louvière', 'Est'), ('CHL', 'Lobbes', 'Lobbes', 'Est'), ('CHN', 'Nivelles', 'Nivelles', 'Est'),
          ('CHT', 'Tubize', 'Tubize', 'Est'), ('KEN', 'Kennedy', 'Mons', 'Ouest'), ('CON', 'Constantinople', 'Mons', 'Ouest'),
-         ('CHW', 'Warquignies', 'Boussu', 'Ouest'), ('LNI', 'Labo de Nimy', 'Nimy', 'Ouest'), ('HEL', 'Groupe HELORA', '', '')]
+         ('CHW', 'Warquignies', 'Boussu', 'Ouest'), ('LNI', 'Labo de Nimy', 'Nimy', 'Ouest'), ('HEL', 'HEL · hors bassin', '', '')]
+# HEL : libellé de l'arbitrage 5 (« Groupe HELORA » n'est jamais le nom de l'entité ; le total s'appelle « Total HELORA »).
 PHASES = ['Faisabilité', 'Programmation', 'Projet', 'Exécution']          # ordre du cycle = crans 1 à 4 ; Clôturé = 5 (crans pleins)
 STATUTS = ['Idée', 'Faisabilité', 'Programmation', 'Projet', 'Exécution', 'Clôturé', 'Annulé', 'Suspendu']   # relevé T17 (colonne Statut)
 NATURES = [  # rounds/T18/A/PROPOSITION.md §7, rounds/T18/C/SCHEMA_SHAREPOINT.md §4 (6 valeurs, ordre de la colonne Choix)
@@ -104,11 +112,13 @@ def _tables():
         'ProjStatuts = Table(\n  ' + ',\n  '.join('{Ordre: %d, Value: %s}' % (i + 1, fx_str(s)) for i, s in enumerate(STATUTS)) + '\n);',
         'ProjNatures = Table(\n  ' + ',\n  '.join('{Ordre: %d, Nom: %s, Aide: %s}' % (i + 1, fx_str(n), fx_str(a)) for i, (n, a) in enumerate(NATURES)) + '\n);',
         'ProjRegles = Table(\n  ' + ',\n  '.join('{Lettre: %s, Titre: %s}' % (fx_str(l), fx_str(t)) for l, t in REGLES) + '\n);',
-        # lignes du tableau des hôpitaux (ordre fixe de T17 : une ligne ne saute jamais sous le doigt)
+        # lignes du tableau des hôpitaux (ordre fixe de T17 : une ligne ne saute jamais sous le doigt) ; Retrait : hôpital d'un bassin
+        # (liste des hôpitaux du planning et de la file : même ordre, même retrait, D16 / F15)
         'ProjTableau = Table(\n  ' + ',\n  '.join(
-            '{Type: %s, Code: %s, Nom: %s}' % (fx_str(t), fx_str(c), fx_str(n)) for t, c, n in
-            [('bassin', 'Est', 'Bassin Est')] + [('site', c, n) for c, n, v, b in SITES if b == 'Est'] + [('bassin', 'Ouest', 'Bassin Ouest')]
-            + [('site', c, n) for c, n, v, b in SITES if b == 'Ouest'] + [('site', 'HEL', 'Groupe HELORA'), ('total', '', 'Total HELORA')]) + '\n);',
+            '{Type: %s, Code: %s, Nom: %s, Retrait: %s}' % (fx_str(t), fx_str(c), fx_str(n), 'true' if r else 'false') for t, c, n, r in
+            [('bassin', 'Est', 'Bassin Est', False)] + [('site', c, n, True) for c, n, v, b in SITES if b == 'Est'] + [('bassin', 'Ouest', 'Bassin Ouest', False)]
+            + [('site', c, n, True) for c, n, v, b in SITES if b == 'Ouest'] + [('site', c, n, False) for c, n, v, b in SITES if not b]
+            + [('total', '', 'Total HELORA', False)]) + '\n);',
     ]
 
 
@@ -119,18 +129,18 @@ UDF = [
     'TProj := Type({ID: Number, Num: Text, FM: Text, Intitule: Text, Phase: Text, Site: Text, Bassin: Text, Budget: Number, Estim: Number, '
     'Engage: Number, Facture: Number, Debut: Date, Fin: Date, SuiviAu: Date, Source: Text, Le: DateTime});',
     'TProjs := Type([TProj]);',
-    'ProjLimiteLignes = 500;',
+    'ProjLimiteLignes = 2000;',                 # limite de lignes de données de l'appli relevée dans Studio (CONSIGNE, 10/12 00 h 20)
     # --- phases, sites
     'ProjPhaseRang(phase: Text): Number = Coalesce(LookUp(ProjPhases, Nom = phase, Rang), 0);',
     'ProjCrans(phase: Text): Number = Min(4, ProjPhaseRang(phase));',
     'ProjEnCours(phase: Text): Boolean = ProjPhaseRang(phase) >= 1 && ProjPhaseRang(phase) <= 4;',
-    'ProjCransTexte(phase: Text): Text = If(ProjCrans(phase) = 0, "Statut " & Coalesce(phase, "vide"), "Phase " & phase & ", " & ProjCrans(phase) & " sur 4");',
+    'ProjCransTexte(phase: Text): Text = If(ProjCrans(phase) = 0, "Statut " & Coalesce(phase, "non renseigné"), "Phase " & phase & ", " & ProjCrans(phase) & " sur 4");',
     'ProjCransSvg(phase: Text, allume: Text, eteint: Text): Text = "data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns=\'http://www.w3.org/2000/svg\' '
     'width=\'37\' height=\'8\' viewBox=\'0 0 37 8\'>" & Concat(Sequence(4), "<rect x=\'" & (Value - 1) * 10 & "\' y=\'0\' width=\'7\' height=\'8\' fill=\'" & '
     'If(Value <= ProjCrans(phase), allume, eteint) & "\'/>") & "</svg>");',
     'ProjBassin(site: Text): Text = Coalesce(LookUp(ProjSites, Code = site, Bassin), "");',
     'ProjSiteNom(site: Text): Text = Coalesce(LookUp(ProjSites, Code = site, Nom), site);',
-    'ProjSiteSous(site: Text): Text = With({s: LookUp(ProjSites, Code = site)}, If(IsBlank(s), site, s.Code & " · " & If(IsBlank(s.Ville), "hors bassin", s.Ville)));',
+    'ProjSiteSous(site: Text): Text = With({s: LookUp(ProjSites, Code = site)}, If(IsBlank(s), site, IsBlank(s.Ville), "entité du groupe", s.Code & " · " & s.Ville));',
     'ProjJourDe(d: DateTime): Date = If(IsBlank(d), Blank(), Date(Year(d), Month(d), Day(d)));',
     # --- affichage : vide = « non renseigné », jamais 0 € ; montants entiers en €, espaces insécables
     'ProjEur(v: Number): Text = If(v < 0, "−", "") & Substitute(Text(Round(Abs(v), 0), "#,##0", "en-US"), ",", Char(160)) & Char(160) & "€";',
@@ -139,9 +149,13 @@ UDF = [
     'Substitute(Text(Round(a / 1000000, 2), "0.00", "en-US"), ".", ",") & Char(160) & "M€", a >= 1000, '
     'Substitute(Text(Round(a / 1000, 0), "#,##0", "en-US"), ",", Char(160)) & Char(160) & "k€", Text(Round(a, 0), "0", "en-US") & Char(160) & "€")));',
     'ProjSigne(v: Number): Text = If(IsBlank(v), "non calculable", If(v > 0, "+", "") & ProjCourt(v));',
-    'ProjPct(x: Number): Text = If(IsBlank(x), "non calculable", Substitute(Text(Round(x * 100, 1), "0.0", "en-US"), ".", ",") & Char(160) & "%");',
+    'ProjEurSigne(v: Number): Text = If(IsBlank(v), "non calculable", If(v > 0, "+", "") & ProjEur(v));',
+    # pourcentage : une décimale, séparateur de milliers insécable, vrai signe moins (F13) : « 12,3 % », « +12 345,6 % », « −12,3 % »
+    'ProjPct(x: Number): Text = If(IsBlank(x), "non calculable", If(x < 0, "−", "") & Substitute(Substitute(Text(Round(Abs(x) * 100, 1), "#,##0.0", "en-US"), '
+    '",", Char(160)), ".", ",") & Char(160) & "%");',
+    'ProjPctSigne(x: Number): Text = If(IsBlank(x), "non calculable", If(x > 0, "+", "") & ProjPct(x));',
     'ProjPctSeuil(x: Number): Text = If(IsBlank(x), "illisible", NbFr(Round(x * 100, 1)) & Char(160) & "%");',
-    'ProjCouv(n: Number, total: Number): Text = n & "/" & total & If(n > 1, " renseignés", " renseigné");',
+    'ProjCouv(n: Number, total: Number): Text = If(total = 0, "aucun projet", n & "/" & total & If(n > 1, " renseignés", " renseigné"));',
     'ProjDate(d: Date): Text = If(IsBlank(d), "non renseignée", Text(d, "dd/mm/yyyy"));',
     # --- R1 à R3 (T17 ARBITRAGE §4) : somme des seuls renseignés avec n ; écart et taux sur les projets comparables (deux montants, budget > 0)
     f'ProjNb(t: TProjs, champ: Text): Number = CountIf(t, !IsBlank({VAL}));',
@@ -150,6 +164,18 @@ UDF = [
     'ProjNbComp(t: TProjs, champ: Text): Number = CountRows(ProjComp(t, champ));',
     f'ProjTaux(t: TProjs, champ: Text): Number = With({{c: ProjComp(t, champ)}}, If(IsEmpty(c), Blank(), Sum(c, {VAL}) / Sum(c, Budget)));',
     'ProjEcart(t: TProjs): Number = With({c: ProjComp(t, "Estim")}, If(IsEmpty(c), Blank(), Sum(c, Estim - Budget)));',
+    # --- bases des taux (F2) et écart net décomposé (F3) : mêmes projets comparables que ProjTaux et ProjEcart
+    'ProjBase(t: TProjs, champ: Text): Number = With({c: ProjComp(t, champ)}, If(IsEmpty(c), Blank(), Sum(c, Budget)));',
+    f'ProjSommeComp(t: TProjs, champ: Text): Number = With({{c: ProjComp(t, champ)}}, If(IsEmpty(c), Blank(), Sum(c, {VAL})));',
+    'ProjBaseTexte(t: TProjs, champ: Text): Text = With({n: ProjNbComp(t, champ)}, If(n = 0, "aucun projet n\'a ce montant et un budget", '
+    'ProjCourt(ProjSommeComp(t, champ)) & Switch(champ, "Engage", " engagés", "Facture", " facturés", " estimés") & " sur " & ProjCourt(ProjBase(t, champ)) & '
+    '" de budget, " & n & If(n > 1, " projets qui ont les deux", " projet qui a les deux")));',
+    'ProjNbHausse(t: TProjs): Number = CountIf(ProjComp(t, "Estim"), Estim > Budget);',
+    'ProjHausse(t: TProjs): Number = With({c: ProjComp(t, "Estim")}, If(IsEmpty(c), Blank(), With({h: Filter(c, Estim > Budget)}, If(IsEmpty(h), 0, Sum(h, Estim - Budget)))));',
+    'ProjNbBaisse(t: TProjs): Number = CountIf(ProjComp(t, "Estim"), Estim < Budget);',
+    'ProjBaisse(t: TProjs): Number = With({c: ProjComp(t, "Estim")}, If(IsEmpty(c), Blank(), With({h: Filter(c, Estim < Budget)}, If(IsEmpty(h), 0, Sum(h, Estim - Budget)))));',
+    # estimations sans budget comparable (budget vide ou à 0 €) : comparées à rien, donc hors de l'écart (F3)
+    'ProjEstimHors(t: TProjs): TProjs = Filter(t, !IsBlank(Estim) && (IsBlank(Budget) || Budget = 0));',
     # --- seuils (« MIHA - Paramètres », colParam) : lus comme Scr_ProjParam les affiche (Value en-US, point décimal) et recoupés par
     #     ParamNombre ; illisible, ambigu (« 10 % » : 0,1 ou 10 ?) ou hors limites = vide : règle « non calculée », jamais une valeur supposée
     'ProjSeuil(cle: Text): Number = With({r: LookUp(colParam, Cle = cle)}, With({v: Trim(r.Valeur)}, With({n: IfError(Value(v, "en-US"), Blank())}, '
@@ -170,15 +196,52 @@ UDF = [
     '"B", "estimation revue > budget + " & ProjPctSeuil(ProjSeuil("Projets.SeuilEstimation")) & ", seuil réglable", '
     '"C", "budget à 0 € avec une estimation" & If(ProjOui("Projets.FactureSupEngage"), ", ou facturé > engagé", ""), '
     '"D", "aucun des quatre montants renseigné", "");',
+    # lettres des points d'attention non calculables (réglage illisible) : à dire partout où les lettres s'affichent (R2 de B)
+    'ProjRegleNc(): Text = Concat(Filter(ProjRegles, !ProjRegleOk(Lettre)), Lettre, " ");',
+    # --- ampleur et motif d'un projet pour un point d'attention (F4, D4) : même source pour la liste du pilotage et la file de B
+    'ProjAmpleur(lettre: Text, p: TProj): Number = Switch(lettre, "A", p.Engage - p.Budget, "B", p.Estim - p.Budget, '
+    '"C", Max(If(!IsBlank(p.Budget) && p.Budget = 0 && !IsBlank(p.Estim), p.Estim, 0), '
+    'If(!IsBlank(p.Engage) && !IsBlank(p.Facture) && p.Facture > p.Engage, p.Facture - p.Engage, 0)), Blank());',
+    'ProjRegleMotif(lettre: Text, p: TProj): Text = If(!ProjRegle(lettre, p), "", Switch(lettre, '
+    '"A", "engagé " & ProjEur(p.Engage) & " pour " & ProjEur(p.Budget) & " de budget", '
+    '"B", "estimation " & ProjEur(p.Estim) & " pour " & ProjEur(p.Budget) & " de budget", '
+    '"C", Concat(Filter(Table({t: "budget à 0 € avec une estimation de " & ProjEur(p.Estim), k: !IsBlank(p.Budget) && p.Budget = 0 && !IsBlank(p.Estim)}, '
+    '{t: "facturé " & ProjEur(p.Facture) & " > engagé " & ProjEur(p.Engage), k: ProjOui("Projets.FactureSupEngage") && !IsBlank(p.Engage) && '
+    '!IsBlank(p.Facture) && p.Facture > p.Engage}), k), t, " ; "), '
+    '"D", If(IsBlank(p.SuiviAu), "aucun suivi budgétaire", "suivi budgétaire au " & Text(p.SuiviAu, "dd/mm/yyyy")), ""));',
     'ProjFinDepassee(p: TProj): Boolean = !IsBlank(p.Fin) && p.Fin < Today() && ProjEnCours(p.Phase);',
     'ProjFmProvisoire(fm: Text): Boolean = IsBlank(fm) || StartsWith(fm, "XX");',
-    # --- ordre de lecture d'une liste : phase du cycle, budget décroissant, puis budgets vides par n° (une clé numérique, tri déterministe)
-    'ProjOrdre(t: TProjs): TProjs = Sort(t, ProjPhaseRang(Phase) * 1000000000000 + If(IsBlank(Budget), 500000000000, 100000000000 - Budget) '
-    '+ IfError(Value(Num), 0) / 1000000);',
+    # --- ordre de lecture d'une liste : phase du cycle (arbitrage 4), budget décroissant, budgets vides, puis n° ; clé texte exacte
+    #     (une clé numérique perdait le n° au-delà de 15 chiffres significatifs : R3 de B)
+    'ProjOrdre(t: TProjs): TProjs = Sort(t, Text(ProjPhaseRang(Phase), "0") & If(IsBlank(Budget), "1000000000000", '
+    '"0" & Text(100000000000 - Budget, "000000000000")) & Num);',
+    # --- ordre d'un point d'attention : ampleur décroissante, puis n° (D : aucun montant, par n°)
+    'ProjOrdreRegle(t: TProjs, lettre: Text): TProjs = Sort(t, If(IsBlank(ProjAmpleur(lettre, ThisRecord)), "9999999999999", '
+    'Text(1000000000000 - Round(ProjAmpleur(lettre, ThisRecord), 0), "0000000000000")) & Num);',
     'ProjRangDans(t: TProjs, num: Text): Number = LookUp(ForAll(Sequence(CountRows(t)), {i: Value, n: Index(t, Value).Num}), n = num, i);',
-    # --- portée, libellés
-    'ProjPorteeNom(site: Text, bassin: Text, regle: Text): Text = If(!IsBlank(site), ProjSiteNom(site), !IsBlank(bassin), "Bassin " & bassin, '
-    '!IsBlank(regle), regle & " · " & ProjRegleTitre(regle), "Groupe HELORA");',
+    # --- portée, libellés (« Groupe HELORA » n'est plus employé : « Total HELORA », arbitrage 5)
+    'ProjPorteeNom(site: Text, bassin: Text, regle: Text): Text = If(!IsBlank(regle) && IsBlank(site) && IsBlank(bassin), "Point d\'attention " & regle & '
+    '" · " & ProjRegleTitre(regle), If(!IsBlank(site), ProjSiteNom(site), !IsBlank(bassin), "Bassin " & bassin, "Total HELORA") & '
+    'If(IsBlank(regle), "", " · point d\'attention " & regle));',
+    # --- fraîcheur (arbitrage 10 et 14, D11, F5) : même phrase sur les quatre écrans ; la date vient de la colonne « Suivi budgétaire au »,
+    #     la dernière mise à jour faite dans MIHA vient du journal (lignes réelles)
+    'ProjSuiviTexte(t: TProjs): Text = With({s: Filter(t, !IsBlank(SuiviAu))}, If(IsEmpty(s), "aucun suivi budgétaire daté", '
+    'With({m: Max(s, SuiviAu)}, With({a: CountIf(s, SuiviAu = m)}, "suivi budgétaire au " & Text(m, "dd/mm/yyyy") & " pour " & a & '
+    'If(a > 1, " projets", " projet") & If(CountRows(s) > a, ", plus ancien pour " & (CountRows(s) - a), "") & '
+    'If(CountRows(t) > CountRows(s), ", aucun pour " & (CountRows(t) - CountRows(s)), "")))));',
+    'ProjMajTexte(): Text = If(!IsBlank(gProjJournalErreur), "journal des modifications illisible", With({r: Filter(colProjJournal, !Fictif)}, '
+    'If(IsEmpty(r), "aucune mise à jour dans MIHA", "dernière mise à jour dans MIHA le " & Text(Max(r, Le), "dd/mm/yyyy"))));',
+    'ProjFraicheur(t: TProjs): Text = ProjSuiviTexte(t) & " · " & ProjMajTexte();',
+    'ProjFraicheurAide(): Text = "Dates lues dans la colonne « Suivi budgétaire au » de la Liste des projets ; dernière mise à jour faite dans MIHA lue '
+    'dans le Journal des modifications des projets (lignes réelles)." & If(gProjJournalPartiel, " Journal lu en partie (" & ProjLimiteLignes & '
+    '" dernières lignes).", "");',
+    # --- rapprochement liste / journal (F7) : champs dont la valeur de la liste diffère du dernier changement journalisé (lignes réelles)
+    'ProjHorsJournal(p: TProj): Text = With({j: Filter(colProjJournal, ProjetId = p.ID && !Fictif)}, If(IsEmpty(j), "", Concat(Filter(ForAll(Table('
+    '{c: "Budget TVAC", v: ProjBrut(p.Budget)}, {c: "Estimation revue TVAC", v: ProjBrut(p.Estim)}, {c: "Engagé réel TVAC", v: ProjBrut(p.Engage)}, '
+    '{c: "Facturé TVAC", v: ProjBrut(p.Facture)}, {c: "Début", v: ProjBrutDate(p.Debut)}, {c: "Fin", v: ProjBrutDate(p.Fin)}, {c: "Statut", v: p.Phase}) As x, '
+    '{c: x.c, v: x.v, d: First(Sort(Filter(j, Champ = x.c), ID, SortOrder.Descending))}), !IsBlank(d) && d.Apres <> v), c, ", ")));',
+    'ProjNbHorsJournal(): Number = CountIf(ForAll(Distinct(Filter(colProjJournal, !Fictif), ProjetId) As i, '
+    'With({p: LookUp(colProj, ID = i.Value)}, If(IsBlank(p), "", ProjHorsJournal(p)))), !IsBlank(Value));',
     # --- saisie de la mise à jour : montant « 1 167 650 » ou « 1167650,50 » ; date jj/mm/aaaa ; « vide » efface ; illisible = vide + erreur
     'ProjLitMontant(s: Text): Number = With({t: Substitute(Substitute(Substitute(Substitute(Trim(s), " ", ""), Char(160), ""), Char(8239), ""), "€", "")}, '
     'If(IsMatch(t, "\\d+([.,]\\d{1,2})?"), Value(Substitute(t, ",", "."), "en-US"), Blank()));',
@@ -192,7 +255,7 @@ UDF = [
     'ProjBrutSaisie(s: Text, typ: Text): Text = With({t: Trim(s)}, If(IsBlank(t) || Lower(t) = "vide", "", typ = "date", ProjBrutDate(ProjLitDate(t)), '
     'ProjBrut(ProjLitMontant(t))));',
     # --- valeur du journal (texte brut : « 1167650 », « 2026-12-08 ») -> affichage ; ce qui n'est pas brut s'affiche tel quel
-    'ProjValJournal(champ: Text, v: Text): Text = If(IsBlank(v), "vide", champ in ["Budget TVAC", "Estimation revue TVAC", "Engagé réel TVAC", "Facturé TVAC"] '
+    'ProjValJournal(champ: Text, v: Text): Text = If(IsBlank(v), "non renseigné", champ in ["Budget TVAC", "Estimation revue TVAC", "Engagé réel TVAC", "Facturé TVAC"] '
     '&& IsMatch(v, "-?\\d+(\\.\\d+)?"), ProjEur(Value(v, "en-US")), IsMatch(v, "\\d{4}-\\d{2}-\\d{2}"), Mid(v, 9, 2) & "/" & Mid(v, 6, 2) & "/" & Left(v, 4), v);',
 ]
 
@@ -230,16 +293,19 @@ CHARGER = R(
     'Clear(colProjXSrc); Set(gProjJustifErreur, FirstError.Message); false); '
     'IfError(‹param›; Set(gProjParamErreur, ""); true, Clear(colParamSrc); Clear(colParam); Set(gProjParamErreur, FirstError.Message); false); '
     'Set(gProjDroit, IfError(DataSourceInfo(‹LP›, DataSourceInfo.EditPermission), false) && IfError(DataSourceInfo(‹LJ›, DataSourceInfo.CreatePermission), false)); '
-    'Set(gProjLu, Now()); Set(gProjEtat, If(IsBlank(gProjErreur), "pret", "erreur")); Set(gCharge, ""))};',
+    # journal non protégé (F1) : ce compte peut modifier ou supprimer des lignes du journal (MIHA ne fait que créer)
+    'Set(gProjJournalLibre, IfError(DataSourceInfo(‹LJ›, DataSourceInfo.EditPermission), false) || IfError(DataSourceInfo(‹LJ›, DataSourceInfo.DeletePermission), false)); '
+    'If(IsBlank(gProjErreur), Set(gProjLu, Now())); Set(gProjEtat, If(IsBlank(gProjErreur), "pret", "erreur")); Set(gCharge, ""))};',
     g0=GPROJ0, limite=LIMITE, prec=PREC, jrec=JREC, xrec=XREC, param=PARAM_LIRE)
 # vue d'un projet : son journal et ses justificatifs relus en entier (filtres délégables sur la recherche Projet), quoi qu'ait lu le chargement
 OUVRIR = R(
     'ProjOuvrir(idSp: Number): Void = {Set(gProjVueErreur, ""); '
-    'IfError(ClearCollect(colProjJSrc, Filter(‹LJ›, Projet.Id = idSp)); RemoveIf(colProjJournal, ProjetId = idSp); '
-    'Collect(colProjJournal, ForAll(colProjJSrc As j, ‹jrec›)); Clear(colProjJSrc); true, '
+    # construit d'abord, remplace ensuite (R4 de B) : une ligne illisible ne vide jamais le journal affiché
+    'IfError(ClearCollect(colProjJSrc, Filter(‹LJ›, Projet.Id = idSp)); With({n: ForAll(colProjJSrc As j, ‹jrec›)}, RemoveIf(colProjJournal, ProjetId = idSp); '
+    'Collect(colProjJournal, n)); Clear(colProjJSrc); true, '
     'Clear(colProjJSrc); Set(gProjVueErreur, "Journal de ce projet non relu (" & FirstError.Message & ") : affichage de la lecture de " & Text(gProjLu, "hh:mm") & "."); false); '
-    'IfError(ClearCollect(colProjXSrc, Filter(‹BX›, Projet.Id = idSp)); RemoveIf(colProjJustif, ProjetId = idSp); '
-    'Collect(colProjJustif, ForAll(Filter(colProjXSrc, !‹x_dossier› && ‹x_type›.Value = "Justificatif") As x, ‹xrec›)); Clear(colProjXSrc); true, '
+    'IfError(ClearCollect(colProjXSrc, Filter(‹BX›, Projet.Id = idSp)); With({n: ForAll(Filter(colProjXSrc, !‹x_dossier› && ‹x_type›.Value = "Justificatif") As x, ‹xrec›)}, '
+    'RemoveIf(colProjJustif, ProjetId = idSp); Collect(colProjJustif, n)); Clear(colProjXSrc); true, '
     'Clear(colProjXSrc); Set(gProjVueErreur, gProjVueErreur & " Justificatifs non relus (" & FirstError.Message & ")."); false)};',
     jrec=JREC, xrec=XREC)
 # dernier export lancé par l'utilisateur (« Journal des exports », colonne indexée « Adresse du lanceur ») ; aucun flux n'est appelé
@@ -247,15 +313,20 @@ EXPORT_LIRE = R(
     'ProjExportLire(): Void = {IfError(Set(gProjExport, With({e: First(Sort(Filter(‹LE›, ‹e_email› = User().Email), ID, SortOrder.Descending))}, '
     'If(IsBlank(e), Blank(), {ID: e.ID, Statut: Coalesce(e.Statut.Value, ""), Etape: Coalesce(e.‹e_etape›, ""), Classeur: Coalesce(e.Classeur, ""), '
     'PDF: Coalesce(e.PDF, ""), Controle: Coalesce(e.‹e_controle›, ""), Message: Coalesce(e.Message, ""), Par: Coalesce(e.‹e_par›, ""), Le: e.‹cree›, '
-    'Nb: e.‹e_nb›, SuiviAu: ProjJourDe(e.‹e_suivi›)}))); Set(gProjExportErreur, ""); true, Set(gProjExportErreur, FirstError.Message); false); '
+    'Nb: e.‹e_nb›, SuiviAu: ProjJourDe(e.‹e_suivi›), Lues: e.‹e_lues›}))); Set(gProjExportErreur, ""); true, Set(gProjExportErreur, FirstError.Message); false); '
     'Set(gProjExportLu, Now())};')
 
 FX_NOMS = ('TProj', 'TProjs', 'ProjLimiteLignes', 'ProjSites', 'ProjPhases', 'ProjStatuts', 'ProjNatures', 'ProjRegles', 'ProjTableau',
            'ProjetsCharger', 'ProjOuvrir', 'ProjExportLire') + tuple(re.match(r'(\w+)\(', u).group(1) for u in UDF if re.match(r'\w+\(', u))
 CONTRAT = ('colProj', 'colProjJournal', 'colProjJustif', 'gProj', 'gProjLu', 'gProjEtat', 'ProjetsCharger', 'ProjPhaseRang', 'ProjCrans',
            'ProjEnCours', 'ProjRegle', 'ProjBassin', 'ProjMontant', 'ProjCouv')
+# contrat du tour 2 (arbitrage 2) : tout ce que B doit employer au lieu de recalculer ; signatures exactes dans PROPOSITION.md, « Contrat pour B »
+CONTRAT_B = ('ProjSites', 'ProjTableau', 'ProjRegles', 'gProjDroit', 'gProjParamErreur', 'ProjSiteNom', 'ProjSiteSous', 'ProjFinDepassee',
+             'ProjFmProvisoire', 'ProjRegleOk', 'ProjRegleNc', 'ProjRegleTitre', 'ProjRegleTexte', 'ProjRegleMotif', 'ProjAmpleur', 'ProjOrdre',
+             'ProjOrdreRegle', 'ProjMontant', 'ProjEur', 'ProjEurSigne', 'ProjCourt', 'ProjPct', 'ProjPctSigne', 'ProjDate', 'ProjCransSvg',
+             'ProjCransTexte', 'ProjFraicheur', 'ProjFraicheurAide', 'ProjEstimHors', 'ProjNbHausse', 'ProjNbBaisse')
 GLOBAUX = ('gProj', 'gProjLu', 'gProjEtat', 'gProjErreur', 'gProjDroit', 'gProjJournalErreur', 'gProjJournalPartiel', 'gProjJustifErreur',
-           'gProjJustifPartiel', 'gProjParamErreur', 'gProjVueErreur', 'gProjExport', 'gProjExportErreur', 'gProjExportLu')
+           'gProjJustifPartiel', 'gProjParamErreur', 'gProjVueErreur', 'gProjExport', 'gProjExportErreur', 'gProjExportLu', 'gProjJournalLibre')
 COLLECTIONS = ('colProj', 'colProjSrc', 'colProjJournal', 'colProjJSrc', 'colProjJustif', 'colProjXSrc', 'colProjAttente')
 
 
@@ -276,8 +347,7 @@ def formules(en):
 RETOUCHES = {
     'Scr_ProjParam': [
         ('"Aucun écran ne lit encore ces valeurs : le pilotage, le planning, la vue projet et le classeur exporté arrivent au lot 2."',
-         '"Lus par le pilotage et la vue projet (points d\'attention A à C) et par le planning (horizon, clôturés depuis peu). Le classeur '
-         'exporté les imprimera quand son flux sera installé."'),
+         '"Lus par le pilotage, la vue projet, la file (points A à C) et le planning (horizon, clôturés) ; le classeur exporté les imprimera."'),
         ('"Revenir à l\'accueil du module Projets"', '"Revenir au pilotage du module Projets"'),
     ],
 }
@@ -304,27 +374,56 @@ VUES = [('pilotage', 'Pilotage', 'Scr_Projets', 78), ('atlas', 'Atlas', 'Scr_Pro
         ('file', 'File de travail', 'Scr_ProjFile', 112)]
 
 
-def barre_vues(P, active, x0=732, y0=68):
-    """Barre des vues du module (330 x 36), identique sur les 4 écrans. P : préfixe de l'écran ; active : pilotage, atlas, planning, file.
-    Clic : gProj.Vue posé, puis Navigate vers l'écran de la vue (filtres gProj gardés)."""
+def barre_vues(P, active, x0=732, y0=68, actif_fx=None, clics=None):
+    """Barre des vues du module (330 x 36), identique sur les 4 écrans, visible par tous (arbitrage 1 : la File se lit sans droit
+    d'écriture). P : préfixe de l'écran ; active : pilotage, atlas, planning, file (vue de l'écran).
+    Clic : gProj.Vue posé, puis Navigate vers l'écran de la vue (filtres gProj gardés).
+    actif_fx (Scr_Projets seulement) : formule Text qui donne la vue affichée comme active (vue d'origine d'un projet ouvert depuis
+    le planning, l'atlas ou la file, arbitrage 12) ; clics : {clé: OnSelect sans « = »} qui remplace le clic par défaut."""
     assert active in [v[0] for v in VUES]
-    ch = [{f'{P}_rectVues': rect(x0, y0, 330, 36, '=gPal.Transparent', BorderColor='=gPal.TraitFort', BorderThickness='=1')}]
-    x = x0
-    for i, (cle, texte, ecr, w) in enumerate(VUES):
-        act = cle == active
-        if i:
-            ch.append({f'{P}_rectVueSep{i}': rect(x, y0, 1, 36, '=gPal.TraitFort')})
-        if act:
-            ch.append({f'{P}_rectVueActive': rect(x + 1, y0 + 1, w - 1, 34, '=gPal.Actif')})
-            ch.append({f'{P}_rectVueBarre': rect(x + 1, y0 + 33, w - 1, 2, '=gPal.AccentTexte')})
-        ch.append({f'{P}_lblVue{i}': lbl(f'="{texte}"', x, y0, w, 36, 11, '=gPal.Encre', '=FontWeight.Semibold' if act else None,
-                                         Align='=Align.Center', Wrap='=false', PaddingRight='=0')})
-        sel = 'false' if act else f'Set(gProj, Patch(gProj, {{Vue: "{cle}"}})); Navigate({ecr}, ScreenTransition.None)'
-        ch.append({f'{P}_btnVue{i}': bouton(x, y0, w, 36, '=' + sel, f'="{texte}' + (', vue actuelle"' if act else '"'),
-                                            Tooltip=f'="{texte}"')})
+    clics = clics or {}
+    pos, x = {}, x0
+    for cle, _t, _e, w in VUES:
+        pos[cle] = (x, w)
         x += w
     assert x == x0 + 330
+    if actif_fx is None:
+        xa, wa = pos[active]
+        ax, aw = xa + 1, wa - 1
+    else:
+        ax = 'Switch(' + actif_fx + ', ' + ', '.join(f'"{c}", {pos[c][0] + 1}' for c in pos) + f', {pos[active][0] + 1})'
+        aw = 'Switch(' + actif_fx + ', ' + ', '.join(f'"{c}", {pos[c][1] - 1}' for c in pos) + f', {pos[active][1] - 1})'
+    ch = [{f'{P}_rectVues': rect(x0, y0, 330, 36, '=gPal.Transparent', BorderColor='=gPal.TraitFort', BorderThickness='=1')},
+          {f'{P}_rectVueActive': rect(ax, y0 + 1, aw, 34, '=gPal.Actif')},
+          {f'{P}_rectVueBarre': rect(ax, y0 + 33, aw, 2, '=gPal.AccentTexte')}]
+    for i, (cle, texte, ecr, w) in enumerate(VUES):
+        x, _w = pos[cle]
+        if i:
+            ch.append({f'{P}_rectVueSep{i}': rect(x, y0, 1, 36, '=gPal.TraitFort')})
+        defaut = f'Set(gProj, Patch(gProj, {{Vue: "{cle}"}})); Navigate({ecr}, ScreenTransition.None)'
+        if actif_fx is None:
+            act = cle == active
+            gras = '=FontWeight.Semibold' if act else None
+            sel = clics.get(cle, 'false' if act else defaut)
+            lab = f'="{texte}' + (', vue actuelle"' if act else '"')
+        else:
+            act_fx = f'{actif_fx} = "{cle}"'
+            gras = f'=If({act_fx}, FontWeight.Semibold, FontWeight.Normal)'
+            sel = clics.get(cle, f'If({act_fx}, false, {defaut})')
+            lab = f'="{texte}" & If({act_fx}, ", vue actuelle", "")'
+        ch.append({f'{P}_lblVue{i}': lbl(f'="{texte}"', x, y0, w, 36, 11, '=gPal.Encre', gras, Align='=Align.Center', Wrap='=false', PaddingRight='=0')})
+        ch.append({f'{P}_btnVue{i}': bouton(x, y0, w, 36, '=' + sel, lab, Tooltip=f'="{texte}"')})
     return ch
+
+
+def lue_relire(P, x=1100, y=102, relire='ProjetsCharger(true)'):
+    """« Liste lue le jj/mm/aaaa à hh:mm · Relire », au même endroit sur les quatre écrans du module (D10, D21) : au bout de la ligne
+    du sous-titre, sous la barre de vues et le bouton de droite. gProjLu = heure de la dernière lecture réussie."""
+    return [{f'{P}_lblLu': lbl('=If(gProjEtat = "lecture", "Lecture en cours…", gProjEtat = "erreur", "Lecture impossible", IsBlank(gProjLu), "Liste non lue", '
+                               '"Liste lue le " & Text(gProjLu, "dd/mm/yyyy à hh:mm"))', x, y, 192, 20, 9, '=If(gProjEtat = "erreur", gPal.Danger, gPal.Encre2)',
+                               Align='=Align.Right', Wrap='=false', PaddingRight='=0', PaddingTop='=0', PaddingBottom='=0', Live='=Live.Polite')}] + \
+        lien('Relire', x + 196, y, 54, 20, '="Relire"', '=' + relire, '="Relire les listes du module Projets dans SharePoint"', taille=9, align='Align.Right',
+             pre=P, Visible='=gProjEtat <> "lecture"')
 
 
 def insecables(items):
@@ -339,7 +438,7 @@ def insecables(items):
 P = 'prj'
 TX, TY, TW, TH = 72, 160, 472, 592          # tableau des hôpitaux
 PX, PY, PW, PH = 560, 160, 790, 592         # panneau de droite
-RANG_H = 44                                 # ligne du tableau
+RANG_H = 42                                 # ligne du tableau (12 lignes + pied)
 PRET = 'gProjEtat = "pret"'
 SANS_PORTEE = 'IsBlank(gProj.Site) && IsBlank(gProj.Bassin) && IsBlank(gProj.Regle)'
 M_GROUPE = f'{PRET} && IsBlank(locProjet) && {SANS_PORTEE}'
@@ -358,8 +457,9 @@ SUR_PLEIN = 'If(gPal.Sombre, gPal.SurAccent, gPal.Blanc)'
 
 def lien(nom, x, y, w, h, texte, onselect, label, taille=10, align='Align.Left', pre=None, **vis):
     P = pre or globals()['P']
+    serre = dict(PaddingTop='=0', PaddingBottom='=0') if h < 24 else {}
     return [{f'{P}_lbl{nom}': lbl(texte, x, y, w, h, taille, '=gPal.AccentTexte', Underline='=true', Align=f'={align}', Wrap='=false',
-                                  PaddingRight='=0', **vis)},
+                                  PaddingRight='=0', **serre, **vis)},
             {f'{P}_btn{nom}': bouton(x, y, w, h, onselect, label, HoverFill=miha.SURVOL, PressedFill=miha.APPUI, **vis)}]
 
 
@@ -387,28 +487,37 @@ def btn_cadre(nom, x, y, w, h, texte, onselect, label, ico=None, plein=False, ac
 
 
 # ---------------------------------------------------------------------- en-tête de l'écran : titre, vues, export, paramètres, phases
+ORIGINE = 'If(IsBlank(locProjet) || IsBlank(locRetour), "pilotage", locRetour)'     # vue affichée comme active (arbitrage 12)
+ORIGINE_NOM = 'Switch(locRetour, "planning", "Planning", "atlas", "Atlas", "file", "File de travail", "Pilotage")'
+EXPORT_ETAT = 'If(IsBlank(gProjExport) || ProjJourDe(gProjExport.Le) <> Today(), "", gProjExport.Statut)'
+
+
 def _haut():
     ch = [
-        {f'{P}_lblTitre': lbl('="Pilotage par hôpital"', 72, 62, 600, 36, 21, '=gPal.Encre', '=FontWeight.Semibold', Role='=TextRole.Heading1',
-                              Wrap='=false')},
+        # titre : l'écran d'origine quand un projet est ouvert depuis le planning, l'atlas ou la file (arbitrage 12, D12)
+        {f'{P}_lblTitre': lbl(f'=If(!IsBlank(locProjet) && !IsBlank(locRetour), {ORIGINE_NOM} & " · projet " & locProjet, "Pilotage par hôpital")',
+                              72, 62, 640, 36, 21, '=gPal.Encre', '=FontWeight.Semibold', Role='=TextRole.Heading1', Wrap='=false', Live='=Live.Polite')},
+        # sous-titre : même phrase de fraîcheur que les autres vues (ProjFraicheur, arbitrage 10 et 14), sur toute la largeur
         {f'{P}_lblSous': lbl(
-            f'=If({PRET}, With({{t: Filter(colProj, ProjEnCours(Phase))}}, CountRows(t) & " projets en cours · montants TVAC · " & '
-            'If(CountIf(t, !IsBlank(SuiviAu)) = 0, "aucun suivi budgétaire daté", "dernier suivi le " & Text(Max(t, SuiviAu), "dd/mm/yyyy") & '
-            '" (" & CountIf(t, !IsBlank(SuiviAu)) & "/" & CountRows(t) & " suivis)")), gProjEtat = "erreur", "lecture impossible", '
-            '"lecture de la « Liste des projets »…")', 72, 98, 650, 22, 11, '=gPal.Encre2', Wrap='=false', Live='=Live.Polite')},
-    ] + barre_vues(P, 'pilotage')
-    # export : libellé selon le dernier export de l'utilisateur, s'il date d'aujourd'hui (sinon : « Exporter le classeur »)
-    etat = ('If(IsBlank(gProjExport) || ProjJourDe(gProjExport.Le) <> Today(), "", gProjExport.Statut)')
+            f'=If({PRET}, With({{t: Filter(colProj, ProjEnCours(Phase))}}, CountRows(t) & " projets en cours · montants TVAC · " & ProjFraicheur(t)), '
+            'gProjEtat = "erreur", "Liste des projets : lecture impossible", "Liste des projets : lecture en cours…")', 72, 102, 1020, 20, 10, '=gPal.Encre2',
+            Wrap='=false', PaddingTop='=0', PaddingBottom='=0', Live='=Live.Polite', Tooltip='=ProjFraicheurAide()')},
+    ] + barre_vues(P, 'pilotage', actif_fx=ORIGINE,
+                   clics={'pilotage': 'UpdateContext({locProjet: "", locRetour: "", locMsg: ""}); Set(gProj, Patch(gProj, {Vue: "pilotage"}))',
+                          **{c: f'If(locRetour = "{c}" && !IsBlank(locProjet), {RETOUR[1:]}, Set(gProj, Patch(gProj, {{Vue: "{c}"}})); '
+                                f'Navigate({e}, ScreenTransition.None))' for c, _t, e, _w in VUES[1:]}}) \
+        + lue_relire(P, relire='ProjetsCharger(true); ProjExportLire()')
+    # export (arbitrage 11, D13) : seulement ici ; libellé honnête tant que l'export n'est pas installé dans MIHA
     ch += [
-        {f'{P}_btnExport': bouton(1092, 68, 214, 36, '=UpdateContext({locExport: !locExport}); If(!locExport, false, ProjExportLire())',
-                                  f'=If(locExport, "Fermer le panneau d\'export", "Export du classeur : " & {fx_lab_export(etat)})',
+        {f'{P}_btnExport': bouton(1072, 68, 234, 36, '=UpdateContext({locExport: !locExport}); If(!locExport, false, ProjExportLire())',
+                                  f'=If(locExport, "Fermer le panneau d\'export", "Export du classeur : " & {fx_lab_export(EXPORT_ETAT)})',
                                   BorderColor='=gPal.Bouton', BorderThickness='=1', Fill='=If(locExport, gPal.Actif, gPal.Transparent)')},
-        {f'{P}_imgExport': img(f'=With({{s: {etat}}}, IcoSvg(Switch(s, "Prêt", "valider", "À vérifier", "alerte", "Erreur", "alerte", "En cours", '
-                               '"actualiser", "exporter"), Switch(s, "À vérifier", gPal.HxAlerte, "Erreur", gPal.HxDanger, gPal.HxAccentTexte), false))',
-                               1104, 78, 16, 16)},
-        {f'{P}_lblExport': lbl(f'=With({{s: {etat}}}, Switch(s, "Prêt", "Classeur prêt", "À vérifier", "Classeur à vérifier", "Erreur", '
-                               '"Export en erreur", "En cours", "Export en cours", "Exporter le classeur"))', 1126, 68, 176, 36, 11, '=gPal.Encre',
-                               Wrap='=false', PaddingRight='=0')},
+        {f'{P}_imgExport': img(f'=With({{s: {EXPORT_ETAT}}}, IcoSvg(Switch(s, "Prêt", "valider", "À vérifier", "alerte", "Erreur", "alerte", "En cours", '
+                               '"actualiser", "exporter"), Switch(s, "À vérifier", gPal.HxAlerte, "Erreur", gPal.HxDanger, "", gPal.HxEncre2, gPal.HxAccentTexte), false))',
+                               1084, 78, 16, 16)},
+        {f'{P}_lblExport': lbl(f'=With({{s: {EXPORT_ETAT}}}, Switch(s, "Prêt", "Classeur prêt", "À vérifier", "Classeur à vérifier", "Erreur", '
+                               '"Export en erreur", "En cours", "Export en cours", "Exporter le classeur · bientôt"))', 1106, 68, 196, 36, 10,
+                               f'=If(IsBlank({EXPORT_ETAT}), gPal.Encre2, gPal.Encre)', Wrap='=false', PaddingRight='=0')},
         {f'{P}_btnParam': bouton(1314, 68, 36, 36, '=Navigate(Scr_ProjParam, ScreenTransition.None)', '="Paramètres du module Projets"',
                                  BorderColor='=gPal.Bouton', BorderThickness='=1', Tooltip='="Paramètres du module"')},
         {f'{P}_imgParam': img('=IcoSvg("reglages", gPal.HxEncre, false)', 1323, 77, 18, 18)},
@@ -432,60 +541,76 @@ def _haut():
 
 def fx_lab_export(etat):
     return (f'With({{s: {etat}}}, Switch(s, "Prêt", "classeur prêt", "À vérifier", "classeur à vérifier", "Erreur", "export en erreur", '
-            '"En cours", "export en cours", "ouvrir le panneau"))')
+            '"En cours", "export en cours", "pas encore disponible ; ouvrir le panneau"))')
 
 
 # ---------------------------------------------------------------------- tableau des hôpitaux (4 colonnes)
-TAB_ITEMS = (f'=With({{t: {EN_COURS}}}, ForAll(ProjTableau As l, With({{s: Filter(t, Switch(l.Type, "bassin", Bassin = l.Code, "site", Site = l.Code, true))}}, '
-             '{Type: l.Type, Code: l.Code, Nom: l.Nom, '
-             'Sous: Switch(l.Type, "bassin", CountRows(Filter(ProjSites, Bassin = l.Code)) & " hôpitaux", "total", CountRows(ProjSites) & " hôpitaux", ProjSiteSous(l.Code)), '
-             'N: CountRows(s), Budget: ProjSomme(s, "Budget"), NBudget: ProjNb(s, "Budget"), '
-             f'Mes: If(locMesure = "ecart", ProjEcart(s), ProjTaux(s, {MESURE})), NComp: ProjNbComp(s, {MESURE})}})))')
+# Population du tableau = celle qui est montrée : projets en cours, de la phase choisie et, si un point d'attention est ouvert, de ce
+# point seulement (D4, arbitrage 8 : « chez qui »). Couleur d'alerte d'un rapport : jamais un seuil écrit ici (arbitrage 6, D3) ; elle
+# s'allume quand la ligne compte au moins un projet du point d'attention de la colonne (A pour l'engagé, B pour l'écart), calculé
+# par ProjRegle avec le seuil lu dans « MIHA - Paramètres » ; le facturé n'a pas de point d'attention : jamais d'alerte.
+EN_TAB = ('Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && '
+          '(IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))')
+TAB_ITEMS = (f'=With({{t: {EN_TAB}}}, ForAll(ProjTableau As l, With({{s: Filter(t, Switch(l.Type, "bassin", Bassin = l.Code, "site", Site = l.Code, true))}}, '
+             '{Type: l.Type, Code: l.Code, Nom: l.Nom, Retrait: l.Retrait, '
+             'Sous: Switch(l.Type, "bassin", CountRows(Filter(ProjSites, Bassin = l.Code)) & " hôpitaux", "total", CountRows(ProjSites) & " hôpitaux et entités", '
+             'ProjSiteSous(l.Code)), N: CountRows(s), Budget: ProjSomme(s, "Budget"), NBudget: ProjNb(s, "Budget"), '
+             f'Mes: If(locMesure = "ecart", ProjEcart(s), ProjTaux(s, {MESURE})), NComp: ProjNbComp(s, {MESURE}), '
+             'Alerte: If(l.Type <> "site", 0, Switch(locMesure, "ecart", CountIf(s, ProjRegle("B", ThisRecord)), "facture", 0, CountIf(s, ProjRegle("A", ThisRecord)))), '
+             'Base: If(locMesure = "ecart", "écart net " & ProjEurSigne(ProjEcart(s)) & " sur " & ProjNbComp(s, "Estim") & " projets comparables, budget " & '
+             f'ProjMontant(ProjBase(s, "Estim")), ProjPct(ProjTaux(s, {MESURE})) & " · " & ProjBaseTexte(s, {MESURE}))}})))')
+TAB_ALERTE = ('If(ThisItem.Alerte > 0, " · " & ThisItem.Alerte & If(ThisItem.Alerte > 1, " projets", " projet") & " au point " & '
+              'If(locMesure = "ecart", "B", "A"), "")')
 
 
 def _tableau():
-    sel = ('(ThisItem.Type = "site" && ThisItem.Code = gProj.Site) || (ThisItem.Type = "bassin" && ThisItem.Code = gProj.Bassin) || '
-           '(ThisItem.Type = "total" && IsBlank(gProj.Site) && IsBlank(gProj.Bassin))')
+    sel = ('IsBlank(locProjet) && ((ThisItem.Type = "site" && ThisItem.Code = gProj.Site) || (ThisItem.Type = "bassin" && ThisItem.Code = gProj.Bassin) || '
+           '(ThisItem.Type = "total" && IsBlank(gProj.Site) && IsBlank(gProj.Bassin)))')
+    # projet ouvert : une seule ligne marquée, celle de l'hôpital du projet (arbitrage 12, D12)
     marque = f'(!IsBlank(locProjet) && ThisItem.Type = "site" && ThisItem.Code = {PJ}.Site)'
-    clic = ('=If(ThisItem.Type = "total", Set(gProj, Patch(gProj, {Site: "", Bassin: "", Regle: ""})), ThisItem.Type = "bassin", '
-            'Set(gProj, Patch(gProj, {Site: "", Regle: "", Bassin: If(gProj.Bassin = ThisItem.Code && IsBlank(locProjet), "", ThisItem.Code)})), '
-            'Set(gProj, Patch(gProj, {Bassin: "", Regle: "", Site: If(gProj.Site = ThisItem.Code && IsBlank(locProjet), "", ThisItem.Code)}))); '
+    clic = ('=If(ThisItem.Type = "total", Set(gProj, Patch(gProj, {Site: "", Bassin: ""})), ThisItem.Type = "bassin", '
+            'Set(gProj, Patch(gProj, {Site: "", Bassin: If(gProj.Bassin = ThisItem.Code && IsBlank(locProjet), "", ThisItem.Code)})), '
+            'Set(gProj, Patch(gProj, {Bassin: "", Site: If(gProj.Site = ThisItem.Code && IsBlank(locProjet), "", ThisItem.Code)}))); '
             'UpdateContext({locProjet: "", locMsg: "", locRetour: ""})')
     gras = 'If(ThisItem.Type = "site", FontWeight.Normal, FontWeight.Semibold)'
-    x_nom = 'If(ThisItem.Type = "site", 30, 16)'
+    x_nom = 'If(ThisItem.Retrait, 30, 16)'
     pct = 'locMesure <> "ecart"'
+    aide = ('ThisItem.Nom & ", " & ThisItem.N & If(ThisItem.N > 1, " projets", " projet") & If(IsBlank(gProj.Regle), "", " au point " & gProj.Regle) & '
+            '". Budget TVAC " & ProjMontant(ThisItem.Budget) & ", " & ProjCouv(ThisItem.NBudget, ThisItem.N) & ". " & ThisItem.Base & ' + TAB_ALERTE)
     tpl = [
         {f'{P}_rectTabFond': rect(0, 0, TW, RANG_H, '=If(ThisItem.Type = "site", gPal.Transparent, gPal.Inactif)')},
-        {f'{P}_btnTab': bouton(0, 0, TW, RANG_H, clic,
-                               '=ThisItem.Nom & ", " & ThisItem.N & If(ThisItem.N > 1, " projets", " projet") & If(' + sel + ', ", affiché à droite", "")',
-                               Fill=f'=If({sel}, gPal.Selection, gPal.Transparent)', DisplayMode=f'=If({PRET}, DisplayMode.Edit, DisplayMode.Disabled)')},
+        {f'{P}_btnTab': bouton(0, 0, TW, RANG_H, clic, '=' + aide + f' & If({sel}, ". Affiché à droite", "")',
+                               Fill=f'=If({sel}, gPal.Selection, gPal.Transparent)', DisplayMode=f'=If({PRET}, DisplayMode.Edit, DisplayMode.Disabled)',
+                               Tooltip='=' + aide)},
         {f'{P}_rectTabBarre': rect(0, 0, 3, RANG_H, f'=If({sel} || {marque}, gPal.AccentTexte, gPal.Transparent)')},
         {f'{P}_rectTabLigne': rect(0, f'If(ThisItem.Type = "total", 0, {RANG_H - 1})', TW, 1, '=If(ThisItem.Type = "total", gPal.TraitFort, gPal.Ligne)')},
-        {f'{P}_lblTabNom': lbl('=ThisItem.Nom & If(' + marque + ', " · projet ouvert", "")', x_nom, 3, 172, 22, 11,
+        {f'{P}_lblTabNom': lbl('=ThisItem.Nom & If(' + marque + ', " · projet ouvert", "")', x_nom, 2, 172, 22, 11,
                                '=If(ThisItem.N = 0 && ' + PRET + ', gPal.Encre2, gPal.Encre)', '=' + gras, Wrap='=false', PaddingRight='=0')},
-        {f'{P}_lblTabSous': lbl('=ThisItem.Sous', x_nom, 23, 150, 18, 9, '=gPal.Encre2', Wrap='=false', PaddingRight='=0')},
+        {f'{P}_lblTabSous': lbl('=ThisItem.Sous', x_nom, 22, 150, 18, 9, '=gPal.Encre2', Wrap='=false', PaddingRight='=0')},
         {f'{P}_lblTabN': lbl(f'=If({PRET}, Text(ThisItem.N), gProjEtat = "erreur", "—", "…")', 186, 0, 48, RANG_H, 13, '=If(ThisItem.N = 0, gPal.Encre2, gPal.Encre)',
                              '=FontWeight.Semibold', Align='=Align.Right', Wrap='=false', PaddingRight='=0')},
-        {f'{P}_lblTabBudget': lbl(f'=If(gProjEtat = "erreur", "—", !({PRET}), "…", ProjCourt(ThisItem.Budget))', 236, 3, 110, 22, 11,
+        {f'{P}_lblTabBudget': lbl(f'=If(gProjEtat = "erreur", "—", !({PRET}), "…", ProjCourt(ThisItem.Budget))', 236, 2, 110, 22, 11,
                                   f'=If(IsBlank(ThisItem.Budget), {VIDE_COUL}, gPal.Encre)', Align='=Align.Right', Wrap='=false', PaddingRight='=0',
                                   Italic='=IsBlank(ThisItem.Budget)')},
-        {f'{P}_lblTabBudgetN': lbl(f'=If({PRET}, ThisItem.NBudget & "/" & ThisItem.N, "")', 236, 23, 110, 18, 9, '=gPal.Encre2', Align='=Align.Right',
+        {f'{P}_lblTabBudgetN': lbl(f'=If({PRET}, ThisItem.NBudget & "/" & ThisItem.N, "")', 236, 22, 110, 18, 9, '=gPal.Encre2', Align='=Align.Right',
                                    Wrap='=false', PaddingRight='=0')},
         {f'{P}_rectTabJauge': rect(356, 13, 36, 4, '=gPal.Trait', Visible=f'={PRET} && {pct} && !IsBlank(ThisItem.Mes)')},
         {f'{P}_rectTabJaugeV': rect(356, 13, 'Min(36, RoundDown(36 * Coalesce(ThisItem.Mes, 0), 0))', 4,
-                                    '=If(ThisItem.Mes > 1, gPal.Danger, gPal.Encre2)', Visible=f'={PRET} && {pct} && !IsBlank(ThisItem.Mes)')},
+                                    '=If(ThisItem.Alerte > 0, gPal.Alerte, gPal.Encre2)', Visible=f'={PRET} && {pct} && !IsBlank(ThisItem.Mes)')},
         {f'{P}_lblTabMes': lbl(f'=If(gProjEtat = "erreur", "—", !({PRET}), "…", {pct}, ProjPct(ThisItem.Mes), ProjSigne(ThisItem.Mes))',
-                               f'If({pct} && !IsBlank(ThisItem.Mes), 394, 350)', 3, f'If({pct} && !IsBlank(ThisItem.Mes), 72, 116)', 22, 11,
-                               f'=If(IsBlank(ThisItem.Mes), {VIDE_COUL}, {pct} && ThisItem.Mes > 1, gPal.Danger, gPal.Encre)',
+                               f'If({pct} && !IsBlank(ThisItem.Mes), 394, 350)', 2, f'If({pct} && !IsBlank(ThisItem.Mes), 72, 116)', 22, 11,
+                               f'=If(IsBlank(ThisItem.Mes), {VIDE_COUL}, ThisItem.Alerte > 0, gPal.Alerte, gPal.Encre)',
                                f'=If(IsBlank(ThisItem.Mes), FontWeight.Normal, FontWeight.Semibold)', Align='=Align.Right', Wrap='=false',
                                PaddingRight='=0', Italic='=IsBlank(ThisItem.Mes)')},
-        {f'{P}_lblTabMesN': lbl(f'=If(!({PRET}), "", ThisItem.NComp = 0, "0 comparable", "sur " & ThisItem.NComp)', 350, 23, 116, 18, 9,
+        {f'{P}_lblTabMesN': lbl(f'=If(!({PRET}), "", ThisItem.NComp = 0, "0 comparable", "sur " & ThisItem.NComp)', 350, 22, 116, 18, 9,
                                 '=gPal.Encre2', Align='=Align.Right', Wrap='=false', PaddingRight='=0')},
     ]
+    pied_y = TY + 41 + 12 * RANG_H + 2
     return [
         {f'{P}_rectTab': rect(TX, TY, TW, TH, '=gPal.Surface', BorderColor='=gPal.Trait', BorderThickness='=1')},
         {f'{P}_lblTabH1': lbl('="Hôpital"', TX + 16, TY, 160, 40, 10, '=gPal.Encre2', Wrap='=false')},
-        {f'{P}_lblTabH2': lbl('="Projets"', TX + 186, TY, 48, 40, 10, '=gPal.Encre2', Align='=Align.Right', Wrap='=false', PaddingRight='=0')},
+        {f'{P}_lblTabH2': lbl('=If(IsBlank(gProj.Regle), "Projets", "Point " & gProj.Regle)', TX + 176, TY, 58, 40, 10, '=gPal.Encre2', Align='=Align.Right',
+                              Wrap='=false', PaddingRight='=0')},
         {f'{P}_lblTabH3': lbl('="Budget TVAC" & Char(10) & "renseignés n/N"', TX + 236, TY + 2, 110, 36, 9, '=gPal.Encre2', Align='=Align.Right',
                               PaddingTop='=0', PaddingBottom='=0', PaddingRight='=0')},
         {f'{P}_lblTabH4': lbl(f'={MES_TITRE} & Char(10) & "n comparables"', TX + 350, TY + 2, 100, 36, 9, '=gPal.Encre2', Align='=Align.Right',
@@ -499,6 +624,11 @@ def _tableau():
                                              'TemplateSize': f'={RANG_H}', 'TemplatePadding': '=0', 'ShowScrollbar': '=false', 'Fill': '=gPal.Transparent',
                                              'BorderThickness': '=0', 'AccessibleLabel': '="Hôpitaux et bassins : nombre de projets, budget, colonne comparée"',
                                              'TabIndex': '=0'}, tpl, 'Vertical')},
+        # pied (arbitrage 3, F13) : le total n'est pas la somme des lignes arrondies ; la couleur d'alerte dit d'où elle vient
+        {f'{P}_lblTabPied': lbl('="M€ arrondis au centième, totaux sur les montants exacts (survol). Orange : l\'hôpital a un projet au point A (engagé) '
+                                'ou B (écart)."', TX + 16, pied_y, TW - 32,
+                                TY + TH - pied_y - 2, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', PaddingTop='=0', PaddingBottom='=0',
+                                PaddingLeft='=0')},
     ]
 
 
@@ -506,7 +636,7 @@ def _tableau():
 def _etats():
     v = f'!({PRET})'
     return [
-        {f'{P}_lblEtatT': lbl('=If(gProjEtat = "erreur", "Lecture impossible", "Groupe HELORA")', PX + 18, PY + 12, 600, 30, 15,
+        {f'{P}_lblEtatT': lbl('=If(gProjEtat = "erreur", "Lecture impossible", "Total HELORA")', PX + 18, PY + 12, 600, 30, 15,
                               '=If(gProjEtat = "erreur", gPal.Danger, gPal.Encre)', '=FontWeight.Semibold', Role='=TextRole.Heading2', Wrap='=false',
                               Live='=Live.Polite', Visible='=' + v)},
         {f'{P}_lblEtatSous': lbl('=If(gProjEtat = "erreur", "Liste des projets", "lecture de la « Liste des projets »…")', PX + 18, PY + 42, 600, 20, 10,
@@ -521,100 +651,145 @@ def _etats():
                   ico='actualiser', Visible='=gProjEtat = "erreur"')
 
 
-# ---------------------------------------------------------------------- panneau : Groupe HELORA (sans portée)
+# ---------------------------------------------------------------------- panneau : Total HELORA (sans portée)
+# Ordre (arbitrage 7, D1) : points d'attention, puis montants, puis phases sur une ligne ; une seule ligne de méthode au pied (D2).
+MONT_R = (  # deux lignes de la colonne « Rapport au budget » : le rapport, puis sa base (F2) ; l'écart décomposé (F3)
+    'R1: Switch(m.k, "Budget", "montant de référence des rapports", '
+    '"Estim", If(ProjNbComp(t, "Estim") = 0, "écart non calculable", "écart net " & ProjSigne(ProjEcart(t)) & " · " & '
+    'ProjPctSigne(ProjEcart(t) / ProjBase(t, "Estim")) & " de leur budget"), '
+    'If(ProjNbComp(t, m.k) = 0, "non calculable", ProjPct(ProjTaux(t, m.k)) & " du budget")), '
+    'R2: Switch(m.k, "Budget", (CountRows(t) - ProjNb(t, "Budget")) & " projets en cours sans budget TVAC", '
+    '"Estim", If(ProjNbComp(t, "Estim") = 0, "aucun projet n\'a une estimation et un budget > 0 €", ProjNbComp(t, "Estim") & " projets, budget " & '
+    'ProjCourt(ProjBase(t, "Estim")) & " · " & ProjNbHausse(t) & If(ProjNbHausse(t) > 1, " hausses ", " hausse ") & ProjSigne(ProjHausse(t)) & " · " & '
+    'ProjNbBaisse(t) & If(ProjNbBaisse(t) > 1, " baisses ", " baisse ") & ProjSigne(ProjBaisse(t))), ProjBaseTexte(t, m.k))')
+HORS = ('With({h: ProjEstimHors(' + EN_COURS + ')}, If(IsEmpty(h), "Estimations sans budget comparable : aucune.", '
+        '"Estimations sans budget comparable : " & CountRows(h) & ", soit " & ProjCourt(Sum(h, Estim)) & '
+        '" (" & CountIf(h, IsBlank(Budget)) & " sans budget, " & CountIf(h, !IsBlank(Budget)) & " à 0 €), hors de l\'écart"))')
+JOURNAL_PIED = (
+    'With({r: Filter(colProjJournal, !Fictif), f: CountIf(colProjJournal, Fictif)}, If(!IsBlank(gProjJournalErreur), '
+    '"Journal des modifications illisible : " & gProjJournalErreur, IsEmpty(r), "Aucune modification enregistrée dans MIHA à ce jour" & '
+    'If(f = 0, ".", " (" & f & If(f > 1, " lignes fictives d\'essai, exclues).", " ligne fictive d\'essai, exclue).")), '
+    'With({m: CountRows(Distinct(r, If(IsBlank(MiseAJour), "ligne-" & ID, MiseAJour))), h: ProjNbHorsJournal(), '
+    'lots: Distinct(Filter(r, Champ in ["Budget TVAC", "Estimation revue TVAC", "Engagé réel TVAC", "Facturé TVAC"] && !IsBlank(MiseAJour)), MiseAJour)}, '
+    'm & If(m > 1, " mises à jour enregistrées", " mise à jour enregistrée") & " dans MIHA, la dernière le " & Text(Max(r, Le), "dd/mm/yyyy") & '
+    'If(h > 0, " · " & h & If(h > 1, " projets dont la liste diffère du journal", " projet dont la liste diffère du journal") & " : à vérifier", "") & '
+    'If(IsEmpty(lots), "", " · mises à jour de montants sans justificatif : " & CountIf(ForAll(lots As l, IsBlank(LookUp(colProjJustif, MiseAJour = l.Value).ID)), '
+    'Value) & " sur " & CountRows(lots)) & If(gProjJournalPartiel, " (" & ProjLimiteLignes & " dernières lignes lues)", "") & ".")))')
+
+
 def _groupe():
     v = '=' + M_GROUPE
     x0, y0 = PX + 18, PY
-    phases = (f'=ForAll(Filter(ProjPhases, Rang <= 4) As ph, {{Nom: ph.Nom, N: CountIf(colProj, Phase = ph.Nom)}})')
-    sel = 'gProj.Phase = ThisItem.Nom'
-    tpl_ph = [
-        {f'{P}_rectGrPh': rect(0, 0, 182, 52, f'=If({sel}, gPal.Selection, gPal.Transparent)', BorderColor=f'=If({sel}, gPal.AccentTexte, gPal.Trait)',
-                               BorderThickness='=1')},
-        {f'{P}_imgGrPh': img('=ProjCransSvg(ThisItem.Nom, gPal.HxAccentTexte, gPal.HxTraitFort)', 12, 10, 37, 8, AccessibleLabel='=ProjCransTexte(ThisItem.Nom)')},
-        {f'{P}_lblGrPhN': lbl('=Text(ThisItem.N)', 12, 22, 44, 26, 15, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false', PaddingRight='=0')},
-        {f'{P}_lblGrPhL': lbl('=ThisItem.Nom', 56, 22, 120, 26, 10, '=gPal.Encre2', Wrap='=false')},
-        {f'{P}_btnGrPh': bouton(0, 0, 182, 52, f'=Set(gProj, Patch(gProj, {{Phase: If({sel}, "", ThisItem.Nom)}}))',
-                                f'=ThisItem.Nom & " : " & ThisItem.N & " projets. " & If({sel}, "Retirer le filtre de phase", "Filtrer sur cette phase")')},
-    ]
-    montants = (f'=With({{t: {EN_COURS}}}, ForAll(Table(' + ', '.join(f'{{k: "{k}", Lib: "{COURT[k]}"}}' for k, _n, _c in MONTANTS) + ') As m, '
-                '{Lib: m.Lib, Somme: ProjSomme(t, m.k), N: ProjNb(t, m.k), Total: CountRows(t), Rapport: Switch(m.k, "Budget", "montant de référence", '
-                '"Estim", "écart " & ProjSigne(ProjEcart(t)) & " sur " & ProjNbComp(t, "Estim") & If(ProjNbComp(t, "Estim") > 1, " projets", " projet"), '
-                'ProjPct(ProjTaux(t, m.k)) & " du budget, sur " & ProjNbComp(t, m.k) & If(ProjNbComp(t, m.k) > 1, " projets", " projet"))}))')
-    tpl_m = [
-        {f'{P}_rectGrM': rect(0, 31, PW - 36, 1, '=gPal.Ligne')},
-        {f'{P}_lblGrML': lbl('=ThisItem.Lib', 0, 0, 128, 31, 11, '=gPal.Encre', Wrap='=false')},
-        {f'{P}_lblGrMV': lbl('=ProjCourt(ThisItem.Somme)', 130, 0, 110, 31, 11, f'=If(IsBlank(ThisItem.Somme), {VIDE_COUL}, gPal.Encre)', '=FontWeight.Semibold',
-                             Align='=Align.Right', Wrap='=false', PaddingRight='=0', Italic='=IsBlank(ThisItem.Somme)')},
-        {f'{P}_rectGrMP': rect(256, 14, 54, 4, '=gPal.Trait')},
-        {f'{P}_rectGrMB': rect(256, 14, 'If(ThisItem.Total = 0, 0, RoundDown(54 * ThisItem.N / ThisItem.Total, 0))', 4, '=gPal.AccentTexte')},
-        {f'{P}_lblGrMN': lbl('=ThisItem.N & "/" & ThisItem.Total', 316, 0, 76, 31, 10, '=gPal.Encre2', Wrap='=false', PaddingRight='=0')},
-        {f'{P}_lblGrMR': lbl('=ThisItem.Rapport', 400, 0, 352, 31, 10, '=gPal.Encre', Wrap='=false')},
-    ]
+    L = PW - 36
     regles = (f'=With({{t: {EN_COURS}}}, ForAll(ProjRegles As r, {{Lettre: r.Lettre, Titre: r.Titre, Ok: ProjRegleOk(r.Lettre), '
               'N: CountIf(t, ProjRegle(r.Lettre, ThisRecord)), Texte: ProjRegleTexte(r.Lettre)}))')
     tpl_r = [
-        {f'{P}_rectGrA': rect(0, 39, PW - 36, 1, '=gPal.Ligne')},
-        {f'{P}_rectGrAL': rect(0, 9, 22, 22, '=gPal.Transparent', BorderColor='=gPal.Encre2', BorderThickness='=1')},
-        {f'{P}_lblGrAL': lbl('=ThisItem.Lettre', 0, 9, 22, 22, 9, '=gPal.Encre', '=FontWeight.Semibold', Align='=Align.Center', PaddingRight='=0',
-                             PaddingTop='=0', PaddingBottom='=0')},
-        {f'{P}_lblGrAN': lbl('=ThisItem.Titre', 34, 2, 600, 20, 11, '=gPal.Encre', Wrap='=false')},
-        {f'{P}_lblGrAD': lbl('=If(ThisItem.Ok, ThisItem.Texte, "non calculé : réglage illisible ou absent dans « MIHA - Paramètres »")', 34, 21, 610, 18, 9,
+        {f'{P}_rectGrA': rect(0, 39, L, 1, '=gPal.Ligne')},
+        {f'{P}_rectGrAL': rect(0, 9, 22, 22, '=gPal.Transparent', BorderColor='=If(ThisItem.Ok && ThisItem.N > 0, gPal.Alerte, gPal.Encre2)', BorderThickness='=1')},
+        {f'{P}_lblGrAL': lbl('=ThisItem.Lettre', 0, 9, 22, 22, 9, '=If(ThisItem.Ok && ThisItem.N > 0, gPal.Alerte, gPal.Encre)', '=FontWeight.Semibold',
+                             Align='=Align.Center', PaddingRight='=0', PaddingTop='=0', PaddingBottom='=0')},
+        {f'{P}_lblGrAN': lbl('=ThisItem.Titre', 34, 2, 560, 20, 11, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false')},
+        {f'{P}_lblGrAD': lbl('=If(ThisItem.Ok, ThisItem.Texte, "non calculé : réglage illisible ou absent dans « MIHA - Paramètres »")', 34, 21, 580, 18, 9,
                              '=If(ThisItem.Ok, gPal.Encre2, gPal.Danger)', Wrap='=false')},
-        {f'{P}_lblGrAC': lbl('=If(ThisItem.Ok, Text(ThisItem.N), "—")', 650, 0, 82, 40, 15, '=gPal.Encre', '=FontWeight.Semibold', Align='=Align.Right',
-                             Wrap='=false', PaddingRight='=0')},
-        {f'{P}_imgGrA': img('=IcoSvg("suivant", gPal.HxEncre2, false)', 738, 13, 14, 14)},
-        {f'{P}_btnGrA': bouton(0, 0, PW - 36, 40, '=Set(gProj, Patch(gProj, {Regle: ThisItem.Lettre, Site: "", Bassin: ""}))',
-                               '="Point d\'attention " & ThisItem.Lettre & ", " & ThisItem.Titre & " : " & If(ThisItem.Ok, ThisItem.N & " projets. Voir la liste", '
-                               '"non calculé")', DisplayMode='=If(ThisItem.Ok, DisplayMode.Edit, DisplayMode.Disabled)')},
+        {f'{P}_lblGrAC': lbl('=If(ThisItem.Ok, Text(ThisItem.N), "non calculé")', 600, 0, 132, 40, 'If(ThisItem.Ok, 15, 10)',
+                             '=If(ThisItem.Ok, gPal.Encre, gPal.Danger)', '=FontWeight.Semibold', Align='=Align.Right', Wrap='=false', PaddingRight='=0')},
+        {f'{P}_imgGrA': img('=IcoSvg("suivant", gPal.HxEncre2, false)', 738, 13, 14, 14, Visible='=ThisItem.Ok')},
+        {f'{P}_btnGrA': bouton(0, 0, L, 40, '=Set(gProj, Patch(gProj, {Regle: ThisItem.Lettre, Site: "", Bassin: ""}))',
+                               '="Point d\'attention " & ThisItem.Lettre & ", " & ThisItem.Titre & " : " & If(ThisItem.Ok, ThisItem.N & " projets. " & '
+                               'ThisItem.Texte & ". Voir la liste et la répartition par hôpital", "non calculé, réglage illisible ou absent")',
+                               DisplayMode='=If(ThisItem.Ok, DisplayMode.Edit, DisplayMode.Disabled)')},
+    ]
+    montants = (f'=With({{t: {EN_COURS}}}, ForAll(Table(' + ', '.join(f'{{k: "{k}", Lib: "{COURT[k]}"}}' for k, _n, _c in MONTANTS) + ') As m, '
+                '{Lib: m.Lib, Somme: ProjSomme(t, m.k), N: ProjNb(t, m.k), Total: CountRows(t), ' + MONT_R + '}))')
+    tpl_m = [
+        {f'{P}_rectGrM': rect(0, 43, L, 1, '=gPal.Ligne')},
+        {f'{P}_lblGrML': lbl('=ThisItem.Lib', 0, 0, 128, 44, 11, '=gPal.Encre', Wrap='=false', PaddingRight='=0')},
+        {f'{P}_lblGrMV': lbl('=ProjCourt(ThisItem.Somme)', 128, 0, 96, 44, 11, f'=If(IsBlank(ThisItem.Somme), {VIDE_COUL}, gPal.Encre)', '=FontWeight.Semibold',
+                             Align='=Align.Right', Wrap='=false', PaddingRight='=0', Italic='=IsBlank(ThisItem.Somme)',
+                             Tooltip='=ProjMontant(ThisItem.Somme)')},
+        {f'{P}_rectGrMP': rect(236, 20, 36, 4, '=gPal.Trait')},
+        {f'{P}_rectGrMB': rect(236, 20, 'If(ThisItem.Total = 0, 0, RoundDown(36 * ThisItem.N / ThisItem.Total, 0))', 4, '=gPal.AccentTexte')},
+        {f'{P}_lblGrMN': lbl('=ThisItem.N & "/" & ThisItem.Total', 278, 0, 54, 44, 10, '=gPal.Encre2', Wrap='=false', PaddingRight='=0')},
+        {f'{P}_lblGrMR1': lbl('=ThisItem.R1', 336, 3, L - 336, 22, 11, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false', PaddingRight='=0')},
+        {f'{P}_lblGrMR2': lbl('=ThisItem.R2', 336, 23, L - 336, 18, 9, '=gPal.Encre2', Wrap='=false', PaddingRight='=0', PaddingTop='=0', PaddingBottom='=0')},
+    ]
+    phases = '=ForAll(Filter(ProjPhases, Rang <= 4) As ph, {Nom: ph.Nom, N: CountIf(colProj, Phase = ph.Nom)})'
+    sel = 'gProj.Phase = ThisItem.Nom'
+    lph = L // 4
+    tpl_ph = [
+        {f'{P}_rectGrPh': rect(0, 0, lph - 6, 30, f'=If({sel}, gPal.Selection, gPal.Transparent)', BorderColor=f'=If({sel}, gPal.AccentTexte, gPal.Trait)',
+                               BorderThickness='=1')},
+        {f'{P}_imgGrPh': img('=ProjCransSvg(ThisItem.Nom, gPal.HxAccentTexte, gPal.HxTraitFort)', 10, 11, 37, 8, AccessibleLabel='=ProjCransTexte(ThisItem.Nom)')},
+        {f'{P}_lblGrPhN': lbl('=Text(ThisItem.N)', 50, 0, 24, 30, 12, '=gPal.Encre', '=FontWeight.Semibold', Align='=Align.Right', Wrap='=false', PaddingRight='=0')},
+        {f'{P}_lblGrPhL': lbl('=ThisItem.Nom', 80, 0, lph - 86, 30, 10, '=gPal.Encre2', Wrap='=false', PaddingRight='=0')},
+        {f'{P}_btnGrPh': bouton(0, 0, lph - 6, 30, f'=Set(gProj, Patch(gProj, {{Phase: If({sel}, "", ThisItem.Nom)}}))',
+                                f'=ThisItem.Nom & " : " & ThisItem.N & " projets. " & If({sel}, "Retirer le filtre de phase", "Filtrer sur cette phase")')},
     ]
     gal = lambda nom, items, x, y, w, h, ts, tpl, var, lab: {f'{P}_gal{nom}': C('Gallery@2.15.0', {  # noqa: E731
         'Items': items, 'X': f'={x}', 'Y': f'={y}', 'Width': f'={w}', 'Height': f'={h}', 'TemplateSize': f'={ts}', 'TemplatePadding': '=0',
         'ShowScrollbar': '=false', 'Fill': '=gPal.Transparent', 'BorderThickness': '=0', 'Visible': v, 'TabIndex': '=0', 'AccessibleLabel': lab}, tpl, var)}
     ch = [
-        {f'{P}_lblGrT': lbl('="Groupe HELORA"', x0, y0 + 12, 500, 30, 15, '=gPal.Encre', '=FontWeight.Semibold', Role='=TextRole.Heading2', Wrap='=false',
+        {f'{P}_lblGrT': lbl('="Total HELORA"', x0, y0 + 12, 500, 30, 15, '=gPal.Encre', '=FontWeight.Semibold', Role='=TextRole.Heading2', Wrap='=false',
                             Live='=Live.Polite', Visible=v)},
         {f'{P}_lblGrSous': lbl(f'=CountRows({EN_COURS}) & " projets en cours" & If(IsBlank(gProj.Phase), "", " en " & gProj.Phase) & " · " & '
-                               'CountRows(ProjSites) & " hôpitaux · cliquez sur un hôpital ou un bassin pour voir ses projets"', x0, y0 + 42, PW - 36, 20, 10,
-                               '=gPal.Encre2', Wrap='=false', Visible=v)},
-        {f'{P}_lblGrPhT': lbl('="Où en sont les projets"', x0, y0 + 72, 190, 24, 11, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false', Visible=v)},
-        {f'{P}_lblGrPhS': lbl('="phase actuelle · cliquez pour filtrer"', x0 + 190, y0 + 72, 400, 24, 10, '=gPal.Encre2', Wrap='=false', Visible=v)},
-        gal('Phases', phases, x0, y0 + 100, 760, 52, 190, tpl_ph, 'Horizontal', '="Projets en cours par phase"'),
-        {f'{P}_lblGrMT': lbl('="Montants TVAC"', x0, y0 + 166, 150, 24, 11, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false', Visible=v)},
-        {f'{P}_lblGrMS': lbl('="somme des seuls montants renseignés ; un vide n\'est jamais compté 0 €"', x0 + 150, y0 + 166, 560, 24, 10, '=gPal.Encre2',
-                             Wrap='=false', Visible=v)},
-        {f'{P}_lblGrMH1': lbl('="Montant"', x0, y0 + 192, 120, 20, 9, '=gPal.Encre2', Wrap='=false', Visible=v)},
-        {f'{P}_lblGrMH2': lbl('="Somme"', x0 + 130, y0 + 192, 110, 20, 9, '=gPal.Encre2', Align='=Align.Right', Wrap='=false', PaddingRight='=0', Visible=v)},
-        {f'{P}_lblGrMH3': lbl('="Renseignés"', x0 + 256, y0 + 192, 130, 20, 9, '=gPal.Encre2', Wrap='=false', Visible=v)},
-        {f'{P}_lblGrMH4': lbl('="Rapport au budget, si les deux existent et budget > 0 €"', x0 + 400, y0 + 192, 350, 20, 9, '=gPal.Encre2', Wrap='=false',
-                              Visible=v)},
-        gal('Montants', montants, x0, y0 + 214, PW - 36, 4 * 32, 32, tpl_m, 'Vertical', '="Montants TVAC : somme, couverture, rapport au budget"'),
-        {f'{P}_lblGrAT': lbl('="Points d\'attention"', x0, y0 + 350, 160, 24, 11, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false', Visible=v)},
-        {f'{P}_lblGrAS': lbl('="un compte par règle, jamais additionnés ; un projet peut relever de plusieurs règles"', x0 + 160, y0 + 350, 590, 24, 10,
-                             '=gPal.Encre2', Wrap='=false', Visible=v)},
-        gal('Regles', regles, x0, y0 + 378, PW - 36, 4 * 40, 40, tpl_r, 'Vertical', '="Points d\'attention A à D"'),
+                               'CountRows(ProjSites) & " hôpitaux et entités"', x0, y0 + 42, L, 20, 10, '=gPal.Encre2', Wrap='=false', Visible=v)},
+        # 1. points d'attention
+        {f'{P}_lblGrAT': lbl('="Points d\'attention"', x0, y0 + 68, 200, 24, 11, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false', Visible=v)},
+        {f'{P}_lblGrAS': lbl('=If(IsBlank(gProjParamErreur), "seuils lus dans « MIHA - Paramètres » ; un projet peut relever de plusieurs points", '
+                             '"« MIHA - Paramètres » illisible : " & gProjParamErreur)', x0 + 200, y0 + 68, L - 200, 24, 10,
+                             '=If(IsBlank(gProjParamErreur), gPal.Encre2, gPal.Danger)', Wrap='=false', Visible=v, Tooltip='=gProjParamErreur')},
+        gal('Regles', regles, x0, y0 + 94, L, 4 * 40, 40, tpl_r, 'Vertical', '="Points d\'attention A à D"'),
+        # 2. montants
+        {f'{P}_lblGrMT': lbl('="Montants TVAC"', x0, y0 + 262, 150, 24, 11, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false', Visible=v)},
+        {f'{P}_lblGrMS': lbl('="les quatre sommes portent sur des projets différents (n/N) : ne pas les soustraire"', x0 + 150, y0 + 262,
+                             L - 150, 24, 10, '=gPal.Encre2', Wrap='=false', Visible=v)},
+        {f'{P}_lblGrMH1': lbl('="Montant"', x0, y0 + 286, 110, 18, 9, '=gPal.Encre2', Wrap='=false', Visible=v)},
+        {f'{P}_lblGrMH2': lbl('="Somme"', x0 + 128, y0 + 286, 96, 18, 9, '=gPal.Encre2', Align='=Align.Right', Wrap='=false', PaddingRight='=0', Visible=v)},
+        {f'{P}_lblGrMH3': lbl('="Renseignés"', x0 + 236, y0 + 286, 96, 18, 9, '=gPal.Encre2', Wrap='=false', Visible=v)},
+        {f'{P}_lblGrMH4': lbl('="Rapport au budget, puis sa base"', x0 + 336, y0 + 286, L - 336, 18, 9, '=gPal.Encre2', Wrap='=false', Visible=v)},
+        gal('Montants', montants, x0, y0 + 304, L, 4 * 44, 44, tpl_m, 'Vertical', '="Montants TVAC : somme, couverture, rapport au budget et sa base"'),
+        {f'{P}_lblGrHorsT': lbl('=' + HORS, x0, y0 + 482, L - 80, 20, 10, '=gPal.Encre', Wrap='=false', PaddingTop='=0', PaddingBottom='=0', Visible=v,
+                               Tooltip='="Estimations dont le projet n\'a pas de budget TVAC, ou un budget à 0 € : comparées à rien, elles ne sont pas dans l\'écart net."')},
+    ] + lien('GrHors', x0 + L - 76, y0 + 482, 76, 20, '="Voir la file"',
+             '=Set(gProj, Patch(gProj, {Vue: "file"})); Navigate(Scr_ProjFile, ScreenTransition.None, {locFilOnglet: "budget"})',
+             '="Ouvrir la File de travail, onglet Budget à encoder"', taille=9, align='Align.Right', Visible=v) + [
+        # 3. phases, sur une ligne (les onglets de phase portent les mêmes nombres : D1)
+        gal('Phases', phases, x0, y0 + 508, L, 30, lph, tpl_ph, 'Horizontal', '="Projets en cours par phase : cliquer pour filtrer"'),
+        # pied : une ligne de méthode (D2) ; le journal, calculé (D2, F7, F11)
+        {f'{P}_lblGrMethode': lbl('="Sommes des seuls montants renseignés (n/N) · rapports sur les projets qui ont les deux montants et un budget > 0 €"',
+                                  x0, y0 + 542, L, 18, 9, '=gPal.Encre2', Wrap='=false',
+                                  PaddingTop='=0', PaddingBottom='=0', Visible=v)},
+        {f'{P}_lblGrPied': lbl('=' + JOURNAL_PIED, x0, y0 + 560, L, 32, 9, f'=If(IsBlank(gProjJournalErreur) && ProjNbHorsJournal() = 0, gPal.Encre2, gPal.Alerte)',
+                               Visible=v, VerticalAlign='=VerticalAlign.Top', PaddingTop='=0', PaddingBottom='=0', Tooltip='=ProjFraicheurAide()')},
     ]
-    pied = ('="Journal des modifications : " & With({r: CountIf(colProjJournal, !Fictif), f: CountIf(colProjJournal, Fictif)}, '
-            'r & If(r > 1, " lignes réelles", " ligne réelle") & ", " & f & If(f > 1, " lignes fictives exclues des calculs", " ligne fictive exclue des calculs")) & '
-            'If(gProjJournalPartiel, " (" & ProjLimiteLignes & " dernières lignes lues)", "") & If(IsBlank(gProjJournalErreur), ".", " · journal illisible : " & gProjJournalErreur)')
-    ch += [
-        {f'{P}_lblGrPied': lbl(pied, x0, y0 + 546, 560, 36, 9, '=If(IsBlank(gProjJournalErreur), gPal.Encre2, gPal.Danger)', Visible=v,
-                               VerticalAlign='=VerticalAlign.Top', PaddingTop='=0')},
-        {f'{P}_lblGrLu': lbl('="Lu le " & Text(gProjLu, "dd/mm/yyyy à hh:mm")', x0 + 530, y0 + 546, 160, 20, 9, '=gPal.Encre2', Align='=Align.Right',
-                             Wrap='=false', PaddingRight='=0', PaddingTop='=0', Visible=v)},
-    ] + lien('GrRelire', x0 + 696, y0 + 542, 56, 28, '="Relire"', '=ProjetsCharger(true); ProjExportLire()', '="Relire les listes du module Projets"',
-             align='Align.Right', Visible=v)
     return ch
 
 
-# ---------------------------------------------------------------------- panneau : liste des projets d'une portée, groupés par phase
-LISTE_ITEMS = (f'=With({{t: ProjOrdre({PORTEE})}}, Ungroup(ForAll(Filter(ProjPhases, Rang <= 4 && CountIf(t, Phase = Nom) > 0) As ph, '
-               '{G: Ungroup(Table({L: Table({Entete: true, Rang: ph.Rang, Phase: ph.Nom, N: CountIf(t, Phase = ph.Nom), ID: 0, Num: "", Intitule: "", '
-               'Site: "", Budget: Blank(), Comp: Blank(), Sig: ""})}, '
-               '{L: ForAll(Filter(t, Phase = ph.Nom) As p, {Entete: false, Rang: ph.Rang, Phase: p.Phase, N: 0, ID: p.ID, Num: p.Num, Intitule: p.Intitule, '
-               f'Site: p.Site, Budget: p.Budget, Comp: Switch(locMesure, "facture", p.Facture, "ecart", p.Estim, p.Engage), '
-               'Sig: ProjSignaux(p)})}), L)}), G))')
+# ---------------------------------------------------------------------- panneau : liste des projets d'une portée
+# Sans point d'attention : groupés par phase (ordre du cycle, arbitrage 4), budget décroissant ; colonnes Budget TVAC, montant comparé,
+# rapport du projet. Point d'attention ouvert (arbitrage 8, F4, D4) : une liste plate triée par ampleur (ProjOrdreRegle), et les
+# colonnes de la règle : A budget, engagé, engagé − budget ; B budget, estimation, écart (% du budget) ; C budget et motif ; D N° FM et
+# suivi. Montants d'un projet : ProjMontant, en euros (arbitrage 3, F13).
+CMP = 'Switch(locMesure, "facture", p.Facture, "ecart", p.Estim, p.Engage)'
+LIGNE_LI = ('{Entete: false, Rang: ProjPhaseRang(p.Phase), Phase: p.Phase, N: 0, ID: p.ID, Num: p.Num, Intitule: p.Intitule, Site: p.Site, '
+            'C1: If(gProj.Regle = "D", Coalesce(p.FM, "non renseigné"), ProjMontant(p.Budget)), '
+            'C1Vide: If(gProj.Regle = "D", IsBlank(p.FM), IsBlank(p.Budget)), '
+            'C2: Switch(gProj.Regle, "A", ProjMontant(p.Engage), "B", ProjMontant(p.Estim), "C", ProjRegleMotif("C", p), "D", ProjRegleMotif("D", p), '
+            f'ProjMontant({CMP})), '
+            f'C2Vide: Switch(gProj.Regle, "A", IsBlank(p.Engage), "B", IsBlank(p.Estim), "C", false, "D", IsBlank(p.SuiviAu), IsBlank({CMP})), '
+            'C3: Switch(gProj.Regle, "A", ProjEurSigne(p.Engage - p.Budget) & " · " & ProjPctSigne((p.Engage - p.Budget) / p.Budget), '
+            '"B", ProjEurSigne(p.Estim - p.Budget) & " · " & ProjPctSigne((p.Estim - p.Budget) / p.Budget), "C", "", "D", "", '
+            f'If(IsBlank(p.Budget) || p.Budget <= 0 || IsBlank({CMP}), "", locMesure = "ecart", ProjEurSigne(p.Estim - p.Budget), ProjPct({CMP} / p.Budget))), '
+            'Sig: ProjSignaux(p)}')
+ENTETE_LI = ('{Entete: true, Rang: ph.Rang, Phase: ph.Nom, N: CountIf(t, Phase = ph.Nom), ID: 0, Num: "", Intitule: "", Site: "", C1: "", C1Vide: false, '
+             'C2: "", C2Vide: false, C3: "", Sig: ""}')
+LISTE_ITEMS = (f'=With({{t: {PORTEE}}}, If(IsBlank(gProj.Regle), Ungroup(ForAll(Filter(ProjPhases, Rang <= 4 && CountIf(t, Phase = Nom) > 0) As ph, '
+               f'{{G: Ungroup(Table({{L: Table({ENTETE_LI})}}, {{L: ForAll(Filter(ProjOrdre(t), Phase = ph.Nom) As p, {LIGNE_LI})}}), L)}}), G), '
+               f'ForAll(ProjOrdreRegle(t, gProj.Regle) As p, {LIGNE_LI})))')
 OUVRE_LIGNE = ('=UpdateContext({locProjet: ThisItem.Num, locOnglet: "journal", locRetour: "", locMsg: "", locFictif: false}); '
                'ProjOuvrir(ThisItem.ID)')
+LARGE = 'gProj.Regle in ["C", "D"]'                  # C et D : la deuxième colonne (motif, suivi) prend aussi la place de la troisième
+XC1, XC2, XC3, XPT = 344, 444, 544, 742       # colonnes de 96, 96 et 192 px ; « Points » à droite
 
 
 def _liste():
@@ -622,16 +797,17 @@ def _liste():
     x0, y0 = PX, PY
     multi = 'IsBlank(gProj.Site)'
     n = f'CountRows({PORTEE})'
+    nc = '!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle)'
     sous = (f'=If(!IsBlank(gProj.Site), ProjSiteSous(gProj.Site) & If(IsBlank(gProj.Bassin) && !IsBlank(ProjBassin(gProj.Site)), " · Bassin " & '
             f'ProjBassin(gProj.Site), ""), !IsBlank(gProj.Bassin), CountRows(Filter(ProjSites, Bassin = gProj.Bassin)) & " hôpitaux", '
-            f'ProjRegleTexte(gProj.Regle)) & " · " & {n} & If({n} > 1, " projets", " projet") & If(IsBlank(gProj.Phase), "", " en " & gProj.Phase)')
+            f'ProjRegleTexte(gProj.Regle) & ", trié par ampleur") & " · " & {n} & If({n} > 1, " projets", " projet") & If(IsBlank(gProj.Phase), "", " en " & gProj.Phase)')
     ch = [
-        {f'{P}_lblLiT': lbl('=ProjPorteeNom(gProj.Site, gProj.Bassin, gProj.Regle)', x0 + 18, y0 + 12, 700, 30, 15, '=gPal.Encre', '=FontWeight.Semibold',
+        {f'{P}_lblLiT': lbl('=ProjPorteeNom(gProj.Site, gProj.Bassin, gProj.Regle)', x0 + 18, y0 + 12, 720, 30, 15, '=gPal.Encre', '=FontWeight.Semibold',
                             Role='=TextRole.Heading2', Wrap='=false', Live='=Live.Polite', Visible=v)},
-        {f'{P}_lblLiSous': lbl(sous, x0 + 18, y0 + 42, 700, 20, 10, '=gPal.Encre2', Wrap='=false', Visible=v)},
+        {f'{P}_lblLiSous': lbl(sous, x0 + 18, y0 + 42, 720, 20, 10, '=gPal.Encre2', Wrap='=false', Visible=v)},
         {f'{P}_imgLiFermer': img('=IcoSvg("fermer", gPal.HxEncre2, false)', x0 + 752, y0 + 20, 16, 16, Visible=v)},
-        {f'{P}_btnLiFermer': bouton(x0 + 744, y0 + 12, 32, 32, '=Set(gProj, Patch(gProj, {Site: "", Bassin: "", Regle: ""}))', '="Revenir au groupe HELORA"',
-                                    Tooltip='="Revenir au groupe"', Visible=v)},
+        {f'{P}_btnLiFermer': bouton(x0 + 744, y0 + 12, 32, 32, '=Set(gProj, Patch(gProj, {Site: "", Bassin: "", Regle: ""}))', '="Revenir au total HELORA"',
+                                    Tooltip='="Revenir au total HELORA"', Visible=v)},
         {f'{P}_rectLiBande': rect(x0, y0 + 70, PW, 58, '=gPal.Transparent', BorderColor='=gPal.Trait', BorderThickness='=1', Visible=v)},
     ]
     for i, (k, nom, _c) in enumerate(MONTANTS):
@@ -642,59 +818,81 @@ def _liste():
             {f'{P}_lblLiML{i}': lbl(f'="{COURT[k]}"', x + 18, y0 + 76, 170, 18, 9, '=gPal.Encre2', Wrap='=false', Visible=v)},
             {f'{P}_lblLiMV{i}': lbl(f'=With({{t: {PORTEE}}}, ProjCourt(ProjSomme(t, "{k}")) & "  " & ProjNb(t, "{k}") & "/" & CountRows(t))', x + 18, y0 + 94,
                                     176, 28, 13, f'=If(IsBlank(ProjSomme({PORTEE}, "{k}")), {VIDE_COUL}, gPal.Encre)', '=FontWeight.Semibold', Wrap='=false',
-                                    PaddingRight='=0', Visible=v)},
+                                    PaddingRight='=0', Visible=v, Tooltip=f'=ProjMontant(ProjSomme({PORTEE}, "{k}"))')},
         ]
+    h1 = 'Switch(gProj.Regle, "D", "N° FM", "Budget TVAC")'
+    h2 = ('Switch(gProj.Regle, "A", "Engagé", "B", "Estimation revue", "C", "Motif", "D", "Suivi budgétaire", '
+          'Switch(locMesure, "facture", "Facturé", "ecart", "Estimation revue", "Engagé"))')
+    h3 = ('Switch(gProj.Regle, "A", "Engagé − budget", "B", "Écart (% du budget)", "C", "", "D", "", '
+          'Switch(locMesure, "facture", "Facturé / budget", "ecart", "Écart", "Engagé / budget"))')
     ch += [
         {f'{P}_lblLiH1': lbl('="Phase"', x0 + 16, y0 + 132, 44, 24, 9, '=gPal.Encre2', Wrap='=false', Visible=v)},
-        {f'{P}_lblLiH2': lbl('="N°"', x0 + 64, y0 + 132, 50, 24, 9, '=gPal.Encre2', Wrap='=false', Visible=v)},
-        {f'{P}_lblLiH3': lbl(f'=If({multi}, "Site   ", "") & "Intitulé · groupés par phase, budget décroissant"', x0 + 118, y0 + 132, 400, 24, 9, '=gPal.Encre2',
-                             Wrap='=false', Visible=v)},
-        {f'{P}_lblLiH4': lbl('="Budget TVAC"', x0 + 524, y0 + 132, 96, 24, 9, '=gPal.Encre2', Align='=Align.Right', Wrap='=false', PaddingRight='=0', Visible=v)},
-        {f'{P}_lblLiH5': lbl('=Switch(locMesure, "facture", "Facturé", "ecart", "Estimation", "Engagé")', x0 + 624, y0 + 132, 96, 24, 9, '=gPal.Encre2',
-                             Align='=Align.Right', Wrap='=false', PaddingRight='=0', Visible=v)},
-        {f'{P}_lblLiH6': lbl('="Règles"', x0 + 734, y0 + 132, 50, 24, 9, '=gPal.Encre2', Wrap='=false', Visible=v)},
+        {f'{P}_lblLiH2': lbl('="N°"', x0 + 60, y0 + 132, 50, 24, 9, '=gPal.Encre2', Wrap='=false', Visible=v)},
+        {f'{P}_lblLiH3': lbl(f'=If({multi}, "Site   ", "") & Switch(gProj.Regle, "", "Intitulé · budget décroissant", "D", "Intitulé · par n°", "Intitulé · par ampleur")',
+                             x0 + 114, y0 + 132, XC1 - 120, 24, 9, '=gPal.Encre2', Wrap='=false', Visible=v)},
+        {f'{P}_lblLiH4': lbl('=' + h1, x0 + XC1, y0 + 132, 96, 24, 9, '=gPal.Encre2', Align='=Align.Right', Wrap='=false', PaddingRight='=0', Visible=v)},
+        {f'{P}_lblLiH5': lbl('=' + h2, f'If({LARGE}, {x0 + XC2}, {x0 + XC2 - 6})', y0 + 132, f'If({LARGE}, {XPT - XC2 - 6}, 102)', 24, 9, '=gPal.Encre2',
+                             Align=f'=If({LARGE}, Align.Left, Align.Right)', Wrap='=false', PaddingRight='=0', PaddingLeft=f'=If({LARGE}, 12, 0)', Visible=v)},
+        {f'{P}_lblLiH6': lbl('=' + h3, x0 + XC3, y0 + 132, XPT - XC3 - 6, 24, 9, '=gPal.Encre2', Align='=Align.Right', Wrap='=false', PaddingRight='=0',
+                             Visible=f'{v} && !({LARGE})')},
+        {f'{P}_lblLiH7': lbl('="Points"', x0 + XPT, y0 + 132, 46, 24, 9, '=gPal.Encre2', Wrap='=false', Visible=v,
+                             Tooltip='="Points d\'attention du projet (A à D)"')},
         {f'{P}_rectLiSepH': rect(x0, y0 + 156, PW, 1, '=gPal.Trait', Visible=v)},
     ]
     ent = 'ThisItem.Entete'
     pr = '!ThisItem.Entete'
-    xi = f'If({multi}, 160, 118)'
+    xi = f'If({multi}, 156, 114)'
+    vide = lambda k: dict(Color=f'=If(ThisItem.{k}Vide, {VIDE_COUL}, gPal.Encre)', Italic=f'=ThisItem.{k}Vide')  # noqa: E731
     tpl = [
         {f'{P}_rectLiEnt': rect(0, 0, PW, 31, '=gPal.Inactif', Visible='=' + ent)},
-        {f'{P}_btnLiLigne': bouton(0, 0, PW, 31, OUVRE_LIGNE, '="Projet " & ThisItem.Num & ", " & ThisItem.Intitule & ", " & ThisItem.Phase & ". Ouvrir la vue projet"',
-                                   Visible='=' + pr)},
+        {f'{P}_btnLiLigne': bouton(0, 0, PW, 31, OUVRE_LIGNE, '="Projet " & ThisItem.Num & ", " & ThisItem.Intitule & ", " & ThisItem.Phase & ", " & '
+                                   f'{h1} & " " & ThisItem.C1 & ", " & {h2} & " " & ThisItem.C2 & If(IsBlank(ThisItem.C3), "", ", " & {h3} & " " & ThisItem.C3) & '
+                                   'If(IsBlank(ThisItem.Sig), "", ", points " & ThisItem.Sig) & ". Ouvrir la vue projet"', Visible='=' + pr)},
         {f'{P}_rectLiLigne': rect(0, 30, PW, 1, '=gPal.Ligne')},
         {f'{P}_imgLiCrans': img('=ProjCransSvg(ThisItem.Phase, gPal.HxAccentTexte, gPal.HxTraitFort)', 16, 11, 37, 8, AccessibleLabel='=ProjCransTexte(ThisItem.Phase)')},
-        {f'{P}_lblLiEnt': lbl('=ThisItem.Phase & "   " & ThisItem.N & If(ThisItem.N > 1, " projets", " projet")', 64, 0, 400, 31, 11, '=gPal.Encre',
+        {f'{P}_lblLiEnt': lbl('=ThisItem.Phase & "   " & ThisItem.N & If(ThisItem.N > 1, " projets", " projet")', 60, 0, 400, 31, 11, '=gPal.Encre',
                               '=FontWeight.Semibold', Wrap='=false', Visible='=' + ent)},
-        {f'{P}_lblLiNum': lbl('=ThisItem.Num', 64, 0, 52, 31, 10, '=gPal.Encre2', Wrap='=false', PaddingRight='=0', Visible='=' + pr)},
-        {f'{P}_lblLiSite': lbl('=ThisItem.Site', 118, 0, 40, 31, 10, '=gPal.Encre2', Wrap='=false', PaddingRight='=0', Visible=f'={pr} && {multi}')},
-        {f'{P}_lblLiInt': lbl('=ThisItem.Intitule', xi, 0, f'524 - {xi}', 31, 11, '=gPal.Encre', Wrap='=false', Visible='=' + pr, Tooltip='=ThisItem.Intitule')},
-        {f'{P}_lblLiBudget': lbl('=If(IsBlank(ThisItem.Budget), "vide", ProjCourt(ThisItem.Budget))', 524, 0, 96, 31, 10,
-                                 f'=If(IsBlank(ThisItem.Budget), {VIDE_COUL}, gPal.Encre)', Align='=Align.Right', Wrap='=false', PaddingRight='=0',
-                                 Italic='=IsBlank(ThisItem.Budget)', Visible='=' + pr)},
-        {f'{P}_lblLiComp': lbl('=If(IsBlank(ThisItem.Comp), "vide", ProjCourt(ThisItem.Comp))', 624, 0, 96, 31, 10, f'=If(IsBlank(ThisItem.Comp), {VIDE_COUL}, gPal.Encre)',
-                               Align='=Align.Right', Wrap='=false', PaddingRight='=0', Italic='=IsBlank(ThisItem.Comp)', Visible='=' + pr)},
-        {f'{P}_lblLiSig': lbl('=ThisItem.Sig', 730, 0, 56, 31, 10, '=gPal.Alerte', '=FontWeight.Semibold', Wrap='=false', PaddingRight='=0', Visible='=' + pr,
+        {f'{P}_lblLiNum': lbl('=ThisItem.Num', 60, 0, 52, 31, 10, '=gPal.Encre2', Wrap='=false', PaddingRight='=0', Visible='=' + pr)},
+        {f'{P}_lblLiSite': lbl('=ThisItem.Site', 114, 0, 40, 31, 10, '=gPal.Encre2', Wrap='=false', PaddingRight='=0', Visible=f'={pr} && {multi}')},
+        {f'{P}_lblLiInt': lbl('=ThisItem.Intitule', xi, 0, f'{XC1 - 4} - {xi}', 31, 11, '=gPal.Encre', Wrap='=false', Visible='=' + pr, Tooltip='=ThisItem.Intitule')},
+        {f'{P}_lblLiC1': lbl('=ThisItem.C1', XC1, 0, 96, 31, 10, **vide('C1'), Align='=Align.Right', Wrap='=false', PaddingRight='=0', Visible='=' + pr,
+                             Tooltip='=ThisItem.C1')},
+        {f'{P}_lblLiC2': lbl('=ThisItem.C2', XC2, 0, f'If({LARGE}, {XPT - XC2 - 6}, 96)', 31, f'If({LARGE}, 9, 10)', **vide('C2'),
+                             Align=f'=If({LARGE}, Align.Left, Align.Right)', Wrap='=false', PaddingRight='=0', PaddingLeft=f'=If({LARGE}, 12, 0)', Visible='=' + pr,
+                             Tooltip='=ThisItem.C2')},
+        {f'{P}_lblLiC3': lbl('=ThisItem.C3', XC3, 0, XPT - XC3 - 6, 31, 10, '=gPal.Encre', Align='=Align.Right', Wrap='=false', PaddingRight='=0',
+                             Visible=f'={pr} && !({LARGE})', Tooltip='=ThisItem.C3')},
+        {f'{P}_lblLiSig': lbl('=ThisItem.Sig', XPT, 0, 46, 31, 10, '=gPal.Alerte', '=FontWeight.Semibold', Wrap='=false', PaddingRight='=0', Visible='=' + pr,
                               Tooltip='=Concat(Split(ThisItem.Sig, " "), If(IsBlank(Value), "", Value & " : " & ProjRegleTitre(Value)), " ; ")')},
     ]
     ch += [
         {f'{P}_galListe': C('Gallery@2.15.0', {'Items': LISTE_ITEMS, 'X': f'={x0}', 'Y': f'={y0 + 157}', 'Width': f'={PW}', 'Height': f'={PH - 157 - 2}',
                                                'TemplateSize': '=31', 'TemplatePadding': '=0', 'ShowScrollbar': '=true', 'Fill': '=gPal.Transparent',
                                                'BorderThickness': '=0', 'Visible': v, 'TabIndex': '=0',
-                                               'AccessibleLabel': '="Projets de " & ProjPorteeNom(gProj.Site, gProj.Bassin, gProj.Regle) & ", groupés par phase"'},
+                                               'AccessibleLabel': '="Projets de " & ProjPorteeNom(gProj.Site, gProj.Bassin, gProj.Regle) & If(IsBlank(gProj.Regle), '
+                                                                  '", groupés par phase", ", triés par ampleur")'},
                             tpl, 'Vertical')},
-        {f'{P}_lblLiVide': lbl('="Aucun projet en cours pour cette portée" & If(IsBlank(gProj.Phase), ".", " en " & gProj.Phase & ".")', x0 + 18, y0 + 170, 700, 30, 11,
-                               '=gPal.Encre2', Visible=f'={M_LISTE} && {n} = 0')},
+        # point d'attention non calculable : le dire, jamais « aucun projet » (arbitrage 6, R2 de B)
+        {f'{P}_lblLiVide': lbl(f'=If({nc}, "Point d\'attention " & gProj.Regle & " non calculé : réglage illisible ou absent dans « MIHA - Paramètres ». Aucune liste '
+                               'n\'est affichée à sa place.", "Aucun projet en cours pour cette portée" & If(IsBlank(gProj.Phase), ".", " en " & gProj.Phase & "."))',
+                               x0 + 18, y0 + 170, 740, 44, 11, f'=If({nc}, gPal.Danger, gPal.Encre2)', VerticalAlign='=VerticalAlign.Top',
+                               Visible=f'={M_LISTE} && {n} = 0')},
     ]
     return ch
 
 
 # ---------------------------------------------------------------------- panneau : vue projet
+PORTEE_COURT = ('If(!IsBlank(gProj.Regle) && IsBlank(gProj.Site) && IsBlank(gProj.Bassin), "Point d\'attention " & gProj.Regle, '
+                'If(!IsBlank(gProj.Site), ProjSiteNom(gProj.Site), !IsBlank(gProj.Bassin), "Bassin " & gProj.Bassin, "Total HELORA") & '
+                'If(IsBlank(gProj.Regle), "", " · point " & gProj.Regle))')
 RETOUR_TXT = (f'Switch(locRetour, "planning", "Planning", "atlas", "Atlas", "file", "File de travail", '
-              f'ProjPorteeNom(gProj.Site, gProj.Bassin, gProj.Regle) & " · " & CountRows({PORTEE}) & If(CountRows({PORTEE}) > 1, " projets", " projet"))')
+              f'{PORTEE_COURT} & " · " & CountRows({PORTEE}) & If(CountRows({PORTEE}) > 1, " projets", " projet"))')
 RETOUR = ('=Switch(locRetour, "planning", Navigate(Scr_ProjPlanning, ScreenTransition.None), "atlas", Navigate(Scr_ProjAtlas, ScreenTransition.None), '
           '"file", Navigate(Scr_ProjFile, ScreenTransition.None), UpdateContext({locProjet: "", locMsg: ""}))')
-RANG = f'ProjRangDans(ProjOrdre({PORTEE}), locProjet)'
+LISTE_ORD = f'If(IsBlank(gProj.Regle), ProjOrdre({PORTEE}), ProjOrdreRegle({PORTEE}, gProj.Regle))'   # même ordre que la liste affichée
+RANG = f'ProjRangDans({LISTE_ORD}, locProjet)'
+HORS_VUE = (f'With({{h: ProjHorsJournal({PJ})}}, If(IsBlank(h), "", "À vérifier : " & h & " — la liste diffère du dernier changement inscrit au journal '
+            '(modifié hors MIHA, ou ligne de journal manquante)."))')
 
 
 def _vue():
@@ -711,7 +909,7 @@ def _vue():
                                Align='=Align.Right', Wrap='=false', PaddingRight='=0', Visible=f'{v} && IsBlank(locRetour)')},
     ]
     for nom, dx, ico, delta, lab in (('Prec', 704, 'reduire', -1, 'précédent'), ('Suiv', 740, 'suivant', 1, 'suivant')):
-        cible = f'Index(ProjOrdre({PORTEE}), {RANG} + ({delta})).Num'
+        cible = f'Index({LISTE_ORD}, {RANG} + ({delta})).Num'
         ok = f'IsBlank(locRetour) && !IsBlank({RANG}) && {RANG} + ({delta}) >= 1 && {RANG} + ({delta}) <= CountRows({PORTEE})'
         ch += [
             {f'{P}_imgVu{nom}': img(f'=IcoSvg("{ico}", If({ok}, gPal.HxEncre, gPal.HxDiscret), false)', x0 + dx + 8, y0 + 12, 16, 16,
@@ -735,28 +933,26 @@ def _vue():
         {f'{P}_lblVuProv': lbl('="provisoire"', x0 + 362, y0 + 101, 74, 18, 9, '=gPal.Encre2', Align='=Align.Center', PaddingTop='=0', PaddingBottom='=0',
                                PaddingRight='=0', Wrap='=false', Visible=f'{v} && ProjFmProvisoire({PJ}.FM)')},
         {f'{P}_lblVuLieu': lbl(f'=With({{p: {PJ}}}, ProjSiteNom(p.Site) & If(IsBlank(LookUp(ProjSites, Code = p.Site).Ville), "", " · " & '
-                               'LookUp(ProjSites, Code = p.Site).Ville) & If(IsBlank(p.Bassin), " · hors bassin", " · Bassin " & p.Bassin))', x0 + 446, y0 + 100,
+                               'LookUp(ProjSites, Code = p.Site).Ville) & If(IsBlank(p.Bassin), "", " · Bassin " & p.Bassin))', x0 + 446, y0 + 100,
                                326, 20, 10, '=gPal.Encre2', Wrap='=false', Visible=v)},
         {f'{P}_rectVuMont': rect(x0 + 18, y0 + 128, PW - 36, 62, '=gPal.Transparent', BorderColor='=gPal.Trait', BorderThickness='=1', Visible=v)},
     ]
     larg = (PW - 36) // 4
-    mont = f'=With({{p: {PJ}}}, Table(' + ', '.join(f'{{Lib: "{nom}", V: p.{k}}}' for k, nom, _c in MONTANTS) + '))'
+    mont = f'=With({{p: {PJ}}}, Table(' + ', '.join(f'{{Lib: "{COURT[k]}", V: p.{k}}}' for k, nom, _c in MONTANTS) + '))'
     tpl_m = [
         {f'{P}_rectVuMS': rect(0, 0, 1, 62, '=gPal.Trait', Visible='=ThisItem.Lib <> "Budget TVAC"')},
-        {f'{P}_lblVuML': lbl('=ThisItem.Lib', 12, 4, larg - 20, 18, 9, '=gPal.Encre2', Wrap='=false')},
-        {f'{P}_lblVuMV': lbl('=If(IsBlank(ThisItem.V), "vide", ProjEur(ThisItem.V))', 12, 20, larg - 20, 24, 14, f'=If(IsBlank(ThisItem.V), {VIDE_COUL}, gPal.Encre)',
+        {f'{P}_lblVuML': lbl('=ThisItem.Lib', 12, 6, larg - 20, 18, 9, '=gPal.Encre2', Wrap='=false')},
+        {f'{P}_lblVuMV': lbl('=ProjMontant(ThisItem.V)', 12, 26, larg - 20, 28, 14, f'=If(IsBlank(ThisItem.V), {VIDE_COUL}, gPal.Encre)',
                              '=If(IsBlank(ThisItem.V), FontWeight.Normal, FontWeight.Semibold)', Italic='=IsBlank(ThisItem.V)', Wrap='=false', PaddingRight='=0')},
-        {f'{P}_rectVuMP': rect(13, 50, 7, 7, '=If(IsBlank(ThisItem.V), gPal.Transparent, gPal.AccentTexte)', BorderColor='=gPal.Encre2',
-                               BorderThickness='=If(IsBlank(ThisItem.V), 1, 0)')},
-        {f'{P}_lblVuMS': lbl('=If(IsBlank(ThisItem.V), "non renseigné", "renseigné")', 24, 44, larg - 32, 18, 9, '=gPal.Encre2', Wrap='=false',
-                             PaddingTop='=0', PaddingBottom='=0')},
     ]
     ch.append({f'{P}_galVuMont': C('Gallery@2.15.0', {'Items': mont, 'X': f'={x0 + 18}', 'Y': f'={y0 + 128}', 'Width': f'={PW - 36}', 'Height': '=62',
                                                       'TemplateSize': f'={larg}', 'TemplatePadding': '=0', 'ShowScrollbar': '=false', 'Fill': '=gPal.Transparent',
                                                       'BorderThickness': '=0', 'Visible': v, 'AccessibleLabel': '="Montants TVAC du projet"'}, tpl_m, 'Horizontal')})
     rap = (f'=With({{p: Table({PJ})}}, "Engagé / budget " & ProjPct(ProjTaux(p, "Engage")) & "    Facturé / budget " & ProjPct(ProjTaux(p, "Facture")) & '
-           '"    Écart estimation − budget " & ProjSigne(ProjEcart(p)))')
-    sig = (f'=With({{p: {PJ}}}, Concat(Filter(ProjRegles, ProjRegle(Lettre, p)), Lettre & " · " & Titre & " (" & ProjRegleTexte(Lettre) & ")", "   "))')
+           '"    Écart estimation − budget " & ProjEurSigne(ProjEcart(p)) & If(IsBlank(ProjEcart(p)), "", " (" & ProjPctSigne(ProjEcart(p) / ProjBase(p, "Estim")) & ")"))')
+    # points d'attention du projet, avec leur motif chiffré ; une règle non calculable est dite (R2 de B)
+    sig = (f'=With({{p: {PJ}}}, Concat(Filter(ProjRegles, ProjRegle(Lettre, p)), Lettre & " · " & Titre & " : " & ProjRegleMotif(Lettre, p), "   ") & '
+           'If(IsBlank(ProjRegleNc()), "", "   " & ProjRegleNc() & " : non calculé (réglage illisible)"))')
     ch += [
         {f'{P}_lblVuRap': lbl(rap, x0 + 18, y0 + 192, PW - 36, 22, 10, '=gPal.Encre', Wrap='=false', Visible=v)},
         {f'{P}_lblVuSig': lbl(sig, x0 + 18, y0 + 212, PW - 36, 20, 10, '=gPal.Alerte', '=FontWeight.Semibold', Wrap='=false', Visible=v,
@@ -781,20 +977,21 @@ def _vue():
         x += w + 8
     ch += [
         {f'{P}_rectVuOSep': rect(x0 + 18, y0 + 270, PW - 36, 1, '=gPal.Trait', Visible=v)},
-        {f'{P}_lblVuFic': lbl(f'="Lignes fictives (" & {nf} & ")"', x0 + 560, y0 + 236, 160, 32, 10, '=gPal.Encre2', Align='=Align.Right', Wrap='=false',
-                              PaddingRight='=0', Visible=f'{v} && locOnglet = "journal" && {nf} > 0')},
+        {f'{P}_lblVuFic': lbl(f'=If({nf} > 1, "Afficher les lignes fictives (essai)", "Afficher la ligne fictive (essai)")', x0 + 470, y0 + 236, 250, 32, 10,
+                              '=gPal.Encre2', Align='=Align.Right', Wrap='=false', PaddingRight='=0', Visible=f'{v} && locOnglet = "journal" && {nf} > 0')},
         {f'{P}_imgVuFic': img('=BasculeSvg(If(locFictif, "Oui", "Non"), gPal.HxAccentTexte, gPal.HxFond, gPal.HxEncre2, gPal.HxEncre2)', x0 + 728, y0 + 242, 36, 20,
                               Visible=f'{v} && locOnglet = "journal" && {nf} > 0')},
-        {f'{P}_btnVuFic': bouton(x0 + 560, y0 + 236, 210, 32, '=UpdateContext({locFictif: !locFictif})',
+        {f'{P}_btnVuFic': bouton(x0 + 470, y0 + 236, 300, 32, '=UpdateContext({locFictif: !locFictif})',
                                  f'="Lignes fictives du journal : " & If(locFictif, "affichées. Les masquer", "masquées. Les afficher") & ". Elles sont exclues de tout calcul."',
                                  Visible=f'{v} && locOnglet = "journal" && {nf} > 0')},
     ]
     ch += _journal(cv, nj, nf) + _justifs(cv) + _dates(cv)
     # message (après une mise à jour, une erreur de lecture de la vue)
     ch += [
-        {f'{P}_lblVuMsg': lbl('=Coalesce(locMsg, gProjVueErreur)', x0 + 18, y0 + 506, PW - 36, 32, 10,
-                              '=If(!IsBlank(locMsg) && !locMsgErr, gPal.Succes, gPal.Danger)', VerticalAlign='=VerticalAlign.Top', PaddingTop='=0', Live='=Live.Polite',
-                              Visible=f'{v} && !IsBlank(Coalesce(locMsg, gProjVueErreur))')},
+        {f'{P}_lblVuMsg': lbl(f'=Coalesce(locMsg, gProjVueErreur, {HORS_VUE})', x0 + 18, y0 + 506, PW - 36, 32, 10,
+                              '=If(!IsBlank(locMsg) && !locMsgErr, gPal.Succes, !IsBlank(Coalesce(locMsg, gProjVueErreur)), gPal.Danger, gPal.Alerte)',
+                              VerticalAlign='=VerticalAlign.Top', PaddingTop='=0', Live='=Live.Polite',
+                              Visible=f'{v} && !IsBlank(Coalesce(locMsg, gProjVueErreur, {HORS_VUE}))')},
         # pied : mettre à jour (encodeurs), déposer un justificatif (tout le monde), suivi
         {f'{P}_rectVuPied': rect(x0, y0 + 540, PW, 1, '=gPal.Trait', Visible=v)},
     ]
@@ -807,7 +1004,7 @@ def _vue():
         {f'{P}_imgVuCad': img('=Ico2C("cadenas", gPal.HxEncre2, gPal.HxEncre2)', x0 + 240, y0 + 558, 16, 16, Visible=f'{v} && !gProjDroit')},
         {f'{P}_lblVuCad': lbl('="Lecture seule : mise à jour réservée à ceux qui peuvent modifier la liste et écrire au journal."',
                               x0 + 262, y0 + 546, 290, 40, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Middle', Visible=f'{v} && !gProjDroit')},
-        {f'{P}_lblVuSuivi': lbl(f'=With({{p: {PJ}}}, If(IsBlank(p.SuiviAu), "Jamais suivi au budget", "Suivi budgétaire au " & Text(p.SuiviAu, "dd/mm/yyyy")))',
+        {f'{P}_lblVuSuivi': lbl(f'=With({{p: {PJ}}}, If(IsBlank(p.SuiviAu), "Aucun suivi budgétaire", "Suivi budgétaire au " & Text(p.SuiviAu, "dd/mm/yyyy")))',
                                 x0 + 560, y0 + 548, 212, 36, 10, '=gPal.Encre', Align='=Align.Right', Wrap='=false', PaddingRight='=0', Visible=v)},
     ]
     # projet introuvable (n° transmis par une autre vue)
@@ -843,7 +1040,7 @@ def _journal(v, nj, nf):
                                 BorderThickness='=1', Visible=f'={ent} && ThisItem.Fictif')},
         {f'{P}_lblJoFic': lbl('="FICTIF"', 'LargeurTexte(' + titre[1:] + ', 11, true) + 22', 5, 52, 16, 8, '=gPal.Chaud', '=FontWeight.Semibold',
                               Align='=Align.Center', PaddingTop='=0', PaddingBottom='=0', PaddingRight='=0', Visible=f'={ent} && ThisItem.Fictif')},
-        {f'{P}_lblJoEnt2': lbl('="Nature : " & Coalesce(ThisItem.Nature, "vide") & " · " & Coalesce(ThisItem.Par, "auteur non relevé") & '
+        {f'{P}_lblJoEnt2': lbl('="Nature : " & Coalesce(ThisItem.Nature, "non renseignée") & " · " & Coalesce(ThisItem.Par, "auteur non relevé") & '
                                'If(IsBlank(ThisItem.Fichier), "", " · " & ThisItem.Fichier)', 10, 23, 560, 18, 9, '=gPal.Encre2', Wrap='=false', Visible='=' + ent)},
         {f'{P}_imgJoJus': img('=IcoSvg("trombone", gPal.HxEncre2, false)', 586, 14, 14, 14, Visible=f'={ent}')},
         {f'{P}_lblJoJus': lbl('=If(ThisItem.Fictif, "sans justificatif", ' + justif + ')', 604, 2, 146, 40, 9, '=gPal.Encre2', Italic='=true', Wrap='=false',
@@ -854,20 +1051,17 @@ def _journal(v, nj, nf):
                                 '=gPal.Encre2', Italic='=true', Wrap='=false', Visible='=' + lig, Tooltip='=ThisItem.Motif')},
         {f'{P}_rectJoSep': rect(0, 43, PW - 36, 1, '=gPal.Ligne')},
     ]
-    vide = (f'=If(!IsBlank(gProjJournalErreur), "Journal illisible : " & gProjJournalErreur, "Aucune modification réelle enregistrée pour ce projet.")')
-    vide2 = (f'="Chaque mise à jour s\'inscrira ici, en un bloc « Mise à jour du jj/mm/aaaa à hh:mm · n changements » : sa nature, son auteur, '
-             f'son motif, ses changements (avant → après) et son justificatif." & If({nf} > 0, " La liste contient " & {nf} & If({nf} > 1, " lignes fictives '
-             f'pour ce projet : masquées, exclues des calculs.", " ligne fictive pour ce projet : masquée, exclue des calculs."), "")')
+    vide = (f'=If(!IsBlank(gProjJournalErreur), "Journal illisible : " & gProjJournalErreur, "Aucune modification enregistrée dans MIHA pour ce projet.")')
+    aide = ('="Chaque mise à jour s\'inscrira ici, en un bloc « Mise à jour du jj/mm/aaaa à hh:mm · n changements » : sa nature, son auteur, son motif, '
+            'ses changements (avant → après) et son justificatif. Une ligne fictive est exclue de tout calcul."')
     return [
         {f'{P}_galJournal': C('Gallery@2.15.0', {'Items': items, 'X': f'={PX + 18}', 'Y': f'={PY + 278}', 'Width': f'={PW - 36}', 'Height': '=224',
                                                  'TemplateSize': '=44', 'TemplatePadding': '=0', 'ShowScrollbar': '=true', 'Fill': '=gPal.Transparent',
                                                  'BorderThickness': '=0', 'TabIndex': '=0', 'AccessibleLabel': '="Journal des modifications du projet"',
                                                  'Visible': f'={vis} && CountRows(Self.AllItems) > 0'}, tpl, 'Vertical')},
         {f'{P}_imgJoVide': img('=IcoSvg("journal", gPal.HxEncre2, false)', PX + 22, PY + 292, 18, 18, Visible=f'={vis} && ({nj} = 0 && !locFictif || {nj} + {nf} = 0)')},
-        {f'{P}_lblJoVide': lbl(vide, PX + 48, PY + 286, PW - 66, 24, 11, '=If(IsBlank(gProjJournalErreur), gPal.Encre, gPal.Danger)', '=FontWeight.Semibold',
-                               Wrap='=false', Visible=f'={vis} && ({nj} = 0 && !locFictif || {nj} + {nf} = 0)')},
-        {f'{P}_lblJoVide2': lbl(vide2, PX + 48, PY + 310, PW - 66, 60, 10, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', PaddingTop='=0',
-                                Visible=f'={vis} && ({nj} = 0 && !locFictif || {nj} + {nf} = 0)')},
+        {f'{P}_lblJoVide': lbl(vide, PX + 48, PY + 286, PW - 66, 24, 11, '=If(IsBlank(gProjJournalErreur), gPal.Encre, gPal.Danger)',
+                               Wrap='=false', Visible=f'={vis} && ({nj} = 0 && !locFictif || {nj} + {nf} = 0)', Tooltip=aide)},
     ]
 
 
@@ -909,8 +1103,11 @@ def _dates(v):
              '{Lib: "Échéance", Val: If(ProjFinDepassee(p), "Fin dépassée : date à vérifier, ce n\'est pas forcément un retard", '
              'IsBlank(p.Debut) && IsBlank(p.Fin), "Sans dates : compté dans le planning, jamais dessiné", IsBlank(p.Fin), "Fin non renseignée", '
              '!ProjEnCours(p.Phase), "Projet " & Lower(p.Phase), "Fin à venir"), Alerte: ProjFinDepassee(p), Fort: false}, '
-             '{Lib: "Suivi budgétaire au", Val: If(IsBlank(p.SuiviAu), "jamais suivi", Text(p.SuiviAu, "dd/mm/yyyy")), Alerte: false, Fort: false}, '
-             '{Lib: "Source du suivi", Val: Coalesce(p.Source, "non renseignée"), Alerte: false, Fort: false}))')
+             '{Lib: "Suivi budgétaire au", Val: If(IsBlank(p.SuiviAu), "aucun suivi budgétaire", Text(p.SuiviAu, "dd/mm/yyyy")), Alerte: false, Fort: false}, '
+             '{Lib: "Source du suivi", Val: Coalesce(p.Source, "non renseignée"), Alerte: false, Fort: false}, '
+             # dernière mise à jour faite dans MIHA pour ce projet : datée par le journal (arbitrage 14, F5)
+             '{Lib: "Mise à jour dans MIHA", Val: With({r: Filter(colProjJournal, ProjetId = p.ID && !Fictif)}, If(IsEmpty(r), "aucune", '
+             '"dernière le " & Text(Max(r, Le), "dd/mm/yyyy à hh:mm"))), Alerte: false, Fort: false}))')
     tpl = [
         {f'{P}_lblDaL': lbl('=ThisItem.Lib', 0, 0, 170, 28, 10, '=gPal.Encre2', Wrap='=false')},
         {f'{P}_imgDaAlerte': img('=IcoSvg("alerte", gPal.HxDanger, false)', 172, 6, 16, 16, Visible='=ThisItem.Alerte && !ThisItem.Fort')},
@@ -919,11 +1116,11 @@ def _dates(v):
                             '=If(ThisItem.Fort, FontWeight.Semibold, FontWeight.Normal)', Wrap='=false', Tooltip='=ThisItem.Val')},
     ]
     return [
-        {f'{P}_galDates': C('Gallery@2.15.0', {'Items': items, 'X': f'={x0}', 'Y': f'={y0}', 'Width': f'={PW - 36}', 'Height': '=150', 'TemplateSize': '=30',
+        {f'{P}_galDates': C('Gallery@2.15.0', {'Items': items, 'X': f'={x0}', 'Y': f'={y0}', 'Width': f'={PW - 36}', 'Height': '=180', 'TemplateSize': '=30',
                                                'TemplatePadding': '=0', 'ShowScrollbar': '=false', 'Fill': '=gPal.Transparent', 'BorderThickness': '=0',
                                                'Visible': '=' + vis, 'AccessibleLabel': '="Dates et suivi du projet"'}, tpl, 'Vertical')},
         {f'{P}_lblDaNote': lbl('="La phase affichée est celle d\'aujourd\'hui : la liste ne contient aucune date de phase. Début et Fin se changent par « Mettre à jour » '
-                               '(nature « Dates du projet ») ; chaque changement est inscrit au journal."', x0, y0 + 156, PW - 36, 44, 9, '=gPal.Encre2',
+                               '(nature « Dates du projet ») ; chaque changement est inscrit au journal."', x0, y0 + 184, PW - 36, 36, 9, '=gPal.Encre2',
                                VerticalAlign='=VerticalAlign.Top', PaddingTop='=0', Visible='=' + vis)},
     ]
 
@@ -938,7 +1135,7 @@ M_FORM = f'gProjEtat = "pret" && {M_Q} && locMajMode = "maj" && gProjDroit'
 M_DEP = f'gProjEtat = "pret" && {M_Q} && locMajMode = "depot"'
 CHAMPS_MAJ = [  # (clé contrôle, champ du journal = nom affiché SharePoint, champ colProj, type, libellé, ordre)
     ('Budget', 'Budget TVAC', 'Budget', 'montant', 'Budget TVAC', 1), ('Estim', 'Estimation revue TVAC', 'Estim', 'montant', 'Estimation revue', 2),
-    ('Engage', 'Engagé réel TVAC', 'Engage', 'montant', 'Engagé TVAC', 3), ('Facture', 'Facturé TVAC', 'Facture', 'montant', 'Facturé TVAC', 4),
+    ('Engage', 'Engagé réel TVAC', 'Engage', 'montant', 'Engagé', 3), ('Facture', 'Facturé TVAC', 'Facture', 'montant', 'Facturé', 4),
     ('Debut', 'Début', 'Debut', 'date', 'Début', 6), ('Fin', 'Fin', 'Fin', 'date', 'Fin', 7),
 ]
 NAT = 'locMajNature'
@@ -961,17 +1158,39 @@ def changements():
 
 TOUS = changements()
 CHG = f'Filter({TOUS}, (Etat = "ok" || Etat = "vide") && Apres <> Avant)'
-MANQUE = (f'With({{c: {TOUS}}}, Concat(Filter(Ungroup(Table({{L: Table('
+MONT_CH = '["Budget TVAC", "Estimation revue TVAC", "Engagé réel TVAC", "Facturé TVAC"]'
+# manques (bloquants) : F5 (date du fichier requise pour un contrôle budgétaire), F9 (nature cohérente avec les champs changés,
+# effacement d'un montant seulement par une correction ou une révision)
+MANQUE = (f'With({{c: {TOUS}}}, With({{g: Filter(c, (Etat = "ok" || Etat = "vide") && Apres <> Avant)}}, Concat(Filter(Ungroup(Table({{L: Table('
           f'{{t: "nature du changement", k: IsBlank({NAT})}}, '
           f'{{t: "date de l\'événement (jj/mm/aaaa)", k: IsBlank(ProjLitDate({Q}_txtEvt.Text))}}, '
           f'{{t: "motif", k: IsBlank(Trim({Q}_txtMotif.Text))}}, '
           f'{{t: "fichier de contrôle (nature « Contrôle budgétaire »)", k: {CB} && IsBlank(Trim({Q}_txtFichier.Text))}}, '
-          f'{{t: "date du fichier illisible (jj/mm/aaaa)", k: !IsBlank(Trim({Q}_txtDateF.Text)) && IsBlank(ProjLitDate({Q}_txtDateF.Text))}}, '
-          '{t: "au moins un changement", k: CountRows(Filter(c, (Etat = "ok" || Etat = "vide") && Apres <> Avant)) = 0})}, '
-          '{L: ForAll(c As x, {t: x.Champ & " illisible", k: x.Etat = "illisible"})}), L), k), t, ", "))')
+          f'{{t: "date du fichier de contrôle (jj/mm/aaaa)", k: {CB} && IsBlank(ProjLitDate({Q}_txtDateF.Text))}}, '
+          f'{{t: "date du fichier illisible (jj/mm/aaaa)", k: !({CB}) && !IsBlank(Trim({Q}_txtDateF.Text)) && IsBlank(ProjLitDate({Q}_txtDateF.Text))}}, '
+          '{t: "au moins un changement", k: CountRows(g) = 0}, '
+          f'{{t: "la nature « Changement de phase » ne couvre que la phase", k: {NAT} = "Changement de phase" && CountIf(g, Champ <> "Statut") > 0}}, '
+          f'{{t: "la nature « Dates du projet » ne couvre que Début et Fin", k: {NAT} = "Dates du projet" && CountIf(g, !(Champ in ["Début", "Fin"])) > 0}}, '
+          f'{{t: "la nature « " & {NAT} & " » demande au moins un montant", k: {NAT} in ["Contrôle budgétaire", "Révision de montant"] && CountRows(g) > 0 && '
+          f'CountIf(g, Champ in {MONT_CH}) = 0}}, '
+          f'{{t: "effacer un montant demande la nature « Correction d\'encodage » ou « Révision de montant »", k: CountIf(g, Etat = "vide" && Champ in {MONT_CH}) > 0 '
+          f'&& !({NAT} in ["Correction d\'encodage", "Révision de montant"])}})}}, '
+          '{L: ForAll(c As x, {t: x.Champ & " illisible", k: x.Etat = "illisible"})}), L), k), t, ", ")))')
+# à savoir avant d'enregistrer (non bloquant, F9) : effacement, budget de référence, sortie des projets en cours
+NOTES = (f'With({{g: {CHG}}}, Concat(Filter(Table('
+         f'{{t: CountIf(g, Etat = "vide") & If(CountIf(g, Etat = "vide") > 1, " valeurs effacées (", " valeur effacée (") & Concat(Filter(g, Etat = "vide"), Champ, ", ") & '
+         '") : non renseigné, jamais 0 €", k: CountIf(g, Etat = "vide") > 0}, '
+         '{t: "budget de référence modifié : les points A et B de ce projet seront recalculés", k: CountIf(g, Champ = "Budget TVAC") > 0}, '
+         '{t: "ce projet sortira des projets en cours : ses montants ne compteront plus au pilotage", k: CountIf(g, Champ = "Statut" && !ProjEnCours(Apres)) > 0}), k), '
+         't, " · "))')
 LOT = 'Text(Now(), "yyyymmdd-hhmmss-fff")'
-# instantané d'une ligne de journal à écrire : tout ce qu'il faut pour l'écrire ou la réécrire (« Réessayer le journal »), sans relire le formulaire
-INSTANT = (f'{{Champ: c.Champ, Avant: c.Avant, Apres: c.Apres, Lot: lot, ID: b.ID, Num: b.Num, Site: b.Site, Motif: Trim({Q}_txtMotif.Text), '
+# instantané d'une ligne de journal à écrire : tout ce qu'il faut pour l'écrire ou la réécrire (« Réessayer le journal »), sans relire le formulaire ;
+# « Ancienne valeur » prise dans l'élément relu f au moment d'enregistrer (F14), sous la même forme brute que la nouvelle
+AVANT_F = ('Switch(c.Champ, ' + ', '.join(
+    f'"{champ}", ' + (f'ProjBrut(f.{SP[{"Budget": "p_budget", "Estim": "p_estim", "Engage": "p_engage", "Facture": "p_facture"}[col]]})' if typ == 'montant' else
+                      f'ProjBrutDate(ProjJourDe(f.{SP["p_debut" if col == "Debut" else "p_fin"]}))')
+    for _k, champ, col, typ, _l, _o in CHAMPS_MAJ) + f', "Statut", f.{SP["p_statut"]}.Value, c.Avant)')
+INSTANT = (f'{{Champ: c.Champ, Avant: {AVANT_F}, Apres: c.Apres, Lot: lot, ID: b.ID, Num: b.Num, Site: b.Site, Motif: Trim({Q}_txtMotif.Text), '
            f'Nature: {NAT}, Evt: ProjLitDate({Q}_txtEvt.Text), DateF: ProjLitDate({Q}_txtDateF.Text), Fichier: Trim({Q}_txtFichier.Text)}}')
 CHAMPS_INSTANT = ('Champ', 'Avant', 'Apres', 'Lot', 'ID', 'Num', 'Site', 'Motif', 'Nature', 'Evt', 'DateF', 'Fichier')
 LIGNE_J = R('{Title: c.Num & " · " & c.Champ, Projet: {Id: c.ID, Value: c.Num}, Site: c.Site, ‹j_champ›: c.Champ, ‹j_avant›: c.Avant, '
@@ -993,24 +1212,32 @@ PATCH_PROJET = R(
         ('vd', 'Debut', 'date', 'p_debut', 'Début'), ('vn', 'Fin', 'date', 'p_fin', 'Fin')]})
 RETOUR_Q = ('Navigate(Scr_Projets, ScreenTransition.None, {locProjet: locMajProjet, locOnglet: "journal", locRetour: locMajRetour, '
             'locMsg: ‹m›, locMsgErr: false})')
-# Enregistrer : contrôles ; relecture de l'élément (conflit sur « Modifié ») ; Patch du projet ; une ligne de journal par champ changé, même
-# « Mise à jour » ; les lignes refusées restent dans colProjAttente (instantané complet) ; colProj mis à jour depuis l'élément relu.
+# Enregistrer : contrôles ; relecture de l'élément (conflit sur « Modifié ») ; écriture « annoncée avant » (R1 de B) : les lignes du journal
+# (avant relu dans f) sont posées dans colProjAttente AVANT le Patch du projet, puis retirées une à une quand elles sont écrites. Une
+# erreur avant ou pendant le Patch retire les lignes annoncées et dit « rien n'a été écrit » ; une erreur après le Patch laisse les
+# lignes en attente : visibles, bloquantes pour la mise à jour suivante, réparables par « Réessayer le journal ».
 ENREGISTRER = R(
     '=If(!gProjDroit, UpdateContext({locMajMsg: "Lecture seule : rien n\'a été écrit.", locMajErr: true}), '
     '!IsEmpty(colProjAttente), UpdateContext({locMajMsg: "Des lignes de journal d\'une mise à jour précédente ne sont pas encore écrites : « Réessayer le journal » '
     'd\'abord, pour que le journal reste complet.", locMajErr: true}), '
     '!IsBlank(‹manque›), UpdateContext({locMajMsg: "À compléter : " & ‹manque›, locMajErr: true}), '
-    'With({ch: ‹chg›, b: ‹qj›, lot: ‹lot›}, Set(gCharge, "Enregistrement de la mise à jour…"); '
+    'With({ch: ‹chg›, b: ‹qj›, lot: ‹lot›}, Set(gCharge, "Enregistrement de la mise à jour…"); UpdateContext({locMajEtape: "relecture"}); '
     'IfError(With({f: LookUp(‹LP›, ID = b.ID)}, If(IsBlank(f), UpdateContext({locMajMsg: "Ce projet n\'existe plus dans la « Liste des projets » : rien n\'a été '
     'écrit.", locMajErr: true}); false, '
     'f.‹p_modif› <> locMajLe, UpdateIf(colProj, ID = b.ID, ‹ligne_f›); UpdateContext({locMajLe: f.‹p_modif›, locMajErr: true, '
     'locMajMsg: "Ce projet a été modifié par " & f.‹p_modifpar›.DisplayName & " le " & Text(f.‹p_modif›, "dd/mm/yyyy à hh:mm") & " pendant votre saisie : rien '
     'n\'a été écrit. La colonne « Valeur actuelle » montre maintenant la liste ; vérifiez vos saisies, puis enregistrez de nouveau."}); false, '
-    'With({g: ‹patch›, lignes: ForAll(ch As c, ‹instant›)}, UpdateIf(colProj, ID = b.ID, ‹ligne_g›); '
-    'ForAll(lignes As c, IfError(Patch(‹LJ›, Defaults(‹LJ›), ‹lj›); true, Collect(colProjAttente, c); false)); ProjOuvrir(b.ID); '
+    'With({lignes: ForAll(ch As c, ‹instant›)}, Collect(colProjAttente, lignes); UpdateContext({locMajEtape: "projet"}); '
+    'With({g: ‹patch›}, UpdateContext({locMajEtape: "journal"}); IfError(UpdateIf(colProj, ID = b.ID, ‹ligne_g›); true, ProjetsCharger(true); false)); '
+    'ForAll(lignes As c, IfError(Patch(‹LJ›, Defaults(‹LJ›), ‹lj›); RemoveIf(colProjAttente, Lot = c.Lot && Champ = c.Champ); true, false)); '
+    'IfError(ProjOuvrir(b.ID); true, false); '
     'If(IsEmpty(colProjAttente), ‹retour›, UpdateContext({locMajErr: true, locMajMsg: "Montants enregistrés dans la liste, mais " & CountRows(colProjAttente) & '
     '" ligne(s) de journal sur " & CountRows(lignes) & " n\'ont pas pu être écrites : le journal est incomplet. « Réessayer le journal » les écrit de nouveau."})); '
-    'true))), UpdateContext({locMajErr: true, locMajMsg: "Enregistrement impossible : rien n\'a été écrit dans la liste. Détail : " & FirstError.Message}); false); '
+    'true))), '
+    'If(locMajEtape = "journal", UpdateContext({locMajErr: true, locMajMsg: "Montants enregistrés dans la liste ; le journal est incomplet : " & '
+    'CountRows(colProjAttente) & " ligne(s) en attente. « Réessayer le journal » les écrit. Détail : " & FirstError.Message}), '
+    'RemoveIf(colProjAttente, Lot = lot); UpdateContext({locMajErr: true, locMajMsg: "Enregistrement impossible : rien n\'a été écrit dans la liste. Détail : " & '
+    'FirstError.Message})); false); '
     'Set(gCharge, "")))',
     manque=MANQUE, chg=CHG, qj=QJ, lot=LOT, patch=PATCH_PROJET, instant=INSTANT, lj=LIGNE_J, ligne_f=PREC.replace('s.', 'f.'),
     ligne_g=PREC.replace('s.', 'g.'),
@@ -1026,23 +1253,13 @@ REJOUER = R(
 
 
 def _carte_projet():
-    """Colonne gauche : le projet tel qu'il est dans la liste (valeurs relues), rappel des règles d'écriture."""
+    """Colonne gauche (D15) : le projet (identité, lieu), d'où viennent les valeurs, qui écrit ; les valeurs actuelles ne sont écrites
+    qu'une fois, dans la colonne « Valeur actuelle » du formulaire."""
     v = f'=gProjEtat = "pret" && {M_Q}'
     x0, y0, w = TX, TY, TW
-    lignes = (f'=With({{p: {QJ}}}, Table('
-              '{Lib: "Budget TVAC", Val: ProjMontant(p.Budget), Vide: IsBlank(p.Budget)}, '
-              '{Lib: "Estimation revue TVAC", Val: ProjMontant(p.Estim), Vide: IsBlank(p.Estim)}, '
-              '{Lib: "Engagé réel TVAC", Val: ProjMontant(p.Engage), Vide: IsBlank(p.Engage)}, '
-              '{Lib: "Facturé TVAC", Val: ProjMontant(p.Facture), Vide: IsBlank(p.Facture)}, '
-              '{Lib: "Début", Val: ProjDate(p.Debut), Vide: IsBlank(p.Debut)}, '
-              '{Lib: "Fin", Val: ProjDate(p.Fin), Vide: IsBlank(p.Fin)}, '
-              '{Lib: "Suivi budgétaire au", Val: If(IsBlank(p.SuiviAu), "jamais suivi", Text(p.SuiviAu, "dd/mm/yyyy")), Vide: IsBlank(p.SuiviAu)}))')
-    tpl = [
-        {f'{Q}_rectCaL': rect(0, 31, w - 36, 1, '=gPal.Ligne')},
-        {f'{Q}_lblCaL': lbl('=ThisItem.Lib', 0, 0, 200, 31, 10, '=gPal.Encre2', Wrap='=false')},
-        {f'{Q}_lblCaV': lbl('=ThisItem.Val', 200, 0, w - 236, 31, 11, f'=If(ThisItem.Vide, {VIDE_COUL}, gPal.Encre)', Italic='=ThisItem.Vide',
-                            Align='=Align.Right', Wrap='=false', PaddingRight='=0')},
-    ]
+    suivi = (f'=With({{p: {QJ}}}, If(IsBlank(p.SuiviAu), "Aucun suivi budgétaire", "Suivi budgétaire au " & Text(p.SuiviAu, "dd/mm/yyyy") & '
+             'If(IsBlank(p.Source), "", " · " & p.Source)) & Char(10) & With({r: Filter(colProjJournal, ProjetId = p.ID && !Fictif)}, '
+             'If(IsEmpty(r), "Aucune mise à jour dans MIHA", "Dernière mise à jour dans MIHA le " & Text(Max(r, Le), "dd/mm/yyyy à hh:mm"))))')
     return [
         {f'{Q}_rectCarte': rect(x0, y0, w, TH, '=gPal.Surface', BorderColor='=gPal.Trait', BorderThickness='=1')},
         {f'{Q}_lblCaNum': lbl(f'="Projet " & {QJ}.Num', x0 + 18, y0 + 12, 300, 20, 10, '=gPal.Encre2', Wrap='=false', Visible=v)},
@@ -1052,20 +1269,25 @@ def _carte_projet():
                                 AccessibleLabel=f'=ProjCransTexte({QJ}.Phase)', Visible=v)},
         {f'{Q}_lblCaPhase': lbl(f'={QJ}.Phase & "   N° FM " & Coalesce({QJ}.FM, "non renseigné") & If(ProjFmProvisoire({QJ}.FM), " (provisoire)", "")',
                                 x0 + 60, y0 + 90, w - 78, 20, 10, '=gPal.Encre', Wrap='=false', Visible=v)},
-        {f'{Q}_lblCaLieu': lbl(f'=ProjSiteNom({QJ}.Site) & " · " & ProjSiteSous({QJ}.Site) & If(IsBlank({QJ}.Bassin), "", " · Bassin " & {QJ}.Bassin)',
-                               x0 + 18, y0 + 112, w - 36, 20, 10, '=gPal.Encre2', Wrap='=false', Visible=v)},
-        {f'{Q}_lblCaT': lbl('="Valeurs actuelles dans la « Liste des projets »"', x0 + 18, y0 + 146, w - 36, 22, 11, '=gPal.Encre', '=FontWeight.Semibold',
-                            Wrap='=false', Visible=v)},
-        {f'{Q}_galCarte': C('Gallery@2.15.0', {'Items': lignes, 'X': f'={x0 + 18}', 'Y': f'={y0 + 170}', 'Width': f'={w - 36}', 'Height': f'={7 * 32}',
-                                               'TemplateSize': '=32', 'TemplatePadding': '=0', 'ShowScrollbar': '=false', 'Fill': '=gPal.Transparent',
-                                               'BorderThickness': '=0', 'Visible': v, 'AccessibleLabel': '="Valeurs actuelles du projet"'}, tpl, 'Vertical')},
-        {f'{Q}_lblCaLu': lbl(f'="Relues le " & Text(gProjLu, "dd/mm/yyyy à hh:mm") & " ; la ligne est relue encore au moment d\'enregistrer : si quelqu\'un l\'a '
-                             'changée entre-temps, rien n\'est écrit et vous le voyez."', x0 + 18, y0 + 404, w - 36, 48, 9, '=gPal.Encre2',
+        {f'{Q}_lblCaLieu': lbl(f'=ProjSiteNom({QJ}.Site) & If(IsBlank(LookUp(ProjSites, Code = {QJ}.Site).Ville), "", " · " & LookUp(ProjSites, Code = {QJ}.Site).Ville) & '
+                               f'If(IsBlank({QJ}.Bassin), "", " · Bassin " & {QJ}.Bassin)', x0 + 18, y0 + 112, w - 36, 20, 10, '=gPal.Encre2', Wrap='=false', Visible=v)},
+        {f'{Q}_rectCaSep': rect(x0 + 18, y0 + 146, w - 36, 1, '=gPal.Trait', Visible=v)},
+        {f'{Q}_lblCaSuiviT': lbl('="Fraîcheur"', x0 + 18, y0 + 156, w - 36, 22, 11, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false', Visible=v)},
+        {f'{Q}_lblCaSuivi': lbl(suivi, x0 + 18, y0 + 180, w - 36, 40, 10, '=gPal.Encre', VerticalAlign='=VerticalAlign.Top', PaddingTop='=0', Visible=v)},
+        {f'{Q}_lblCaLu': lbl(f'="Valeurs relues le " & Text(gProjLu, "dd/mm/yyyy à hh:mm") & " ; la ligne est relue encore au moment d\'enregistrer : si quelqu\'un '
+                             'l\'a changée entre-temps, rien n\'est écrit et vous le voyez."', x0 + 18, y0 + 228, w - 36, 48, 9, '=gPal.Encre2',
                              VerticalAlign='=VerticalAlign.Top', PaddingTop='=0', Visible=v)},
-        {f'{Q}_lblCaQui': lbl('="Qui écrit : ceux qui peuvent modifier la « Liste des projets » et écrire au journal. Les seuils des points d\'attention se changent '
-                              'ailleurs (Paramètres, administrateurs). Aujourd\'hui, les groupes SharePoint ne sont pas encore créés : ces droits sont ceux du '
-                              'site masterplan."', x0 + 18, y0 + 460, w - 36, 72, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', PaddingTop='=0',
-                              Visible=v)},
+        {f'{Q}_rectCaSep2': rect(x0 + 18, y0 + 284, w - 36, 1, '=gPal.Trait', Visible=v)},
+        {f'{Q}_lblCaQuiT': lbl('="Qui écrit"', x0 + 18, y0 + 294, w - 36, 22, 11, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false', Visible=v)},
+        {f'{Q}_lblCaQui': lbl('="Ceux qui peuvent modifier la « Liste des projets » et écrire au journal. MIHA ne fait qu\'ajouter des lignes au journal : il '
+                              'n\'en modifie ni n\'en supprime aucune. Les seuils des points d\'attention se changent dans les Paramètres (administrateurs). Les '
+                              'groupes SharePoint ne sont pas encore créés : ces droits sont aujourd\'hui ceux du site masterplan."', x0 + 18, y0 + 318, w - 36, 84, 9,
+                              '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', PaddingTop='=0', Visible=v)},
+        # journal non protégé (F1) : calculé sur les droits de ce compte ; à corriger dans SharePoint (tâche pour Anand)
+        {f'{Q}_imgCaLibre': img('=IcoSvg("alerte", gPal.HxAlerte, false)', x0 + 18, y0 + 414, 16, 16, Visible=f'={v[1:]} && gProjJournalLibre')},
+        {f'{Q}_lblCaLibre': lbl('="Journal non protégé : ce compte peut modifier ou supprimer des lignes du journal. Pour les encodeurs, le journal doit être en '
+                                'ajout seul (droit « Ajouter et lire » dans SharePoint)."', x0 + 40, y0 + 410, w - 58, 48, 9, '=gPal.Alerte',
+                                VerticalAlign='=VerticalAlign.Top', PaddingTop='=2', Visible=f'={v[1:]} && gProjJournalLibre')},
         {f'{Q}_lblCaIntrouvable': lbl('="Projet " & locMajProjet & " introuvable dans la « Liste des projets » : rien n\'est affiché, rien ne peut être écrit."',
                                       x0 + 18, y0 + 12, w - 36, 60, 11, '=gPal.Danger', VerticalAlign='=VerticalAlign.Top',
                                       Visible=f'=gProjEtat = "pret" && !({M_Q})')},
@@ -1087,19 +1309,10 @@ def _formulaire():
         {f'{Q}_lblFSous': lbl('="Une seule mise à jour : même nature, même motif, même heure pour chaque champ changé."', x0 + 200, y0 + 8,
                               572, 30, 9, '=gPal.Encre2', Wrap='=false', Visible=v)},
         {f'{Q}_rectFSep': rect(x0, y0 + 44, PW, 1, '=gPal.Trait', Visible=v)},
-        {f'{Q}_lblFichierL': lbl('="Fichier de contrôle budgétaire" & If(' + CB + ', "  requis", "")', x0 + 18, y0 + 52, 300, 18, 9, '=gPal.Encre2',
-                                 Wrap='=false', Visible=v)},
-        champ('Fichier', x0 + 18, y0 + 70, 300, Default='=Coalesce(locMajFichier, "")', HintText='="nom du fichier de contrôle"', MaxLength='=255',
-              AccessibleLabel='="Fichier de contrôle budgétaire, requis pour la nature Contrôle budgétaire"'),
-        {f'{Q}_lblDateFL': lbl('="Date du fichier"', x0 + 330, y0 + 52, 130, 18, 9, '=gPal.Encre2', Wrap='=false', Visible=v)},
-        champ('DateF', x0 + 330, y0 + 70, 130, HintText='="jj/mm/aaaa"', AccessibleLabel='="Date du fichier de contrôle, jj/mm/aaaa"', BorderColor='=' + date_ko),
-        {f'{Q}_lblEvtL': lbl('="Date de l\'événement  requise"', x0 + 472, y0 + 52, 200, 18, 9, '=gPal.Encre2', Wrap='=false', Visible=v)},
-        champ('Evt', x0 + 472, y0 + 70, 140, HintText='="jj/mm/aaaa"', AccessibleLabel='="Date de l\'événement, requise, jj/mm/aaaa"', BorderColor='=' + date_ko),
-    ] + lien('Repris', x0 + 622, y0 + 70, 150, 30, '="Reprendre le fichier"',
-             f'=UpdateContext({{locMajFichier: Trim(First(Split({QJ}.Source, " · ")).Value)}}); Reset({Q}_txtFichier)',
-             f'="Reprendre le fichier du dernier suivi : " & {QJ}.Source', pre=Q, Visible=f'{v} && !IsBlank({QJ}.Source)')
-    ch += [{f'{Q}_lblNatL': lbl('="Nature du changement  requise · une seule pour toute la mise à jour"', x0 + 18, y0 + 108, 600, 18, 9, '=gPal.Encre2',
-                                Wrap='=false', Visible=v)}]
+        # 1. la nature d'abord : elle décide si le fichier de contrôle et sa date sont requis (D15)
+        {f'{Q}_lblNatL': lbl('="Nature du changement  requise · une seule pour toute la mise à jour"', x0 + 18, y0 + 50, 600, 18, 9, '=gPal.Encre2',
+                             Wrap='=false', Visible=v)},
+    ]
     sel = f'{NAT} = ThisItem.Nom'
     tpl_n = [
         {f'{Q}_rectNat': rect(0, 0, 244, 30, f'=If({sel}, gPal.Selection, gPal.Transparent)', BorderColor=f'=If({sel}, gPal.AccentTexte, gPal.Trait)',
@@ -1109,20 +1322,42 @@ def _formulaire():
                             Tooltip='=ThisItem.Aide')},
         {f'{Q}_btnNat': bouton(0, 0, 244, 30, f'=UpdateContext({{{NAT}: ThisItem.Nom}})', f'="Nature : " & ThisItem.Nom & ", " & ThisItem.Aide & If({sel}, ", choisie", "")')},
     ]
-    ch += [{f'{Q}_galNat': C('Gallery@2.15.0', {'Items': '=ProjNatures', 'X': f'={x0 + 18}', 'Y': f'={y0 + 128}', 'Width': f'={3 * 252}', 'Height': '=68',
+    ch += [{f'{Q}_galNat': C('Gallery@2.15.0', {'Items': '=ProjNatures', 'X': f'={x0 + 18}', 'Y': f'={y0 + 68}', 'Width': f'={3 * 252}', 'Height': '=68',
                                                 'TemplateSize': '=34', 'TemplatePadding': '=0', 'WrapCount': '=3', 'ShowScrollbar': '=false',
                                                 'Fill': '=gPal.Transparent', 'BorderThickness': '=0', 'Visible': v, 'TabIndex': '=0',
                                                 'AccessibleLabel': '="Nature du changement, requise"'}, tpl_n, 'Vertical')}]
+    # 2. la pièce : fichier de contrôle et sa date (requis pour « Contrôle budgétaire », F5), date de l'événement
+    plus_ancien = f'{CB} && !IsBlank(ProjLitDate({Q}_txtDateF.Text)) && !IsBlank({QJ}.SuiviAu) && ProjLitDate({Q}_txtDateF.Text) < {QJ}.SuiviAu'
     ch += [
-        {f'{Q}_lblH1': lbl('="Champ"', x0 + 18, y0 + 200, 120, 18, 9, '=gPal.Encre2', Wrap='=false', Visible=v)},
-        {f'{Q}_lblH2': lbl('="Valeur actuelle"', x0 + 150, y0 + 200, 120, 18, 9, '=gPal.Encre2', Align='=Align.Right', Wrap='=false', PaddingRight='=0', Visible=v)},
-        {f'{Q}_lblH3': lbl('="Nouvelle valeur"', x0 + 282, y0 + 200, 170, 18, 9, '=gPal.Encre2', Wrap='=false', Visible=v)},
+        {f'{Q}_lblFichierL': lbl(f'="Fichier de contrôle budgétaire" & If({CB}, "  requis", "")', x0 + 18, y0 + 142, 300, 18, 9, '=gPal.Encre2',
+                                 Wrap='=false', Visible=v)},
+        champ('Fichier', x0 + 18, y0 + 160, 300, Default='=Coalesce(locMajFichier, "")', HintText='="nom du fichier de contrôle"', MaxLength='=255',
+              AccessibleLabel=f'="Fichier de contrôle budgétaire" & If({CB}, ", requis", "")'),
+        {f'{Q}_lblDateFL': lbl(f'="Date du fichier" & If({CB}, "  requise", "")', x0 + 330, y0 + 142, 140, 18, 9, '=gPal.Encre2', Wrap='=false',
+                               PaddingRight='=0', Visible=v)},
+        champ('DateF', x0 + 330, y0 + 160, 130, Default='=Coalesce(locMajDateF, "")', HintText='="jj/mm/aaaa"',
+              AccessibleLabel=f'="Date du fichier de contrôle, jj/mm/aaaa" & If({CB}, ", requise", "")', BorderColor='=' + date_ko),
+        {f'{Q}_lblEvtL': lbl('="Date de l\'événement  requise"', x0 + 472, y0 + 142, 200, 18, 9, '=gPal.Encre2', Wrap='=false', Visible=v)},
+        champ('Evt', x0 + 472, y0 + 160, 140, HintText='="jj/mm/aaaa"', AccessibleLabel='="Date de l\'événement, requise, jj/mm/aaaa"', BorderColor='=' + date_ko),
+        {f'{Q}_lblDateFAlerte': lbl(f'="Fichier plus ancien que le dernier suivi du projet (" & Text({QJ}.SuiviAu, "dd/mm/yyyy") & ") : vérifiez la pièce."',
+                                    x0 + 18, y0 + 190, 600, 18, 9, '=gPal.Alerte', Wrap='=false', PaddingTop='=0', PaddingBottom='=0', Live='=Live.Polite',
+                                    Visible=f'{v} && {plus_ancien}')},
+    ] + lien('Repris', x0 + 622, y0 + 160, 150, 30, '="Reprendre le suivi"',
+             f'=UpdateContext({{locMajFichier: Trim(First(Split({QJ}.Source, " · ")).Value), locMajDateF: If(IsBlank({QJ}.SuiviAu), "", '
+             f'Text({QJ}.SuiviAu, "dd/mm/yyyy"))}}); Reset({Q}_txtFichier); Reset({Q}_txtDateF)',
+             f'="Reprendre le fichier et la date du dernier suivi : " & {QJ}.Source & If(IsBlank({QJ}.SuiviAu), "", ", " & Text({QJ}.SuiviAu, "dd/mm/yyyy"))',
+             pre=Q, Visible=f'{v} && !IsBlank({QJ}.Source)')
+    # 3. les champs
+    ch += [
+        {f'{Q}_lblH1': lbl('="Champ"', x0 + 18, y0 + 210, 120, 18, 9, '=gPal.Encre2', Wrap='=false', Visible=v)},
+        {f'{Q}_lblH2': lbl('="Valeur actuelle"', x0 + 150, y0 + 210, 120, 18, 9, '=gPal.Encre2', Align='=Align.Right', Wrap='=false', PaddingRight='=0', Visible=v)},
+        {f'{Q}_lblH3': lbl('="Nouvelle valeur"', x0 + 282, y0 + 210, 170, 18, 9, '=gPal.Encre2', Wrap='=false', Visible=v)},
     ]
     rangs = [(k, l, col, typ) for k, _c, col, typ, l, _o in CHAMPS_MAJ]
     rangs.insert(4, ('Phase', 'Phase (statut)', 'Phase', 'phase'))
     for i, (k, nom, col, typ) in enumerate(rangs):
-        y = y0 + 220 + i * 34
-        actu = {'phase': f'{QJ}.Phase', 'date': f'ProjDate({QJ}.{col})', 'montant': f'If(IsBlank({QJ}.{col}), "vide", ProjEur({QJ}.{col}))'}[typ]
+        y = y0 + 228 + i * 34
+        actu = {'phase': f'{QJ}.Phase', 'date': f'ProjDate({QJ}.{col})', 'montant': f'ProjMontant({QJ}.{col})'}[typ]
         vide_actu = 'false' if typ == 'phase' else f'IsBlank({QJ}.{col})'
         ch += [
             {f'{Q}_lblL{i}': lbl(f'="{nom}"', x0 + 18, y, 130, 32, 10, '=gPal.Encre', Wrap='=false', Visible=v)},
@@ -1141,33 +1376,34 @@ def _formulaire():
                             '. Laissé vide : inchangé ; le mot vide efface la valeur."', Align='=Align.Right' if typ == 'montant' else '=Align.Left',
                             PaddingRight='=10', BorderColor=f'=If(ProjEtatSaisie(Self.Text, "{typ}") = "illisible", gPal.Danger, {BORD_CHAMP})'))
     ch += [
-        {f'{Q}_lblMotifL': lbl('="Motif  requis"', x0 + 472, y0 + 200, 300, 18, 9, '=gPal.Encre2', Wrap='=false', Visible=v)},
-        champ('Motif', x0 + 472, y0 + 220, 300, 72, Mode='=TextMode.MultiLine', HintText='="Pourquoi ce changement ?"', AccessibleLabel='="Motif, requis"',
+        {f'{Q}_lblMotifL': lbl('="Motif  requis"', x0 + 472, y0 + 210, 300, 18, 9, '=gPal.Encre2', Wrap='=false', Visible=v)},
+        champ('Motif', x0 + 472, y0 + 228, 300, 72, Mode='=TextMode.MultiLine', HintText='="Pourquoi ce changement ?"', AccessibleLabel='="Motif, requis"',
               MaxLength='=2000'),
-        {f'{Q}_lblJusL': lbl('="Justificatif · demandé si un montant monte ou baisse, jamais exigé"', x0 + 472, y0 + 294, 300, 34, 9, '=gPal.Encre2',
+        {f'{Q}_lblJusL': lbl('="Justificatif · demandé si un montant monte ou baisse, jamais exigé"', x0 + 472, y0 + 302, 300, 32, 9, '=gPal.Encre2',
                              VerticalAlign='=VerticalAlign.Top', PaddingTop='=0', Visible=v)},
-        {f'{Q}_rectJus': rect(x0 + 472, y0 + 328, 300, 70, '=gPal.Transparent', BorderColor='=gPal.TraitFort', BorderThickness='=1',
+        {f'{Q}_rectJus': rect(x0 + 472, y0 + 334, 300, 58, '=gPal.Transparent', BorderColor='=gPal.TraitFort', BorderThickness='=1',
                               BorderStyle='=BorderStyle.Dashed', Visible=v)},
-        {f'{Q}_imgJus': img('=IcoSvg("trombone", gPal.HxEncre2, false)', x0 + 484, y0 + 340, 16, 16, Visible=v)},
-        {f'{Q}_lblJus': lbl('="Le dépôt depuis MIHA n\'est pas encore installé (flux absent) : aucun fichier n\'est joint. L\'enregistrement n\'en dépend pas."',
-                            x0 + 506, y0 + 334, 260, 60, 9, '=gPal.Encre', VerticalAlign='=VerticalAlign.Top', PaddingTop='=0', Visible=v)},
-        {f'{Q}_lblRappel': lbl('="L\'« avant » est relu dans la liste au moment d\'enregistrer. Un vide reste vide : il n\'est jamais écrit 0 €. Chaque changement '
-                               'est inscrit au journal à votre nom. Tapez « vide » pour effacer une valeur. Quitter cet écran abandonne la saisie."', x0 + 472, y0 + 402, 300, 82, 9, '=gPal.Encre2',
-                               VerticalAlign='=VerticalAlign.Top', PaddingTop='=0', Visible=v)},
+        {f'{Q}_imgJus': img('=IcoSvg("trombone", gPal.HxEncre2, false)', x0 + 484, y0 + 344, 16, 16, Visible=v)},
+        {f'{Q}_lblJus': lbl('="Le dépôt de fichiers depuis MIHA n\'est pas encore disponible : aucun fichier n\'est joint. L\'enregistrement n\'en dépend pas."',
+                            x0 + 506, y0 + 340, 260, 50, 9, '=gPal.Encre', VerticalAlign='=VerticalAlign.Top', PaddingTop='=0', Visible=v)},
+        {f'{Q}_lblRappel': lbl('="• L\'avant est relu au moment d\'enregistrer." & Char(10) & "• Un montant non renseigné le reste, jamais 0 € ; « vide » efface." & Char(10) & '
+                               '"• Chaque changement va au journal, à votre nom."', x0 + 472, y0 + 398, 300, 84, 9,
+                               '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', PaddingTop='=0', Visible=v)},
         {f'{Q}_rectPied': rect(x0, y0 + 486, PW, 1, '=gPal.Trait', Visible=v)},
         {f'{Q}_lblRes': lbl(f'=With({{n: CountRows({CHG})}}, If(n = 0, "Aucun changement", n & If(n > 1, " changements · " & n & " lignes de journal", '
                             '" changement · 1 ligne de journal")))', x0 + 18, y0 + 492, 520, 22, 11, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false',
                             Visible=f'{v} && IsBlank(locMajMsg)')},
-        {f'{Q}_lblManque': lbl(f'=With({{m: {MANQUE}}}, If(IsBlank(m), "Prêt à enregistrer.", "À compléter : " & m))', x0 + 18, y0 + 514, 540, 70, 9,
-                               f'=If(IsBlank({MANQUE}), gPal.Succes, gPal.Danger)', VerticalAlign='=VerticalAlign.Top', PaddingTop='=0', Live='=Live.Polite',
-                               Visible=f'{v} && IsBlank(locMajMsg)')},
+        {f'{Q}_lblManque': lbl(f'=With({{m: {MANQUE}, n: {NOTES}}}, If(IsBlank(m), "Prêt à enregistrer." & If(IsBlank(n), "", " À savoir : " & n & "."), '
+                               '"À compléter : " & m))', x0 + 18, y0 + 514, 540, 70, 9,
+                               f'=If(!IsBlank({MANQUE}), gPal.Danger, !IsBlank({NOTES}), gPal.Alerte, gPal.Succes)', VerticalAlign='=VerticalAlign.Top',
+                               PaddingTop='=0', Live='=Live.Polite', Visible=f'{v} && IsBlank(locMajMsg)')},
         {f'{Q}_lblCompteRendu': lbl('=locMajMsg', x0 + 18, y0 + 492, 540, 92, 10, '=If(locMajErr, gPal.Danger, gPal.Encre)', VerticalAlign='=VerticalAlign.Top',
                             PaddingTop='=0', Live='=Live.Assertive', Visible=f'{v} && !IsBlank(locMajMsg)')},
     ]
     ch += btn_cadre('Rejouer', x0 + 386, y0 + 548, 170, 36, '="Réessayer le journal"', REJOUER, '="Réessayer d\'écrire les lignes de journal manquantes"',
                     ico='actualiser', pre=Q, Visible=f'=gProjEtat = "pret" && !IsEmpty(colProjAttente)')
-    ch += btn_cadre('Annuler', x0 + 566, y0 + 548, 92, 36, '="Annuler"', '=' + R(RETOUR_Q, m='""'), '="Annuler la mise à jour et revenir au projet"', pre=Q,
-                    Visible=v)
+    ch += btn_cadre('Annuler', x0 + 566, y0 + 548, 92, 36, '="Annuler"', '=' + R(RETOUR_Q, m='""'), '="Annuler la mise à jour, abandonner la saisie et revenir au projet"',
+                    pre=Q, Visible=v)
     ch += btn_cadre('Enregistrer', x0 + 664, y0 + 548, 108, 36, '="Enregistrer"', ENREGISTRER, '="Enregistrer la mise à jour et l\'inscrire au journal"',
                     plein=True, actif=f'IsBlank({MANQUE}) && IsEmpty(colProjAttente)', pre=Q, Visible=v)
     # sans droit d'écriture : pas de formulaire, l'explication
@@ -1192,7 +1428,7 @@ def _depot():
         {f'{Q}_rectDeZone': rect(x0 + 18, y0 + 60, 560, 96, '=gPal.Transparent', BorderColor='=gPal.TraitFort', BorderThickness='=1',
                                  BorderStyle='=BorderStyle.Dashed', Visible=v)},
         {f'{Q}_imgDeZone': img('=IcoSvg("trombone", gPal.HxEncre2, false)', x0 + 36, y0 + 98, 20, 20, Visible=v)},
-        {f'{Q}_lblDeZone': lbl('="Le flux de dépôt n\'est pas encore installé : MIHA ne peut pas encore recevoir de fichier. Rien n\'a été déposé."', x0 + 68, y0 + 72,
+        {f'{Q}_lblDeZone': lbl('="Le dépôt de fichiers depuis MIHA n\'est pas encore disponible. Rien n\'a été déposé."', x0 + 68, y0 + 72,
                                496, 72, 11, '=gPal.Encre', '=FontWeight.Semibold', Live='=Live.Polite', Visible=v)},
         {f'{Q}_lblDeQuand': lbl('="Quand il sera installé"', x0 + 18, y0 + 172, 560, 22, 11, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false', Visible=v)},
         {f'{Q}_lblDeTexte': lbl('="Tout le monde pourra déposer ici un devis, un avenant, une facture ou un courrier qui explique un montant. Le fichier sera rangé dans '
@@ -1220,33 +1456,40 @@ def scr_projmaj():
     ch += statut(Q, 32, 128) + T20.entete_module(Q, fil) + T20.rail_module(Q, 'Scr_ProjMaj')
     resets = '; '.join(f'Reset({Q}_txt{k})' for k in ('Fichier', 'DateF', 'Evt', 'Motif', 'Budget', 'Estim', 'Engage', 'Facture', 'Debut', 'Fin'))
     vis = T.ecran_vis('Set(gRail, false)', 'ProjetsCharger(false)',
-                      f'UpdateContext({{locMajNature: "", locMajMsg: "", locMajErr: false, locMajFichier: "", locMajLe: {QJ}.Le}})',
+                      f'UpdateContext({{locMajNature: "", locMajMsg: "", locMajErr: false, locMajFichier: "", locMajDateF: "", locMajEtape: "", locMajLe: {QJ}.Le}})',
                       resets, f'Reset({Q}_ddPhase)')
     ecran = T20._voile('Scr_ProjMaj', Q, {'Properties': {'Fill': '=gPal.Fond', 'OnVisible': vis}, 'Children': ch})
     return miha.emit_screen('Scr_ProjMaj', ecran)
 
 
 # ---------------------------------------------------------------------- export : panneau aux 5 états (lus dans « Journal des exports »)
+# Arbitrage 11, D13 : tant que l'export n'est pas installé, le bouton et le panneau le disent en clair, sans mot d'informaticien.
+# F8 : un classeur prêt dit de quand datent ses données et prévient si des montants ont changé depuis.
 def _export():
     v = '=locExport'
-    x0, y0, w = 934, 110, 416
+    x0, y0, w = 934, 126, 416
     e = 'gProjExport'
     st = f'If(IsBlank({e}), "", {e}.Statut)'
+    lues = f'Coalesce({e}.Lues, {e}.Le)'
     titre = (f'=Switch({st}, "Prêt", "Classeur prêt", "À vérifier", "Classeur à vérifier", "Erreur", "Export en erreur", "En cours", "Export en cours", '
-             '"Exporter le classeur")')
-    texte = (f'=With({{t: {EN_COURS}}}, Switch({st}, '
+             '"Export du classeur : bientôt")')
+    depuis = (f'With({{n: CountIf(colProjJournal, !Fictif && Le > {lues})}}, If(n = 0, "", " Des montants ont changé depuis cet export (" & n & '
+              'If(n > 1, " changements", " changement") & ") : relancez avant de diffuser."))')
+    donnees = (f'"Données lues le " & Text({lues}, "dd/mm/yyyy à hh:mm") & If(IsBlank({e}.SuiviAu), "", " · suivi budgétaire au " & '
+               f'Text({e}.SuiviAu, "dd/mm/yyyy")) & ". "')
+    texte = (f'=Switch({st}, '
              f'"En cours", "Étape " & Coalesce({e}.Etape, "non indiquée") & " · lancé par " & {e}.Par & " le " & Text({e}.Le, "dd/mm/yyyy à hh:mm") & ". Vous pouvez '
              'continuer à travailler : ce panneau se met à jour seul.", '
-             f'"Prêt", Coalesce({e}.Controle, "Contrôle non renseigné par le flux.") & " Lancé par " & {e}.Par & " le " & Text({e}.Le, "dd/mm/yyyy à hh:mm") & ", '
-             'dont le nom figure sur la page de garde.", '
-             f'"À vérifier", "Le classeur est produit, mais son contrôle trouve un écart avec MIHA. " & Coalesce({e}.Controle, "Détail non renseigné.") & '
-             '" Ni le classeur ni le PDF ne sont envoyés par mail.", '
-             f'"Erreur", "Le flux n\'a pas abouti : rien n\'a été diffusé. " & Coalesce({e}.Message, ""), '
-             '"Un seul classeur : tout le groupe, A4 imprimable, avec son PDF, à votre nom. " & CountRows(t) & " projets en cours, " & '
-             'If(CountIf(t, !IsBlank(SuiviAu)) = 0, "aucun suivi daté.", "suivi le plus récent au " & Text(Max(t, SuiviAu), "dd/mm/yyyy") & ".")))')
-    flux = ('="Lancer un export depuis MIHA n\'est pas encore possible : le flux d\'export n\'est pas installé. Ce panneau montre l\'état du dernier export '
-            'lancé à votre nom (en cours, prêt, à vérifier, erreur), lu dans le « Journal des exports »."')
-    ancien = (f'=If(IsBlank({e}), If(IsBlank(gProjExportErreur), "Aucun export lancé à votre nom.", "Journal des exports illisible : " & gProjExportErreur), '
+             f'"Prêt", {donnees} & Coalesce({e}.Controle, "Contrôle non renseigné.") & " Lancé par " & {e}.Par & " le " & Text({e}.Le, "dd/mm/yyyy à hh:mm") & '
+             f'"." & {depuis}, '
+             f'"À vérifier", {donnees} & "Le contrôle du classeur trouve un écart avec MIHA : " & Coalesce({e}.Controle, "détail non renseigné.") & '
+             f'" À ne pas diffuser avant vérification par un administrateur du module." & {depuis}, '
+             f'"Erreur", "L\'export n\'a pas abouti : rien n\'a été diffusé. " & Coalesce({e}.Message, ""), '
+             '"L\'export du classeur n\'est pas encore disponible dans MIHA. Quand il le sera, ce bouton produira en une fois le classeur A4 et son PDF, '
+             'pour tout le groupe, à votre nom.")')
+    apres = ('="Ce panneau montrera alors l\'état du dernier export lancé à votre nom : en cours, prêt, à vérifier ou en erreur, avec la date des '
+             'données lues."')
+    ancien = (f'=If(IsBlank({e}), If(IsBlank(gProjExportErreur), "Aucun export lancé à votre nom.", "État des exports illisible : " & gProjExportErreur), '
               f'"Dernier export : " & Text({e}.Le, "dd/mm/yyyy à hh:mm") & " (" & Lower({e}.Statut) & ")")')
     ch = [
         {f'{P}_imgExVoile': img('=""', 56, 56, W - 56, 712, Visible=v, OnSelect='=UpdateContext({locExport: false})', TabIndex='=-1',
@@ -1257,16 +1500,17 @@ def _export():
         {f'{P}_imgExFermer': img('=IcoSvg("fermer", gPal.HxEncre2, false)', x0 + w - 34, y0 + 17, 16, 16, Visible=v)},
         {f'{P}_btnExFermer': bouton(x0 + w - 42, y0 + 8, 32, 32, '=UpdateContext({locExport: false})', '="Fermer le panneau d\'export"', Visible=v)},
         {f'{P}_rectExSep': rect(x0, y0 + 48, w, 1, '=gPal.Trait', Visible=v)},
-        {f'{P}_lblExTexte': lbl(texte, x0 + 18, y0 + 58, w - 36, 74, 10, '=gPal.Encre', VerticalAlign='=VerticalAlign.Top', PaddingTop='=0', Visible=v)},
+        {f'{P}_lblExTexte': lbl(texte, x0 + 18, y0 + 58, w - 36, 86, 10, '=gPal.Encre', VerticalAlign='=VerticalAlign.Top', PaddingTop='=0', Visible=v)},
     ]
-    ch += lien('ExClasseur', x0 + 18, y0 + 136, 180, 30, '="Ouvrir le classeur Excel"', f'=Launch({e}.Classeur)', '="Ouvrir le classeur Excel"',
+    ch += lien('ExClasseur', x0 + 18, y0 + 146, 180, 28, '="Ouvrir le classeur Excel"', f'=Launch({e}.Classeur)', '="Ouvrir le classeur Excel"',
                Visible=f'{v} && {st} in ["Prêt", "À vérifier"] && !IsBlank({e}.Classeur)')
-    ch += lien('ExPDF', x0 + 210, y0 + 136, 150, 30, '="Ouvrir le PDF"', f'=Launch({e}.PDF)', '="Ouvrir le PDF du même classeur"',
+    ch += lien('ExPDF', x0 + 210, y0 + 146, 150, 28, '="Ouvrir le PDF"', f'=Launch({e}.PDF)', '="Ouvrir le PDF du même classeur"',
                Visible=f'{v} && {st} = "Prêt" && !IsBlank({e}.PDF)')
     ch += [
-        {f'{P}_rectExFlux': rect(x0 + 18, y0 + 174, w - 36, 74, '=gPal.Transparent', BorderColor='=gPal.Chaud', BorderThickness='=1', Visible=v)},
-        {f'{P}_rectExPoint': rect(x0 + 30, y0 + 186, 8, 8, '=gPal.Chaud', Visible=v)},
-        {f'{P}_lblExFlux': lbl(flux, x0 + 46, y0 + 178, w - 72, 66, 9, '=gPal.Encre', VerticalAlign='=VerticalAlign.Top', PaddingTop='=0', Visible=v)},
+        {f'{P}_rectExApres': rect(x0 + 18, y0 + 180, w - 36, 66, '=gPal.Transparent', BorderColor='=gPal.Trait', BorderThickness='=1', Visible=f'{v} && IsBlank({st})')},
+        {f'{P}_imgExApres': img('=IcoSvg("info", gPal.HxEncre2, false)', x0 + 28, y0 + 190, 16, 16, Visible=f'{v} && IsBlank({st})')},
+        {f'{P}_lblExApres': lbl(apres, x0 + 50, y0 + 186, w - 80, 56, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', PaddingTop='=0',
+                                Visible=f'{v} && IsBlank({st})')},
         {f'{P}_lblExAncien': lbl(ancien, x0 + 18, y0 + 256, w - 120, 32, 9, '=If(IsBlank(gProjExportErreur), gPal.Encre2, gPal.Danger)', Wrap='=false', Visible=v)},
     ] + lien('ExRelire', x0 + w - 98, y0 + 258, 80, 28, '="Actualiser"', '=ProjExportLire()', '="Relire l\'état du dernier export"', align='Align.Right',
              Visible=v)
@@ -1280,12 +1524,12 @@ def scr_projets():
     ch = _haut() + _tableau() + [{f'{P}_rectPanneau': rect(PX, PY, PW, PH, '=gPal.Surface', BorderColor='=gPal.Trait', BorderThickness='=1')}]
     ch += _etats() + _groupe() + _liste() + _vue() + _export()
     ch = insecables(ch)
-    court = 'If(!IsBlank(gProj.Regle) && IsBlank(gProj.Site) && IsBlank(gProj.Bassin), "Point " & gProj.Regle, ProjPorteeNom(gProj.Site, gProj.Bassin, gProj.Regle))'
-    portee = (f'If(!IsBlank(locProjet), Switch(locRetour, "planning", "Planning", "atlas", "Atlas", "file", "File de travail", {court}) & " · " & locProjet, '
-              f'{court})')
-    fil = [('"Projets"', '=UpdateContext({locProjet: "", locRetour: ""}); Set(gProj, Patch(gProj, {Site: "", Bassin: "", Regle: ""}))'),
-           ('"Pilotage"', '=UpdateContext({locProjet: "", locRetour: ""}); Set(gProj, Patch(gProj, {Site: "", Bassin: "", Regle: ""}))'),
-           (portee, None)]
+    # fil : « Projets ⊢ Pilotage ⊢ portée » ; projet ouvert depuis une autre vue : « Projets ⊢ Planning ⊢ 000210 » (arbitrage 12, D12, D21)
+    court = PORTEE_COURT
+    origine = '!IsBlank(locProjet) && !IsBlank(locRetour)'
+    portee = f'If({origine}, locProjet, !IsBlank(locProjet), {court} & " · " & locProjet, {court})'
+    tout = '=UpdateContext({locProjet: "", locRetour: ""}); Set(gProj, Patch(gProj, {Site: "", Bassin: "", Regle: "", Vue: "pilotage"}))'
+    fil = [('"Projets"', tout), (f'If({origine}, {ORIGINE_NOM}, "Pilotage")', f'=If({origine}, {RETOUR[1:]}, {tout[1:]})'), (portee, None)]
     ch += statut(P, 32, 128) + T20.entete_module(P, fil) + T20.rail_module(P, 'Scr_Projets')
     vis = T.ecran_vis('Set(gRail, false)',
                       'UpdateContext({locExport: false, locMesure: Coalesce(locMesure, "engage"), '

@@ -1,8 +1,13 @@
 # Spécification du flux d'export `MIHA_Projets_ExportExcel` (T21, table A)
 
-10 décembre 2026, tour 1. **Ce flux n'existe pas.** Ce lot ne l'appelle donc nulle part. Le panneau d'export de `Scr_Projets`
-le dit (« le flux d'export n'est pas installé ») et lit seulement « Journal des exports » (0 ligne aujourd'hui).
-Ce document décrit le flux à construire et ce que l'arbitre devra coller dans MIHA le jour où il existera.
+10 décembre 2026, tour 2. **Ce flux n'existe pas.** Ce lot ne l'appelle donc nulle part. Le bouton du pilotage dit « Exporter le
+classeur · bientôt » et le panneau « L'export du classeur n'est pas encore disponible dans MIHA » (arbitrage 11, D13 : le mot
+« flux » et le nom « Journal des exports » ne sont pas montrés à l'écran) ; MIHA lit seulement « Journal des exports » (0 ligne
+aujourd'hui). Ce document décrit le flux à construire et ce que l'arbitre devra coller dans MIHA le jour où il existera.
+
+Changements du tour 2 : F2, F3 (indicateurs de base et d'estimations sans budget comparable), F6 (une règle non calculable n'est jamais
+envoyée comme 0), F8 (données relues avant l'envoi, date des données affichée, détail des dates de suivi, statut décidé par un
+nombre), D13 (textes de l'écran).
 
 Sources : `rounds/T17/ARBITRAGE.md` §8, `rounds/T18/C/PROPOSITION.md` §9 et §10 (classeur v2, Office Script
 `RemplirClasseurProjets` v2), `rounds/T18/C/SCHEMA_SHAREPOINT.md` §1 et §2, `rounds/T18/A/CONFRONTATION.md` §4.4 (cinq états).
@@ -24,6 +29,7 @@ fichiers dans `Exports MIHA/Exports/<aaaa>/` et suit son avancement dans « Jour
 | Controle | Texte | oui | `ProjControle(t)` (texte JSON) : `{Indicateur, Valeur}` calculés par MIHA |
 | Ids | Texte | oui | `";" & Concat(t, ID & ";")` : ID SharePoint des projets exportés, pour lire leur journal |
 | SuiviAu | Texte | non | date du suivi le plus récent, `aaaa-mm-jj` (vide si aucun suivi daté) |
+| SuiviDetail | Texte | non | `ProjSuiviTexte(t)` (F8) : « suivi budgétaire au 08/12/2026 pour 69 projets, plus ancien pour 1, aucun pour 49 », imprimé sur la garde |
 | DonneesLuesLe | Texte | oui | `Text(gProjLu, "yyyy-mm-ddThh:mm:ss")` |
 | SeuilEstimation | Nombre | non | `ProjSeuil("Projets.SeuilEstimation")` : vide si illisible (le classeur écrit alors « illisible ») |
 | SeuilEngage | Nombre | non | `ProjSeuil("Projets.SeuilEngage")` |
@@ -67,9 +73,10 @@ les fichiers d'un export ne doivent pas appartenir à une personne.
      au ; Version du modèle ; Contrôle.
    - g. Étape `5/6`. Copier le classeur dans le OneDrive du compte de service, le convertir en PDF, créer le PDF à côté du
      classeur (Type de fichier = PDF, Export n° = ID), puis supprimer la copie de travail.
-   - h. Étape `6/6`. Mettre à jour « Journal des exports » : Statut = **Prêt** si le contrôle commence par
-     « Contrôle réussi », sinon **À vérifier** ; Classeur et PDF = liens des deux fichiers ; Contrôle ; Lignes de journal réelles ;
-     Lignes fictives exclues ; Durée (s).
+   - h. Étape `6/6`. Mettre à jour « Journal des exports » : Statut = **Prêt** si le **nombre** d'indicateurs en écart renvoyé par
+     le script vaut 0, sinon **À vérifier** (F8 : le statut ne dépend plus d'un libellé ; le texte du contrôle reste pour l'affichage) ;
+     Classeur et PDF = liens des deux fichiers ; Contrôle ; Lignes de journal réelles ; Lignes fictives exclues ; Durée (s). Le script
+     `RemplirClasseurProjets` v2 doit donc renvoyer `{ecarts: nombre, texte: texte}` (à ajouter au script de T18 C).
    - i. Si Mail = oui **et** Statut = Prêt : envoyer au lanceur les deux liens. Rien n'est envoyé dans les autres cas.
 5. **Étendue « Intercepter »** (exécutée si « Essayer » a échoué ou expiré) : Statut = **Erreur** ; Message = message de l'action en
    échec ; supprimer le classeur à moitié rempli s'il existe. Rien n'est envoyé.
@@ -85,11 +92,14 @@ délégable (colonne indexée) ; le tri se fait sur ID décroissant. Le bouton e
 
 | Statut de la ligne | Bouton (si l'export est d'aujourd'hui) | Panneau |
 |---|---|---|
-| aucune ligne | « Exporter le classeur » | ce qui sera exporté (n projets, suivi), « Aucun export lancé à votre nom. » |
+| aucune ligne | « Exporter le classeur · bientôt » | « L'export du classeur n'est pas encore disponible dans MIHA. Quand il le sera, ce bouton produira en une fois le classeur A4 et son PDF, pour tout le groupe, à votre nom. » ; « Aucun export lancé à votre nom. » |
 | En cours | « Export en cours » | Étape, lanceur, heure ; minuteur de 5 s qui relit la ligne tant que le panneau est ouvert |
-| Prêt | « Classeur prêt » | Contrôle, lanceur ; liens « Ouvrir le classeur Excel » et « Ouvrir le PDF » |
-| À vérifier | « Classeur à vérifier » (Alerte) | écart du contrôle ; lien vers le classeur, pas le PDF ; « ni le classeur ni le PDF ne sont envoyés par mail » |
-| Erreur | « Export en erreur » (Danger) | message du flux ; « rien n'a été diffusé » |
+| Prêt | « Classeur prêt » | « Données lues le … · suivi budgétaire au … », contrôle, lanceur ; liens « Ouvrir le classeur Excel » et « Ouvrir le PDF » ; si des lignes réelles du journal sont plus récentes que les données lues : « Des montants ont changé depuis cet export (n changements) : relancez avant de diffuser. » (F8) |
+| À vérifier | « Classeur à vérifier » (Alerte) | données lues le …, écart du contrôle, « À ne pas diffuser avant vérification par un administrateur du module. » (D13, question 4 à Anand) ; lien vers le classeur, pas le PDF |
+| Erreur | « Export en erreur » (Danger) | « L'export n'a pas abouti : rien n'a été diffusé. » et le message |
+
+`ProjExportLire()` lit aussi « Données lues le » (colonne `DonneesLuesLe` du schéma T18 C §2) ; si elle est vide, l'heure de création
+de la ligne la remplace.
 
 Un export daté d'un autre jour ne change pas le libellé du bouton. Le panneau l'indique seulement : « Dernier export :
 jj/mm/aaaa à hh:mm (prêt) ». Un « Classeur prêt » de la semaine passée ne doit pas laisser croire que les chiffres du jour sont
@@ -107,8 +117,8 @@ exportés.
 ProjExportLignes(t: TProjs): Text = JSON(ForAll(t As p, {no: p.Num, hopital: ProjSiteNom(p.Site), site: p.Site, bassin: p.Bassin,
   ville: LookUp(ProjSites, Code = p.Site, Ville), pole: Blank(), titre: p.Intitule, phase: p.Phase, fm: p.FM, debut: ProjBrutDate(p.Debut),
   fin: ProjBrutDate(p.Fin), budget: p.Budget, revue: p.Estim, engage: p.Engage, facture: p.Facture, suivi: ProjBrutDate(p.SuiviAu)}), JSONFormat.Compact);
-ProjSurveiller(t: TProjs): Text = JSON(Ungroup(ForAll(ProjRegles As r, {L: ForAll(Filter(t, ProjRegle(r.Lettre, ThisRecord)) As p,
-  {regle: r.Lettre, no: p.Num})}), "L"), JSONFormat.Compact);
+ProjSurveiller(t: TProjs): Text = JSON(Ungroup(ForAll(Filter(ProjRegles, ProjRegleOk(Lettre)) As r, {L: ForAll(Filter(t, ProjRegle(r.Lettre, ThisRecord)) As p,
+  {regle: r.Lettre, no: p.Num})}), "L"), JSONFormat.Compact);   // F6 : seulement les règles calculables
 ProjControle(t: TProjs): Text = JSON(Table(
   {Indicateur: "Projets en cours", Valeur: CountRows(t)},
   {Indicateur: "Budget TVAC : somme", Valeur: ProjSomme(t, "Budget")}, {Indicateur: "Budget TVAC : renseignés", Valeur: ProjNb(t, "Budget")},
@@ -117,31 +127,43 @@ ProjControle(t: TProjs): Text = JSON(Table(
   {Indicateur: "Facturé TVAC : somme", Valeur: ProjSomme(t, "Facture")}, {Indicateur: "Facturé TVAC : renseignés", Valeur: ProjNb(t, "Facture")},
   {Indicateur: "Écart estimation − budget", Valeur: ProjEcart(t)}, {Indicateur: "Écart : projets comparables", Valeur: ProjNbComp(t, "Estim")},
   {Indicateur: "Taux d'engagement", Valeur: ProjTaux(t, "Engage")}, {Indicateur: "Taux d'engagement : projets", Valeur: ProjNbComp(t, "Engage")},
+  {Indicateur: "Taux d'engagement : budget de référence", Valeur: ProjBase(t, "Engage")},
   {Indicateur: "Taux de facturation", Valeur: ProjTaux(t, "Facture")}, {Indicateur: "Taux de facturation : projets", Valeur: ProjNbComp(t, "Facture")},
-  {Indicateur: "Règle A : engagé > budget", Valeur: CountIf(t, ProjRegle("A", ThisRecord))},
-  {Indicateur: "Règle B : estimation > budget + seuil", Valeur: CountIf(t, ProjRegle("B", ThisRecord))},
-  {Indicateur: "Règle C : données à vérifier", Valeur: CountIf(t, ProjRegle("C", ThisRecord))},
-  {Indicateur: "Règle D : exécution sans montant", Valeur: CountIf(t, ProjRegle("D", ThisRecord))},
+  {Indicateur: "Taux de facturation : budget de référence", Valeur: ProjBase(t, "Facture")},
+  {Indicateur: "Écart : hausses", Valeur: ProjHausse(t)}, {Indicateur: "Écart : baisses", Valeur: ProjBaisse(t)},
+  {Indicateur: "Estimations sans budget comparable : somme", Valeur: With({h: ProjEstimHors(t)}, If(IsEmpty(h), Blank(), Sum(h, Estim)))},
+  {Indicateur: "Estimations sans budget comparable : projets", Valeur: CountRows(ProjEstimHors(t))},
+  {Indicateur: "Règle A : engagé > budget", Valeur: If(ProjRegleOk("A"), CountIf(t, ProjRegle("A", ThisRecord)), Blank())},
+  {Indicateur: "Règle B : estimation > budget + seuil", Valeur: If(ProjRegleOk("B"), CountIf(t, ProjRegle("B", ThisRecord)), Blank())},
+  {Indicateur: "Règle C : données à vérifier", Valeur: If(ProjRegleOk("C"), CountIf(t, ProjRegle("C", ThisRecord)), Blank())},
+  {Indicateur: "Règle D : exécution sans montant", Valeur: If(ProjRegleOk("D"), CountIf(t, ProjRegle("D", ThisRecord)), Blank())},
   {Indicateur: "Projets datés", Valeur: CountIf(t, !IsBlank(Debut))}, {Indicateur: "Projets avec une Fin", Valeur: CountIf(t, !IsBlank(Fin))},
   {Indicateur: "Fins dépassées", Valeur: CountIf(t, ProjFinDepassee(ThisRecord))},
   {Indicateur: "Lignes du tableau des échéances", Valeur: CountIf(t, !IsBlank(Debut))}), JSONFormat.Compact);
 ```
 
-   Une somme sans montant renseigné reste vide (`null` en JSON). Le script l'écrit vide, jamais 0. Le « pôle » n'est pas dans
-   `colProj` (contrat commun) : il part vide. Pour l'imprimer, la colonne est à ajouter au contrat au tour 2.
+   Une somme sans montant renseigné reste vide (`null` en JSON). Le script l'écrit vide, jamais 0. Une règle non calculable part
+   vide aussi (F6) : le modèle doit imprimer « non calculé » pour une valeur vide de règle (à vérifier dans le script v2, et à
+   ajouter si besoin). Les six indicateurs ajoutés au tour 2 (bases, hausses, baisses, estimations sans budget comparable) doivent
+   exister dans `tControle` du modèle, sinon le contrôle les signalera en écart : à ajouter au modèle avec le script (T18 C). Le
+   « pôle » n'est pas dans `colProj` (contrat commun) : il part vide.
 3. Scr_Projets, panneau d'export : ajouter le bouton « Lancer l'export » (`prj_btnExLancer`, x 952, y 246, 150 × 36, plein),
    la case « M'envoyer le lien par mail » (`prj_chkExMail`) et le texte de la case du bas. Le bouton est **absent** pendant un
    export « En cours ». Sa formule (en-US) :
 
 ```
-=With({t: Filter(colProj, ProjEnCours(Phase))}, Set(gCharge, "Lancement de l'export…");
+=ProjetsCharger(true);                                          // F8 : les données envoyées sont celles de maintenant
+If(gProjEtat <> "pret", Set(gProjExportErreur, "La liste n'a pas pu être relue : l'export n'est pas lancé."),
+ With({t: Filter(colProj, ProjEnCours(Phase))}, Set(gCharge, "Lancement de l'export…");
   IfError(MIHA_Projets_ExportExcel.Run(ProjExportLignes(t), ProjSurveiller(t), ProjControle(t), ";" & Concat(t, ID & ";"),
-      If(CountIf(t, !IsBlank(SuiviAu)) = 0, "", Text(Max(t, SuiviAu), "yyyy-mm-dd")), Text(gProjLu, "yyyy-mm-ddThh:mm:ss"),
+      If(CountIf(t, !IsBlank(SuiviAu)) = 0, "", Text(Max(t, SuiviAu), "yyyy-mm-dd")), ProjSuiviTexte(t), Text(gProjLu, "yyyy-mm-ddThh:mm:ss"),
       ProjSeuil("Projets.SeuilEstimation"), ProjSeuil("Projets.SeuilEngage"), prj_chkExMail.Value); ProjExportLire(); true,
-    Set(gProjExportErreur, "Le flux n'a pas pu démarrer : " & FirstError.Message); false); Set(gCharge, ""))
+    Set(gProjExportErreur, "L'export n'a pas pu démarrer : " & FirstError.Message); false); Set(gCharge, "")))
 ```
 
-4. Remplacer le texte de `prj_lblExFlux` : « Un export à la fois ; vous pouvez continuer à travailler pendant qu'il tourne. »
+4. Bouton du pilotage : retirer « · bientôt » (`prj_lblExport`, cas par défaut : « Exporter le classeur ») ; panneau : remplacer le
+   texte par défaut de `prj_lblExTexte` par « Un seul classeur : tout le groupe, A4 imprimable, avec son PDF, à votre nom. » et celui de
+   `prj_lblExApres` par « Un export à la fois ; vous pouvez continuer à travailler pendant qu'il tourne. »
 5. Relancer `essai_a.py` (ou celui de la fusion) : le contrôle 6 ne permet aucune écriture SharePoint ; l'appel d'un flux n'en est
    pas une.
 

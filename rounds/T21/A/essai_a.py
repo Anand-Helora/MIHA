@@ -1,11 +1,13 @@
-"""MIHA, T21, table A : essai du lot 2 du module Projets (couche de données et de calcul, Scr_Projets, Scr_ProjMaj, retouches de Scr_ProjParam).
+"""MIHA, T21, table A, tour 2 : essai du lot 2 du module Projets (couche de données et de calcul, Scr_Projets, Scr_ProjMaj, retouches de
+Scr_ProjParam), puis du code de la table B appliqué après A.
 
 0. La régénération en mémoire avec tools/miha_t20.py (ecrans(), formules()) redonne exactement v9/ (écrans, App.Formulas en et fr).
 1. Le module s'applique : formules(en) après T20, ecran(nom, yaml) sur chaque écran (retouches exactes), nouveaux() (Scr_Projets
    remplacé, Scr_ProjMaj ajouté), puis bloc |- ; YAML valide.
 2. fxcheck sur toutes les formules nouvelles ou modifiées et sur App.Formulas ; to_fr sur elles ; formules en bloc |-.
 3. Noms de contrôles uniques dans toute l'appli ; préfixes prj et pmj seulement ; contrat commun (noms réservés à A définis, aucun nom
-   Pla, Atl, Fil ; colProj, gProj, gProjEtat de la forme convenue) ; fonctions appelées connues ; icônes présentes.
+   Pla, Atl, Fil ; colProj, gProj, gProjEtat de la forme convenue) ; contrat pour B (CONTRAT_B) défini ; ProjLimiteLignes = 2000 ;
+   « Groupe HELORA » absent ; fonctions appelées connues ; icônes présentes.
 4. IfError : les deux branches rendent le même type (formules nouvelles ou modifiées, fonctions de comportement d'App.Formulas).
 5. Navigation : aucune vers un écran inexistant (les trois écrans de la table B sont ceux du contrat).
 6. Écritures : Patch sur une source seulement dans Scr_ProjMaj, sur « Liste des projets » et « Journal des modifications des projets »
@@ -14,12 +16,17 @@
    ni dans t21_a.py, ni dans les formules produites.
 8. Accessibilité : AccessibleLabel sur ce qui se clique et sur chaque champ ; un titre de niveau 1 par écran ; focus visible.
 9. Simulation : les formules générées sont exécutées par l'interprète de la table B du T20 (rounds/T20/B/pfx.py, importé tel quel et
-   complété ici, en mémoire) sur les données réelles de rounds/T17/data/ : totaux de référence retrouvés (somme, n/N, écart, taux,
-   points A à D), Jolimont groupé par phase, vue 000021, journal fictif masqué, états lecture, erreur, lecture seule, export (aucune
-   ligne : flux absent ; cinq états lus), mise à jour (refus, succès, conflit, échec d'écriture, journal incomplet puis complété) ;
-   textes qui tiennent dans leur cadre.
+   complété ici, en mémoire) sur les données réelles de rounds/T17/data/ : totaux de référence, bases des taux, hausses et baisses,
+   estimations sans budget comparable (recalculés en Python sans formule de MIHA), fraîcheur, couleur d'alerte qui suit le point A et
+   son seuil, Jolimont, vue 000021, points A à D ouverts (colonnes, ampleur, répartition par hôpital), vue ouverte depuis le planning
+   (titre, fil, barre, une ligne marquée), lecture, erreur, lecture seule, réglage illisible (« non calculé »), export (pas encore
+   disponible ; quatre états lus), mise à jour (date du fichier requise, natures cohérentes, refus, succès, conflit, échec sans
+   attente, journal incomplet puis complété), rapprochement liste / journal ; textes qui tiennent et mots interdits sur 21 états.
+10. Intégration : le dernier rounds/T21/B/t21_b.py appliqué après A (formules, écrans existants, nouveaux écrans) : YAML, noms uniques,
+   fxcheck, navigation, barre de vues et contrat employés ; simulation de A avec les formules de B ; puis l'essai de B
+   (rounds/T21/B/essai_b.py --avec-a, qui n'écrit rien). Un échec dû à B est noté « À B » (REVUE_DE_B.md), pas compté dans le résultat.
 Usage : python3 -B rounds/T21/A/essai_a.py               (doit finir par « Résultat : OK »)
-        python3 -B rounds/T21/A/essai_a.py --maquettes  (en plus : maquettes PNG rendues depuis le YAML, écrites dans rounds/T21/A/)
+        python3 -B rounds/T21/A/essai_a.py --maquettes  (en plus : maquettes PNG v2_*.png rendues depuis le YAML, dans rounds/T21/A/)
 Rien n'est écrit ailleurs que dans rounds/T21/A/ (et seulement avec --maquettes)."""
 import contextlib
 import copy
@@ -312,8 +319,14 @@ def statiques(G):
             doit(k in ico_tab, f'{nom} : IcoSvg("{k}") absente')
         for k in re.findall(r'Ico2C\("([a-z_0-9]+)"', ecr[nom]):
             doit(k in ico_2c, f'{nom} : Ico2C("{k}") absente')
+    # contrat du tour 2 (arbitrage 2) : chaque nom promis à B est défini par la couche A
+    definis = set(blocs) | set(re.findall(r'Set\((gProj\w*)', ajout))
+    manquants = [n for n in A.CONTRAT_B if n not in definis]
+    doit(not manquants, f'contrat pour B : non définis {manquants}')
+    doit('ProjLimiteLignes = 2000;' in ajout, 'ProjLimiteLignes = 2000 (relevé de Studio)')
+    doit('Groupe HELORA' not in ajout and not any('Groupe HELORA' in ecr[n] for n in G['nouv']), '« Groupe HELORA » encore employé (arbitrage 5)')
     print(f'3. {len(tous)} noms de contrôles uniques ; préfixes prj et pmj ; contrat commun respecté ({len(A.CONTRAT)} noms réservés, champs de colProj, gProj, '
-          f'gProjEtat) ; fonctions et icônes connues')
+          f'gProjEtat) ; contrat pour B : {len(A.CONTRAT_B)} noms définis ; ProjLimiteLignes = 2000 ; « Groupe HELORA » absent ; fonctions et icônes connues')
     # 4. IfError
     n_if = 0
     sources = list(nouv_mod.items()) + [(('App.Formulas', n), b) for n, b in blocs.items() if re.match(r'\w+\([^)]*\)\s*:\s*Void', b)]
@@ -411,9 +424,10 @@ def interprete():
     class Liste(pfx.Liste):
         """Liste SharePoint simulée : création par Patch(source, Defaults(source), …), droits de modification et de création."""
 
-        def __init__(s, nom, lignes, qui='Anand Reckem', modifier=True, creer=True):
+        def __init__(s, nom, lignes, qui='Anand Reckem', modifier=True, creer=True, supprimer=None):
             super().__init__(nom, lignes, qui)
             s.modifier, s.creer = modifier, creer
+            s.supprimer = modifier if supprimer is None else supprimer
             s.pannes_creation = 0
 
         def patch(s, base, chg, quand):
@@ -505,6 +519,8 @@ def interprete():
                     return getattr(v[0], 'modifier', s.droit)
                 if quoi == 'DataSourceInfo.CreatePermission':
                     return getattr(v[0], 'creer', s.droit)
+                if quoi == 'DataSourceInfo.DeletePermission':
+                    return getattr(v[0], 'supprimer', s.droit)
             return super().fn_simple(f, v)
 
         # écrans : OnHidden de l'écran quitté, contexte du Navigate, OnVisible de l'écran ouvert
@@ -576,23 +592,24 @@ def donnees():
 
 def export_simule(statut):
     """Ligne SIMULÉE de « Journal des exports » (la liste réelle n'en a aucune) : seulement pour montrer les états du panneau."""
-    textes = {'En cours': dict(Etape='3/6 Remplissage du classeur'), 'Prêt': dict(Controle='Contrôle réussi : texte renvoyé par le flux.'),
-              'À vérifier': dict(Controle='Écart sur un indicateur : texte renvoyé par le flux.'),
-              'Erreur': dict(Message='Message d\'erreur renvoyé par le flux.')}[statut]
+    textes = {'En cours': dict(Etape='3/6 Remplissage du classeur'), 'Prêt': dict(Controle='Contrôle réussi (texte simulé).'),
+              'À vérifier': dict(Controle='écart sur un indicateur (texte simulé).'),
+              'Erreur': dict(Message='Message d\'erreur (texte simulé).')}[statut]
     return {'ID': 1.0, 'Title': 'simulation', 'Statut': {'Value': statut}, 'Étape': textes.get('Etape'), 'Classeur': 'https://exemple.invalid/classeur' if statut in
             ('Prêt', 'À vérifier') else None, 'PDF': 'https://exemple.invalid/pdf' if statut == 'Prêt' else None, 'Contrôle': textes.get('Controle'),
             'Message': textes.get('Message'), 'Lancé par': 'Anand Reckem', 'Adresse du lanceur': 'anand.reckem@helora.be', 'Créé': datetime(2026, 12, 9, 21, 20),
-            'Projets exportés': None, 'Suivi budgétaire au': None}
+            'Projets exportés': None, 'Suivi budgétaire au': datetime(2026, 12, 8), 'Données lues le': datetime(2026, 12, 9, 21, 15)}
 
 
 class Monde:
     """Un état simulé de l'appli : listes, droits, thème ; écrans du module chargés dans un Runtime."""
 
-    def __init__(s, G, I, sombre=True, droit=True, panne=None, exports=None, params=None, maintenant=None):
+    def __init__(s, G, I, sombre=True, droit=True, panne=None, exports=None, params=None, maintenant=None, journal_protege=False):
         pfx, Liste, RT = I
         projets, journal, bib, prm = donnees()
         s.lp = Liste('Liste des projets', projets, modifier=droit)
-        s.lj = Liste('Journal des modifications des projets', journal, creer=droit)
+        # aujourd'hui, droits du site : qui peut modifier la liste peut aussi modifier le journal (F1) ; journal_protege : « Ajouter et lire »
+        s.lj = Liste('Journal des modifications des projets', journal, creer=droit, modifier=droit and not journal_protege)
         s.bx = Liste('Exports MIHA', bib)
         s.le = Liste('Journal des exports', exports or [])
         s.prm = Liste('MIHA - Paramètres', params if params is not None else prm)
@@ -638,10 +655,31 @@ class Monde:
         return s.rt.formule(formule)
 
 
-def simulation(G, I):
-    ref = G['ref']
+def _arr(x, n=0):
+    """Arrondi « au plus loin de zéro », comme Round de Power Fx."""
+    from decimal import Decimal, ROUND_HALF_UP
+    return float(Decimal(repr(x)).quantize(Decimal(1).scaleb(-n), rounding=ROUND_HALF_UP))
+
+
+def court(v):
+    """ProjCourt, recalculé en Python (calcul indépendant des formules)."""
+    a = abs(v)
+    sg = '−' if v < 0 else ''
+    if a >= 1e6:
+        return sg + f'{_arr(a / 1e6, 2):.2f}'.replace('.', ',') + ' M€'
+    if a >= 1000:
+        return sg + f'{int(_arr(a / 1000)):,}'.replace(',', ' ') + ' k€'
+    return sg + f'{int(_arr(a))} €'
+
+
+def pct(x):
+    return ('−' if x < 0 else '') + f'{_arr(abs(x) * 100, 1):,.1f}'.replace(',', ' ').replace('.', ',') + ' %'
+
+
+def calcul_python():
+    """R1 à R6, bases, décomposition de l'écart, points A à D, fraîcheur : en Python, sur rounds/T17/data, sans aucune formule de MIHA."""
     P = json.load(open(f'{DATA}/projets_actifs.json', encoding='utf-8'))
-    # calcul indépendant en Python (R1 à R6, points A à D) sur les mêmes données
+    S = json.load(open(f'{DATA}/suivi_au.json', encoding='utf-8'))
     num = lambda x: x is not None  # noqa: E731
     py = {'N': len(P)}
     for k, c in (('Budget', 'budget'), ('Estim', 'revised'), ('Engage', 'engaged'), ('Facture', 'invoiced')):
@@ -651,20 +689,47 @@ def simulation(G, I):
     cf = [p for p in P if num(p['budget']) and num(p['invoiced']) and p['budget'] > 0]
     py.update(ecart=sum(p['revised'] - p['budget'] for p in comp), nEcart=len(comp), tEng=100 * sum(p['engaged'] for p in ce) / sum(p['budget'] for p in ce),
               nEng=len(ce), tFact=100 * sum(p['invoiced'] for p in cf) / sum(p['budget'] for p in cf), nFact=len(cf))
-    py['A'] = sum(1 for p in P if num(p['budget']) and num(p['engaged']) and p['budget'] > 0 and p['engaged'] > p['budget'])
-    py['B'] = sum(1 for p in P if num(p['budget']) and num(p['revised']) and p['budget'] > 0 and p['revised'] > p['budget'] * 1.1)
-    py['C'] = sum(1 for p in P if (num(p['budget']) and p['budget'] == 0 and num(p['revised'])) or (num(p['engaged']) and num(p['invoiced']) and p['invoiced'] > p['engaged']))
-    py['D'] = sum(1 for p in P if p['phase'] == 'Exécution' and not any(num(p[c]) for c in ('budget', 'revised', 'engaged', 'invoiced')))
+    regle = {
+        'A': lambda p, s=0.0: num(p['budget']) and num(p['engaged']) and p['budget'] > 0 and p['engaged'] > p['budget'] * (1 + s),
+        'B': lambda p, s=0.1: num(p['budget']) and num(p['revised']) and p['budget'] > 0 and p['revised'] > p['budget'] * (1 + s),
+        'C': lambda p, s=None: (num(p['budget']) and p['budget'] == 0 and num(p['revised'])) or (num(p['engaged']) and num(p['invoiced']) and p['invoiced'] > p['engaged']),
+        'D': lambda p, s=None: p['phase'] == 'Exécution' and not any(num(p[c]) for c in ('budget', 'revised', 'engaged', 'invoiced')),
+    }
+    for l, f in regle.items():
+        py[l] = sum(1 for p in P if f(p))
+    ex = {'regle': regle, 'P': P}
+    ex['base_eng'] = sum(p['budget'] for p in ce)
+    ex['som_eng'] = sum(p['engaged'] for p in ce)
+    ex['base_est'] = sum(p['budget'] for p in comp)
+    ex['hausses'] = [p['revised'] - p['budget'] for p in comp if p['revised'] > p['budget']]
+    ex['baisses'] = [p['revised'] - p['budget'] for p in comp if p['revised'] < p['budget']]
+    hors = [p for p in P if num(p['revised']) and (not num(p['budget']) or p['budget'] == 0)]
+    ex['hors'] = (len(hors), sum(p['revised'] for p in hors), sum(1 for p in hors if not num(p['budget'])), sum(1 for p in hors if num(p['budget'])))
+    dates = [S.get(p['id']) for p in P if S.get(p['id'])]
+    m = max(dates)
+    ex['suivi'] = (datetime.strptime(m, '%Y-%m-%d').strftime('%d/%m/%Y'), dates.count(m), len(dates) - dates.count(m), len(P) - len(dates))
+    ex['par_site'] = {l: {} for l in regle}
+    for l, f in regle.items():
+        for p in P:
+            if f(p):
+                ex['par_site'][l][p['site']] = ex['par_site'][l].get(p['site'], 0) + 1
+    return py, ex
+
+
+def simulation(G, I):
+    ref = G['ref']
+    py, ex = calcul_python()
     for k, v in ref.items():
         ok = abs(py[k] - v) < (0.06 if k in ('tEng', 'tFact') else 0.5)
         doit(ok, f'calcul Python {k} = {py[k]} ≠ référence {v}')
+    P = ex['P']
 
     M = Monde(G, I).ouvre('Scr_Projets')
     rt = M.rt
     doit(rt.glob.get('gProjEtat') == 'pret', f'chargement : gProjEtat = {rt.glob.get("gProjEtat")} ({rt.glob.get("gProjErreur")})')
     doit(len(rt.cols['colProj']) == len(P), f'colProj : {len(rt.cols["colProj"])} lignes (lignes « Sous-total » exclues)')
-    doit(set(rt.cols['colProj'][0]) == set(G['A'].PREC[1:-1].split(', ') and ['ID', 'Num', 'FM', 'Intitule', 'Phase', 'Site', 'Bassin', 'Budget', 'Estim',
-                                                                              'Engage', 'Facture', 'Debut', 'Fin', 'SuiviAu', 'Source', 'Le']), 'forme de colProj')
+    doit(set(rt.cols['colProj'][0]) == {'ID', 'Num', 'FM', 'Intitule', 'Phase', 'Site', 'Bassin', 'Budget', 'Estim', 'Engage', 'Facture', 'Debut', 'Fin',
+                                        'SuiviAu', 'Source', 'Le'}, 'forme de colProj')
     EC = 'Filter(colProj, ProjEnCours(Phase))'
     val = {'N': M.f(f'CountRows({EC})')}
     for k in ('Budget', 'Estim', 'Engage', 'Facture'):
@@ -675,35 +740,87 @@ def simulation(G, I):
         val[l] = M.f(f'CountIf({EC}, ProjRegle("{l}", ThisRecord))')
     for k, v in ref.items():
         doit(abs(val[k] - v) < (0.06 if k in ('tEng', 'tFact') else 0.5), f'MIHA {k} = {val[k]} ≠ référence {v}')
-    # ce qui s'affiche dans le panneau Groupe
-    mts = M.items('prj_galMontants')
-    aff = [(M.txt('prj_lblGrMV', m), M.txt('prj_lblGrMN', m), M.txt('prj_lblGrMR', m)) for m in mts]
+    # bases (F2), écart décomposé (F3) : MIHA = Python
+    doit(abs(M.f(f'ProjBase({EC}, "Engage")') - ex['base_eng']) < 0.5 and abs(M.f(f'ProjBase({EC}, "Estim")') - ex['base_est']) < 0.5, 'bases des taux')
+    doit(M.f(f'ProjNbHausse({EC})') == len(ex['hausses']) and abs(M.f(f'ProjHausse({EC})') - sum(ex['hausses'])) < 0.5 and
+         M.f(f'ProjNbBaisse({EC})') == len(ex['baisses']) and abs(M.f(f'ProjBaisse({EC})') - sum(ex['baisses'])) < 0.5, 'hausses et baisses')
+    doit(abs(M.f(f'ProjHausse({EC}) + ProjBaisse({EC})') - py['ecart']) < 0.5, 'hausses + baisses = écart net')
+    # en-tête : fraîcheur (arbitrage 10, 14)
+    d, a, plus, aucun = ex['suivi']
+    attendu = f'{py["N"]} projets en cours · montants TVAC · suivi budgétaire au {d} pour {a} projets, plus ancien pour {plus}, aucun pour {aucun} · aucune mise à jour dans MIHA'
+    doit(M.txt('prj_lblSous') == attendu, f'sous-titre : {M.txt("prj_lblSous")}')
+    doit(M.txt('prj_lblLu') == 'Liste lue le 09/12/2026 à 23:40', M.txt('prj_lblLu'))
+    # panneau Total HELORA : ordre, points, montants et leurs bases
+    doit(M.txt('prj_lblGrT') == 'Total HELORA' and M.rt.ctls['prj_galRegles'].props['Y'] < M.rt.ctls['prj_galMontants'].props['Y'] <
+         M.rt.ctls['prj_galPhases'].props['Y'], 'panneau : points d\'attention, puis montants, puis phases')
+    mts = {m['Lib']: m for m in M.items('prj_galMontants')}
+    aff = {k: (M.txt('prj_lblGrMV', m), M.txt('prj_lblGrMN', m), M.txt('prj_lblGrMR1', m), M.txt('prj_lblGrMR2', m)) for k, m in mts.items()}
+    doit(aff['Engagé'][2] == pct(py['tEng'] / 100) + ' du budget' and
+         aff['Engagé'][3] == f'{court(ex["som_eng"])} engagés sur {court(ex["base_eng"])} de budget, {py["nEng"]} projets qui ont les deux', f'engagé {aff["Engagé"]}')
+    nh, nb = len(ex['hausses']), len(ex['baisses'])
+    doit(aff['Estimation revue'][2] == f'écart net +{court(py["ecart"])} · +{pct(py["ecart"] / ex["base_est"])} de leur budget' and
+         aff['Estimation revue'][3] == f'{py["nEcart"]} projets, budget {court(ex["base_est"])} · {nh} hausse{"s" if nh > 1 else ""} +{court(sum(ex["hausses"]))} · '
+         f'{nb} baisse{"s" if nb > 1 else ""} {court(sum(ex["baisses"]))}', f'estimation {aff["Estimation revue"]}')
+    n_h, s_h, n_sb, n_z = ex['hors']
+    doit(M.txt('prj_lblGrHorsT') == f'Estimations sans budget comparable : {n_h}, soit {court(s_h)} ({n_sb} sans budget, {n_z} à 0 €), hors de l\'écart',
+         M.txt('prj_lblGrHorsT'))
     regles = [(r['Lettre'], M.txt('prj_lblGrAC', r)) for r in M.items('prj_galRegles')]
     doit([int(float(n)) for _, n in regles] == [int(ref[l]) for l in 'ABCD'], f'points d\'attention affichés {regles}')
-    doit(M.txt('prj_lblGrPied').startswith('Journal des modifications : 0 ligne réelle, 2 lignes fictives exclues des calculs'), M.txt('prj_lblGrPied'))
+    doit(M.txt('prj_lblGrPied') == 'Aucune modification enregistrée dans MIHA à ce jour (2 lignes fictives d\'essai, exclues).', M.txt('prj_lblGrPied'))
+    ph = [(r['Nom'], int(r['N'])) for r in M.items('prj_galPhases')]
+    doit([n for _, n in ph] == [sum(1 for p in P if p['phase'] == x) for x, _ in ph], f'phases {ph}')
     print('9. simulation sur les données réelles (rounds/T17/data, 119 projets en cours) :')
     print('   référence (consignes) = calcul Python = MIHA :', ', '.join(f'{k} {val[k]:.6g}' for k in ref))
-    print('   panneau Groupe :', ' | '.join(' '.join(a) for a in aff))
+    print('   sous-titre :', M.txt('prj_lblSous'))
     print('   points d\'attention :', ', '.join(f'{l} {n}' for l, n in regles))
+    for k, a_ in aff.items():
+        print(f'   {k} : {a_[0]} {a_[1]} | {a_[2]} | {a_[3]}')
+    print('  ', M.txt('prj_lblGrHorsT'), '|', M.txt('prj_lblGrPied'))
     tab = {r['Code'] or r['Type']: r for r in M.items('prj_galTab')}
-    doit(tab['CHJ']['N'] == 25 and tab['total']['N'] == ref['N'], 'tableau : Jolimont et total')
+    doit(tab['CHJ']['N'] == 25 and tab['total']['N'] == ref['N'] and tab['HEL']['Nom'] == 'HEL · hors bassin' and not tab['HEL']['Retrait'], 'tableau : Jolimont, HEL, total')
     print('   tableau :', ' | '.join(f'{r["Nom"]} {int(r["N"])} {M.txt("prj_lblTabBudget", r)} {M.txt("prj_lblTabBudgetN", r)} {M.txt("prj_lblTabMes", r)} '
-                                   f'{M.txt("prj_lblTabMesN", r)}' for r in M.items('prj_galTab')[:2] + M.items('prj_galTab')[-1:]))
-    # Jolimont : groupes de phase, ordre
+                                   f'{M.txt("prj_lblTabMesN", r)}' for r in M.items('prj_galTab')[:2] + M.items('prj_galTab')[-2:]))
+    # couleur d'alerte du tableau : suit le point A (seuil lu dans les Paramètres), jamais 100 % écrit en dur (arbitrage 6, D3)
+    gpal = rt.glob['gPal']
+    coul = lambda Mx, r: Mx.rt.prop(Mx.rt.ctls['prj_lblTabMes'], 'Color', r)  # noqa: E731
+    sites_a = ex['par_site']['A']
+    doit(all((coul(M, r) == gpal['Alerte']) == (sites_a.get(r['Code'], 0) > 0) for r in M.items('prj_galTab') if r['Type'] == 'site'),
+         'tableau : orange = au moins un projet au point A')
+    doit(not re.search(r'Mes > 1\b', G['ecr']['Scr_Projets']), 'tableau : seuil de 100 % écrit en dur')
+    _, _, _, prm = donnees()
+    for x in prm:
+        if x['Title'] == 'Projets.SeuilEngage':
+            x['Valeur'] = '0.5'
+    M6 = Monde(G, I, params=prm).ouvre('Scr_Projets')
+    n_a50 = sum(1 for p in P if ex['regle']['A'](p, 0.5))
+    doit(M6.f(f'CountIf({EC}, ProjRegle("A", ThisRecord))') == n_a50 and
+         sum(1 for r in M6.items('prj_galTab') if r['Type'] == 'site' and coul(M6, r) == gpal['Alerte']) ==
+         len({p['site'] for p in P if ex['regle']['A'](p, 0.5)}), 'seuil A à 50 % : couleur et compte suivent le paramètre')
+    print(f'   couleur d\'alerte : sites au point A {sorted(sites_a)} ; seuil A réglé à 50 % : {n_a50} projet(s) au point A, couleur suivie')
+    # Jolimont : groupes de phase (ordre du cycle), budget décroissant
     M.clic('prj_btnTab', tab['CHJ'])
     li = M.items('prj_galListe')
     ent = [(r['Phase'], int(r['N'])) for r in li if r['Entete']]
-    doit(sum(1 for r in li if not r['Entete']) == 25, 'Jolimont : 25 projets')
+    doit(sum(1 for r in li if not r['Entete']) == 25 and [e[0] for e in ent] == [x for x in ('Faisabilité', 'Programmation', 'Projet', 'Exécution')
+                                                                               if x in {e[0] for e in ent}], 'Jolimont : 25 projets, ordre du cycle')
     print('   Jolimont, groupes de phase :', ent, '; titre :', M.txt('prj_lblLiT'), '·', M.txt('prj_lblLiSous'))
-    budgets = [r['Budget'] for r in li if not r['Entete'] and r['Phase'] == 'Exécution']
+    bud = {p['id']: p['budget'] for p in P}
+    budgets = [bud[r['Num']] for r in li if not r['Entete'] and r['Phase'] == 'Exécution']
     renseignes = [b for b in budgets if b is not None]
     doit(renseignes == sorted(renseignes, reverse=True) and budgets[:len(renseignes)] == renseignes, 'ordre : budget décroissant, puis vides')
+    vides = [r['Num'] for r in li if not r['Entete'] and r['Phase'] == 'Exécution' and bud[r['Num']] is None]
+    doit(vides == sorted(vides), 'ordre : budgets vides par n°')
+    doit(all(M.txt('prj_lblLiC1', r) == 'non renseigné' for r in li if not r['Entete'] and bud[r['Num']] is None), 'liste : « non renseigné »')
     # vue 000021
     r21 = next(r for r in li if r.get('Num') == '000021')
     M.clic('prj_btnLiLigne', r21)
     vue = [M.txt('prj_lblVuNum'), M.txt('prj_lblVuInt'), M.txt('prj_lblVuRap'), M.txt('prj_lblVuRang'), M.txt('prj_lblVuRetour')]
     doit('51,0 %' in vue[2] and '30,9 %' in vue[2] and 'non calculable' in vue[2], f'vue 000021 : {vue[2]}')
-    doit(not M.vis('prj_galJournal') and M.vis('prj_lblJoVide'), 'vue 000021 : journal réel vide, ligne fictive masquée')
+    doit(not M.vis('prj_galJournal') and M.vis('prj_lblJoVide') and M.txt('prj_lblJoVide') == 'Aucune modification enregistrée dans MIHA pour ce projet.',
+         'vue 000021 : journal réel vide, ligne fictive masquée')
+    marques = [r for r in M.items('prj_galTab') if M.rt.prop(M.rt.ctls['prj_rectTabBarre'], 'Fill', r) == gpal['AccentTexte']]
+    doit([r['Code'] for r in marques] == ['CHJ'], f'projet ouvert : une seule ligne marquée {[r["Code"] for r in marques]}')
+    doit(M.txt('prj_lblVuFic') == 'Afficher la ligne fictive (essai)', M.txt('prj_lblVuFic'))
     M.clic('prj_btnVuFic')
     jo = M.items('prj_galJournal')
     doit(len(jo) == 2 and jo[0]['Fictif'] and M.txt('prj_lblJoEnt', jo[0]).startswith('Ligne fictive · fichier du 03/12/2026 · 1 changement'), f'journal fictif {jo}')
@@ -711,68 +828,124 @@ def simulation(G, I):
     print('   vue projet :', ' | '.join(vue), '| journal fictif :', M.txt('prj_lblJoEnt', jo[0]), '/', M.txt('prj_lblJoChg', jo[1]))
     M.clic('prj_btnVuOdates')
     dates = [(M.txt('prj_lblDaL', r), M.txt('prj_lblDaV', r)) for r in M.items('prj_galDates')]
+    doit(dates[-1] == ('Mise à jour dans MIHA', 'aucune'), f'dates : {dates[-1]}')
     print('   dates et suivi :', dates)
-    # règle D (13 projets), retour au groupe
     M.clic('prj_btnVuRetour')
     doit(not rt.loc.get('locProjet'), 'retour de la vue projet vers la liste')
     M.clic('prj_btnLiFermer')
-    M.clic('prj_btnGrA', next(r for r in M.items('prj_galRegles') if r['Lettre'] == 'D'))
-    li = M.items('prj_galListe')
-    doit(sum(1 for r in li if not r['Entete']) == ref['D'], 'règle D : liste')
-    print('   point d\'attention D :', M.txt('prj_lblLiT'), '·', M.txt('prj_lblLiSous'))
-    # ouverture depuis la table B (planning) : onglet Dates, retour vers le planning, gProj intact
+    # points d'attention ouverts : colonnes de la règle, ampleur décroissante, répartition par hôpital (arbitrage 8, F4, D4)
+    for l in 'ABCD':
+        M.clic('prj_btnGrA', next(r for r in M.items('prj_galRegles') if r['Lettre'] == l))
+        li = M.items('prj_galListe')
+        doit(len(li) == ref[l] and not any(r['Entete'] for r in li), f'point {l} : liste plate de {len(li)}')
+        tabl = {r['Code']: int(r['N']) for r in M.items('prj_galTab') if r['Type'] == 'site' and r['N']}
+        doit(tabl == ex['par_site'][l], f'point {l} : répartition {tabl} ≠ {ex["par_site"][l]}')
+        pp = {p['id']: p for p in P}
+        if l in 'AB':
+            c = 'engaged' if l == 'A' else 'revised'
+            amp = [pp[r['Num']][c] - pp[r['Num']]['budget'] for r in li]
+            doit(amp == sorted(amp, reverse=True), f'point {l} : ampleur décroissante')
+            doit(all('%' in r['C3'] and r['C3'].startswith('+') for r in li), f'point {l} : écart et pourcentage')
+        if l == 'C':
+            doit(any(r['C2'].startswith('budget à 0 € avec une estimation de ') for r in li) and any(r['C2'].startswith('facturé ') for r in li), 'point C : motifs')
+        if l == 'D':
+            doit(all(r['C2'] == 'aucun suivi budgétaire' or r['C2'].startswith('suivi budgétaire au ') for r in li), 'point D : suivi')
+        print(f'   point {l} : {M.txt("prj_lblLiT")} · {M.txt("prj_lblLiH4")} | {M.txt("prj_lblLiH5")} | {M.txt("prj_lblLiH6") if M.vis("prj_lblLiH6") else "—"} ; '
+              f'1re ligne {li[0]["Num"]} {li[0]["C1"]} | {li[0]["C2"]} | {li[0]["C3"]} ; par hôpital {tabl}')
+        M.clic('prj_btnLiFermer')
+    # ouverture depuis la table B (planning) : titre, fil, barre, une seule ligne marquée ; retour vers le planning
     M2 = Monde(G, I)
     M2.rt.courant = None
     M2.ouvre('Scr_Projets', locProjet='000210', locOnglet='dates', locRetour='planning')
     doit(M2.vis('prj_galDates') and M2.txt('prj_lblVuRetour') == 'Planning' and not M2.vis('prj_btnVuSuiv'), 'ouverture depuis le planning')
+    doit(M2.txt('prj_lblTitre') == 'Planning · projet 000210' and M2.txt('prj_lblFil1') == 'Planning' and M2.txt('prj_lblFil2') == '000210', 'origine : titre et fil')
+    x_pla = 732 + 78 + 58 + 1
+    doit(float(M2.rt.prop(M2.rt.ctls['prj_rectVueActive'], 'X')) == x_pla and 'Semibold' in str(M2.rt.prop(M2.rt.ctls['prj_lblVue2'], 'FontWeight')),
+         'origine : « Planning » actif dans la barre')
+    marques = [r for r in M2.items('prj_galTab') if M2.rt.prop(M2.rt.ctls['prj_rectTabBarre'], 'Fill', r) == gpal['AccentTexte']]
+    doit([r['Code'] for r in marques] == ['KEN'], f'depuis le planning : une seule ligne marquée {[r["Code"] for r in marques]}')
     fin = [M2.txt('prj_lblDaV', r) for r in M2.items('prj_galDates')]
     doit(fin[2].startswith('Fin dépassée'), f'000210 : fin dépassée {fin}')
+    M2.rt.execute(M2.rt.ctls['prj_btnVue2'], 'OnSelect')
+    doit(M2.rt.navs and M2.rt.navs[-1][0] == 'Scr_ProjPlanning', 'barre : « Planning » ramène au planning')
+    M2.rt.navs.clear()
     M2.rt.execute(M2.rt.ctls['prj_btnVuRetour'], 'OnSelect')
     doit(M2.rt.navs and M2.rt.navs[-1][0] == 'Scr_ProjPlanning', 'retour vers Scr_ProjPlanning')
-    print('   depuis le planning (000210) :', fin[:3], '→ retour', M2.rt.navs[-1][0])
+    M2.rt.navs.clear()
+    M2.clic('prj_btnVue0')
+    doit(not M2.rt.loc.get('locProjet') and M2.txt('prj_lblTitre') == 'Pilotage par hôpital' and M2.vis('prj_galRegles'), 'barre : « Pilotage » ferme le projet')
+    print('   depuis le planning (000210) :', M2.txt('prj_lblTitre') if False else 'titre « Planning · projet 000210 », fil « Projets ⊢ Planning ⊢ 000210 », '
+          '« Planning » actif, une ligne marquée (Kennedy) ;', fin[:3], '→ retour Scr_ProjPlanning')
     # états : lecture, erreur, lecture seule
     M3 = Monde(G, I, panne='La liste « Liste des projets » est introuvable sur le site.').ouvre('Scr_Projets')
     doit(M3.rt.glob['gProjEtat'] == 'erreur' and M3.vis('prj_lblEtatTexte') and not M3.vis('prj_galRegles'), 'erreur de lecture')
     doit(all(M3.txt('prj_lblTabBudget', r) == '—' for r in M3.items('prj_galTab')), 'erreur : aucun montant au tableau')
+    doit(M3.rt.glob.get('gProjLu') is None and M3.txt('prj_lblLu') == 'Lecture impossible', 'erreur : gProjLu non posé (heure de la dernière lecture réussie)')
     M4 = Monde(G, I, droit=False).ouvre('Scr_Projets', locProjet='000208')
     doit(not M4.vis('prj_btnVuMaj') and M4.vis('prj_btnVuDepot') and M4.vis('prj_lblVuCad'), 'lecture seule : Mettre à jour absent, dépôt présent')
-    M4.clic('prj_btnVuMaj') if False else None
     M4.rt.execute(M4.rt.ctls['prj_btnVuDepot'], 'OnSelect')
     M4.rt.suit()
-    doit(M4.rt.courant == 'Scr_ProjMaj' and M4.vis('pmj_lblDeZone') and not M4.vis('pmj_txtBudget'), 'dépôt : honnête, flux absent')
-    # paramètres illisibles : règle B non calculée, jamais une valeur supposée
+    doit(M4.rt.courant == 'Scr_ProjMaj' and M4.vis('pmj_lblDeZone') and not M4.vis('pmj_txtBudget'), 'dépôt : honnête, pas encore disponible')
+    # paramètres illisibles : règle B « non calculé », jamais 0 ni « aucun projet »
     _, _, _, prm = donnees()
     for x in prm:
         if x['Title'] == 'Projets.SeuilEstimation':
             x['Valeur'] = '10 %'
     M5 = Monde(G, I, params=prm).ouvre('Scr_Projets')
     rb = next(r for r in M5.items('prj_galRegles') if r['Lettre'] == 'B')
-    doit(M5.txt('prj_lblGrAC', rb) == '—' and 'non calculé' in M5.txt('prj_lblGrAD', rb), 'seuil illisible : règle B non calculée')
-    # export : aucune ligne (flux absent), puis les cinq états lus
+    doit(M5.txt('prj_lblGrAC', rb) == 'non calculé' and 'non calculé' in M5.txt('prj_lblGrAD', rb), 'seuil illisible : règle B non calculée')
+    M5.rt.glob['gProj'] = dict(M5.rt.glob['gProj'], Regle='B')
+    doit(M5.vis('prj_lblLiVide') and M5.txt('prj_lblLiVide').startswith('Point d\'attention B non calculé'), 'point B ouvert, non calculable : dit, jamais « aucun »')
+    M5.rt.glob['gProj'] = dict(M5.rt.glob['gProj'], Regle='')
+    M5.ouvre('Scr_Projets', locProjet='000033')
+    doit('B : non calculé' in M5.txt('prj_lblVuSig'), M5.txt('prj_lblVuSig'))
+    # export : pas encore disponible (sans le mot « flux »), puis les quatre états lus
     M.clic('prj_btnExport')
-    doit(M.txt('prj_lblExT') == 'Exporter le classeur' and "flux d'export n'est pas installé" in M.txt('prj_lblExFlux') and
-         M.txt('prj_lblExAncien') == 'Aucun export lancé à votre nom.', 'export : aucune ligne')
+    doit(M.txt('prj_lblExT') == 'Export du classeur : bientôt' and M.txt('prj_lblExport') == 'Exporter le classeur · bientôt' and
+         M.txt('prj_lblExTexte').startswith('L\'export du classeur n\'est pas encore disponible dans MIHA') and
+         M.txt('prj_lblExAncien') == 'Aucun export lancé à votre nom.', 'export : pas encore disponible')
     for st, titre in (('En cours', 'Export en cours'), ('Prêt', 'Classeur prêt'), ('À vérifier', 'Classeur à vérifier'), ('Erreur', 'Export en erreur')):
         Mx = Monde(G, I, exports=[export_simule(st)]).ouvre('Scr_Projets')
         Mx.clic('prj_btnExport')
         doit(Mx.txt('prj_lblExT') == titre and Mx.txt('prj_lblExport') == titre, f'export {st} : {Mx.txt("prj_lblExT")}')
-    print('   états : lecture impossible (aucun montant), lecture seule (dépôt seul), seuil illisible (règle B « — »), export : aucun export + 4 états lus')
+        if st in ('Prêt', 'À vérifier'):
+            doit(Mx.txt('prj_lblExTexte').startswith('Données lues le 09/12/2026 à 21:15'), Mx.txt('prj_lblExTexte'))
+    print('   états : lecture impossible (aucun montant, heure non posée), lecture seule (dépôt seul), seuil illisible (« non calculé » au panneau, '
+          'à la liste, à la vue), export : pas encore disponible + 4 états lus (données lues le …)')
     G['py'] = py
     maj(G, I)
 
 
 def maj(G, I):
-    """Mise à jour : refus, succès, conflit, échec d'écriture, journal incomplet puis complété. Valeurs d'essai (jamais montrées en maquette)."""
+    """Mise à jour : refus, contrôles (F5, F9), succès, conflit, échec d'écriture, journal incomplet puis complété ; rapprochement liste /
+    journal (F7). Valeurs d'essai (jamais montrées en maquette)."""
     M = Monde(G, I).ouvre('Scr_Projets', locProjet='000021')
     M.clic('prj_btnVuMaj')
     rt = M.rt
     doit(rt.courant == 'Scr_ProjMaj' and M.vis('pmj_txtBudget'), 'ouverture du formulaire')
     doit(M.txt('pmj_lblRes') == 'Aucun changement' and 'nature du changement' in M.txt('pmj_lblManque'), 'formulaire vide : manques')
+    doit(M.vis('pmj_lblCaLibre'), 'journal non protégé (droits du site) : signalé')
     M.clic('pmj_btnEnregistrer')
     doit(not M.lp.ecritures and not M.lj.ecritures, 'rien n\'est écrit sans nature ni motif')
-    M.clic('pmj_btnNat', M.ligne('pmj_galNat', Nom='Révision de montant'))
+    # F5 : contrôle budgétaire sans date du fichier ; fichier plus ancien que le suivi
+    M.clic('pmj_btnNat', M.ligne('pmj_galNat', Nom='Contrôle budgétaire'))
     M.tape('pmj_txtEvt', '08/12/2026')
     M.tape('pmj_txtMotif', 'essai')
+    M.tape('pmj_txtFichier', 'essai.xlsx')
+    M.tape('pmj_txtEngage', '600 000')                             # valeur d'essai
+    doit('date du fichier de contrôle (jj/mm/aaaa)' in M.txt('pmj_lblManque'), M.txt('pmj_lblManque'))
+    M.tape('pmj_txtDateF', '01/12/2026')
+    doit(M.vis('pmj_lblDateFAlerte') and 'Fichier plus ancien que le dernier suivi du projet (08/12/2026)' in M.txt('pmj_lblDateFAlerte'), 'fichier plus ancien')
+    M.tape('pmj_txtFacture', 'vide')
+    doit('effacer un montant demande' in M.txt('pmj_lblManque'), 'effacement refusé pour un contrôle budgétaire')
+    M.tape('pmj_txtFacture', '')
+    M.tape('pmj_txtDateF', '')
+    M.tape('pmj_txtFichier', '')
+    # F9 : « Dates du projet » ne couvre pas un montant
+    M.clic('pmj_btnNat', M.ligne('pmj_galNat', Nom='Dates du projet'))
+    doit('ne couvre que Début et Fin' in M.txt('pmj_lblManque'), M.txt('pmj_lblManque'))
+    M.tape('pmj_txtEngage', '')
+    M.clic('pmj_btnNat', M.ligne('pmj_galNat', Nom='Révision de montant'))
     M.tape('pmj_txtBudget', '1.167.650')                           # illisible (points de milliers) : refusé, jamais deviné
     doit('Budget TVAC illisible' in M.txt('pmj_lblManque'), M.txt('pmj_lblManque'))
     M.tape('pmj_txtBudget', '')
@@ -783,7 +956,8 @@ def maj(G, I):
     doit('au moins un changement' in M.txt('pmj_lblManque'), 'vide sur un vide : pas de changement')
     M.tape('pmj_txtEngage', '600 000')                             # valeur d'essai
     M.tape('pmj_txtFacture', 'vide')                               # effacement explicite
-    doit(M.txt('pmj_lblRes') == '2 changements · 2 lignes de journal' and M.txt('pmj_lblManque') == 'Prêt à enregistrer.', M.txt('pmj_lblRes'))
+    doit(M.txt('pmj_lblRes') == '2 changements · 2 lignes de journal' and M.txt('pmj_lblManque').startswith('Prêt à enregistrer. À savoir : 1 valeur effacée (Facturé TVAC)'),
+         M.txt('pmj_lblManque'))
     # conflit : la ligne a changé dans SharePoint pendant la saisie
     l21 = next(l for l in M.lp.lignes if l['Title'] == '000021')
     av = dict(l21)
@@ -791,13 +965,13 @@ def maj(G, I):
     l21['Modifié par'] = {'DisplayName': 'autre encodeur (essai)', 'Email': ''}
     M.clic('pmj_btnEnregistrer')
     doit(not M.lp.ecritures and 'pendant votre saisie' in M.txt('pmj_lblCompteRendu'), f'conflit : {M.txt("pmj_lblCompteRendu")[:80]}')
-    # échec d'écriture sur la liste : rien n'est écrit
+    # échec d'écriture sur la liste : rien n'est écrit, rien n'est laissé en attente (R1)
     M.lp.panne_ecriture = "Accès refusé : vous n'avez pas l'autorisation de modifier cet élément."
     M.clic('pmj_btnEnregistrer')
-    doit(not M.lp.ecritures and not M.lj.ecritures and M.txt('pmj_lblCompteRendu').startswith('Enregistrement impossible : rien'), 'échec d\'écriture')
+    doit(not M.lp.ecritures and not M.lj.ecritures and M.txt('pmj_lblCompteRendu').startswith('Enregistrement impossible : rien') and
+         not rt.cols['colProjAttente'], 'échec d\'écriture : rien d\'écrit, rien en attente')
     M.lp.panne_ecriture = None
-    # journal incomplet : la 2e ligne est refusée, gardée ; « Réessayer le journal » la réécrit
-    M.lj.pannes_creation = 0
+    # journal incomplet : la 2e ligne est refusée, gardée en attente (annoncée avant le Patch) ; « Réessayer le journal » la réécrit
     orig = M.lj.patch
     compte = {'n': 0}
 
@@ -822,9 +996,10 @@ def maj(G, I):
     doit({(c['Champ modifié'], c['Ancienne valeur'], c['Nouvelle valeur']) for c in lignes} ==
          {('Engagé réel TVAC', str(int(av['Engagé réel TVAC'])), '600000'), ('Facturé TVAC', str(int(av['Facturé TVAC'])), '')}, f'lignes {lignes}')
     doit(all(c['Nature'] == {'Value': 'Révision de montant'} and c['Donnée fictive'] is False and c['Projet']['Value'] == '000021' for c in lignes), 'champs du journal')
-    print(f'   mise à jour 000021 (valeurs d\'essai) : refus sans nature/motif, montant illisible, date impossible, conflit, échec d\'écriture : rien écrit ; '
-          f'succès : 1 Patch, 2 lignes de journal même « Mise à jour » (une refusée puis réécrite)')
-    # succès simple : retour à la vue projet avec le message, journal relu
+    print(f'   mise à jour 000021 (valeurs d\'essai) : refus sans nature/motif, date du fichier requise (contrôle budgétaire), fichier plus ancien signalé, '
+          f'nature incohérente refusée (dates, effacement), montant illisible, date impossible, conflit, échec d\'écriture : rien écrit ni en attente ; '
+          f'succès : 1 Patch, 2 lignes de journal même « Mise à jour » (une refusée, gardée en attente, puis réécrite)')
+    # succès simple : retour à la vue projet avec le message, journal relu ; puis rapprochement liste / journal (F7)
     M = Monde(G, I).ouvre('Scr_Projets', locProjet='000021')
     M.clic('prj_btnVuMaj')
     M.clic('pmj_btnNat', M.ligne('pmj_galNat', Nom='Dates du projet'))
@@ -835,7 +1010,19 @@ def maj(G, I):
     doit(M.rt.courant == 'Scr_Projets' and M.txt('prj_lblVuMsg').startswith('Mise à jour enregistrée : 1 changement'), f'retour : {M.rt.courant}')
     bl = [r for r in M.items('prj_galJournal') if r['Entete']]
     doit(len(bl) == 1 and M.txt('prj_lblJoEnt', bl[0]).startswith('Mise à jour du 09/12/2026 à 23:40 · 1 changement'), 'bloc de journal')
+    doit(M.f('ProjNbHorsJournal()') == 0 and 'dernière mise à jour dans MIHA le 09/12/2026' in M.f('ProjMajTexte()'), 'après MIHA : liste = journal')
     print('   succès : retour à la vue projet, « ' + M.txt('prj_lblVuMsg') + ' », bloc « ' + M.txt('prj_lblJoEnt', bl[0]) + ' »')
+    l21 = next(l for l in M.lp.lignes if l['Title'] == '000021')
+    l21['Début'] = datetime(2026, 7, 1)                            # changé directement dans SharePoint (essai)
+    M.rt.eval(M.pfx.analyse('ProjetsCharger(true)'), M.pfx.Ctx(M.rt, comport=True))
+    M.rt.loc['locMsg'] = ''
+    msg = M.txt('prj_lblVuMsg')
+    doit(M.f('ProjNbHorsJournal()') == 1 and msg.startswith('À vérifier : Début'), f'hors MIHA : {msg}')
+    UC = '{locProjet: "", locRetour: ""}'
+    M.rt.eval(M.pfx.analyse(f'UpdateContext({UC})'), M.pfx.Ctx(M.rt, comport=True))
+    doit('1 projet dont la liste diffère du journal : à vérifier' in M.txt('prj_lblGrPied') and
+         'mises à jour de montants sans justificatif' not in M.txt('prj_lblGrPied'), M.txt('prj_lblGrPied'))
+    print('   rapprochement : Début changé hors MIHA (essai) → « ' + msg[:70] + '… » ; pied : « ' + M.txt('prj_lblGrPied') + ' »')
     # lecture seule : pas de formulaire
     M = Monde(G, I, droit=False).ouvre('Scr_ProjMaj', locMajProjet='000021', locMajMode='maj', locMajRetour='')
     doit(not M.vis('pmj_txtBudget') and M.vis('pmj_lblSansDroit'), 'formulaire : lecture seule')
@@ -903,6 +1090,36 @@ def tient(M, ecran):
                 if pt + nl * taille * 4 / 3 * 1.3 > h + 1:
                     pb.append(f'{ecran}.{c.nom} : « {t[:50]} » {nl} lignes dans {h:.0f} px')
     return pb
+
+
+def textes_visibles(M, ecran):
+    """Textes des étiquettes visibles d'un écran (galeries comprises) : pour les mots interdits."""
+    pfx, rt = M.pfx, M.rt
+    out = []
+    for c in rt.ecrans[ecran].tous():
+        if not c.type.startswith('Label@'):
+            continue
+        gal = c.gal_parente()
+        if gal is None:
+            items = [None]
+        elif gal.gal_parente() is not None or ('Visible' in gal.props and not pfx.vrai(rt.prop(gal, 'Visible'))):
+            items = []
+        else:
+            items = rt.items(gal)
+        for itm in items:
+            try:
+                if 'Visible' in c.props and not pfx.vrai(rt.prop(c, 'Visible', itm)):
+                    continue
+                out.append((c.nom, pfx.texte(rt.prop(c, 'Text', itm)).replace('\u00a0', ' ')))
+            except pfx.Err:
+                continue
+    return out
+
+
+# mots interdits à l'écran (arbitrage 3, 5, 11 ; D13) : « vide » pour une valeur (seul le mot tapé « vide » est cité, entre guillemets),
+# « Groupe HELORA », le mot « flux » et le nom de liste « Journal des exports »
+INTERDITS = [(re.compile(r'(?<!« )\bvide\b(?! »)'), '« vide » pour une valeur'), (re.compile(r'Groupe HELORA'), '« Groupe HELORA »'),
+             (re.compile(r'\bflux\b', re.I), '« flux »'), (re.compile(r'Journal des exports'), '« Journal des exports »')]
 
 
 POIDS = {'FontWeight.Semibold': 600, 'FontWeight.Bold': 700, 'FontWeight.Normal': 400}
@@ -1034,28 +1251,41 @@ def etats_maquettes(G, I):
 
     def etat(nom, ecran='Scr_Projets', focus=None, **kw):
         def deco(f):
-            E.append((nom, ecran, focus, kw, f))
+            E.append(('v2_' + nom, ecran, focus, kw, f))
             return f
         return deco
 
-    @etat('a1_pilotage_groupe_sombre')
+    @etat('a1_pilotage_total_sombre')
     def _a1(M):
+        pass
+
+    @etat('a1b_pilotage_total_clair', sombre=False)
+    def _a1b(M):
         pass
 
     @etat('a2_pilotage_jolimont_sombre')
     def _a2(M):
         M.clic('prj_btnTab', M.ligne('prj_galTab', Code='CHJ'))
 
-    @etat('a2b_pilotage_jolimont_clair', sombre=False)
+    @etat('a2b_point_attention_A_sombre')
     def _a2b(M):
-        M.clic('prj_btnTab', M.ligne('prj_galTab', Code='CHJ'))
+        M.clic('prj_btnGrA', M.ligne('prj_galRegles', Lettre='A'))
 
     @etat('a2c_point_attention_B_sombre')
     def _a2c(M):
         M.clic('prj_btnGrA', M.ligne('prj_galRegles', Lettre='B'))
 
-    @etat('a2d_bassin_ouest_execution_facture_sombre')
+    @etat('a2d_point_attention_C_clair', sombre=False)
     def _a2d(M):
+        M.clic('prj_btnGrA', M.ligne('prj_galRegles', Lettre='C'))
+
+    @etat('a2e_point_attention_D_jolimont_sombre')
+    def _a2e(M):
+        M.clic('prj_btnGrA', M.ligne('prj_galRegles', Lettre='D'))
+        M.clic('prj_btnTab', M.ligne('prj_galTab', Code='CHJ'))
+
+    @etat('a2f_bassin_ouest_execution_facture_sombre')
+    def _a2f(M):
         M.clic('prj_btnOnglet4')
         M.clic('prj_btnTabH4')
         M.clic('prj_btnTab', M.ligne('prj_galTab', Code='Ouest'))
@@ -1074,13 +1304,17 @@ def etats_maquettes(G, I):
     def _a3c(M):
         M.rt.ouvre('Scr_Projets', {'locProjet': '000210', 'locOnglet': 'dates', 'locRetour': 'planning'})
 
-    @etat('a3d_justificatifs_000033_lecture_seule_clair', sombre=False, droit=False)
+    @etat('a3d_point_B_000033_justificatifs_lecture_seule_clair', sombre=False, droit=False)
     def _a3d(M):
         M.clic('prj_btnGrA', M.ligne('prj_galRegles', Lettre='B'))
         M.clic('prj_btnLiLigne', next(r for r in M.items('prj_galListe') if r.get('Num') == '000033'))
         M.clic('prj_btnVuOjustif')
 
-    @etat('a4_mise_a_jour_000021_formulaire_sombre', ecran='Scr_ProjMaj')
+    @etat('a3e_depuis_file_000209_dates_sombre')
+    def _a3e(M):
+        M.rt.ouvre('Scr_Projets', {'locProjet': '000209', 'locOnglet': 'dates', 'locRetour': 'file'})
+
+    @etat('a4_mise_a_jour_000021_controle_budgetaire_sombre', ecran='Scr_ProjMaj')
     def _a4(M):
         _a3(M)
         M.clic('prj_btnVuMaj')
@@ -1091,7 +1325,7 @@ def etats_maquettes(G, I):
         M.rt.ouvre('Scr_Projets', {'locProjet': '000208'})
         M.clic('prj_btnVuDepot')
 
-    @etat('a5_export_aucun_flux_sombre')
+    @etat('a5_export_bientot_sombre')
     def _a5(M):
         M.clic('prj_btnExport')
 
@@ -1117,7 +1351,7 @@ def etats_maquettes(G, I):
     out = []
     for nom, ecran, focus, kw, f in E:
         M = Monde(G, I, **kw)
-        if ecran == 'Scr_Projets' or nom.startswith('a4'):
+        if ecran == 'Scr_Projets' or nom.startswith('v2_a4'):
             M.ouvre('Scr_Projets')
         f(M)
         out.append((nom, M, ecran, focus))
@@ -1134,9 +1368,113 @@ def maquettes(G, I):
             html_ = Rendu(M, focus).page(ecran)       # focus : contour FocusedBorderColor / FocusedBorderThickness du YAML
             pg.set_content(html_)
             pg.wait_for_timeout(300)
-            pg.screenshot(path=os.path.join(ICI, nom + '.png'))
+            pg.screenshot(path=os.path.join(ICI, nom + '.png'))         # nom : préfixe v2_ (tour 2)
             print('   maquette :', nom + '.png')
         nav.close()
+
+
+# ====================================================================== 10. le dernier t21_b.py de la table B appliqué après A
+ERR_B = []
+
+
+def doit_b(c, m):
+    """Échec dû au code de B : noté (écrit dans REVUE_DE_B.md), pas compté dans le résultat de A."""
+    if not c:
+        ERR_B.append(m)
+        print('  À B :', m)
+
+
+def integration_b(G, I):
+    import subprocess
+    import yaml
+    from fxcheck import check
+    chemin = f'{NORAH}/rounds/T21/B/t21_b.py'
+    if not os.path.exists(chemin):
+        print('10. intégration avec B : rounds/T21/B/t21_b.py absent')
+        return
+    A, M20, T = G['A'], G['M20'], G['T']
+    date_b = datetime.fromtimestamp(os.path.getmtime(chemin)).strftime('%d/%m %H:%M')
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            B = _charge('t21_b_lu_par_essai_a', chemin)
+            en = B.formules(G['en'])
+            ecr = {n: B.ecran(n, A.ecran(n, y)) for n, y in G['ecr9'].items()}
+            ecr.update(G['nouv'] and {n: M20.bloc(y) for n, y in A.nouveaux()})
+            nouv_b = {n: M20.bloc(y) for n, y in B.nouveaux()}
+            ecr.update(nouv_b)
+    except Exception as e:  # noqa: BLE001
+        doit_b(False, f't21_b.py ne s\'applique pas après A : {type(e).__name__} : {e}')
+        return
+    # YAML, noms uniques, fxcheck, to_fr, navigation
+    for n, y in nouv_b.items():
+        try:
+            yaml.safe_load(y)
+        except Exception as e:  # noqa: BLE001
+            doit_b(False, f'{n} : YAML invalide {e}')
+    tous = [c for y in ecr.values() for c, _t, _g in formules_yaml(y)[1]]
+    doubles = sorted({c for c in tous if tous.count(c) > 1})
+    doit_b(not doubles, f'noms de contrôles en double (A + B) : {doubles[:6]}')
+    n_fx = 0
+    for n, y in nouv_b.items():
+        for k, f in formules_yaml(y)[0].items():
+            n_fx += 1
+            r = check(f)
+            doit_b(r == 'ok', f'{n}.{k[0]}.{k[1]} : fxcheck {r}')
+    ajout_b = en[len(G['en']):]
+    for nom, b in blocs_app(ajout_b).items():
+        doit_b(check(b.rstrip(';')) == 'ok', f'App.Formulas (B) {nom} : fxcheck')
+    try:
+        T.to_fr(en)
+    except Exception as e:  # noqa: BLE001
+        doit_b(False, f'to_fr App.Formulas A + B : {e}')
+    for n, y in list(nouv_b.items()) + [(k, ecr[k]) for k in G['nouv']]:
+        for cible in re.findall(r'Navigate\((\w+)', y):
+            (doit if n in G['nouv'] else doit_b)(cible in ecr, f'{n} : Navigate vers {cible} inexistant (A + B)')
+    # contrat (arbitrage 2) : la barre de vues de A, ProjSites, les fonctions de A au lieu de recalculs
+    for n, y in nouv_b.items():
+        P = re.search(r'- (\w+?)_rectVues:', y)
+        doit_b(P is not None, f'{n} : barre de vues de A absente')
+        if not P:
+            continue
+        P = P.group(1)
+        active = {'Scr_ProjPlanning': 'planning', 'Scr_ProjAtlas': 'atlas', 'Scr_ProjFile': 'file'}[n]
+        attendu = {nom: c for nom, c in A._tous(A.barre_vues(P, active))}
+        props = formules_yaml(y)[0]
+        # HoverFill et PressedFill : réécrits à l'émission (miha.emit_screen), pareils chez A et B
+        ecarts = [f'{nom}.{k}' for nom, c in attendu.items() for k, v in c['Properties'].items() if v.startswith('=') and props.get((nom, k)) != v[1:]
+                  and k not in ('HoverFill', 'PressedFill')]
+        doit_b(not ecarts, f'{n} : barre de vues différente de celle de A ({ecarts[:3]})')
+    texte_b = ajout_b + ''.join(nouv_b.values())
+    doit_b('Groupe HELORA' not in texte_b, 'B emploie encore « Groupe HELORA » (arbitrage 5)')
+    noms_sites = [nm for _c, nm, _v, b in A.SITES if b]
+    # une table d'hôpitaux propre à B (code et nom) ; les communes de la carte (AtlCommunes, Ville) ne sont pas des hôpitaux
+    doit_b(not re.search(r'Nom: "(' + '|'.join(map(re.escape, noms_sites)) + r')"', ajout_b), 'B redéfinit les noms des hôpitaux (arbitrage 2 : ProjSites)')
+    for fx in ('ProjFinDepassee', 'ProjFmProvisoire', 'ProjRegleOk', 'ProjMontant', 'ProjOrdre', 'ProjFraicheur', 'ProjSiteNom'):
+        doit_b(fx in texte_b, f'B n\'emploie pas {fx} (contrat pour B)')
+    doit_b(not re.search(r'StartsWith\([^)]*"XX"', texte_b), 'B recalcule le N° FM provisoire au lieu de ProjFmProvisoire')
+    # simulation : les formules de B ajoutées ne changent rien aux calculs de A ; la barre mène aux écrans de B
+    try:
+        pfx, Liste, RT = I
+        Gb = dict(G, en=en, ecr=dict(G['ecr'], **{k: ecr[k] for k in G['nouv']}))
+        M = Monde(Gb, I).ouvre('Scr_Projets')
+        EC = 'Filter(colProj, ProjEnCours(Phase))'
+        ok = all(abs(M.f(f'ProjSomme({EC}, "{k}")') - G['ref'][f's{k}']) < 0.5 for k in ('Budget', 'Estim', 'Engage', 'Facture'))
+        doit(ok, 'A + B : totaux de A changés')
+        for i_, cible in ((1, 'Scr_ProjAtlas'), (2, 'Scr_ProjPlanning'), (3, 'Scr_ProjFile')):
+            M.rt.navs.clear()
+            M.rt.execute(M.rt.ctls[f'prj_btnVue{i_}'], 'OnSelect')
+            doit(M.rt.navs and M.rt.navs[-1][0] == cible and cible in ecr, f'A + B : barre vers {cible}')
+    except Exception as e:  # noqa: BLE001
+        doit(False, f'A + B : simulation de A avec les formules de B : {type(e).__name__} : {e}')
+    print(f'10. intégration : t21_b.py de B ({date_b}) appliqué après A : {len(nouv_b)} écrans de B, {len(ecr)} écrans en tout, {n_fx} formules de B '
+          f'contrôlées, noms uniques, navigation, barre de vues et contrat ; A + B : totaux de A inchangés, barre vers les trois écrans de B'
+          + ('' if not ERR_B else f' ; {len(ERR_B)} constat(s) dus à B (REVUE_DE_B.md)'))
+    # l'essai de B, avec la vraie couche A (B n'écrit rien sans --rendu)
+    r = subprocess.run([sys.executable, '-B', f'{NORAH}/rounds/T21/B/essai_b.py', '--avec-a'], capture_output=True, text=True, timeout=900)
+    fin = (r.stdout.strip().split('\n') or [''])[-1]
+    doit_b(r.returncode == 0 and fin.startswith('Résultat : OK'), f'essai de B avec la couche A réelle : {fin or r.stderr[-300:]}')
+    echecs = [l for l in r.stdout.split('\n') if 'ÉCHEC' in l or l.startswith('  - ')][:12]
+    print(f'    essai de B (rounds/T21/B/essai_b.py --avec-a) : {fin}' + ''.join('\n      ' + l.strip() for l in echecs))
 
 
 def main():
@@ -1144,13 +1482,26 @@ def main():
     statiques(G)
     I = interprete()
     simulation(G, I)
-    # textes qui tiennent, sur les états des maquettes
-    pbs = []
-    for nom, M, ecran, focus in etats_maquettes(G, I):
+    # textes qui tiennent et mots interdits, sur les états des maquettes ; texte retouché de Scr_ProjParam
+    pbs, mots = [], []
+    etats = etats_maquettes(G, I)
+    for nom, M, ecran, focus in etats:
         pbs += tient(M, ecran)
-    for p in sorted(set(pbs)):
+        for c, t in textes_visibles(M, ecran):
+            for rx, quoi in INTERDITS:
+                if rx.search(t):
+                    mots.append(f'{nom} : {c} : {quoi} dans « {t[:60]} »')
+    for p in sorted(set(pbs)) + sorted(set(mots)):
         doit(False, p)
-    print(f'   textes : {len(etats_maquettes(G, I))} états contrôlés, aucun texte coupé hors coupes voulues' if not pbs else '   textes : dépassements')
+    M = Monde(G, I).ouvre('Scr_ProjParam')
+    (c,) = [c for c in M.rt.ecrans['Scr_ProjParam'].tous() if c.type.startswith('Label@') and 'Lus par le pilotage' in c.props.get('Text', '')]
+    t = M.pfx.texte(M.rt.prop(c, 'Text'))
+    w, h, taille = (float(M.rt.prop(c, k)) for k in ('Width', 'Height', 'Size'))
+    doit(nb_lignes(t, w - 5, taille) * taille * 4 / 3 * 1.3 <= h + 1, f'Scr_ProjParam.{c.nom} : « {t[:40]} » ne tient pas dans {h:.0f} px')
+    print(f'   textes : {len(etats)} états contrôlés, aucun texte coupé hors coupes voulues ; aucun mot interdit à l\'écran (« vide » pour une valeur, '
+          f'« Groupe HELORA », « flux », « Journal des exports ») ; Scr_ProjParam : texte « Utilisé par » retouché tient' if not pbs and not mots else
+          '   textes : dépassements ou mots interdits')
+    integration_b(G, I)
     if '--maquettes' in sys.argv:
         maquettes(G, I)
     print('Résultat :', 'OK' if not ERR else f'ÉCHEC ({len(ERR)})')
