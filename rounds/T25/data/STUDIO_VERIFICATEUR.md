@@ -1,0 +1,46 @@
+# Vérificateur d'application de Studio — relevé du 10/12/2026 ~10 h 30 (appli MIHA, après « Revérifier tout »)
+
+Relevé à l'écran par le coordinateur (Claude in Chrome). Les listes ne sont pas toutes recopiées : le panneau ne donne
+qu'un nom de contrôle par ligne. Ce qui n'est pas noté ici est à retrouver par analyse statique du code (`rounds/T25/app/`).
+
+## Formules : 65 avertissements, 0 erreur
+Connus depuis T22/T23 : avertissements de délégation (« Avertissement relatif à la délégation »), par exemple
+Scr_Relire 12 (rel_btnEcrire.OnSelect…), App.Formulas 4, Scr_ProjMaj 4, Scr_Projets 4. Compte stable depuis T23 (65).
+
+## Runtime (exécution)
+Pas de nombre affiché. Erreurs d'exécution captées par App.OnError dans la collection `colErreurs` : 33 lignes au
+10/12 09 h 21 (« aucune erreur nouvelle » d'après le journal ; contenu non relevé à ce stade).
+App.OnError n'est PAS dans le dépôt : posé à la main dans Studio (à relever). App.StartScreen = Scr_Garde.
+
+## Accessibilité : 4 597 (erreurs 4 581, conseils 16)
+- Étiquette accessible manquante : 1 037 (ex. gar_imgGarde — AccessibleLabel = "" —, gar_rectBarreFond, gar_rectBarre,
+  eta_rectEntete, eta_dlgVoileFond, eta_fondTheme, eta_imgMetier, eta_imgSigle, eta_rectMarqueSep, eta_imgLoupe, eta_imgTheme…)
+- Taquet de tabulation manquant : 2 340. Texte de Studio : « Définissez TabIndex sur une valeur nulle ou positive pour
+  vous assurer que les éléments interactifs ont un taquet de tabulation. » Signalé aussi sur des contrôles non
+  interactifs : gar_lblTitre (Label, TabIndex non posé = -1 par défaut, constaté dans Studio), gar_imgGarde,
+  gar_rectBarreFond… ; et sur un vrai contrôle interactif : gar_btnCharger (Label avec OnSelect, TabIndex non posé).
+- Le focus n'est pas visible : 1 204 (gar_btnCharger, gar_lblTitre, gar_lblEtat, gar_lblErreur, gar_lblReessayer,
+  gar_lblSignature, eta_lblApp, eta_lblFil0…).
+- Conseils : « Vérifier l'ordre des éléments de l'écran » : 16 (pmj_btnEnregistrer, pmj_btnAnnuler, pmj_btnRejouer,
+  pmj_txtMotif, pmj_txtFin, pmj_txtDebut…).
+
+## Performances : 98 avertissements
+- Variable non utilisée : 8 (toutes sur « App » ; exemple relevé : App.gProjJustifPartiel).
+- Fichiers multimédias inutilisés : 22 (médias hérités de la V2).
+- « Les lignes récupérées à partir de la … » (libellé coupé ; probablement la limite de lignes non délégables) : 24
+  (gar_btnCharger, gar_lblReessayer, Scr_Garde (plusieurs fois), loc_btnVoir, loc_btnExtra, Scr_Local, inf_btnVoir,
+  Scr_Influences, ele_lblVoisin et Scr_Elements (plusieurs fois)…).
+- La collection est initialisée mais jamais utilisée : 7 (App ×3, eta_btnUtil, loc_btnAction, …).
+- Trop de contrôles sur un écran : 9.
+- Utilisez AllItemsCount au lieu de CountRows (libellé coupé) : 16.
+- Un groupe de 6 dont le titre n'a pas pu être relu (uti_btnGo, inf_lblNormales, rel_btnEcrire, Scr_Bordereau,
+  pmj_btnEnregistrer, pmj_btnRejouer).
+- Entrée de texte inefficace : 6 (pmj_txtFin, pmj_txtDebut, pmj_txtFacture, pmj_txtEngage, pmj_txtEstim, pmj_txtBudget).
+
+## Source de données : 25 avertissements
+- Sources de données inutilisées : 18 — Utilisateursd'Office365, Office365Outlook, GroupesOffice365, Interne, Helora_BU,
+  T_Import_PwApps, Remarques Entretien, HEL-BioTech, HEL-ISE3, TETRIS, Helora - Disciplines et Techniques,
+  Helora - Phases, Helora - Types de documents, Helora - Document Management System, Helora - Documents Indice
+  Management, Helora - Extincteurs, ATLAS, BIM-Entretien_1.
+- Flux inutilisés : 7 — Send2sharepoint, testNorah, essai, arez, EssaieFME, Récupérationpdf, HeloraDownloadFile.
+(Retirer une source ou un flux de l'appli ne touche pas SharePoint ni les flux eux-mêmes ; c'est réversible en les rajoutant.)
