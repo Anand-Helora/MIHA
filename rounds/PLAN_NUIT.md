@@ -138,3 +138,14 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
 - Scr_Pole et Scr_Coupe supprimés puis recollés (versions T23). Vérificateur : 0 erreur, 65 avertissements (même compte qu'avant T23).
 - Aperçu dans l'éditeur : Total HELORA 10 419 locaux existants, 112 539 m² connus, remplissage 16,1 %, calcul du 10/12/2026 : le flux a bien écrit les sommes dans la BU.
 - Enregistré (Ctrl+S) ; pas de publication à ce stade.
+
+## 10/12/2026 ~08 h 10 — essais en aperçu et correctifs (enregistré, non publié)
+- Vérifié contre l'API SharePoint : groupe 10 419 locaux, 112 539 m², 7 248 mesurés, 32 138 / 199 254 champs ; CHJ 4 426,
+  amiante 3 sur 34, RF 67 ; CHJ bloc A 823, amiante 1 sur 2, RF 36 ; « Totaux calculés le 10/12/2026 à 00:00 » (pas 09/12 23:00).
+- Parcours : tuile Scr_Pole -> tableau -> site -> bloc (coupe, bloc choisi) -> Locaux de l'étage (Scr_Etage) : OK.
+- Correctifs : tuile « 01/01/1970 » (Power Apps ne charge pas les colonnes des totaux dans colBU : tuile sur la dernière
+  lecture du tableau) ; lignes vides d'Ungroup (Changements « vide -> vide », « sur 13 » étages) ; pied « 0 étages sans
+  local » ; garde Max(N, 1) sur les barres de risques.
+- Ouvert : bandeau « division par zéro » en choisissant Constantinople (Studio) ; cause non trouvée (interpréteur de C :
+  aucune division sur CON) ; onglet Services ~1 min dans Studio. À revoir dans le lecteur publié.
+- E6 lancé : 3 profils (chef de service, responsable de site, BIM support) sur captures + code (rounds/T24/).
