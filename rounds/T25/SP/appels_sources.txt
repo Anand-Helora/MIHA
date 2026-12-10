@@ -1,0 +1,588 @@
+## BIM-DataSheet | ClearCollect(col, source entière) | app/screens/Scr_Elements.yaml:6 | Scr_Elements.OnVisible
+ClearCollect(colElSheet, 'BIM-DataSheet')
+
+## BIM-DataSheet | ClearCollect(col, source entière) | app/screens/Scr_Elements.yaml:626 | ele_lblVoisin.OnSelect
+ClearCollect(colElSheet, 'BIM-DataSheet')
+
+## BIM-Entretien | ClearCollect(col, source entière) | app/screens/Scr_Elements.yaml:6 | Scr_Elements.OnVisible
+ClearCollect(colEnt, 'BIM-Entretien')
+
+## BIM-Entretien | ClearCollect(col, source entière) | app/screens/Scr_Elements.yaml:626 | ele_lblVoisin.OnSelect
+ClearCollect(colEnt, 'BIM-Entretien')
+
+## BIM-Garanties | ClearCollect(col, source entière) | app/screens/Scr_Elements.yaml:6 | Scr_Elements.OnVisible
+ClearCollect(colGar, 'BIM-Garanties')
+
+## BIM-Garanties | ClearCollect(col, source entière) | app/screens/Scr_Elements.yaml:626 | ele_lblVoisin.OnSelect
+ClearCollect(colGar, 'BIM-Garanties')
+
+## Exports MIHA | Filter | app/App.Formulas.en.pfx:475 | App.Formulas:ProjetsCharger
+Filter('Exports MIHA', 'Type de fichier'.Value = "Justificatif")
+
+## Exports MIHA | Filter | app/App.Formulas.en.pfx:476 | App.Formulas:ProjOuvrir
+Filter('Exports MIHA', Projet.Id = idSp)
+
+## HEL-ELEMENT-FILES | ClearCollect(col, source entière) | app/screens/Scr_Elements.yaml:6 | Scr_Elements.OnVisible
+ClearCollect(colElFich, 'HEL-ELEMENT-FILES')
+
+## HEL-ELEMENT-FILES | ClearCollect(col, source entière) | app/screens/Scr_Elements.yaml:626 | ele_lblVoisin.OnSelect
+ClearCollect(colElFich, 'HEL-ELEMENT-FILES')
+
+## HEL-Element | Filter | app/screens/Scr_Elements.yaml:6 | Scr_Elements.OnVisible
+Filter('HEL-Element', 'Numéro du local GMAO' = gCleLocal)
+
+## HEL-Element | Filter | app/screens/Scr_Elements.yaml:626 | ele_lblVoisin.OnSelect
+Filter('HEL-Element', 'Numéro du local GMAO' = gCleLocal)
+
+## HEL-Element | Filter | app/screens/Scr_Local.yaml:6 | Scr_Local.OnVisible
+Filter('HEL-Element', 'Numéro du local GMAO' = gCleLocal)
+
+## HEL-Element | Filter | app/screens/Scr_Local.yaml:955 | loc_btnExtra.OnSelect
+Filter('HEL-Element', 'Numéro du local GMAO' = gCleLocal)
+
+## HEL-Element | Filter | app/screens/Scr_Local.yaml:971 | loc_btnVoir.OnSelect
+Filter('HEL-Element', 'Numéro du local GMAO' = gCleLocal)
+
+## HEL-Element | ForAll | app/screens/Scr_Elements.yaml:6 | Scr_Elements.OnVisible
+ForAll('HEL-Element', {Code:'Numéro du local GMAO'})
+
+## HEL-Element | ForAll | app/screens/Scr_Elements.yaml:626 | ele_lblVoisin.OnSelect
+ForAll('HEL-Element', {Code:'Numéro du local GMAO'})
+
+## HEL-Element-Type | ClearCollect(col, source entière) | app/screens/Scr_Elements.yaml:6 | Scr_Elements.OnVisible
+ClearCollect(colElTypes, 'HEL-Element-Type')
+
+## HEL-Element-Type | ClearCollect(col, source entière) | app/screens/Scr_Elements.yaml:626 | ele_lblVoisin.OnSelect
+ClearCollect(colElTypes, 'HEL-Element-Type')
+
+## HEL-ISE | DataSourceInfo | app/screens/Scr_Local.yaml:174 | loc_btnAction.DisplayMode
+DataSourceInfo('HEL-ISE', DataSourceInfo.EditPermission)
+
+## HEL-ISE | Filter | app/screens/Scr_Etage.yaml:1176 | eta_btnCharger.OnSelect
+Filter('HEL-ISE', StartsWith(Title, gCleEtage))
+
+## HEL-ISE | Filter | app/screens/Scr_Etage.yaml:1192 | eta_btnVoir.OnSelect
+Filter('HEL-ISE', StartsWith(Title, gCleEtage))
+
+## HEL-ISE | Filter | app/screens/Scr_Etage.yaml:6 | Scr_Etage.OnVisible
+Filter('HEL-ISE', StartsWith(Title, gCleEtage))
+
+## HEL-ISE | Filter | app/screens/Scr_Local.yaml:6 | Scr_Local.OnVisible
+Filter('HEL-ISE', StartsWith(Title, gCleEtage))
+
+## HEL-ISE | Filter | app/screens/Scr_Local.yaml:939 | loc_btnCharger.OnSelect
+Filter('HEL-ISE', StartsWith(Title, gCleEtage))
+
+## HEL-ISE | Filter | app/screens/Scr_Local.yaml:971 | loc_btnVoir.OnSelect
+Filter('HEL-ISE', StartsWith(Title, gCleEtage))
+
+## HEL-ISE | LookUp | app/screens/Scr_Relire.yaml:338 | rel_btnEcrire.OnSelect
+LookUp('HEL-ISE', ID = gLocalID)
+
+## HEL-ISE | LookUp | app/screens/Scr_Utilisation.yaml:567 | uti_btnGo.OnSelect
+LookUp('HEL-ISE', ID = u.ID)
+
+## HEL-ISE | Patch | app/screens/Scr_Relire.yaml:338 | rel_btnEcrire.OnSelect
+Patch('HEL-ISE', frais, {'Nom local':With({d:LookUp(colDiff, k = "nom")}, If(IsBlank(d), frais.'Nom local', d.Apres)), Service:With({d:LookUp(colDiff, k = "service")}, If(IsBlank(d), frais.Service, d.Apres)), 'Nom du Département':With({d:LookUp(colDiff, k = "dep")}, If(IsBlank(d), frais.'Nom du Département', d.Apres)), 'Existe?':With({d:LookUp(colDiff, k = "existe")}, If(IsBlank(d), frais.'Existe?', d.Apres)), Titre_HAP:With({d:LookUp(colDiff, k = "hap")}, If(IsBlank(d), frais.Titre_HAP, d.Apres)), Surface:With({d:LookUp(colDiff, k = "surface")}, If(IsBlank(d), frais.Surface, If(IsBlank(d.Apres), Blank(), Value(Substitute(d.Apres, ",", "."), "en-US")))), Périmètre:With({d:LookUp(colDiff, k = "perim")}, If(IsBlank(d), frais.Périmètre, If(IsBlank(d.Apres), Blank(), Value(Substitute(d.Apres, ",", "."), "en-US")))), 'Hauteur Sous plafond':With({d:LookUp(colDiff, k = "hsp")}, If(IsBlank(d), frais.'Hauteur Sous plafond', If(IsBlank(d.Apres), Blank(), Value(Substitute(d.Apres, ",", "."), "en-US")))), 'Type de local':With({d:LookUp(colDiff, k = "type")}, If(IsBlank(d), frais.'Type de local', If(IsBlank(d.Apres), Blank(), {Value:d.Apres}))), 'Type de Sol':With({d:LookUp(colDiff, k = "sol")}, If(IsBlank(d), frais.'Type de Sol', If(IsBlank(d.Apres), Blank(), {Value:d.Apres}))), 'Nombre de personnes?':With({d:LookUp(colDiff, k = "nbpers")}, If(IsBlank(d), frais.'Nombre de personnes?', If(IsBlank(d.Apres), Blank(), Value(Substitute(d.Apres, ",", "."), "en-US")))), NbLit:With({d:LookUp(colDiff, k = "nblit")}, If(IsBlank(d), frais.NbLit, If(IsBlank(d.Apres), Blank(), Value(Substitute(d.Apres, ",", "."), "en-US")))), NbFaut:With({d:LookUp(colDiff, k = "nbfaut")}, If(IsBlank(d), frais.NbFaut, If(IsBlank(d.Apres), Blank(), Value(Substitute(d.Apres, ",", "."), "en-US")))), 'Climatisé?':With({d:LookUp(colDiff, k = "clim")}, If(IsBlank(d), frais.'Climatisé?', If(IsBlank(d.Apres), Blank(), {Value:d.Apres}))), Extraction:With({d:LookUp(colDiff, k = "extr")}, If(IsBlank(d), frais.Extraction, d.Apres = "Oui")), Nom_GE:With({d:LookUp(colDiff, k = "ge")}, If(IsBlank(d), frais.Nom_GE, d.Apres)), Pulsion:With({d:LookUp(colDiff, k = "puls")}, If(IsBlank(d), frais.Pulsion, d.Apres = "Oui")), Nom_GP:With({d:LookUp(colDiff, k = "gp")}, If(IsBlank(d), frais.Nom_GP, d.Apres)), 'Degré de protection incendie':With({d:LookUp(colDiff, k = "feu")}, If(IsBlank(d), frais.'Degré de protection incendie', If(IsBlank(d.Apres), Blank(), {Value:d.Apres}))), 'Degré de protection électrique':With({d:LookUp(colDiff, k = "elec")}, If(IsBlank(d), frais.'Degré de protection électrique', If(IsBlank(d.Apres), Blank(), {Value:d.Apres}))), Amiante:With({d:LookUp(colDiff, k = "amiante")}, If(IsBlank(d), frais.Amiante, If(IsBlank(d.Apres), Blank(), {Value:d.Apres}))), 'Produit Dangereux?':With({d:LookUp(colDiff, k = "dang")}, If(IsBlank(d), frais.'Produit Dangereux?', If(IsBlank(d.Apres), Blank(), {Value:d.Apres}))), 'RX?':With({d:LookUp(colDiff, k = "rx")}, If(IsBlank(d), frais.'RX?', If(IsBlank(d.Apres), Blank(), {Value:d.Apres}))), 'Contrôlé?':With({d:LookUp(colDiff, k = "ctrl")}, If(IsBlank(d), frais.'Contrôlé?', If(IsBlank(d.Apres), Blank(), {Value:d.Apres}))), 'Surveillé?':With({d:LookUp(colDiff, k = "surv")}, If(IsBlank(d), frais.'Surveillé?', If(IsBlank(d.Apres), Blank(), {Value:d.Apres})))})
+
+## HEL-ISE | Patch | app/screens/Scr_Utilisation.yaml:567 | uti_btnGo.OnSelect
+Patch('HEL-ISE', LookUp('HEL-ISE', ID = u.ID), {'Nom local':u.NomApres, Service:u.ServApres})
+
+## HEL-ISE_Influences_Externes | DataSourceInfo | app/screens/Scr_Influences.yaml:266 | inf_btnAction.DisplayMode
+DataSourceInfo('HEL-ISE_Influences_Externes', DataSourceInfo.CreatePermission)
+
+## HEL-ISE_Influences_Externes | DataSourceInfo | app/screens/Scr_Influences.yaml:266 | inf_btnAction.DisplayMode
+DataSourceInfo('HEL-ISE_Influences_Externes', DataSourceInfo.EditPermission)
+
+## HEL-ISE_Influences_Externes | Defaults | app/screens/Scr_Relire.yaml:338 | rel_btnEcrire.OnSelect
+Defaults('HEL-ISE_Influences_Externes')
+
+## HEL-ISE_Influences_Externes | Filter | app/screens/Scr_Influences.yaml:6 | Scr_Influences.OnVisible
+Filter('HEL-ISE_Influences_Externes', StartsWith(Title, gCleInfl))
+
+## HEL-ISE_Influences_Externes | Filter | app/screens/Scr_Influences.yaml:695 | inf_btnVoir.OnSelect
+Filter('HEL-ISE_Influences_Externes', StartsWith(Title, gCleInfl))
+
+## HEL-ISE_Influences_Externes | Filter | app/screens/Scr_Local.yaml:6 | Scr_Local.OnVisible
+Filter('HEL-ISE_Influences_Externes', StartsWith(Title, gCleInfl))
+
+## HEL-ISE_Influences_Externes | Filter | app/screens/Scr_Local.yaml:955 | loc_btnExtra.OnSelect
+Filter('HEL-ISE_Influences_Externes', StartsWith(Title, gCleInfl))
+
+## HEL-ISE_Influences_Externes | Filter | app/screens/Scr_Local.yaml:971 | loc_btnVoir.OnSelect
+Filter('HEL-ISE_Influences_Externes', StartsWith(Title, gCleInfl))
+
+## HEL-ISE_Influences_Externes | Filter | app/screens/Scr_Relire.yaml:338 | rel_btnEcrire.OnSelect
+Filter('HEL-ISE_Influences_Externes', StartsWith(Title, gCleInfl))
+
+## HEL-ISE_Influences_Externes | Patch | app/screens/Scr_Relire.yaml:338 | rel_btnEcrire.OnSelect
+Patch('HEL-ISE_Influences_Externes', Defaults('HEL-ISE_Influences_Externes'), {Title:gCleInfl & d.k, Local:{Id:gLocalID, Value:gCleLocal}, CodeInfluence:d.k, InfluenceSelectionnee:{Id:ref.ID, Value:ref.'TexteAffiché'}})
+
+## HEL-ISE_Influences_Externes | Patch | app/screens/Scr_Relire.yaml:338 | rel_btnEcrire.OnSelect
+Patch('HEL-ISE_Influences_Externes', LookUp(colInflFrais, ID = d.LigneID), {InfluenceSelectionnee:{Id:ref.ID, Value:ref.'TexteAffiché'}})
+
+## Heloise - Room Change Request | Defaults | app/screens/Scr_Utilisation.yaml:567 | uti_btnGo.OnSelect
+Defaults('Heloise - Room Change Request')
+
+## Heloise - Room Change Request | Patch | app/screens/Scr_Utilisation.yaml:567 | uti_btnGo.OnSelect
+Patch('Heloise - Room Change Request', Defaults('Heloise - Room Change Request'), {Item_ID:"MIHA", Date:Text(Today(), "dd/mm/yyyy"), Emetteur:User().Email, Raison:Trim(uti_txtRaison.Text), 'Numéro de raison':If(IsBlank(uti_ddDossier.Selected.Value), "", First(Split(uti_ddDossier.Selected.Value, " · ")).Value), Site:gNav.Site})
+
+## Heloise - Room Change Request | Patch | app/screens/Scr_Utilisation.yaml:567 | uti_btnGo.OnSelect
+Patch('Heloise - Room Change Request', dem, {Item_ID:num})
+
+## Heloise - Room Change Request Details | Collect | app/screens/Scr_Utilisation.yaml:567 | uti_btnGo.OnSelect
+Collect('Heloise - Room Change Request Details', {Id:num & "-" & u.Code, ID_Request:num, Room_Number:u.Code, Room_Name:u.NomAvant, Service_Name:u.ServAvant, Room_Projete:u.NomApres, 'Service_Projeté':u.ServApres, Site:gNav.Site})
+
+## Heloise - Room Change Request Details | Filter | app/screens/Scr_Etage.yaml:1176 | eta_btnCharger.OnSelect
+Filter('Heloise - Room Change Request Details', StartsWith(Room_Number, k))
+
+## Heloise - Room Change Request Details | Filter | app/screens/Scr_Etage.yaml:1176 | eta_btnCharger.OnSelect
+Filter('Heloise - Room Change Request Details', StartsWith(Room_Number, k))
+
+## Heloise - Room Change Request Details | Filter | app/screens/Scr_Etage.yaml:1192 | eta_btnVoir.OnSelect
+Filter('Heloise - Room Change Request Details', StartsWith(Room_Number, k))
+
+## Heloise - Room Change Request Details | Filter | app/screens/Scr_Etage.yaml:1192 | eta_btnVoir.OnSelect
+Filter('Heloise - Room Change Request Details', StartsWith(Room_Number, k))
+
+## Heloise - Room Change Request Details | Filter | app/screens/Scr_Etage.yaml:6 | Scr_Etage.OnVisible
+Filter('Heloise - Room Change Request Details', StartsWith(Room_Number, k))
+
+## Heloise - Room Change Request Details | Filter | app/screens/Scr_Etage.yaml:6 | Scr_Etage.OnVisible
+Filter('Heloise - Room Change Request Details', StartsWith(Room_Number, k))
+
+## Heloise - Room Change Request Details | Filter | app/screens/Scr_Local.yaml:6 | Scr_Local.OnVisible
+Filter('Heloise - Room Change Request Details', Room_Number = gCleLocal)
+
+## Heloise - Room Change Request Details | Filter | app/screens/Scr_Local.yaml:955 | loc_btnExtra.OnSelect
+Filter('Heloise - Room Change Request Details', Room_Number = gCleLocal)
+
+## Heloise - Room Change Request Details | Filter | app/screens/Scr_Local.yaml:971 | loc_btnVoir.OnSelect
+Filter('Heloise - Room Change Request Details', Room_Number = gCleLocal)
+
+## Helora - Business Units | ClearCollect(col, source entière) | app/App.Formulas.en.pfx:630 | App.Formulas:LocCharger
+ClearCollect(colLocSrc, 'Helora - Business Units')
+
+## Helora - Business Units | ClearCollect(col, source entière) | app/screens/Scr_Garde.yaml:119 | gar_lblReessayer.OnSelect
+ClearCollect(colBU, 'Helora - Business Units')
+
+## Helora - Business Units | ClearCollect(col, source entière) | app/screens/Scr_Garde.yaml:13 | Scr_Garde.OnVisible
+ClearCollect(colBU, 'Helora - Business Units')
+
+## Helora - Business Units | ClearCollect(col, source entière) | app/screens/Scr_Garde.yaml:158 | gar_btnCharger.OnSelect
+ClearCollect(colBU, 'Helora - Business Units')
+
+## Journal des exports | Filter | app/App.Formulas.en.pfx:477 | App.Formulas:ProjExportLire
+Filter('Journal des exports', 'Adresse du lanceur' = User().Email)
+
+## Journal des modifications des projets | DataSourceInfo | app/App.Formulas.en.pfx:475 | App.Formulas:ProjetsCharger
+DataSourceInfo('Journal des modifications des projets', DataSourceInfo.CreatePermission)
+
+## Journal des modifications des projets | DataSourceInfo | app/App.Formulas.en.pfx:475 | App.Formulas:ProjetsCharger
+DataSourceInfo('Journal des modifications des projets', DataSourceInfo.DeletePermission)
+
+## Journal des modifications des projets | DataSourceInfo | app/App.Formulas.en.pfx:475 | App.Formulas:ProjetsCharger
+DataSourceInfo('Journal des modifications des projets', DataSourceInfo.EditPermission)
+
+## Journal des modifications des projets | Defaults | app/screens/Scr_ProjMaj.yaml:1548 | pmj_btnRejouer.OnSelect
+Defaults('Journal des modifications des projets')
+
+## Journal des modifications des projets | Defaults | app/screens/Scr_ProjMaj.yaml:1651 | pmj_btnEnregistrer.OnSelect
+Defaults('Journal des modifications des projets')
+
+## Journal des modifications des projets | Filter | app/App.Formulas.en.pfx:476 | App.Formulas:ProjOuvrir
+Filter('Journal des modifications des projets', Projet.Id = idSp)
+
+## Journal des modifications des projets | Patch | app/screens/Scr_ProjMaj.yaml:1548 | pmj_btnRejouer.OnSelect
+Patch('Journal des modifications des projets', Defaults('Journal des modifications des projets'), {Title:c.Num & " · " & c.Champ, Projet:{Id:c.ID, Value:c.Num}, Site:c.Site, 'Champ modifié':c.Champ, 'Ancienne valeur':c.Avant, 'Nouvelle valeur':c.Apres, Motif:c.Motif, Nature:{Value:c.Nature}, 'Mise à jour':c.Lot, 'Date de l’événement':c.Evt, 'Date du fichier de contrôle budgétaire':c.DateF, 'Fichier de contrôle budgétaire':c.Fichier, 'Donnée fictive':false})
+
+## Journal des modifications des projets | Patch | app/screens/Scr_ProjMaj.yaml:1651 | pmj_btnEnregistrer.OnSelect
+Patch('Journal des modifications des projets', Defaults('Journal des modifications des projets'), {Title:c.Num & " · " & c.Champ, Projet:{Id:c.ID, Value:c.Num}, Site:c.Site, 'Champ modifié':c.Champ, 'Ancienne valeur':c.Avant, 'Nouvelle valeur':c.Apres, Motif:c.Motif, Nature:{Value:c.Nature}, 'Mise à jour':c.Lot, 'Date de l’événement':c.Evt, 'Date du fichier de contrôle budgétaire':c.DateF, 'Fichier de contrôle budgétaire':c.Fichier, 'Donnée fictive':false})
+
+## Journal des modifications des projets | Sort | app/App.Formulas.en.pfx:475 | App.Formulas:ProjetsCharger
+Sort('Journal des modifications des projets', ID, SortOrder.Descending)
+
+## Liste des projets | DataSourceInfo | app/App.Formulas.en.pfx:475 | App.Formulas:ProjetsCharger
+DataSourceInfo('Liste des projets', DataSourceInfo.EditPermission)
+
+## Liste des projets | Filter | app/App.Formulas.en.pfx:475 | App.Formulas:ProjetsCharger
+Filter('Liste des projets', 'Nature de ligne'.Value = "Projet")
+
+## Liste des projets | LookUp | app/screens/Scr_Local.yaml:6 | Scr_Local.OnVisible
+LookUp('Liste des projets', ID = gProjetID)
+
+## Liste des projets | LookUp | app/screens/Scr_Local.yaml:955 | loc_btnExtra.OnSelect
+LookUp('Liste des projets', ID = gProjetID)
+
+## Liste des projets | LookUp | app/screens/Scr_Local.yaml:971 | loc_btnVoir.OnSelect
+LookUp('Liste des projets', ID = gProjetID)
+
+## Liste des projets | LookUp | app/screens/Scr_ProjMaj.yaml:1651 | pmj_btnEnregistrer.OnSelect
+LookUp('Liste des projets', ID = b.ID)
+
+## Liste des projets | Patch | app/screens/Scr_ProjMaj.yaml:1651 | pmj_btnEnregistrer.OnSelect
+Patch('Liste des projets', f, {'Budget TVAC':If(!IsBlank(LookUp(ch, Champ = "Budget TVAC")), If(Lower(Trim(pmj_txtBudget.Text)) = "vide", Blank(), ProjLitMontant(pmj_txtBudget.Text)), f.'Budget TVAC'), 'Estimation revue TVAC':If(!IsBlank(LookUp(ch, Champ = "Estimation revue TVAC")), If(Lower(Trim(pmj_txtEstim.Text)) = "vide", Blank(), ProjLitMontant(pmj_txtEstim.Text)), f.'Estimation revue TVAC'), 'Engagé réel TVAC':If(!IsBlank(LookUp(ch, Champ = "Engagé réel TVAC")), If(Lower(Trim(pmj_txtEngage.Text)) = "vide", Blank(), ProjLitMontant(pmj_txtEngage.Text)), f.'Engagé réel TVAC'), 'Facturé TVAC':If(!IsBlank(LookUp(ch, Champ = "Facturé TVAC")), If(Lower(Trim(pmj_txtFacture.Text)) = "vide", Blank(), ProjLitMontant(pmj_txtFacture.Text)), f.'Facturé TVAC'), Statut:{Value:If(!IsBlank(LookUp(ch, Champ = "Statut")), pmj_ddPhase.Selected.Value, f.Statut.Value)}, 'Début':If(!IsBlank(LookUp(ch, Champ = "Début")), If(Lower(Trim(pmj_txtDebut.Text)) = "vide", Blank(), ProjLitDate(pmj_txtDebut.Text)), f.'Début'), Fin:If(!IsBlank(LookUp(ch, Champ = "Fin")), If(Lower(Trim(pmj_txtFin.Text)) = "vide", Blank(), ProjLitDate(pmj_txtFin.Text)), f.Fin)})
+
+## Liste des projets | Sort | app/screens/Scr_Utilisation.yaml:457 | uti_ddDossier.Items
+Sort('Liste des projets', Title, SortOrder.Descending)
+
+## Liste des pôles | ClearCollect(col, source entière) | app/screens/Scr_Garde.yaml:11 | Scr_Garde.OnVisible
+ClearCollect(colPoles, 'Liste des pôles')
+
+## Liste des pôles | ClearCollect(col, source entière) | app/screens/Scr_Garde.yaml:117 | gar_lblReessayer.OnSelect
+ClearCollect(colPoles, 'Liste des pôles')
+
+## Liste des pôles | ClearCollect(col, source entière) | app/screens/Scr_Garde.yaml:156 | gar_btnCharger.OnSelect
+ClearCollect(colPoles, 'Liste des pôles')
+
+## Liste des sites | ClearCollect(col, source entière) | app/screens/Scr_Garde.yaml:118 | gar_lblReessayer.OnSelect
+ClearCollect(colSites, 'Liste des sites')
+
+## Liste des sites | ClearCollect(col, source entière) | app/screens/Scr_Garde.yaml:12 | Scr_Garde.OnVisible
+ClearCollect(colSites, 'Liste des sites')
+
+## Liste des sites | ClearCollect(col, source entière) | app/screens/Scr_Garde.yaml:157 | gar_btnCharger.OnSelect
+ClearCollect(colSites, 'Liste des sites')
+
+## Liste des sites | LookUp | app/screens/Scr_Coupe.yaml:291 | cou_btnCarte.OnSelect
+LookUp('Liste des sites', ID = gNav.SiteId)
+
+## Liste des sites | LookUp | app/screens/Scr_Coupe.yaml:6 | Scr_Coupe.OnVisible
+LookUp('Liste des sites', ID = gNav.SiteId)
+
+## Liste des sites | LookUp | app/screens/Scr_Coupe.yaml:887 | cou_btnVoir.OnSelect
+LookUp('Liste des sites', ID = gNav.SiteId)
+
+## MIHA - Index de recherche | Defaults | app/screens/Scr_Relire.yaml:338 | rel_btnEcrire.OnSelect
+Defaults('MIHA - Index de recherche')
+
+## MIHA - Index de recherche | Defaults | app/screens/Scr_Relire.yaml:338 | rel_btnEcrire.OnSelect
+Defaults('MIHA - Index de recherche')
+
+## MIHA - Index de recherche | Defaults | app/screens/Scr_Utilisation.yaml:567 | uti_btnGo.OnSelect
+Defaults('MIHA - Index de recherche')
+
+## MIHA - Index de recherche | Defaults | app/screens/Scr_Utilisation.yaml:567 | uti_btnGo.OnSelect
+Defaults('MIHA - Index de recherche')
+
+## MIHA - Index de recherche | Filter | app/App.Formulas.en.pfx:631 | App.Formulas:LocServicesCharger
+Filter('MIHA - Index de recherche', Nature = "Service")
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Coupe.yaml:1131 | cou_txtAller.OnChange
+Filter('MIHA - Index de recherche', Nature = "Service")
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Coupe.yaml:1131 | cou_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 1)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Coupe.yaml:1131 | cou_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 2)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Elements.yaml:1002 | ele_txtAller.OnChange
+Filter('MIHA - Index de recherche', Nature = "Service")
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Elements.yaml:1002 | ele_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 1)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Elements.yaml:1002 | ele_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 2)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Etage.yaml:1480 | eta_txtAller.OnChange
+Filter('MIHA - Index de recherche', Nature = "Service")
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Etage.yaml:1480 | eta_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 1)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Etage.yaml:1480 | eta_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 2)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Historique.yaml:1290 | his_txtAller.OnChange
+Filter('MIHA - Index de recherche', Nature = "Service")
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Historique.yaml:1290 | his_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 1)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Historique.yaml:1290 | his_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 2)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Influences.yaml:1029 | inf_txtAller.OnChange
+Filter('MIHA - Index de recherche', Nature = "Service")
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Influences.yaml:1029 | inf_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 1)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Influences.yaml:1029 | inf_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 2)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Local.yaml:1303 | loc_txtAller.OnChange
+Filter('MIHA - Index de recherche', Nature = "Service")
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Local.yaml:1303 | loc_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 1)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Local.yaml:1303 | loc_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 2)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_LocauxTB.yaml:3979 | ltb_txtAller.OnChange
+Filter('MIHA - Index de recherche', Nature = "Service")
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_LocauxTB.yaml:3979 | ltb_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 1)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_LocauxTB.yaml:3979 | ltb_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 2)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Pole.yaml:466 | pol_txtAller.OnChange
+Filter('MIHA - Index de recherche', Nature = "Service")
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Pole.yaml:466 | pol_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 1)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Pole.yaml:466 | pol_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 2)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_ProjAtlas.yaml:2471 | atl_txtAller.OnChange
+Filter('MIHA - Index de recherche', Nature = "Service")
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_ProjAtlas.yaml:2471 | atl_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 1)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_ProjAtlas.yaml:2471 | atl_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 2)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_ProjFile.yaml:2588 | fil_txtAller.OnChange
+Filter('MIHA - Index de recherche', Nature = "Service")
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_ProjFile.yaml:2588 | fil_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 1)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_ProjFile.yaml:2588 | fil_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 2)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_ProjMaj.yaml:2108 | pmj_txtAller.OnChange
+Filter('MIHA - Index de recherche', Nature = "Service")
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_ProjMaj.yaml:2108 | pmj_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 1)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_ProjMaj.yaml:2108 | pmj_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 2)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_ProjParam.yaml:1371 | prm_txtAller.OnChange
+Filter('MIHA - Index de recherche', Nature = "Service")
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_ProjParam.yaml:1371 | prm_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 1)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_ProjParam.yaml:1371 | prm_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 2)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_ProjPlanning.yaml:2606 | pla_txtAller.OnChange
+Filter('MIHA - Index de recherche', Nature = "Service")
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_ProjPlanning.yaml:2606 | pla_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 1)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_ProjPlanning.yaml:2606 | pla_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 2)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Projets.yaml:4420 | prj_txtAller.OnChange
+Filter('MIHA - Index de recherche', Nature = "Service")
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Projets.yaml:4420 | prj_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 1)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Projets.yaml:4420 | prj_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 2)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Relire.yaml:722 | rel_txtAller.OnChange
+Filter('MIHA - Index de recherche', Nature = "Service")
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Relire.yaml:722 | rel_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 1)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Relire.yaml:722 | rel_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 2)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Site.yaml:458 | sit_txtAller.OnChange
+Filter('MIHA - Index de recherche', Nature = "Service")
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Site.yaml:458 | sit_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 1)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Site.yaml:458 | sit_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 2)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Utilisation.yaml:857 | uti_txtAller.OnChange
+Filter('MIHA - Index de recherche', Nature = "Service")
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Utilisation.yaml:857 | uti_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 1)
+
+## MIHA - Index de recherche | Filter | app/screens/Scr_Utilisation.yaml:857 | uti_txtAller.OnChange
+Filter('MIHA - Index de recherche', Site = ks && Lot = 2)
+
+## MIHA - Index de recherche | LookUp | app/screens/Scr_Relire.yaml:338 | rel_btnEcrire.OnSelect
+LookUp('MIHA - Index de recherche', Title = f && Nature = "Nom" && Valeur = Trim(If(IsBlank(dn), r.'Nom local', dn.Avant)))
+
+## MIHA - Index de recherche | LookUp | app/screens/Scr_Relire.yaml:338 | rel_btnEcrire.OnSelect
+LookUp('MIHA - Index de recherche', Title = f && Nature = "Nom" && Valeur = Trim(r.'Nom local'))
+
+## MIHA - Index de recherche | LookUp | app/screens/Scr_Relire.yaml:338 | rel_btnEcrire.OnSelect
+LookUp('MIHA - Index de recherche', Title = f && Nature = "Service" && Valeur = Trim(If(IsBlank(ds), r.Service, ds.Avant)))
+
+## MIHA - Index de recherche | LookUp | app/screens/Scr_Relire.yaml:338 | rel_btnEcrire.OnSelect
+LookUp('MIHA - Index de recherche', Title = f && Nature = "Service" && Valeur = Trim(r.Service))
+
+## MIHA - Index de recherche | LookUp | app/screens/Scr_Relire.yaml:338 | rel_btnEcrire.OnSelect
+LookUp('MIHA - Index de recherche', Title = f)
+
+## MIHA - Index de recherche | LookUp | app/screens/Scr_Utilisation.yaml:567 | uti_btnGo.OnSelect
+LookUp('MIHA - Index de recherche', Title = f && Nature = "Nom" && Valeur = Trim(u.NomApres))
+
+## MIHA - Index de recherche | LookUp | app/screens/Scr_Utilisation.yaml:567 | uti_btnGo.OnSelect
+LookUp('MIHA - Index de recherche', Title = f && Nature = "Nom" && Valeur = Trim(u.NomAvant))
+
+## MIHA - Index de recherche | LookUp | app/screens/Scr_Utilisation.yaml:567 | uti_btnGo.OnSelect
+LookUp('MIHA - Index de recherche', Title = f && Nature = "Service" && Valeur = Trim(u.ServApres))
+
+## MIHA - Index de recherche | LookUp | app/screens/Scr_Utilisation.yaml:567 | uti_btnGo.OnSelect
+LookUp('MIHA - Index de recherche', Title = f && Nature = "Service" && Valeur = Trim(u.ServAvant))
+
+## MIHA - Index de recherche | LookUp | app/screens/Scr_Utilisation.yaml:567 | uti_btnGo.OnSelect
+LookUp('MIHA - Index de recherche', Title = f)
+
+## MIHA - Index de recherche | Patch | app/screens/Scr_Relire.yaml:338 | rel_btnEcrire.OnSelect
+Patch('MIHA - Index de recherche', Defaults('MIHA - Index de recherche'), {Title:f, Site:Index(p, 1).Value, Bloc:Index(p, 2).Value, Etage:Index(p, 3).Value, Nature:"Nom", Valeur:Trim(r.'Nom local'), N:1, M2:Coalesce(r.Surface, 0), Lot:lot})
+
+## MIHA - Index de recherche | Patch | app/screens/Scr_Relire.yaml:338 | rel_btnEcrire.OnSelect
+Patch('MIHA - Index de recherche', Defaults('MIHA - Index de recherche'), {Title:f, Site:Index(p, 1).Value, Bloc:Index(p, 2).Value, Etage:Index(p, 3).Value, Nature:"Service", Valeur:Trim(r.Service), N:1, M2:Coalesce(r.Surface, 0), Lot:lot})
+
+## MIHA - Index de recherche | Patch | app/screens/Scr_Relire.yaml:338 | rel_btnEcrire.OnSelect
+Patch('MIHA - Index de recherche', x, {N:x.N + 1, M2:Coalesce(x.M2, 0) + Coalesce(r.Surface, 0)})
+
+## MIHA - Index de recherche | Patch | app/screens/Scr_Relire.yaml:338 | rel_btnEcrire.OnSelect
+Patch('MIHA - Index de recherche', x, {N:x.N + 1, M2:Coalesce(x.M2, 0) + Coalesce(r.Surface, 0)})
+
+## MIHA - Index de recherche | Patch | app/screens/Scr_Relire.yaml:338 | rel_btnEcrire.OnSelect
+Patch('MIHA - Index de recherche', x, {N:x.N - 1, M2:Coalesce(x.M2, 0) - Coalesce(r.Surface, 0)})
+
+## MIHA - Index de recherche | Patch | app/screens/Scr_Relire.yaml:338 | rel_btnEcrire.OnSelect
+Patch('MIHA - Index de recherche', x, {N:x.N - 1, M2:Coalesce(x.M2, 0) - Coalesce(r.Surface, 0)})
+
+## MIHA - Index de recherche | Patch | app/screens/Scr_Utilisation.yaml:567 | uti_btnGo.OnSelect
+Patch('MIHA - Index de recherche', Defaults('MIHA - Index de recherche'), {Title:f, Site:Index(p, 1).Value, Bloc:Index(p, 2).Value, Etage:Index(p, 3).Value, Nature:"Nom", Valeur:Trim(u.NomApres), N:1, M2:Coalesce(r.Surface, 0), Lot:lot})
+
+## MIHA - Index de recherche | Patch | app/screens/Scr_Utilisation.yaml:567 | uti_btnGo.OnSelect
+Patch('MIHA - Index de recherche', Defaults('MIHA - Index de recherche'), {Title:f, Site:Index(p, 1).Value, Bloc:Index(p, 2).Value, Etage:Index(p, 3).Value, Nature:"Service", Valeur:Trim(u.ServApres), N:1, M2:Coalesce(r.Surface, 0), Lot:lot})
+
+## MIHA - Index de recherche | Patch | app/screens/Scr_Utilisation.yaml:567 | uti_btnGo.OnSelect
+Patch('MIHA - Index de recherche', x, {N:x.N + 1, M2:Coalesce(x.M2, 0) + Coalesce(r.Surface, 0)})
+
+## MIHA - Index de recherche | Patch | app/screens/Scr_Utilisation.yaml:567 | uti_btnGo.OnSelect
+Patch('MIHA - Index de recherche', x, {N:x.N + 1, M2:Coalesce(x.M2, 0) + Coalesce(r.Surface, 0)})
+
+## MIHA - Index de recherche | Patch | app/screens/Scr_Utilisation.yaml:567 | uti_btnGo.OnSelect
+Patch('MIHA - Index de recherche', x, {N:x.N - 1, M2:Coalesce(x.M2, 0) - Coalesce(r.Surface, 0)})
+
+## MIHA - Index de recherche | Patch | app/screens/Scr_Utilisation.yaml:567 | uti_btnGo.OnSelect
+Patch('MIHA - Index de recherche', x, {N:x.N - 1, M2:Coalesce(x.M2, 0) - Coalesce(r.Surface, 0)})
+
+## MIHA - Index de recherche | Remove | app/screens/Scr_Relire.yaml:338 | rel_btnEcrire.OnSelect
+Remove('MIHA - Index de recherche', x)
+
+## MIHA - Index de recherche | Remove | app/screens/Scr_Relire.yaml:338 | rel_btnEcrire.OnSelect
+Remove('MIHA - Index de recherche', x)
+
+## MIHA - Index de recherche | Remove | app/screens/Scr_Utilisation.yaml:567 | uti_btnGo.OnSelect
+Remove('MIHA - Index de recherche', x)
+
+## MIHA - Index de recherche | Remove | app/screens/Scr_Utilisation.yaml:567 | uti_btnGo.OnSelect
+Remove('MIHA - Index de recherche', x)
+
+## MIHA - Journal des locaux | Collect | app/screens/Scr_Influences.yaml:138 | inf_lblRejouer.OnSelect
+Collect('MIHA - Journal des locaux', colJournalAttente)
+
+## MIHA - Journal des locaux | Collect | app/screens/Scr_Local.yaml:348 | loc_lblRejouer.OnSelect
+Collect('MIHA - Journal des locaux', colJournalAttente)
+
+## MIHA - Journal des locaux | Collect | app/screens/Scr_Relire.yaml:338 | rel_btnEcrire.OnSelect
+Collect('MIHA - Journal des locaux', colJournalAttente)
+
+## MIHA - Journal des locaux | Collect | app/screens/Scr_Relire.yaml:338 | rel_btnEcrire.OnSelect
+Collect('MIHA - Journal des locaux', colJournalAttente)
+
+## MIHA - Journal des locaux | Collect | app/screens/Scr_Utilisation.yaml:567 | uti_btnGo.OnSelect
+Collect('MIHA - Journal des locaux', Filter(Table({Title:u.Code, LocalID:u.ID, Site:gNav.Site, Champ:"Nom du local", Avant:u.NomAvant, Apres:u.NomApres, Motif:Trim(uti_txtRaison.Text), Origine:"Changement d'utilisation", Lot:lot, Demande:num, Projet:If(IsBlank(r.Project_Info.Id), Blank(), {Id:r.Project_Info.Id, Value:r.Project_Info.Value})}, {Title:u.Code, LocalID:u.ID, Site:gNav.Site, Champ:"Service", Avant:u.ServAvant, Apres:u.ServApres, Motif:Trim(uti_txtRaison.Text), Origine:"Changement d'utilisation", Lot:lot, Demande:num, Projet:If(IsBlank(r.Project_Info.Id), Blank(), {Id:r.Project_Info.Id, Value:r.Project_Info.Value})}), Avant <> Apres))
+
+## MIHA - Journal des locaux | Filter | app/screens/Scr_Etage.yaml:1176 | eta_btnCharger.OnSelect
+Filter('MIHA - Journal des locaux', StartsWith(Title, k))
+
+## MIHA - Journal des locaux | Filter | app/screens/Scr_Etage.yaml:1176 | eta_btnCharger.OnSelect
+Filter('MIHA - Journal des locaux', StartsWith(Title, k))
+
+## MIHA - Journal des locaux | Filter | app/screens/Scr_Etage.yaml:1192 | eta_btnVoir.OnSelect
+Filter('MIHA - Journal des locaux', StartsWith(Title, k))
+
+## MIHA - Journal des locaux | Filter | app/screens/Scr_Etage.yaml:1192 | eta_btnVoir.OnSelect
+Filter('MIHA - Journal des locaux', StartsWith(Title, k))
+
+## MIHA - Journal des locaux | Filter | app/screens/Scr_Etage.yaml:6 | Scr_Etage.OnVisible
+Filter('MIHA - Journal des locaux', StartsWith(Title, k))
+
+## MIHA - Journal des locaux | Filter | app/screens/Scr_Etage.yaml:6 | Scr_Etage.OnVisible
+Filter('MIHA - Journal des locaux', StartsWith(Title, k))
+
+## MIHA - Journal des locaux | Filter | app/screens/Scr_Local.yaml:6 | Scr_Local.OnVisible
+Filter('MIHA - Journal des locaux', Title = gCleLocal)
+
+## MIHA - Journal des locaux | Filter | app/screens/Scr_Local.yaml:955 | loc_btnExtra.OnSelect
+Filter('MIHA - Journal des locaux', Title = gCleLocal)
+
+## MIHA - Journal des locaux | Filter | app/screens/Scr_Local.yaml:971 | loc_btnVoir.OnSelect
+Filter('MIHA - Journal des locaux', Title = gCleLocal)
+
+## MIHA - Journal des locaux | Sort | app/App.Formulas.en.pfx:632 | App.Formulas:LocJournalCharger
+Sort('MIHA - Journal des locaux', ID, SortOrder.Descending)
+
+## MIHA - Paramètres | DataSourceInfo | app/screens/Scr_ProjParam.yaml:1167 | prm_btnCharger.OnSelect
+DataSourceInfo('MIHA - Paramètres', DataSourceInfo.EditPermission)
+
+## MIHA - Paramètres | Filter | app/App.Formulas.en.pfx:475 | App.Formulas:ProjetsCharger
+Filter('MIHA - Paramètres', Module.Value = "Projets")
+
+## MIHA - Paramètres | Filter | app/screens/Scr_ProjParam.yaml:1167 | prm_btnCharger.OnSelect
+Filter('MIHA - Paramètres', Module.Value = "Projets")
+
+## MIHA - Paramètres | LookUp | app/screens/Scr_ProjParam.yaml:722 | prm_btnEnregistrer.OnSelect
+LookUp('MIHA - Paramètres', ID = r.Id)
+
+## MIHA - Paramètres | Patch | app/screens/Scr_ProjParam.yaml:722 | prm_btnEnregistrer.OnSelect
+Patch('MIHA - Paramètres', f, {Valeur:Coalesce(v, "")})
+
+## PRISME | Filter | app/screens/Scr_Etage.yaml:1192 | eta_btnVoir.OnSelect
+Filter(PRISME, 'Est le dernier'.Value = "Oui")
+
+## PRISME | Filter | app/screens/Scr_Etage.yaml:6 | Scr_Etage.OnVisible
+Filter(PRISME, 'Est le dernier'.Value = "Oui")
+
+## PRISME | Filter | app/screens/Scr_Local.yaml:6 | Scr_Local.OnVisible
+Filter(PRISME, 'Est le dernier'.Value = "Oui")
+
+## PRISME | Filter | app/screens/Scr_Local.yaml:971 | loc_btnVoir.OnSelect
+Filter(PRISME, 'Est le dernier'.Value = "Oui")
+
+## REF_Influences_Externes_RGIE_COMPLETE | ClearCollect(col, source entière) | app/screens/Scr_Influences.yaml:6 | Scr_Influences.OnVisible
+ClearCollect(colRefInfl, 'REF_Influences_Externes_RGIE_COMPLETE')
+
+## REF_Influences_Externes_RGIE_COMPLETE | ClearCollect(col, source entière) | app/screens/Scr_Influences.yaml:695 | inf_btnVoir.OnSelect
+ClearCollect(colRefInfl, 'REF_Influences_Externes_RGIE_COMPLETE')
+
+## REF_Influences_Externes_RGIE_COMPLETE | ClearCollect(col, source entière) | app/screens/Scr_Local.yaml:6 | Scr_Local.OnVisible
+ClearCollect(colRefInfl, 'REF_Influences_Externes_RGIE_COMPLETE')
+
+## REF_Influences_Externes_RGIE_COMPLETE | ClearCollect(col, source entière) | app/screens/Scr_Local.yaml:955 | loc_btnExtra.OnSelect
+ClearCollect(colRefInfl, 'REF_Influences_Externes_RGIE_COMPLETE')
+
+## REF_Influences_Externes_RGIE_COMPLETE | ClearCollect(col, source entière) | app/screens/Scr_Local.yaml:971 | loc_btnVoir.OnSelect
+ClearCollect(colRefInfl, 'REF_Influences_Externes_RGIE_COMPLETE')
+

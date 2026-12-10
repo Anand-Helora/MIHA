@@ -1,0 +1,1861 @@
+Screens:
+  Scr_Historique:
+    Properties:
+      Fill: =gPal.Fond
+      OnVisible: |-
+        =Set(gCharge, "Préparation de l'historique…"); If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); ClearCollect(colHistVue, With({v: Filter(colHist, (IsBlank(gHistF.Rub) || Rubrique = gHistF.Rub) && (IsBlank(gHistF.Src) || Source = gHistF.Src) && (IsBlank(gHistF.An) || An = gHistF.An))}, ForAll(Sequence(CountRows(v)), With({r: Index(v, Value), i: Value}, With({la: RoundUp(LargeurTexte(r.Avant, 11, false) * 1.1, 0) + 6, lb: RoundUp(LargeurTexte(r.Apres, 11, true) * 1.1, 0) + 6}, Patch(r, {N: i, Fin: i = CountRows(v), AvantW: If(la <= 152, la, Min(la, Max(152, 368 - lb))), Av4: CoupeTexte(r.Avant, 9, 362), Ap4: CoupeTexte(r.Apres, 9, 341), Mo4: CoupeTexte(r.Pourquoi, 9, 603)})))))); Set(gCharge, "")
+    Children:
+      - his_fondLocal:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =72
+            Y: =72
+            Width: |-
+              =LargeurTexte("Local " & gNav.Local, 11, false) + 54
+            Height: =40
+            Fill: =gPal.Transparent
+            BorderColor: =gPal.Bouton
+            BorderThickness: =1
+      - his_imgLocal:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoSvg("retour", gPal.HxAccentTexte, false)
+            X: =82
+            Y: =84
+            Width: =16
+            Height: =16
+            ImagePosition: =ImagePosition.Fit
+      - his_lblLocal:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Local " & gNav.Local
+            X: =106
+            Y: =72
+            Width: |-
+              =LargeurTexte("Local " & gNav.Local, 11, false) + 12
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Wrap: =false
+            PaddingRight: =0
+      - his_btnLocal:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =72
+            Y: =72
+            Width: |-
+              =LargeurTexte("Local " & gNav.Local, 11, false) + 54
+            Height: =40
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: =Navigate(Scr_Local, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="Revenir à la fiche du local " & gNav.Local
+            TabIndex: =0
+            BorderThickness: =0
+      - his_lblTitre:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Historique du local " & gNav.Local
+            X: =his_btnLocal.X + his_btnLocal.Width + 20
+            Y: =62
+            Width: =560
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =21
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Role: =TextRole.Heading1
+            Wrap: =false
+      - his_lblSous:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =gCleLocal & With({n: LookUp(colFiche, k = "nom", v)}, If(IsBlank(n), "", " · " & n)) & " · journal MIHA et demandes Heloise V2, lecture seule"
+            X: =his_btnLocal.X + his_btnLocal.Width + 20
+            Y: =98
+            Width: =760
+            Height: =22
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+      - his_fondImprimer:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1178
+            Y: =74
+            Width: =156
+            Height: =40
+            Fill: =gPal.Transparent
+            BorderColor: =gPal.Bouton
+            BorderThickness: =1
+            Visible: =!IsEmpty(colHistVue)
+      - his_imgImprimer:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =Ico2C("x_imprimer", gPal.HxAccentTexte, gPal.HxChaud)
+            X: =1192
+            Y: =86
+            Width: =16
+            Height: =16
+            ImagePosition: =ImagePosition.Fit
+            Visible: =!IsEmpty(colHistVue)
+      - his_lblImprimer:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Imprimer"
+            X: =1216
+            Y: =74
+            Width: =110
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Visible: =!IsEmpty(colHistVue)
+            Wrap: =false
+      - his_btnImprimer:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1178
+            Y: =74
+            Width: =156
+            Height: =40
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: =Navigate(Scr_HistA4, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="Imprimer : fiche A4 de l'historique affiché, filtres compris"
+            TabIndex: =0
+            BorderThickness: =0
+            Visible: =!IsEmpty(colHistVue)
+      - his_rectLieuBord:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =56
+            Y: =128
+            Width: =1310
+            Height: =1
+            Fill: =gPal.Trait
+      - his_galSyn:
+          Control: Gallery@2.15.0
+          Variant: Horizontal
+          Properties:
+            Items: |-
+              =With({n: CountRows(colHist), nm: CountIf(colHist, Source = "MIHA"), jo: gJourCle = gCleLocal, ho: gHelCle = gCleLocal, d: First(colHist), p: Last(colHist), au: Distinct(colHist, Qui), pr: LookUp(colFiche, k = "pid", v), ps: LookUp(colFiche, k = "pstat", v)}, With({ql: Concat(au, Value, ", ")}, Table({o: 1, c: "Changements", v: If(!jo && !ho, "non lu", n = 0, "aucun", Text(n)), s: If(!jo && !ho, "revenez à la fiche pour relire", !jo, "journal MIHA non lu", !ho, "Heloise V2 non lu", nm & " MIHA · " & (n - nm) & " Heloise V2"), ts: "", al: !jo || !ho}, {o: 2, c: "Dernier changement", v: If(n = 0, "aucun", d.Jour), s: If(n = 0, "", CoupeTexte(d.Qui, 10, 204)), ts: d.Qui, al: false}, {o: 3, c: "Premier changement", v: If(n = 0, "aucun", p.Jour), s: If(n = 0, "", CoupeTexte(p.Qui, 10, 204)), ts: p.Qui, al: false}, {o: 4, c: If(CountRows(au) > 1, "Auteurs", "Auteur"), v: Text(CountRows(au)), s: CoupeTexte(ql, 10, 204), ts: ql, al: false}, {o: 5, c: "Projet actuel du local · N° FM", v: CoupeTexte(Coalesce(pr, "aucun"), 13, 192), s: If(IsBlank(pr), "pas de projet lié dans HEL-ISE", Coalesce(ps, "")), ts: pr, al: false})))
+            X: =72
+            Y: =140
+            Width: =1278
+            Height: =64
+            TemplateSize: =255
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            Fill: =gPal.Surface
+            BorderColor: =gPal.Trait
+            BorderThickness: =1
+            AccessibleLabel: |-
+              ="Résumé de l'historique du local"
+          Children:
+            - his_rectSynSep:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =12
+                  Width: =1
+                  Height: =40
+                  Fill: =gPal.Trait
+                  Visible: =ThisItem.o > 1
+            - his_lblSynC:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.c
+                  X: =14
+                  Y: =6
+                  Width: =230
+                  Height: =16
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre2
+                  PaddingLeft: =0
+                  Wrap: =false
+                  PaddingTop: =0
+                  PaddingBottom: =0
+            - his_lblSynV:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.v
+                  X: =14
+                  Y: =22
+                  Width: =230
+                  Height: =22
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =13
+                  Color: =If(ThisItem.al, gPal.Chaud, gPal.Encre)
+                  PaddingLeft: =0
+                  FontWeight: =FontWeight.Semibold
+                  Wrap: =false
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  Tooltip: =ThisItem.v
+            - his_lblSynS:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.s
+                  X: =14
+                  Y: =44
+                  Width: =230
+                  Height: =16
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre2
+                  PaddingLeft: =0
+                  Wrap: =false
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  Tooltip: =Coalesce(ThisItem.ts, ThisItem.s)
+      - his_galRub:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: |-
+              =With({tot: Max(CountRows(colHist), 1)}, Filter(ForAll(HistRubriques As r, With({n: If(IsBlank(r.k), CountRows(colHist), CountIf(colHist, Rubrique = r.k))}, {k: r.k, t: r.t, N: n, Part: Round(158 * n / tot, 0), Img: Ico2C(r.ico, If(Coalesce(gHistF.Rub, "") = r.k, gPal.HxAccentTexte, gPal.HxEncre2), gPal.HxChaud)})), N > 0 || IsBlank(k)))
+            X: =72
+            Y: =216
+            Width: =196
+            Height: =CountRows(Self.AllItems) * 40
+            TemplateSize: =40
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            AccessibleLabel: |-
+              ="Rubriques : nombre de changements et filtre"
+          Children:
+            - his_fondRub:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =196
+                  Height: =40
+                  Fill: |-
+                    =If(Coalesce(gHistF.Rub, "") = ThisItem.k, gPal.Actif, gPal.Transparent)
+            - his_imgRub:
+                Control: Image@2.2.3
+                Properties:
+                  Image: =ThisItem.Img
+                  X: =6
+                  Y: =7
+                  Width: =18
+                  Height: =18
+                  ImagePosition: =ImagePosition.Fit
+            - his_lblRub:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.t
+                  X: =30
+                  Y: =2
+                  Width: =146
+                  Height: =26
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: |-
+                    =If(Coalesce(gHistF.Rub, "") = ThisItem.k, gPal.AccentTexte, gPal.Encre)
+                  PaddingLeft: =0
+                  FontWeight: |-
+                    =If(Coalesce(gHistF.Rub, "") = ThisItem.k, FontWeight.Semibold, FontWeight.Normal)
+                  Wrap: =false
+                  PaddingRight: =0
+            - his_lblRubN:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.N
+                  X: =176
+                  Y: =2
+                  Width: =18
+                  Height: =26
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre2
+                  PaddingLeft: =0
+                  FontWeight: =FontWeight.Semibold
+                  Align: =Align.Right
+                  PaddingRight: =0
+            - his_rectRubPart:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =30
+                  Y: =30
+                  Width: =ThisItem.Part
+                  Height: =3
+                  Fill: |-
+                    =If(Coalesce(gHistF.Rub, "") = ThisItem.k, gPal.Chaud, gPal.Barre)
+            - his_btnRub:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =196
+                  Height: =40
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =Set(gHistF, {Rub: ThisItem.k, Src: gHistF.Src, An: gHistF.An}); ClearCollect(colHistVue, With({v: Filter(colHist, (IsBlank(gHistF.Rub) || Rubrique = gHistF.Rub) && (IsBlank(gHistF.Src) || Source = gHistF.Src) && (IsBlank(gHistF.An) || An = gHistF.An))}, ForAll(Sequence(CountRows(v)), With({r: Index(v, Value), i: Value}, With({la: RoundUp(LargeurTexte(r.Avant, 11, false) * 1.1, 0) + 6, lb: RoundUp(LargeurTexte(r.Apres, 11, true) * 1.1, 0) + 6}, Patch(r, {N: i, Fin: i = CountRows(v), AvantW: If(la <= 152, la, Min(la, Max(152, 368 - lb))), Av4: CoupeTexte(r.Avant, 9, 362), Ap4: CoupeTexte(r.Apres, 9, 341), Mo4: CoupeTexte(r.Pourquoi, 9, 603)}))))))
+                  AccessibleLabel: |-
+                    =ThisItem.t & ", " & ThisItem.N & If(ThisItem.N > 1, " changements", " changement") & If(Coalesce(gHistF.Rub, "") = ThisItem.k, ", filtre actif", ", filtrer")
+                  TabIndex: =0
+                  BorderThickness: =0
+      - his_lblEffacer:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Effacer les filtres"
+            X: =78
+            Y: =his_galRub.Y + his_galRub.Height + 4
+            Width: =150
+            Height: =28
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            Underline: =true
+            Visible: |-
+              =(!IsBlank(gHistF.Rub) || !IsBlank(gHistF.Src) || !IsBlank(gHistF.An))
+            OnSelect: |-
+              =Set(gHistF, {Rub: "", Src: "", An: ""}); ClearCollect(colHistVue, With({v: Filter(colHist, (IsBlank(gHistF.Rub) || Rubrique = gHistF.Rub) && (IsBlank(gHistF.Src) || Source = gHistF.Src) && (IsBlank(gHistF.An) || An = gHistF.An))}, ForAll(Sequence(CountRows(v)), With({r: Index(v, Value), i: Value}, With({la: RoundUp(LargeurTexte(r.Avant, 11, false) * 1.1, 0) + 6, lb: RoundUp(LargeurTexte(r.Apres, 11, true) * 1.1, 0) + 6}, Patch(r, {N: i, Fin: i = CountRows(v), AvantW: If(la <= 152, la, Min(la, Max(152, 368 - lb))), Av4: CoupeTexte(r.Avant, 9, 362), Ap4: CoupeTexte(r.Apres, 9, 341), Mo4: CoupeTexte(r.Pourquoi, 9, 603)}))))))
+            TabIndex: =0
+            HoverColor: =gPal.Encre
+      - his_lblAttente:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =CountRows(colJournalAttente) & If(CountRows(colJournalAttente) > 1, " changements écrits", " changement écrit") & " dans HEL-ISE attendent leur ligne de journal : « Réécrire le journal » sur la fiche."
+            X: =72
+            Y: =656
+            Width: =196
+            Height: =88
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Chaud
+            PaddingLeft: =0
+            VerticalAlign: =VerticalAlign.Bottom
+            Visible: =!IsEmpty(colJournalAttente)
+            Live: =Live.Polite
+      - his_lblSrcT:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Source"
+            X: =284
+            Y: =216
+            Width: =52
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+      - his_galSrc:
+          Control: Gallery@2.15.0
+          Variant: Horizontal
+          Properties:
+            Items: |-
+              =ForAll(Table({k: "", t: "Toutes"}, {k: "MIHA", t: "MIHA"}, {k: "Heloise V2", t: "Heloise V2"}) As s, {k: s.k, L: s.t & " · " & If(IsBlank(s.k), CountRows(colHist), CountIf(colHist, Source = s.k))})
+            X: =340
+            Y: =216
+            Width: =336
+            Height: =36
+            TemplateSize: =112
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            AccessibleLabel: |-
+              ="Source : journal MIHA ou demandes Heloise V2"
+          Children:
+            - his_fondSrc:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =104
+                  Height: =36
+                  Fill: |-
+                    =If(Coalesce(gHistF.Src, "") = ThisItem.k, gPal.Actif, gPal.Transparent)
+            - his_lblSrc:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.L
+                  X: =0
+                  Y: =0
+                  Width: =104
+                  Height: =33
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: |-
+                    =If(Coalesce(gHistF.Src, "") = ThisItem.k, gPal.AccentTexte, gPal.Encre)
+                  PaddingLeft: =0
+                  FontWeight: |-
+                    =If(Coalesce(gHistF.Src, "") = ThisItem.k, FontWeight.Semibold, FontWeight.Normal)
+                  Align: =Align.Center
+                  Wrap: =false
+                  PaddingRight: =0
+            - his_rectSrc:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =8
+                  Y: =33
+                  Width: =88
+                  Height: =3
+                  Fill: =gPal.Chaud
+                  Visible: |-
+                    =Coalesce(gHistF.Src, "") = ThisItem.k
+            - his_btnSrc:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =104
+                  Height: =36
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =Set(gHistF, {Rub: gHistF.Rub, Src: ThisItem.k, An: gHistF.An}); ClearCollect(colHistVue, With({v: Filter(colHist, (IsBlank(gHistF.Rub) || Rubrique = gHistF.Rub) && (IsBlank(gHistF.Src) || Source = gHistF.Src) && (IsBlank(gHistF.An) || An = gHistF.An))}, ForAll(Sequence(CountRows(v)), With({r: Index(v, Value), i: Value}, With({la: RoundUp(LargeurTexte(r.Avant, 11, false) * 1.1, 0) + 6, lb: RoundUp(LargeurTexte(r.Apres, 11, true) * 1.1, 0) + 6}, Patch(r, {N: i, Fin: i = CountRows(v), AvantW: If(la <= 152, la, Min(la, Max(152, 368 - lb))), Av4: CoupeTexte(r.Avant, 9, 362), Ap4: CoupeTexte(r.Apres, 9, 341), Mo4: CoupeTexte(r.Pourquoi, 9, 603)}))))))
+                  AccessibleLabel: |-
+                    =ThisItem.L & If(Coalesce(gHistF.Src, "") = ThisItem.k, ", filtre actif", ", filtrer")
+                  TabIndex: =0
+                  BorderThickness: =0
+      - his_lblAnT:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Année"
+            X: =696
+            Y: =216
+            Width: =50
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Wrap: =false
+      - his_galAn:
+          Control: Gallery@2.15.0
+          Variant: Horizontal
+          Properties:
+            Items: |-
+              =Ungroup(Table({r: Table({k: "", L: "Toutes"})}, {r: ForAll(Sort(Distinct(colHist, An), Value, SortOrder.Descending) As a, {k: a.Value, L: a.Value & " · " & CountIf(colHist, An = a.Value)})}), r)
+            X: =748
+            Y: =216
+            Width: =602
+            Height: =36
+            TemplateSize: =80
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            ShowNavigation: =CountRows(Self.AllItems) > 7
+            NavigationStep: =1
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            AccessibleLabel: |-
+              ="Période : année du changement"
+          Children:
+            - his_fondAn:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =72
+                  Height: =36
+                  Fill: |-
+                    =If(Coalesce(gHistF.An, "") = ThisItem.k, gPal.Actif, gPal.Transparent)
+            - his_lblAn:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.L
+                  X: =0
+                  Y: =0
+                  Width: =72
+                  Height: =33
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: |-
+                    =If(Coalesce(gHistF.An, "") = ThisItem.k, gPal.AccentTexte, gPal.Encre)
+                  PaddingLeft: =0
+                  FontWeight: |-
+                    =If(Coalesce(gHistF.An, "") = ThisItem.k, FontWeight.Semibold, FontWeight.Normal)
+                  Align: =Align.Center
+                  Wrap: =false
+                  PaddingRight: =0
+            - his_rectAn:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =8
+                  Y: =33
+                  Width: =56
+                  Height: =3
+                  Fill: =gPal.Chaud
+                  Visible: |-
+                    =Coalesce(gHistF.An, "") = ThisItem.k
+            - his_btnAn:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =72
+                  Height: =36
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =Set(gHistF, {Rub: gHistF.Rub, Src: gHistF.Src, An: ThisItem.k}); ClearCollect(colHistVue, With({v: Filter(colHist, (IsBlank(gHistF.Rub) || Rubrique = gHistF.Rub) && (IsBlank(gHistF.Src) || Source = gHistF.Src) && (IsBlank(gHistF.An) || An = gHistF.An))}, ForAll(Sequence(CountRows(v)), With({r: Index(v, Value), i: Value}, With({la: RoundUp(LargeurTexte(r.Avant, 11, false) * 1.1, 0) + 6, lb: RoundUp(LargeurTexte(r.Apres, 11, true) * 1.1, 0) + 6}, Patch(r, {N: i, Fin: i = CountRows(v), AvantW: If(la <= 152, la, Min(la, Max(152, 368 - lb))), Av4: CoupeTexte(r.Avant, 9, 362), Ap4: CoupeTexte(r.Apres, 9, 341), Mo4: CoupeTexte(r.Pourquoi, 9, 603)}))))))
+                  AccessibleLabel: |-
+                    =ThisItem.L & If(Coalesce(gHistF.An, "") = ThisItem.k, ", filtre actif", ", filtrer")
+                  TabIndex: =0
+                  BorderThickness: =0
+      - his_lblCompte:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(IsEmpty(colHistVue), "", With({n: CountRows(colHistVue), t: CountRows(colHist)}, If(n = t, t & If(t > 1, " changements", " changement"), n & " sur " & t & " changements") & ", du plus récent au plus ancien"))
+            X: =284
+            Y: =256
+            Width: =400
+            Height: =22
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Live: =Live.Polite
+            Wrap: =false
+      - his_lblIncomplet:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(!(gJourCle = gCleLocal), "Journal MIHA non lu : seules les demandes Heloise V2 sont affichées.", "Heloise V2 non lue : seul le journal MIHA est affiché.")
+            X: =700
+            Y: =256
+            Width: =650
+            Height: =22
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Chaud
+            PaddingLeft: =0
+            Wrap: =false
+            Align: =Align.Right
+            Visible: =(gJourCle = gCleLocal) <> (gHelCle = gCleLocal)
+      - his_lblCol1:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Date"
+            X: =320
+            Y: =280
+            Width: =96
+            Height: =22
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+      - his_lblCol2:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Champ · rubrique · projet"
+            X: =424
+            Y: =280
+            Width: =236
+            Height: =22
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+      - his_lblCol3:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Avant → après · motif ou origine"
+            X: =668
+            Y: =280
+            Width: =388
+            Height: =22
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+      - his_lblCol4:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Par · demande ou lot"
+            X: =1068
+            Y: =280
+            Width: =256
+            Height: =22
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Right
+      - his_galFrise:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: =colHistVue
+            X: =284
+            Y: =302
+            Width: =1066
+            Height: =450
+            TemplateSize: =64
+            TemplatePadding: =0
+            ShowScrollbar: =true
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            Visible: |-
+              =!IsEmpty(colHistVue) && (IsBlank(gCharge) || gFicheCle = gCleLocal)
+            AccessibleLabel: |-
+              ="Historique du local, du plus récent au plus ancien"
+          Children:
+            - his_rectFil:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =19
+                  Y: =0
+                  Width: =2
+                  Height: =If(ThisItem.Fin, 13, 64)
+                  Fill: =gPal.Trait
+            - his_imgPoint:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12'><circle cx='6' cy='6' r='4' fill='" & gPal.HxFond & "' stroke='" & gPal.HxAccentTexte & "' stroke-width='2'/></svg>")
+                  X: =14
+                  Y: =7
+                  Width: =12
+                  Height: =12
+                  ImagePosition: =ImagePosition.Fit
+            - his_lblJour:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Jour
+                  X: =36
+                  Y: =4
+                  Width: =96
+                  Height: =22
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Color: =gPal.Encre
+                  PaddingLeft: =0
+                  FontWeight: =FontWeight.Semibold
+                  Wrap: =false
+                  PaddingRight: =0
+            - his_lblSousL:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =If(IsBlank(ThisItem.Heure), ThisItem.Source, ThisItem.Heure & " · " & ThisItem.Source)
+                  X: =36
+                  Y: =26
+                  Width: =96
+                  Height: =18
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre2
+                  PaddingLeft: =0
+                  Wrap: =false
+                  PaddingRight: =0
+            - his_lblChamp:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Champ
+                  X: =140
+                  Y: =4
+                  Width: =236
+                  Height: =22
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Color: =gPal.Encre
+                  PaddingLeft: =0
+                  FontWeight: =FontWeight.Semibold
+                  Wrap: =false
+                  Tooltip: =ThisItem.Champ
+            - his_lblRubL:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =ThisItem.Rubrique & If(IsBlank(ThisItem.Projet), "", " · projet " & ThisItem.Projet)
+                  X: =140
+                  Y: =26
+                  Width: =236
+                  Height: =18
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre2
+                  PaddingLeft: =0
+                  Wrap: =false
+                  Tooltip: |-
+                    =ThisItem.Rubrique & If(IsBlank(ThisItem.Projet), "", " · projet " & ThisItem.Projet)
+            - his_lblAvant:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Avant
+                  X: =384
+                  Y: =4
+                  Width: =ThisItem.AvantW
+                  Height: =22
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Color: =gPal.Encre2
+                  PaddingLeft: =0
+                  Strikethrough: |-
+                    =ThisItem.Avant <> "vide"
+                  Italic: |-
+                    =ThisItem.Avant = "vide"
+                  Wrap: =false
+                  PaddingRight: =0
+                  Tooltip: |-
+                    ="Avant : " & ThisItem.Avant
+            - his_lblFleche:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="→"
+                  X: =his_lblAvant.X + his_lblAvant.Width + 2
+                  Y: =4
+                  Width: =16
+                  Height: =22
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Color: =gPal.Encre2
+                  PaddingLeft: =0
+                  Align: =Align.Center
+            - his_lblApres:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Apres
+                  X: =his_lblFleche.X + 18
+                  Y: =4
+                  Width: =772 - his_lblFleche.X - 18
+                  Height: =22
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Color: =gPal.Encre
+                  PaddingLeft: =0
+                  FontWeight: =FontWeight.Semibold
+                  Italic: |-
+                    =ThisItem.Apres = "vide"
+                  Wrap: =false
+                  PaddingRight: =0
+                  Tooltip: |-
+                    ="Après : " & ThisItem.Apres
+            - his_lblPourquoi:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Pourquoi
+                  X: =384
+                  Y: =26
+                  Width: =388
+                  Height: =34
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre2
+                  PaddingLeft: =0
+                  Italic: =true
+                  Wrap: =true
+                  VerticalAlign: =VerticalAlign.Top
+                  PaddingTop: =0
+                  Tooltip: =ThisItem.Pourquoi
+            - his_lblQui:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Qui
+                  X: =784
+                  Y: =4
+                  Width: =256
+                  Height: =22
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Color: =gPal.Encre
+                  PaddingLeft: =0
+                  Align: =Align.Right
+                  Wrap: =false
+                  Tooltip: =ThisItem.Qui
+            - his_lblRef:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Ref
+                  X: =784
+                  Y: =26
+                  Width: =256
+                  Height: =18
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre2
+                  PaddingLeft: =0
+                  Align: =Align.Right
+                  Wrap: =false
+                  Tooltip: =ThisItem.Ref
+      - his_lblVideT:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(!(IsBlank(gCharge) || gFicheCle = gCleLocal), "Lecture de l'historique…", (!(gJourCle = gCleLocal) && !(gHelCle = gCleLocal)), "Historique non lu", (!(gJourCle = gCleLocal && gHelCle = gCleLocal) && IsEmpty(colHist)), "Aucun changement trouvé, lecture incomplète", IsEmpty(colHist), "Aucun changement enregistré pour ce local", "Aucun changement ne correspond aux filtres")
+            X: =284
+            Y: =350
+            Width: =1066
+            Height: =32
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =15
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            Visible: |-
+              =IsEmpty(colHistVue) || !(IsBlank(gCharge) || gFicheCle = gCleLocal)
+            Live: =Live.Polite
+      - his_lblVideTexte:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(!(IsBlank(gCharge) || gFicheCle = gCleLocal), "", (!(gJourCle = gCleLocal) && !(gHelCle = gCleLocal)), "Le journal MIHA et les demandes Heloise V2 n'ont pas pu être lus. Revenez à la fiche du local : elle sera relue.", (!(gJourCle = gCleLocal && gHelCle = gCleLocal) && IsEmpty(colHist)), "Une des deux sources n'a pas pu être lue (voir ci-dessus). Revenez à la fiche du local : elle sera relue.", IsEmpty(colHist), "Ni le journal MIHA ni les demandes Heloise V2 ne citent le local " & gCleLocal & ".", "Les filtres choisis (" & If(!(!IsBlank(gHistF.Rub) || !IsBlank(gHistF.Src) || !IsBlank(gHistF.An)), "sans filtre", "filtres : " & Concat(Filter(Table({x: If(IsBlank(gHistF.Rub), "", "rubrique " & gHistF.Rub)}, {x: If(IsBlank(gHistF.Src), "", "source " & gHistF.Src)}, {x: If(IsBlank(gHistF.An), "", "année " & gHistF.An)}), !IsBlank(x)), x, ", ")) & ") ne retiennent aucune ligne.")
+            X: =417
+            Y: =386
+            Width: =800
+            Height: =50
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Align: =Align.Center
+            VerticalAlign: =VerticalAlign.Top
+            Visible: |-
+              =IsEmpty(colHistVue) || !(IsBlank(gCharge) || gFicheCle = gCleLocal)
+      - his_lblRetirer:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Retirer les filtres"
+            X: =717
+            Y: =440
+            Width: =200
+            Height: =32
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            Underline: =true
+            Align: =Align.Center
+            TabIndex: =0
+            OnSelect: |-
+              =Set(gHistF, {Rub: "", Src: "", An: ""}); ClearCollect(colHistVue, With({v: Filter(colHist, (IsBlank(gHistF.Rub) || Rubrique = gHistF.Rub) && (IsBlank(gHistF.Src) || Source = gHistF.Src) && (IsBlank(gHistF.An) || An = gHistF.An))}, ForAll(Sequence(CountRows(v)), With({r: Index(v, Value), i: Value}, With({la: RoundUp(LargeurTexte(r.Avant, 11, false) * 1.1, 0) + 6, lb: RoundUp(LargeurTexte(r.Apres, 11, true) * 1.1, 0) + 6}, Patch(r, {N: i, Fin: i = CountRows(v), AvantW: If(la <= 152, la, Min(la, Max(152, 368 - lb))), Av4: CoupeTexte(r.Avant, 9, 362), Ap4: CoupeTexte(r.Apres, 9, 341), Mo4: CoupeTexte(r.Pourquoi, 9, 603)}))))))
+            Visible: |-
+              =IsEmpty(colHistVue) && !IsEmpty(colHist) && (IsBlank(gCharge) || gFicheCle = gCleLocal)
+      - his_rectMsg:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1366 - 32 - 520
+            Y: =128
+            Width: =520
+            Height: =56
+            Fill: =gPal.Surface
+            BorderColor: =gPal.TraitFort
+            BorderThickness: =1
+            Visible: =!IsBlank(gMsg)
+      - his_lblMsg:
+          Control: Label@2.5.1
+          Properties:
+            Text: =gMsg
+            X: =1366 - 32 - 506
+            Y: =134
+            Width: =420
+            Height: =44
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Visible: =!IsBlank(gMsg)
+            Live: =Live.Polite
+            VerticalAlign: =VerticalAlign.Middle
+      - his_lblMsgFermer:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Fermer"
+            X: =1366 - 32 - 74
+            Y: =134
+            Width: =60
+            Height: =44
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            Visible: =!IsBlank(gMsg)
+            Underline: =true
+            OnSelect: |-
+              =Set(gMsg, "")
+            TabIndex: =0
+            Align: =Align.Right
+      - his_rectEntete:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =0
+            Width: =1366
+            Height: =56
+            Fill: =gPal.Marque
+      - his_imgSigle:
+          Control: Image@2.2.3
+          Properties:
+            Image: =SigleImg
+            X: =20
+            Y: =16
+            Width: =30
+            Height: =24
+            ImagePosition: =ImagePosition.Fit
+            DisplayMode: =DisplayMode.View
+      - his_lblApp:
+          Control: Label@2.5.1
+          Properties:
+            Text: =Appli.Nom
+            X: =58
+            Y: =0
+            Width: =66
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =15
+            Color: =gPal.Blanc
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+      - his_rectMarqueSep:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =132
+            Y: =16
+            Width: =1
+            Height: =24
+            Fill: =RGBA(255, 255, 255, 0.25)
+      - his_imgMetier:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoMetier(gNav.Metier, LookUp(MenuMetiers, Cle = gNav.Metier).Ico, "#FFFFFF", gPal.HxChaudSurMarque)
+            X: =146
+            Y: =14
+            Width: =28
+            Height: =28
+            ImagePosition: =ImagePosition.Fit
+            AccessibleLabel: |-
+              =""
+            DisplayMode: =DisplayMode.View
+      - his_lblFil0:
+          Control: Label@2.5.1
+          Properties:
+            Text: =LookUp(MenuMetiers, Cle = gNav.Metier).Titre
+            X: =184
+            Y: =0
+            Width: =Min(280, LargeurTexte(LookUp(MenuMetiers, Cle = gNav.Metier).Titre, 11, false) + 8)
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.SurMarque
+            PaddingLeft: =0
+            Wrap: =false
+            PaddingRight: =0
+      - his_btnMarque:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =8
+            Y: =8
+            Width: =118
+            Height: =40
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            OnSelect: =Navigate(Scr_Garde, ScreenTransition.Fade)
+            AccessibleLabel: |-
+              =Appli.Nom & ", page de garde"
+            TabIndex: =0
+            BorderThickness: =0
+      - his_imgCote1:
+          Control: Image@2.2.3
+          Properties:
+            Image: =CoteImg
+            X: =his_lblFil0.X + his_lblFil0.Width + 2
+            Y: =23
+            Width: =22
+            Height: =10
+            ImagePosition: =ImagePosition.Fit
+            DisplayMode: =DisplayMode.View
+      - his_btnFil0:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =his_lblFil0.X - 4
+            Y: =10
+            Width: =his_lblFil0.Width + 8
+            Height: =36
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            OnSelect: =Navigate(Scr_Pole, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="Revenir à : " & LookUp(MenuMetiers, Cle = gNav.Metier).Titre
+            TabIndex: =0
+            BorderThickness: =0
+      - his_lblFil1:
+          Control: Label@2.5.1
+          Properties:
+            Text: =LookUp(colPoles, Title = gNav.Pole, Description)
+            X: =his_imgCote1.X + 30
+            Y: =0
+            Width: =Min(280, LargeurTexte(LookUp(colPoles, Title = gNav.Pole, Description), 11, false) + 8)
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.SurMarque
+            PaddingLeft: =0
+            Wrap: =false
+            PaddingRight: =0
+      - his_imgCote2:
+          Control: Image@2.2.3
+          Properties:
+            Image: =CoteImg
+            X: =his_lblFil1.X + his_lblFil1.Width + 2
+            Y: =23
+            Width: =22
+            Height: =10
+            ImagePosition: =ImagePosition.Fit
+            DisplayMode: =DisplayMode.View
+      - his_btnFil1:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =his_lblFil1.X - 4
+            Y: =10
+            Width: =his_lblFil1.Width + 8
+            Height: =36
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            OnSelect: =Navigate(Scr_Site, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="Revenir à : " & LookUp(colPoles, Title = gNav.Pole, Description)
+            TabIndex: =0
+            BorderThickness: =0
+      - his_lblFil2:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =NomCourt(LookUp(colSites, ID = gNav.SiteId, 'nom complèt'))
+            X: =his_imgCote2.X + 30
+            Y: =0
+            Width: |-
+              =Min(280, LargeurTexte(NomCourt(LookUp(colSites, ID = gNav.SiteId, 'nom complèt')), 11, false) + 8)
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.SurMarque
+            PaddingLeft: =0
+            Wrap: =false
+            PaddingRight: =0
+      - his_imgCote3:
+          Control: Image@2.2.3
+          Properties:
+            Image: =CoteImg
+            X: =his_lblFil2.X + his_lblFil2.Width + 2
+            Y: =23
+            Width: =22
+            Height: =10
+            ImagePosition: =ImagePosition.Fit
+            DisplayMode: =DisplayMode.View
+      - his_btnFil2:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =his_lblFil2.X - 4
+            Y: =10
+            Width: =his_lblFil2.Width + 8
+            Height: =36
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            OnSelect: =Navigate(Scr_Coupe, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="Revenir à : " & NomCourt(LookUp(colSites, ID = gNav.SiteId, 'nom complèt'))
+            TabIndex: =0
+            BorderThickness: =0
+      - his_lblFil3:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Bloc " & gNav.Bloc & " · " & gNav.Etage
+            X: =his_imgCote3.X + 30
+            Y: =0
+            Width: |-
+              =Min(280, LargeurTexte("Bloc " & gNav.Bloc & " · " & gNav.Etage, 11, false) + 8)
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.SurMarque
+            PaddingLeft: =0
+            Wrap: =false
+            PaddingRight: =0
+      - his_imgCote4:
+          Control: Image@2.2.3
+          Properties:
+            Image: =CoteImg
+            X: =his_lblFil3.X + his_lblFil3.Width + 2
+            Y: =23
+            Width: =22
+            Height: =10
+            ImagePosition: =ImagePosition.Fit
+            DisplayMode: =DisplayMode.View
+      - his_btnFil3:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =his_lblFil3.X - 4
+            Y: =10
+            Width: =his_lblFil3.Width + 8
+            Height: =36
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            OnSelect: =Navigate(Scr_Etage, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="Revenir à : " & "Bloc " & gNav.Bloc & " · " & gNav.Etage
+            TabIndex: =0
+            BorderThickness: =0
+      - his_lblFil4:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Local " & gNav.Local
+            X: =his_imgCote4.X + 30
+            Y: =0
+            Width: |-
+              =Min(280, LargeurTexte("Local " & gNav.Local, 11, false) + 8)
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.SurMarque
+            PaddingLeft: =0
+            Wrap: =false
+            PaddingRight: =0
+      - his_imgCote5:
+          Control: Image@2.2.3
+          Properties:
+            Image: =CoteImg
+            X: =his_lblFil4.X + his_lblFil4.Width + 2
+            Y: =23
+            Width: =22
+            Height: =10
+            ImagePosition: =ImagePosition.Fit
+            DisplayMode: =DisplayMode.View
+      - his_btnFil4:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =his_lblFil4.X - 4
+            Y: =10
+            Width: =his_lblFil4.Width + 8
+            Height: =36
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            OnSelect: =Navigate(Scr_Local, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="Revenir à : " & "Local " & gNav.Local
+            TabIndex: =0
+            BorderThickness: =0
+      - his_lblFil5:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Historique"
+            X: =his_imgCote5.X + 30
+            Y: =0
+            Width: |-
+              =Min(280, LargeurTexte("Historique", 11, true) + 8)
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Blanc
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Wrap: =false
+            PaddingRight: =0
+      - his_txtAller:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            X: =918
+            Y: =10
+            Width: =300
+            Height: =36
+            Default: |-
+              =""
+            HintText: |-
+              ="Aller à : A +1, CHN reva, CHJ/A/N00/013"
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Fill: =gPal.Champ
+            Color: =gPal.ChampTexte
+            BorderColor: =gPal.Champ
+            BorderThickness: =0
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            PaddingLeft: =36
+            AccessibleLabel: |-
+              ="Aller à un site, un étage ou un local, ou chercher un service ou un nom de local. Exemples : A +1, A/01/12, CHN reva, CHJ/A/N00/013"
+            OnChange: |-
+              =Set(gCharge, "Recherche dans l'index…"); If(IsBlank(Trim(Self.Text)), false, With({c: Cible(Self.Text, gNav)}, If(!c.Ok, With({k: RechCle(Self.Text, gNav)}, If(Len(k.Q) < 2, Set(gMsg, c.Msg), If(!IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = k.SiteR)), IfError(With({ks: k.SiteR}, Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 1)); Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 2)); Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 3))); Collect(colIdxLus, {Value: k.SiteR}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); If(IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = "*")), IfError(ClearCollect(colIdxServ, Filter('MIHA - Index de recherche', Nature = "Service")); Collect(colIdxLus, {Value: "*"}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); Set(gRech, k); ClearCollect(colRech, FirstN(Sort(With({w: Filter(Split(k.Q, " "), !IsBlank(Value))}, Filter(If(IsBlank(k.SiteR), colIdxServ, Filter(colIdx, Site = k.SiteR)), CountRows(Filter(w, !(Value in SansAccent(Valeur)))) = 0)), If(Nature = "Service", 0, 1000000) - N), 40)); If(IsEmpty(colRech), Set(gMsg, "Rien trouvé pour « " & k.Q & " »" & If(IsBlank(k.SiteR), " dans les services. Pour chercher aussi dans les noms de locaux, commencez par le site : CHN chambre.", " à " & k.SiteR & ". Essayez un autre mot, ou A +1, CHJ/A/N00/013.") & If(!IsBlank(k.SiteR) && (CountIf(colIdx, Site = k.SiteR && Lot = 1) >= ProjLimiteLignes || CountIf(colIdx, Site = k.SiteR && Lot = 2) >= ProjLimiteLignes || CountIf(colIdx, Site = k.SiteR && Lot = 3) >= ProjLimiteLignes), " Index de " & k.SiteR & " lu en partie (2 000 lignes par lot) : des noms de locaux peuvent manquer.", "")), Set(gMsg, Trim(If(!IsBlank(k.SiteR) && (CountIf(colIdx, Site = k.SiteR && Lot = 1) >= ProjLimiteLignes || CountIf(colIdx, Site = k.SiteR && Lot = 2) >= ProjLimiteLignes || CountIf(colIdx, Site = k.SiteR && Lot = 3) >= ProjLimiteLignes), " Index de " & k.SiteR & " lu en partie (2 000 lignes par lot) : des noms de locaux peuvent manquer.", "")))))), Clear(colRech); Set(gNav, Patch(gNav, {Pole: c.Pole, Site: c.Site, SiteId: c.SiteId, Bloc: c.Bloc, Etage: c.Etage, Local: c.Local})); Set(gMsg, ""); Reset(his_txtAller); If(IsBlank(c.Bloc) || gNav.Metier <> "locaux", Navigate(Scr_Coupe, ScreenTransition.None), IsBlank(c.Local), Navigate(Scr_Etage, ScreenTransition.None), Navigate(Scr_Local, ScreenTransition.None))))); Set(gCharge, "")
+      - his_imgLoupe:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoSvg("recherche", gPal.HxDiscret, false)
+            X: =928
+            Y: =19
+            Width: =18
+            Height: =18
+            ImagePosition: =ImagePosition.Fit
+      - his_fondTheme:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1230
+            Y: =8
+            Width: =128
+            Height: =40
+            Fill: =gPal.Transparent
+            BorderColor: =RGBA(255, 255, 255, 0.35)
+            BorderThickness: =1
+      - his_imgTheme:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoSvg(If(gSombre, "soleil", "theme"), "#FFFFFF", false)
+            X: =1242
+            Y: =19
+            Width: =18
+            Height: =18
+            ImagePosition: =ImagePosition.Fit
+            DisplayMode: =DisplayMode.View
+      - his_lblTheme:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(gSombre, "Thème clair", "Vert sombre")
+            X: =1268
+            Y: =8
+            Width: =86
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Blanc
+            PaddingLeft: =0
+      - his_btnTheme:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1230
+            Y: =8
+            Width: =128
+            Height: =40
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gSombre, !gSombre); Set(gPal, If(gSombre, PalSombre, PalClair))
+            AccessibleLabel: |-
+              =If(gSombre, "Thème vert sombre actif. Passer au thème clair", "Thème clair actif. Passer au thème vert sombre")
+            TabIndex: =0
+            BorderThickness: =0
+      - his_rectIndice:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =918
+            Y: =52
+            Width: =300
+            Height: =34
+            Fill: =gPal.Surface
+            BorderColor: =gPal.TraitFort
+            BorderThickness: =1
+            Visible: |-
+              =!IsBlank(Trim(his_txtAller.Text)) && IsEmpty(colRech)
+      - his_lblIndice:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =With({c: Cible(his_txtAller.Text, gNav), k: RechCle(his_txtAller.Text, gNav)}, If(c.Ok, "Entrée : " & NomCourt(LookUp(colSites, ID = c.SiteId, 'nom complèt')) & If(IsBlank(c.Bloc), ", coupe du site", " · Bloc " & c.Bloc & " · " & c.Etage & If(IsBlank(c.Local), "", " · local " & c.Local)), Len(k.Q) >= 2, "Entrée : chercher « " & k.Q & " » " & If(IsBlank(k.SiteR), "dans les services de tous les sites", "à " & k.SiteR & ", services et noms de locaux"), c.Msg))
+            X: =930
+            Y: =52
+            Width: =284
+            Height: =34
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =If(Cible(his_txtAller.Text, gNav).Ok || Len(RechCle(his_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.Chaud)
+            PaddingLeft: =0
+            Visible: |-
+              =!IsBlank(Trim(his_txtAller.Text)) && IsEmpty(colRech)
+            Live: =Live.Polite
+      - his_rectRes:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =838
+            Y: =52
+            Width: =520
+            Height: =Min(8, CountRows(colRech)) * 46 + 44
+            Fill: =gPal.Surface
+            BorderColor: =gPal.TraitFort
+            BorderThickness: =1
+            Visible: =!IsEmpty(colRech)
+      - his_lblResTitre:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =CountRows(colRech) & If(CountRows(colRech) >= 40, " premiers", "") & If(CountRows(colRech) > 1, " résultats", " résultat") & " pour « " & gRech.Q & " »" & If(IsBlank(gRech.SiteR), " · services de tous les sites", " · " & gRech.SiteR)
+            X: =854
+            Y: =52
+            Width: =410
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Visible: =!IsEmpty(colRech)
+            Wrap: =false
+            Live: =Live.Polite
+      - his_lblResFermer:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Fermer"
+            X: =1272
+            Y: =52
+            Width: =70
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            Underline: =true
+            Align: =Align.Right
+            Visible: =!IsEmpty(colRech)
+            OnSelect: =Clear(colRech)
+            TabIndex: =0
+      - his_galRes:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: =colRech
+            X: =838
+            Y: =94
+            Width: =520
+            Height: =Min(8, CountRows(colRech)) * 46
+            TemplateSize: =46
+            TemplatePadding: =0
+            ShowScrollbar: =true
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            Visible: =!IsEmpty(colRech)
+            AccessibleLabel: |-
+              ="Résultats de la recherche"
+          Children:
+            - his_rectResSep:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =12
+                  Y: =0
+                  Width: =Parent.TemplateWidth - 24
+                  Height: =1
+                  Fill: =gPal.Trait
+            - his_lblResV:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Valeur
+                  X: =16
+                  Y: =4
+                  Width: =Parent.TemplateWidth - 140
+                  Height: =22
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =12
+                  Color: =gPal.Encre
+                  PaddingLeft: =0
+                  FontWeight: =FontWeight.Semibold
+                  Wrap: =false
+            - his_lblResT:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =If(ThisItem.Nature = "Service", "Service", "Nom de local")
+                  X: =Parent.TemplateWidth - 120
+                  Y: =4
+                  Width: =104
+                  Height: =22
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: |-
+                    =If(ThisItem.Nature = "Service", gPal.AccentTexte, gPal.Encre2)
+                  PaddingLeft: =0
+                  Align: =Align.Right
+            - his_lblResL:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =ThisItem.Site & " · Bloc " & ThisItem.Bloc & " · " & ThisItem.Etage & " (" & EtageHumain(ThisItem.Etage) & ") · " & ThisItem.N & If(ThisItem.N > 1, " locaux", " local") & If(Coalesce(ThisItem.M2, 0) > 0, " · " & NbFr(Round(ThisItem.M2, 0)) & " m²", "")
+                  X: =16
+                  Y: =24
+                  Width: =Parent.TemplateWidth - 32
+                  Height: =20
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre2
+                  PaddingLeft: =0
+                  Wrap: =false
+            - his_btnRes:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =Parent.TemplateWidth
+                  Height: =46
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =With({r: ThisItem, sx: LookUp(colSites, Nom = ThisItem.Site && Statut.Value = "Actif")}, Set(gNav, Patch(gNav, {Metier: "locaux", Pole: sx.Pôle.Value, Site: r.Site, SiteId: sx.ID, Bloc: r.Bloc, Etage: r.Etage, Local: ""})); Set(gFiltre, {Nature: r.Nature, Valeur: r.Valeur}); Set(gMsg, ""); Clear(colRech); Reset(his_txtAller); Navigate(Scr_Etage, ScreenTransition.None))
+                  AccessibleLabel: |-
+                    =ThisItem.Valeur & ", " & If(ThisItem.Nature = "Service", "service", "nom de local") & ", " & ThisItem.Site & " bloc " & ThisItem.Bloc & " " & EtageHumain(ThisItem.Etage) & ", " & ThisItem.N & If(ThisItem.N > 1, " locaux", " local") & ". Ouvrir l'étage filtré"
+                  TabIndex: =0
+                  BorderThickness: =0
+      - his_rectRailFond:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =56
+            Width: =56
+            Height: =712
+            Fill: =gPal.Surface
+      - his_rectRailBord:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =55
+            Y: =56
+            Width: =1
+            Height: =712
+            Fill: =gPal.Trait
+      - his_imgRail:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoSvg("menu", gPal.HxEncre2, false)
+            X: =17
+            Y: =77
+            Width: =22
+            Height: =22
+            ImagePosition: =ImagePosition.Fit
+      - his_rectRailSep1:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =14
+            Y: =116
+            Width: =28
+            Height: =1
+            Fill: =gPal.Trait
+      - his_btnRail:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =64
+            Width: =56
+            Height: =48
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: =Set(gRail, true)
+            AccessibleLabel: |-
+              ="Ouvrir le menu"
+            TabIndex: =0
+            Tooltip: |-
+              ="Ouvrir le menu"
+            BorderThickness: =0
+      - his_galRail:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: =Sort(MenuMetiers, Ordre)
+            X: =0
+            Y: =120
+            Width: =56
+            Height: =384
+            TemplateSize: =48
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            AccessibleLabel: |-
+              ="Menu des métiers"
+          Children:
+            - his_rectRailSepG:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =12
+                  Y: =0
+                  Width: =32
+                  Height: =1
+                  Fill: =gPal.Trait
+                  Visible: =ThisItem.Ordre = 7
+            - his_fondRailM:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =56
+                  Height: =48
+                  Fill: =If(ThisItem.Cle = gNav.Metier, gPal.Actif, gPal.Transparent)
+            - his_rectRailBarreM:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =3
+                  Height: =48
+                  Fill: =If(ThisItem.Cle = gNav.Metier, gPal.AccentTexte, gPal.Transparent)
+            - his_imgRailM:
+                Control: Image@2.2.3
+                Properties:
+                  Image: =IcoMetier(ThisItem.Cle, ThisItem.Ico, If(ThisItem.Cle = gNav.Metier, gPal.HxAccentTexte, gPal.HxEncre2), gPal.HxChaud)
+                  X: =17
+                  Y: =13
+                  Width: =22
+                  Height: =22
+                  ImagePosition: =ImagePosition.Fit
+            - his_btnRailM:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =56
+                  Height: =48
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =Set(gRail, false); If(ThisItem.Cle = "projets", Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None), ThisItem.Cle = gNav.Metier, false, !ThisItem.Site, Set(gMsg, ThisItem.Titre & " s'ouvrira directement, sans choix de pôle ni de site. En préparation."), IsBlank(gNav.Site), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})))
+                  AccessibleLabel: |-
+                    =ThisItem.Titre & If(ThisItem.Cle = gNav.Metier, ", métier actuel", If(ThisItem.Pret, "", ", en préparation"))
+                  TabIndex: =0
+                  Tooltip: =ThisItem.Titre
+                  BorderThickness: =0
+      - his_fondRailVoile:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =232
+            Y: =56
+            Width: =1134
+            Height: =712
+            Fill: =gPal.Scrim
+            Visible: =gRail
+      - his_rectRailPanneau:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =56
+            Width: =232
+            Height: =712
+            Fill: =gPal.Surface
+            Visible: =gRail
+      - his_rectRailPanneauBord:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =231
+            Y: =56
+            Width: =1
+            Height: =712
+            Fill: =gPal.TraitFort
+            Visible: =gRail
+      - his_rectRailVoile:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =232
+            Y: =56
+            Width: =1134
+            Height: =712
+            Fill: =gPal.Transparent
+            Visible: =gRail
+            OnSelect: =Set(gRail, false)
+            TabIndex: =-1
+            AccessibleLabel: |-
+              ="Fermer le menu"
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            BorderThickness: =0
+      - his_imgRailFermer:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoSvg("reduire", gPal.HxEncre2, false)
+            X: =17
+            Y: =77
+            Width: =22
+            Height: =22
+            ImagePosition: =ImagePosition.Fit
+            Visible: =gRail
+      - his_lblRailFermer:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Réduire le menu"
+            X: =53
+            Y: =64
+            Width: =170
+            Height: =48
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Visible: =gRail
+      - his_rectRailSep2:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =14
+            Y: =116
+            Width: =204
+            Height: =1
+            Fill: =gPal.Trait
+            Visible: =gRail
+      - his_btnRailFermer:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =64
+            Width: =232
+            Height: =48
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: =Set(gRail, false)
+            AccessibleLabel: |-
+              ="Réduire le menu"
+            TabIndex: =0
+            Visible: =gRail
+            BorderThickness: =0
+      - his_galRailOuvert:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: =Sort(MenuMetiers, Ordre)
+            X: =0
+            Y: =120
+            Width: =232
+            Height: =384
+            TemplateSize: =48
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            AccessibleLabel: |-
+              ="Menu des métiers"
+            Visible: =gRail
+          Children:
+            - his_rectRailSepO:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =14
+                  Y: =0
+                  Width: =204
+                  Height: =1
+                  Fill: =gPal.Trait
+                  Visible: =ThisItem.Ordre = 7
+            - his_fondRailO:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =232
+                  Height: =48
+                  Fill: =If(ThisItem.Cle = gNav.Metier, gPal.Actif, gPal.Transparent)
+            - his_rectRailBarreO:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =3
+                  Height: =48
+                  Fill: =If(ThisItem.Cle = gNav.Metier, gPal.AccentTexte, gPal.Transparent)
+            - his_imgRailO:
+                Control: Image@2.2.3
+                Properties:
+                  Image: =IcoMetier(ThisItem.Cle, ThisItem.Ico, If(ThisItem.Cle = gNav.Metier, gPal.HxAccentTexte, gPal.HxEncre2), gPal.HxChaud)
+                  X: =17
+                  Y: =13
+                  Width: =22
+                  Height: =22
+                  ImagePosition: =ImagePosition.Fit
+            - his_lblRailO:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Titre
+                  X: =53
+                  Y: =0
+                  Width: =150
+                  Height: =48
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Color: =If(ThisItem.Cle = gNav.Metier, gPal.Encre, gPal.Encre)
+                  PaddingLeft: =0
+                  FontWeight: =If(ThisItem.Cle = gNav.Metier, FontWeight.Semibold, FontWeight.Normal)
+                  Wrap: =false
+            - his_rectRailPrep:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =208
+                  Y: =21
+                  Width: =6
+                  Height: =6
+                  Fill: =gPal.Chaud
+                  Visible: =!ThisItem.Pret
+            - his_btnRailO:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =232
+                  Height: =48
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =Set(gRail, false); If(ThisItem.Cle = "projets", Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None), ThisItem.Cle = gNav.Metier, false, !ThisItem.Site, Set(gMsg, ThisItem.Titre & " s'ouvrira directement, sans choix de pôle ni de site. En préparation."), IsBlank(gNav.Site), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})))
+                  AccessibleLabel: |-
+                    =ThisItem.Titre & If(ThisItem.Cle = gNav.Metier, ", métier actuel", If(ThisItem.Pret, "", ", en préparation"))
+                  TabIndex: =0
+                  BorderThickness: =0
+      - his_imgCharge:
+          Control: Image@2.2.3
+          Properties:
+            Image: =ChargeSvg(gCharge, gPal.HxFond, gPal.HxSurface, gPal.HxLigne, gPal.HxAccentTexte, gPal.HxChaud, gPal.HxEncre, gPal.HxEncre2)
+            X: =0
+            Y: =0
+            Width: =1366
+            Height: =768
+            ImagePosition: =ImagePosition.Fill
+            Visible: =!IsBlank(gCharge)
+            OnSelect: =false
+            AccessibleLabel: |-
+              =gCharge & ", merci de patienter"
+      - his_tmrCharge:
+          Control: Timer@2.1.0
+          Properties:
+            Duration: =60000
+            Start: =!IsBlank(gCharge)
+            AutoStart: =false
+            Repeat: =false
+            OnTimerEnd: |-
+              =Set(gCharge, "")
+            Visible: =false
+            X: =0
+            Y: =0
+            Width: =1
+            Height: =1
