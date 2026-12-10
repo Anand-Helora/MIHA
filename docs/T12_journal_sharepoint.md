@@ -130,3 +130,10 @@ Retour arrière : supprimer les 13 colonnes MIHA_* de la liste BU (aucune autre 
 - 03 h 33 : second essai d'encodage sur TEST (281) : Dates du projet Début 01/01/2027, Fin 31/12/2026 (fin avant début,
   acceptée à tort : défaut relevé, corrigé au tour T22). Écrit : « Liste des projets » 281 (D_x00e9_but, Fin) et
   « Journal des modifications des projets » ID 5 et 6 (ProjetId 281). À mettre à la corbeille en fin d'essais.
+- 06 h 46 : troisième essai après collage T22 (aperçu Studio) sur TEST (281) : Estimation revue 1 234,56 → 2 000,50, nature
+  « Révision de montant ». Écrit : « Liste des projets » 281 (EstimationRevueTVAC) et journal ID 7 (ProjetId 281).
+
+## 10/12/2026 06 h 48 — clôture des essais de nuit (T22)
+- Mis à la **corbeille** (recycle, récupérable depuis la corbeille du site) : « Journal des modifications des projets »
+  ID 3, 4, 5, 6, 7 et « Liste des projets » ID 281 (TEST). Vérifié : plus aucune ligne de journal pour ProjetId 281.
+  Retour arrière : restaurer ces 6 éléments depuis la corbeille du site masterplan.

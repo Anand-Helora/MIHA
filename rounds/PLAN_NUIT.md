@@ -117,3 +117,9 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
   Journal SP vérifié par REST : lignes 3 à 6 pour ProjetId 281. Second essai TEST consigné dans T12_journal.
   T23 tour 3 : équipe A (calcul) livrée, essai OK ; gLoc renommé gLocNav (gLoc déjà pris dans v10) ; 71 définitions Loc*.
 - 04 h 22 : sauvegarde horaire Studio (Ctrl+S ; aucun changement depuis 03 h 25).
+- 06 h 00 : T22 TR2 livrés (A, B) ; T23 tour 4 livré (A, B, C, avis M1/M2 tour 4) : essai_t23 --autotest OK.
+- 06 h 05 : T22 TR3 livrés ; figé dans rounds/T21/F (A 06 h 02, B 06 h 04) ; v10 régénéré : 5 écrans Projets + App.Formulas
+  changés (Scr_ProjParam inchangé) ; verif_studio OK. Transfert vers le navigateur par différences de lignes (outil
+  tools/patch_ops.py) : 6 textes vérifiés par SHA-256 dans la page. Collage Studio en cours.
+- 06 h 41 : collage Studio fait : App.Formulas (barre de formule), puis Scr_ProjMaj, Scr_Projets, Scr_ProjPlanning,
+  Scr_ProjAtlas, Scr_ProjFile supprimés et recollés. Enregistré (Ctrl+S). Contrôles à suivre (vérificateur, aperçu).
