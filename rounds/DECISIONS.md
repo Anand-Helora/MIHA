@@ -82,7 +82,8 @@ Source : `rounds/T11/BRIEF_MIHA.md` (copie du brief d'Anand).
    (oui) ; tailles de texte minimum 11 : plus tard.
 
 ## K. Réponses d'Anand au questionnaire (10 décembre 2026, 09 h 45)
-1. Constantinople, 382 fiches (ID 59007 à 59388) : les 0 en personnes, lits et fauteuils sont **gardés** dans HEL-ISE (pas de vidage).
+1. Constantinople, 382 fiches (ID 59007 à 59388) : personnes, lits et fauteuils **vidés dans HEL-ISE** (Anand, 09 h 47 : « oui vide dans Hel-ise » ;
+   fait 09 h 48 - 09 h 50, journal T12). La première réponse « garder les 0 » est remplacée.
 2. Un 0 encodé (personnes, lits, fauteuils) **ne compte pas comme une réponse** : 0 = non renseigné dans le calcul du remplissage.
 3. Après le calcul de la nuit du 10 au 11/12, le constat de Constantinople **reste** dans « Données à vérifier », comme trace.
 4. Origine des « Non / Non / 30 » de l'import du 09/12 : information pas encore connue ; Anand : « tout doit être vide ».

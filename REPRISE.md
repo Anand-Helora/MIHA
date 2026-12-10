@@ -16,7 +16,7 @@
 ## 2. Règles d'Anand toujours en vigueur
 - Tout en français, sans emoji, sans remplissage ; **rien d'inventé** (chiffres réels ou « non renseigné ») ; jamais « 0 » pour un
   vide ; couverture n/N ; « Lot » jamais affiché.
-- **Aucune écriture dans HEL-ISE** sans demande explicite d'Anand (seule exception faite : vidage des 382 fiches CON, 10/12 08 h 40).
+- **Aucune écriture dans HEL-ISE** sans demande explicite d'Anand (exceptions faites : vidages des 382 fiches CON, 10/12 08 h 40 et 09 h 50).
 - **Ne rien modifier dans les fichiers Excel.** La **V2 reste intacte.** On ne change ni le graphisme ni le rendu sauf demande.
 - SharePoint : minimal, réversible, consigné dans `docs/T12_journal_sharepoint.md` (avec retour arrière). Essais d'écriture
   seulement sur des éléments de test, remis en état et consignés.
@@ -47,7 +47,7 @@
 - Enregistrer (Ctrl+S) au moins une fois par heure ; publier seulement à la fin d'une étape, sur décision.
 
 ## 5. Questions ouvertes pour Anand
-1. Ces 382 fiches de Constantinople (ID 59007 à 59388) ont aussi 0 en personnes, lits et fauteuils : les vider aussi ?
+1. (Tranché 09 h 47 : personnes, lits et fauteuils des 382 fiches de Constantinople vidés dans HEL-ISE, journal T12.) Voir DECISIONS K.
 2. Après le calcul de la nuit du 10 au 11/12, garder ou retirer le constat de Constantinople dans « Données à vérifier » ?
 3. m² et nombre de locaux par service calculés par le flux de nuit ?
 4. Export Excel des listes de locaux, historique quotidien, contrôle du flux et bouton « Recalculer », qui corrige une fiche.

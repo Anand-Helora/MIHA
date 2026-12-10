@@ -148,3 +148,15 @@ Retour arrière : supprimer les 13 colonnes MIHA_* de la liste BU (aucune autre 
 - Effet sur le tableau de bord : les totaux de la liste BU ne changent qu'au calcul de la nuit suivante (flux d'Anand).
 - Fait : ID 59007 (essai, relu) puis 59008 à 59388 (validateUpdateListItem, 381 statuts 200, aucune exception).
   Relecture des 382 : aucune des trois valeurs restante ; toujours « Existe = Oui », BU CON/… ; rien d'autre touché.
+
+## 10/12/2026 09 h 48 - 09 h 50 — HEL-ISE : vidage des personnes, lits et fauteuils sur les 382 fiches de Constantinople (demande d'Anand)
+- Demande d'Anand (10/12, 09 h 45-09 h 47, questionnaire) : « 0 = non renseigné » ; « tout doit être vide » ; confirmé « oui vide dans Hel-ise ».
+- Fiches : ID 59007 à 59388 (382, Title CON/…). Champs vidés : Nombre de personnes? (Nombredepersonnes_x003f_), NbLit, NbFaut
+  (0 sur les 382 avant). Rien d'autre n'est touché.
+- Sauvegarde : docs/sauvegardes/HEL-ISE_CON_382_avant_vidage2_2026-12-10.md.
+- Retour arrière : remettre 0, 0, 0 sur les ID 59007 à 59388.
+- Fait : ID 59007 (essai, relu : trois champs vides, Surface, Hauteur sous plafond et Item_ID inchangés), puis 59008 à 59388
+  (ValidateUpdateListItem ; l'outil du navigateur a perdu la réponse de la boucle, mais la boucle a terminé dans la page).
+- Relecture des 382 par REST : aucune valeur restante sur les trois champs ; les trois champs vidés à 08 h 40 sont toujours vides ;
+  Hauteur sous plafond 2,7 sur les 382 ; modifications entre 08:48:30Z et 08:50:01Z (09 h 48 - 09 h 50, heure de Bruxelles).
+- Effet sur le tableau de bord : au prochain calcul du flux de nuit.
