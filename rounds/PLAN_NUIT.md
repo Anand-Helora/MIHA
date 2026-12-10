@@ -228,3 +228,20 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
 - Oui/Non vides (SP-1 B, écrire Blank()) : demande une fiche test dans HEL-ISE ; « fiches test : plus tard » (questionnaire).
 - Collage dans Studio : App.Formulas, Bordereau, Coupe, Elements, Etage, Historique, Influences faits et enregistrés ;
   Studio très lent (10 à 15 min par écran, page figée par moments).
+- Suite du collage, après deux coupures de session Studio (« connexion interrompue » à 16 h 33 puis vers 17 h 05 :
+  modifications non enregistrées perdues, Local recollé et enregistré). Les écrans restants n'ont pas été recollés en entier
+  (trop lent) : l'écart avec aec59c5 y a été appliqué par Rechercher › Remplacer et par édition de propriété, puis enregistré :
+  - colLocJourLieux -> gLocJourLieux (LocauxTB, 4) ; colFil -> gFil (ProjFile, 35) ; colInflFrais -> gInflFrais (Relire, 3) ;
+    colUtil -> gUtil (Utilisation : CountRows x2 et uti_galUtil.Items ; colUtilApres inchangée) ;
+  - *_lblIndice.Color -> gPal.ChaudTexte (11 écrans) ; Color -> gPal.ChaudTexte sur prj_lblJoFic, rel_lblFl, rel_lblNoteL,
+    uti_lblConfirm, rel_lblPrec ;
+  - AP-19 : prj_btnGrHors, prj_btnExRelire, atl_btnPilotage, pmj_btnRejouer, pla_btnVoirSans, uti_btnTous
+    (pla_btnVideAction garde « Afficher les projets sans dates » dans son If, comme dans aec59c5).
+- Contrôle de l'écart : pour chaque écran non recollé, le diff bac0237 -> aec59c5 ne contient plus que ces changements.
+- Vérificateur final (vers 17 h 40, après « Revérifier tout ») : formules 0, runtime 0, accessibilité 0, sources 0,
+  performances 15 = 9 « trop de contrôles » + 6 « modifier une source dans ForAll » (écritures SharePoint ligne par ligne,
+  gardées après essai). Deux étiquettes « manquantes » périmées (uti_txtNom, uti_txtServ, texte jamais vide) réévaluées.
+- Aperçu (lecture seule, aucune écriture) : File de travail lue par gFil, compteurs 62 / 49 / 3 / 10 / 3 / 13 / 82 / 46 / 119,
+  lignes affichées, aucun bandeau d'erreur.
+- Reste : « trop de contrôles » (refonte en composants = chantier séparé, à décider) ; SP-1 B (Blank() sur Oui/Non, attend une
+  fiche test) ; **publication : décision d'Anand**.

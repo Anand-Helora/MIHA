@@ -76,3 +76,12 @@ App.OnError n'est PAS dans le dépôt : posé à la main dans Studio (à relever
 - Leçon : après un collage, Studio garde des avertissements périmés (délégation d'un appel d'UDF, étiquette « manquante ») ;
   Revérifier ne suffit pas, il faut réévaluer la formule (taper un espace puis l'effacer dans la barre de formule : toutes les
   formules de l'écran sont reliées à nouveau pour la délégation, une seule pour l'étiquette).
+
+## Relevé final du 10/12/2026 ~17 h 40 (écarts aec59c5 appliqués)
+- Formules 0, Runtime 0, Accessibilité 0, Source de données 0.
+- Performances 15 avertissements : trop de contrôles sur un écran 9 (Etage, Coupe, Projets, Historique, ProjParam, ProjFile,
+  ProjAtlas, ProjPlanning, LocauxTB) ; modifier une collection ou une source dans ForAll 6 (écritures SharePoint ligne par
+  ligne, gardées : le Patch groupé ne dit pas quelles lignes ont échoué).
+- Les 6 « collection jamais mise à jour » et les 2 ForAll sur collection (bordereau, valeurs normales) ont disparu.
+- Méthode retenue pour les petits écarts : Rechercher › Remplacer (cocher seulement les lignes voulues ; l'état des cases
+  est parfois inversé après un clic, toujours relire avant « Remplacer ») plutôt qu'un recollage d'écran (5 à 20 min).
