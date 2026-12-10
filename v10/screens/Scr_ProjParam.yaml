@@ -3,7 +3,7 @@ Screens:
     Properties:
       Fill: =gPal.Fond
       OnVisible: |-
-        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); UpdateContext({locPrmEtat: "lecture", locPrmEdit: 0, locPrmSaisie: "", locPrmMsg: ""}); Select(prm_btnCharger)
+        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); UpdateContext({locPrmEtat: "lecture", locPrmEdit: 0, locPrmSaisie: "", locPrmMsg: ""}); Select(prm_btnCharger)
     Children:
       - prm_fondRetour:
           Control: Rectangle@2.3.0
@@ -719,7 +719,7 @@ Screens:
                   FocusedBorderColor: =If(gPal.Sombre, gPal.SurAccent, gPal.Blanc)
                   FocusedBorderThickness: =3
                   OnSelect: |-
-                    =With({r: ThisItem, s: If(ThisItem.Typ = "Pourcentage" || ThisItem.Typ = "Nombre", prm_txtValeur.Text, ThisItem.Typ = "Texte", prm_txtTexte.Text, locPrmSaisie)}, With({v: ParamEcrit(r.Typ, s), e: ParamErreur(r.Typ, s, IsBlank(r.Defaut))}, If(!locPrmDroit || !r.Edit, UpdateContext({locPrmMsg: "« " & r.Lib & " » n'est pas modifiable ici.", locPrmMsgErr: true}), !IsBlank(e), UpdateContext({locPrmMsg: "« " & r.Lib & " » : " & e, locPrmMsgErr: true}), ParamIdem(r.Typ, v, r.Valeur), UpdateContext({locPrmEdit: 0}); UpdateContext({locPrmMsg: "« " & r.Lib & " » : valeur inchangée, rien n'a été écrit.", locPrmMsgErr: false}), Set(gCharge, "Enregistrement du réglage…"); IfError(With({f: LookUp('MIHA - Paramètres', ID = r.Id)}, If(IsBlank(f), UpdateContext({locPrmMsg: "« " & r.Lib & " » n'existe plus dans la liste « MIHA - Paramètres » : rien n'a été écrit.", locPrmMsgErr: true}); false, f.'Modifié' <> r.Le, UpdateIf(colParam, Id = r.Id, {Valeur: f.Valeur, Aff: ParamAffiche(r.Typ, f.Valeur, r.Unite, r.Vide, r.Zero), Le: f.'Modifié', Par: f.'Modifié par'.DisplayName}); UpdateContext({locPrmMsg: "« " & r.Lib & " » a été modifié entre-temps par " & f.'Modifié par'.DisplayName & " le " & Text(f.'Modifié', "dd/mm/yyyy à hh:mm") & " : rien n'a été écrit, la ligne affiche maintenant la valeur de la liste.", locPrmMsgErr: true}); false, With({p: Patch('MIHA - Paramètres', f, {Valeur: Coalesce(v, "")})}, UpdateIf(colParam, Id = r.Id, {Valeur: p.Valeur, Aff: ParamAffiche(r.Typ, p.Valeur, r.Unite, r.Vide, r.Zero), Le: p.'Modifié', Par: p.'Modifié par'.DisplayName}); UpdateContext({locPrmMsg: "Enregistré : « " & r.Lib & " » = " & ParamAffiche(r.Typ, p.Valeur, r.Unite, r.Vide, r.Zero) & " (avant : " & r.Aff & ").", locPrmMsgErr: false}); true))), UpdateContext({locPrmMsg: "« " & r.Lib & " » : enregistrement impossible, rien n'a été écrit ; la ligne garde " & r.Aff & ". Détail : " & FirstError.Message, locPrmMsgErr: true}); false); UpdateContext({locPrmEdit: 0}); Set(gCharge, ""))))
+                    =With({r: ThisItem, s: If(ThisItem.Typ = "Pourcentage" || ThisItem.Typ = "Nombre", prm_txtValeur.Text, ThisItem.Typ = "Texte", prm_txtTexte.Text, locPrmSaisie)}, With({v: ParamEcrit(r.Typ, s), e: ParamErreur(r.Typ, s, IsBlank(r.Defaut))}, If(!locPrmDroit || !r.Edit, UpdateContext({locPrmMsg: "« " & r.Lib & " » n'est pas modifiable ici.", locPrmMsgErr: true}), !IsBlank(e), UpdateContext({locPrmMsg: "« " & r.Lib & " » : " & e, locPrmMsgErr: true}), ParamIdem(r.Typ, v, r.Valeur), UpdateContext({locPrmEdit: 0}); UpdateContext({locPrmMsg: "« " & r.Lib & " » : valeur inchangée, rien n'a été écrit.", locPrmMsgErr: false}), Set(gCharge, "Enregistrement du réglage…"); Set(gPrmId, r.Id); IfError(With({f: First(Filter('MIHA - Paramètres', ID = gPrmId))}, If(IsBlank(f), UpdateContext({locPrmMsg: "« " & r.Lib & " » n'existe plus dans la liste « MIHA - Paramètres » : rien n'a été écrit.", locPrmMsgErr: true}); false, f.'Modifié' <> r.Le, UpdateIf(colParam, Id = r.Id, {Valeur: f.Valeur, Aff: ParamAffiche(r.Typ, f.Valeur, r.Unite, r.Vide, r.Zero), Le: f.'Modifié', Par: f.'Modifié par'.DisplayName}); UpdateContext({locPrmMsg: "« " & r.Lib & " » a été modifié entre-temps par " & f.'Modifié par'.DisplayName & " le " & Text(f.'Modifié', "dd/mm/yyyy à hh:mm") & " : rien n'a été écrit, la ligne affiche maintenant la valeur de la liste.", locPrmMsgErr: true}); false, With({p: Patch('MIHA - Paramètres', f, {Valeur: Coalesce(v, "")})}, UpdateIf(colParam, Id = r.Id, {Valeur: p.Valeur, Aff: ParamAffiche(r.Typ, p.Valeur, r.Unite, r.Vide, r.Zero), Le: p.'Modifié', Par: p.'Modifié par'.DisplayName}); UpdateContext({locPrmMsg: "Enregistré : « " & r.Lib & " » = " & ParamAffiche(r.Typ, p.Valeur, r.Unite, r.Vide, r.Zero) & " (avant : " & r.Aff & ").", locPrmMsgErr: false}); true))), UpdateContext({locPrmMsg: "« " & r.Lib & " » : enregistrement impossible, rien n'a été écrit ; la ligne garde " & r.Aff & ". Détail : " & FirstError.Message, locPrmMsgErr: true}); false); UpdateContext({locPrmEdit: 0}); Set(gCharge, ""))))
                   AccessibleLabel: |-
                     ="Enregistrer « " & ThisItem.Lib & " »"
                   TabIndex: =0
@@ -1212,6 +1212,8 @@ Screens:
               =Set(gMsg, "")
             TabIndex: =0
             Align: =Align.Right
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - prm_rectEntete:
           Control: Rectangle@2.3.0
           Properties:
@@ -1510,6 +1512,8 @@ Screens:
             Visible: =!IsEmpty(colRech)
             OnSelect: =Clear(colRech)
             TabIndex: =0
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - prm_galRes:
           Control: Gallery@2.15.0
           Variant: Vertical

@@ -3,7 +3,7 @@ Screens:
     Properties:
       Fill: =gPal.Fond
       OnVisible: |-
-        =Set(gCharge, "Préparation de l'historique…"); If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); ClearCollect(colHistVue, With({v: Filter(colHist, (IsBlank(gHistF.Rub) || Rubrique = gHistF.Rub) && (IsBlank(gHistF.Src) || Source = gHistF.Src) && (IsBlank(gHistF.An) || An = gHistF.An))}, ForAll(Sequence(CountRows(v)), With({r: Index(v, Value), i: Value}, With({la: RoundUp(LargeurTexte(r.Avant, 11, false) * 1.1, 0) + 6, lb: RoundUp(LargeurTexte(r.Apres, 11, true) * 1.1, 0) + 6}, Patch(r, {N: i, Fin: i = CountRows(v), AvantW: If(la <= 152, la, Min(la, Max(152, 368 - lb))), Av4: CoupeTexte(r.Avant, 9, 362), Ap4: CoupeTexte(r.Apres, 9, 341), Mo4: CoupeTexte(r.Pourquoi, 9, 603)})))))); Set(gCharge, "")
+        =Set(gCharge, "Préparation de l'historique…"); If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); ClearCollect(colHistVue, With({v: Filter(colHist, (IsBlank(gHistF.Rub) || Rubrique = gHistF.Rub) && (IsBlank(gHistF.Src) || Source = gHistF.Src) && (IsBlank(gHistF.An) || An = gHistF.An))}, ForAll(Sequence(CountRows(v)), With({r: Index(v, Value), i: Value}, With({la: RoundUp(LargeurTexte(r.Avant, 11, false) * 1.1, 0) + 6, lb: RoundUp(LargeurTexte(r.Apres, 11, true) * 1.1, 0) + 6}, Patch(r, {N: i, Fin: i = CountRows(v), AvantW: If(la <= 152, la, Min(la, Max(152, 368 - lb))), Av4: CoupeTexte(r.Avant, 9, 362), Ap4: CoupeTexte(r.Apres, 9, 341), Mo4: CoupeTexte(r.Pourquoi, 9, 603)})))))); Set(gCharge, "")
     Children:
       - his_fondLocal:
           Control: Rectangle@2.3.0
@@ -355,6 +355,8 @@ Screens:
               =Set(gHistF, {Rub: "", Src: "", An: ""}); ClearCollect(colHistVue, With({v: Filter(colHist, (IsBlank(gHistF.Rub) || Rubrique = gHistF.Rub) && (IsBlank(gHistF.Src) || Source = gHistF.Src) && (IsBlank(gHistF.An) || An = gHistF.An))}, ForAll(Sequence(CountRows(v)), With({r: Index(v, Value), i: Value}, With({la: RoundUp(LargeurTexte(r.Avant, 11, false) * 1.1, 0) + 6, lb: RoundUp(LargeurTexte(r.Apres, 11, true) * 1.1, 0) + 6}, Patch(r, {N: i, Fin: i = CountRows(v), AvantW: If(la <= 152, la, Min(la, Max(152, 368 - lb))), Av4: CoupeTexte(r.Avant, 9, 362), Ap4: CoupeTexte(r.Apres, 9, 341), Mo4: CoupeTexte(r.Pourquoi, 9, 603)}))))))
             TabIndex: =0
             HoverColor: =gPal.Encre
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - his_lblAttente:
           Control: Label@2.5.1
           Properties:
@@ -481,7 +483,7 @@ Screens:
           Variant: Horizontal
           Properties:
             Items: |-
-              =Ungroup(Table({r: Table({k: "", L: "Toutes"})}, {r: ForAll(Sort(Distinct(colHist, An), Value, SortOrder.Descending) As a, {k: a.Value, L: a.Value & " · " & CountIf(colHist, An = a.Value)})}), r)
+              =Ungroup(Filter(Table({r: Table({k: "", L: "Toutes"})}, {r: ForAll(Sort(Distinct(colHist, An), Value, SortOrder.Descending) As a, {k: a.Value, L: a.Value & " · " & CountIf(colHist, An = a.Value)})}), !IsEmpty(r)), r)
             X: =748
             Y: =216
             Width: =602
@@ -912,6 +914,8 @@ Screens:
               =Set(gHistF, {Rub: "", Src: "", An: ""}); ClearCollect(colHistVue, With({v: Filter(colHist, (IsBlank(gHistF.Rub) || Rubrique = gHistF.Rub) && (IsBlank(gHistF.Src) || Source = gHistF.Src) && (IsBlank(gHistF.An) || An = gHistF.An))}, ForAll(Sequence(CountRows(v)), With({r: Index(v, Value), i: Value}, With({la: RoundUp(LargeurTexte(r.Avant, 11, false) * 1.1, 0) + 6, lb: RoundUp(LargeurTexte(r.Apres, 11, true) * 1.1, 0) + 6}, Patch(r, {N: i, Fin: i = CountRows(v), AvantW: If(la <= 152, la, Min(la, Max(152, 368 - lb))), Av4: CoupeTexte(r.Avant, 9, 362), Ap4: CoupeTexte(r.Apres, 9, 341), Mo4: CoupeTexte(r.Pourquoi, 9, 603)}))))))
             Visible: |-
               =IsEmpty(colHistVue) && !IsEmpty(colHist) && (IsBlank(gCharge) || gFicheCle = gCleLocal)
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - his_rectMsg:
           Control: Rectangle@2.3.0
           Properties:
@@ -959,6 +963,8 @@ Screens:
               =Set(gMsg, "")
             TabIndex: =0
             Align: =Align.Right
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - his_rectEntete:
           Control: Rectangle@2.3.0
           Properties:
@@ -1429,6 +1435,8 @@ Screens:
             Visible: =!IsEmpty(colRech)
             OnSelect: =Clear(colRech)
             TabIndex: =0
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - his_galRes:
           Control: Gallery@2.15.0
           Variant: Vertical
@@ -1636,7 +1644,7 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =Set(gRail, false); If(ThisItem.Cle = "projets", Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None), ThisItem.Cle = gNav.Metier, false, !ThisItem.Site, Set(gMsg, ThisItem.Titre & " s'ouvrira directement, sans choix de pôle ni de site. En préparation."), IsBlank(gNav.Site), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})))
+                    =Set(gRail, false); If(ThisItem.Cle = "projets", Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None), ThisItem.Cle = gNav.Metier, false, !ThisItem.Site, Set(gMsg, ThisItem.Titre & " s'ouvrira directement, sans choix de pôle ni de site. En préparation."), IsBlank(gNav.Site), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""); Navigate(Scr_Coupe, ScreenTransition.None))
                   AccessibleLabel: |-
                     =ThisItem.Titre & If(ThisItem.Cle = gNav.Metier, ", métier actuel", If(ThisItem.Pret, "", ", en préparation"))
                   TabIndex: =0
@@ -1827,7 +1835,7 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =Set(gRail, false); If(ThisItem.Cle = "projets", Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None), ThisItem.Cle = gNav.Metier, false, !ThisItem.Site, Set(gMsg, ThisItem.Titre & " s'ouvrira directement, sans choix de pôle ni de site. En préparation."), IsBlank(gNav.Site), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})))
+                    =Set(gRail, false); If(ThisItem.Cle = "projets", Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None), ThisItem.Cle = gNav.Metier, false, !ThisItem.Site, Set(gMsg, ThisItem.Titre & " s'ouvrira directement, sans choix de pôle ni de site. En préparation."), IsBlank(gNav.Site), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""); Navigate(Scr_Coupe, ScreenTransition.None))
                   AccessibleLabel: |-
                     =ThisItem.Titre & If(ThisItem.Cle = gNav.Metier, ", métier actuel", If(ThisItem.Pret, "", ", en préparation"))
                   TabIndex: =0

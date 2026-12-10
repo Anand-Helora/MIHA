@@ -12,7 +12,7 @@
 - **Lecture en échec** : si des chiffres ont déjà été lus, ils sont **gardés** (`gLocGarde` = true, `gLocEtat` = "erreur",
   `gLocLu` inchangé) ; B les montre estompés avec `LocStatut()`.
 - `TLoc` gagne `Ville` et `NbEtagesAvec` ; `NbEtages` ne compte plus les pseudo-blocs. `TLocJournal` gagne `Depuis`.
-- Nouveaux : `LocChantier`, `LocSecuDepuis`, `LocNonCalc`, `LocCalcAttendu`, `colLocJourLieux`, `gLocMs`, `gLocJourPartiel`,
+- Nouveaux : `LocChantier`, `LocSecuDepuis`, `LocNonCalc`, `LocCalcAttendu`, `colLocJourLieux`, `gLocMs`, `gLocIdxMs` (T25 : durées et lignes de la lecture de l'index des services, lue par Trace), `gLocJourPartiel`,
   constantes `LocFluxPeriodeHeures`, `LocFluxMargeMinutes`, `LocRelireMinutes`, `LocUnifChamps`. `ESSAI` publié dans `t23_a.py`.
 
 Code : `rounds/T23/A/t23_a.py`, `formules(fx) -> fx` (section « T23 A » ajoutée à la fin d'App.Formulas, en-US) ; `ecran()` rend

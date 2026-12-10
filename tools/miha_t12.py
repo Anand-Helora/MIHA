@@ -216,7 +216,7 @@ def formulas():
 
 
 # ---------------------------------------------------------------- pièces communes
-THEME_INIT = 'If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide())));'
+THEME_INIT = 'If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide())));'
 
 
 def ecran_vis(*parts):
@@ -338,7 +338,10 @@ def resultats(P, choisir):
 
 
 def choix_metier(dialogue):
-    fin = 'Set(gDlgMetier, ThisItem.Cle)' if dialogue else 'Set(gNav, Patch(gNav, {Metier: ThisItem.Cle}))'
+    # T25 PA-6 : mode 'coupe' pour les sous-écrans d'un local (site choisi, pas de dialogue) : on va à la coupe du site
+    fin = ('Set(gDlgMetier, ThisItem.Cle)' if dialogue is True else
+           'Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""); Navigate(Scr_Coupe, ScreenTransition.None)' if dialogue == 'coupe' else
+           'Set(gNav, Patch(gNav, {Metier: ThisItem.Cle}))')
     return ('=Set(gRail, false); If(ThisItem.Cle = "projets", Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None), ThisItem.Cle = gNav.Metier, false, '
             '!ThisItem.Site, Set(gMsg, ThisItem.Titre & " s\'ouvrira directement, sans choix de pôle ni de site. En préparation."), '
             'IsBlank(gNav.Site), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""), ' + fin + ')')
@@ -403,7 +406,7 @@ def dialogue(P, rester):
                               f'" (" & {lieu} & "). Restez sur cette BU pour voir le nouveau métier au même endroit, ou revenez au choix du site."',
                               407, 306, 552, 66, 11, '=gPal.Encre', Visible=v, VerticalAlign='=VerticalAlign.Top', Live='=Live.Assertive')},
         {f'{P}_dlgRester': bouton(407, 392, 232, 48, '=Set(gNav, Patch(gNav, {Metier: gDlgMetier})); Set(gDlgMetier, Blank()); ' + rester,
-                                  f'="Rester sur " & {lieu}', Fill='=gPal.AccentTexte', HoverFill='=gPal.Accent', PressedFill='=gPal.Accent', Visible=v)},
+                                  f'="Rester sur " & {lieu}', Fill='=gPal.AccentTexte', HoverFill='=gPal.Accent', PressedFill='=gPal.Accent', Visible=v, FocusedBorderColor='=If(gPal.Sombre, gPal.SurAccent, gPal.Blanc)')},
         {f'{P}_dlgResterT': lbl(f'="Rester sur " & {lieu}', 407, 392, 232, 48, 11, '=gPal.SurAccent', '=FontWeight.Semibold', Align='=Align.Center', Visible=v)},
         {f'{P}_dlgSite': bouton(651, 392, 196, 48, '=Set(gNav, Patch(gNav, {Metier: gDlgMetier, Site: "", SiteId: 0, Bloc: "", Etage: "", Local: ""})); '
                                 'Set(gDlgMetier, Blank()); Navigate(Scr_Site, ScreenTransition.None)', '="Choisir un autre site"',
@@ -430,7 +433,7 @@ def scr_garde():
         "    IfError(ClearCollect(colSites, 'Liste des sites'); Set(gC2, true), Set(gE2, true)),\n"
         "    IfError(ClearCollect(colBU, 'Helora - Business Units'); Set(gC3, true), Set(gE3, true))\n"
         ');\n'
-        'Set(gMsCharge, DateDiff(gT0, Now(), TimeUnit.Milliseconds))')
+        'Set(gMsCharge, DateDiff(gT0, Now(), TimeUnit.Milliseconds)); Trace("MIHA mesure : chargement de la garde", TraceSeverity.Information, {ms: gMsCharge})')
     # Navigate est interdit dans OnVisible : la minuterie prend le relais (elle se répète tant que rien n'est prêt)
     charge_nav = charge + ';\nIf(gC1 && gC2 && gC3 && gGardeMin && !gGardeAuto, Set(gGardeAuto, true); If(gGardeProjets, Navigate(Scr_Projets, ScreenTransition.Fade), Navigate(Scr_Pole, ScreenTransition.Fade)))'
     n = 'If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)'
@@ -446,7 +449,7 @@ def scr_garde():
         {f'{P}_lblErreur': lbl('="Chargement impossible : " & Concat(Filter(Table({l: "Liste des pôles", e: gE1}, {l: "Liste des sites", e: gE2}, '
                                '{l: "Business Units", e: gE3}), e), l, ", ") & "."', 139, 640, 520, 24, 11, '=ColorValue("#F2867D")', Visible=f'={err}')},
         {f'{P}_lblReessayer': lbl('="Réessayer"', 139, 666, 100, 30, 11, '=ColorValue("#5FD0CA")', Underline='=true', Visible=f'={err}',
-                                  OnSelect=charge_nav, TabIndex='=0')},
+                                  OnSelect=charge_nav, TabIndex='=0', FocusedBorderColor='=ColorValue("#5FD0CA")')},
         {f'{P}_lblSignature': lbl('="Anand Reckem - BIM Support"', 139, 706, 400, 24, 11, '=ColorValue("#A3B8BA")')},
         {f'{P}_btnCharger': lbl('=""', 0, 0, 1, 1, 8, '=gPal.Transparent', OnSelect=charge_nav)},
         {f'{P}_tmrMin': C('Timer@2.1.0', {'Duration': '=If(gGardeMin, 400, 2600)', 'Start': '=gGardeTop', 'AutoStart': '=false', 'Repeat': f'=({n}) < 3 && !({err})',
@@ -458,11 +461,11 @@ def scr_garde():
     for k, t, nx, ny in noeuds_garde():
         sel = (f'=Set(gGardeProjets, true); If(({n}) = 3, Set(gGardeAuto, true); Navigate(Scr_Projets, ScreenTransition.Fade))'
                if k == 'projets' else
-               f'=Set(gGardeProjets, false); Set(gNav, Patch(gNav, {{Metier: "{k}"}})); If(({n}) = 3, Navigate(Scr_Pole, ScreenTransition.Fade))')
+               f'=Set(gGardeProjets, false); Set(gNav, Patch(gNav, {{Metier: "{k}"}})); If(({n}) = 3, Set(gGardeAuto, true); Navigate(Scr_Pole, ScreenTransition.Fade))')
         ch.append({f'{P}_btnM_{k}': bouton(nx - 44, ny - 40, 88, 112, sel,
                                            f'="{t} : ouvrir le module"' if k == 'projets' else f'="{t} : ouvrir MIHA sur ce métier"', Fill='=gPal.Transparent', HoverFill='=RGBA(95, 208, 202, 0.10)',
                                            PressedFill='=RGBA(95, 208, 202, 0.18)', FocusedBorderColor='=ColorValue("#5FD0CA")', Tooltip=f'="{t}"')})
-    vis = ('=If(!gInit, Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); Set(gRail, false); Set(gNav, NavVide()); Set(gInit, true));\n'
+    vis = ('=If(!gInit, Set(gSombre, true); Set(gPal, PalSombre); Set(gRail, false); Set(gNav, NavVide()); Set(gInit, true));\n'
            'Set(gMsg, ""); Set(gDlgMetier, Blank()); Set(gGardeMin, false); Reset(gar_tmrMin); Set(gGardeTop, true);\n'
            'If(CountRows(colSites) = 0 || CountRows(colBU) = 0 || CountRows(colPoles) = 0 || !(gC1 && gC2 && gC3), ' + charge[1:] + ')')
     return emit_screen('Scr_Garde', {'Properties': {'Fill': '=ColorValue("#0E1B1D")', 'OnVisible': vis, 'OnHidden': '=Set(gGardeTop, false)'}, 'Children': ch})
@@ -593,7 +596,7 @@ def scr_coupe():
         {f'{P}_lblCarteL': lbl('=ThisItem.l', 0, 4, 172, 22, 10, '=gPal.Encre2')},
         {f'{P}_lblCarteV': lbl('=Coalesce(ThisItem.v, "Non renseigné")', 178, 4, 302, 22, 11, '=If(IsBlank(ThisItem.v), gPal.Encre2, gPal.Encre)', Wrap='=false')},
     ]
-    lire_carte = "Set(gT2, Now()); Set(gCarte, LookUp('Liste des sites', ID = gNav.SiteId)); Set(gMsCarte, DateDiff(gT2, Now(), TimeUnit.Milliseconds))"
+    lire_carte = "Set(gT2, Now()); Set(gCarte, LookUp('Liste des sites', ID = gNav.SiteId)); Set(gMsCarte, DateDiff(gT2, Now(), TimeUnit.Milliseconds)); Trace(\"MIHA mesure : carte du site\", TraceSeverity.Information, {ms: gMsCarte})"
     ouvrir_carte = f'=If(locCarte, UpdateContext({{locCarte: false}}), {lire_carte}; UpdateContext({{locCarte: true}}))'
     sans = 'CountRows(gBlocs) = 0'
     voir_coupe = (f'=Set(gBlocs, BlocsDe(gNav.Pole, gNav.Site)); UpdateContext({{{G}: GeoCoupe(gBlocs), locCarte: false}}); '
@@ -645,7 +648,7 @@ def scr_coupe():
                                                 'AccessibleLabel': '="Étages du bloc " & gNav.Bloc & ", du plus haut au plus bas"'}, et_tpl, 'Vertical')},
         {f'{P}_rectSol': rect(1043, f'177 + {G}.T0 + ({G}.H0 + 1) * {G}.R', 323, 2, '=gPal.Encre2', Visible='=!IsBlank(gNav.Bloc)')},
         # Carte d'identité (au-dessus de la coupe)
-        {f'{P}_rectCarteFond': rect(498, 128, 520, 'Min(620, 92 + CountRows(cou_galCarte.AllItems) * 28)', '=gPal.Surface', BorderColor='=gPal.TraitFort',
+        {f'{P}_rectCarteFond': rect(498, 128, 520, 'Min(620, 92 + cou_galCarte.AllItemsCount * 28)', '=gPal.Surface', BorderColor='=gPal.TraitFort',
                                     BorderThickness='=1', Visible='=locCarte')},
         {f'{P}_lblCarteOv': lbl('="Carte d\'identité · Liste des sites"', 518, 144, 430, 18, 10, '=gPal.Encre2', '=FontWeight.Semibold', Visible='=locCarte')},
         {f'{P}_lblCarteNom': lbl("=Coalesce(gCarte.'nom complèt', " + SITE_NOM + ')', 518, 164, 440, 44, 13, '=gPal.Encre', '=FontWeight.Semibold',
@@ -676,7 +679,7 @@ def charge_etage():
             "IfError(ClearCollect(colTmp, Filter('HEL-ISE', StartsWith(Title, gCleEtage))); RemoveIf(colLocaux, StartsWith(Title, k)); Collect(colLocaux, colTmp); "
             'RemoveIf(colEtagesLus, Cle = k); Collect(colEtagesLus, {Cle: k, Quand: Now(), N: CountRows(colTmp), Ms: DateDiff(gT1, Now(), TimeUnit.Milliseconds)}); Clear(colTmp), '
             'Set(gMsg, "Lecture impossible des locaux de " & k & ". Réessayez avec Actualiser.")); '
-            'Set(gMsEtage, DateDiff(gT1, Now(), TimeUnit.Milliseconds)); Set(gChargeEtage, false); Set(gEtageVu, k))')
+            'Set(gMsEtage, DateDiff(gT1, Now(), TimeUnit.Milliseconds)); Trace("MIHA mesure : lecture d un étage", TraceSeverity.Information, {ms: gMsEtage}); Set(gChargeEtage, false); Set(gEtageVu, k))')
 
 
 PRISME_LIRE = ("If(!gPrismeLu, IfError(ClearCollect(colPrisme, Filter(PRISME, 'Est le dernier'.Value = \"Oui\")); Set(gPrismeLu, true), "
@@ -830,7 +833,7 @@ def scr_etage():
                              f' & With({{e: {lus}}}, If(IsBlank(e.Ms), "", " · lecture en " & e.Ms & " ms"))', 384, 716, 360, 24, 10,
                              '=gPal.Encre2', Visible='=!locSel')},
         {f'{P}_btnUtil': bouton(752, 712, 206, 34, sel_util, '="Changer l\'utilisation des " & CountRows(colSel) & " locaux sélectionnés"',
-                                Fill='=gPal.AccentTexte', Visible='=locSel', DisplayMode='=If(IsEmpty(colSel), DisplayMode.Disabled, DisplayMode.Edit)')},
+                                Fill='=gPal.AccentTexte', Visible='=locSel', DisplayMode='=If(IsEmpty(colSel), DisplayMode.Disabled, DisplayMode.Edit)', FocusedBorderColor='=If(gPal.Sombre, gPal.SurAccent, gPal.Blanc)')},
         {f'{P}_lblUtil': lbl('="Changer l\'utilisation (" & CountRows(colSel) & ")"', 752, 712, 206, 34, 11, '=gPal.SurAccent', '=FontWeight.Semibold',
                              Align='=Align.Center', Visible='=locSel')},
         # Plan et services
@@ -840,7 +843,7 @@ def scr_etage():
         {f'{P}_lblServT': lbl('="Services de l\'étage"', 1010, 384, 220, 24, 13, '=gPal.Encre', '=FontWeight.Semibold', Role='=TextRole.Heading2')},
         {f'{P}_lblServEff': lbl('="Tout afficher"', 1240, 384, 90, 24, 11, '=gPal.AccentTexte', Underline='=true', Align='=Align.Right',
                                 Visible='=!IsBlank(locService)', OnSelect='=UpdateContext({locService: Blank()})', TabIndex='=0')},
-        {f'{P}_lblServS': lbl(f'=With({{n: CountRows({P}_galServices.AllItems)}}, n & If(n > 1, " services", " service")) & " · " & Text(Coalesce(Sum({base}, Surface), 0), "# ##0") & " m² renseignés · un clic filtre la liste"',
+        {f'{P}_lblServS': lbl(f'=With({{n: {P}_galServices.AllItemsCount}}, n & If(n > 1, " services", " service")) & " · " & Text(Coalesce(Sum({base}, Surface), 0), "# ##0") & " m² renseignés · un clic filtre la liste"',
                               1010, 408, 320, 20, 10, '=gPal.Encre2', Wrap='=false')},
         {f'{P}_galServices': C('Gallery@2.15.0', {'Items': serv_items, 'X': '=1000', 'Y': '=434', 'Width': '=340', 'Height': '=310', 'TemplateSize': '=46',
                                                   'TemplatePadding': '=0', 'ShowScrollbar': '=true', 'Fill': '=gPal.Transparent', 'BorderThickness': '=0',
@@ -1177,21 +1180,43 @@ def scr_local():
 
 
 IDX = "'MIHA - Index de recherche'"
+# T25 SP-2 : journal des locaux écrit ligne par ligne ; seules les lignes non écrites restent dans colJournalAttente
+JOURNAL_ECRIRE = "With({att: colJournalAttente}, With({res: ForAll(att As j, {Title: j.Title, LocalID: j.LocalID, Site: j.Site, Champ: j.Champ, Avant: j.Avant, Apres: j.Apres, Motif: j.Motif, Origine: j.Origine, Lot: j.Lot, Demande: j.Demande, Projet: j.Projet, Ok: IfError(Patch('MIHA - Journal des locaux', Defaults('MIHA - Journal des locaux'), {Title: j.Title, LocalID: j.LocalID, Site: j.Site, Champ: j.Champ, Avant: j.Avant, Apres: j.Apres, Motif: j.Motif, Origine: j.Origine, Lot: j.Lot, Demande: j.Demande, Projet: j.Projet}); true, false)})}, ClearCollect(colJournalAttente, ForAll(Filter(res, !Ok) As j, {Title: j.Title, LocalID: j.LocalID, Site: j.Site, Champ: j.Champ, Avant: j.Avant, Apres: j.Apres, Motif: j.Motif, Origine: j.Origine, Lot: j.Lot, Demande: j.Demande, Projet: j.Projet}))))"
 
 
-def idx_maj(code, av_nom, ap_nom, av_serv, ap_serv, surf):
-    """Tient à jour l'index de recherche pour un local dont le nom ou le service change (retire l'ancienne valeur, ajoute la nouvelle)."""
+def idx_maj(code, av_nom, ap_nom, av_serv, ap_serv, surf, surf_av=None, lire=True):
+    """Tient à jour l'index de recherche pour un local dont le nom, le service ou la surface change (T25 : SP-4, PA-1 à PA-3 ;
+    consigne du 10/12 11 h 16 « pour la délégation utiliser startwith »). UNE lecture délégable des lignes de l'étage :
+    Filter(index, StartsWith(Title, gIdxCle)) avec une variable GLOBALE (forme de Filter('HEL-ISE', StartsWith(Title, gCleEtage)),
+    sans avertissement), dans la collection colIdxEt ; recherche locale sans casse (comme SharePoint) ; chaque écriture est
+    répétée dans colIdxEt (plusieurs locaux du même étage dans un ForAll). Retrait avec la surface d'avant (surf_av), ajout avec
+    celle d'après (surf) ; surface seule changée : l'écart est reporté. lire=False : l'appelant a fait la lecture hors du ForAll
+    (Set(gIdxCle, …) ; Set(gIdxLu, IfError(ClearCollect(colIdxEt, …); true, …))). Rend true si tout s'est écrit, false sinon."""
+    sav = surf_av or surf
+
     def un(nature, av, ap):
-        cle = f'{IDX}, Title = f && Nature = "{nature}" && Valeur = '
+        def cherche(v):
+            return f'LookUp(colIdxEt, Title = f && Nature = "{nature}" && Lower(Valeur) = Lower(Trim({v})))'
+
+        def ecrit(chg):
+            return f'Patch({IDX}, x, {chg}); Patch(colIdxEt, x, {chg})'
+        seule = '' if surf_av is None else (
+            f', Coalesce({surf}, 0) <> Coalesce({sav}, 0) && !IsBlank(Trim({ap})) && Upper(Trim({ap})) <> "NA", '
+            f'With({{x: {cherche(ap)}}}, If(!IsBlank(x), ' + ecrit(f'{{M2: Coalesce(x.M2, 0) + Coalesce({surf}, 0) - Coalesce({sav}, 0)}}') + '))')
         return (f'If(Lower(Trim({av})) <> Lower(Trim({ap})), '
-                f'If(!IsBlank(Trim({av})) && Upper(Trim({av})) <> "NA", With({{x: LookUp({cle}Trim({av}))}}, If(!IsBlank(x), If(x.N <= 1, Remove({IDX}, x), '
-                f'Patch({IDX}, x, {{N: x.N - 1, M2: Coalesce(x.M2, 0) - Coalesce({surf}, 0)}}))))); '
-                f'If(!IsBlank(Trim({ap})) && Upper(Trim({ap})) <> "NA", With({{x: LookUp({cle}Trim({ap}))}}, If(IsBlank(x), '
-                f'Patch({IDX}, Defaults({IDX}), {{Title: f, Site: Index(p, 1).Value, Bloc: Index(p, 2).Value, Etage: Index(p, 3).Value, Nature: "{nature}", '
-                f'Valeur: Trim({ap}), N: 1, M2: Coalesce({surf}, 0), Lot: lot}}), Patch({IDX}, x, {{N: x.N + 1, M2: Coalesce(x.M2, 0) + Coalesce({surf}, 0)}})))))')
-    return (f'IfError(With({{f: Left({code}, Len({code}) - Len(Last(Split({code}, "/")).Value) - 1)}}, With({{p: Split(f, "/"), lot: Coalesce(LookUp({IDX}, Title = f).Lot, 1)}}, '
+                f'If(!IsBlank(Trim({av})) && Upper(Trim({av})) <> "NA", With({{x: {cherche(av)}}}, If(!IsBlank(x), If(x.N <= 1, Remove({IDX}, x); Remove(colIdxEt, x), '
+                + ecrit(f'{{N: x.N - 1, M2: Coalesce(x.M2, 0) - Coalesce({sav}, 0)}}') + ')))); '
+                f'If(!IsBlank(Trim({ap})) && Upper(Trim({ap})) <> "NA", With({{x: {cherche(ap)}}}, If(IsBlank(x), '
+                f'Collect(colIdxEt, Patch({IDX}, Defaults({IDX}), {{Title: f, Site: Index(p, 1).Value, Bloc: Index(p, 2).Value, Etage: Index(p, 3).Value, '
+                f'Nature: "{nature}", Valeur: Trim({ap}), N: 1, M2: Coalesce({surf}, 0), Lot: lot}})), '
+                + ecrit(f'{{N: x.N + 1, M2: Coalesce(x.M2, 0) + Coalesce({surf}, 0)}}') + f'))){seule})')
+    cle = f'Left({code}, Len({code}) - Len(Last(Split({code}, "/")).Value) - 1)'
+    lecture = (f'Set(gIdxCle, {cle}); Set(gIdxLu, IfError(ClearCollect(colIdxEt, Filter({IDX}, StartsWith(Title, gIdxCle))); true, '
+               'Clear(colIdxEt); false)); ') if lire else ''
+    return (lecture + f'If(!gIdxLu || {cle} <> gIdxCle, false, IfError(With({{f: gIdxCle}}, '
+            f'With({{p: Split(f, "/"), lot: Coalesce(First(Filter(colIdxEt, Title = f)).Lot, 1)}}, '
             + un('Service', av_serv, ap_serv) + '; ' + un('Nom', av_nom, ap_nom) + ')); '
-            f'RemoveIf(colIdx, Site = First(Split({code}, "/")).Value); RemoveIf(colIdxLus, Value = First(Split({code}, "/")).Value || Value = "*"); true, false)')
+            f'RemoveIf(colIdx, Site = First(Split({code}, "/")).Value); RemoveIf(colIdxLus, Value = First(Split({code}, "/")).Value || Value = "*"); true, false))')
 
 
 # ---------------------------------------------------------------- Scr_Utilisation : nom et service, circuit Heloise (format V2) + journal
@@ -1226,20 +1251,24 @@ def scr_utilisation():
         'Site: gNav.Site}), Blank())}, '
         'If(IsBlank(dem), Set(gMsg, "La demande Heloise n\'a pas pu être créée : aucun local modifié."), '
         'With({num: "M" & Text(dem.ID, "0000"), lot: Text(Now(), "yyyymmdd-hhmmss")}, '
-        "IfError(Patch('Heloise - Room Change Request', dem, {Item_ID: num}), false); "
-        "ForAll(colUtilApres As u, With({r: IfError(Patch('HEL-ISE', LookUp('HEL-ISE', ID = u.ID), {'Nom local': u.NomApres, Service: u.ServApres}), Blank())}, "
+        "UpdateContext({locRenOk: IfError(Patch('Heloise - Room Change Request', dem, {Item_ID: num}); true, false)}); "
+        "Set(gIseUti, Filter('HEL-ISE', StartsWith(Title, gEtageVu))); Set(gIdxCle, Left(gEtageVu, Len(gEtageVu) - 1)); Set(gIdxLu, IfError(ClearCollect(colIdxEt, Filter('MIHA - Index de recherche', StartsWith(Title, gIdxCle))); true, Clear(colIdxEt); false)); "
+        "ForAll(colUtilApres As u, With({fr: LookUp(gIseUti, ID = u.ID)}, If(IsBlank(fr) || fr.'Modifié' <> LookUp(colLocaux, ID = u.ID).'Modifié', "
+        'Collect(colRes, {Code: u.Code, Ok: false, Note: If(IsBlank(fr), "non relu : non écrit", "modifié entre-temps : non écrit")}), '
+        "With({r: IfError(Patch('HEL-ISE', fr, {'Nom local': u.NomApres, Service: u.ServApres}), Blank())}, "
         'If(IsBlank(r), Collect(colRes, {Code: u.Code, Ok: false, Note: "non modifié"}), '
         'RemoveIf(colLocaux, ID = r.ID); Collect(colLocaux, r); '
-        + idx_maj('u.Code', 'u.NomAvant', 'u.NomApres', 'u.ServAvant', 'u.ServApres', 'r.Surface') + '; ' +
-        "IfError(Collect('Heloise - Room Change Request Details', {Id: num & \"-\" & u.Code, ID_Request: num, Room_Number: u.Code, Room_Name: u.NomAvant, Service_Name: u.ServAvant, "
-        "Room_Projete: u.NomApres, 'Service_Projeté': u.ServApres, Site: gNav.Site}); "
-        "Collect('MIHA - Journal des locaux', Filter(Table("
+        'With({ix: ' + idx_maj('u.Code', 'u.NomAvant', 'u.NomApres', 'u.ServAvant', 'u.ServApres', 'r.Surface', lire=False) + ', ' +
+        "okD: IfError(Collect('Heloise - Room Change Request Details', {Id: num & \"-\" & u.Code, ID_Request: num, Room_Number: u.Code, Room_Name: u.NomAvant, Service_Name: u.ServAvant, "
+        "Room_Projete: u.NomApres, 'Service_Projeté': u.ServApres, Site: gNav.Site}); true, false)}, "
+        "Collect(colJournalAttente, Filter(Table("
         '{Title: u.Code, LocalID: u.ID, Site: gNav.Site, Champ: "Nom du local", Avant: u.NomAvant, Apres: u.NomApres, Motif: Trim(uti_txtRaison.Text), Origine: "Changement d\'utilisation", Lot: lot, Demande: num}, '
         '{Title: u.Code, LocalID: u.ID, Site: gNav.Site, Champ: "Service", Avant: u.ServAvant, Apres: u.ServApres, Motif: Trim(uti_txtRaison.Text), Origine: "Changement d\'utilisation", Lot: lot, Demande: num}), '
-        'Avant <> Apres)); Collect(colRes, {Code: u.Code, Ok: true, Note: "écrit"}), '
-        'Collect(colRes, {Code: u.Code, Ok: true, Note: "écrit, trace incomplète"}))))); '
-        'UpdateContext({locFait: true, locNum: num}); '
-        'Set(gMsg, "Demande " & num & " : " & CountIf(colRes, Ok) & If(CountIf(colRes, Ok) > 1, " locaux modifiés", " local modifié") & " sur " & CountRows(colRes) & "."))))); '
+        'Avant <> Apres)); '
+        'Collect(colRes, {Code: u.Code, Ok: true, Note: If(!okD, "écrit, demande Heloise incomplète", !ix, "écrit, index non mis à jour", "écrit")}))))))); '
+        + JOURNAL_ECRIRE + '; UpdateContext({locFait: true, locNum: num}); '
+        'Set(gMsg, "Demande " & num & " : " & CountIf(colRes, Ok) & If(CountIf(colRes, Ok) > 1, " locaux modifiés", " local modifié") & " sur " & CountRows(colRes) & "." '
+        '& If(IsEmpty(colJournalAttente), "", " Journal incomplet : « Réécrire le journal » sur la fiche du local.") & If(locRenOk, "", " Demande Heloise restée « MIHA » : à renommer " & num & ".")))))); '
         'UpdateContext({locEcrit: false, locConfirm: false})')
     pret = '!IsBlank(Trim(uti_txtRaison.Text)) && !locEcrit && !locFait'
     ch = [
@@ -1280,12 +1309,12 @@ def scr_utilisation():
             'DisplayMode': '=If(locFait, DisplayMode.View, DisplayMode.Edit)'})},
         {f'{P}_lblDossier': lbl('="Dossier (Liste des projets, facultatif)"', 612, 590, 360, 22, 11, '=gPal.Encre2')},
         {f'{P}_ddDossier': C('Classic/DropDown@2.3.1', {
-            'Items': "=ForAll(Sort('Liste des projets', Title, SortOrder.Descending), {Value: Title & \" · \" & Description})", 'AllowEmptySelection': '=true',
+            'Items': "=ForAll(Sort(Filter('Liste des projets', 'Nature de ligne'.Value = \"Projet\"), Title, SortOrder.Descending), {Value: Title & \" · \" & Description})", 'AllowEmptySelection': '=true',
             'Default': '=""', 'X': '=612', 'Y': '=614', 'Width': '=420', 'Height': '=40', 'Font': FONT, 'Size': '=11', 'Fill': '=gPal.Champ', 'Color': '=gPal.ChampTexte',
             'BorderColor': '=gPal.Bouton', 'BorderThickness': '=1', 'ChevronBackground': '=gPal.Champ', 'ChevronFill': '=gPal.ChampTexte',
             'AccessibleLabel': '="Dossier du changement"', 'DisplayMode': '=If(locFait, DisplayMode.View, DisplayMode.Edit)'})},
         {f'{P}_btnEcrire': bouton(1052, 606, 282, 52, f'=If(locConfirm, Select({P}_btnGo), UpdateContext({{locConfirm: true}}))',
-                                  '=If(locConfirm, "Confirmer : écrire dans HEL-ISE, Heloise et le journal", "Relire et écrire")', Fill='=gPal.AccentTexte',
+                                  '=If(locConfirm, "Confirmer : écrire dans HEL-ISE, Heloise et le journal", "Relire et écrire")', Fill='=gPal.AccentTexte', FocusedBorderColor='=If(gPal.Sombre, gPal.SurAccent, gPal.Blanc)',
                                   DisplayMode=f'=If({pret}, DisplayMode.Edit, DisplayMode.Disabled)')},
         {f'{P}_lblEcrire': lbl('=If(locEcrit, "Écriture…", locFait, "Écrit : demande " & locNum, locConfirm, "Confirmer l\'écriture", "Relire et écrire")', 1052, 606, 282, 52, 11,
                                '=gPal.SurAccent', '=FontWeight.Semibold', Align='=Align.Center')},
@@ -1297,7 +1326,7 @@ def scr_utilisation():
     ] + statut(P, 32, 128) + entete(P, [(f'{METIER}.Titre', '=Navigate(Scr_Pole, ScreenTransition.None)'),
                                         (SITE_NOM, '=Navigate(Scr_Coupe, ScreenTransition.None)'),
                                         ('"Bloc " & gNav.Bloc & " · " & gNav.Etage', '=Navigate(Scr_Etage, ScreenTransition.None)'),
-                                        ('"Changer l\'utilisation"', None)]) + rail(P, 'true', False)
+                                        ('"Changer l\'utilisation"', None)]) + rail(P, 'true', 'coupe')
     vis = ecran_vis('Set(gRail, false); Set(gMsg, ""); Clear(colRes); UpdateContext({locServTous: Blank(), locConfirm: false, locFait: false, locEcrit: false, locNum: ""})',
                     f'Reset({P}_txtRaison)')
     return emit_screen('Scr_Utilisation', {'Properties': {'Fill': '=gPal.Fond', 'OnVisible': vis}, 'Children': ch})

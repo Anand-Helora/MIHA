@@ -3,7 +3,7 @@ Screens:
     Properties:
       Fill: =gPal.Fond
       OnVisible: |-
-        =Set(gCharge, "Lecture des influences externes…"); If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); If(gGarderSaisie, Set(gGarderSaisie, false), UpdateContext({locEdit: false, locFam: "", locVal: 0}); If(gInflCle = gCleLocal && gInflLu && DateDiff(gInflQuand, Now(), TimeUnit.Minutes) < 10 && !IsEmpty(colInflAff), UpdateIf(colInflAff, true, {eRef: RefID, eCode: Code, eVal: Val, eNormal: Normal}), Set(gCleInfl, CleInfl(gCleLocal)); If(!gInflLu, IfError(ClearCollect(colRefInfl, 'REF_Influences_Externes_RGIE_COMPLETE'); Set(gInflLu, true), Set(gMsg, "Référentiel RGIE non lu."))); IfError(ClearCollect(colInfl, Filter('HEL-ISE_Influences_Externes', StartsWith(Title, gCleInfl))); Set(gInflCle, gCleLocal); Set(gInflQuand, Now()), Clear(colInfl); Set(gInflCle, ""); Set(gMsg, "Influences externes non lues : réessayez.")); If(CountRows(colFamRef) = 0 || gFamRefN <> CountRows(colRefInfl), ClearCollect(colFamRef, With({t: ForAll(Distinct(colRefInfl, CodeFamille) As f, With({fam: Filter(colRefInfl, CodeFamille = f.Value)}, With({p: First(fam)}, {Fam: f.Value, Lib: p.'LibelléFamille', Dom: p.Domaine, ODom: Min(Filter(colRefInfl, Domaine = p.Domaine), Value(OrdreAffichage)), OFam: Min(fam, Value(OrdreAffichage)), NbVal: CountRows(fam)})))}, ForAll(t As x, Patch(x, {Prem: x.OFam = Min(Filter(t, Dom = x.Dom), OFam)})))); Set(gFamRefN, CountRows(colRefInfl))); ClearCollect(colInflAff, ForAll(colFamRef As f, With({i: LookUp(colInfl, CodeInfluence = f.Fam && Local.Value = gCleLocal)}, With({r: If(IsBlank(i), Blank(), LookUp(colRefInfl, ID = i.InfluenceSelectionnee.Id))}, {Fam: f.Fam, Lib: f.Lib, Dom: f.Dom, ODom: f.ODom, OFam: f.OFam, NbVal: f.NbVal, Prem: f.Prem, LigneID: Coalesce(i.ID, 0), RefID: Coalesce(r.ID, 0), Code: r.CodeComplet, Val: r.'LibelléCourt', Normal: IsBlank(r) || r.EstValeurNormale.Value = "Oui", Saisi: !IsBlank(r), eRef: Coalesce(r.ID, 0), eCode: r.CodeComplet, eVal: r.'LibelléCourt', eNormal: IsBlank(r) || r.EstValeurNormale.Value = "Oui"})))))); Set(gCharge, "")
+        =Set(gCharge, "Lecture des influences externes…"); If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); If(gGarderSaisie, Set(gGarderSaisie, false), UpdateContext({locEdit: false, locFam: "", locVal: 0}); If(gInflCle = gCleLocal && gInflLu && DateDiff(gInflQuand, Now(), TimeUnit.Minutes) < 10 && !IsEmpty(colInflAff), UpdateIf(colInflAff, true, {eRef: RefID, eCode: Code, eVal: Val, eNormal: Normal}), Set(gCleInfl, CleInfl(gCleLocal)); If(!gInflLu, IfError(ClearCollect(colRefInfl, 'REF_Influences_Externes_RGIE_COMPLETE'); Set(gInflLu, true), Set(gMsg, "Référentiel RGIE non lu."))); IfError(ClearCollect(colInfl, Filter('HEL-ISE_Influences_Externes', StartsWith(Title, gCleInfl))); Set(gInflCle, gCleLocal); Set(gInflQuand, Now()), Clear(colInfl); Set(gInflCle, ""); Set(gMsg, "Influences externes non lues : réessayez.")); If(CountRows(colFamRef) = 0 || gFamRefN <> CountRows(colRefInfl), ClearCollect(colFamRef, With({t: ForAll(Distinct(colRefInfl, CodeFamille) As f, With({fam: Filter(colRefInfl, CodeFamille = f.Value)}, With({p: First(fam)}, {Fam: f.Value, Lib: p.'LibelléFamille', Dom: p.Domaine, ODom: Min(Filter(colRefInfl, Domaine = p.Domaine), Value(OrdreAffichage)), OFam: Min(fam, Value(OrdreAffichage)), NbVal: CountRows(fam)})))}, ForAll(t As x, Patch(x, {Prem: x.OFam = Min(Filter(t, Dom = x.Dom), OFam)})))); Set(gFamRefN, CountRows(colRefInfl))); ClearCollect(colInflAff, ForAll(colFamRef As f, With({i: LookUp(colInfl, CodeInfluence = f.Fam && Local.Value = gCleLocal)}, With({r: If(IsBlank(i), Blank(), LookUp(colRefInfl, ID = i.InfluenceSelectionnee.Id))}, {Fam: f.Fam, Lib: f.Lib, Dom: f.Dom, ODom: f.ODom, OFam: f.OFam, NbVal: f.NbVal, Prem: f.Prem, LigneID: Coalesce(i.ID, 0), RefID: Coalesce(r.ID, 0), Code: r.CodeComplet, Val: r.'LibelléCourt', Normal: IsBlank(r) || r.EstValeurNormale.Value = "Oui", Saisi: !IsBlank(r), eRef: Coalesce(r.ID, 0), eCode: r.CodeComplet, eVal: r.'LibelléCourt', eNormal: IsBlank(r) || r.EstValeurNormale.Value = "Oui"})))))); Set(gCharge, "")
     Children:
       - inf_fondRetour:
           Control: Rectangle@2.3.0
@@ -115,6 +115,8 @@ Screens:
             TabIndex: =0
             Visible: |-
               =locEdit && CountIf(colInflAff, eRef = 0) > 0
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - inf_lblRejouer:
           Control: Label@2.5.1
           Properties:
@@ -135,7 +137,9 @@ Screens:
             Visible: |-
               =!IsEmpty(colJournalAttente) && !locEdit
             OnSelect: |-
-              =Set(gCharge, "Écriture du journal…"); IfError(Collect('MIHA - Journal des locaux', colJournalAttente); Clear(colJournalAttente); Set(gFicheCle, ""); Set(gHistCle, ""); Set(gMsg, "Journal écrit."), Set(gMsg, "Journal toujours non écrit : " & FirstError.Message)); Set(gCharge, "")
+              =Set(gCharge, "Écriture du journal…"); With({att: colJournalAttente}, With({res: ForAll(att As j, {Title: j.Title, LocalID: j.LocalID, Site: j.Site, Champ: j.Champ, Avant: j.Avant, Apres: j.Apres, Motif: j.Motif, Origine: j.Origine, Lot: j.Lot, Demande: j.Demande, Projet: j.Projet, Ok: IfError(Patch('MIHA - Journal des locaux', Defaults('MIHA - Journal des locaux'), {Title: j.Title, LocalID: j.LocalID, Site: j.Site, Champ: j.Champ, Avant: j.Avant, Apres: j.Apres, Motif: j.Motif, Origine: j.Origine, Lot: j.Lot, Demande: j.Demande, Projet: j.Projet}); true, false)})}, ClearCollect(colJournalAttente, ForAll(Filter(res, !Ok) As j, {Title: j.Title, LocalID: j.LocalID, Site: j.Site, Champ: j.Champ, Avant: j.Avant, Apres: j.Apres, Motif: j.Motif, Origine: j.Origine, Lot: j.Lot, Demande: j.Demande, Projet: j.Projet})))); If(IsEmpty(colJournalAttente), Clear(colJournalAttente); Set(gFicheCle, ""); Set(gHistCle, ""); Set(gMsg, "Journal écrit."), Set(gMsg, "Journal toujours non écrit : " & CountRows(colJournalAttente) & " ligne(s).")); Set(gCharge, "")
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - inf_fondFiche:
           Control: Rectangle@2.3.0
           Properties:
@@ -208,6 +212,8 @@ Screens:
             TabIndex: =0
             Tooltip: |-
               ="Annuler la modification : rien n'est écrit"
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - inf_fondAction:
           Control: Rectangle@2.3.0
           Properties:
@@ -465,6 +471,7 @@ Screens:
             Visible: =!IsBlank(locFam)
             VerticalAlign: =VerticalAlign.Top
             Role: =TextRole.Heading2
+            AutoHeight: =true
       - inf_imgFermer:
           Control: Image@2.2.3
           Properties:
@@ -501,7 +508,7 @@ Screens:
             Text: |-
               =With({a: LookUp(colInflAff, Fam = locFam)}, a.Dom & " · " & a.NbVal & " valeurs · encodée : " & If(a.Saisi, a.Code & " · " & a.Val, "aucune"))
             X: =916
-            Y: =202
+            Y: =Max(202, inf_lblFeuilleT.Y + inf_lblFeuilleT.Height + 2)
             Width: =418
             Height: =20
             Font: |-
@@ -513,16 +520,16 @@ Screens:
             Wrap: =false
       - inf_galVal:
           Control: Gallery@2.15.0
-          Variant: Vertical
+          Variant: VariableHeight
           Properties:
             Items: =Sort(Filter(colRefInfl, CodeFamille = locFam), Value(OrdreAffichage))
             X: =916
-            Y: =228
+            Y: =inf_lblFeuilleS.Y + 26
             Width: =418
-            Height: =272
+            Height: =500 - inf_lblFeuilleS.Y - 26
             TemplateSize: =34
             TemplatePadding: =0
-            ShowScrollbar: =false
+            ShowScrollbar: =true
             Fill: =gPal.Transparent
             BorderThickness: =0
             Visible: =!IsBlank(locFam)
@@ -536,7 +543,7 @@ Screens:
                   Image: |-
                     =RadioSvg(ThisItem.ID = With({a: LookUp(colInflAff, Fam = locFam)}, If(locEdit, a.eRef, a.RefID)), gPal.HxAccentTexte, gPal.HxBouton)
                   X: =10
-                  Y: =7
+                  Y: =(Max(34, inf_lblVLib.Height) - 20) / 2
                   Width: =20
                   Height: =20
                   ImagePosition: =ImagePosition.Fit
@@ -547,7 +554,7 @@ Screens:
                   X: =38
                   Y: =0
                   Width: =46
-                  Height: =34
+                  Height: =Max(34, inf_lblVLib.Height)
                   Font: |-
                     =Font.'Segoe UI'
                   Size: =11
@@ -560,7 +567,7 @@ Screens:
                   Text: |-
                     =ThisItem.'LibelléCourt'
                   X: =86
-                  Y: =0
+                  Y: =Max(0, (34 - Self.Height) / 2)
                   Width: =216
                   Height: =34
                   Font: |-
@@ -570,6 +577,7 @@ Screens:
                   PaddingLeft: =0
                   Tooltip: |-
                     =ThisItem.'LibelléCourt'
+                  AutoHeight: =true
             - inf_lblVTag:
                 Control: Label@2.5.1
                 Properties:
@@ -578,7 +586,7 @@ Screens:
                   X: =304
                   Y: =0
                   Width: =112
-                  Height: =34
+                  Height: =Max(34, inf_lblVLib.Height)
                   Font: |-
                     =Font.'Segoe UI'
                   Size: =10
@@ -591,10 +599,10 @@ Screens:
                   X: =0
                   Y: =0
                   Width: =Parent.TemplateWidth
-                  Height: =34
+                  Height: =Max(34, inf_lblVLib.Height)
                   Fill: =gPal.Transparent
-                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  HoverFill: =gPal.Survol
+                  PressedFill: =gPal.Actif
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
@@ -602,7 +610,6 @@ Screens:
                   AccessibleLabel: |-
                     =ThisItem.CodeComplet & ", " & ThisItem.'LibelléCourt' & If(ThisItem.EstValeurNormale.Value = "Oui", ", valeur normale", "") & If(locEdit, ". Choisir cette valeur", ". Voir les conditions")
                   TabIndex: =0
-                  BorderThickness: =0
       - inf_rectFeuilleSep:
           Control: Rectangle@2.3.0
           Properties:
@@ -740,6 +747,8 @@ Screens:
               =Set(gMsg, "")
             TabIndex: =0
             Align: =Align.Right
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - inf_rectEntete:
           Control: Rectangle@2.3.0
           Properties:
@@ -1168,6 +1177,8 @@ Screens:
             Visible: =!IsEmpty(colRech)
             OnSelect: =Clear(colRech)
             TabIndex: =0
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - inf_galRes:
           Control: Gallery@2.15.0
           Variant: Vertical
@@ -1375,7 +1386,7 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =Set(gRail, false); If(ThisItem.Cle = "projets", Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None), ThisItem.Cle = gNav.Metier, false, !ThisItem.Site, Set(gMsg, ThisItem.Titre & " s'ouvrira directement, sans choix de pôle ni de site. En préparation."), IsBlank(gNav.Site), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})))
+                    =Set(gRail, false); If(ThisItem.Cle = "projets", Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None), ThisItem.Cle = gNav.Metier, false, !ThisItem.Site, Set(gMsg, ThisItem.Titre & " s'ouvrira directement, sans choix de pôle ni de site. En préparation."), IsBlank(gNav.Site), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""); Navigate(Scr_Coupe, ScreenTransition.None))
                   AccessibleLabel: |-
                     =ThisItem.Titre & If(ThisItem.Cle = gNav.Metier, ", métier actuel", If(ThisItem.Pret, "", ", en préparation"))
                   TabIndex: =0
@@ -1566,7 +1577,7 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =Set(gRail, false); If(ThisItem.Cle = "projets", Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None), ThisItem.Cle = gNav.Metier, false, !ThisItem.Site, Set(gMsg, ThisItem.Titre & " s'ouvrira directement, sans choix de pôle ni de site. En préparation."), IsBlank(gNav.Site), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})))
+                    =Set(gRail, false); If(ThisItem.Cle = "projets", Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None), ThisItem.Cle = gNav.Metier, false, !ThisItem.Site, Set(gMsg, ThisItem.Titre & " s'ouvrira directement, sans choix de pôle ni de site. En préparation."), IsBlank(gNav.Site), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""); Navigate(Scr_Coupe, ScreenTransition.None))
                   AccessibleLabel: |-
                     =ThisItem.Titre & If(ThisItem.Cle = gNav.Metier, ", métier actuel", If(ThisItem.Pret, "", ", en préparation"))
                   TabIndex: =0

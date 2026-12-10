@@ -3,7 +3,7 @@ Screens:
     Properties:
       Fill: =gPal.Fond
       OnVisible: |-
-        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); ProjetsCharger(false); Set(gProj, Patch(gProj, {Vue: "planning"})); UpdateContext({locPlaPerim: false, locPlaClo: locPlaClo = true})
+        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); ProjetsCharger(false); Set(gProj, Patch(gProj, {Vue: "planning"})); UpdateContext({locPlaPerim: false, locPlaClo: locPlaClo = true})
       OnHidden: =Clear(colProjRech)
     Children:
       - pla_lblTitre:
@@ -2266,7 +2266,7 @@ Screens:
             X: =858
             Y: =154
             Width: =262
-            Height: =CountRows(pla_galPerim.AllItems) * 30 + 8
+            Height: =pla_galPerim.AllItemsCount * 30 + 8
             Fill: =gPal.Surface
             BorderColor: =gPal.TraitFort
             BorderThickness: =1
@@ -2401,6 +2401,8 @@ Screens:
               =Set(gMsg, "")
             TabIndex: =0
             Align: =Align.Right
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - pla_rectEntete:
           Control: Rectangle@2.3.0
           Properties:
@@ -2745,6 +2747,8 @@ Screens:
             Visible: =!IsEmpty(colRech)
             OnSelect: =Clear(colRech)
             TabIndex: =0
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - pla_galRes:
           Control: Gallery@2.15.0
           Variant: Vertical
@@ -2883,6 +2887,8 @@ Screens:
             Visible: =!IsEmpty(colProjRech)
             OnSelect: =Clear(colProjRech)
             TabIndex: =0
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - pla_galProjRes:
           Control: Gallery@2.15.0
           Variant: Vertical

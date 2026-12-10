@@ -282,7 +282,6 @@ def formulas_en():
     L.append('RangEtage(e: Text): Number = IfError(If(StartsWith(e, "S-"), -Value(Mid(e, 3, 2)), '
              'StartsWith(e, "N") && Len(e) >= 3, Value(Mid(e, 2, 2)) + If(EndsWith(e, "b"), 0.5, 0), Blank()), Blank());')
     L.append('CodeEtage(r: Number): Text = If(r < 0, "S" & Text(r), "N" & Text(r, "00"));')
-    L.append('EtageNorme(e: Text): Text = With({t: Upper(Trim(e))}, If(IsMatch(t, "^[0-9]{2}B?$"), "N" & t, t));')
     L.append('EtageHumain(e: Text): Text = If(e = "N00", "Rez-de-chaussée", EndsWith(e, "b"), "Niveau intermédiaire", '
              'With({n: Abs(RangEtage(e))}, If(n = 1, "1er", n & "e") & If(StartsWith(e, "S"), " sous-sol", " étage")));')
     L.append('NomCourt(n0: Text): Text = With({n: Trim(n0)}, With({p: Find(" - Site ", n), q: Find(" - ", n)}, If(!IsBlank(p), Mid(n, p + 8), !IsBlank(q), Mid(n, q + 3), n)));')
@@ -331,12 +330,18 @@ def lbl(text, x, y, w, h, size=11, color='=gPal.Encre', weight=None, **kw):
     if weight:
         p['FontWeight'] = weight
     p.update(kw)
+    if 'OnSelect' in p and p.get('TabIndex', '=-1') != '=-1':
+        p.setdefault('FocusedBorderThickness', '=2')
+        p.setdefault('FocusedBorderColor', '=gPal.Focus')
     return C('Label@2.5.1', p)
 
 
 def img(image, x, y, w, h, **kw):
     p = {'Image': image, 'X': f'={x}', 'Y': f'={y}', 'Width': f'={w}', 'Height': f'={h}', 'ImagePosition': '=ImagePosition.Fit'}
     p.update(kw)
+    if 'OnSelect' in p and p.get('TabIndex', '=-1') != '=-1':
+        p.setdefault('FocusedBorderThickness', '=2')
+        p.setdefault('FocusedBorderColor', '=gPal.Focus')
     return C('Image@2.2.3', p)
 
 

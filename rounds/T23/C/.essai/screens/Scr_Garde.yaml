@@ -4,7 +4,7 @@ Screens:
       Fill: |-
         =ColorValue("#0E1B1D")
       OnVisible: |-
-        =If(!gInit, Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); Set(gRail, false); Set(gNav, NavVide()); Set(gInit, true));
+        =If(!gInit, Set(gSombre, true); Set(gPal, PalSombre); Set(gRail, false); Set(gNav, NavVide()); Set(gInit, true));
         Set(gMsg, ""); Set(gDlgMetier, Blank()); Set(gGardeMin, false); Reset(gar_tmrMin); Set(gGardeTop, true);
         If(CountRows(colSites) = 0 || CountRows(colBU) = 0 || CountRows(colPoles) = 0 || !(gC1 && gC2 && gC3), Set(gT0, Now()); Set(gC1, false); Set(gC2, false); Set(gC3, false); Set(gE1, false); Set(gE2, false); Set(gE3, false);
         Concurrent(
@@ -12,7 +12,7 @@ Screens:
             IfError(ClearCollect(colSites, 'Liste des sites'); Set(gC2, true), Set(gE2, true)),
             IfError(ClearCollect(colBU, 'Helora - Business Units'); Set(gC3, true), Set(gE3, true))
         );
-        Set(gMsCharge, DateDiff(gT0, Now(), TimeUnit.Milliseconds)))
+        Set(gMsCharge, DateDiff(gT0, Now(), TimeUnit.Milliseconds)); Trace("MIHA mesure : chargement de la garde", TraceSeverity.Information, {ms: gMsCharge}))
       OnHidden: =Set(gGardeTop, false)
     Children:
       - gar_imgGarde:
@@ -118,9 +118,12 @@ Screens:
                   IfError(ClearCollect(colSites, 'Liste des sites'); Set(gC2, true), Set(gE2, true)),
                   IfError(ClearCollect(colBU, 'Helora - Business Units'); Set(gC3, true), Set(gE3, true))
               );
-              Set(gMsCharge, DateDiff(gT0, Now(), TimeUnit.Milliseconds));
+              Set(gMsCharge, DateDiff(gT0, Now(), TimeUnit.Milliseconds)); Trace("MIHA mesure : chargement de la garde", TraceSeverity.Information, {ms: gMsCharge});
               If(gC1 && gC2 && gC3 && gGardeMin && !gGardeAuto, Set(gGardeAuto, true); If(gGardeProjets, Navigate(Scr_Projets, ScreenTransition.Fade), Navigate(Scr_Pole, ScreenTransition.Fade)))
             TabIndex: =0
+            FocusedBorderColor: |-
+              =ColorValue("#5FD0CA")
+            FocusedBorderThickness: =2
       - gar_lblSignature:
           Control: Label@2.5.1
           Properties:
@@ -157,7 +160,7 @@ Screens:
                   IfError(ClearCollect(colSites, 'Liste des sites'); Set(gC2, true), Set(gE2, true)),
                   IfError(ClearCollect(colBU, 'Helora - Business Units'); Set(gC3, true), Set(gE3, true))
               );
-              Set(gMsCharge, DateDiff(gT0, Now(), TimeUnit.Milliseconds));
+              Set(gMsCharge, DateDiff(gT0, Now(), TimeUnit.Milliseconds)); Trace("MIHA mesure : chargement de la garde", TraceSeverity.Information, {ms: gMsCharge});
               If(gC1 && gC2 && gC3 && gGardeMin && !gGardeAuto, Set(gGardeAuto, true); If(gGardeProjets, Navigate(Scr_Projets, ScreenTransition.Fade), Navigate(Scr_Pole, ScreenTransition.Fade)))
       - gar_tmrMin:
           Control: Timer@2.1.0
@@ -184,7 +187,7 @@ Screens:
               =ColorValue("#5FD0CA")
             FocusedBorderThickness: =2
             OnSelect: |-
-              =Set(gGardeProjets, false); Set(gNav, Patch(gNav, {Metier: "locaux"})); If((If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) = 3, Navigate(Scr_Pole, ScreenTransition.Fade))
+              =Set(gGardeProjets, false); Set(gNav, Patch(gNav, {Metier: "locaux"})); If((If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) = 3, Set(gGardeAuto, true); Navigate(Scr_Pole, ScreenTransition.Fade))
             AccessibleLabel: |-
               ="Locaux : ouvrir MIHA sur ce métier"
             TabIndex: =0
@@ -204,7 +207,7 @@ Screens:
               =ColorValue("#5FD0CA")
             FocusedBorderThickness: =2
             OnSelect: |-
-              =Set(gGardeProjets, false); Set(gNav, Patch(gNav, {Metier: "incendie"})); If((If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) = 3, Navigate(Scr_Pole, ScreenTransition.Fade))
+              =Set(gGardeProjets, false); Set(gNav, Patch(gNav, {Metier: "incendie"})); If((If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) = 3, Set(gGardeAuto, true); Navigate(Scr_Pole, ScreenTransition.Fade))
             AccessibleLabel: |-
               ="Sécurité incendie : ouvrir MIHA sur ce métier"
             TabIndex: =0
@@ -224,7 +227,7 @@ Screens:
               =ColorValue("#5FD0CA")
             FocusedBorderThickness: =2
             OnSelect: |-
-              =Set(gGardeProjets, false); Set(gNav, Patch(gNav, {Metier: "entretien"})); If((If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) = 3, Navigate(Scr_Pole, ScreenTransition.Fade))
+              =Set(gGardeProjets, false); Set(gNav, Patch(gNav, {Metier: "entretien"})); If((If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) = 3, Set(gGardeAuto, true); Navigate(Scr_Pole, ScreenTransition.Fade))
             AccessibleLabel: |-
               ="Entretien : ouvrir MIHA sur ce métier"
             TabIndex: =0
@@ -244,7 +247,7 @@ Screens:
               =ColorValue("#5FD0CA")
             FocusedBorderThickness: =2
             OnSelect: |-
-              =Set(gGardeProjets, false); Set(gNav, Patch(gNav, {Metier: "maintenance"})); If((If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) = 3, Navigate(Scr_Pole, ScreenTransition.Fade))
+              =Set(gGardeProjets, false); Set(gNav, Patch(gNav, {Metier: "maintenance"})); If((If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) = 3, Set(gGardeAuto, true); Navigate(Scr_Pole, ScreenTransition.Fade))
             AccessibleLabel: |-
               ="Maintenance : ouvrir MIHA sur ce métier"
             TabIndex: =0
@@ -264,7 +267,7 @@ Screens:
               =ColorValue("#5FD0CA")
             FocusedBorderThickness: =2
             OnSelect: |-
-              =Set(gGardeProjets, false); Set(gNav, Patch(gNav, {Metier: "environnement"})); If((If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) = 3, Navigate(Scr_Pole, ScreenTransition.Fade))
+              =Set(gGardeProjets, false); Set(gNav, Patch(gNav, {Metier: "environnement"})); If((If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) = 3, Set(gGardeAuto, true); Navigate(Scr_Pole, ScreenTransition.Fade))
             AccessibleLabel: |-
               ="Environnement : ouvrir MIHA sur ce métier"
             TabIndex: =0

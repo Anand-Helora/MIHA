@@ -8,9 +8,9 @@ Screens:
         Set(gMsg, ""); Set(gDlgMetier, Blank()); Set(gGardeMin, false); Reset(gar_tmrMin); Set(gGardeTop, true);
         If(CountRows(colSites) = 0 || CountRows(colBU) = 0 || CountRows(colPoles) = 0 || !(gC1 && gC2 && gC3), Set(gT0, Now()); Set(gC1, false); Set(gC2, false); Set(gC3, false); Set(gE1, false); Set(gE2, false); Set(gE3, false);
         Concurrent(
-            IfError(ClearCollect(colPoles, 'Liste des pôles'); Set(gC1, true), Set(gE1, true)),
-            IfError(ClearCollect(colSites, 'Liste des sites'); Set(gC2, true), Set(gE2, true)),
-            IfError(ClearCollect(colBU, 'Helora - Business Units'); Set(gC3, true), Set(gE3, true))
+            IfError(ClearCollect(colPoles, Filter('Liste des pôles', 'Créé' >= Date(2000, 1, 1))); Set(gC1, true), Set(gE1, true)),
+            IfError(ClearCollect(colSites, Filter('Liste des sites', StartsWith(Title, ""))); Set(gC2, true), Set(gE2, true)),
+            IfError(ClearCollect(colBU, Filter('Helora - Business Units', 'Créé' >= Date(2000, 1, 1))); Set(gC3, true), Set(gE3, true))
         );
         Set(gMsCharge, DateDiff(gT0, Now(), TimeUnit.Milliseconds)))
       OnHidden: =Set(gGardeTop, false)
@@ -114,9 +114,9 @@ Screens:
             OnSelect: |-
               =Set(gT0, Now()); Set(gC1, false); Set(gC2, false); Set(gC3, false); Set(gE1, false); Set(gE2, false); Set(gE3, false);
               Concurrent(
-                  IfError(ClearCollect(colPoles, 'Liste des pôles'); Set(gC1, true), Set(gE1, true)),
-                  IfError(ClearCollect(colSites, 'Liste des sites'); Set(gC2, true), Set(gE2, true)),
-                  IfError(ClearCollect(colBU, 'Helora - Business Units'); Set(gC3, true), Set(gE3, true))
+                  IfError(ClearCollect(colPoles, Filter('Liste des pôles', 'Créé' >= Date(2000, 1, 1))); Set(gC1, true), Set(gE1, true)),
+                  IfError(ClearCollect(colSites, Filter('Liste des sites', StartsWith(Title, ""))); Set(gC2, true), Set(gE2, true)),
+                  IfError(ClearCollect(colBU, Filter('Helora - Business Units', 'Créé' >= Date(2000, 1, 1))); Set(gC3, true), Set(gE3, true))
               );
               Set(gMsCharge, DateDiff(gT0, Now(), TimeUnit.Milliseconds));
               If(gC1 && gC2 && gC3 && gGardeMin && !gGardeAuto, Set(gGardeAuto, true); If(gGardeProjets, Navigate(Scr_Projets, ScreenTransition.Fade), Navigate(Scr_Pole, ScreenTransition.Fade)))
@@ -153,9 +153,9 @@ Screens:
             OnSelect: |-
               =Set(gT0, Now()); Set(gC1, false); Set(gC2, false); Set(gC3, false); Set(gE1, false); Set(gE2, false); Set(gE3, false);
               Concurrent(
-                  IfError(ClearCollect(colPoles, 'Liste des pôles'); Set(gC1, true), Set(gE1, true)),
-                  IfError(ClearCollect(colSites, 'Liste des sites'); Set(gC2, true), Set(gE2, true)),
-                  IfError(ClearCollect(colBU, 'Helora - Business Units'); Set(gC3, true), Set(gE3, true))
+                  IfError(ClearCollect(colPoles, Filter('Liste des pôles', 'Créé' >= Date(2000, 1, 1))); Set(gC1, true), Set(gE1, true)),
+                  IfError(ClearCollect(colSites, Filter('Liste des sites', StartsWith(Title, ""))); Set(gC2, true), Set(gE2, true)),
+                  IfError(ClearCollect(colBU, Filter('Helora - Business Units', 'Créé' >= Date(2000, 1, 1))); Set(gC3, true), Set(gE3, true))
               );
               Set(gMsCharge, DateDiff(gT0, Now(), TimeUnit.Milliseconds));
               If(gC1 && gC2 && gC3 && gGardeMin && !gGardeAuto, Set(gGardeAuto, true); If(gGardeProjets, Navigate(Scr_Projets, ScreenTransition.Fade), Navigate(Scr_Pole, ScreenTransition.Fade)))

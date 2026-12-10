@@ -88,7 +88,8 @@ INUTILISES_STUDIO = ["Utilisateursd'Office365", 'Office365Users', 'Office365Outl
                      'ATLAS', 'BIM-Entretien_1', 'Send2sharepoint', 'testNorah', 'essai', 'arez', 'EssaieFME',
                      'Récupérationpdf', 'HeloraDownloadFile']
 SEUIL_P02 = 20     # citations de .Text : les 6 entrées signalées par Studio en ont 25 à 27, la suivante 10 (déduit)
-SEUIL_P03 = 140    # contrôles par écran : seuil de Studio non publié ; 8 écrans au-dessus, 2 à 133 (voir rapport)
+SEUIL_P03 = 84     # contrôles de 1er niveau par écran (hors modèles de galerie) : Studio en signale 9 au 10/12 ;
+                   # seul ce compte les sépare (9e : Scr_Coupe 90, 10e : 83) -> seuil entre 84 et 90, 84 retenu (prudent)
 
 
 # ---------------------------------------------------------------------------------------------- lexique
@@ -569,7 +570,7 @@ REGLES = [
     Regle('P01', 'CountRows(galerie.AllItems) : utiliser AllItemsCount (par propriété)', 'mineur', '16'),
     Regle('P02', 'Entrée de texte inefficace : DelayOutput faux et .Text cité >= 20 fois (seuil déduit)', 'mineur',
           '6'),
-    Regle('P03', 'Trop de contrôles sur un écran (seuil de Studio non publié ; >= 140 ici)', 'info', '9'),
+    Regle('P03', 'Trop de contrôles sur un écran (contrôles de 1er niveau >= 84, seuil déduit)', 'info', '9'),
     Regle('P04', 'Liste entière copiée dans une collection depuis un écran (Studio : « Les lignes récupérées… »)',
           'info', '24'),
     Regle('P04a', 'Liste entière copiée dans une collection depuis une UDF de App.Formulas (hors compte Studio)',
@@ -996,6 +997,8 @@ class Controleur:
                 regle = 'R28' if selects[c.nom] else 'R27'
                 self.ajoute(regle, c.ecran, ou, f'appelé {selects[c.nom]} fois par Select() ; '
                             f'OnSelect de {len(c.val("OnSelect") or "")} caractères')
+            if self._cache_ecran(c):
+                continue    # Visible = false en dur : ni focus ni tabulation possibles (Studio ne le compte pas)
             if ti is None or re.fullmatch(r'=-\d+', ti):
                 nature = ' (déclencheur caché 1 x 1 : -1 voulu)' if cache else \
                     (' (voile de fermeture : -1 voulu, fermeture au clavier ailleurs)' if 'Voile' in c.nom else '')
@@ -1077,12 +1080,12 @@ class Controleur:
             if 'OnChange' in c.props and do != '=true':
                 self.ajoute('P06', c.ecran, f'{c.fichier}:{c.ligne} {c.nom}', f'OnChange avec DelayOutput {do or "absent"}')
         # P03 : nombre de contrôles par écran
-        par_ecran = collections.Counter(c.ecran for c in self.ctl.values())
+        par_ecran = collections.Counter(c.ecran for c in self.ctl.values() if not c.dans_galerie)
         self.infos['controles_par_ecran'] = par_ecran
         for e, n in par_ecran.most_common():
             if n >= SEUIL_P03:
                 rel = self.app.ecrans[e][0]
-                self.ajoute('P03', e, rel, f'{n} contrôles')
+                self.ajoute('P03', e, rel, f'{n} contrôles de 1er niveau (Studio : seuil entre 84 et 90)')
         # P04 : une liste entière copiée dans une collection ; P05 : délégation ; P07 : écriture dans ForAll
         for fo in self.app.formules:
             vu_p07 = False
@@ -1333,7 +1336,7 @@ def rapport(ctrl: Controleur, tout: bool = False) -> str:
         if tot:
             out.append(ligne)
     par_ecran = ctrl.infos.get('controles_par_ecran', {})
-    out += ['', 'Contrôles par écran : ' + ', '.join(f'{e} {n}' for e, n in sorted(par_ecran.items(),
+    out += ['', 'Contrôles de 1er niveau par écran (hors modèles de galerie) : ' + ', '.join(f'{e} {n}' for e, n in sorted(par_ecran.items(),
                                                                                  key=lambda x: -x[1]))]
     out += ['', '3. Détail par règle', '-' * 118]
     for r in REGLES:

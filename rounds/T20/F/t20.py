@@ -348,8 +348,8 @@ ENREGISTRER = (
     'If(!locPrmDroit || !r.Edit, ' + _msg(NOM_R + ' n\'est pas modifiable ici."', True) + ', '
     '!IsBlank(e), ' + _msg(NOM_R + ' : " & e', True) + ', '
     'ParamIdem(r.Typ, v, r.Valeur), UpdateContext({locPrmEdit: 0}); ' + _msg(NOM_R + ' : valeur inchangée, rien n\'a été écrit."', False) + ', '
-    'Set(gCharge, "Enregistrement du réglage…"); '
-    f'IfError(With({{f: LookUp({LISTE}, ID = r.Id)}}, '
+    'Set(gCharge, "Enregistrement du réglage…"); Set(gPrmId, r.Id); '
+    f'IfError(With({{f: First(Filter({LISTE}, ID = gPrmId))}}, '
     'If(IsBlank(f), ' + _msg(NOM_R + ' n\'existe plus dans la liste « MIHA - Paramètres » : rien n\'a été écrit."', True) + '; false, '
     "f.'Modifié' <> r.Le, UpdateIf(colParam, Id = r.Id, {Valeur: f.Valeur, Aff: ParamAffiche(r.Typ, f.Valeur, r.Unite, r.Vide, r.Zero), "
     "Le: f.'Modifié', Par: f.'Modifié par'.DisplayName}); "

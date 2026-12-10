@@ -101,23 +101,23 @@ BORD = 'If(gPal.Sombre, gPal.Bouton, gPal.Encre2)'          # bord d'un bouton �
 
 
 def vue(cle):
-    return f'{VUES_OK} && gLoc.Vue = "{cle}"'
+    return f'{VUES_OK} && gLtbVue = "{cle}"'
 
 
 def aller_site(site_fx):
-    return f'Set(gLoc, Patch(gLoc, {{Site: {site_fx}, Bloc: "", Vue: LtbVueDe("site", gLoc.Vue)}})); UpdateContext({{locLtbPanneau: ""}})'
+    return f'Set(gLoc, Patch(gLoc, {{Site: {site_fx}, Bloc: ""}})); Set(gLtbVue, LtbVueDe("site", gLtbVue)); UpdateContext({{locLtbPanneau: ""}})'
 
 
-ALLER_GROUPE = 'Set(gLoc, Patch(gLoc, {Site: "", Bloc: "", Vue: LtbVueDe("groupe", gLoc.Vue)})); UpdateContext({locLtbPanneau: ""})'
+ALLER_GROUPE = 'Set(gLoc, Patch(gLoc, {Site: "", Bloc: ""})); Set(gLtbVue, LtbVueDe("groupe", gLtbVue)); UpdateContext({locLtbPanneau: ""})'
 # index des services : lu au premier affichage de sa vue ; le journal est lu à l'ouverture par LocOuvrir (contrat v3, §1)
-LIRE_VUE = ('If(gLoc.Vue = "services" && gLocIdxEtat <> "pret", Set(gCharge, "Lecture de l\'index des services…"); LocServicesCharger(); '
+LIRE_VUE = ('If(gLtbVue = "services" && gLocIdxEtat <> "pret", Set(gCharge, "Lecture de l\'index des services…"); LocServicesCharger(); '
             'Set(gCharge, ""))')
 RELIRE = 'Set(gCharge, "Lecture des totaux de la nuit…"); LocRelire(); Set(gCharge, "")'
 # constats datés du site affiché (contrat v3, §5 ; M1-R9) : en pied des blocs et des risques du site
 CONSTATS = 'Filter(colLocDefauts, Site = gLoc.Site && !IsBlank(Le))'
 # « Données à vérifier » (T24, R18, D9) : au groupe, tous les points ; sur un site ou un bloc, ceux du site et ceux de tout le groupe
 VERIF = 'Filter(colLocDefauts, IsBlank(gLoc.Site) || IsBlank(Site) || Site = gLoc.Site)'
-ALLER_BLOC = 'Set(gLoc, Patch(gLoc, {{Site: {s}, Bloc: {b}, Vue: LtbVueDe("bloc", gLoc.Vue)}})); UpdateContext({{locLtbPanneau: ""}})'
+ALLER_BLOC = 'Set(gLoc, Patch(gLoc, {{Site: {s}, Bloc: {b}}})); Set(gLtbVue, LtbVueDe("bloc", gLtbVue)); UpdateContext({{locLtbPanneau: ""}})'
 
 
 def vers_coupe(r='ThisItem', bloc=True):
@@ -419,7 +419,7 @@ def tableau():
         {f'{P}_btnSite': bouton(0, 0, TW, RH, '=' + aller_site('ThisItem.Site'), f'=LocLibelle(ThisItem) & If({sel}, ", affiché à droite", "")',
                                 HoverFill=miha.SURVOL, PressedFill=miha.APPUI)},
     ]
-    yf = f'{TY + 41} + CountRows({P}_galSites.AllItems) * {RH}'     # ligne repliée des sites sans local, sous les sites
+    yf = f'{TY + 41} + {P}_galSites.AllItemsCount * {RH}'     # ligne repliée des sites sans local, sous les sites
     tpl_vide = [
         {f'{P}_rectVideFond': rect(0, 0, TW, 30, f'=If({sel}, gPal.Selection, gPal.Transparent)')},
         {f'{P}_lblVideNom': lbl('=ThisItem.Nom & If(ThisItem.Nom <> ThisItem.Site, " · " & ThisItem.Site, "")', 32, 0, 250, 30, 10, '=gPal.Encre',
@@ -514,12 +514,12 @@ def panneau_haut():
         {f'{P}_lblKpiD': lbl('=ThisItem.D', 16, 44, 178, 30, 9, '=If(ThisItem.Al, gPal.Alerte, gPal.Encre2)', VerticalAlign='=VerticalAlign.Top',
                              PaddingTop='=0', PaddingBottom='=0', Tooltip='=ThisItem.Tip')},
     ]
-    sel = 'gLoc.Vue = ThisItem.Cle'
+    sel = 'gLtbVue = ThisItem.Cle'
     tpl_ong = [
         {f'{P}_lblOng': lbl('=ThisItem.Lib', 0, 0, 120, 32, 11, f'=If({sel}, gPal.Encre, gPal.Encre2)',
                             f'=If({sel}, FontWeight.Semibold, FontWeight.Normal)', Align='=Align.Center', Wrap='=false', PaddingRight='=0')},
         {f'{P}_rectOng': rect(10, 30, 100, 2, f'=If({sel}, gPal.AccentTexte, gPal.Transparent)')},
-        {f'{P}_btnOng': bouton(0, 0, 120, 32, '=Set(gLoc, Patch(gLoc, {Vue: ThisItem.Cle})); UpdateContext({locLtbPanneau: ""}); ' + LIRE_VUE,
+        {f'{P}_btnOng': bouton(0, 0, 120, 32, '=Set(gLtbVue, ThisItem.Cle); UpdateContext({locLtbPanneau: ""}); ' + LIRE_VUE,
                                f'="Onglet " & ThisItem.Lib & If({sel}, ", affiché", "")', HoverFill=miha.SURVOL, PressedFill=miha.APPUI)},
     ]
     titre = f'Switch({NIV}, "groupe", Coalesce(LocGroupe().Nom, "Total HELORA"), "site", {a}.Nom, LocSite(gLoc.Site).Nom & " · bloc " & gLoc.Bloc)'
@@ -531,7 +531,7 @@ def panneau_haut():
             '" des locaux", '
             '"Bloc " & a.Bloc & " · " & a.NbEtages & " étages · clic sur un étage : l\'étage s\'ouvre"))')
     haut_vis = f'{CHIF}'
-    fermer = f'Switch({NIV}, "bloc", Set(gLoc, Patch(gLoc, {{Bloc: "", Vue: LtbVueDe("site", gLoc.Vue)}})), {ALLER_GROUPE})'
+    fermer = f'Switch({NIV}, "bloc", Set(gLoc, Patch(gLoc, {{Bloc: ""}})); Set(gLtbVue, LtbVueDe("site", gLtbVue)), {ALLER_GROUPE})'
     coupe = (f'If({NIV} = "bloc", {vers_coupe("LocPortee()")}, {vers_coupe("LocPortee()", bloc=False)})')
     return [
         {f'{P}_rectPan': rect(PX, PY, PW, PH, '=gPal.Surface', BorderColor='=gPal.Trait', BorderThickness='=1')},
@@ -743,7 +743,7 @@ def vue_risques():
         {f'{P}_imgRisqSecu': img('=IcoSvg("alerte", gPal.HxAlerte, false)', PX + 18, VY + 31, 14, 14, Visible=f'{v} && {SECU_VIS}')},
         {f'{P}_lblRisqSecu': lbl('=' + SECU, PX + 40, VY + 28, PW - 58, 20, 10, '=gPal.Alerte', '=FontWeight.Semibold', Wrap='=false',
                                  PaddingTop='=0', PaddingBottom='=0', PaddingRight='=0', Live='=Live.Polite', Visible=f'{v} && {SECU_VIS}')},
-        {f'{P}_btnRisqSecu': bouton(PX + 18, VY + 26, PW - 36, 24, '=Set(gLoc, Patch(gLoc, {Vue: "changements"})); UpdateContext({locLtbPanneau: ""})',
+        {f'{P}_btnRisqSecu': bouton(PX + 18, VY + 26, PW - 36, 24, '=Set(gLtbVue, "changements"); UpdateContext({locLtbPanneau: ""})',
                                     f'={SECU} & " Ouvrir l\'onglet Changements"', HoverFill=miha.SURVOL, PressedFill=miha.APPUI,
                                     Visible=f'{v} && {SECU_VIS}')},
         gal(f'{P}_galRisq', items, PX + 1, y_g, L, 4 * RRH, RRH, tpl, Visible=v, ShowScrollbar='=false',
@@ -818,7 +818,7 @@ def vue_corriger():
         {f'{P}_rectCHSep': rect(PX, yh + 32, PW, 1, '=gPal.Ligne', Visible=v)},
         gal(f'{P}_galCor', items, PX + 1, yh + 33, L, PY + PH - 26 - (yh + 33), RC, tpl, Visible=v,
             AccessibleLabel='="Où compléter d\'abord, triés par locaux sans surface, avec le chantier"'),
-        {f'{P}_lblCorPied': lbl(f'=With({{n: CountRows({P}_galCor.AllItems)}}, Switch({NIV}, "groupe", LocPluriel(n, "bloc", "blocs") & " avec des locaux '
+        {f'{P}_lblCorPied': lbl(f'=With({{n: {P}_galCor.AllItemsCount}}, Switch({NIV}, "groupe", LocPluriel(n, "bloc", "blocs") & " avec des locaux '
                                 'sans surface, les plus nombreux d\'abord", "site", LocPluriel(n, "bloc", "blocs") & " avec des locaux, triés par locaux sans surface", '
                                 'LocPluriel(n, "étage", "étages") & " avec des locaux, triés par locaux sans surface") & If(n * ' + str(RC) +
                                 f' > {PY + PH - 26 - (yh + 33)}, " ; faire défiler", "") & ". Clic : " & If({NIV} = "bloc", "l\'écran de l\'étage.", '
@@ -956,8 +956,8 @@ def panneaux():
         {f'{P}_lblVerNb': lbl('=If(IsBlank(ThisItem.Nb), "", LocNb(ThisItem.Nb))', 660, 2, 90, 26, 13, '=gPal.Encre', '=FontWeight.Semibold',
                               Align='=Align.Right', Wrap='=false', PaddingRight='=0')},
         {f'{P}_imgVerSuite': img('=IcoSvg("suivant", gPal.HxEncre2, false)', L - 30, 9, 14, 14, Visible='=!IsBlank(ThisItem.Site)')},
-        {f'{P}_btnVer': bouton(0, 0, L, 110, f'=If(IsBlank(ThisItem.Site), false, Set(gLoc, Patch(gLoc, {{Site: ThisItem.Site, Bloc: Coalesce(ThisItem.Bloc, ""), '
-                                            f'Vue: If(ThisItem.Famille = "sécurité", "risques", !IsBlank(ThisItem.Le), "lieux", "corriger")}})); '
+        {f'{P}_btnVer': bouton(0, 0, L, 110, f'=If(IsBlank(ThisItem.Site), false, Set(gLoc, Patch(gLoc, {{Site: ThisItem.Site, Bloc: Coalesce(ThisItem.Bloc, "")}})); '
+                                            f'Set(gLtbVue, If(ThisItem.Famille = "sécurité", "risques", !IsBlank(ThisItem.Le), "lieux", "corriger")); '
                                             f'UpdateContext({{locLtbPanneau: ""}}))',
                                '=ThisItem.Famille & " : " & ThisItem.Texte & If(IsBlank(ThisItem.Site), "", ". Ouvrir " & ThisItem.Site & '
                                'If(IsBlank(ThisItem.Bloc), "", " bloc " & ThisItem.Bloc) & ", onglet " & If(ThisItem.Famille = "sécurité", "Risques", '
@@ -991,7 +991,7 @@ def panneaux():
         {f'{P}_btnRE': bouton(0, 0, L, LH, '=' + vers_etage(), f'={lieu_re} & ", " & ThisItem.K.Annonce & ". Ouvrir l\'étage"',
                               HoverFill=miha.SURVOL, PressedFill=miha.APPUI)},
     ]
-    n_re = f'CountRows({P}_galRE.AllItems)'
+    n_re = f'{P}_galRE.AllItemsCount'
     return [
         {f'{P}_rectOv': rect(PX, PY, PW, PH, '=gPal.Surface', BorderColor='=gPal.TraitFort', BorderThickness='=1', Visible=f'={ouvert}')},
         {f'{P}_lblOvT': lbl(f'=If({ver}, "Données à vérifier · " & CountRows({VERIF}), {met}, "Méthode", {titre_r})', PX + 18, PY + 10, 640, 30, 15,
@@ -1029,7 +1029,7 @@ def scr_locauxtb():
     # LocOuvrir (contrat v3) : lit les BU puis le journal si rien n'est prêt ou si la lecture a plus de LocRelireMinutes ; sinon rien
     vis = T.ecran_vis('Set(gRail, false)', 'UpdateContext({locLtbSans: false, locLtbPanneau: "", locLtbRisque: ""})',
                       'Set(gCharge, "Lecture des totaux de la nuit…"); LocOuvrir(); Set(gCharge, "")',
-                      'Set(gLoc, {Site: Coalesce(gLoc.Site, ""), Bloc: Coalesce(gLoc.Bloc, ""), Vue: LtbVueDe(LtbNiveau(), Coalesce(gLoc.Vue, ""))})',
+                      'Set(gLoc, {Site: Coalesce(gLoc.Site, ""), Bloc: Coalesce(gLoc.Bloc, ""), Vue: ""}); Set(gLtbVue, LtbVueDe(LtbNiveau(), Coalesce(gLtbVue, "")))',
                       f'If({CHIF}, {LIRE_VUE})')
     e = T20._voile(ECRAN, P, {'Properties': {'Fill': '=gPal.Fond', 'OnVisible': vis}, 'Children': ch})
     return _nav(miha.emit_screen(ECRAN, e))

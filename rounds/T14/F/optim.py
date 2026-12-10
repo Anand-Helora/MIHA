@@ -143,7 +143,7 @@ def extra_nouveau():
     return (DEBUT + 'Set(gLocalID, gLoc.ID); Set(gProjetID, gLoc.Project_Info.Id); '
             'Set(gFicheCle, ""); Set(gInflCle, ""); Set(gElemCle, ""); Set(gJourCle, ""); Set(gHelCle, ""); Set(gProjCle, ""); '
             "Concurrent(If(!gInflLu, IfError(ClearCollect(colRefInfl, 'REF_Influences_Externes_RGIE_COMPLETE'); Set(gInflLu, true), Set(gMsg, \"Référentiel RGIE non lu.\"))), "
-            "IfError(Set(gProjet, If(IsBlank(gProjetID), Blank(), LookUp('Liste des projets', ID = gProjetID))); Set(gProjCle, gCleLocal), Set(gProjCle, \"\")), "
+            "IfError(Set(gProjet, If(IsBlank(gProjetID), Blank(), LookUp('Liste des projets', ID = gProjetID))); Set(gProjCle, gCleLocal), Set(gProjet, Blank()); Set(gProjCle, \"\")), "
             "IfError(ClearCollect(colInfl, Filter('HEL-ISE_Influences_Externes', StartsWith(Title, gCleInfl))); Set(gInflCle, gCleLocal); Set(gInflQuand, Now()), Clear(colInfl)), "
             "IfError(ClearCollect(colElem, Filter('HEL-Element', 'Numéro du local GMAO' = gCleLocal)); Set(gElemCle, gCleLocal); Set(gElemQuand, Now()), Clear(colElem)), "
             "IfError(ClearCollect(colJournal, Filter('MIHA - Journal des locaux', Title = gCleLocal)); Set(gJourCle, gCleLocal), Clear(colJournal)), "

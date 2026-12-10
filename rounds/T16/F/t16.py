@@ -414,8 +414,8 @@ def scr_historique():
     ]
     src_items = ('=ForAll(Table({k: "", t: "Toutes"}, {k: "MIHA", t: "MIHA"}, {k: "Heloise V2", t: "Heloise V2"}) As s, '
                  '{k: s.k, L: s.t & " · " & If(IsBlank(s.k), CountRows(colHist), CountIf(colHist, Source = s.k))})')
-    an_items = ('=Ungroup(Table({r: Table({k: "", L: "Toutes"})}, '
-                '{r: ForAll(Sort(Distinct(colHist, An), Value, SortOrder.Descending) As a, {k: a.Value, L: a.Value & " · " & CountIf(colHist, An = a.Value)})}), r)')
+    an_items = ('=Ungroup(Filter(Table({r: Table({k: "", L: "Toutes"})}, '
+                '{r: ForAll(Sort(Distinct(colHist, An), Value, SortOrder.Descending) As a, {k: a.Value, L: a.Value & " · " & CountIf(colHist, An = a.Value)})}), !IsEmpty(r)), r)')
     frise_tpl = [
         {f'{P}_rectFil': rect(19, 0, 2, f'If(ThisItem.Fin, 13, {HL})', '=gPal.Trait')},
         {f'{P}_imgPoint': img('=' + POINT, 14, 7, 12, 12)},
@@ -511,7 +511,7 @@ def scr_historique():
                                   Visible=f'={vide} || !{PRET}')},
         {f'{P}_lblRetirer': lbl('="Retirer les filtres"', FX + 433, 440, 200, 32, 11, '=gPal.AccentTexte', Underline='=true', Align='=Align.Center',
                                 TabIndex='=0', OnSelect=f'=Set(gHistF, {F_VIDE}); {VUE}', Visible=f'={vide} && !IsEmpty(colHist) && {PRET}')},
-    ] + statut(P, 32, 128) + T.entete(P, _fil()) + T.rail(P, 'true', False)
+    ] + statut(P, 32, 128) + T.entete(P, _fil()) + T.rail(P, 'true', 'coupe')
     vis = T.ecran_vis('Set(gRail, false)', VUE)
     return miha.emit_screen('Scr_Historique', {'Properties': {'Fill': '=gPal.Fond', 'OnVisible': vis}, 'Children': ch})
 

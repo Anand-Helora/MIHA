@@ -19,6 +19,7 @@ O14 = 'rounds/T14/F/optim.py'
 E14 = 'rounds/T14/F/essai.py'
 T16 = 'rounds/T16/F/t16.py'
 T21 = 'rounds/T21/F/t21_a.py'
+T20 = 'rounds/T20/F/t20.py'
 
 R = [
     # ---------------------------------------------------------------- PA-1e : 24 avertissements de Scr_Etage (StartsWith avec la variable With k)
@@ -32,13 +33,13 @@ R = [
      """fx.count("StartsWith(Title, k)), ID, SortOrder.Descending)); Set(gHistE1") == 2""",
      """fx.count("StartsWith(Title, gEtageVu)), ID, SortOrder.Descending)); Set(gHistE1") == 1 """
      """and fx.count("StartsWith(Title, gCleEtage)), ID, SortOrder.Descending)); Set(gHistE1") == 1""", 1),
-    # ---------------------------------------------------------------- PA-1u : Utilisation, LookUp HEL-ISE par ID = champ de u (signalé) -> scalaire With
+    # ---------------------------------------------------------------- PA-1u : Utilisation. Lecture de l'index AVANT le ForAll, valeur GLOBALE (s'ajoute à la lecture gIseUti de SP-5a)
+    # (StartsWith(Title, gEtageVu) : même forme que Filter('HEL-ISE', StartsWith(Title, gCleEtage)), sans avertissement) ; dans le ForAll, tout est local.
     ('PA-1u-a', T12,
-     """"ForAll(colUtilApres As u, With({fr: LookUp('HEL-ISE', ID = u.ID)}, If(""",
-     """"ForAll(colUtilApres As u, With({uid: u.ID}, With({fr: LookUp('HEL-ISE', ID = uid)}, If(""", 1),
-    ('PA-1u-b', T12,
-     """Note: If(!okD, "écrit, demande Heloise incomplète", !ix, "écrit, index non mis à jour", "écrit")})""",
-     """Note: If(!okD, "écrit, demande Heloise incomplète", !ix, "écrit, index non mis à jour", "écrit")}))""", 1),
+     """"Set(gIseUti, Filter('HEL-ISE', StartsWith(Title, gEtageVu))); \"""",
+     """"Set(gIseUti, Filter('HEL-ISE', StartsWith(Title, gEtageVu))); Set(gIdxCle, Left(gEtageVu, Len(gEtageVu) - 1)); """
+     """Set(gIdxLu, IfError(ClearCollect(colIdxEt, Filter('MIHA - Index de recherche', StartsWith(Title, gIdxCle))); true, Clear(colIdxEt); false)); \"""", 1),
+    ('PA-1u-c', T12, """'u.ServApres', 'r.Surface') + ', ' +""", """'u.ServApres', 'r.Surface', lire=False) + ', ' +""", 1),
     # ---------------------------------------------------------------- PA-14 : renommage de la demande Heloise (M00xx) avalé
     ('PA-14a', T12,
      """"IfError(Patch('Heloise - Room Change Request', dem, {Item_ID: num}), false); \"""",
@@ -102,6 +103,21 @@ R = [
     ('CODE-8', T21,
      """'If(ThisItem.Total = 0, 0, RoundDown(36 * ThisItem.N / ThisItem.Total, 0))'""",
      """'RoundDown(36 * ThisItem.N / Max(ThisItem.Total, 1), 0)'""", 1),
+    # ---------------------------------------------------------------- PA-D : 17 avertissements du module Projets (ProjParam 2, ProjMaj 4, App 5, Projets 6)
+    # Règle relevée : une valeur de portée (paramètre d'UDF, champ d'un enregistrement With/As) dans le prédicat est signalée ; une globale ne l'est pas
+    # (témoins : LookUp('Liste des projets', ID = gProjetID), LookUp('Liste des sites', ID = gNav.SiteId)). On pose donc une globale juste avant,
+    # et, dans un With, First(Filter(…)) au lieu de LookUp (règle (a) de CODE, P09).
+    ('PA-D1', T20,
+     """'Set(gCharge, "Enregistrement du réglage…"); '\n    f'IfError(With({{f: LookUp({LISTE}, ID = r.Id)}}, '""",
+     """'Set(gCharge, "Enregistrement du réglage…"); Set(gPrmId, r.Id); '\n    f'IfError(With({{f: First(Filter({LISTE}, ID = gPrmId))}}, '""", 1),
+    ('PA-D2', T21, """'IfError(With({f: LookUp(‹LP›, ID = b.ID)}, If(IsBlank(f), """,
+     """'Set(gProjMajId, b.ID); IfError(With({f: First(Filter(‹LP›, ID = gProjMajId))}, If(IsBlank(f), """, 1),
+    ('PA-D3', T21, """'ProjOuvrir(idSp: Number): Void = {Set(gProjVueErreur, ""); '""",
+     """'ProjOuvrir(idSp: Number): Void = {Set(gProjVueErreur, ""); Set(gProjOuvreId, idSp); '""", 1),
+    ('PA-D4', T21, """Filter(‹LJ›, Projet.Id = idSp)""", """Filter(‹LJ›, Projet.Id = gProjOuvreId)""", 1),
+    ('PA-D5', T21, """Filter(‹BX›, Projet.Id = idSp)""", """Filter(‹BX›, Projet.Id = gProjOuvreId)""", 1),
+    # (Relire : la fiche relue dans un With est traitée par A6b de SP = CODE-A6b, Set(gIseFrais, …) avant le With : accord.)
+    ('PA-D6', T21, """Filter(colProj, false)""", """FirstN(colProj, 0)""", 1),
     # ---------------------------------------------------------------- COORD-1 : panneau des influences coupé (titre et libellés longs)
     ('COORD-1a', A13,
      """VerticalAlign='=VerticalAlign.Top', Role='=TextRole.Heading2')},""",
@@ -134,19 +150,57 @@ R = [
      """    relire = ('Set(gMsg, ""); ClearCollect(colDiff""", 1),
 ]
 
+# ---------------------------------------------------------------- PA-1i : idx_maj (remplace la version de SP-4a, même signature + lire)
+IDX_MAJ_PA = """def idx_maj(code, av_nom, ap_nom, av_serv, ap_serv, surf, surf_av=None, lire=True):
+    \"\"\"Tient à jour l'index de recherche pour un local dont le nom, le service ou la surface change (T25 : SP-4, PA-1 à PA-3 ;
+    consigne du 10/12 11 h 16 « pour la délégation utiliser startwith »). UNE lecture délégable des lignes de l'étage :
+    Filter(index, StartsWith(Title, gIdxCle)) avec une variable GLOBALE (forme de Filter('HEL-ISE', StartsWith(Title, gCleEtage)),
+    sans avertissement), dans la collection colIdxEt ; recherche locale sans casse (comme SharePoint) ; chaque écriture est
+    répétée dans colIdxEt (plusieurs locaux du même étage dans un ForAll). Retrait avec la surface d'avant (surf_av), ajout avec
+    celle d'après (surf) ; surface seule changée : l'écart est reporté. lire=False : l'appelant a fait la lecture hors du ForAll
+    (Set(gIdxCle, …) ; Set(gIdxLu, IfError(ClearCollect(colIdxEt, …); true, …))). Rend true si tout s'est écrit, false sinon.\"\"\"
+    sav = surf_av or surf
+
+    def un(nature, av, ap):
+        def cherche(v):
+            return f'LookUp(colIdxEt, Title = f && Nature = "{nature}" && Lower(Valeur) = Lower(Trim({v})))'
+
+        def ecrit(chg):
+            return f'Patch({IDX}, x, {chg}); Patch(colIdxEt, x, {chg})'
+        seule = '' if surf_av is None else (
+            f', Coalesce({surf}, 0) <> Coalesce({sav}, 0) && !IsBlank(Trim({ap})) && Upper(Trim({ap})) <> "NA", '
+            f'With({{x: {cherche(ap)}}}, If(!IsBlank(x), ' + ecrit(f'{{M2: Coalesce(x.M2, 0) + Coalesce({surf}, 0) - Coalesce({sav}, 0)}}') + '))')
+        return (f'If(Lower(Trim({av})) <> Lower(Trim({ap})), '
+                f'If(!IsBlank(Trim({av})) && Upper(Trim({av})) <> "NA", With({{x: {cherche(av)}}}, If(!IsBlank(x), If(x.N <= 1, Remove({IDX}, x); Remove(colIdxEt, x), '
+                + ecrit(f'{{N: x.N - 1, M2: Coalesce(x.M2, 0) - Coalesce({sav}, 0)}}') + ')))); '
+                f'If(!IsBlank(Trim({ap})) && Upper(Trim({ap})) <> "NA", With({{x: {cherche(ap)}}}, If(IsBlank(x), '
+                f'Collect(colIdxEt, Patch({IDX}, Defaults({IDX}), {{Title: f, Site: Index(p, 1).Value, Bloc: Index(p, 2).Value, Etage: Index(p, 3).Value, '
+                f'Nature: "{nature}", Valeur: Trim({ap}), N: 1, M2: Coalesce({surf}, 0), Lot: lot}})), '
+                + ecrit(f'{{N: x.N + 1, M2: Coalesce(x.M2, 0) + Coalesce({surf}, 0)}}') + f'))){seule})')
+    cle = f'Left({code}, Len({code}) - Len(Last(Split({code}, "/")).Value) - 1)'
+    lecture = (f'Set(gIdxCle, {cle}); Set(gIdxLu, IfError(ClearCollect(colIdxEt, Filter({IDX}, StartsWith(Title, gIdxCle))); true, '
+               'Clear(colIdxEt); false)); ') if lire else ''
+    return (lecture + f'If(!gIdxLu || {cle} <> gIdxCle, false, IfError(With({{f: gIdxCle}}, '
+            f'With({{p: Split(f, "/"), lot: Coalesce(First(Filter(colIdxEt, Title = f)).Lot, 1)}}, '
+            + un('Service', av_serv, ap_serv) + '; ' + un('Nom', av_nom, ap_nom) + ')); '
+            f'RemoveIf(colIdx, Site = First(Split({code}, "/")).Value); RemoveIf(colIdxLus, Value = First(Split({code}, "/")).Value || Value = "*"); true, false))')
+"""
+
 
 def _sp():
     s = importlib.util.spec_from_file_location('sp_corr', '/home/claude/miha/rounds/T25/SP/correctifs_source.py')
     m = importlib.util.module_from_spec(s)
     s.loader.exec_module(m)
-    return m.R
+    return m
 
 
 def appliquer(racine, avec_sp=True):
     reel = os.path.realpath(racine)
     if reel in (os.path.realpath('/home/claude/miha'), os.path.realpath('/home/claude/norah')):
         sys.exit("refus : ce script ne modifie qu'une COPIE du dépôt")
-    liste = (_sp() if avec_sp else []) + R
+    sp = _sp()
+    # PA-1i : la version SP de idx_maj (lue telle qu'elle est, SP peut l'avoir retouchée) est remplacée par la version PA
+    liste = ((sp.R + [('PA-1i', T12, sp.IDX_MAJ_APRES, IDX_MAJ_PA, 1)]) if avec_sp else []) + R
     textes = {}
     for ident, rel, avant, apres, n in liste:
         p = os.path.join(racine, rel)

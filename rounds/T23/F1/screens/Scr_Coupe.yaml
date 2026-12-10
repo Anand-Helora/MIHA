@@ -3,7 +3,7 @@ Screens:
     Properties:
       Fill: =gPal.Fond
       OnVisible: |-
-        =Set(gCharge, "Lecture de la coupe du site…"); If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); Set(gDlgMetier, Blank()); If(gBlocsCle <> gNav.Pole & "/" & gNav.Site & "/" & CountRows(colBU), Set(gBlocs, BlocsDe(gNav.Pole, gNav.Site)); Set(gBlocsCle, gNav.Pole & "/" & gNav.Site & "/" & CountRows(colBU))); UpdateContext({locGeo: GeoCoupe(gBlocs), locCarte: false}); If(CountRows(gBlocs) = 0, Set(gT2, Now()); Set(gCarte, LookUp('Liste des sites', ID = gNav.SiteId)); Set(gMsCarte, DateDiff(gT2, Now(), TimeUnit.Milliseconds)); UpdateContext({locCarte: true})); Set(gCharge, "")
+        =Set(gCharge, "Lecture de la coupe du site…"); If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); Set(gDlgMetier, Blank()); If(gBlocsCle <> gNav.Pole & "/" & gNav.Site & "/" & CountRows(colBU), Set(gBlocs, BlocsDe(gNav.Pole, gNav.Site)); Set(gBlocsCle, gNav.Pole & "/" & gNav.Site & "/" & CountRows(colBU))); UpdateContext({locGeo: GeoCoupe(gBlocs), locCarte: false}); If(CountRows(gBlocs) = 0, Set(gT2, Now()); Set(gCarte, LookUp('Liste des sites', ID = gNav.SiteId)); Set(gMsCarte, DateDiff(gT2, Now(), TimeUnit.Milliseconds)); Trace("MIHA mesure : carte du site", TraceSeverity.Information, {ms: gMsCarte}); UpdateContext({locCarte: true})); Set(gCharge, "")
     Children:
       - cou_lblTitre:
           Control: Label@2.5.1
@@ -288,7 +288,7 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
-              =Set(gCharge, "Lecture de la coupe du site…"); If(locCarte, UpdateContext({locCarte: false}), Set(gT2, Now()); Set(gCarte, LookUp('Liste des sites', ID = gNav.SiteId)); Set(gMsCarte, DateDiff(gT2, Now(), TimeUnit.Milliseconds)); UpdateContext({locCarte: true})); Set(gCharge, "")
+              =Set(gCharge, "Lecture de la coupe du site…"); If(locCarte, UpdateContext({locCarte: false}), Set(gT2, Now()); Set(gCarte, LookUp('Liste des sites', ID = gNav.SiteId)); Set(gMsCarte, DateDiff(gT2, Now(), TimeUnit.Milliseconds)); Trace("MIHA mesure : carte du site", TraceSeverity.Information, {ms: gMsCarte}); UpdateContext({locCarte: true})); Set(gCharge, "")
             AccessibleLabel: |-
               =If(locCarte, "Fermer la carte d'identité", "Carte d'identité du site")
             TabIndex: =0
@@ -443,6 +443,8 @@ Screens:
             OnSelect: |-
               =Set(gNav, Patch(gNav, {Bloc: "", Etage: "", Local: ""}))
             TabIndex: =0
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - cou_lblHumain:
           Control: Label@2.5.1
           Properties:
@@ -753,7 +755,7 @@ Screens:
             X: =498
             Y: =128
             Width: =520
-            Height: =Min(620, 92 + CountRows(cou_galCarte.AllItems) * 28)
+            Height: =Min(620, 92 + cou_galCarte.AllItemsCount * 28)
             Fill: =gPal.Surface
             BorderColor: =gPal.TraitFort
             BorderThickness: =1
@@ -813,6 +815,8 @@ Screens:
             AccessibleLabel: |-
               ="Fermer la carte d'identité"
             TabIndex: =0
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - cou_galCarte:
           Control: Gallery@2.15.0
           Variant: Vertical
@@ -884,7 +888,7 @@ Screens:
             Color: =gPal.Transparent
             PaddingLeft: =0
             OnSelect: |-
-              =Set(gCharge, "Lecture de la coupe du site…"); If(gBlocsCle <> gNav.Pole & "/" & gNav.Site & "/" & CountRows(colBU), Set(gBlocs, BlocsDe(gNav.Pole, gNav.Site)); Set(gBlocsCle, gNav.Pole & "/" & gNav.Site & "/" & CountRows(colBU))); UpdateContext({locGeo: GeoCoupe(gBlocs), locCarte: false}); If(CountRows(gBlocs) = 0, Set(gT2, Now()); Set(gCarte, LookUp('Liste des sites', ID = gNav.SiteId)); Set(gMsCarte, DateDiff(gT2, Now(), TimeUnit.Milliseconds)); UpdateContext({locCarte: true})); Set(gCharge, "")
+              =Set(gCharge, "Lecture de la coupe du site…"); If(gBlocsCle <> gNav.Pole & "/" & gNav.Site & "/" & CountRows(colBU), Set(gBlocs, BlocsDe(gNav.Pole, gNav.Site)); Set(gBlocsCle, gNav.Pole & "/" & gNav.Site & "/" & CountRows(colBU))); UpdateContext({locGeo: GeoCoupe(gBlocs), locCarte: false}); If(CountRows(gBlocs) = 0, Set(gT2, Now()); Set(gCarte, LookUp('Liste des sites', ID = gNav.SiteId)); Set(gMsCarte, DateDiff(gT2, Now(), TimeUnit.Milliseconds)); Trace("MIHA mesure : carte du site", TraceSeverity.Information, {ms: gMsCarte}); UpdateContext({locCarte: true})); Set(gCharge, "")
       - cou_rectMsg:
           Control: Rectangle@2.3.0
           Properties:
@@ -932,6 +936,8 @@ Screens:
               =Set(gMsg, "")
             TabIndex: =0
             Align: =Align.Right
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - cou_rectEntete:
           Control: Rectangle@2.3.0
           Properties:
@@ -1270,6 +1276,8 @@ Screens:
             Visible: =!IsEmpty(colRech)
             OnSelect: =Clear(colRech)
             TabIndex: =0
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - cou_galRes:
           Control: Gallery@2.15.0
           Variant: Vertical
@@ -1421,7 +1429,7 @@ Screens:
             X: =0
             Y: =120
             Width: =56
-            Height: =432
+            Height: =384
             TemplateSize: =48
             TemplatePadding: =0
             ShowScrollbar: =false
@@ -1587,7 +1595,7 @@ Screens:
             X: =0
             Y: =120
             Width: =232
-            Height: =432
+            Height: =384
             TemplateSize: =48
             TemplatePadding: =0
             ShowScrollbar: =false
@@ -1789,7 +1797,7 @@ Screens:
             Fill: =gPal.Transparent
             HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
             PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-            FocusedBorderColor: =gPal.Focus
+            FocusedBorderColor: =If(gPal.Sombre, gPal.SurAccent, gPal.Blanc)
             FocusedBorderThickness: =2
             OnSelect: |-
               =Set(gNav, Patch(gNav, {Metier: gDlgMetier})); Set(gDlgMetier, Blank()); false

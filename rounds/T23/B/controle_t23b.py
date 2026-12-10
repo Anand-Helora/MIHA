@@ -204,7 +204,7 @@ def main():
     g = E.f('LocGroupe()')
     doit(g['N'] == 10419 and round(g['M2'], 1) == 112538.6 and g['RF'] == 449, 'totaux du groupe (10 419 locaux, 112 538,6 m², 449 RF)')
     E.clic('ltb_btnSite', E.ligne('ltb_galSites', Site='CHJ'))
-    doit(E.f('LtbNiveau()') == 'site' and E.rt.glob['gLocNav']['Vue'] == 'lieux', 'clic sur Jolimont : ses blocs')
+    doit(E.f('LtbNiveau()') == 'site' and E.rt.glob['gLtbVue'] == 'lieux', 'clic sur Jolimont : ses blocs')
     a = E.ligne('ltb_galLieux', Bloc='A')
     E.clic('ltb_btnLieuEt', a)
     nav = E.rt.glob['gNav']
@@ -234,9 +234,9 @@ def main():
     P.rt.glob['gNav'] = P.f('Patch(NavVide(), {Metier: "locaux"})')
     P.ouvre('Scr_Pole')
     doit(P.rt.prop(P.rt.ctls['pol_btnTdb'], 'Visible') is True, 'tuile active pour le métier Locaux')
-    P.rt.glob['gLocNav'] = {'Site': 'CHJ', 'Bloc': 'A', 'Vue': 'risques'}
+    P.rt.glob['gLocNav'] = {'Site': 'CHJ', 'Bloc': 'A', 'Vue': ''}; P.rt.glob['gLtbVue'] = 'risques'
     P.clic('pol_btnTdb')
-    doit(P.rt.nav[-1] == 'Scr_LocauxTB' and P.rt.glob['gLocNav'] == {'Site': 'CHJ', 'Bloc': 'A', 'Vue': 'risques'},
+    doit(P.rt.nav[-1] == 'Scr_LocauxTB' and P.rt.glob['gLocNav'] == {'Site': 'CHJ', 'Bloc': 'A', 'Vue': ''} and P.rt.glob['gLtbVue'] == 'risques',
          'tuile : Scr_LocauxTB, à la dernière place (gLocNav gardé)')
     P.rt.glob['gNav'] = P.f('Patch(NavVide(), {Metier: "incendie"})')
     P.rt.invalide()
@@ -316,7 +316,7 @@ def main():
     doit(vu(S, 'ltb_lblRisqSecu') and tx(S, 'ltb_lblRisqSecu').startswith('Au moins 1 changement'), 'Risques de CHJ : changement de sécurité en tête')
     S.clic('ltb_btnRisqSecu')
     dep = [vu(S, 'ltb_lblChgDep', r) for r in S.rt.items(S.rt.ctls['ltb_galChg'])]
-    doit(S.rt.glob['gLocNav']['Vue'] == 'changements' and dep == [True, True, True, False], f'Changements : « pas encore compté » ({dep})')
+    doit(S.rt.glob['gLtbVue'] == 'changements' and dep == [True, True, True, False], f'Changements : « pas encore compté » ({dep})')
     # M2-P2 : aucune troncature mesurée dans les maquettes (rendu_t23b.py, Chromium)
     pr = os.path.join(ICI, 'preuves_rendu_v4.json')
     if os.path.exists(pr):

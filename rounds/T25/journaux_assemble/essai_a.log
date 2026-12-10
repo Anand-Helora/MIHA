@@ -1,0 +1,41 @@
+0. v9 régénéré en mémoire : 16 écrans et App.Formulas (en, fr) identiques
+1. module appliqué : 17 écrans (Scr_ProjMaj, Scr_Projets nouveaux ou remplacés), YAML valides
+2. fxcheck et to_fr : 5351 formules nouvelles ou modifiées, 150 blocs d'App.Formulas ; bloc |- respecté
+3. 1947 noms de contrôles uniques ; préfixes prj et pmj ; contrat commun respecté (14 noms réservés, champs de colProj, gProj, gProjEtat) ; contrat pour B : 40 noms définis ; ProjLimiteLignes = 2000 ; « Groupe HELORA » absent ; fonctions et icônes connues
+4. IfError : 15 paires de même type
+5. navigation : cibles existantes ; écrans de la table B (contrat) : Scr_ProjAtlas, Scr_ProjFile, Scr_ProjPlanning
+6. écritures : 3 Patch, tous dans Scr_ProjMaj, sur « Liste des projets » et le journal ; aucune autre écriture sur une source
+7. aucun des 32 nombres de référence (sommes, écart, taux, nombre de projets) dans t21_a.py ni dans les formules produites
+8. accessibilité : un titre de niveau 1 par écran ; AccessibleLabel sur tout ce qui se clique, chaque champ et chaque galerie ; focus visible
+9. simulation sur les données réelles (rounds/T17/data, 119 projets en cours) :
+   référence (consignes) = calcul Python = MIHA : nBudget 57, sBudget 3.84838e+07, nEstim 24, sEstim 1.95589e+07, nEngage 41, sEngage 1.81598e+07, nFacture 45, sFacture 5.12356e+06, N 119, ecart 5.74472e+06, nEcart 12, tEng 57.5038, nEng 41, tFact 15.4729, nFact 45, A 3, B 10, C 3, D 13
+   sous-titre : suivi budgétaire du 07/12/2026 au 08/12/2026 pour 70/119 projets
+   points d'attention : A 3, B 10, C 3, D 13
+   Budget TVAC : 38,48 M€ 57/119 | sur 57 des 119 projets · 62 sans budget | 
+   Estimation revue : 19,56 M€ 24/119 | écart net +5,74 M€ · +62,2 % de leur budget | 12 projets, budget 9,24 M€ · 11 hausses +6,22 M€ · 1 baisse −471 k€
+   Engagé : 18,16 M€ 41/119 | 57,5 % du budget | 18,16 M€ engagés sur 31,58 M€ de budget, 41 projets qui ont les deux
+   Facturé : 5,12 M€ 45/119 | 15,5 % du budget | 5,12 M€ facturés sur 33,11 M€ de budget, 45 projets qui ont les deux
+   Estimations sans budget comparable : 12, soit 4,58 M€ (11 sans budget, 1 à 0 € : point C), hors écart | Aucune modification enregistrée dans MIHA à ce jour (2 lignes fictives d'essai, exclues).
+   tableau : Bassin Est 58 12,37 M€ 25/58 45,8 % sur 17 | Jolimont 25 7,79 M€ 13/25 39,3 % sur 11 | HEL · hors bassin 1 non renseigné 0/1 non calculable 0 comparable | Total HELORA 119 38,48 M€ 57/119 57,5 % sur 41
+   marqueurs : CHJ B 5 · D 4, CHL B 1 · D 2, CHN B 2, CHT A 1 · D 3, KEN A 1 · B 2 · C 1, CON A 1, CHW C 2 · D 3, HEL D 1 ; seuil A réglé à 50 % : 0 projet(s) au point A, marqueurs suivis ; rien pendant la lecture
+   Jolimont, groupes de phase : [('Faisabilité', 2), ('Programmation', 6), ('Projet', 6), ('Exécution', 11)] ; titre : Jolimont · CHJ · La Louvière · Bassin Est · 25 projets · points B 5 · D 4
+   vue projet : Projet 000021 | URGENCES Rénovation | Engagé / budget 51,0 %    Facturé / budget 30,9 %    Écart estimation − budget non calculable | 16 / 25 | Jolimont · 25 projets | journal fictif : Ligne fictive · fichier du 03/12/2026 · 1 changement / Estimation revue TVAC : 120 000 € → 135 000 €
+   dates et suivi : [('Début', 'non renseignée'), ('Fin', 'non renseignée'), ('Échéance', 'Sans dates : compté dans le planning, jamais dessiné'), ('Suivi budgétaire au', '08/12/2026'), ('Source du suivi', 'CB_P1 7 sites_TR 2026 3.xlsx'), ('Mise à jour dans MIHA', 'aucune')]
+   point A : Point d'attention A · Engagé supérieur au budget · Budget TVAC | Engagé | Engagé − budget ; 1re ligne 000199 2 291 667 € | 2 382 169 € | +90 502 € · +3,9 % ; par hôpital {'CHT': 1, 'KEN': 1, 'CON': 1}
+   point B : Point d'attention B · Estimation revue au-delà du budget · Budget TVAC | Estimation revue | Écart (% du budget) ; 1re ligne 000180 15 000 € | 2 940 300 € | +2 925 300 € · +19 502,0 % ; par hôpital {'CHJ': 5, 'CHL': 1, 'CHN': 2, 'KEN': 2}
+   point C : Point d'attention C · Donnée à vérifier · Budget TVAC | Motif | — ; 1re ligne 000209 0 € | budget à 0 € avec une estimation de 550 000 € |  ; par hôpital {'KEN': 1, 'CHW': 2}
+   point D : Point d'attention D · En exécution sans aucun montant · N° FM | Suivi budgétaire | — ; 1re ligne 000000 00-0000000 | aucun suivi budgétaire |  ; par hôpital {'CHJ': 4, 'CHL': 2, 'CHT': 3, 'CHW': 3, 'HEL': 1}
+   depuis le planning (000210) : titre « Planning · projet 000210 », fil « Projets ⊢ Planning ⊢ 000210 », « Planning » actif, une ligne marquée (Kennedy) ; ['01/06/2026', '30/10/2026', "Fin dépassée : date à vérifier, ce n'est pas forcément un retard"] → retour Scr_ProjPlanning
+   états : lecture impossible (aucun montant, heure non posée), lecture seule (dépôt seul), seuil illisible (« non calculé » au panneau, à la liste, à la vue), export : pas encore disponible + 4 états lus (données lues le …)
+   mise à jour 000021 (valeurs d'essai) : refus sans nature/motif, date du fichier requise (contrôle budgétaire), fichier plus ancien signalé, nature incohérente refusée (dates, effacement), montant illisible, date impossible, conflit, échec d'écriture : rien écrit ni en attente ; succès : 1 Patch, 2 lignes de journal même « Mise à jour » (une refusée, gardée en attente, puis réécrite)
+   succès : retour à la vue projet, « Mise à jour enregistrée : 1 changement, inscrit au journal (Mise à jour du 09/12/2026 à 23:40). », bloc « Mise à jour du 09/12/2026 à 23:40 · 1 changement »
+   rapprochement : Début changé hors MIHA (essai) → « À vérifier : Début — la liste diffère du dernier changement inscrit au… » ; pied : « 1 mise à jour enregistrée dans MIHA, la dernière le 09/12/2026 · 1 projet dont la liste diffère du journal : à vérifier. »
+   reprise probable (suivi après MIHA) → « À noter : Début — valeur probablement reprise du fichier de contrôle du 10/12/20… »
+   T22 : recherche des projets (n°, N° FM, intitulé ; un résultat s'ouvre, plusieurs en liste), sous-titre par portée, marqueurs gardés avec un projet ouvert, FM vide non provisoire, fin avant le début (point C, vue, saisie refusée), phase et dates ensemble, messages en clair (À corriger / À compléter, titre qui compte), constat et points après enregistrement, centimes au journal, ordre de tabulation
+   textes : 17 états contrôlés, aucun texte coupé hors coupes voulues ; aucun mot interdit à l'écran (« vide » pour une valeur, « Groupe HELORA », « flux », « Journal des exports ») ; Scr_ProjParam : texte « Utilisé par » retouché tient
+  À B : B n'emploie pas ProjMontant (contrat pour B)
+10. intégration : t21_b.py de B (10/12 09:43) appliqué après A : 3 écrans de B, 20 écrans en tout, 6521 formules de B contrôlées, noms uniques, navigation, barre de vues et contrat ; A + B : totaux de A inchangés, barre vers les trois écrans de B ; même sous-titre sur Scr_Projets et 3 écrans de B : « suivi budgétaire du 07/12/2026 au 08/12/2026 pour 70/119 projets » ; 1 constat(s) dus à B (REVUE_DE_B.md)
+    essai de B (rounds/T21/B/essai_b.py --avec-a) : Résultat : OK
+Résultat : OK
+
+--- stderr ---

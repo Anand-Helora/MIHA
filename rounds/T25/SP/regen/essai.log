@@ -1,36 +1,29 @@
-0. base : chaîne tools/miha_t21.py relue (20 écrans et App.Formulas en, fr) identique à v10/
-1. couche A : rounds/T23/A/t23_a.py
-   écran B  : rounds/T23/B/t23_b.py
-   21 écrans, YAML valides ; nouveaux : Scr_LocauxTB ; changés depuis v10 : Scr_Coupe, Scr_Elements, Scr_Etage, Scr_Historique, Scr_Influences, Scr_Local, Scr_Pole, Scr_ProjAtlas, Scr_ProjFile, Scr_ProjMaj, Scr_ProjParam, Scr_ProjPlanning, Scr_Projets, Scr_Relire, Scr_Site, Scr_Utilisation ; 3223 formules d'écran nouvelles ou modifiées et 81 + 6 formules d'App.Formulas (A + B) : fxcheck et FR
-2. verif_studio_v2 : 0 écart(s) nouveau(x) ; 0 hérité(s) de v10 (non comptés) ; 2 écart(s) de v10 corrigé(s) par C
-     corrigé : cou_galEtages : rectangle de ligne cou_btnEtageB sous 8 décor(s) (cou_rectEtageBarreB, cou_lblEtageCodeB, cou_lblEtageHB…)
-     corrigé : cou_galEtages : rectangle de ligne cou_btnEtage sous 4 décor(s) (cou_rectEtageBarre, cou_lblEtageCode, cou_lblEtageH…)
-3. noms : 2868 contrôles uniques dans 21 écrans ; préfixe ltb_ seulement dans Scr_LocauxTB
-4. contrat : 103 noms (CONTRAT_B + GLOBAUX + COLLECTIONS (hors …Src) + FX_NOMS + CONTRAT.md de t23_a.py) ; B en emploie 56 : LocACorriger, LocAvertRisques, LocBlocs, LocBlocsACorriger, LocBlocsSans, LocCalcAlerte, LocCalcEtat, LocCalcPortee, LocCalcTexte, LocChamps, LocChangements, LocChangementsTexte, LocChantier, LocEtages …
-5. navigation : cibles existantes ; entrées vers Scr_LocauxTB depuis ['Scr_Coupe', 'Scr_Elements', 'Scr_Etage', 'Scr_Historique', 'Scr_Influences', 'Scr_Local', 'Scr_Pole', 'Scr_ProjAtlas', 'Scr_ProjFile', 'Scr_ProjMaj', 'Scr_ProjParam', 'Scr_ProjPlanning', 'Scr_Projets', 'Scr_Relire', 'Scr_Site', 'Scr_Utilisation']
-  avertissement [B] : ltb_galLieux.Items : GroupBy, AddColumns ou ForAll dans les Items (à précalculer une fois)
-  avertissement [B] : ltb_galCor.Items : GroupBy, AddColumns ou ForAll dans les Items (à précalculer une fois)
-  avertissement [B] : ltb_galServ.Items : GroupBy, AddColumns ou ForAll dans les Items (à précalculer une fois)
-  avertissement [B] : ltb_galRE.Items : GroupBy, AddColumns ou ForAll dans les Items (à précalculer une fois)
-6. lenteur : aucune ForAll(Sequence(CountRows…)) ni Index dans les Items ni source dans une galerie ; 0 calcul(s) par ligne signalés
-7. en dur : aucun total du relevé ni date du calcul dans les formules de A et B
-  avertissement [A] : A ne lit pas « Helora - Business Units » par ShowColumns (toutes les colonnes : requête plus lourde, et colonnes MIHA_* peut-être absentes avec la sélection explicite des colonnes de Power Apps)
-8. simulation : rounds/T23/data/bu_par_bloc.txt : 114 blocs, 402 lignes BU, 10419 locaux (en-tête : 402 lignes, 10419 locaux)
-   pendant la lecture : état 'lecture' ; voile gCharge oui ; 20 textes visibles, aucun total ; « Totaux de la nuit : lecture en cours… »
-   premier  : 1 lecture, groupe, 24 sites et 114 blocs identiques au fichier
-   moities  : 1 lecture, groupe, 24 sites et 114 blocs identiques au fichier
-   dernier  : 1 lecture, groupe, 24 sites et 114 blocs identiques au fichier
-   calcul absent            : état 'pret', calcul 'jamais' ; statut « Business Units lues (402 étages) : aucun total calculé. »
-                              défauts annoncés : dept, doublon-liste, hors-liste, index, jamais, regle, sansbu, unif-constat
-   calcul ancien            : état 'pret', calcul 'manque' ; statut « Totaux lus : 402 étages, 10 419 locaux existants. Totaux calculés le 08/12/2026 à 00:00. »
-   dates mêlées             : état 'pret', calcul 'ecart' ; statut « Totaux lus : 402 étages, 10 419 locaux existants. Totaux calculés le 10/12/2026 à 00:00. »
-   bord de minuit (flux)    : état 'pret', calcul 'ok' ; statut « Totaux lus : 402 étages, 10 419 locaux existants. Totaux calculés le 09/12/2026 à 00:00. »
-   3 étages sans date       : état 'pret', calcul 'ecart' ; statut « Totaux lus : 402 étages, au moins 10 082 locaux existants (3 étages non calculés). Totaux calculés le 10/12/20 »
-   bloc KEN/D sans date     : état 'pret', calcul 'ecart' ; statut « Totaux lus : 402 étages, au moins 10 082 locaux existants (10 étages non calculés). Totaux calculés le 10/12/2 »
-   date lue en UTC (23:00)  : état 'pret', calcul 'ok' ; statut « Totaux lus : 402 étages, 10 419 locaux existants. Totaux calculés le 09/12/2026 à 23:00. »
-   lecture de la veille     : état 'relire' avant ouverture ; après ouverture : 1 relecture, état 'ok'
-   liste illisible          : état 'erreur' ; statut « La liste « Helora - Business Units » n'a pas pu être lue. Détail : Erreur réseau (simulée) »
-   relecture en échec       : état 'erreur' ; anciens chiffres gardés ; statut « Relecture impossible. La liste « Helora - Business Units » n'a pas pu être lue. Détail : D »
-   lecture tronquée         : état 'erreur' ; « La liste « Helora - Business Units » a renvoyé 402 lignes, la limite de lecture de l'appli »
-   mesure simulée : traces 2 ; gLocMs = {'Lecture': 0.0, 'Calcul': 0.0, 'Lignes': 402.0} ; deuxième ouverture à +2 min : 0 relecture(s) ; à +15 min : 1 relecture(s)
-9. autotest (fautes injectées dans un assemblage à part, sur les bouchons de C ; l'essai ci-dessus n'est pas touché) :
+écran               LookUp    Filter CountRows    ForAll     OnVisible    clic local (est.)
+Scr_Garde           0→0       1→1       3→3       0→0       789→789            0→0        
+Scr_Pole           10→10      9→9       7→7       0→0       149→149          107→107      
+Scr_Site           12→12     12→12     14→14      0→0       427→427          142→142      
+Scr_Coupe          35→35      8→8      15→19      3→3       538→679          675→675      
+Scr_Etage          31→31     26→26     20→28      3→3      2036→2400        3911→645      
+Scr_Local          41→38     45→51     28→49     15→24     9960→13224      23083→8736     
+Scr_Influences     34→27     22→22     12→18      6→10     1442→2098        1223→815      
+Scr_Relire         51→51     13→13     16→16      6→6       276→315          258→258      
+Scr_Elements       22→22     18→18     17→17      5→5      1676→2309        3730→3730     
+Scr_Utilisation    19→19     15→15     10→10      5→5       304→343          255→254      
+Scr_Bordereau       2→2       8→8       6→6       3→3      1862→1862        3002→3002     
+Scr_FicheInfl      27→27      2→0       1→1       0→0       199→199         1195→1161     
+
+clic sur un autre local, tous écrans chargés (estimation, tailles supposées) : 37581 → 19525 opérations
+  avant    9001  Scr_Local.loc_lblSousT.Text
+  avant    3081  Scr_Local.loc_lblVal.Text
+  avant    3081  Scr_Local.loc_lblVal.Color
+  avant    3020  Scr_Etage.eta_galServices.Items
+  avant    3001  Scr_Elements.ele_lblSous.Text
+  après    3001  Scr_Elements.ele_lblSous.Text
+  avant    3001  Scr_Bordereau.bor_lblLocal.Text
+  après    3001  Scr_Bordereau.bor_lblLocal.Text
+  après    1794  Scr_Local.loc_rectRempli.Width
+  après    1794  Scr_Local.loc_rectRempli.Visible
+  après    1794  Scr_Local.loc_lblVal.Text
+chaîne du clic : LookUp(colLocaux) 9 × 3000 → 1 × 3000 ; colInflAff 6529 → 2329 ; colFiche : ClearCollect de 39 cellules + 4 Choices → 2 UpdateIf en place + colRub (6 lignes)
+
+Résultat : OK

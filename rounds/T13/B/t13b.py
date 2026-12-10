@@ -75,7 +75,7 @@ def scr_elements():
         "Cherche, Lower(Title & \" \" & 'Type Element' & \" \" & Marque & \" \" & Fournisseur & \" \" & Référence & \" \" & 'Préfixe GMAO'))); "
         f'UpdateContext({{locEl: First(Sort(colElAff, Lower(Title))), locDisc: ""}}); Reset({P}_txtCherche); '
         f'Set(gListing, First(Filter(colElFich, StartsWith(Lower({nomf}), "listing") && EndsWith(Lower({nomf}), Lower(gPrefFich) & ".pdf")))); '
-        'Set(gElLecture, false); Set(gMsEl, DateDiff(gT3, Now(), TimeUnit.Milliseconds))')
+        'Set(gElLecture, false); Set(gMsEl, DateDiff(gT3, Now(), TimeUnit.Milliseconds)); Trace("MIHA mesure : éléments du local", TraceSeverity.Information, {ms: gMsEl})')
     vide = '(!gElLecture && IsEmpty(colElAff))'
     cherche = f'Lower(Trim({P}_txtCherche.Text))'
     cartes = f'Sort(Filter(colElAff, (IsBlank(locDisc) || Disc = locDisc) && (IsBlank({cherche}) || {cherche} in Cherche)), Lower(Title))'
@@ -129,7 +129,7 @@ def scr_elements():
     lignes = (
         "=With({e: locEl}, With({g: LookUp(colGar, ID = e.Garantie.Id), c: LookUp(colEnt, ID = e.C_Entretien.Id), s: LookUp(colElSheet, ID = e.Data_Sheet.Id), "
         f"y: LookUp(colElTypes, ID = e.BIM.Id), p: Lower(gPrefFich & \"_\" & e.Title)}}, With({{docs: Filter(colElFich, StartsWith(Lower({nomf}), p)), nl: If(IsBlank(gListing), 0, 1)}}, "
-        'Ungroup(Table('
+        'Ungroup(Filter(Table('
         '{r: Table('
         '{typ: "titre", l: "Identification", v: "", url: "", w: false}, '
         "{typ: \"ligne\", l: \"Préfixe GMAO\", v: e.'Préfixe GMAO', url: \"\", w: false}, "
@@ -154,7 +154,7 @@ def scr_elements():
         '{typ: "titre", l: "Projet et position", v: "", url: "", w: false}, '
         '{typ: "ligne", l: "Projet", v: e.Projet.Value, url: "", w: false}, '
         '{typ: "ligne", l: "Coordonnées", v: If(IsBlank(e.Latitude), "", e.Latitude & " · " & e.Longitude & If(IsBlank(e.Altitude), "", " · alt. " & e.Altitude)), url: "", w: false})}'
-        '), r))))')
+        '), !IsEmpty(r)), r))))')
     det_tpl = [
         {f'{P}_lblDetL': lbl('=ThisItem.l', 0, 0, 'If(ThisItem.typ = "titre", 384, 124)', 26, 10, '=If(ThisItem.typ = "titre", gPal.AccentTexte, gPal.Encre2)',
                              '=If(ThisItem.typ = "titre", FontWeight.Semibold, FontWeight.Normal)', Wrap='=false')},
@@ -176,7 +176,8 @@ def scr_elements():
     sites_el = ('With({s: Distinct(colElCodes, First(Split(Code, "/")).Value)}, If(CountRows(s) = 1, ", tous à " & '
                 "NomCourt(LookUp(colSites, Nom = First(s).Value, 'nom complèt')), \"\"))")
     vide_txt = (f'=If({vide}, "HEL-Element ne lie aucun élément au local " & gCleLocal & " (colonne « Numéro du local GMAO »). " & '
-                f'CountRows(Distinct(colElCodes, Code)) & " locaux ont des éléments" & {sites_el} & "." & '
+                f'If(gElCodesLu, CountRows(Distinct(colElCodes, Code)) & " locaux ont des éléments" & {sites_el} & ".", '
+                f'"Liste des locaux ayant des éléments non lue.") & '
                 f'If(IsEmpty({P}_galVoisins.AllItems), " Aucun local de cet étage n\'en a.", " Sur cet étage :"), '
                 '"Effacez la recherche ou choisissez « Toutes ».")')
     vide_vis = f'={vide} || (!gElLecture && IsEmpty({P}_galCartes.AllItems))'
@@ -242,7 +243,7 @@ def scr_elements():
                                           (SITE_NOM, '=Navigate(Scr_Coupe, ScreenTransition.None)'),
                                           ('"Bloc " & gNav.Bloc & " · " & gNav.Etage', '=Navigate(Scr_Etage, ScreenTransition.None)'),
                                           ('"Local " & gNav.Local', '=Navigate(Scr_Local, ScreenTransition.None)'),
-                                          ('"Éléments"', None)]) + T.rail(P, 'true', False)
+                                          ('"Éléments"', None)]) + T.rail(P, 'true', 'coupe')
     vis = T.ecran_vis('Set(gRail, false)', voir)
     return {'Properties': {'Fill': '=gPal.Fond', 'OnVisible': vis}, 'Children': ch}
 

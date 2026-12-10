@@ -145,7 +145,7 @@ def patch_fx():
                 continue
             val = {'nombre': 'If(IsBlank(d.Apres), Blank(), Value(Substitute(d.Apres, ",", "."), "en-US"))',
                    'choix': 'If(IsBlank(d.Apres), Blank(), {Value: d.Apres})', 'ouinon': 'If(IsBlank(d.Apres), Blank(), {Value: d.Apres})',
-                   'bool': 'd.Apres = "Oui"'}.get(src, 'd.Apres')
+                   'bool': f'If(IsBlank(d.Apres), frais.{col}, d.Apres = "Oui")'}.get(src, 'd.Apres')
             parts.append(f'{col}: With({{d: LookUp(colDiff, k = "{k}")}}, If(IsBlank(d), frais.{col}, {val}))')
     return '{' + ', '.join(parts) + '}'
 
@@ -226,13 +226,13 @@ def scr_local():
             f'If(IsBlank(LookUp(colEtagesLus, Cle = {CLE_ETAGE} && DateDiff(Quand, Now(), TimeUnit.Minutes) < 10)), ' + charge_etage()[1:] + '); ' + extra[1:])
     n_chg = 'CountIf(colFiche, edit && Coalesce(e, "") <> Coalesce(v, ""))'
     secu = '[' + ', '.join(f'"{k}"' for k in SECU) + ']'
-    relire = ('Set(gMsg, ""); ClearCollect(colServSite, Distinct(Filter(colLocaux, StartsWith(Title, gNav.Site & "/")), Service)); '
+    relire = ('Set(gMsg, ""); With({servSite: Distinct(Filter(colLocaux, StartsWith(Title, gNav.Site & "/")), Service)}, '
               'ClearCollect(colDiff, ForAll(Filter(colFiche, edit) As f, '
               'With({ap: If(f.typ = "nombre" && !IsBlank(Trim(f.e)), IfError(NbFr(Value(Substitute(Trim(f.e), ",", "."), "en-US")), "#"), Trim(f.e))}, '
               f'{{k: f.k, lib: f.lib, champ: f.lib, Avant: f.v, Apres: ap, secu: f.k in {secu}, LigneID: 0, eRef: 0, '
               f'note: If(f.k in {secu}, "sécurité : précision du motif obligatoire", '
-              'f.k = "service" && !IsBlank(ap) && !(ap exactin colServSite.Value), "service absent des étages lus de ce site : vérifier l\'écriture", '
-              'IsBlank(ap), "le champ sera vidé", "")}))); '
+              'f.k = "service" && !IsBlank(ap) && !(ap exactin servSite.Value), "service absent des étages lus de ce site : vérifier l\'écriture", '
+              'IsBlank(ap), "le champ sera vidé", "")})))); '
               'RemoveIf(colDiff, Coalesce(Apres, "") = Coalesce(Avant, "")); '
               'If(IsEmpty(colDiff), Set(gMsg, "Aucun changement à écrire."), '
               'CountIf(colDiff, Apres = "#") > 0, Set(gMsg, "Nombre non compris : " & Concat(Filter(colDiff, Apres = "#"), lib, ", ") & ". Exemple : 41,2"), '
@@ -276,9 +276,9 @@ def scr_local():
             'ChevronBackground': '=gPal.Champ', 'ChevronFill': '=gPal.ChampTexte', 'PaddingLeft': '=6', 'PaddingTop': '=0', 'PaddingBottom': '=0',
             'OnChange': '=Patch(colFiche, ThisItem, {e: Self.Selected.Value})', 'Visible': f'={saisie} && ThisItem.typ = "choix"', 'AccessibleLabel': '=ThisItem.lib'})},
         {f'{P}_imgBascule': img('=BasculeSvg(ThisItem.e, gPal.HxAccentTexte, gPal.HxSurAccent, gPal.HxBouton, gPal.HxEncre2)', 16, 19, 36, 20,
-                                OnSelect='=Patch(colFiche, ThisItem, {e: Switch(ThisItem.e, "Oui", "Non", "Non", "", "Oui")})', TabIndex='=0',
+                                OnSelect='=Patch(colFiche, ThisItem, {e: Switch(ThisItem.e, "Oui", "Non", "Non", If(ThisItem.k in ["extr", "puls"], "Oui", ""), "Oui")})', TabIndex='=0',
                                 AccessibleLabel='=ThisItem.lib & " : " & Coalesce(ThisItem.e, "à compléter") & ". Changer"',
-                                Tooltip='="Oui, puis Non, puis à compléter"', Visible=f'={saisie} && ThisItem.typ = "ouinon"')},
+                                Tooltip='=If(ThisItem.k in ["extr", "puls"], "Oui, puis Non", "Oui, puis Non, puis à compléter")', Visible=f'={saisie} && ThisItem.typ = "ouinon"')},
     ]
     liste_tpl = [
         {f'{P}_btnL': bouton(0, 0, 'Parent.TemplateWidth', 32, f'=Set(gNav, Patch(gNav, {{Local: {num}}})); Select({P}_btnExtra)',
@@ -305,13 +305,13 @@ def scr_local():
             {f'{P}_lblN{nom}': lbl(f'={texte}', 1090, y + 42, 220, 60, 11, couleur, VerticalAlign='=VerticalAlign.Top')},
             {f'{P}_imgC{nom}': img('=IcoSvg("suivant", gPal.HxEncre2, false)', 1308, y + 50, 16, 16)},
         ]
-    t_infl = f'If(!gInflLu, "Lecture du référentiel…", {INFL_RESUME})'
-    t_elem = ('If(IsEmpty(colElem), "Aucun élément dans HEL-Element", CountRows(colElem) & If(CountRows(colElem) > 1, " éléments", " élément") & '
+    t_infl = f'If(!gInflLu, "Lecture du référentiel…", gInflCle <> gCleLocal && IsBlank(gCharge), "Influences non lues : rouvrez le local", {INFL_RESUME})'
+    t_elem = ('If(gElemCle <> gCleLocal && IsBlank(gCharge), "Éléments non lus : rouvrez le local", IsEmpty(colElem), "Aucun élément dans HEL-Element", CountRows(colElem) & If(CountRows(colElem) > 1, " éléments", " élément") & '
               'Char(10) & With({d: CountRows(Distinct(colElem, Discipline))}, d & If(d > 1, " disciplines", " discipline") & " · photos et fiches"))')
     ch = [
         # Lieu et titre ; à droite : Modifier, puis Annuler + Relire
     ] + btn_retour(P, '"Bloc " & gNav.Bloc & " · " & gNav.Etage', '=Navigate(Scr_Etage, ScreenTransition.None)', 'locEdit') + [
-        {f'{P}_lblTitre': lbl(f'=gNav.Local & " · " & Coalesce({LOCAL}.\'Nom local\', "sans nom")', f'{P}_btnRetour.X + {P}_btnRetour.Width + 20', 62,
+        {f'{P}_lblTitre': lbl(f'=gNav.Local & " · " & With({{l: {LOCAL}}}, If(IsBlank(l) && IsBlank(gCharge), "absent de HEL-ISE", Coalesce(l.\'Nom local\', "sans nom")))', f'{P}_btnRetour.X + {P}_btnRetour.Width + 20', 62,
                               f'1000 - {P}_btnRetour.X - {P}_btnRetour.Width', 36, 21, '=gPal.Encre', '=FontWeight.Semibold', Role='=TextRole.Heading1', Wrap='=false')},
         {f'{P}_lblSousT': lbl(f'=gCleLocal & " · " & Coalesce({LOCAL}.Service, "sans service") & With({{s: {LOCAL}.Surface}}, If(IsBlank(s), "", " · " & NbFr(s) & " m²")) & '
                               f'If({LOCAL}.\'Existe?\' = "Non", " · marqué « n\'existe pas »", "")', f'{P}_btnRetour.X + {P}_btnRetour.Width + 20', 98,
@@ -343,8 +343,8 @@ def scr_local():
                              Align='=Align.Right', Visible='=IsEmpty(colJournalAttente) || locEdit')},
         {f'{P}_lblRejouer': lbl('="Réécrire le journal (" & CountRows(colJournalAttente) & ")"', 760, 150, 230, 38, 11, '=gPal.Chaud', Underline='=true',
                                 Visible='=!IsEmpty(colJournalAttente) && !locEdit', TabIndex='=0', Align='=Align.Right',
-                                OnSelect="=IfError(Collect('MIHA - Journal des locaux', colJournalAttente); Clear(colJournalAttente); Set(gMsg, \"Journal écrit.\"); "
-                                         f'Select({P}_btnExtra), Set(gMsg, "Journal toujours non écrit : " & FirstError.Message))')},
+                                OnSelect="=" + T.JOURNAL_ECRIRE + "; If(IsEmpty(colJournalAttente), Clear(colJournalAttente); Set(gMsg, \"Journal écrit.\"); "
+                                         f'Select({P}_btnExtra), Set(gMsg, "Journal toujours non écrit : " & CountRows(colJournalAttente) & " ligne(s)."))')},
         {f'{P}_rectVueSep': rect(305, 190, 698, 1, '=gPal.Trait')},
         {f'{P}_galFiche': C('Gallery@2.15.0', {'Items': '=colFiche', 'X': '=312', 'Y': '=198', 'Width': '=684', 'Height': f'={NLIG * 42}', 'TemplateSize': '=42',
                                                'TemplatePadding': '=0', 'WrapCount': f'={NCOL}', 'ShowScrollbar': '=false', 'Fill': '=gPal.Transparent',
@@ -403,17 +403,18 @@ def scr_influences():
                              1104, 0, 158, 32, 10, f'=If({modif} || {hors}, gPal.Chaud, gPal.Encre2)', Align='=Align.Right', Wrap='=false', Visible='=IsBlank(locFam)')},
     ]
     val_tpl = [
-        {f'{P}_btnV': bouton(0, 0, 'Parent.TemplateWidth', 34,
+        {f'{P}_btnV': bouton(0, 0, 'Parent.TemplateWidth', f'Max(34, {P}_lblVLib.Height)',
                              f'=UpdateContext({{locVal: ThisItem.ID}}); If(locEdit, Patch(colInflAff, {fam}, {{eRef: ThisItem.ID, eCode: ThisItem.CodeComplet, '
                              "eVal: ThisItem.'LibelléCourt', eNormal: ThisItem.EstValeurNormale.Value = \"Oui\"}))",
                              f"=ThisItem.CodeComplet & \", \" & ThisItem.'LibelléCourt' & If(ThisItem.EstValeurNormale.Value = \"Oui\", \", valeur normale\", \"\") & "
                              f'If(locEdit, ". Choisir cette valeur", ". Voir les conditions")')},
-        {f'{P}_imgRadio': img(f'=RadioSvg(ThisItem.ID = If(locEdit, {fam}.eRef, {fam}.RefID), gPal.HxAccentTexte, gPal.HxBouton)', 10, 7, 20, 20)},
-        {f'{P}_lblVCode': lbl('=ThisItem.CodeComplet', 38, 0, 46, 34, 11, '=gPal.Encre', '=FontWeight.Semibold')},
-        {f'{P}_lblVLib': lbl("=ThisItem.'LibelléCourt'", 86, 0, 216, 34, 11, '=gPal.Encre', Tooltip="=ThisItem.'LibelléCourt'")},
+        {f'{P}_imgRadio': img(f'=RadioSvg(ThisItem.ID = If(locEdit, {fam}.eRef, {fam}.RefID), gPal.HxAccentTexte, gPal.HxBouton)', 10, f'(Max(34, {P}_lblVLib.Height) - 20) / 2', 20, 20)},
+        {f'{P}_lblVCode': lbl('=ThisItem.CodeComplet', 38, 0, 46, f'Max(34, {P}_lblVLib.Height)', 11, '=gPal.Encre', '=FontWeight.Semibold')},
+        {f'{P}_lblVLib': lbl("=ThisItem.'LibelléCourt'", 86, 'Max(0, (34 - Self.Height) / 2)', 216, 34, 11, '=gPal.Encre', Tooltip="=ThisItem.'LibelléCourt'", AutoHeight='=true')},
         {f'{P}_lblVTag': lbl(f'=Trim(If(ThisItem.ID = {fam}.RefID, "actuelle", "") & If(ThisItem.EstValeurNormale.Value = "Oui", '
-                             f'If(ThisItem.ID = {fam}.RefID, " · ", "") & "normale", ""))', 304, 0, 112, 34, 10, '=gPal.Encre2', Align='=Align.Right')},
+                             f'If(ThisItem.ID = {fam}.RefID, " · ", "") & "normale", ""))', 304, 0, 112, f'Max(34, {P}_lblVLib.Height)', 10, '=gPal.Encre2', Align='=Align.Right')},
     ]
+    val_tpl = val_tpl[1:] + val_tpl[:1]  # T25 COORD-1 : bouton de ligne au premier plan (hauteur calculée)
     relire = ('Set(gMsg, ""); ClearCollect(colDiff, ForAll(Filter(colInflAff, eRef <> RefID) As a, {k: a.Fam, lib: a.Fam & " · " & a.Lib, champ: "Influence " & a.Fam, '
               'Avant: If(a.RefID = 0, "", a.Code & " · " & a.Val), Apres: a.eCode & " · " & a.eVal, secu: !a.eNormal, LigneID: a.LigneID, eRef: a.eRef, '
               'note: Trim(If(a.LigneID = 0, "première valeur pour cette famille", "") & If(a.eNormal, "", If(a.LigneID = 0, " · ", "") & "hors valeur normale"))})); '
@@ -438,8 +439,8 @@ def scr_influences():
                                  Underline='=true', Align='=Align.Right', OnSelect=normales, TabIndex='=0', Visible='=locEdit && CountIf(colInflAff, eRef = 0) > 0')},
         {f'{P}_lblRejouer': lbl('="Réécrire le journal (" & CountRows(colJournalAttente) & ")"', 762, 76, 244, 40, 11, '=gPal.Chaud', Underline='=true',
                                 Align='=Align.Right', TabIndex='=0', Visible='=!IsEmpty(colJournalAttente) && !locEdit',
-                                OnSelect="=IfError(Collect('MIHA - Journal des locaux', colJournalAttente); Clear(colJournalAttente); Set(gMsg, \"Journal écrit.\"), "
-                                         'Set(gMsg, "Journal toujours non écrit : " & FirstError.Message))')},
+                                OnSelect="=" + T.JOURNAL_ECRIRE + "; If(IsEmpty(colJournalAttente), Clear(colJournalAttente); Set(gMsg, \"Journal écrit.\"), "
+                                         'Set(gMsg, "Journal toujours non écrit : " & CountRows(colJournalAttente) & " ligne(s)."))')},
         {f'{P}_btnFiche': bouton(1078, 76, 136, 40, '=Navigate(Scr_FicheInfl, ScreenTransition.None)', '="Fiche A4 imprimable : local et influences externes"',
                                  BorderColor='=gPal.Bouton', BorderThickness='=1', Visible='=!locEdit && gInflLu')},
         {f'{P}_lblFiche': lbl('="Fiche A4"', 1078, 76, 136, 40, 11, '=gPal.Encre', '=FontWeight.Semibold', Align='=Align.Center',
@@ -459,16 +460,16 @@ def scr_influences():
         # Fiche latérale : valeurs de la famille, conditions et exemples
         {f'{P}_rectFeuille': rect(900, 144, 450, 608, '=gPal.Surface', BorderColor='=gPal.TraitFort', BorderThickness='=1', Visible=fv)},
         {f'{P}_lblFeuilleT': lbl(f'={fam}.Fam & " · " & {fam}.Lib', 916, 152, 380, 48, 15, '=gPal.Encre', '=FontWeight.Semibold', Visible=fv,
-                                 VerticalAlign='=VerticalAlign.Top', Role='=TextRole.Heading2')},
+                                 VerticalAlign='=VerticalAlign.Top', Role='=TextRole.Heading2', AutoHeight='=true')},
         {f'{P}_btnFermer': bouton(1302, 150, 36, 36, '=UpdateContext({locFam: ""})', '="Fermer la fiche de la famille"', Visible=fv)},
         {f'{P}_imgFermer': img('=IcoSvg("fermer", gPal.HxEncre, false)', 1311, 159, 18, 18, Visible=fv)},
         {f'{P}_lblFeuilleS': lbl(f'={fam}.Dom & " · " & {fam}.NbVal & " valeurs · encodée : " & If({fam}.Saisi, {fam}.Code & " · " & {fam}.Val, "aucune")',
-                                 916, 202, 418, 20, 10, '=gPal.Encre2', Visible=fv, Wrap='=false')},
-        {f'{P}_galVal': C('Gallery@2.15.0', {'Items': '=Sort(Filter(colRefInfl, CodeFamille = locFam), Value(OrdreAffichage))', 'X': '=916', 'Y': '=228',
-                                             'Width': '=418', 'Height': '=272', 'TemplateSize': '=34', 'TemplatePadding': '=0', 'ShowScrollbar': '=false',
+                                 916, f'Max(202, {P}_lblFeuilleT.Y + {P}_lblFeuilleT.Height + 2)', 418, 20, 10, '=gPal.Encre2', Visible=fv, Wrap='=false')},
+        {f'{P}_galVal': C('Gallery@2.15.0', {'Items': '=Sort(Filter(colRefInfl, CodeFamille = locFam), Value(OrdreAffichage))', 'X': '=916', 'Y': f'={P}_lblFeuilleS.Y + 26',
+                                             'Width': '=418', 'Height': f'=500 - {P}_lblFeuilleS.Y - 26', 'TemplateSize': '=34', 'TemplatePadding': '=0', 'ShowScrollbar': '=true',
                                              'Fill': '=gPal.Transparent', 'BorderThickness': '=0', 'Visible': fv,
                                              'TemplateFill': '=If(ThisItem.ID = locVal, gPal.Actif, gPal.Transparent)',
-                                             'AccessibleLabel': f'="Valeurs de la famille " & locFam'}, val_tpl, 'Vertical')},
+                                             'AccessibleLabel': f'="Valeurs de la famille " & locFam'}, val_tpl, 'VariableHeight')},
         {f'{P}_rectFeuilleSep': rect(916, 508, 418, 1, '=gPal.Trait', Visible=fv)},
         {f'{P}_lblCondT': lbl(f'="Conditions · " & {vue}.CodeComplet & " · " & {vue}.\'LibelléCourt\'', 916, 516, 418, 22, 10, '=gPal.Encre2', '=FontWeight.Semibold',
                               Visible=fv, Wrap='=false')},
@@ -478,7 +479,7 @@ def scr_influences():
         {f'{P}_lblEx': lbl(f'=Coalesce({vue}.Exemples, "Pas d\'exemple dans le référentiel.") & If(IsBlank({vue}.Ref_RGIE_Livre1), "", Char(10) & "RGIE : " & {vue}.Ref_RGIE_Livre1)',
                            916, 654, 418, 90, 11, '=gPal.Encre', Visible=fv, VerticalAlign='=VerticalAlign.Top')},
         {f'{P}_btnVoir': lbl('=""', 1, 0, 1, 1, 8, '=gPal.Transparent', OnSelect='=' + charger)},
-    ] + statut(P, 32, 128) + entete(P, FIL_SOUS + [('"Influences externes"', None)]) + rail(P, 'true', False)
+    ] + statut(P, 32, 128) + entete(P, FIL_SOUS + [('"Influences externes"', None)]) + rail(P, 'true', 'coupe')
     vis = ecran_vis('Set(gRail, false)', f'If(gGarderSaisie, Set(gGarderSaisie, false), UpdateContext({{locEdit: false, locFam: "", locVal: 0}}); {charger})')
     return emit_screen('Scr_Influences', {'Properties': {'Fill': '=gPal.Fond', 'OnVisible': vis}, 'Children': ch})
 
@@ -491,21 +492,22 @@ def scr_relire():
     pl = f'{n} & If({n} > 1, " changements", " changement")'
     retour = 'If(gRelire = "fiche", Navigate(Scr_Local, ScreenTransition.None), Navigate(Scr_Influences, ScreenTransition.None))'
     ecrire_fiche = (
-        "With({frais: LookUp('HEL-ISE', ID = gLocalID), lot: Text(Now(), \"yyyymmdd-hhmmss\") & \"-\" & gLocalID}, "
+        "Set(gIseFrais, LookUp('HEL-ISE', ID = gLocalID)); With({frais: gIseFrais, lot: Text(Now(), \"yyyymmdd-hhmmss\") & \"-\" & gLocalID}, "
         "If(frais.'Modifié' <> LookUp(colLocaux, ID = gLocalID).'Modifié', "
         "UpdateContext({locConflit: true}); Set(gMsg, \"Ce local a été modifié par \" & frais.'Modifié par'.DisplayName & \" à \" & Text(frais.'Modifié', \"hh:mm\") & "
         "\" pendant votre saisie. Rien n'a été écrit : revenez à la fiche (elle sera relue), puis recommencez.\"), "
         f"With({{r: IfError(Patch('HEL-ISE', frais, {patch_fx()}), Set(gErr, FirstError.Message); Blank())}}, "
         'If(IsBlank(r), Set(gMsg, "HEL-ISE n\'a pas été modifié : " & gErr), '
         'RemoveIf(colLocaux, ID = r.ID); Collect(colLocaux, r); '
-        'With({dn: LookUp(colDiff, k = "nom"), ds: LookUp(colDiff, k = "service")}, If(!IsBlank(dn) || !IsBlank(ds), '
-        + T.idx_maj('gCleLocal', "If(IsBlank(dn), r.'Nom local', dn.Avant)", "r.'Nom local'", 'If(IsBlank(ds), r.Service, ds.Avant)', 'r.Service', 'r.Surface')
-        + ')); '
-        f'ClearCollect(colJournalAttente, ForAll(colDiff, {{Title: gCleLocal, LocalID: r.ID, Site: gNav.Site, Champ: champ, Avant: Avant, Apres: Apres, Motif: {motif}, '
+        'With({ixOk: With({dn: LookUp(colDiff, k = "nom"), ds: LookUp(colDiff, k = "service")}, '
+        'If(!IsBlank(dn) || !IsBlank(ds) || !IsBlank(LookUp(colDiff, k = "surface")), '
+        + T.idx_maj('gCleLocal', "If(IsBlank(dn), r.'Nom local', dn.Avant)", "r.'Nom local'", 'If(IsBlank(ds), r.Service, ds.Avant)', 'r.Service', 'r.Surface', 'frais.Surface')
+        + ', true))}, UpdateContext({locIdxOk: ixOk})); '
+        f'Collect(colJournalAttente, ForAll(colDiff, {{Title: gCleLocal, LocalID: r.ID, Site: gNav.Site, Champ: champ, Avant: Avant, Apres: Apres, Motif: {motif}, '
         'Origine: "Modification", Lot: lot, Demande: ""})); '
-        "IfError(Collect('MIHA - Journal des locaux', colJournalAttente); Clear(colJournalAttente); true, false); "
+        + T.JOURNAL_ECRIRE + "; " +
         f'Set(gMsg, {pl} & " écrit" & If({n} > 1, "s", "") & " dans HEL-ISE" & If(IsEmpty(colJournalAttente), " et au journal.", '
-        '". Le journal n\'a pas pu être écrit : « Réécrire le journal » sur la fiche.")); '
+        '". Le journal n\'a pas pu être écrit : « Réécrire le journal » sur la fiche.") & If(locIdxOk, "", " Index de recherche non mis à jour : la recherche et les m² par service de cet étage peuvent être faux.")); '
         f'Set(gGarderSaisie, false); {retour}))))')
     ecrire_infl = (
         'With({lot: Text(Now(), "yyyymmdd-hhmmss") & "-I" & gLocalID}, '
@@ -514,7 +516,7 @@ def scr_relire():
         '!IsEmpty(Filter(colDiff As d, With({f: LookUp(colInflFrais, CodeInfluence = d.k && Local.Value = gCleLocal)}, '
         "If(d.LigneID = 0, !IsBlank(f), IsBlank(f) || f.'Modifié' <> LookUp(colInfl, ID = d.LigneID).'Modifié')))), "
         'UpdateContext({locConflit: true}); Set(gMsg, "Les influences de ce local ont changé pendant votre saisie. Rien n\'a été écrit : revenez (l\'écran sera relu), puis recommencez."), '
-        'Clear(colResI); Clear(colJournalAttente); '
+        'Clear(colResI); '
         'ForAll(colDiff As d, With({ref: LookUp(colRefInfl, ID = d.eRef)}, '
         "With({r: IfError(If(d.LigneID = 0, Patch('HEL-ISE_Influences_Externes', Defaults('HEL-ISE_Influences_Externes'), "
         "{Title: gCleInfl & d.k, Local: {Id: gLocalID, Value: gCleLocal}, CodeInfluence: d.k, InfluenceSelectionnee: {Id: ref.ID, Value: ref.'TexteAffiché'}}), "
@@ -522,7 +524,7 @@ def scr_relire():
         'If(IsBlank(r), Collect(colResI, {k: d.k, Ok: false}), Collect(colResI, {k: d.k, Ok: true}); '
         f'Collect(colJournalAttente, {{Title: gCleLocal, LocalID: gLocalID, Site: gNav.Site, Champ: d.champ, Avant: d.Avant, Apres: d.Apres, Motif: {motif}, '
         'Origine: "Influences externes", Lot: lot, Demande: ""}))))); '
-        "IfError(Collect('MIHA - Journal des locaux', colJournalAttente); Clear(colJournalAttente); true, false); "
+        + T.JOURNAL_ECRIRE + "; " +
         'Set(gMsg, CountIf(colResI, Ok) & " influence" & If(CountIf(colResI, Ok) > 1, "s", "") & " écrite" & If(CountIf(colResI, Ok) > 1, "s", "") & " sur " & CountRows(colResI) & '
         'If(CountIf(colResI, !Ok) > 0, " ; non écrites : " & Concat(Filter(colResI, !Ok), k, ", "), "") & '
         'If(IsEmpty(colJournalAttente), " · journal écrit.", " · journal non écrit : « Réécrire le journal ».")); '
@@ -565,14 +567,14 @@ def scr_relire():
                              '(qui, quand, avant, après, motif) ; aucune demande Heloise n\'est créée."', 72, 630, 940, 40, 10, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top')},
         {f'{P}_btnEcrire': bouton(72, 682, 360, 48, f'=UpdateContext({{locEcrit: true}}); Set(gErr, ""); If(gRelire = "fiche", {ecrire_fiche}, {ecrire_infl}); '
                                   'UpdateContext({locEcrit: false})',
-                                  f'="Écrire " & {pl} & If(gRelire = "fiche", " dans HEL-ISE", " dans les influences externes")', Fill='=gPal.AccentTexte',
+                                  f'="Écrire " & {pl} & If(gRelire = "fiche", " dans HEL-ISE", " dans les influences externes")', Fill='=gPal.AccentTexte', FocusedBorderColor='=If(gPal.Sombre, gPal.SurAccent, gPal.Blanc)',
                                   DisplayMode=f'=If({pret}, DisplayMode.Edit, DisplayMode.Disabled)')},
         {f'{P}_lblEcrire': lbl(f'=If(locEcrit, "Écriture…", "Écrire " & {pl})', 72, 682, 360, 48, 11, '=gPal.SurAccent', '=FontWeight.Semibold', Align='=Align.Center')},
         {f'{P}_btnRevenir': bouton(444, 682, 260, 48, f'=Set(gGarderSaisie, !locConflit); {retour}',
                                    '=If(locConflit, "Revenir : les données seront relues", "Revenir à la saisie sans écrire")', BorderColor='=gPal.Bouton',
                                    BorderThickness='=1', DisplayMode='=If(locEcrit, DisplayMode.Disabled, DisplayMode.Edit)')},
         {f'{P}_lblRevenir': lbl('=If(locConflit, "Revenir (données relues)", "Revenir à la saisie")', 444, 682, 260, 48, 11, '=gPal.Encre', Align='=Align.Center')},
-    ] + statut(P, 32, 128) + entete(P, FIL_SOUS + [('"Relire"', None)]) + rail(P, 'true', False)
+    ] + statut(P, 32, 128) + entete(P, FIL_SOUS + [('"Relire"', None)]) + rail(P, 'true', 'coupe')
     vis = ecran_vis('Set(gRail, false); Set(gMsg, "")', f'UpdateContext({{locEcrit: false, locConflit: false, locLu: false}}); Reset({P}_ddMotif); Reset({P}_txtPrecision)')
     return emit_screen('Scr_Relire', {'Properties': {'Fill': '=gPal.Fond', 'OnVisible': vis}, 'Children': ch})
 

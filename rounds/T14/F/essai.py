@@ -195,7 +195,7 @@ def main():
     doit("LookUp(colLocaux, Title = CleLocal(gNav), 'Modifié') = gFicheMod" in leger, 'C1 : garde-fou gFicheMod absent de la condition')
     doit(l1.count("Set(gFicheMod, gLoc.'Modifié'); Set(gFicheCle, If(") == 3, 'C1 : gFicheMod non posé (×3)')
     # M1 : projet lu avec sa clé ; clé exigée pour poser gFicheCle
-    doit(l1.count('Set(gProjCle, gCleLocal), Set(gProjCle, ""))') == 3 and l1.count('Set(gHelCle, ""); Set(gProjCle, "")') == 3
+    doit(l1.count('Set(gProjCle, gCleLocal), Set(gProjet, Blank()); Set(gProjCle, ""))') == 3 and l1.count('Set(gHelCle, ""); Set(gProjCle, "")') == 3
          and l1.count('gProjCle = gCleLocal && gInflLu, gCleLocal') == 3, 'M1 : gProjCle incomplet')
     # I1 : Actualiser remet gLoc à jour et reconstruit la fiche par le chemin lent, voile refermé avant Select
     bc = pl[('loc_btnCharger', 'OnSelect')]

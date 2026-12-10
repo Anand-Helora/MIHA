@@ -102,3 +102,18 @@ L, a = galerie_loc(L, 'ltb_galLieux')
 L, b = galerie_loc(L, 'ltb_galCor')
 open(f'{D}/screens/Scr_LocauxTB.yaml', 'w', encoding='utf-8').write('\n'.join(L))
 print('ok', 'appels passés par Loc :', a, b)
+
+# T25 (CODE-A4) : MenuMetiers n'a plus « tdblocaux » (8 entrées) : rail de 8 x 48 = 384 sur les écrans pris dans T23/C/sortie,
+# où rounds/T23/B/t23_b.py l'avait porté à 432 pour 9 entrées. Seule la hauteur propre des deux galeries change.
+def rail_384(nom, pre):
+    p = f'{D}/screens/{nom}.yaml'
+    t = open(p, encoding='utf-8').read()
+    for g in (f'{pre}_galRail', f'{pre}_galRailOuvert'):
+        i = t.index(f'      - {g}:\n')
+        k = t.index('Children:', i)
+        assert t.count('Height: =432', i, k) == 1, (nom, g)
+        t = t[:i] + t[i:k].replace('Height: =432', 'Height: =384') + t[k:]
+    open(p, 'w', encoding='utf-8').write(t)
+for nom, pre in (('Scr_Pole', 'pol'), ('Scr_Coupe', 'cou'), ('Scr_LocauxTB', 'ltb')):
+    rail_384(nom, pre)
+print('rail ramené à 384 sur Scr_Pole, Scr_Coupe, Scr_LocauxTB')

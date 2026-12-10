@@ -1,0 +1,284 @@
+Contrôle statique complet de MIHA (rounds/T25/CODE/controle_complet.py)
+Appli lue : /home/claude/miha/rounds/T25/app_genere ; 21 écrans, 2869 contrôles, 263 définitions dans App.Formulas, 40267 propriétés et définitions analysées.
+Sources réelles : 22 listes (colonnes_sources.txt).
+Règles « S » et « P » : définitions DÉDUITES du relevé de Studio (voir CONSTATS.md) ; colonne Studio : son chiffre.
+Studio « 0 err. » : 0 erreur de formule au relevé ; « méd. » : médias inutilisés (non visibles dans le YAML).
+
+1. Tableau par règle
+----------------------------------------------------------------------------------------------------------------------
+Règle Gravité    Nombre   Studio  Libellé
+----------------------------------------------------------------------------------------------------------------------
+R01   bloquant        0           YAML lisible (safe_load) et définitions App.Formulas lisibles
+R02   bloquant        0           Propriété sans « = » en tête (leçon 1, PA1001)
+R03   bloquant        0           Nom de contrôle en double dans l'appli (leçon 8) ou égal à un écran/une formule
+R03b  majeur          0           Même nom pour deux espaces (variable, collection, contexte, contrôle, formule, écran)
+R04   mineur          0           Préfixe de contrôle non unique par écran (leçon 8)
+R05   bloquant        0           Parenthèses, crochets, accolades déséquilibrés
+R06   majeur          0   0 err.  Identifiant inconnu (ni fonction, contrôle, écran, formule, UDF, variable, collection, source, champ connu)
+R07   bloquant        0   0 err.  Fonction inconnue (ni Power Fx connue, ni UDF)
+R08   bloquant        0           Variable globale lue mais jamais posée (Set)
+R09   mineur          0        8  Variable globale posée mais jamais lue (Studio : « Variable non utilisée » sur App)
+R10   majeur          0           Variable de contexte lue sur un écran où elle n'est jamais posée par UpdateContext (leçon 6)
+R11   mineur          0           Variable de contexte posée mais jamais lue
+R12   bloquant        0           Collection lue mais jamais remplie
+R13   mineur          0        7  Collection remplie mais jamais lue nulle part (Studio : « initialisée mais jamais utilisée »)
+R13b  info           25           Collection de travail : lue seulement dans des formules de comportement (info)
+R14   mineur          3           Formule nommée, UDF ou type jamais utilisés
+R15   majeur          0           Référence à un contrôle d'un autre écran (ou depuis App.Formulas)
+R16   bloquant        0           Navigate vers un nom qui n'est pas un écran ; Select/Reset/SetFocus hors de l'écran
+R17   bloquant        0           Char(n) hors 1..255 (leçon 4)
+R18   bloquant        0           SetFocus sur un contrôle non focalisable (leçon 5)
+R19   bloquant        0           Ungroup avec une chaîne au lieu d'un identificateur (leçon 2)
+R20   bloquant        0           Fonction de comportement dans une propriété de données
+R21   majeur          0           Galerie : rectangle cliquable de ligne recouvert par un décor posé après lui (leçon 3)
+R22   mineur          8           ForAll(Sequence(CountRows(t)), … Index(t, …)) (leçon 7, lenteur)
+R23   mineur         13           Ungroup sans filtre !IsEmpty préalable (leçon 12, ligne vide possible)
+R24   majeur          0           Galerie : division par une colonne de ThisItem sans Max(…, 1) (leçon 13)
+R25   bloquant        0           Galerie aux lignes AddColumns : ThisItem passé à un paramètre de type enregistrement (leçon 11)
+R26   mineur          0           ShowColumns dans une UDF (leçon 9 : noms d'affichage perdus)
+R27   mineur          0           Déclencheur caché (étiquette 1 x 1 sans texte) avec OnSelect jamais appelé par Select() : code mort
+R28   info            7           Déclencheur caché appelé par Select() : remplaçable par une UDF de comportement
+R29   mineur          0           Galerie sur une table fixe d'App.Formulas : hauteur écrite différente de lignes x TemplateSize
+A01   majeur          0           Interactif (OnSelect non trivial) sans TabIndex >= 0
+A02   majeur          0           Interactif sans étiquette accessible (hors Label, qui lit son texte)
+A03   majeur          0           Étiquette cliquable et tabulable sans focus visible (FocusedBorderThickness absent ou 0)
+S01   info            0     1037  Studio « Étiquette accessible manquante » (règle déduite)
+S02   info            0     2340  Studio « Taquet de tabulation manquant » (règle déduite)
+S03   info            0     1204  Studio « Le focus n'est pas visible » (règle déduite)
+S04   info            0       16  Studio conseil « Vérifier l'ordre des éléments » : TabIndex > 0
+P01   mineur          0       16  CountRows(galerie.AllItems) : utiliser AllItemsCount (par propriété)
+P02   mineur          0        6  Entrée de texte inefficace : DelayOutput faux et .Text cité >= 20 fois (seuil déduit)
+P03   info            9        9  Trop de contrôles sur un écran (contrôles de 1er niveau >= 84, seuil déduit)
+P04   info            0       24  Liste entière copiée dans une collection depuis un écran (Studio : « Les lignes récupérées… »)
+P04a  info            1           Liste entière copiée dans une collection depuis une UDF de App.Formulas (hors compte Studio)
+P05   info            2       65  Délégation SharePoint : appel probablement non délégable sur une liste (approximation)
+P09   info            0       65  Studio « délégation » (règle déduite, calée sur les 65 et l'historique T20-T23)
+P05b  info           61           Requête Filter/LookUp sur une liste de plus de 2 000 éléments : colonnes du filtre et index
+P06   info           18           Entrée de texte avec OnChange sans DelayOutput
+P07   info            8        6  ForAll qui écrit dans une collection ou une source (Studio : groupe de 6 au titre non relu)
+P08   info           12           CountRows(Self.AllItems) (non compté par Studio)
+D01   bloquant        0           Source de données référencée absente des 22 listes relevées
+D02   info            0           Liste relevée jamais référencée dans le code
+D03   info            0  22 méd.  Média référencé par nom (Image = identifiant)
+D04   bloquant        0        0  Source ou flux déclaré inutilisé par Studio mais nommé dans une formule
+F01   majeur          0           App.Formulas.fr.pfx différent de la conversion de .en.pfx
+
+2. Tableau par écran (constats par règle ; « . » = 0)
+----------------------------------------------------------------------------------------------------------------------
+Écran             R13b  R14  R22  R23  R28  P03 P04a  P05 P05b  P06  P07  P08
+App                  7    3    1    1    .    .    1    .    1    .    .    .
+Scr_Bordereau        .    .    .    .    .    .    .    .    .    .    1    .
+Scr_Coupe            3    .    1    .    1    1    .    .    3    1    .    2
+Scr_Elements         .    .    .    .    .    .    .    2    3    1    .    2
+Scr_Etage            5    .    .    .    2    1    .    .    6    1    .    .
+Scr_Historique       .    .    6    .    .    .    .    .    3    1    .    2
+Scr_Influences       3    .    .    .    .    .    .    .    3    1    2    .
+Scr_Local            3    .    .    .    2    1    .    .    5    2    1    .
+Scr_LocauxTB         .    .    .    .    .    1    .    .    3    1    .    1
+Scr_Pole             .    .    .    .    .    .    .    .    3    1    .    .
+Scr_ProjAtlas        .    .    .    1    .    1    .    .    3    1    .    .
+Scr_ProjFile         .    .    .    1    .    1    .    .    3    1    .    1
+Scr_ProjMaj          .    .    .    4    .    1    .    .    3    1    2    .
+Scr_ProjParam        .    .    .    .    1    .    .    .    3    1    .    1
+Scr_ProjPlanning     .    .    .    2    .    1    .    .    3    1    .    2
+Scr_Projets          .    .    .    4    .    1    .    .    3    1    .    1
+Scr_Relire           3    .    .    .    .    .    .    .    5    1    1    .
+Scr_Site             .    .    .    .    .    .    .    .    3    1    .    .
+Scr_Utilisation      1    .    .    .    1    .    .    .    5    1    1    .
+
+Contrôles de 1er niveau par écran (hors modèles de galerie) : Scr_Projets 238, Scr_ProjAtlas 174, Scr_LocauxTB 172, Scr_ProjFile 165, Scr_ProjPlanning 160, Scr_ProjMaj 150, Scr_Local 114, Scr_Etage 110, Scr_Coupe 90, Scr_Historique 83, Scr_Influences 82, Scr_ProjParam 82, Scr_Elements 80, Scr_Utilisation 78, Scr_Relire 71, Scr_Pole 55, Scr_HistA4 52, Scr_Site 48, Scr_FicheInfl 43, Scr_Bordereau 30, Scr_Garde 15
+
+3. Détail par règle
+----------------------------------------------------------------------------------------------------------------------
+[R13b] Collection de travail : lue seulement dans des formules de comportement (info) — 25 constat(s) ; gravité info
+  - screens/Scr_Influences.yaml:6 Scr_Influences.OnVisible : colFamRef remplie dans Scr_Influences, Scr_Local, loc_btnExtra, loc_btnVoir ; lue 8 fois, seulement dans des formules de comportement
+  - screens/Scr_Local.yaml:6 Scr_Local.OnVisible : colHelDet remplie dans Scr_Local, loc_btnExtra, loc_btnVoir ; lue 3 fois, seulement dans des formules de comportement
+  - screens/Scr_Local.yaml:6 Scr_Local.OnVisible : colHistBrut remplie dans Scr_Local, loc_btnExtra, loc_btnVoir ; lue 3 fois, seulement dans des formules de comportement
+  - screens/Scr_Etage.yaml:6 Scr_Etage.OnVisible : colHistD remplie dans Scr_Etage, eta_btnCharger, eta_btnVoir ; lue 3 fois, seulement dans des formules de comportement
+  - screens/Scr_Etage.yaml:6 Scr_Etage.OnVisible : colHistJ remplie dans Scr_Etage, eta_btnCharger, eta_btnVoir ; lue 3 fois, seulement dans des formules de comportement
+  - screens/Scr_Etage.yaml:6 Scr_Etage.OnVisible : colHistTmp remplie dans Scr_Etage, eta_btnCharger, eta_btnVoir ; lue 3 fois, seulement dans des formules de comportement
+  - screens/Scr_Coupe.yaml:1392 cou_txtAller.OnChange : colIdx remplie dans atl_txtAller, cou_txtAller, ele_txtAller, eta_txtAller… ; lue 17 fois, seulement dans des formules de comportement
+  - screens/Scr_Relire.yaml:434 rel_btnEcrire.OnSelect : colIdxEt remplie dans rel_btnEcrire, uti_btnGo ; lue 12 fois, seulement dans des formules de comportement
+  - screens/Scr_Coupe.yaml:1392 cou_txtAller.OnChange : colIdxLus remplie dans atl_txtAller, cou_txtAller, ele_txtAller, eta_txtAller… ; lue 34 fois, seulement dans des formules de comportement
+  - screens/Scr_Coupe.yaml:1392 cou_txtAller.OnChange : colIdxServ remplie dans atl_txtAller, cou_txtAller, ele_txtAller, eta_txtAller… ; lue 17 fois, seulement dans des formules de comportement
+  - screens/Scr_Influences.yaml:6 Scr_Influences.OnVisible : colInfl remplie dans Scr_Influences, Scr_Local, loc_btnExtra, loc_btnVoir ; lue 5 fois, seulement dans des formules de comportement
+  - screens/Scr_Relire.yaml:434 rel_btnEcrire.OnSelect : colInflFrais remplie dans rel_btnEcrire ; lue 2 fois, seulement dans des formules de comportement
+  - screens/Scr_Local.yaml:6 Scr_Local.OnVisible : colJournal remplie dans Scr_Local, loc_btnExtra, loc_btnVoir ; lue 3 fois, seulement dans des formules de comportement
+  - App.Formulas.en.pfx:629 LocServicesCharger : colLocIdxSrc remplie dans LocServicesCharger ; lue 7 fois, seulement dans des formules de comportement
+  - App.Formulas.en.pfx:630 LocJournalCharger : colLocJourSrc remplie dans LocJournalCharger ; lue 2 fois, seulement dans des formules de comportement
+  - App.Formulas.en.pfx:628 LocCharger : colLocSrc remplie dans LocCharger ; lue 4 fois, seulement dans des formules de comportement
+  - App.Formulas.en.pfx:474 ProjetsCharger : colParamSrc remplie dans ProjetsCharger, prm_btnCharger ; lue 2 fois, seulement dans des formules de comportement
+  - screens/Scr_Etage.yaml:6 Scr_Etage.OnVisible : colPrisme remplie dans Scr_Etage, Scr_Local, eta_btnVoir, loc_btnVoir ; lue 12 fois, seulement dans des formules de comportement
+  - App.Formulas.en.pfx:474 ProjetsCharger : colProjJSrc remplie dans ProjOuvrir, ProjetsCharger ; lue 3 fois, seulement dans des formules de comportement
+  - App.Formulas.en.pfx:474 ProjetsCharger : colProjSrc remplie dans ProjetsCharger ; lue 3 fois, seulement dans des formules de comportement
+  - App.Formulas.en.pfx:474 ProjetsCharger : colProjXSrc remplie dans ProjOuvrir, ProjetsCharger ; lue 3 fois, seulement dans des formules de comportement
+  - screens/Scr_Relire.yaml:434 rel_btnEcrire.OnSelect : colResI remplie dans rel_btnEcrire ; lue 6 fois, seulement dans des formules de comportement
+  - screens/Scr_Etage.yaml:6 Scr_Etage.OnVisible : colTmp remplie dans Scr_Etage, Scr_Local, eta_btnCharger, eta_btnVoir… ; lue 10 fois, seulement dans des formules de comportement
+  - screens/Scr_Influences.yaml:139 inf_lblNormales.OnSelect : colTmpFam remplie dans inf_lblNormales ; lue 2 fois, seulement dans des formules de comportement
+  - screens/Scr_Utilisation.yaml:704 uti_btnGo.OnSelect : colUtilApres remplie dans uti_btnGo ; lue 2 fois, seulement dans des formules de comportement
+
+[R14] Formule nommée, UDF ou type jamais utilisés — 3 constat(s) ; gravité mineur
+  - App.Formulas.en.pfx:588 LocEtage : udf jamais utilisée
+  - App.Formulas.en.pfx:585 LocPole : udf jamais utilisée
+  - App.Formulas.en.pfx:591 LocPoles : udf jamais utilisée
+
+[R22] ForAll(Sequence(CountRows(t)), … Index(t, …)) (leçon 7, lenteur) — 8 constat(s) ; gravité mineur
+  - App.Formulas.en.pfx:452 ProjRangDans : ForAll(Sequence(CountRows(t)), … Index(t, …))
+  - screens/Scr_Historique.yaml:6 Scr_Historique.OnVisible : ForAll(Sequence(CountRows(t)), … Index(t, …))
+  - screens/Scr_Coupe.yaml:89 cou_galTours.Items : ForAll(Sequence(CountRows(t)), … Index(t, …))
+  - screens/Scr_Historique.yaml:420 his_btnRub.OnSelect : ForAll(Sequence(CountRows(t)), … Index(t, …))
+  - screens/Scr_Historique.yaml:443 his_lblEffacer.OnSelect : ForAll(Sequence(CountRows(t)), … Index(t, …))
+  - screens/Scr_Historique.yaml:575 his_btnSrc.OnSelect : ForAll(Sequence(CountRows(t)), … Index(t, …))
+  - screens/Scr_Historique.yaml:687 his_btnAn.OnSelect : ForAll(Sequence(CountRows(t)), … Index(t, …))
+  - screens/Scr_Historique.yaml:1136 his_lblRetirer.OnSelect : ForAll(Sequence(CountRows(t)), … Index(t, …))
+
+[R23] Ungroup sans filtre !IsEmpty préalable (leçon 12, ligne vide possible) — 13 constat(s) ; gravité mineur
+  - App.Formulas.en.pfx:610 LocChamps : Ungroup sans Filter(…, !IsEmpty(…)) avant ni filtre des lignes vides après
+  - screens/Scr_ProjAtlas.yaml:2510 atl_galProjets.Items : Ungroup sans Filter(…, !IsEmpty(…)) avant ni filtre des lignes vides après
+  - screens/Scr_ProjFile.yaml:2780 fil_galPerim.Items : Ungroup sans Filter(…, !IsEmpty(…)) avant ni filtre des lignes vides après
+  - screens/Scr_ProjMaj.yaml:1321 pmj_ddPhase.Items : Ungroup sans Filter(…, !IsEmpty(…)) avant ni filtre des lignes vides après
+  - screens/Scr_ProjMaj.yaml:1676 pmj_lblRes.Text : Ungroup sans Filter(…, !IsEmpty(…)) avant ni filtre des lignes vides après
+  - screens/Scr_ProjMaj.yaml:1694 pmj_lblCalcBloque.Text : Ungroup sans Filter(…, !IsEmpty(…)) avant ni filtre des lignes vides après
+  - screens/Scr_ProjMaj.yaml:1709 pmj_lblCalcPoints.Text : Ungroup sans Filter(…, !IsEmpty(…)) avant ni filtre des lignes vides après
+  - screens/Scr_ProjPlanning.yaml:2342 pla_galSans.Items : Ungroup sans Filter(…, !IsEmpty(…)) avant ni filtre des lignes vides après
+  - screens/Scr_ProjPlanning.yaml:2844 pla_galPerim.Items : Ungroup sans Filter(…, !IsEmpty(…)) avant ni filtre des lignes vides après
+  - screens/Scr_Projets.yaml:2815 prj_galListe.Items : Ungroup sans Filter(…, !IsEmpty(…)) avant ni filtre des lignes vides après
+  - screens/Scr_Projets.yaml:2815 prj_galListe.Items : Ungroup sans Filter(…, !IsEmpty(…)) avant ni filtre des lignes vides après
+  - screens/Scr_Projets.yaml:3957 prj_galJournal.Items : Ungroup sans Filter(…, !IsEmpty(…)) avant ni filtre des lignes vides après
+  - screens/Scr_Projets.yaml:3957 prj_galJournal.Items : Ungroup sans Filter(…, !IsEmpty(…)) avant ni filtre des lignes vides après
+
+[R28] Déclencheur caché appelé par Select() : remplaçable par une UDF de comportement — 7 constat(s) ; gravité info
+  - screens/Scr_Coupe.yaml:1076 cou_btnVoir : appelé 1 fois par Select() ; OnSelect de 584 caractères
+  - screens/Scr_Etage.yaml:1468 eta_btnCharger : appelé 1 fois par Select() ; OnSelect de 4302 caractères
+  - screens/Scr_Etage.yaml:1485 eta_btnVoir : appelé 4 fois par Select() ; OnSelect de 5620 caractères
+  - screens/Scr_Local.yaml:1163 loc_btnExtra : appelé 3 fois par Select() ; OnSelect de 13401 caractères
+  - screens/Scr_Local.yaml:1180 loc_btnVoir : appelé 1 fois par Select() ; OnSelect de 15437 caractères
+  - screens/Scr_ProjParam.yaml:1433 prm_btnCharger : appelé 3 fois par Select() ; OnSelect de 2653 caractères
+  - screens/Scr_Utilisation.yaml:688 uti_btnGo : appelé 1 fois par Select() ; OnSelect de 6846 caractères
+
+[P03] Trop de contrôles sur un écran (contrôles de 1er niveau >= 84, seuil déduit) — 9 constat(s) ; gravité info ; Studio : 9
+  - screens/Scr_Projets.yaml : 238 contrôles de 1er niveau (Studio : seuil entre 84 et 90)
+  - screens/Scr_ProjAtlas.yaml : 174 contrôles de 1er niveau (Studio : seuil entre 84 et 90)
+  - screens/Scr_LocauxTB.yaml : 172 contrôles de 1er niveau (Studio : seuil entre 84 et 90)
+  - screens/Scr_ProjFile.yaml : 165 contrôles de 1er niveau (Studio : seuil entre 84 et 90)
+  - screens/Scr_ProjPlanning.yaml : 160 contrôles de 1er niveau (Studio : seuil entre 84 et 90)
+  - screens/Scr_ProjMaj.yaml : 150 contrôles de 1er niveau (Studio : seuil entre 84 et 90)
+  - screens/Scr_Local.yaml : 114 contrôles de 1er niveau (Studio : seuil entre 84 et 90)
+  - screens/Scr_Etage.yaml : 110 contrôles de 1er niveau (Studio : seuil entre 84 et 90)
+  - screens/Scr_Coupe.yaml : 90 contrôles de 1er niveau (Studio : seuil entre 84 et 90)
+
+[P04a] Liste entière copiée dans une collection depuis une UDF de App.Formulas (hors compte Studio) — 1 constat(s) ; gravité info
+  - App.Formulas.en.pfx:628 LocCharger : ClearCollect(colLocSrc, 'Helora - Business Units') : liste entière (402 éléments)
+
+[P05] Délégation SharePoint : appel probablement non délégable sur une liste (approximation) — 2 constat(s) ; gravité info ; Studio : 65
+  - screens/Scr_Elements.yaml:6 Scr_Elements.OnVisible : ForAll('HEL-Element', …) jamais délégué à SharePoint ; 128 éléments, sous la limite de 2 000
+  - screens/Scr_Elements.yaml:773 ele_lblVoisin.OnSelect : ForAll('HEL-Element', …) jamais délégué à SharePoint ; 128 éléments, sous la limite de 2 000
+
+[P05b] Requête Filter/LookUp sur une liste de plus de 2 000 éléments : colonnes du filtre et index — 61 constat(s) ; gravité info
+  - App.Formulas.en.pfx:629 LocServicesCharger : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_Etage.yaml:6 Scr_Etage.OnVisible : Filter('HEL-ISE' 57626 éléments) sur Title : au moins une colonne indexée
+  - screens/Scr_Local.yaml:6 Scr_Local.OnVisible : Filter('HEL-ISE' 57626 éléments) sur Title : au moins une colonne indexée
+  - screens/Scr_Coupe.yaml:1392 cou_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Coupe.yaml:1392 cou_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Coupe.yaml:1392 cou_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_Elements.yaml:1234 ele_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Elements.yaml:1234 ele_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Elements.yaml:1234 ele_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_Etage.yaml:1484 eta_btnCharger.OnSelect : Filter('HEL-ISE' 57626 éléments) sur Title : au moins une colonne indexée
+  - screens/Scr_Etage.yaml:1501 eta_btnVoir.OnSelect : Filter('HEL-ISE' 57626 éléments) sur Title : au moins une colonne indexée
+  - screens/Scr_Etage.yaml:1854 eta_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Etage.yaml:1854 eta_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Etage.yaml:1854 eta_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_Historique.yaml:1599 his_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Historique.yaml:1599 his_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Historique.yaml:1599 his_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_Influences.yaml:1255 inf_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Influences.yaml:1255 inf_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Influences.yaml:1255 inf_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_Local.yaml:1196 loc_btnVoir.OnSelect : Filter('HEL-ISE' 57626 éléments) sur Title : au moins une colonne indexée
+  - screens/Scr_Local.yaml:1602 loc_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Local.yaml:1602 loc_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Local.yaml:1602 loc_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_LocauxTB.yaml:4985 ltb_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_LocauxTB.yaml:4985 ltb_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_LocauxTB.yaml:4985 ltb_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_Pole.yaml:608 pol_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Pole.yaml:608 pol_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Pole.yaml:608 pol_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_ProjAtlas.yaml:3038 atl_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_ProjAtlas.yaml:3038 atl_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_ProjAtlas.yaml:3038 atl_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_ProjFile.yaml:3175 fil_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_ProjFile.yaml:3175 fil_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_ProjFile.yaml:3175 fil_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_ProjMaj.yaml:2574 pmj_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_ProjMaj.yaml:2574 pmj_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_ProjMaj.yaml:2574 pmj_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_ProjParam.yaml:1700 prm_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_ProjParam.yaml:1700 prm_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_ProjParam.yaml:1700 prm_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_ProjPlanning.yaml:3239 pla_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_ProjPlanning.yaml:3239 pla_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_ProjPlanning.yaml:3239 pla_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_Projets.yaml:5490 prj_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Projets.yaml:5490 prj_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Projets.yaml:5490 prj_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_Relire.yaml:434 rel_btnEcrire.OnSelect : LookUp('HEL-ISE' 57626 éléments) sur ID : au moins une colonne indexée
+  - screens/Scr_Relire.yaml:434 rel_btnEcrire.OnSelect : Filter('MIHA - Index de recherche' 6051 éléments) sur Title : au moins une colonne indexée
+  - screens/Scr_Relire.yaml:902 rel_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Relire.yaml:902 rel_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Relire.yaml:902 rel_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_Site.yaml:572 sit_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Site.yaml:572 sit_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Site.yaml:572 sit_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_Utilisation.yaml:704 uti_btnGo.OnSelect : Filter('HEL-ISE' 57626 éléments) sur Title : au moins une colonne indexée
+  - screens/Scr_Utilisation.yaml:704 uti_btnGo.OnSelect : Filter('MIHA - Index de recherche' 6051 éléments) sur Title : au moins une colonne indexée
+  - screens/Scr_Utilisation.yaml:1059 uti_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Utilisation.yaml:1059 uti_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_Utilisation.yaml:1059 uti_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+
+[P06] Entrée de texte avec OnChange sans DelayOutput — 18 constat(s) ; gravité info
+  - screens/Scr_Coupe.yaml:1368 cou_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_Elements.yaml:1210 ele_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_Etage.yaml:1830 eta_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_Historique.yaml:1575 his_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_Influences.yaml:1231 inf_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_Local.yaml:619 loc_txtVal : OnChange avec DelayOutput absent
+  - screens/Scr_Local.yaml:1578 loc_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_LocauxTB.yaml:4961 ltb_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_Pole.yaml:584 pol_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_ProjAtlas.yaml:3014 atl_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_ProjFile.yaml:3151 fil_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_ProjMaj.yaml:2550 pmj_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_ProjParam.yaml:1676 prm_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_ProjPlanning.yaml:3215 pla_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_Projets.yaml:5466 prj_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_Relire.yaml:878 rel_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_Site.yaml:548 sit_txtAller : OnChange avec DelayOutput absent
+  - screens/Scr_Utilisation.yaml:1035 uti_txtAller : OnChange avec DelayOutput absent
+
+[P07] ForAll qui écrit dans une collection ou une source (Studio : groupe de 6 au titre non relu) — 8 constat(s) ; gravité info ; Studio : 6
+  - screens/Scr_Bordereau.yaml:7 Scr_Bordereau.OnVisible : ForAll qui écrit : Collect(colBordL)
+  - screens/Scr_Influences.yaml:139 inf_lblNormales.OnSelect : ForAll qui écrit : Patch(colInflAff)
+  - screens/Scr_Influences.yaml:165 inf_lblRejouer.OnSelect : ForAll qui écrit : Patch(MIHA - Journal des locaux)
+  - screens/Scr_Local.yaml:436 loc_lblRejouer.OnSelect : ForAll qui écrit : Patch(MIHA - Journal des locaux)
+  - screens/Scr_ProjMaj.yaml:1878 pmj_btnRejouer.OnSelect : ForAll qui écrit : Patch(Journal des modifications des projets)
+  - screens/Scr_ProjMaj.yaml:2001 pmj_btnEnregistrer.OnSelect : ForAll qui écrit : Patch(Journal des modifications des projets), RemoveIf(colProjAttente)
+  - screens/Scr_Relire.yaml:434 rel_btnEcrire.OnSelect : ForAll qui écrit : Patch(MIHA - Journal des locaux)
+  - screens/Scr_Utilisation.yaml:704 uti_btnGo.OnSelect : ForAll qui écrit : Collect(Heloise - Room Change Request Details), Collect(colIdxEt), Collect(colJournalAttente), Collect(colLocaux), Collect(colRes), Patch(HEL-ISE), Patch(MIHA - Index de recherche), Patch(colIdxEt), Remove(MIHA - Index de recherche), Remove(colIdxEt), RemoveIf(colIdx), RemoveIf(colIdxLus), RemoveIf(colLocaux)
+
+[P08] CountRows(Self.AllItems) (non compté par Studio) — 12 constat(s) ; gravité info
+  - screens/Scr_Coupe.yaml:684 cou_galEtages.Height : CountRows(Self.AllItems)
+  - screens/Scr_Coupe.yaml:1014 cou_galCarte.Height : CountRows(Self.AllItems)
+  - screens/Scr_Elements.yaml:208 ele_galDisc.Height : CountRows(Self.AllItems)
+  - screens/Scr_Elements.yaml:743 ele_galVoisins.Height : CountRows(Self.AllItems)
+  - screens/Scr_Historique.yaml:312 his_galRub.Height : CountRows(Self.AllItems)
+  - screens/Scr_Historique.yaml:614 his_galAn.ShowNavigation : CountRows(Self.AllItems)
+  - screens/Scr_LocauxTB.yaml:490 ltb_galSites.Height : CountRows(Self.AllItems)
+  - screens/Scr_ProjFile.yaml:2784 fil_galPerim.Height : CountRows(Self.AllItems)
+  - screens/Scr_ProjParam.yaml:145 prm_galGroupes.Height : CountRows(Self.AllItems)
+  - screens/Scr_ProjPlanning.yaml:1089 pla_galTuiles.TemplateSize : CountRows(Self.AllItems)
+  - screens/Scr_ProjPlanning.yaml:2848 pla_galPerim.Height : CountRows(Self.AllItems)
+  - screens/Scr_Projets.yaml:3971 prj_galJournal.Visible : CountRows(Self.AllItems)
+
+Sources référencées (nombre de références) : MIHA - Index de recherche 76, HEL-ISE 22, MIHA - Journal des locaux 20, Heloise - Room Change Request Details 10, HEL-ISE_Influences_Externes 10, Journal des modifications des projets 9, Liste des projets 8, HEL-Element 7, MIHA - Paramètres 5, Liste des sites 5, PRISME 4, REF_Influences_Externes_RGIE_COMPLETE 4, Helora - Business Units 3, Heloise - Room Change Request 3, Exports MIHA 2, BIM-Garanties 2, BIM-Entretien 2, BIM-DataSheet 2, HEL-Element-Type 2, HEL-ELEMENT-FILES 2, Liste des pôles 2, Journal des exports 1

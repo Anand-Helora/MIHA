@@ -82,7 +82,7 @@ PREPARE = (
 
 PRE = (f'Set(gHistLire, {LOCAUX} && !(gHistCle = {K} && DateDiff(gHistQuand, Now(), TimeUnit.Minutes) < {TTL})); '
        'Set(gHistLuCle, ""); ')
-POST = ('If(gHistLire, With({k: gEtageVu}, If(gHistLuCle <> k, Concurrent(' + lire_j('k') + ', ' + lire_d('k') + ')); '
+POST = ('If(gHistLire, With({k: gEtageVu}, If(gHistLuCle <> k, Concurrent(' + lire_j('gEtageVu') + ', ' + lire_d('gEtageVu') + ')); '
         + PREPARE + '; Set(gHistQuand, Now()); Set(gHistCle, If(gHistE1 || gHistE2, "", k)); Set(gHistLire, false))); ')
 
 ETAGE_LIT = ("IfError(ClearCollect(colTmp, Filter('HEL-ISE', StartsWith(Title, gCleEtage))); RemoveIf(colLocaux, StartsWith(Title, k)); "
@@ -90,10 +90,10 @@ ETAGE_LIT = ("IfError(ClearCollect(colTmp, Filter('HEL-ISE', StartsWith(Title, g
              'Ms: DateDiff(gT1, Now(), TimeUnit.Milliseconds)}); Clear(colTmp), Set(gMsg, "Lecture impossible des locaux de " & k & '
              '". Réessayez avec Actualiser."))')
 # défaut relevé par A : branche normale = table (Clear), branche d'erreur = booléen (Set) ; les deux finissent par un Set booléen
-ETAGE_LIT_OK = (ETAGE_LIT.replace('Clear(colTmp), Set(gMsg,', 'Clear(colTmp); Set(gEtageOk, true), Set(gMsg,')
-                .replace('Réessayez avec Actualiser."))', 'Réessayez avec Actualiser."); Set(gEtageOk, false))'))
-assert ETAGE_LIT_OK.count('gEtageOk') == 2
-ETAGE_LIT_N = (f'Concurrent({ETAGE_LIT_OK}, If(gHistLire, {lire_j("k")}), If(gHistLire, {lire_d("k")})); '
+ETAGE_LIT_OK = (ETAGE_LIT.replace('Clear(colTmp), Set(gMsg,', 'Clear(colTmp); true, Set(gMsg,')
+                .replace('Réessayez avec Actualiser."))', 'Réessayez avec Actualiser."); false)'))
+assert ETAGE_LIT_OK.count('; true, Set(gMsg,') == 1 and ETAGE_LIT_OK.count('Actualiser."); false)') == 1
+ETAGE_LIT_N = (f'Concurrent({ETAGE_LIT_OK}, If(gHistLire, {lire_j("gCleEtage")}), If(gHistLire, {lire_d("gCleEtage")})); '
                'If(gHistLire, Set(gHistLuCle, k))')
 TEST_ETAGE = 'If(IsBlank(LookUp(colEtagesLus, Cle = ' + K + ' && DateDiff(Quand, Now(), TimeUnit.Minutes) < 10)), With({k: '
 FIN = 'Set(gCharge, "")'

@@ -27,10 +27,15 @@ python3 -B tools/t23_phase1.py > "$BASE/t23_phase1.log" 2>&1 || { tail -20 "$BAS
 cp v10/screens/*.yaml "$APP/screens/"
 cp rounds/T23/F1/screens/*.yaml "$APP/screens/"
 cp rounds/T23/F1/App.Formulas.*.pfx "$APP/"
+echo "== passe finale SP (24 lectures entières)"
+python3 -B "$SP/passe_finale_sp.py" "$APP"
 echo "== écarts avec l'appli collée (fichiers modifiés attendus : Scr_Local, Scr_Influences, Scr_Relire, Scr_Utilisation, App.Formulas)"
 diff -rq "$APP" "$REEL/rounds/T25/app" || true
 echo "== controle_sp.py"
 python3 -B "$SP/controle_sp.py" "$APP"
+echo "== contrôleur CODE (P04 lectures entières, P09 délégation selon la règle calée sur les 65)"
+python3 -B "$REEL/rounds/T25/CODE/controle_complet.py" --app "$APP" --sortie "$BASE/rapport_code.txt" > /dev/null 2>&1 || true
+grep -E "^P04 |^P09 " "$BASE/rapport_code.txt"; sed -n '/^\[P09\]/,/^$/p' "$BASE/rapport_code.txt" | grep -i "relire\|utilisation" || echo "P09 : rien sur Scr_Relire ni Scr_Utilisation"
 echo "== verif_studio"
 python3 -B tools/verif_studio.py "$APP"/screens/*.yaml "$APP/App.Formulas.en.pfx"
 echo "== essais existants (sur la copie)"

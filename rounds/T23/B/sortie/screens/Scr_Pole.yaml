@@ -2,7 +2,7 @@ Screens:
   Scr_Pole:
     Properties:
       Fill: =gPal.Fond
-      OnVisible: =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false)
+      OnVisible: =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false)
     Children:
       - pol_lblTitre:
           Control: Label@2.5.1
@@ -370,6 +370,8 @@ Screens:
               =Set(gMsg, "")
             TabIndex: =0
             Align: =Align.Right
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - pol_rectEntete:
           Control: Rectangle@2.3.0
           Properties:
@@ -622,6 +624,8 @@ Screens:
             Visible: =!IsEmpty(colRech)
             OnSelect: =Clear(colRech)
             TabIndex: =0
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - pol_galRes:
           Control: Gallery@2.15.0
           Variant: Vertical

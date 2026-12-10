@@ -263,7 +263,7 @@ def perimetre(P, var):
         # voile de fermeture : une étiquette (pas un rectangle cliquable, que l'outil remonterait au-dessus de la liste)
         {f'{P}_lblPerimVoile': lbl('=""', 0, 0, W, H, 10, '=gPal.Encre', OnSelect=f'=UpdateContext({{{var}: false}})', TabIndex='=-1',
                                    Visible=ouvert)},
-        {f'{P}_rectPerimListe': rect(858, YR + 32, 262, 'CountRows(' + f'{P}_galPerim.AllItems) * 30 + 8', '=gPal.Surface',
+        {f'{P}_rectPerimListe': rect(858, YR + 32, 262, f'{P}_galPerim.AllItemsCount * 30 + 8', '=gPal.Surface',
                                      BorderColor='=gPal.TraitFort', BorderThickness='=1', Visible=ouvert)},
         gal(f'{P}_galPerim', items, 859, YR + 36, 260, 'CountRows(Self.AllItems) * 30', 30, tpl, ShowScrollbar='=false', Visible=ouvert,
             TabIndex='=0',
@@ -1003,7 +1003,7 @@ def scr_atlas():
         {f'{P}_lblListeVide': lbl(f'=If({REGLE_NC}, {REGLE_NC_TXT}, "Aucun projet en cours dans ce filtre.")', DX + 16, 400, DW - 32, 90, 11,
                                   f'=If({REGLE_NC}, gPal.Danger, gPal.Encre2)', VerticalAlign='=VerticalAlign.Top',
                                   Visible=f'={PRET} && ({REGLE_NC} || IsEmpty({P}_galProjets.AllItems))')},
-        {f'{P}_lblPiedDroite': lbl(f'=PlaPluriel(CountRows({P}_galProjets.AllItems), "projet", "projets") & " · clic sur une ligne : vue du '
+        {f'{P}_lblPiedDroite': lbl(f'=PlaPluriel({P}_galProjets.AllItemsCount, "projet", "projets") & " · clic sur une ligne : vue du '
                                    'projet, onglet Dates et suivi"', DX + 16, 722, DW - 32, 26, 10, '=gPal.Encre2', Wrap='=false', **vl)},
     ]
     return ecran_b('Scr_ProjAtlas', P, ch, 'Atlas', '', 'atlas')

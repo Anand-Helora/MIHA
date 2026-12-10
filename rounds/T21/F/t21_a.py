@@ -239,7 +239,7 @@ UDF = [
     # ou partiel sans « / », « - » ni espace (4 caractères au moins), mots de l'intitulé (sans accents ni majuscules) ; projets en cours d'abord
     'ProjCherche(q: Text): TProjs = With({c: Lower(Trim(q))}, With({n: If(IsMatch(c, "\\d{1,6}"), Right("000000" & c, 6), c), '
     'f: Substitute(Substitute(Substitute(c, "/", ""), "-", ""), " ", ""), w: Filter(ForAll(Split(SansAccent(c), " "), {m: Trim(Value)}), Len(m) >= 2)}, '
-    'If(Len(c) < 2 && !IsMatch(c, "\\d"), Filter(colProj, false), Sort(Filter(colProj, Lower(Num) = n || '
+    'If(Len(c) < 2 && !IsMatch(c, "\\d"), FirstN(colProj, 0), Sort(Filter(colProj, Lower(Num) = n || '
     '(Len(f) >= 4 && IsMatch(f, "[0-9a-z]+") && !IsBlank(FM) && f in Lower(Substitute(Substitute(Substitute(FM, "/", ""), "-", ""), " ", ""))) || '
     '(!IsEmpty(w) && CountRows(Filter(w, !(m in SansAccent(Intitule)))) = 0)), If(Lower(Num) = n, 0, ProjEnCours(Phase), 1, 2)))));',
     # --- ordre de lecture d'une liste : phase du cycle (arbitrage 4), budget décroissant, budgets vides, puis n° ; clé texte exacte
@@ -273,7 +273,7 @@ UDF = [
     'ProjFraicheurDetail(t: TProjs): Text = ProjSuiviTexte(t) & " · " & ProjMajTexte(t);',
     'ProjFraicheurAide(): Text = "Dates lues dans la colonne « Suivi budgétaire au » de la Liste des projets ; dernière mise à jour faite dans MIHA lue '
     'dans le Journal des modifications des projets (lignes réelles)." & If(gProjJournalPartiel, " Journal lu en partie (" & ProjLimiteLignes & '
-    '" dernières lignes).", "");',
+    '" dernières lignes).", "") & If(gProjJustifPartiel, " Justificatifs lus en partie (" & ProjLimiteLignes & " premiers).", "");',
     # --- rapprochement liste / journal (F7) : champs dont la valeur de la liste diffère du dernier changement journalisé (lignes réelles)
     'ProjHorsJournal(p: TProj): Text = With({j: Filter(colProjJournal, ProjetId = p.ID && !Fictif)}, If(IsEmpty(j), "", Concat(Filter(ForAll(Table('
     '{c: "Budget TVAC", v: ProjBrut(p.Budget)}, {c: "Estimation revue TVAC", v: ProjBrut(p.Estim)}, {c: "Engagé réel TVAC", v: ProjBrut(p.Engage)}, '
@@ -354,12 +354,12 @@ CHARGER = R(
     g0=GPROJ0, limite=LIMITE, prec=PREC, jrec=JREC, xrec=XREC, param=PARAM_LIRE)
 # vue d'un projet : son journal et ses justificatifs relus en entier (filtres délégables sur la recherche Projet), quoi qu'ait lu le chargement
 OUVRIR = R(
-    'ProjOuvrir(idSp: Number): Void = {Set(gProjVueErreur, ""); '
+    'ProjOuvrir(idSp: Number): Void = {Set(gProjVueErreur, ""); Set(gProjOuvreId, idSp); '
     # construit d'abord, remplace ensuite (R4 de B) : une ligne illisible ne vide jamais le journal affiché
-    'IfError(ClearCollect(colProjJSrc, Filter(‹LJ›, Projet.Id = idSp)); With({n: ForAll(colProjJSrc As j, ‹jrec›)}, RemoveIf(colProjJournal, ProjetId = idSp); '
+    'IfError(ClearCollect(colProjJSrc, Filter(‹LJ›, Projet.Id = gProjOuvreId)); With({n: ForAll(colProjJSrc As j, ‹jrec›)}, RemoveIf(colProjJournal, ProjetId = idSp); '
     'Collect(colProjJournal, n)); Clear(colProjJSrc); true, '
     'Clear(colProjJSrc); Set(gProjVueErreur, "Journal de ce projet non relu (" & FirstError.Message & ") : affichage de la lecture de " & Text(gProjLu, "hh:mm") & "."); false); '
-    'IfError(ClearCollect(colProjXSrc, Filter(‹BX›, Projet.Id = idSp)); With({n: ForAll(Filter(colProjXSrc, !‹x_dossier› && ‹x_type›.Value = "Justificatif") As x, ‹xrec›)}, '
+    'IfError(ClearCollect(colProjXSrc, Filter(‹BX›, Projet.Id = gProjOuvreId)); With({n: ForAll(Filter(colProjXSrc, !‹x_dossier› && ‹x_type›.Value = "Justificatif") As x, ‹xrec›)}, '
     'RemoveIf(colProjJustif, ProjetId = idSp); Collect(colProjJustif, n)); Clear(colProjXSrc); true, '
     'Clear(colProjXSrc); Set(gProjVueErreur, gProjVueErreur & " Justificatifs non relus (" & FirstError.Message & ")."); false)};',
     jrec=JREC, xrec=XREC)
@@ -368,8 +368,7 @@ EXPORT_LIRE = R(
     'ProjExportLire(): Void = {IfError(Set(gProjExport, With({e: First(Sort(Filter(‹LE›, ‹e_email› = User().Email), ID, SortOrder.Descending))}, '
     'If(IsBlank(e), Blank(), {ID: e.ID, Statut: Coalesce(e.Statut.Value, ""), Etape: Coalesce(e.‹e_etape›, ""), Classeur: Coalesce(e.Classeur, ""), '
     'PDF: Coalesce(e.PDF, ""), Controle: Coalesce(e.‹e_controle›, ""), Message: Coalesce(e.Message, ""), Par: Coalesce(e.‹e_par›, ""), Le: e.‹cree›, '
-    'Nb: e.‹e_nb›, SuiviAu: ProjJourDe(e.‹e_suivi›), Lues: e.‹e_lues›}))); Set(gProjExportErreur, ""); true, Set(gProjExportErreur, FirstError.Message); false); '
-    'Set(gProjExportLu, Now())};')
+    'Nb: e.‹e_nb›, SuiviAu: ProjJourDe(e.‹e_suivi›), Lues: e.‹e_lues›}))); Set(gProjExportErreur, ""); true, Set(gProjExportErreur, FirstError.Message); false)};')
 
 FX_NOMS = ('TProj', 'TProjs', 'ProjLimiteLignes', 'ProjSites', 'ProjPhases', 'ProjStatuts', 'ProjNatures', 'ProjRegles', 'ProjTableau',
            'ProjetsCharger', 'ProjOuvrir', 'ProjExportLire') + tuple(re.match(r'(\w+)\(', u).group(1) for u in UDF if re.match(r'\w+\(', u))
@@ -383,7 +382,7 @@ CONTRAT_B = ('ProjSites', 'ProjTableau', 'ProjRegles', 'gProjDroit', 'gProjParam
              'ProjNbBaisse', 'ProjEcartTexte', 'ProjMarques', 'ProjPorteeNom',
              'ProjDatesKo', 'ProjDatesTexte', 'ProjCherche', 'ProjEurExact')   # T22
 GLOBAUX = ('gProj', 'gProjLu', 'gProjEtat', 'gProjErreur', 'gProjDroit', 'gProjJournalErreur', 'gProjJournalPartiel', 'gProjJustifErreur',
-           'gProjJustifPartiel', 'gProjParamErreur', 'gProjVueErreur', 'gProjExport', 'gProjExportErreur', 'gProjExportLu', 'gProjJournalLibre')
+           'gProjJustifPartiel', 'gProjParamErreur', 'gProjVueErreur', 'gProjExport', 'gProjExportErreur', 'gProjJournalLibre', 'gProjOuvreId')
 COLLECTIONS = ('colProj', 'colProjSrc', 'colProjJournal', 'colProjJSrc', 'colProjJustif', 'colProjXSrc', 'colProjAttente', 'colProjRech')
 
 
@@ -864,7 +863,7 @@ def _groupe():
                              Align='=Align.Right', Wrap='=false', PaddingRight='=0', Italic='=IsBlank(ThisItem.Somme)',
                              Tooltip='=ProjMontant(ThisItem.Somme)')},
         {f'{P}_rectGrMP': rect(236, 20, 36, 4, '=gPal.Trait')},
-        {f'{P}_rectGrMB': rect(236, 20, 'If(ThisItem.Total = 0, 0, RoundDown(36 * ThisItem.N / ThisItem.Total, 0))', 4, '=gPal.AccentTexte')},
+        {f'{P}_rectGrMB': rect(236, 20, 'RoundDown(36 * ThisItem.N / Max(ThisItem.Total, 1), 0)', 4, '=gPal.AccentTexte')},
         {f'{P}_lblGrMN': lbl('=ThisItem.N & "/" & ThisItem.Total', 278, 0, 54, 44, 10, '=gPal.Encre2', Wrap='=false', PaddingRight='=0')},
         {f'{P}_lblGrMR1': lbl('=ThisItem.R1', 336, 'If(IsBlank(ThisItem.R2), 11, 3)', L - 336, 22, 11, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false',
                               PaddingRight='=0', Tooltip='=ThisItem.X')},
@@ -1464,7 +1463,7 @@ ENREGISTRER = R(
     'd\'abord, pour que le journal reste complet.", locMajErr: true}), '
     '!IsBlank(‹manque›), UpdateContext({locMajMsg: ‹manque›, locMajErr: true}), '
     'With({ch: ‹chg›, b: ‹qj›, lot: ‹lot›}, Set(gCharge, "Enregistrement de la mise à jour…"); UpdateContext({locMajEtape: "relecture"}); '
-    'IfError(With({f: LookUp(‹LP›, ID = b.ID)}, If(IsBlank(f), UpdateContext({locMajMsg: "Ce projet n\'existe plus dans la « Liste des projets » : rien n\'a été '
+    'Set(gProjMajId, b.ID); IfError(With({f: First(Filter(‹LP›, ID = gProjMajId))}, If(IsBlank(f), UpdateContext({locMajMsg: "Ce projet n\'existe plus dans la « Liste des projets » : rien n\'a été '
     'écrit.", locMajErr: true}); false, '
     'f.‹p_modif› <> locMajLe, UpdateIf(colProj, ID = b.ID, ‹ligne_f›); UpdateContext({locMajLe: f.‹p_modif›, locMajErr: true, '
     'locMajMsg: "Ce projet a été modifié par " & f.‹p_modifpar›.DisplayName & " le " & Text(f.‹p_modif›, "dd/mm/yyyy à hh:mm") & " pendant votre saisie : rien '
@@ -1620,7 +1619,7 @@ def _formulaire():
             ch.append(champ(k, x0 + 282, y + 1, 170, HintText='="inchangée"' if typ == 'date' else '="inchangé"',
                             AccessibleLabel=f'="{nom}, nouvelle valeur, ' + ('jj/mm/aaaa' if typ == 'date' else 'en euros TVAC') +
                             '. Laissé vide : inchangé ; le mot vide efface la valeur."', Align='=Align.Right' if typ == 'montant' else '=Align.Left',
-                            PaddingRight='=10', BorderColor=f'=If(ProjEtatSaisie(Self.Text, "{typ}") = "illisible", gPal.Danger, {BORD_CHAMP})'))
+                            PaddingRight='=10', DelayOutput='=true', BorderColor=f'=If(ProjEtatSaisie(Self.Text, "{typ}") = "illisible", gPal.Danger, {BORD_CHAMP})'))
     ch += [
         {f'{Q}_lblMotifL': lbl('="Motif  requis"', x0 + 472, y0 + 210, 300, 18, 9, '=gPal.Encre2', Wrap='=false', Visible=v)},
         champ('Motif', x0 + 472, y0 + 228, 300, 72, Mode='=TextMode.MultiLine', HintText='="Pourquoi ? Citez la pièce : n° d\'avenant, devis ou facture, et sa date"', AccessibleLabel='="Motif, requis"',
@@ -1663,9 +1662,7 @@ def _formulaire():
     ch += btn_cadre('Enregistrer', x0 + 664, y0 + 548, 108, 36, '="Enregistrer"', ENREGISTRER, '="Enregistrer la mise à jour et l\'inscrire au journal"',
                     plein=True, actif=f'IsBlank({BLOQUE_LU}) && IsEmpty(colProjAttente)', pre=Q, Visible=v)
     # ordre de tabulation (T22, remarque commune 3) : l'ordre de lecture du formulaire, le motif après les champs, puis Annuler et Enregistrer
-    for nom, c in _tous(ch):
-        if nom[len(Q) + 1:] in ORDRE_TAB:
-            c['Properties']['TabIndex'] = f'={ORDRE_TAB.index(nom[len(Q) + 1:]) + 1}'
+    # T25 : plus de TabIndex > 0 (Studio, « Vérifier l'ordre des éléments ») : l'ordre suit la position à l'écran
     # sans droit d'écriture : pas de formulaire, l'explication
     ch += [
         {f'{Q}_imgSansDroit': img('=Ico2C("cadenas", gPal.HxEncre2, gPal.HxEncre2)', x0 + 18, y0 + 62, 18, 18,
@@ -1719,7 +1716,8 @@ def scr_projmaj():
     vis = T.ecran_vis('Set(gRail, false)', 'ProjetsCharger(false)',
                       f'UpdateContext({{locMajNature: If(IsBlank(LookUp(ProjNatures, Nom = locMajNatureInit).Nom), "", locMajNatureInit), '
                       f'locMajNatureInit: "", locMajOnglet: If(!IsBlank(LookUp(ProjNatures, Nom = locMajNatureInit).Nom), "dates", Coalesce(locMajOnglet, "dates")), '
-                      f'locMajMsg: "", locMajErr: false, locMajFichier: "", locMajDateF: "", locMajEtape: "", locMajLe: {QJ}.Le}})',
+                      f'locMajMsg: "", locMajErr: false, locMajFichier: "", locMajDateF: "", locMajEtape: "", locMajLe: {QJ}.Le, '
+                      f'locMajMode: Coalesce(locMajMode, "maj"), locMajRetour: locMajRetour, locMajProjet: locMajProjet}})',
                       resets, f'Reset({Q}_ddPhase)')
     ecran = T20._voile('Scr_ProjMaj', Q, {'Properties': {'Fill': '=gPal.Fond', 'OnVisible': vis, 'OnHidden': '=Clear(colProjRech)'}, 'Children': ch})
     return miha.emit_screen('Scr_ProjMaj', ecran)

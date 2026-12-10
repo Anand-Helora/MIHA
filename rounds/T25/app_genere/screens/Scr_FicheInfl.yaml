@@ -1,0 +1,1098 @@
+Screens:
+  Scr_FicheInfl:
+    Properties:
+      Fill: |-
+        =ColorValue("#FFFFFF")
+      OnVisible: |-
+        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); UpdateContext({locImpr: false, locEdite: Now()})
+    Children:
+      - fic_lblMarque:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="HELORA · MIHA · FICHE TECHNIQUE"
+            X: =40
+            Y: =54
+            Width: =500
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =ColorValue("#0F6B6E")
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Wrap: =false
+      - fic_lblTitre:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="Influences externes du local " & gCleLocal
+            X: =40
+            Y: =74
+            Width: =900
+            Height: =34
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =18
+            Color: |-
+              =ColorValue("#14272A")
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Role: =TextRole.Heading1
+            Wrap: =false
+      - fic_lblRef:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="Classification des influences externes selon le RGIE, Livre 1 · " & With({n: CountIf(colInflAff, Saisi), h: CountIf(colInflAff, Saisi && !Normal), t: CountRows(colInflAff)}, If(n = 0, t & " familles RGIE, aucune encodée", n & If(n > 1, " familles encodées", " famille encodée") & " sur " & t & If(h = 0, ", toutes à la valeur normale", ", dont " & h & " hors valeur normale")))
+            X: =40
+            Y: =106
+            Width: =900
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =ColorValue("#4F6266")
+            PaddingLeft: =0
+            Wrap: =false
+      - fic_lblEdite:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="Édité le " & Text(locEdite, "dd/mm/yyyy à hh:mm") & Char(10) & "par " & User().FullName
+            X: =1000
+            Y: =56
+            Width: =326
+            Height: =44
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =ColorValue("#4F6266")
+            PaddingLeft: =0
+            Align: =Align.Right
+            VerticalAlign: =VerticalAlign.Top
+      - fic_rectTitreBord:
+          Control: Rectangle@2.3.0
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
+            X: =40
+            Y: =132
+            Width: =1286
+            Height: =2
+            Fill: |-
+              =ColorValue("#0F6B6E")
+      - fic_lblIdL0:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="Site"
+            X: =40
+            Y: =142
+            Width: =314
+            Height: =16
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: |-
+              =ColorValue("#4F6266")
+            PaddingLeft: =0
+            Wrap: =false
+      - fic_lblIdV0:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
+            Text: |-
+              =Coalesce(With({s: LookUp(colSites, ID = gNav.SiteId)}, s.'nom complèt' & If(IsBlank(s.'Code Site'), "", " (" & s.'Code Site' & ")")), "non renseigné")
+            X: =40
+            Y: =158
+            Width: =314
+            Height: =22
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: |-
+              =ColorValue("#14272A")
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Wrap: =false
+            Tooltip: |-
+              =With({s: LookUp(colSites, ID = gNav.SiteId)}, s.'nom complèt' & If(IsBlank(s.'Code Site'), "", " (" & s.'Code Site' & ")"))
+      - fic_lblIdL1:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="Adresse"
+            X: =362
+            Y: =142
+            Width: =314
+            Height: =16
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: |-
+              =ColorValue("#4F6266")
+            PaddingLeft: =0
+            Wrap: =false
+      - fic_lblIdV1:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
+            Text: |-
+              =Coalesce(With({s: LookUp(colSites, ID = gNav.SiteId)}, Trim(s.rue) & If(IsBlank(s.ville), "", ", " & Trim(s.CP & " " & s.ville))), "non renseigné")
+            X: =362
+            Y: =158
+            Width: =314
+            Height: =22
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: |-
+              =ColorValue("#14272A")
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Wrap: =false
+            Tooltip: |-
+              =With({s: LookUp(colSites, ID = gNav.SiteId)}, Trim(s.rue) & If(IsBlank(s.ville), "", ", " & Trim(s.CP & " " & s.ville)))
+      - fic_lblIdL2:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="Bloc · niveau"
+            X: =684
+            Y: =142
+            Width: =314
+            Height: =16
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: |-
+              =ColorValue("#4F6266")
+            PaddingLeft: =0
+            Wrap: =false
+      - fic_lblIdV2:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
+            Text: |-
+              =Coalesce("Bloc " & gNav.Bloc & " · " & gNav.Etage, "non renseigné")
+            X: =684
+            Y: =158
+            Width: =314
+            Height: =22
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: |-
+              =ColorValue("#14272A")
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Wrap: =false
+            Tooltip: |-
+              ="Bloc " & gNav.Bloc & " · " & gNav.Etage
+      - fic_lblIdL3:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="Local"
+            X: =1006
+            Y: =142
+            Width: =314
+            Height: =16
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: |-
+              =ColorValue("#4F6266")
+            PaddingLeft: =0
+            Wrap: =false
+      - fic_lblIdV3:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
+            Text: |-
+              =Coalesce(gCleLocal & With({n: LookUp(colFiche, k = "nom").v}, If(IsBlank(n), "", " · " & n)), "non renseigné")
+            X: =1006
+            Y: =158
+            Width: =314
+            Height: =22
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: |-
+              =ColorValue("#14272A")
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Wrap: =false
+            Tooltip: |-
+              =gCleLocal & With({n: LookUp(colFiche, k = "nom").v}, If(IsBlank(n), "", " · " & n))
+      - fic_lblIdL4:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="Service"
+            X: =40
+            Y: =188
+            Width: =314
+            Height: =16
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: |-
+              =ColorValue("#4F6266")
+            PaddingLeft: =0
+            Wrap: =false
+      - fic_lblIdV4:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
+            Text: |-
+              =Coalesce(With({f: LookUp(colFiche, k = "service")}, If(IsBlank(f.v), "", f.v & If(IsBlank(f.u), "", " " & f.u))), "non renseigné")
+            X: =40
+            Y: =204
+            Width: =314
+            Height: =22
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: |-
+              =ColorValue("#14272A")
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Wrap: =false
+            Tooltip: |-
+              =With({f: LookUp(colFiche, k = "service")}, If(IsBlank(f.v), "", f.v & If(IsBlank(f.u), "", " " & f.u)))
+      - fic_lblIdL5:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="Type de local · sol"
+            X: =362
+            Y: =188
+            Width: =314
+            Height: =16
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: |-
+              =ColorValue("#4F6266")
+            PaddingLeft: =0
+            Wrap: =false
+      - fic_lblIdV5:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
+            Text: |-
+              =Coalesce(Concatenate(With({f: LookUp(colFiche, k = "type")}, If(IsBlank(f.v), "", f.v & If(IsBlank(f.u), "", " " & f.u))), If(IsBlank(LookUp(colFiche, k = "sol").v), "", " · " & LookUp(colFiche, k = "sol").v)), "non renseigné")
+            X: =362
+            Y: =204
+            Width: =314
+            Height: =22
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: |-
+              =ColorValue("#14272A")
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Wrap: =false
+            Tooltip: |-
+              =Concatenate(With({f: LookUp(colFiche, k = "type")}, If(IsBlank(f.v), "", f.v & If(IsBlank(f.u), "", " " & f.u))), If(IsBlank(LookUp(colFiche, k = "sol").v), "", " · " & LookUp(colFiche, k = "sol").v))
+      - fic_lblIdL6:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="Surface · hauteur sous plafond"
+            X: =684
+            Y: =188
+            Width: =314
+            Height: =16
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: |-
+              =ColorValue("#4F6266")
+            PaddingLeft: =0
+            Wrap: =false
+      - fic_lblIdV6:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
+            Text: |-
+              =Coalesce(Concatenate(With({f: LookUp(colFiche, k = "surface")}, If(IsBlank(f.v), "", f.v & If(IsBlank(f.u), "", " " & f.u))), If(IsBlank(LookUp(colFiche, k = "hsp").v), "", " · " & With({f: LookUp(colFiche, k = "hsp")}, If(IsBlank(f.v), "", f.v & If(IsBlank(f.u), "", " " & f.u))))), "non renseigné")
+            X: =684
+            Y: =204
+            Width: =314
+            Height: =22
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: |-
+              =ColorValue("#14272A")
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Wrap: =false
+            Tooltip: |-
+              =Concatenate(With({f: LookUp(colFiche, k = "surface")}, If(IsBlank(f.v), "", f.v & If(IsBlank(f.u), "", " " & f.u))), If(IsBlank(LookUp(colFiche, k = "hsp").v), "", " · " & With({f: LookUp(colFiche, k = "hsp")}, If(IsBlank(f.v), "", f.v & If(IsBlank(f.u), "", " " & f.u)))))
+      - fic_lblIdL7:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="Protection incendie · électrique"
+            X: =1006
+            Y: =188
+            Width: =314
+            Height: =16
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: |-
+              =ColorValue("#4F6266")
+            PaddingLeft: =0
+            Wrap: =false
+      - fic_lblIdV7:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
+            Text: |-
+              =Coalesce(Concatenate(With({f: LookUp(colFiche, k = "feu")}, If(IsBlank(f.v), "", f.v & If(IsBlank(f.u), "", " " & f.u))), If(IsBlank(LookUp(colFiche, k = "elec").v), "", " · " & With({f: LookUp(colFiche, k = "elec")}, If(IsBlank(f.v), "", f.v & If(IsBlank(f.u), "", " " & f.u))))), "non renseigné")
+            X: =1006
+            Y: =204
+            Width: =314
+            Height: =22
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: |-
+              =ColorValue("#14272A")
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Wrap: =false
+            Tooltip: |-
+              =Concatenate(With({f: LookUp(colFiche, k = "feu")}, If(IsBlank(f.v), "", f.v & If(IsBlank(f.u), "", " " & f.u))), If(IsBlank(LookUp(colFiche, k = "elec").v), "", " · " & With({f: LookUp(colFiche, k = "elec")}, If(IsBlank(f.v), "", f.v & If(IsBlank(f.u), "", " " & f.u)))))
+      - fic_rectIdBord:
+          Control: Rectangle@2.3.0
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
+            X: =40
+            Y: =236
+            Width: =1286
+            Height: =1
+            Fill: |-
+              =ColorValue("#C9D3D4")
+      - fic_rectEnTete:
+          Control: Rectangle@2.3.0
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
+            X: =40
+            Y: =250
+            Width: =1286
+            Height: =36
+            Fill: |-
+              =ColorValue("#14272A")
+      - fic_lblT0:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="Domaine"
+            X: =46
+            Y: =250
+            Width: =122
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =ColorValue("#FFFFFF")
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Wrap: =false
+            VerticalAlign: =VerticalAlign.Middle
+            Align: =Align.Left
+      - fic_lblT1:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="Code"
+            X: =182
+            Y: =250
+            Width: =42
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =ColorValue("#FFFFFF")
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Wrap: =false
+            VerticalAlign: =VerticalAlign.Middle
+            Align: =Align.Left
+      - fic_lblT2:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="Famille d'influence"
+            X: =234
+            Y: =250
+            Width: =234
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =ColorValue("#FFFFFF")
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Wrap: =false
+            VerticalAlign: =VerticalAlign.Middle
+            Align: =Align.Left
+      - fic_lblT3:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="Classe"
+            X: =482
+            Y: =250
+            Width: =48
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =ColorValue("#FFFFFF")
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Wrap: =false
+            VerticalAlign: =VerticalAlign.Middle
+            Align: =Align.Left
+      - fic_lblT4:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="Désignation de la classe"
+            X: =540
+            Y: =250
+            Width: =244
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =ColorValue("#FFFFFF")
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Wrap: =false
+            VerticalAlign: =VerticalAlign.Middle
+            Align: =Align.Left
+      - fic_lblT5:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="Conditions · caractéristiques"
+            X: =798
+            Y: =250
+            Width: =424
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =ColorValue("#FFFFFF")
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Wrap: =false
+            VerticalAlign: =VerticalAlign.Middle
+            Align: =Align.Left
+      - fic_lblT6:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="État"
+            X: =1234
+            Y: =250
+            Width: =92
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =ColorValue("#FFFFFF")
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Wrap: =false
+            VerticalAlign: =VerticalAlign.Middle
+            Align: =Align.Right
+      - fic_galLignes:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            TabIndex: =0
+            Items: |-
+              =SortByColumns(colInflAff, "ODom", SortOrder.Ascending, "OFam", SortOrder.Ascending)
+            X: =40
+            Y: =286
+            Width: =1286
+            Height: =425
+            TemplateSize: =25
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            Fill: |-
+              =ColorValue("#FFFFFF")
+            BorderThickness: =0
+            AccessibleLabel: |-
+              ="Influences externes du local, par domaine"
+          Children:
+            - fic_rectBande:
+                Control: Rectangle@2.3.0
+                Properties:
+                  TabIndex: =0
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: =" "
+                  X: =0
+                  Y: =0
+                  Width: =Parent.TemplateWidth
+                  Height: =25
+                  Fill: |-
+                    =If(ThisItem.Saisi && !ThisItem.Normal, ColorValue("#FBEFE3"), ColorValue("#FFFFFF"))
+            - fic_rectSep:
+                Control: Rectangle@2.3.0
+                Properties:
+                  TabIndex: =0
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: =" "
+                  X: =0
+                  Y: =24
+                  Width: =Parent.TemplateWidth
+                  Height: =1
+                  Fill: |-
+                    =If(ThisItem.Prem, ColorValue("#4F6266"), ColorValue("#C9D3D4"))
+            - fic_lblC0:
+                Control: Label@2.5.1
+                Properties:
+                  TabIndex: =0
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledColor: =Self.Color
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
+                  Text: |-
+                    =If(ThisItem.Prem, ThisItem.Dom, "")
+                  X: =6
+                  Y: =0
+                  Width: =122
+                  Height: =25
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: |-
+                    =ColorValue("#0F6B6E")
+                  PaddingLeft: =0
+                  FontWeight: =FontWeight.Semibold
+                  Wrap: =false
+                  VerticalAlign: =VerticalAlign.Middle
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  Align: =Align.Left
+            - fic_lblC1:
+                Control: Label@2.5.1
+                Properties:
+                  TabIndex: =0
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledColor: =Self.Color
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
+                  Text: =ThisItem.Fam
+                  X: =142
+                  Y: =0
+                  Width: =42
+                  Height: =25
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Color: |-
+                    =ColorValue("#14272A")
+                  PaddingLeft: =0
+                  FontWeight: =FontWeight.Semibold
+                  Wrap: =false
+                  VerticalAlign: =VerticalAlign.Middle
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  Align: =Align.Left
+            - fic_lblC2:
+                Control: Label@2.5.1
+                Properties:
+                  TabIndex: =0
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledColor: =Self.Color
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
+                  Text: =ThisItem.Lib
+                  X: =194
+                  Y: =0
+                  Width: =234
+                  Height: =25
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: |-
+                    =ColorValue("#14272A")
+                  PaddingLeft: =0
+                  FontWeight: =FontWeight.Normal
+                  Wrap: =false
+                  VerticalAlign: =VerticalAlign.Middle
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  Align: =Align.Left
+            - fic_lblC3:
+                Control: Label@2.5.1
+                Properties:
+                  TabIndex: =0
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledColor: =Self.Color
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
+                  Text: |-
+                    =Coalesce(ThisItem.Code, "—")
+                  X: =442
+                  Y: =0
+                  Width: =48
+                  Height: =25
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Color: |-
+                    =ColorValue("#14272A")
+                  PaddingLeft: =0
+                  FontWeight: =FontWeight.Semibold
+                  Wrap: =false
+                  VerticalAlign: =VerticalAlign.Middle
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  Align: =Align.Left
+            - fic_lblC4:
+                Control: Label@2.5.1
+                Properties:
+                  TabIndex: =0
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledColor: =Self.Color
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
+                  Text: |-
+                    =Coalesce(ThisItem.Val, "non encodée")
+                  X: =500
+                  Y: =0
+                  Width: =244
+                  Height: =25
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: |-
+                    =ColorValue("#14272A")
+                  PaddingLeft: =0
+                  FontWeight: =FontWeight.Normal
+                  Wrap: =false
+                  VerticalAlign: =VerticalAlign.Middle
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  Align: =Align.Left
+            - fic_lblC5:
+                Control: Label@2.5.1
+                Properties:
+                  TabIndex: =0
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledColor: =Self.Color
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
+                  Text: =LookUp(colRefInfl, ID = ThisItem.RefID).Conditions
+                  X: =758
+                  Y: =0
+                  Width: =424
+                  Height: =25
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =9
+                  Color: |-
+                    =ColorValue("#14272A")
+                  PaddingLeft: =0
+                  FontWeight: =FontWeight.Normal
+                  Wrap: =true
+                  VerticalAlign: =VerticalAlign.Middle
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  Align: =Align.Left
+            - fic_lblC6:
+                Control: Label@2.5.1
+                Properties:
+                  TabIndex: =0
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledColor: =Self.Color
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
+                  Text: |-
+                    =If(!ThisItem.Saisi, "non encodée", ThisItem.Normal, "normale", "hors normale")
+                  X: =1194
+                  Y: =0
+                  Width: =92
+                  Height: =25
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: |-
+                    =If(ThisItem.Saisi && !ThisItem.Normal, ColorValue("#A4520B"), ColorValue("#4F6266"))
+                  PaddingLeft: =0
+                  FontWeight: |-
+                    =If(ThisItem.Saisi && !ThisItem.Normal, FontWeight.Semibold, FontWeight.Normal)
+                  Wrap: =false
+                  VerticalAlign: =VerticalAlign.Middle
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  Align: =Align.Right
+      - fic_lblLegende:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="Fond orangé : classe hors valeur normale, à prendre en compte pour le choix et la mise en œuvre du matériel (indices IP, IK, etc.)."
+            X: =40
+            Y: =717
+            Width: =1286
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: |-
+              =ColorValue("#4F6266")
+            PaddingLeft: =0
+            Wrap: =false
+      - fic_rectPied:
+          Control: Rectangle@2.3.0
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
+            X: =40
+            Y: =730
+            Width: =1286
+            Height: =1
+            Fill: |-
+              =ColorValue("#C9D3D4")
+      - fic_lblSource:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="Sources : listes SharePoint HEL-ISE, HEL-ISE_Influences_Externes et REF_Influences_Externes_RGIE_COMPLETE, lues le " & Text(locEdite, "dd/mm/yyyy") & ". Document généré par MIHA."
+            X: =40
+            Y: =734
+            Width: =900
+            Height: =28
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: |-
+              =ColorValue("#4F6266")
+            PaddingLeft: =0
+            Wrap: =false
+      - fic_lblVisa:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="Visa : ................................................"
+            X: =1000
+            Y: =734
+            Width: =326
+            Height: =28
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =ColorValue("#4F6266")
+            PaddingLeft: =0
+            Align: =Align.Right
+      - fic_rectOutils:
+          Control: Rectangle@2.3.0
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
+            X: =0
+            Y: =0
+            Width: =1366
+            Height: =44
+            Fill: =gPal.Marque
+            Visible: =!locImpr
+      - fic_lblRetour:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="←  Influences externes"
+            X: =22
+            Y: =4
+            Width: =160
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Blanc
+            PaddingLeft: =0
+            Visible: =!locImpr
+            Wrap: =false
+      - fic_lblConseil:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="Imprimer en A4 paysage, « Ajuster à la page », marges minimales."
+            X: =200
+            Y: =4
+            Width: =640
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Blanc
+            PaddingLeft: =0
+            Visible: =!locImpr
+            Wrap: =false
+      - fic_btnRetour:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =12
+            Y: =4
+            Width: =170
+            Height: =36
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            OnSelect: =Navigate(Scr_Influences, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="Revenir aux influences externes"
+            TabIndex: =0
+            Visible: =!locImpr
+            BorderThickness: =0
+      - fic_fondImprimer:
+          Control: Rectangle@2.3.0
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
+            X: =1196
+            Y: =4
+            Width: =158
+            Height: =36
+            Fill: =gPal.Blanc
+            Visible: =!locImpr
+      - fic_lblImprimer:
+          Control: Label@2.5.1
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="Imprimer"
+            X: =1196
+            Y: =4
+            Width: =158
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Marque
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            Visible: =!locImpr
+      - fic_tmrImpr:
+          Control: Timer@2.1.0
+          Properties:
+            Duration: =4000
+            Start: =locImpr
+            AutoStart: =false
+            Repeat: =false
+            OnTimerEnd: |-
+              =UpdateContext({locImpr: false})
+            Visible: =false
+            X: =0
+            Y: =0
+            Width: =1
+            Height: =1
+      - fic_btnImprimer:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1196
+            Y: =4
+            Width: =158
+            Height: =36
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Chaud
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =UpdateContext({locImpr: true}); Print()
+            AccessibleLabel: |-
+              ="Imprimer la fiche"
+            TabIndex: =0
+            Visible: =!locImpr
+            BorderThickness: =0

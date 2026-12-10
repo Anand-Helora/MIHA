@@ -3,7 +3,7 @@ Screens:
     Properties:
       Fill: =gPal.Fond
       OnVisible: |-
-        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); UpdateContext({locSites: AddColumns(Filter(colSites, Pôle.Value = gNav.Pole && Statut.Value = "Actif"), Blocs, BlocsDe(gNav.Pole, Nom))}); UpdateContext({locNAvec: CountRows(Filter(locSites, CountRows(Blocs) > 0)), locNSans: CountRows(Filter(locSites, CountRows(Blocs) = 0))})
+        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); UpdateContext({locSites: AddColumns(Filter(colSites, Pôle.Value = gNav.Pole && Statut.Value = "Actif"), Blocs, BlocsDe(gNav.Pole, Nom))}); UpdateContext({locNAvec: CountRows(Filter(locSites, CountRows(Blocs) > 0)), locNSans: CountRows(Filter(locSites, CountRows(Blocs) = 0))})
     Children:
       - sit_lblTitre:
           Control: Label@2.5.1
@@ -303,6 +303,8 @@ Screens:
               =Set(gMsg, "")
             TabIndex: =0
             Align: =Align.Right
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - sit_rectEntete:
           Control: Rectangle@2.3.0
           Properties:
@@ -597,6 +599,8 @@ Screens:
             Visible: =!IsEmpty(colRech)
             OnSelect: =Clear(colRech)
             TabIndex: =0
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - sit_galRes:
           Control: Gallery@2.15.0
           Variant: Vertical

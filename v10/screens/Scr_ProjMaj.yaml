@@ -3,7 +3,7 @@ Screens:
     Properties:
       Fill: =gPal.Fond
       OnVisible: |-
-        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); ProjetsCharger(false); UpdateContext({locMajNature: If(IsBlank(LookUp(ProjNatures, Nom = locMajNatureInit).Nom), "", locMajNatureInit), locMajNatureInit: "", locMajOnglet: If(!IsBlank(LookUp(ProjNatures, Nom = locMajNatureInit).Nom), "dates", Coalesce(locMajOnglet, "dates")), locMajMsg: "", locMajErr: false, locMajFichier: "", locMajDateF: "", locMajEtape: "", locMajLe: LookUp(colProj, Num = locMajProjet).Le}); Reset(pmj_txtFichier); Reset(pmj_txtDateF); Reset(pmj_txtEvt); Reset(pmj_txtMotif); Reset(pmj_txtBudget); Reset(pmj_txtEstim); Reset(pmj_txtEngage); Reset(pmj_txtFacture); Reset(pmj_txtDebut); Reset(pmj_txtFin); Reset(pmj_ddPhase)
+        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); ProjetsCharger(false); UpdateContext({locMajNature: If(IsBlank(LookUp(ProjNatures, Nom = locMajNatureInit).Nom), "", locMajNatureInit), locMajNatureInit: "", locMajOnglet: If(!IsBlank(LookUp(ProjNatures, Nom = locMajNatureInit).Nom), "dates", Coalesce(locMajOnglet, "dates")), locMajMsg: "", locMajErr: false, locMajFichier: "", locMajDateF: "", locMajEtape: "", locMajLe: LookUp(colProj, Num = locMajProjet).Le, locMajMode: Coalesce(locMajMode, "maj"), locMajRetour: locMajRetour, locMajProjet: locMajProjet}); Reset(pmj_txtFichier); Reset(pmj_txtDateF); Reset(pmj_txtEvt); Reset(pmj_txtMotif); Reset(pmj_txtBudget); Reset(pmj_txtEstim); Reset(pmj_txtEngage); Reset(pmj_txtFacture); Reset(pmj_txtDebut); Reset(pmj_txtFin); Reset(pmj_ddPhase)
       OnHidden: =Clear(colProjRech)
     Children:
       - pmj_lblTitre:
@@ -463,7 +463,7 @@ Screens:
             BorderThickness: =0
             Visible: |-
               =gProjEtat = "pret" && !IsBlank(locMajProjet) && !IsBlank(LookUp(colProj, Num = locMajProjet).Num) && locMajMode = "maj" && gProjDroit
-            TabIndex: =1
+            TabIndex: =0
             AccessibleLabel: |-
               ="Nature du changement, requise"
           Children:
@@ -556,7 +556,7 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             DelayOutput: =false
-            TabIndex: =2
+            TabIndex: =0
             PaddingLeft: =8
             Visible: |-
               =gProjEtat = "pret" && !IsBlank(locMajProjet) && !IsBlank(LookUp(colProj, Num = locMajProjet).Num) && locMajMode = "maj" && gProjDroit
@@ -604,7 +604,7 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             DelayOutput: =false
-            TabIndex: =3
+            TabIndex: =0
             PaddingLeft: =8
             Visible: |-
               =gProjEtat = "pret" && !IsBlank(locMajProjet) && !IsBlank(LookUp(colProj, Num = locMajProjet).Num) && locMajMode = "maj" && gProjDroit
@@ -650,7 +650,7 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             DelayOutput: =false
-            TabIndex: =4
+            TabIndex: =0
             PaddingLeft: =8
             Visible: |-
               =gProjEtat = "pret" && !IsBlank(locMajProjet) && !IsBlank(LookUp(colProj, Num = locMajProjet).Num) && locMajMode = "maj" && gProjDroit
@@ -714,7 +714,7 @@ Screens:
               =UpdateContext({locMajFichier: Trim(First(Split(LookUp(colProj, Num = locMajProjet).Source, " · ")).Value), locMajDateF: If(IsBlank(LookUp(colProj, Num = locMajProjet).SuiviAu), "", Text(LookUp(colProj, Num = locMajProjet).SuiviAu, "dd/mm/yyyy"))}); Reset(pmj_txtFichier); Reset(pmj_txtDateF)
             AccessibleLabel: |-
               ="Reprendre le fichier et la date du dernier suivi : " & LookUp(colProj, Num = locMajProjet).Source & If(IsBlank(LookUp(colProj, Num = locMajProjet).SuiviAu), "", ", " & Text(LookUp(colProj, Num = locMajProjet).SuiviAu, "dd/mm/yyyy"))
-            TabIndex: =5
+            TabIndex: =0
             Visible: |-
               =gProjEtat = "pret" && !IsBlank(locMajProjet) && !IsBlank(LookUp(colProj, Num = locMajProjet).Num) && locMajMode = "maj" && gProjDroit && !IsBlank(LookUp(colProj, Num = locMajProjet).Source)
       - pmj_lblH1:
@@ -826,8 +826,8 @@ Screens:
             HoverBorderColor: =gPal.Encre2
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
-            DelayOutput: =false
-            TabIndex: =6
+            DelayOutput: =true
+            TabIndex: =0
             PaddingLeft: =8
             Visible: |-
               =gProjEtat = "pret" && !IsBlank(locMajProjet) && !IsBlank(LookUp(colProj, Num = locMajProjet).Num) && locMajMode = "maj" && gProjDroit
@@ -893,8 +893,8 @@ Screens:
             HoverBorderColor: =gPal.Encre2
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
-            DelayOutput: =false
-            TabIndex: =7
+            DelayOutput: =true
+            TabIndex: =0
             PaddingLeft: =8
             Visible: |-
               =gProjEtat = "pret" && !IsBlank(locMajProjet) && !IsBlank(LookUp(colProj, Num = locMajProjet).Num) && locMajMode = "maj" && gProjDroit
@@ -960,8 +960,8 @@ Screens:
             HoverBorderColor: =gPal.Encre2
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
-            DelayOutput: =false
-            TabIndex: =8
+            DelayOutput: =true
+            TabIndex: =0
             PaddingLeft: =8
             Visible: |-
               =gProjEtat = "pret" && !IsBlank(locMajProjet) && !IsBlank(LookUp(colProj, Num = locMajProjet).Num) && locMajMode = "maj" && gProjDroit
@@ -1027,8 +1027,8 @@ Screens:
             HoverBorderColor: =gPal.Encre2
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
-            DelayOutput: =false
-            TabIndex: =9
+            DelayOutput: =true
+            TabIndex: =0
             PaddingLeft: =8
             Visible: |-
               =gProjEtat = "pret" && !IsBlank(locMajProjet) && !IsBlank(LookUp(colProj, Num = locMajProjet).Num) && locMajMode = "maj" && gProjDroit
@@ -1096,7 +1096,7 @@ Screens:
             ChevronFill: =gPal.Encre
             AccessibleLabel: |-
               ="Nouvelle phase (statut) : inchangée par défaut"
-            TabIndex: =10
+            TabIndex: =0
             Visible: |-
               =gProjEtat = "pret" && !IsBlank(locMajProjet) && !IsBlank(LookUp(colProj, Num = locMajProjet).Num) && locMajMode = "maj" && gProjDroit
       - pmj_lblL5:
@@ -1155,8 +1155,8 @@ Screens:
             HoverBorderColor: =gPal.Encre2
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
-            DelayOutput: =false
-            TabIndex: =11
+            DelayOutput: =true
+            TabIndex: =0
             PaddingLeft: =8
             Visible: |-
               =gProjEtat = "pret" && !IsBlank(locMajProjet) && !IsBlank(LookUp(colProj, Num = locMajProjet).Num) && locMajMode = "maj" && gProjDroit
@@ -1222,8 +1222,8 @@ Screens:
             HoverBorderColor: =gPal.Encre2
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
-            DelayOutput: =false
-            TabIndex: =12
+            DelayOutput: =true
+            TabIndex: =0
             PaddingLeft: =8
             Visible: |-
               =gProjEtat = "pret" && !IsBlank(locMajProjet) && !IsBlank(LookUp(colProj, Num = locMajProjet).Num) && locMajMode = "maj" && gProjDroit
@@ -1270,7 +1270,7 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             DelayOutput: =false
-            TabIndex: =13
+            TabIndex: =0
             PaddingLeft: =8
             Visible: |-
               =gProjEtat = "pret" && !IsBlank(locMajProjet) && !IsBlank(LookUp(colProj, Num = locMajProjet).Num) && locMajMode = "maj" && gProjDroit
@@ -1548,7 +1548,7 @@ Screens:
               =With({att: colProjAttente}, Set(gCharge, "Écriture du journal…"); With({res: ForAll(att As c, {Champ: c.Champ, Avant: c.Avant, Apres: c.Apres, Lot: c.Lot, ID: c.ID, Num: c.Num, Site: c.Site, Motif: c.Motif, Nature: c.Nature, Evt: c.Evt, DateF: c.DateF, Fichier: c.Fichier, Ok: IfError(Patch('Journal des modifications des projets', Defaults('Journal des modifications des projets'), {Title: c.Num & " · " & c.Champ, Projet: {Id: c.ID, Value: c.Num}, Site: c.Site, 'Champ modifié': c.Champ, 'Ancienne valeur': c.Avant, 'Nouvelle valeur': c.Apres, Motif: c.Motif, Nature: {Value: c.Nature}, 'Mise à jour': c.Lot, 'Date de l’événement': c.Evt, 'Date du fichier de contrôle budgétaire': c.DateF, 'Fichier de contrôle budgétaire': c.Fichier, 'Donnée fictive': false}); true, false)})}, ClearCollect(colProjAttente, ForAll(Filter(res, !Ok) As c, {Champ: c.Champ, Avant: c.Avant, Apres: c.Apres, Lot: c.Lot, ID: c.ID, Num: c.Num, Site: c.Site, Motif: c.Motif, Nature: c.Nature, Evt: c.Evt, DateF: c.DateF, Fichier: c.Fichier}))); ForAll(Distinct(att, ID) As d, ProjOuvrir(d.Value)); UpdateContext({locMajErr: !IsEmpty(colProjAttente), locMajMsg: If(IsEmpty(colProjAttente), "Journal complété : toutes les lignes de la mise à jour sont écrites.", CountRows(colProjAttente) & " ligne(s) de journal toujours non écrites. Réessayez, ou signalez-le à l'administrateur de MIHA.")}); Set(gCharge, ""))
             AccessibleLabel: |-
               ="Réessayer d'écrire les lignes de journal manquantes"
-            TabIndex: =14
+            TabIndex: =0
             BorderThickness: =0
             Visible: |-
               =gProjEtat = "pret" && !IsEmpty(colProjAttente)
@@ -1599,7 +1599,7 @@ Screens:
               =Navigate(Scr_Projets, ScreenTransition.None, {locProjet: locMajProjet, locOnglet: If(IsBlank(locMajOnglet), "dates", locMajOnglet), locRetour: locMajRetour, locMsg: "", locMsgErr: false})
             AccessibleLabel: |-
               ="Annuler la mise à jour, abandonner la saisie et revenir au projet"
-            TabIndex: =15
+            TabIndex: =0
             BorderThickness: =0
             Visible: |-
               =gProjEtat = "pret" && !IsBlank(locMajProjet) && !IsBlank(LookUp(colProj, Num = locMajProjet).Num) && locMajMode = "maj" && gProjDroit
@@ -1648,10 +1648,10 @@ Screens:
             FocusedBorderColor: =If(gPal.Sombre, gPal.SurAccent, gPal.Blanc)
             FocusedBorderThickness: =3
             OnSelect: |-
-              =If(!gProjDroit, UpdateContext({locMajMsg: "Lecture seule : rien n'a été écrit.", locMajErr: true}), !IsEmpty(colProjAttente), UpdateContext({locMajMsg: "Des lignes de journal d'une mise à jour précédente ne sont pas encore écrites : « Réessayer le journal » d'abord, pour que le journal reste complet.", locMajErr: true}), !IsBlank(pmj_lblCalcBloque.Text), UpdateContext({locMajMsg: pmj_lblCalcBloque.Text, locMajErr: true}), With({ch: Filter(With({a: LookUp(colProj, Num = locMajProjet)}, Table({Ordre: 1, Champ: "Budget TVAC", Lib: "Budget TVAC", Etat: ProjEtatSaisie(pmj_txtBudget.Text, "montant"), Avant: ProjBrut(a.Budget), Apres: ProjBrutSaisie(pmj_txtBudget.Text, "montant"), Err: ProjErreurSaisie(pmj_txtBudget.Text, "montant")}, {Ordre: 2, Champ: "Estimation revue TVAC", Lib: "Estimation revue", Etat: ProjEtatSaisie(pmj_txtEstim.Text, "montant"), Avant: ProjBrut(a.Estim), Apres: ProjBrutSaisie(pmj_txtEstim.Text, "montant"), Err: ProjErreurSaisie(pmj_txtEstim.Text, "montant")}, {Ordre: 3, Champ: "Engagé réel TVAC", Lib: "Engagé", Etat: ProjEtatSaisie(pmj_txtEngage.Text, "montant"), Avant: ProjBrut(a.Engage), Apres: ProjBrutSaisie(pmj_txtEngage.Text, "montant"), Err: ProjErreurSaisie(pmj_txtEngage.Text, "montant")}, {Ordre: 4, Champ: "Facturé TVAC", Lib: "Facturé", Etat: ProjEtatSaisie(pmj_txtFacture.Text, "montant"), Avant: ProjBrut(a.Facture), Apres: ProjBrutSaisie(pmj_txtFacture.Text, "montant"), Err: ProjErreurSaisie(pmj_txtFacture.Text, "montant")}, {Ordre: 5, Champ: "Statut", Lib: "Phase", Etat: If(IsBlank(pmj_ddPhase.Selected.Value) || pmj_ddPhase.Selected.Value = "inchangée", "inchange", "ok"), Avant: a.Phase, Apres: Coalesce(pmj_ddPhase.Selected.Value, ""), Err: ""}, {Ordre: 6, Champ: "Début", Lib: "Début", Etat: ProjEtatSaisie(pmj_txtDebut.Text, "date"), Avant: ProjBrutDate(a.Debut), Apres: ProjBrutSaisie(pmj_txtDebut.Text, "date"), Err: ProjErreurSaisie(pmj_txtDebut.Text, "date")}, {Ordre: 7, Champ: "Fin", Lib: "Fin", Etat: ProjEtatSaisie(pmj_txtFin.Text, "date"), Avant: ProjBrutDate(a.Fin), Apres: ProjBrutSaisie(pmj_txtFin.Text, "date"), Err: ProjErreurSaisie(pmj_txtFin.Text, "date")})), (Etat = "ok" || Etat = "vide") && Apres <> Avant), b: LookUp(colProj, Num = locMajProjet), lot: Text(Now(), "yyyymmdd-hhmmss-fff")}, Set(gCharge, "Enregistrement de la mise à jour…"); UpdateContext({locMajEtape: "relecture"}); IfError(With({f: LookUp('Liste des projets', ID = b.ID)}, If(IsBlank(f), UpdateContext({locMajMsg: "Ce projet n'existe plus dans la « Liste des projets » : rien n'a été écrit.", locMajErr: true}); false, f.'Modifié' <> locMajLe, UpdateIf(colProj, ID = b.ID, {ID: f.ID, Num: f.Title, FM: Coalesce(f.NumFM, ""), Intitule: Coalesce(f.Description, ""), Phase: Coalesce(f.Statut.Value, ""), Site: Coalesce(f.Site.Value, ""), Bassin: ProjBassin(f.Site.Value), Budget: f.'Budget TVAC', Estim: f.'Estimation revue TVAC', Engage: f.'Engagé réel TVAC', Facture: f.'Facturé TVAC', Debut: ProjJourDe(f.'Début'), Fin: ProjJourDe(f.Fin), SuiviAu: ProjJourDe(f.'Suivi budgétaire au'), Source: Coalesce(f.'Source du suivi', ""), Le: f.'Modifié'}); UpdateContext({locMajLe: f.'Modifié', locMajErr: true, locMajMsg: "Ce projet a été modifié par " & f.'Modifié par'.DisplayName & " le " & Text(f.'Modifié', "dd/mm/yyyy à hh:mm") & " pendant votre saisie : rien n'a été écrit. La colonne « Valeur actuelle » montre maintenant la liste ; vérifiez vos saisies, puis enregistrez de nouveau."}); false, With({lignes: ForAll(ch As c, {Champ: c.Champ, Avant: Switch(c.Champ, "Budget TVAC", ProjBrut(f.'Budget TVAC'), "Estimation revue TVAC", ProjBrut(f.'Estimation revue TVAC'), "Engagé réel TVAC", ProjBrut(f.'Engagé réel TVAC'), "Facturé TVAC", ProjBrut(f.'Facturé TVAC'), "Début", ProjBrutDate(ProjJourDe(f.'Début')), "Fin", ProjBrutDate(ProjJourDe(f.Fin)), "Statut", f.Statut.Value, c.Avant), Apres: c.Apres, Lot: lot, ID: b.ID, Num: b.Num, Site: b.Site, Motif: Trim(pmj_txtMotif.Text), Nature: locMajNature, Evt: ProjLitDate(pmj_txtEvt.Text), DateF: ProjLitDate(pmj_txtDateF.Text), Fichier: Trim(pmj_txtFichier.Text)})}, Collect(colProjAttente, lignes); UpdateContext({locMajEtape: "projet"}); With({g: Patch('Liste des projets', f, {'Budget TVAC': If(!IsBlank(LookUp(ch, Champ = "Budget TVAC")), If(Lower(Trim(pmj_txtBudget.Text)) = "vide", Blank(), ProjLitMontant(pmj_txtBudget.Text)), f.'Budget TVAC'), 'Estimation revue TVAC': If(!IsBlank(LookUp(ch, Champ = "Estimation revue TVAC")), If(Lower(Trim(pmj_txtEstim.Text)) = "vide", Blank(), ProjLitMontant(pmj_txtEstim.Text)), f.'Estimation revue TVAC'), 'Engagé réel TVAC': If(!IsBlank(LookUp(ch, Champ = "Engagé réel TVAC")), If(Lower(Trim(pmj_txtEngage.Text)) = "vide", Blank(), ProjLitMontant(pmj_txtEngage.Text)), f.'Engagé réel TVAC'), 'Facturé TVAC': If(!IsBlank(LookUp(ch, Champ = "Facturé TVAC")), If(Lower(Trim(pmj_txtFacture.Text)) = "vide", Blank(), ProjLitMontant(pmj_txtFacture.Text)), f.'Facturé TVAC'), Statut: {Value: If(!IsBlank(LookUp(ch, Champ = "Statut")), pmj_ddPhase.Selected.Value, f.Statut.Value)}, 'Début': If(!IsBlank(LookUp(ch, Champ = "Début")), If(Lower(Trim(pmj_txtDebut.Text)) = "vide", Blank(), ProjLitDate(pmj_txtDebut.Text)), f.'Début'), Fin: If(!IsBlank(LookUp(ch, Champ = "Fin")), If(Lower(Trim(pmj_txtFin.Text)) = "vide", Blank(), ProjLitDate(pmj_txtFin.Text)), f.Fin)})}, UpdateContext({locMajEtape: "journal"}); IfError(UpdateIf(colProj, ID = b.ID, {ID: g.ID, Num: g.Title, FM: Coalesce(g.NumFM, ""), Intitule: Coalesce(g.Description, ""), Phase: Coalesce(g.Statut.Value, ""), Site: Coalesce(g.Site.Value, ""), Bassin: ProjBassin(g.Site.Value), Budget: g.'Budget TVAC', Estim: g.'Estimation revue TVAC', Engage: g.'Engagé réel TVAC', Facture: g.'Facturé TVAC', Debut: ProjJourDe(g.'Début'), Fin: ProjJourDe(g.Fin), SuiviAu: ProjJourDe(g.'Suivi budgétaire au'), Source: Coalesce(g.'Source du suivi', ""), Le: g.'Modifié'}); true, ProjetsCharger(true); false)); ForAll(lignes As c, IfError(Patch('Journal des modifications des projets', Defaults('Journal des modifications des projets'), {Title: c.Num & " · " & c.Champ, Projet: {Id: c.ID, Value: c.Num}, Site: c.Site, 'Champ modifié': c.Champ, 'Ancienne valeur': c.Avant, 'Nouvelle valeur': c.Apres, Motif: c.Motif, Nature: {Value: c.Nature}, 'Mise à jour': c.Lot, 'Date de l’événement': c.Evt, 'Date du fichier de contrôle budgétaire': c.DateF, 'Fichier de contrôle budgétaire': c.Fichier, 'Donnée fictive': false}); RemoveIf(colProjAttente, Lot = c.Lot && Champ = c.Champ); true, false)); IfError(ProjOuvrir(b.ID); true, false); If(IsEmpty(colProjAttente), Navigate(Scr_Projets, ScreenTransition.None, {locProjet: locMajProjet, locOnglet: "journal", locRetour: locMajRetour, locMsg: "Mise à jour enregistrée : " & CountRows(ch) & If(CountRows(ch) > 1, " changements, inscrits au journal", " changement, inscrit au journal") & " (Mise à jour du " & Text(Now(), "dd/mm/yyyy à hh:mm") & ").", locMsgErr: false}), UpdateContext({locMajErr: true, locMajMsg: "Montants enregistrés dans la liste, mais " & CountRows(colProjAttente) & " ligne(s) de journal sur " & CountRows(lignes) & " n'ont pas pu être écrites : le journal est incomplet. « Réessayer le journal » les écrit de nouveau."})); true))), If(locMajEtape = "journal", UpdateContext({locMajErr: true, locMajMsg: "Montants enregistrés dans la liste ; le journal est incomplet : " & CountRows(colProjAttente) & " ligne(s) en attente. « Réessayer le journal » les écrit. Détail : " & FirstError.Message}), RemoveIf(colProjAttente, Lot = lot); UpdateContext({locMajErr: true, locMajMsg: "Enregistrement impossible : rien n'a été écrit dans la liste. Détail : " & FirstError.Message})); false); Set(gCharge, "")))
+              =If(!gProjDroit, UpdateContext({locMajMsg: "Lecture seule : rien n'a été écrit.", locMajErr: true}), !IsEmpty(colProjAttente), UpdateContext({locMajMsg: "Des lignes de journal d'une mise à jour précédente ne sont pas encore écrites : « Réessayer le journal » d'abord, pour que le journal reste complet.", locMajErr: true}), !IsBlank(pmj_lblCalcBloque.Text), UpdateContext({locMajMsg: pmj_lblCalcBloque.Text, locMajErr: true}), With({ch: Filter(With({a: LookUp(colProj, Num = locMajProjet)}, Table({Ordre: 1, Champ: "Budget TVAC", Lib: "Budget TVAC", Etat: ProjEtatSaisie(pmj_txtBudget.Text, "montant"), Avant: ProjBrut(a.Budget), Apres: ProjBrutSaisie(pmj_txtBudget.Text, "montant"), Err: ProjErreurSaisie(pmj_txtBudget.Text, "montant")}, {Ordre: 2, Champ: "Estimation revue TVAC", Lib: "Estimation revue", Etat: ProjEtatSaisie(pmj_txtEstim.Text, "montant"), Avant: ProjBrut(a.Estim), Apres: ProjBrutSaisie(pmj_txtEstim.Text, "montant"), Err: ProjErreurSaisie(pmj_txtEstim.Text, "montant")}, {Ordre: 3, Champ: "Engagé réel TVAC", Lib: "Engagé", Etat: ProjEtatSaisie(pmj_txtEngage.Text, "montant"), Avant: ProjBrut(a.Engage), Apres: ProjBrutSaisie(pmj_txtEngage.Text, "montant"), Err: ProjErreurSaisie(pmj_txtEngage.Text, "montant")}, {Ordre: 4, Champ: "Facturé TVAC", Lib: "Facturé", Etat: ProjEtatSaisie(pmj_txtFacture.Text, "montant"), Avant: ProjBrut(a.Facture), Apres: ProjBrutSaisie(pmj_txtFacture.Text, "montant"), Err: ProjErreurSaisie(pmj_txtFacture.Text, "montant")}, {Ordre: 5, Champ: "Statut", Lib: "Phase", Etat: If(IsBlank(pmj_ddPhase.Selected.Value) || pmj_ddPhase.Selected.Value = "inchangée", "inchange", "ok"), Avant: a.Phase, Apres: Coalesce(pmj_ddPhase.Selected.Value, ""), Err: ""}, {Ordre: 6, Champ: "Début", Lib: "Début", Etat: ProjEtatSaisie(pmj_txtDebut.Text, "date"), Avant: ProjBrutDate(a.Debut), Apres: ProjBrutSaisie(pmj_txtDebut.Text, "date"), Err: ProjErreurSaisie(pmj_txtDebut.Text, "date")}, {Ordre: 7, Champ: "Fin", Lib: "Fin", Etat: ProjEtatSaisie(pmj_txtFin.Text, "date"), Avant: ProjBrutDate(a.Fin), Apres: ProjBrutSaisie(pmj_txtFin.Text, "date"), Err: ProjErreurSaisie(pmj_txtFin.Text, "date")})), (Etat = "ok" || Etat = "vide") && Apres <> Avant), b: LookUp(colProj, Num = locMajProjet), lot: Text(Now(), "yyyymmdd-hhmmss-fff")}, Set(gCharge, "Enregistrement de la mise à jour…"); UpdateContext({locMajEtape: "relecture"}); Set(gProjMajId, b.ID); IfError(With({f: First(Filter('Liste des projets', ID = gProjMajId))}, If(IsBlank(f), UpdateContext({locMajMsg: "Ce projet n'existe plus dans la « Liste des projets » : rien n'a été écrit.", locMajErr: true}); false, f.'Modifié' <> locMajLe, UpdateIf(colProj, ID = b.ID, {ID: f.ID, Num: f.Title, FM: Coalesce(f.NumFM, ""), Intitule: Coalesce(f.Description, ""), Phase: Coalesce(f.Statut.Value, ""), Site: Coalesce(f.Site.Value, ""), Bassin: ProjBassin(f.Site.Value), Budget: f.'Budget TVAC', Estim: f.'Estimation revue TVAC', Engage: f.'Engagé réel TVAC', Facture: f.'Facturé TVAC', Debut: ProjJourDe(f.'Début'), Fin: ProjJourDe(f.Fin), SuiviAu: ProjJourDe(f.'Suivi budgétaire au'), Source: Coalesce(f.'Source du suivi', ""), Le: f.'Modifié'}); UpdateContext({locMajLe: f.'Modifié', locMajErr: true, locMajMsg: "Ce projet a été modifié par " & f.'Modifié par'.DisplayName & " le " & Text(f.'Modifié', "dd/mm/yyyy à hh:mm") & " pendant votre saisie : rien n'a été écrit. La colonne « Valeur actuelle » montre maintenant la liste ; vérifiez vos saisies, puis enregistrez de nouveau."}); false, With({lignes: ForAll(ch As c, {Champ: c.Champ, Avant: Switch(c.Champ, "Budget TVAC", ProjBrut(f.'Budget TVAC'), "Estimation revue TVAC", ProjBrut(f.'Estimation revue TVAC'), "Engagé réel TVAC", ProjBrut(f.'Engagé réel TVAC'), "Facturé TVAC", ProjBrut(f.'Facturé TVAC'), "Début", ProjBrutDate(ProjJourDe(f.'Début')), "Fin", ProjBrutDate(ProjJourDe(f.Fin)), "Statut", f.Statut.Value, c.Avant), Apres: c.Apres, Lot: lot, ID: b.ID, Num: b.Num, Site: b.Site, Motif: Trim(pmj_txtMotif.Text), Nature: locMajNature, Evt: ProjLitDate(pmj_txtEvt.Text), DateF: ProjLitDate(pmj_txtDateF.Text), Fichier: Trim(pmj_txtFichier.Text)})}, Collect(colProjAttente, lignes); UpdateContext({locMajEtape: "projet"}); With({g: Patch('Liste des projets', f, {'Budget TVAC': If(!IsBlank(LookUp(ch, Champ = "Budget TVAC")), If(Lower(Trim(pmj_txtBudget.Text)) = "vide", Blank(), ProjLitMontant(pmj_txtBudget.Text)), f.'Budget TVAC'), 'Estimation revue TVAC': If(!IsBlank(LookUp(ch, Champ = "Estimation revue TVAC")), If(Lower(Trim(pmj_txtEstim.Text)) = "vide", Blank(), ProjLitMontant(pmj_txtEstim.Text)), f.'Estimation revue TVAC'), 'Engagé réel TVAC': If(!IsBlank(LookUp(ch, Champ = "Engagé réel TVAC")), If(Lower(Trim(pmj_txtEngage.Text)) = "vide", Blank(), ProjLitMontant(pmj_txtEngage.Text)), f.'Engagé réel TVAC'), 'Facturé TVAC': If(!IsBlank(LookUp(ch, Champ = "Facturé TVAC")), If(Lower(Trim(pmj_txtFacture.Text)) = "vide", Blank(), ProjLitMontant(pmj_txtFacture.Text)), f.'Facturé TVAC'), Statut: {Value: If(!IsBlank(LookUp(ch, Champ = "Statut")), pmj_ddPhase.Selected.Value, f.Statut.Value)}, 'Début': If(!IsBlank(LookUp(ch, Champ = "Début")), If(Lower(Trim(pmj_txtDebut.Text)) = "vide", Blank(), ProjLitDate(pmj_txtDebut.Text)), f.'Début'), Fin: If(!IsBlank(LookUp(ch, Champ = "Fin")), If(Lower(Trim(pmj_txtFin.Text)) = "vide", Blank(), ProjLitDate(pmj_txtFin.Text)), f.Fin)})}, UpdateContext({locMajEtape: "journal"}); IfError(UpdateIf(colProj, ID = b.ID, {ID: g.ID, Num: g.Title, FM: Coalesce(g.NumFM, ""), Intitule: Coalesce(g.Description, ""), Phase: Coalesce(g.Statut.Value, ""), Site: Coalesce(g.Site.Value, ""), Bassin: ProjBassin(g.Site.Value), Budget: g.'Budget TVAC', Estim: g.'Estimation revue TVAC', Engage: g.'Engagé réel TVAC', Facture: g.'Facturé TVAC', Debut: ProjJourDe(g.'Début'), Fin: ProjJourDe(g.Fin), SuiviAu: ProjJourDe(g.'Suivi budgétaire au'), Source: Coalesce(g.'Source du suivi', ""), Le: g.'Modifié'}); true, ProjetsCharger(true); false)); ForAll(lignes As c, IfError(Patch('Journal des modifications des projets', Defaults('Journal des modifications des projets'), {Title: c.Num & " · " & c.Champ, Projet: {Id: c.ID, Value: c.Num}, Site: c.Site, 'Champ modifié': c.Champ, 'Ancienne valeur': c.Avant, 'Nouvelle valeur': c.Apres, Motif: c.Motif, Nature: {Value: c.Nature}, 'Mise à jour': c.Lot, 'Date de l’événement': c.Evt, 'Date du fichier de contrôle budgétaire': c.DateF, 'Fichier de contrôle budgétaire': c.Fichier, 'Donnée fictive': false}); RemoveIf(colProjAttente, Lot = c.Lot && Champ = c.Champ); true, false)); IfError(ProjOuvrir(b.ID); true, false); If(IsEmpty(colProjAttente), Navigate(Scr_Projets, ScreenTransition.None, {locProjet: locMajProjet, locOnglet: "journal", locRetour: locMajRetour, locMsg: "Mise à jour enregistrée : " & CountRows(ch) & If(CountRows(ch) > 1, " changements, inscrits au journal", " changement, inscrit au journal") & " (Mise à jour du " & Text(Now(), "dd/mm/yyyy à hh:mm") & ").", locMsgErr: false}), UpdateContext({locMajErr: true, locMajMsg: "Montants enregistrés dans la liste, mais " & CountRows(colProjAttente) & " ligne(s) de journal sur " & CountRows(lignes) & " n'ont pas pu être écrites : le journal est incomplet. « Réessayer le journal » les écrit de nouveau."})); true))), If(locMajEtape = "journal", UpdateContext({locMajErr: true, locMajMsg: "Montants enregistrés dans la liste ; le journal est incomplet : " & CountRows(colProjAttente) & " ligne(s) en attente. « Réessayer le journal » les écrit. Détail : " & FirstError.Message}), RemoveIf(colProjAttente, Lot = lot); UpdateContext({locMajErr: true, locMajMsg: "Enregistrement impossible : rien n'a été écrit dans la liste. Détail : " & FirstError.Message})); false); Set(gCharge, "")))
             AccessibleLabel: |-
               ="Enregistrer la mise à jour et l'inscrire au journal"
-            TabIndex: =16
+            TabIndex: =0
             DisplayMode: |-
               =If(IsBlank(pmj_lblCalcBloque.Text) && IsEmpty(colProjAttente) && IsBlank(gCharge), DisplayMode.Edit, DisplayMode.Disabled)
             Visible: |-
@@ -1905,6 +1905,8 @@ Screens:
               =Set(gMsg, "")
             TabIndex: =0
             Align: =Align.Right
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - pmj_rectEntete:
           Control: Rectangle@2.3.0
           Properties:
@@ -2247,6 +2249,8 @@ Screens:
             Visible: =!IsEmpty(colRech)
             OnSelect: =Clear(colRech)
             TabIndex: =0
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - pmj_galRes:
           Control: Gallery@2.15.0
           Variant: Vertical
@@ -2385,6 +2389,8 @@ Screens:
             Visible: =!IsEmpty(colProjRech)
             OnSelect: =Clear(colProjRech)
             TabIndex: =0
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - pmj_galProjRes:
           Control: Gallery@2.15.0
           Variant: Vertical

@@ -3,7 +3,7 @@ Screens:
     Properties:
       Fill: =gPal.Fond
       OnVisible: |-
-        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); Set(gAnim, true); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); UpdateContext({locLtbSans: false, locLtbPanneau: "", locLtbRisque: ""}); Set(gCharge, "Lecture des totaux de la nuit…"); LocOuvrir(); Set(gCharge, ""); Set(gLocNav, {Site: Coalesce(gLocNav.Site, ""), Bloc: Coalesce(gLocNav.Bloc, ""), Vue: LtbVueDe(LtbNiveau(), Coalesce(gLocNav.Vue, ""))}); If((gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais", If(gLocNav.Vue = "services" && gLocIdxEtat <> "pret", Set(gCharge, "Lecture de l'index des services…"); LocServicesCharger(); Set(gCharge, "")))
+        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); UpdateContext({locLtbSans: false, locLtbPanneau: "", locLtbRisque: ""}); Set(gCharge, "Lecture des totaux de la nuit…"); LocOuvrir(); Set(gCharge, ""); Set(gLocNav, {Site: Coalesce(gLocNav.Site, ""), Bloc: Coalesce(gLocNav.Bloc, ""), Vue: ""}); Set(gLtbVue, LtbVueDe(LtbNiveau(), Coalesce(gLtbVue, ""))); If((gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais", If(gLtbVue = "services" && gLocIdxEtat <> "pret", Set(gCharge, "Lecture de l'index des services…"); LocServicesCharger(); Set(gCharge, "")))
     Children:
       - ltb_lblTitre:
           Control: Label@2.5.1
@@ -589,7 +589,7 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: "", Vue: LtbVueDe("site", gLocNav.Vue)})); UpdateContext({locLtbPanneau: ""})
+                    =Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: ""})); Set(gLtbVue, LtbVueDe("site", gLtbVue)); UpdateContext({locLtbPanneau: ""})
                   AccessibleLabel: |-
                     =LocLibelle(ThisItem) & If(gLocNav.Site = ThisItem.Site, ", affiché à droite", "")
                   TabIndex: =0
@@ -597,7 +597,7 @@ Screens:
           Control: Rectangle@2.3.0
           Properties:
             X: =73
-            Y: =173 + CountRows(ltb_galSites.AllItems) * 48
+            Y: =173 + ltb_galSites.AllItemsCount * 48
             Width: =470
             Height: =40
             Fill: =gPal.Inactif
@@ -609,7 +609,7 @@ Screens:
             Text: |-
               =CountRows(LocSitesSans("")) & " sites sans local existant"
             X: =88
-            Y: =173 + CountRows(ltb_galSites.AllItems) * 48
+            Y: =173 + ltb_galSites.AllItemsCount * 48
             Width: =300
             Height: =22
             Font: |-
@@ -627,7 +627,7 @@ Screens:
             Text: |-
               ="aucun local existant dans l'inventaire"
             X: =88
-            Y: =173 + CountRows(ltb_galSites.AllItems) * 48 + 20
+            Y: =173 + ltb_galSites.AllItemsCount * 48 + 20
             Width: =340
             Height: =18
             Font: |-
@@ -644,7 +644,7 @@ Screens:
             Text: |-
               =If(locLtbSans, "Masquer", "Afficher")
             X: =448
-            Y: =173 + CountRows(ltb_galSites.AllItems) * 48
+            Y: =173 + ltb_galSites.AllItemsCount * 48
             Width: =80
             Height: =40
             Font: |-
@@ -662,7 +662,7 @@ Screens:
           Control: Rectangle@2.3.0
           Properties:
             X: =73
-            Y: =173 + CountRows(ltb_galSites.AllItems) * 48
+            Y: =173 + ltb_galSites.AllItemsCount * 48
             Width: =470
             Height: =40
             Fill: =gPal.Transparent
@@ -684,9 +684,9 @@ Screens:
             Items: |-
               =LocSitesSans("")
             X: =73
-            Y: =173 + CountRows(ltb_galSites.AllItems) * 48 + 40
+            Y: =173 + ltb_galSites.AllItemsCount * 48 + 40
             Width: =470
-            Height: =Max(0, 703 - (173 + CountRows(ltb_galSites.AllItems) * 48 + 40))
+            Height: =Max(0, 703 - (173 + ltb_galSites.AllItemsCount * 48 + 40))
             TemplateSize: =30
             TemplatePadding: =0
             ShowScrollbar: =true
@@ -751,7 +751,7 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: "", Vue: LtbVueDe("site", gLocNav.Vue)})); UpdateContext({locLtbPanneau: ""})
+                    =Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: ""})); Set(gLtbVue, LtbVueDe("site", gLtbVue)); UpdateContext({locLtbPanneau: ""})
                   AccessibleLabel: |-
                     =ThisItem.Nom & ", " & NomPole(ThisItem.Pole) & ", aucun local existant" & If(gLocNav.Site = ThisItem.Site, ", affiché à droite", "")
                   TabIndex: =0
@@ -760,7 +760,7 @@ Screens:
           Properties:
             Text: =LocPerimetre()
             X: =88
-            Y: =173 + CountRows(ltb_galSites.AllItems) * 48 + 48
+            Y: =173 + ltb_galSites.AllItemsCount * 48 + 48
             Width: =440
             Height: =40
             Font: |-
@@ -981,7 +981,7 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
-              =Set(gLocNav, Patch(gLocNav, {Site: "", Bloc: "", Vue: LtbVueDe("groupe", gLocNav.Vue)})); UpdateContext({locLtbPanneau: ""})
+              =Set(gLocNav, Patch(gLocNav, {Site: "", Bloc: ""})); Set(gLtbVue, LtbVueDe("groupe", gLtbVue)); UpdateContext({locLtbPanneau: ""})
             AccessibleLabel: |-
               =If((gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais", LocLibelle(LocGroupe()), "Total HELORA") & If(IsBlank(gLocNav.Site), ", affiché à droite", "")
             TabIndex: =0
@@ -1125,7 +1125,7 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
-              =Switch(LtbNiveau(), "bloc", Set(gLocNav, Patch(gLocNav, {Bloc: "", Vue: LtbVueDe("site", gLocNav.Vue)})), Set(gLocNav, Patch(gLocNav, {Site: "", Bloc: "", Vue: LtbVueDe("groupe", gLocNav.Vue)})); UpdateContext({locLtbPanneau: ""}))
+              =Switch(LtbNiveau(), "bloc", Set(gLocNav, Patch(gLocNav, {Bloc: ""})); Set(gLtbVue, LtbVueDe("site", gLtbVue)), Set(gLocNav, Patch(gLocNav, {Site: "", Bloc: ""})); Set(gLtbVue, LtbVueDe("groupe", gLtbVue)); UpdateContext({locLtbPanneau: ""}))
             AccessibleLabel: |-
               =If(LtbNiveau() = "bloc", "Revenir au site " & LocSite(gLocNav.Site).Nom, "Revenir au groupe")
             TabIndex: =0
@@ -1264,9 +1264,9 @@ Screens:
                   Font: |-
                     =Font.'Segoe UI'
                   Size: =11
-                  Color: =If(gLocNav.Vue = ThisItem.Cle, gPal.Encre, gPal.Encre2)
+                  Color: =If(gLtbVue = ThisItem.Cle, gPal.Encre, gPal.Encre2)
                   PaddingLeft: =0
-                  FontWeight: =If(gLocNav.Vue = ThisItem.Cle, FontWeight.Semibold, FontWeight.Normal)
+                  FontWeight: =If(gLtbVue = ThisItem.Cle, FontWeight.Semibold, FontWeight.Normal)
                   Align: =Align.Center
                   Wrap: =false
                   PaddingRight: =0
@@ -1277,7 +1277,7 @@ Screens:
                   Y: =30
                   Width: =100
                   Height: =2
-                  Fill: =If(gLocNav.Vue = ThisItem.Cle, gPal.AccentTexte, gPal.Transparent)
+                  Fill: =If(gLtbVue = ThisItem.Cle, gPal.AccentTexte, gPal.Transparent)
             - ltb_btnOng:
                 Control: Rectangle@2.3.0
                 Properties:
@@ -1291,9 +1291,9 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =Set(gLocNav, Patch(gLocNav, {Vue: ThisItem.Cle})); UpdateContext({locLtbPanneau: ""}); If(gLocNav.Vue = "services" && gLocIdxEtat <> "pret", Set(gCharge, "Lecture de l'index des services…"); LocServicesCharger(); Set(gCharge, ""))
+                    =Set(gLtbVue, ThisItem.Cle); UpdateContext({locLtbPanneau: ""}); If(gLtbVue = "services" && gLocIdxEtat <> "pret", Set(gCharge, "Lecture de l'index des services…"); LocServicesCharger(); Set(gCharge, ""))
                   AccessibleLabel: |-
-                    ="Onglet " & ThisItem.Lib & If(gLocNav.Vue = ThisItem.Cle, ", affiché", "")
+                    ="Onglet " & ThisItem.Lib & If(gLtbVue = ThisItem.Cle, ", affiché", "")
                   TabIndex: =0
       - ltb_rectOngSep:
           Control: Rectangle@2.3.0
@@ -1324,7 +1324,7 @@ Screens:
             PaddingBottom: =0
             PaddingRight: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "lieux"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "lieux"
       - ltb_lblLHN:
           Control: Label@2.5.1
           Properties:
@@ -1344,7 +1344,7 @@ Screens:
             PaddingBottom: =0
             PaddingRight: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "lieux"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "lieux"
       - ltb_lblLHM2:
           Control: Label@2.5.1
           Properties:
@@ -1364,7 +1364,7 @@ Screens:
             PaddingBottom: =0
             PaddingRight: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "lieux"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "lieux"
       - ltb_lblLHPct:
           Control: Label@2.5.1
           Properties:
@@ -1384,7 +1384,7 @@ Screens:
             PaddingBottom: =0
             PaddingRight: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "lieux"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "lieux"
       - ltb_lblLHAm:
           Control: Label@2.5.1
           Properties:
@@ -1404,7 +1404,7 @@ Screens:
             PaddingBottom: =0
             PaddingRight: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "lieux"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "lieux"
       - ltb_lblLHPd:
           Control: Label@2.5.1
           Properties:
@@ -1424,7 +1424,7 @@ Screens:
             PaddingBottom: =0
             PaddingRight: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "lieux"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "lieux"
       - ltb_lblLHRx:
           Control: Label@2.5.1
           Properties:
@@ -1444,7 +1444,7 @@ Screens:
             PaddingBottom: =0
             PaddingRight: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "lieux"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "lieux"
       - ltb_lblLHRf:
           Control: Label@2.5.1
           Properties:
@@ -1464,7 +1464,7 @@ Screens:
             PaddingBottom: =0
             PaddingRight: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "lieux"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "lieux"
       - ltb_rectLHSep:
           Control: Rectangle@2.3.0
           Properties:
@@ -1474,7 +1474,7 @@ Screens:
             Height: =1
             Fill: =gPal.Ligne
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "lieux"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "lieux"
       - ltb_galLieux:
           Control: Gallery@2.15.0
           Variant: Vertical
@@ -1492,7 +1492,7 @@ Screens:
             Fill: =gPal.Transparent
             BorderThickness: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "lieux"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "lieux"
             AccessibleLabel: |-
               =Switch(LtbNiveau(), "groupe", "Sites", "site", "Blocs du site", "Étages du bloc") & " : locaux, surface, remplissage, risques"
           Children:
@@ -1905,7 +1905,7 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =Switch(ThisItem.Niveau, "site", Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: "", Vue: LtbVueDe("site", gLocNav.Vue)})); UpdateContext({locLtbPanneau: ""}), "bloc", Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: ThisItem.Bloc, Vue: LtbVueDe("bloc", gLocNav.Vue)})); UpdateContext({locLtbPanneau: ""}), "etage", Set(gNav, Patch(gNav, {Metier: "locaux", Pole: ThisItem.Pole, Site: ThisItem.Site, SiteId: LocSite(ThisItem.Site).SiteId, Bloc: ThisItem.Bloc, Etage: ThisItem.Etage, Local: ""})); Set(gMsg, ""); Navigate(Scr_Etage, ScreenTransition.None))
+                    =Switch(ThisItem.Niveau, "site", Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: ""})); Set(gLtbVue, LtbVueDe("site", gLtbVue)); UpdateContext({locLtbPanneau: ""}), "bloc", Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: ThisItem.Bloc})); Set(gLtbVue, LtbVueDe("bloc", gLtbVue)); UpdateContext({locLtbPanneau: ""}), "etage", Set(gNav, Patch(gNav, {Metier: "locaux", Pole: ThisItem.Pole, Site: ThisItem.Site, SiteId: LocSite(ThisItem.Site).SiteId, Bloc: ThisItem.Bloc, Etage: ThisItem.Etage, Local: ""})); Set(gMsg, ""); Navigate(Scr_Etage, ScreenTransition.None))
                   AccessibleLabel: |-
                     =LocLibelle(ThisItem) & ". " & ThisItem.Am.Annonce & ". " & ThisItem.Pd.Annonce & ". " & ThisItem.Rx.Annonce & ". " & ThisItem.Rf.Annonce & ". " & Switch(ThisItem.Niveau, "site", "Voir ses blocs", "bloc", "Voir ses étages", "Ouvrir l'étage")
                   TabIndex: =0
@@ -1939,7 +1939,7 @@ Screens:
             Height: =14
             ImagePosition: =ImagePosition.Fit
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "lieux" && LtbNiveau() = "site" && !IsEmpty(Filter(colLocDefauts, Site = gLocNav.Site && !IsBlank(Le)))
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "lieux" && LtbNiveau() = "site" && !IsEmpty(Filter(colLocDefauts, Site = gLocNav.Site && !IsBlank(Le)))
       - ltb_lblConst:
           Control: Label@2.5.1
           Properties:
@@ -1959,7 +1959,7 @@ Screens:
             PaddingBottom: =0
             PaddingRight: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "lieux" && LtbNiveau() = "site" && !IsEmpty(Filter(colLocDefauts, Site = gLocNav.Site && !IsBlank(Le)))
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "lieux" && LtbNiveau() = "site" && !IsEmpty(Filter(colLocDefauts, Site = gLocNav.Site && !IsBlank(Le)))
       - ltb_lblLieuxPied1:
           Control: Label@2.5.1
           Properties:
@@ -1978,7 +1978,7 @@ Screens:
             PaddingTop: =0
             PaddingBottom: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "lieux"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "lieux"
       - ltb_lblLieuxPied2:
           Control: Label@2.5.1
           Properties:
@@ -1997,7 +1997,7 @@ Screens:
             PaddingTop: =0
             PaddingBottom: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "lieux"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "lieux"
       - ltb_lblRisqH:
           Control: Label@2.5.1
           Properties:
@@ -2016,7 +2016,7 @@ Screens:
             PaddingTop: =0
             PaddingBottom: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "risques"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "risques"
       - ltb_imgRisqSecu:
           Control: Image@2.2.3
           Properties:
@@ -2028,7 +2028,7 @@ Screens:
             Height: =14
             ImagePosition: =ImagePosition.Fit
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "risques" && !IsBlank(LocSecuDepuis(Coalesce(gLocNav.Site, "")))
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "risques" && !IsBlank(LocSecuDepuis(Coalesce(gLocNav.Site, "")))
       - ltb_lblRisqSecu:
           Control: Label@2.5.1
           Properties:
@@ -2050,7 +2050,7 @@ Screens:
             PaddingRight: =0
             Live: =Live.Polite
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "risques" && !IsBlank(LocSecuDepuis(Coalesce(gLocNav.Site, "")))
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "risques" && !IsBlank(LocSecuDepuis(Coalesce(gLocNav.Site, "")))
       - ltb_btnRisqSecu:
           Control: Rectangle@2.3.0
           Properties:
@@ -2064,12 +2064,12 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
-              =Set(gLocNav, Patch(gLocNav, {Vue: "changements"})); UpdateContext({locLtbPanneau: ""})
+              =Set(gLtbVue, "changements"); UpdateContext({locLtbPanneau: ""})
             AccessibleLabel: |-
               =LocSecuDepuis(Coalesce(gLocNav.Site, "")) & " Ouvrir l'onglet Changements"
             TabIndex: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "risques" && !IsBlank(LocSecuDepuis(Coalesce(gLocNav.Site, "")))
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "risques" && !IsBlank(LocSecuDepuis(Coalesce(gLocNav.Site, "")))
       - ltb_galRisq:
           Control: Gallery@2.15.0
           Variant: Vertical
@@ -2087,7 +2087,7 @@ Screens:
             Fill: =gPal.Transparent
             BorderThickness: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "risques"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "risques"
             AccessibleLabel: |-
               ="Risques : Oui, Non et non renseigné, puis protection incendie à part. Clic : les étages concernés"
           Children:
@@ -2284,7 +2284,7 @@ Screens:
             PaddingTop: =0
             PaddingBottom: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "risques"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "risques"
       - ltb_imgRisqConst:
           Control: Image@2.2.3
           Properties:
@@ -2297,7 +2297,7 @@ Screens:
             Height: =14
             ImagePosition: =ImagePosition.Fit
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "risques" && LtbNiveau() = "site" && !IsEmpty(Filter(colLocDefauts, Site = gLocNav.Site && !IsBlank(Le)))
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "risques" && LtbNiveau() = "site" && !IsEmpty(Filter(colLocDefauts, Site = gLocNav.Site && !IsBlank(Le)))
       - ltb_lblRisqConst:
           Control: Label@2.5.1
           Properties:
@@ -2318,7 +2318,7 @@ Screens:
             PaddingBottom: =0
             PaddingRight: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "risques" && LtbNiveau() = "site" && !IsEmpty(Filter(colLocDefauts, Site = gLocNav.Site && !IsBlank(Le)))
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "risques" && LtbNiveau() = "site" && !IsEmpty(Filter(colLocDefauts, Site = gLocNav.Site && !IsBlank(Le)))
       - ltb_imgRisqAvert:
           Control: Image@2.2.3
           Properties:
@@ -2330,7 +2330,7 @@ Screens:
             Height: =14
             ImagePosition: =ImagePosition.Fit
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "risques"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "risques"
       - ltb_lblRisqAvert:
           Control: Label@2.5.1
           Properties:
@@ -2348,7 +2348,7 @@ Screens:
             PaddingTop: =0
             PaddingBottom: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "risques"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "risques"
       - ltb_lblCorH:
           Control: Label@2.5.1
           Properties:
@@ -2367,7 +2367,7 @@ Screens:
             PaddingTop: =0
             PaddingBottom: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "corriger"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "corriger"
       - ltb_galCorCh:
           Control: Gallery@2.15.0
           Variant: Horizontal
@@ -2383,7 +2383,7 @@ Screens:
             Fill: =gPal.Transparent
             BorderThickness: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "corriger"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "corriger"
             AccessibleLabel: |-
               ="Remplissage champ par champ"
           Children:
@@ -2450,7 +2450,7 @@ Screens:
             PaddingBottom: =0
             PaddingRight: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "corriger"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "corriger"
       - ltb_lblCHN:
           Control: Label@2.5.1
           Properties:
@@ -2470,7 +2470,7 @@ Screens:
             PaddingBottom: =0
             PaddingRight: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "corriger"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "corriger"
       - ltb_lblCHSS:
           Control: Label@2.5.1
           Properties:
@@ -2490,7 +2490,7 @@ Screens:
             PaddingBottom: =0
             PaddingRight: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "corriger"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "corriger"
       - ltb_lblCHCh:
           Control: Label@2.5.1
           Properties:
@@ -2510,7 +2510,7 @@ Screens:
             PaddingBottom: =0
             PaddingRight: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "corriger"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "corriger"
       - ltb_rectCHSep:
           Control: Rectangle@2.3.0
           Properties:
@@ -2520,7 +2520,7 @@ Screens:
             Height: =1
             Fill: =gPal.Ligne
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "corriger"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "corriger"
       - ltb_galCor:
           Control: Gallery@2.15.0
           Variant: Vertical
@@ -2537,7 +2537,7 @@ Screens:
             Fill: =gPal.Transparent
             BorderThickness: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "corriger"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "corriger"
             AccessibleLabel: |-
               ="Où compléter d'abord, triés par locaux sans surface, avec le chantier"
           Children:
@@ -2666,7 +2666,7 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =Switch(ThisItem.Niveau, "site", Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: "", Vue: LtbVueDe("site", gLocNav.Vue)})); UpdateContext({locLtbPanneau: ""}), "bloc", Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: ThisItem.Bloc, Vue: LtbVueDe("bloc", gLocNav.Vue)})); UpdateContext({locLtbPanneau: ""}), Set(gNav, Patch(gNav, {Metier: "locaux", Pole: ThisItem.Pole, Site: ThisItem.Site, SiteId: LocSite(ThisItem.Site).SiteId, Bloc: ThisItem.Bloc, Etage: ThisItem.Etage, Local: ""})); Set(gMsg, ""); Navigate(Scr_Etage, ScreenTransition.None))
+                    =Switch(ThisItem.Niveau, "site", Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: ""})); Set(gLtbVue, LtbVueDe("site", gLtbVue)); UpdateContext({locLtbPanneau: ""}), "bloc", Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: ThisItem.Bloc})); Set(gLtbVue, LtbVueDe("bloc", gLtbVue)); UpdateContext({locLtbPanneau: ""}), Set(gNav, Patch(gNav, {Metier: "locaux", Pole: ThisItem.Pole, Site: ThisItem.Site, SiteId: LocSite(ThisItem.Site).SiteId, Bloc: ThisItem.Bloc, Etage: ThisItem.Etage, Local: ""})); Set(gMsg, ""); Navigate(Scr_Etage, ScreenTransition.None))
                   AccessibleLabel: |-
                     =Switch(ThisItem.Niveau, "bloc", If(LtbNiveau() = "groupe", LocSite(ThisItem.Site).Nom & " · bloc " & ThisItem.Bloc, "Bloc " & ThisItem.Bloc), "etage", ThisItem.Etage & If(IsBlank(ThisItem.Rang), "", " · " & EtageHumain(ThisItem.Etage)), ThisItem.Nom) & ", " & LocNb(ThisItem.N) & " locaux, " & LocNb(ThisItem.N - ThisItem.NSurf) & " sans surface, " & LocNb(ThisItem.CA - ThisItem.CR) & " champs à renseigner" & If(IsBlank(LocChantier(ThisItem)), "", ", à faire : " & LocChantier(ThisItem)) & ". " & Switch(ThisItem.Niveau, "site", "Voir le site", "bloc", "Voir ses étages à corriger", "Ouvrir l'étage")
                   TabIndex: =0
@@ -2674,7 +2674,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =With({n: CountRows(ltb_galCor.AllItems)}, Switch(LtbNiveau(), "groupe", LocPluriel(n, "bloc", "blocs") & " avec des locaux sans surface, les plus nombreux d'abord", "site", LocPluriel(n, "bloc", "blocs") & " avec des locaux, triés par locaux sans surface", LocPluriel(n, "étage", "étages") & " avec des locaux, triés par locaux sans surface") & If(n * 40 > 303, " ; faire défiler", "") & ". Clic : " & If(LtbNiveau() = "bloc", "l'écran de l'étage.", "ses étages à corriger."))
+              =With({n: ltb_galCor.AllItemsCount}, Switch(LtbNiveau(), "groupe", LocPluriel(n, "bloc", "blocs") & " avec des locaux sans surface, les plus nombreux d'abord", "site", LocPluriel(n, "bloc", "blocs") & " avec des locaux, triés par locaux sans surface", LocPluriel(n, "étage", "étages") & " avec des locaux, triés par locaux sans surface") & If(n * 40 > 303, " ; faire défiler", "") & ". Clic : " & If(LtbNiveau() = "bloc", "l'écran de l'étage.", "ses étages à corriger."))
             X: =578
             Y: =730
             Width: =754
@@ -2688,7 +2688,7 @@ Screens:
             PaddingTop: =0
             PaddingBottom: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "corriger"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "corriger"
       - ltb_lblServH:
           Control: Label@2.5.1
           Properties:
@@ -2707,7 +2707,7 @@ Screens:
             PaddingTop: =0
             Live: =Live.Polite
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "services"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "services"
       - ltb_lblServLire:
           Control: Label@2.5.1
           Properties:
@@ -2729,7 +2729,7 @@ Screens:
             PaddingTop: =0
             PaddingBottom: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "services" && LocServicesRappro(gLocNav.Site).Etat in ["nonlu", "erreur"]
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "services" && LocServicesRappro(gLocNav.Site).Etat in ["nonlu", "erreur"]
       - ltb_btnServLire:
           Control: Rectangle@2.3.0
           Properties:
@@ -2748,7 +2748,7 @@ Screens:
               ="Lire les surfaces par service dans l'index de recherche"
             TabIndex: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "services" && LocServicesRappro(gLocNav.Site).Etat in ["nonlu", "erreur"]
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "services" && LocServicesRappro(gLocNav.Site).Etat in ["nonlu", "erreur"]
       - ltb_lblSHNom:
           Control: Label@2.5.1
           Properties:
@@ -2765,7 +2765,7 @@ Screens:
             PaddingLeft: =0
             Wrap: =false
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "services"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "services"
       - ltb_lblSHEt:
           Control: Label@2.5.1
           Properties:
@@ -2784,7 +2784,7 @@ Screens:
             Wrap: =false
             PaddingRight: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "services"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "services"
       - ltb_lblSHM2:
           Control: Label@2.5.1
           Properties:
@@ -2803,7 +2803,7 @@ Screens:
             Wrap: =false
             PaddingRight: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "services"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "services"
       - ltb_rectSHSep:
           Control: Rectangle@2.3.0
           Properties:
@@ -2813,7 +2813,7 @@ Screens:
             Height: =1
             Fill: =gPal.Ligne
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "services"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "services"
       - ltb_galServ:
           Control: Gallery@2.15.0
           Variant: Vertical
@@ -2830,7 +2830,7 @@ Screens:
             Fill: =gPal.Transparent
             BorderThickness: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "services" && !(LocServicesRappro(gLocNav.Site).Etat in ["nonlu", "erreur"])
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "services" && !(LocServicesRappro(gLocNav.Site).Etat in ["nonlu", "erreur"])
             AccessibleLabel: |-
               ="Surfaces par service, libellés tels qu'encodés, du plus grand au plus petit"
           Children:
@@ -2932,7 +2932,7 @@ Screens:
             VerticalAlign: =VerticalAlign.Top
             PaddingTop: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "services"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "services"
       - ltb_lblChgH:
           Control: Label@2.5.1
           Properties:
@@ -2952,7 +2952,7 @@ Screens:
             PaddingTop: =0
             Live: =Live.Polite
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "changements"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "changements"
       - ltb_lblChgLire:
           Control: Label@2.5.1
           Properties:
@@ -2974,7 +2974,7 @@ Screens:
             PaddingTop: =0
             PaddingBottom: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "changements" && gLocJourEtat <> "pret"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "changements" && gLocJourEtat <> "pret"
       - ltb_btnChgLire:
           Control: Rectangle@2.3.0
           Properties:
@@ -2993,7 +2993,7 @@ Screens:
               ="Lire le journal des locaux depuis le calcul de la nuit"
             TabIndex: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "changements" && gLocJourEtat <> "pret"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "changements" && gLocJourEtat <> "pret"
       - ltb_rectChgSep:
           Control: Rectangle@2.3.0
           Properties:
@@ -3003,7 +3003,7 @@ Screens:
             Height: =1
             Fill: =gPal.Ligne
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "changements"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "changements"
       - ltb_galChg:
           Control: Gallery@2.15.0
           Variant: Vertical
@@ -3020,7 +3020,7 @@ Screens:
             Fill: =gPal.Transparent
             BorderThickness: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "changements" && !(gLocJourEtat <> "pret")
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "changements" && !(gLocJourEtat <> "pret")
             AccessibleLabel: |-
               ="Changements enregistrés par MIHA depuis le calcul, sécurité d'abord"
           Children:
@@ -3164,7 +3164,7 @@ Screens:
             PaddingTop: =0
             PaddingBottom: =0
             Visible: |-
-              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLocNav.Vue = "changements"
+              =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "changements"
       - ltb_lblEtatT:
           Control: Label@2.5.1
           Properties:
@@ -3539,7 +3539,7 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =If(IsBlank(ThisItem.Site), false, Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: Coalesce(ThisItem.Bloc, ""), Vue: If(ThisItem.Famille = "sécurité", "risques", !IsBlank(ThisItem.Le), "lieux", "corriger")})); UpdateContext({locLtbPanneau: ""}))
+                    =If(IsBlank(ThisItem.Site), false, Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: Coalesce(ThisItem.Bloc, "")})); Set(gLtbVue, If(ThisItem.Famille = "sécurité", "risques", !IsBlank(ThisItem.Le), "lieux", "corriger")); UpdateContext({locLtbPanneau: ""}))
                   AccessibleLabel: |-
                     =ThisItem.Famille & " : " & ThisItem.Texte & If(IsBlank(ThisItem.Site), "", ". Ouvrir " & ThisItem.Site & If(IsBlank(ThisItem.Bloc), "", " bloc " & ThisItem.Bloc) & ", onglet " & If(ThisItem.Famille = "sécurité", "Risques", !IsBlank(ThisItem.Le), "Blocs", "À corriger"))
                   TabIndex: =0
@@ -3707,12 +3707,12 @@ Screens:
             Italic: =true
             Wrap: =false
             Visible: |-
-              =locLtbPanneau = "risque" && (gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && CountRows(ltb_galRE.AllItems) = 0
+              =locLtbPanneau = "risque" && (gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && ltb_galRE.AllItemsCount = 0
       - ltb_lblREPied:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =LocPluriel(CountRows(ltb_galRE.AllItems), "étage", "étages") & " · un total par étage ; les locaux eux-mêmes sont sur l'écran de chaque étage."
+              =LocPluriel(ltb_galRE.AllItemsCount, "étage", "étages") & " · un total par étage ; les locaux eux-mêmes sont sur l'écran de chaque étage."
             X: =578
             Y: =726
             Width: =754
@@ -3774,6 +3774,8 @@ Screens:
               =Set(gMsg, "")
             TabIndex: =0
             Align: =Align.Right
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - ltb_rectEntete:
           Control: Rectangle@2.3.0
           Properties:
@@ -3929,7 +3931,7 @@ Screens:
             FocusedBorderColor: =gPal.Blanc
             FocusedBorderThickness: =2
             OnSelect: |-
-              =Set(gLocNav, Patch(gLocNav, {Site: "", Bloc: "", Vue: LtbVueDe("groupe", gLocNav.Vue)})); UpdateContext({locLtbPanneau: ""})
+              =Set(gLocNav, Patch(gLocNav, {Site: "", Bloc: ""})); Set(gLtbVue, LtbVueDe("groupe", gLtbVue)); UpdateContext({locLtbPanneau: ""})
             AccessibleLabel: |-
               ="Revenir à : " & "Tableau de bord"
             TabIndex: =0
@@ -4118,6 +4120,8 @@ Screens:
             Visible: =!IsEmpty(colRech)
             OnSelect: =Clear(colRech)
             TabIndex: =0
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - ltb_galRes:
           Control: Gallery@2.15.0
           Variant: Vertical

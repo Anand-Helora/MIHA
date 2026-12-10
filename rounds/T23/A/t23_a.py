@@ -50,10 +50,12 @@ COLONNES = [  # (champ de TLoc, nom d'affichage, nom interne)
 COL = {k: d for k, d, _ in COLONNES}
 NUM = ['N', 'M2', 'NSurf', 'CR', 'CA', 'AmO', 'AmR', 'PdO', 'PdR', 'RxO', 'RxR', 'RF']
 
-# libellés exacts de la fiche (tools/miha_t12.py, COLS) : ce que le journal « MIHA - Journal des locaux » écrit dans Champ
-_LIB = {k: lib for col in T.COLS for k, lib, *_ in col if k}
+# libellés exacts de la fiche EN SERVICE (rounds/T13/A/a_t13.py, RUBRIQUES ; T25 SP-3) : ce que le journal écrit dans Champ
+sys.path.insert(0, '/home/claude/norah/rounds/T13/A')
+import a_t13 as A13  # noqa: E402
+_LIB = {k: lib for _c, _rk, _rt, champs in A13.RUBRIQUES for k, lib, *_ in champs if k}
 CHAMPS_SECURITE = [_LIB[k] for k in ('amiante', 'dang', 'rx', 'feu', 'ctrl', 'surv', 'existe')]
-assert CHAMPS_SECURITE == ['Amiante', 'Produits dangereux', 'RX', 'Protection incendie', 'Contrôlé', 'Surveillé', 'Existe'], CHAMPS_SECURITE
+assert CHAMPS_SECURITE == ['Amiante', 'Produits dangereux', 'RX', 'Protection incendie', "Contrôle d'accès", 'Intrusion', 'Existe'], CHAMPS_SECURITE
 
 # ====================================================================== types
 TLOC_CHAMPS = [('Niveau', 'Text'), ('Cle', 'Text'), ('Nom', 'Text'), ('Pole', 'Text'), ('Site', 'Text'), ('Bloc', 'Text'),
@@ -73,7 +75,6 @@ TYPES = [
     'TLocChamps := Type([TLocChamp]);',
     'TLocDefaut := Type({Ordre: Number, Code: Text, Famille: Text, Portee: Text, Site: Text, Bloc: Text, Nb: Number, Texte: Text, '
     'Affiche: Text, Le: DateTime});',
-    'TLocDefauts := Type([TLocDefaut]);',
     'TLocServ := Type({Site: Text, Service: Text, M2: Number, NbEtages: Number});',
     'TLocServs := Type([TLocServ]);',
     'TLocRappro := Type({Site: Text, M2Index: Number, M2BU: Number, Ecart: Number, EtagesIndex: Number, EtagesSansIndex: Number, HorsBU: Number, '
@@ -504,10 +505,10 @@ UDF += [
 ]
 IDX_LIRE = ('ClearCollect(colLocIdxSrc, Filter(' + IDX + ', Nature = "Service"))')  # même raison que LIRE
 SERVICES = (
-    'LocServicesCharger(): Void = {Set(gLocIdxEtat, "lecture"); Set(gLocIdxErreur, ""); '
+    'LocServicesCharger(): Void = {Set(gLocIdxEtat, "lecture"); Set(gLocIdxErreur, ""); Set(gLocIdxMs, {Lecture: 0, Calcul: 0, Lignes: 0, Le: Now()}); '
     'IfError(' + IDX_LIRE + '; true, Clear(colLocIdxSrc); Set(gLocIdxErreur, "L\'index de recherche n\'a pas pu être lu. Détail : " & '
     'FirstError.Message); false); '
-    'If(IsBlank(gLocIdxErreur) && CountRows(colLocIdxSrc) >= ProjLimiteLignes, Set(gLocIdxErreur, "L\'index de recherche a renvoyé " & '
+    'Set(gLocIdxMs, Patch(gLocIdxMs, {Lecture: DateDiff(gLocIdxMs.Le, Now(), TimeUnit.Milliseconds), Lignes: CountRows(colLocIdxSrc)})); If(IsBlank(gLocIdxErreur) && CountRows(colLocIdxSrc) >= ProjLimiteLignes, Set(gLocIdxErreur, "L\'index de recherche a renvoyé " & '
     'CountRows(colLocIdxSrc) & " lignes de services, la limite de lecture de l\'appli : aucune surface par service n\'est affichée.")); '
     'If(IsBlank(gLocIdxErreur), ClearCollect(colLocServ, ForAll(GroupBy(ForAll(Filter(colLocIdxSrc, Title in colLocBU.Cle) As x, '
     '{Site: Trim(x.Site), Service: Trim(x.Valeur), Etage: x.Title, M2: Coalesce(x.M2, 0)}), Site, Service, G) As g, '
@@ -516,7 +517,7 @@ SERVICES = (
     'Etage, G) As g, {Site: g.Site, Etage: g.Etage, M2: Sum(g.G, M2), DansBU: g.Etage in colLocBU.Cle})); '
     "Set(gLocIdxDates, {Cree: Min(colLocIdxSrc, 'Créé'), Modifie: Max(colLocIdxSrc, 'Modifié')}), "
     'Clear(colLocServ); Clear(colLocIdxEt); Set(gLocIdxDates, Blank())); '
-    'Clear(colLocIdxSrc); Set(gLocIdxEtat, If(IsBlank(gLocIdxErreur), "pret", "erreur"))};')
+    'Clear(colLocIdxSrc); Set(gLocIdxEtat, If(IsBlank(gLocIdxErreur), "pret", "erreur")); Set(gLocIdxMs, Patch(gLocIdxMs, {Calcul: DateDiff(gLocIdxMs.Le, Now(), TimeUnit.Milliseconds) - gLocIdxMs.Lecture})); Trace("MIHA Locaux : lecture de l\'index des services", TraceSeverity.Information, {etat: gLocIdxEtat, lignes: gLocIdxMs.Lignes, msLecture: gLocIdxMs.Lecture, msCalcul: gLocIdxMs.Calcul})};')
 JOURNAL = (
     'LocJournalCharger(): Void = {Set(gLocJourEtat, "lecture"); Set(gLocJourErreur, ""); Set(gLocJourPartiel, false); '
     'IfError(ClearCollect(colLocJourSrc, Sort(' + JOUR + ', ID, SortOrder.Descending)); true, Clear(colLocJourSrc); '
@@ -544,7 +545,7 @@ FX_NOMS = tuple(re.match(r'(\w+)\s*:=', t).group(1) for t in TYPES) + \
 COLLECTIONS = ('colLocSrc', 'colLocBU', 'colLocBloc', 'colLocSite', 'colLocPole', 'colLocDefauts', 'colLocIdxSrc', 'colLocServ', 'colLocIdxEt',
                'colLocJourSrc', 'colLocJournal', 'colLocJourLieux')
 GLOBAUX = ('gLocNav', 'gLocEtat', 'gLocErreur', 'gLocLu', 'gLocGroupe', 'gLocGarde', 'gLocMs', 'gLocIdxEtat', 'gLocIdxErreur', 'gLocIdxDates',
-           'gLocJourEtat', 'gLocJourErreur', 'gLocJourPartiel')
+           'gLocJourEtat', 'gLocJourErreur', 'gLocJourPartiel', 'gLocIdxMs')
 CONTRAT_B = ('LocCharger', 'LocOuvrir', 'LocRelire', 'LocGroupe', 'LocPole', 'LocSite', 'LocBloc', 'LocEtage', 'LocPortee', 'LocPoles',
              'LocSitesAvec', 'LocSitesSans', 'LocBlocs', 'LocBlocsSans', 'LocPseudos', 'LocEtages', 'LocACorriger', 'LocBlocsACorriger',
              'LocChantier', 'LocEtagesAvec', 'LocNonCalc', 'LocNb', 'LocM2', 'LocPct', 'LocFraction', 'LocPluriel', 'LocSurface', 'LocSurfaceCouv',

@@ -145,8 +145,9 @@ R = [
      """        "IfError(Collect('Heloise - Room Change Request Details', {Id: num & \\"-\\" & u.Code, ID_Request: num, Room_Number: u.Code, Room_Name: u.NomAvant, Service_Name: u.ServAvant, "\n"""
      """        "Room_Projete: u.NomApres, 'Service_Projeté': u.ServApres, Site: gNav.Site}); "\n"""
      """        "Collect('MIHA - Journal des locaux', Filter(Table(\"""",
-     """        "ForAll(colUtilApres As u, With({fr: LookUp('HEL-ISE', ID = u.ID)}, If(IsBlank(fr) || fr.'Modifié' <> LookUp(colLocaux, ID = u.ID).'Modifié', "\n"""
-     """        'Collect(colRes, {Code: u.Code, Ok: false, Note: "modifié entre-temps : non écrit"}), '\n"""
+     """        "Set(gIseUti, Filter('HEL-ISE', StartsWith(Title, gEtageVu))); "\n"""
+     """        "ForAll(colUtilApres As u, With({fr: LookUp(gIseUti, ID = u.ID)}, If(IsBlank(fr) || fr.'Modifié' <> LookUp(colLocaux, ID = u.ID).'Modifié', "\n"""
+     """        'Collect(colRes, {Code: u.Code, Ok: false, Note: If(IsBlank(fr), "non relu : non écrit", "modifié entre-temps : non écrit")}), '\n"""
      """        "With({r: IfError(Patch('HEL-ISE', fr, {'Nom local': u.NomApres, Service: u.ServApres}), Blank())}, "\n"""
      """        'If(IsBlank(r), Collect(colRes, {Code: u.Code, Ok: false, Note: "non modifié"}), '\n"""
      """        'RemoveIf(colLocaux, ID = r.ID); Collect(colLocaux, r); '\n"""
@@ -165,6 +166,11 @@ R = [
      """        + JOURNAL_ECRIRE + '; UpdateContext({locFait: true, locNum: num}); '\n"""
      """        'Set(gMsg, "Demande " & num & " : " & CountIf(colRes, Ok) & If(CountIf(colRes, Ok) > 1, " locaux modifiés", " local modifié") & " sur " & CountRows(colRes) & "." '\n"""
      """        '& If(IsEmpty(colJournalAttente), "", " Journal incomplet : « Réécrire le journal » sur la fiche du local.")))))); '""",
+     1),
+    # ------------------------------------------------------------------ = CODE-A6b (un seul des deux à appliquer) : fiche relue hors du With
+    ('A6b', A13,
+     '''"With({frais: LookUp('HEL-ISE', ID = gLocalID), lot: ''',
+     '''"Set(gIseFrais, LookUp('HEL-ISE', ID = gLocalID)); With({frais: gIseFrais, lot: ''',
      1),
     # ------------------------------------------------------------------ SP-6 : liste des dossiers = projets seulement
     ('SP-6', T12,
