@@ -171,3 +171,17 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
 - Studio : 14 propriétés modifiées une à une (barre de formule), pas de recollage d'écran. Enregistré (Ctrl+S) : 0 erreur,
   65 avertissements. Aperçu : ligne A des points d'attention et onglet de phase lisibles au survol. **Non publié.**
 - Non touché : Scr_Coupe (3) et Scr_Etage (1) gardent `gPal.Survol` (hors module Projets ; à voir si Anand le signale).
+
+## 10/12/2026 11 h 16 - 12 h 00 — T25 débogage complet (consigne d'Anand : « délégation avec StartsWith ; corrige toutes les erreurs du vérificateur »)
+- Table ronde ECC T25 (rounds/T25/) : SP, PA, CODE, AP ; tour 1 livré (84 constats), tour 2 en cours.
+- Essais Studio (rounds/T25/COORD/ESSAIS_STUDIO.md) sur gar_lblTitre, gar_imgGarde, pol_galPoles : recette d'accessibilité
+  trouvée (TabIndex 0 + DisplayMode.Disabled + couleurs désactivées = couleurs normales + focus 2 + AccessibleLabel " ") ;
+  ces trois contrôles restent modifiés dans Studio jusqu'au recollage des écrans.
+- Studio, retraits sans effet sur SharePoint ni sur les flux eux-mêmes (réversibles en les rajoutant) :
+  18 sources de données inutilisées (Utilisateursd'Office365, Office365Outlook, GroupesOffice365, Interne, Helora_BU,
+  T_Import_PwApps, Remarques Entretien, HEL-BioTech, HEL-ISE3, TETRIS, Helora - Disciplines et Techniques, Helora - Phases,
+  Helora - Types de documents, Helora - Document Management System, Helora - Documents Indice Management, Helora - Extincteurs,
+  ATLAS, BIM-Entretien_1), 7 flux (« Supprimer de l'application » : Send2sharepoint, testNorah, essai, arez, EssaieFME,
+  Récupérationpdf, HeloraDownloadFile), 22 médias hérités de la V2 (aucun référencé par le code).
+- Vérificateur après retraits : formules 65 (inchangé, aucune erreur nouvelle), accessibilité 4 592, performances 76 (98 - 22),
+  sources de données 0. Enregistré (Ctrl+S) vers 11 h 58 ; non publié.
