@@ -167,3 +167,14 @@ Retour arrière : supprimer les 13 colonnes MIHA_* de la liste BU (aucune autre 
 - Fait : TypeFichier « Justificatif » → « Classeur Excel » (ValidateUpdateListItem, ErrorCode 0). Rien d'autre n'est touché ;
   le flux trouve le classeur par son chemin, pas par son type. Modified 2026-12-09T20:30:41Z → 2026-12-10T13:42:01Z.
 - Retour arrière : remettre TypeFichier = « Justificatif » sur l'ID 5 (ou restaurer la version précédente, versions activées).
+
+## 10/12/2026 14 h 48 - 14 h 56 — MIHA - Journal des locaux : essais de Patch groupé (accord d'Anand, « oui », 14 h 45)
+- But : savoir si un Patch groupé (une seule requête pour plusieurs lignes) dit quelles lignes ont échoué, pour remplacer les
+  ForAll + Patch signalés par le vérificateur. Écran d'essai temporaire dans Studio (Scr_EssaiT25, Scr_EssaiT25c, Scr_EssaiT25d),
+  liste vide au départ.
+- Créées : ID 29, 30, 31 (essai A : titre vide accepté par SharePoint) ; 32, 33 (essai C : la 2e ligne, titre de 300 caractères,
+  refusée, les deux autres écrites) ; 34, 35 (essai D : idem, écrites dans le désordre, D3 avant D1).
+- Constat : le retour du Patch groupé est une erreur globale (toutes les lignes « en erreur ») alors que les lignes valides sont
+  écrites ; on ne peut pas savoir quelles lignes sont passées sans relire la liste.
+- Nettoyage : ID 29 à 35 mis à la corbeille du site (recycle, HTTP 200) à 14 h 56 ; liste de nouveau vide. Retour arrière :
+  restaurer depuis la corbeille.
