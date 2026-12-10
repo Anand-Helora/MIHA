@@ -123,10 +123,10 @@ def vers_coupe(r='ThisItem', bloc=True):
     (N00 si le bloc le traverse, sinon le plus haut). Même gNav que Scr_Site (tools/miha.py, sit_btnTuile)."""
     if not bloc:
         return (f'Set(gNav, Patch(gNav, {{Metier: "locaux", Pole: {r}.Pole, Site: {r}.Site, SiteId: {r}.SiteId, Bloc: "", Etage: "", '
-                'Local: ""})); Set(gMsg, ""); Navigate(Scr_Coupe, ScreenTransition.None)')
+                'Local: ""})); Set(gMsg, ""); Set(gLocDepuisTB, true); Navigate(Scr_Coupe, ScreenTransition.None)')
     return (f'With({{b: LookUp(BlocsDe({r}.Pole, {r}.Site), Bloc = {r}.Bloc)}}, Set(gNav, Patch(gNav, {{Metier: "locaux", Pole: {r}.Pole, '
             f'Site: {r}.Site, SiteId: {r}.SiteId, Bloc: {r}.Bloc, Etage: If(IsBlank(b), "", b.RangMin <= 0 && b.RangMax >= 0, "N00", '
-            'CodeEtage(b.RangMax)), Local: ""})); Set(gMsg, ""); Navigate(Scr_Coupe, ScreenTransition.None))')
+            'CodeEtage(b.RangMax)), Local: ""})); Set(gMsg, ""); Set(gLocDepuisTB, true); Navigate(Scr_Coupe, ScreenTransition.None))')
 
 
 def vers_etage(r='ThisItem'):
@@ -356,6 +356,10 @@ def haut():
                     f'="Données à vérifier" & If({LU}, ", " & {nv} & " points", "") & If(locLtbPanneau = "verifier", ", ouvertes", "")',
                     'alerte', ico_coul=f'If({LU} && {nv} > 0, gPal.HxAlerte, gPal.HxEncre2)',
                     Fill='=If(locLtbPanneau = "verifier", gPal.Actif, gPal.Transparent)')
+    # Imprimer (Anand, 10/12 08 h 30) : l'écran tel qu'affiché, mise en garde comprise
+    imp = btn_cadre('Imprimer', 870, 62, 122, 36, '="Imprimer"', '=Print()', '="Imprimer le tableau affiché"', 'x_imprimer')
+    imp[1][f'{P}_imgImprimer']['Properties']['Image'] = '=Ico2C("x_imprimer", gPal.HxAccentTexte, gPal.HxChaud)'  # icône à deux tons des écrans d'impression
+    ch += imp
     ch += btn_cadre('Methode', 1222, 62, 128, 36, '="Méthode"', '=UpdateContext({locLtbPanneau: If(locLtbPanneau = "methode", "", "methode")})',
                     '="Méthode : règles de calcul" & If(locLtbPanneau = "methode", ", ouverte", "")', 'info',
                     Fill='=If(locLtbPanneau = "methode", gPal.Actif, gPal.Transparent)')

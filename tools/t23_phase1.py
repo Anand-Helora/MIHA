@@ -10,8 +10,73 @@ for f in ['App.Formulas.fr.pfx', 'App.Formulas.en.pfx']:
     t2 = re.sub(r'\n  \{Cle: "tdblocaux"[^\n]*\n', '\n', t)
     assert n == 1 and 'tdblocaux' not in t2.split('MenuMetiers')[1].split('\n);')[0], f
     open(f'{D}/{f}', 'w', encoding='utf-8').write(t2)
-for s in ['Scr_Pole', 'Scr_Coupe']:
+for s in ['Scr_Pole']:
     shutil.copy(f'{S}/screens/{s}.yaml', f'{D}/screens/{s}.yaml')
+
+# Retour au tableau de bord sur la coupe (Anand, 10/12 08 h 30 : « Oui, sur la coupe ») : même cadre que « Carte d'identité »,
+# à sa gauche ; visible si l'on vient du tableau (gLocDepuisTB, posé par le tableau avant Navigate(Scr_Coupe)) et pour le même site.
+RETOUR = '''      - cou_fondTdb:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =660
+            Y: =78
+            Width: =170
+            Height: =40
+            Fill: =gPal.Transparent
+            BorderColor: =gPal.Bouton
+            BorderThickness: =1
+            Visible: =gLocDepuisTB && gNav.Site = gLocNav.Site
+      - cou_imgTdb:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoSvg("retour", gPal.HxEncre, false)
+            X: =674
+            Y: =88
+            Width: =20
+            Height: =20
+            ImagePosition: =ImagePosition.Fit
+            Visible: =gLocDepuisTB && gNav.Site = gLocNav.Site
+      - cou_lblTdb:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Tableau de bord"
+            X: =702
+            Y: =78
+            Width: =124
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Visible: =gLocDepuisTB && gNav.Site = gLocNav.Site
+      - cou_btnTdb:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =660
+            Y: =78
+            Width: =170
+            Height: =40
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gLocDepuisTB, false); Set(gMsg, ""); Navigate(Scr_LocauxTB, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="Retour au tableau de bord des locaux, à la même place"
+            TabIndex: =0
+            BorderThickness: =0
+            Visible: =gLocDepuisTB && gNav.Site = gLocNav.Site
+'''
+cou = open(f'{S}/screens/Scr_Coupe.yaml', encoding='utf-8').read()
+ancre = '      - cou_rectAside:\n'
+assert cou.count(ancre) == 1 and 'cou_btnTdb' not in cou
+cou = cou.replace(ancre, RETOUR + ancre)
+open(f'{D}/screens/Scr_Coupe.yaml', 'w', encoding='utf-8').write(cou)
 
 # Correctif Studio (10/12, collage T23) : un enregistrement auquel AddColumns a ajouté des colonnes n'est pas accepté
 # par un paramètre TLoc (« Type d'argument non valide ») ; le simulateur l'acceptait. Dans les deux galeries concernées,

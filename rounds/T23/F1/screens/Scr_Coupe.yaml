@@ -293,6 +293,62 @@ Screens:
               =If(locCarte, "Fermer la carte d'identité", "Carte d'identité du site")
             TabIndex: =0
             BorderThickness: =0
+      - cou_fondTdb:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =660
+            Y: =78
+            Width: =170
+            Height: =40
+            Fill: =gPal.Transparent
+            BorderColor: =gPal.Bouton
+            BorderThickness: =1
+            Visible: =gLocDepuisTB && gNav.Site = gLocNav.Site
+      - cou_imgTdb:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoSvg("retour", gPal.HxEncre, false)
+            X: =674
+            Y: =88
+            Width: =20
+            Height: =20
+            ImagePosition: =ImagePosition.Fit
+            Visible: =gLocDepuisTB && gNav.Site = gLocNav.Site
+      - cou_lblTdb:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Tableau de bord"
+            X: =702
+            Y: =78
+            Width: =124
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Visible: =gLocDepuisTB && gNav.Site = gLocNav.Site
+      - cou_btnTdb:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =660
+            Y: =78
+            Width: =170
+            Height: =40
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gLocDepuisTB, false); Set(gMsg, ""); Navigate(Scr_LocauxTB, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="Retour au tableau de bord des locaux, à la même place"
+            TabIndex: =0
+            BorderThickness: =0
+            Visible: =gLocDepuisTB && gNav.Site = gLocNav.Site
       - cou_rectAside:
           Control: Rectangle@2.3.0
           Properties:

@@ -178,6 +178,59 @@ Screens:
               ="Données à vérifier" & If((gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)), ", " & CountRows(colLocDefauts) & " points", "") & If(locLtbPanneau = "verifier", ", ouvertes", "")
             TabIndex: =0
             BorderThickness: =0
+      - ltb_fondImprimer:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =870
+            Y: =62
+            Width: =122
+            Height: =36
+            Fill: =gPal.Transparent
+            BorderColor: =If(gPal.Sombre, gPal.Bouton, gPal.Encre2)
+            BorderThickness: =1
+      - ltb_imgImprimer:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =Ico2C("x_imprimer", gPal.HxAccentTexte, gPal.HxChaud)
+            X: =882
+            Y: =72
+            Width: =16
+            Height: =16
+            ImagePosition: =ImagePosition.Fit
+      - ltb_lblImprimer:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Imprimer"
+            X: =904
+            Y: =62
+            Width: =80
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Wrap: =false
+            PaddingRight: =0
+      - ltb_btnImprimer:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =870
+            Y: =62
+            Width: =122
+            Height: =36
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: =Print()
+            AccessibleLabel: |-
+              ="Imprimer le tableau affiché"
+            TabIndex: =0
+            BorderThickness: =0
       - ltb_fondMethode:
           Control: Rectangle@2.3.0
           Properties:
@@ -1052,7 +1105,7 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
-              =If(LtbNiveau() = "bloc", With({b: LookUp(BlocsDe(LocPortee().Pole, LocPortee().Site), Bloc = LocPortee().Bloc)}, Set(gNav, Patch(gNav, {Metier: "locaux", Pole: LocPortee().Pole, Site: LocPortee().Site, SiteId: LocPortee().SiteId, Bloc: LocPortee().Bloc, Etage: If(IsBlank(b), "", b.RangMin <= 0 && b.RangMax >= 0, "N00", CodeEtage(b.RangMax)), Local: ""})); Set(gMsg, ""); Navigate(Scr_Coupe, ScreenTransition.None)), Set(gNav, Patch(gNav, {Metier: "locaux", Pole: LocPortee().Pole, Site: LocPortee().Site, SiteId: LocPortee().SiteId, Bloc: "", Etage: "", Local: ""})); Set(gMsg, ""); Navigate(Scr_Coupe, ScreenTransition.None))
+              =If(LtbNiveau() = "bloc", With({b: LookUp(BlocsDe(LocPortee().Pole, LocPortee().Site), Bloc = LocPortee().Bloc)}, Set(gNav, Patch(gNav, {Metier: "locaux", Pole: LocPortee().Pole, Site: LocPortee().Site, SiteId: LocPortee().SiteId, Bloc: LocPortee().Bloc, Etage: If(IsBlank(b), "", b.RangMin <= 0 && b.RangMax >= 0, "N00", CodeEtage(b.RangMax)), Local: ""})); Set(gMsg, ""); Set(gLocDepuisTB, true); Navigate(Scr_Coupe, ScreenTransition.None)), Set(gNav, Patch(gNav, {Metier: "locaux", Pole: LocPortee().Pole, Site: LocPortee().Site, SiteId: LocPortee().SiteId, Bloc: "", Etage: "", Local: ""})); Set(gMsg, ""); Set(gLocDepuisTB, true); Navigate(Scr_Coupe, ScreenTransition.None))
             AccessibleLabel: |-
               ="Ouvrir la coupe de " & LocSite(gLocNav.Site).Nom & If(LtbNiveau() = "bloc", ", bloc " & gLocNav.Bloc & " choisi", "")
             TabIndex: =0
@@ -1852,7 +1905,7 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =Switch(ThisItem.Niveau, "site", Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: "", Vue: LtbVueDe("site", gLocNav.Vue)})); UpdateContext({locLtbPanneau: ""}), "bloc", With({b: LookUp(BlocsDe(ThisItem.Pole, ThisItem.Site), Bloc = ThisItem.Bloc)}, Set(gNav, Patch(gNav, {Metier: "locaux", Pole: ThisItem.Pole, Site: ThisItem.Site, SiteId: ThisItem.SiteId, Bloc: ThisItem.Bloc, Etage: If(IsBlank(b), "", b.RangMin <= 0 && b.RangMax >= 0, "N00", CodeEtage(b.RangMax)), Local: ""})); Set(gMsg, ""); Navigate(Scr_Coupe, ScreenTransition.None)), "etage", Set(gNav, Patch(gNav, {Metier: "locaux", Pole: ThisItem.Pole, Site: ThisItem.Site, SiteId: LocSite(ThisItem.Site).SiteId, Bloc: ThisItem.Bloc, Etage: ThisItem.Etage, Local: ""})); Set(gMsg, ""); Navigate(Scr_Etage, ScreenTransition.None))
+                    =Switch(ThisItem.Niveau, "site", Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: "", Vue: LtbVueDe("site", gLocNav.Vue)})); UpdateContext({locLtbPanneau: ""}), "bloc", With({b: LookUp(BlocsDe(ThisItem.Pole, ThisItem.Site), Bloc = ThisItem.Bloc)}, Set(gNav, Patch(gNav, {Metier: "locaux", Pole: ThisItem.Pole, Site: ThisItem.Site, SiteId: ThisItem.SiteId, Bloc: ThisItem.Bloc, Etage: If(IsBlank(b), "", b.RangMin <= 0 && b.RangMax >= 0, "N00", CodeEtage(b.RangMax)), Local: ""})); Set(gMsg, ""); Set(gLocDepuisTB, true); Navigate(Scr_Coupe, ScreenTransition.None)), "etage", Set(gNav, Patch(gNav, {Metier: "locaux", Pole: ThisItem.Pole, Site: ThisItem.Site, SiteId: LocSite(ThisItem.Site).SiteId, Bloc: ThisItem.Bloc, Etage: ThisItem.Etage, Local: ""})); Set(gMsg, ""); Navigate(Scr_Etage, ScreenTransition.None))
                   AccessibleLabel: |-
                     =LocLibelle(ThisItem) & ". " & ThisItem.Am.Annonce & ". " & ThisItem.Pd.Annonce & ". " & ThisItem.Rx.Annonce & ". " & ThisItem.Rf.Annonce & ". " & Switch(ThisItem.Niveau, "site", "Voir ses blocs", "bloc", "Ouvrir la coupe, bloc " & ThisItem.Bloc & " choisi", "Ouvrir l'étage")
                   TabIndex: =0
@@ -2613,7 +2666,7 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =Switch(ThisItem.Niveau, "site", Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: "", Vue: LtbVueDe("site", gLocNav.Vue)})); UpdateContext({locLtbPanneau: ""}), "bloc", With({b: LookUp(BlocsDe(ThisItem.Pole, ThisItem.Site), Bloc = ThisItem.Bloc)}, Set(gNav, Patch(gNav, {Metier: "locaux", Pole: ThisItem.Pole, Site: ThisItem.Site, SiteId: ThisItem.SiteId, Bloc: ThisItem.Bloc, Etage: If(IsBlank(b), "", b.RangMin <= 0 && b.RangMax >= 0, "N00", CodeEtage(b.RangMax)), Local: ""})); Set(gMsg, ""); Navigate(Scr_Coupe, ScreenTransition.None)), Set(gNav, Patch(gNav, {Metier: "locaux", Pole: ThisItem.Pole, Site: ThisItem.Site, SiteId: LocSite(ThisItem.Site).SiteId, Bloc: ThisItem.Bloc, Etage: ThisItem.Etage, Local: ""})); Set(gMsg, ""); Navigate(Scr_Etage, ScreenTransition.None))
+                    =Switch(ThisItem.Niveau, "site", Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: "", Vue: LtbVueDe("site", gLocNav.Vue)})); UpdateContext({locLtbPanneau: ""}), "bloc", With({b: LookUp(BlocsDe(ThisItem.Pole, ThisItem.Site), Bloc = ThisItem.Bloc)}, Set(gNav, Patch(gNav, {Metier: "locaux", Pole: ThisItem.Pole, Site: ThisItem.Site, SiteId: ThisItem.SiteId, Bloc: ThisItem.Bloc, Etage: If(IsBlank(b), "", b.RangMin <= 0 && b.RangMax >= 0, "N00", CodeEtage(b.RangMax)), Local: ""})); Set(gMsg, ""); Set(gLocDepuisTB, true); Navigate(Scr_Coupe, ScreenTransition.None)), Set(gNav, Patch(gNav, {Metier: "locaux", Pole: ThisItem.Pole, Site: ThisItem.Site, SiteId: LocSite(ThisItem.Site).SiteId, Bloc: ThisItem.Bloc, Etage: ThisItem.Etage, Local: ""})); Set(gMsg, ""); Navigate(Scr_Etage, ScreenTransition.None))
                   AccessibleLabel: |-
                     =Switch(ThisItem.Niveau, "bloc", If(LtbNiveau() = "groupe", ThisItem.Site & " · bloc " & ThisItem.Bloc, "Bloc " & ThisItem.Bloc), "etage", ThisItem.Etage & If(IsBlank(ThisItem.Rang), "", " · " & EtageHumain(ThisItem.Etage)), ThisItem.Nom) & ", " & LocNb(ThisItem.N) & " locaux, " & LocNb(ThisItem.N - ThisItem.NSurf) & " sans surface, " & LocNb(ThisItem.CA - ThisItem.CR) & " champs à renseigner" & If(IsBlank(LocChantier(ThisItem)), "", ", chantier : " & LocChantier(ThisItem)) & ". " & Switch(ThisItem.Niveau, "site", "Voir le site", "bloc", "Ouvrir la coupe", "Ouvrir l'étage")
                   TabIndex: =0
