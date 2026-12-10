@@ -160,3 +160,14 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
   clic sur le bloc A -> ses étages ; « Ouvrir la coupe » -> bouton « Tableau de bord » -> retour à Jolimont bloc A ;
   Services de CON explique l'absence ; colErreurs inchangée (33, aucune erreur nouvelle).
 - Enregistré puis publié : « Publish successful » 10/12/2026 09:21:27.
+
+## 10/12/2026 ~10 h 05 — Projets : survol qui cachait la ligne (signalé par Anand, capture du lecteur publié)
+- Cause : la fonction commune `bouton()` (tools/miha.py) met par défaut un survol opaque `gPal.Survol` ; posé au premier plan sur
+  une ligne (leçon 3), il cachait le texte. 7 surfaces de clic du module Projets étaient concernées : prj_btnGrA (points
+  d'attention), prj_btnGrPh (phases), prj_btnOnglet4, prj_btnLiFermer, prj_btnVuFic, prj_btnExFermer, pmj_btnNat.
+- Correctif à la source : `rounds/T21/F/t21_a.py`, `bouton()` local qui met par défaut le voile semi-transparent `miha.SURVOL` /
+  `miha.APPUI` (comme le reste de l'appli). v10 régénéré : 14 lignes changées (HoverFill, PressedFill), rien d'autre ;
+  verif_studio OK, essai A OK, essai B --avec-a OK.
+- Studio : 14 propriétés modifiées une à une (barre de formule), pas de recollage d'écran. Enregistré (Ctrl+S) : 0 erreur,
+  65 avertissements. Aperçu : ligne A des points d'attention et onglet de phase lisibles au survol. **Non publié.**
+- Non touché : Scr_Coupe (3) et Scr_Etage (1) gardent `gPal.Survol` (hors module Projets ; à voir si Anand le signale).
