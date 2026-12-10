@@ -4,8 +4,12 @@ Relevé à l'écran par le coordinateur (Claude in Chrome). Les listes ne sont p
 qu'un nom de contrôle par ligne. Ce qui n'est pas noté ici est à retrouver par analyse statique du code (`rounds/T25/app/`).
 
 ## Formules : 65 avertissements, 0 erreur
-Connus depuis T22/T23 : avertissements de délégation (« Avertissement relatif à la délégation »), par exemple
-Scr_Relire 12 (rel_btnEcrire.OnSelect…), App.Formulas 4, Scr_ProjMaj 4, Scr_Projets 4. Compte stable depuis T23 (65).
+Répartition relevée (10 h 50) : Scr_Relire 12 (rel_btnEcrire.OnSelect…), Scr_Utilisation 12 (uti_btnGo.OnSelect ×12),
+Scr_Etage 24 (Scr_Etage.OnVisible : « Une partie de cette formule ne peut pas être évaluée à distance » + « Avertissement relatif
+à la délégation », par paires), Scr_ProjParam 2 (prm_btnEnregistrer.OnSelect), App 5 (App.Formulas : 1 « Avertissement : Ce
+prédicat est une valeur littérale et ne fait pas référence à la table d'entrée » + 4 délégation), Scr_ProjMaj 4
+(pmj_btnRejouer.OnSelect « Avertissement de délégation… », pmj_btnEnregistrer.OnSelect ×2…), Scr_Projets 6 (Scr_Projets.OnVisible,
+prj_btnLiLigne.OnSelect, prj_btnVuPrec.OnSelect…). Total 65, stable depuis T23.
 
 ## Runtime (exécution)
 Pas de nombre affiché. Erreurs d'exécution captées par App.OnError dans la collection `colErreurs` : 33 lignes au
