@@ -69,6 +69,8 @@ for e in ecrans:
     d['def_sans_tab'] = [c['nom'] for c in inter if not focalisable(c) and not technique(c) and not voile(c)
                          and not (c['type'] == 'Label' and c['galerie'] and tabv(c) == -1.0)]
     d['def_focus_invisible'] = [c['nom'] for c in inter if focalisable(c) and c['type'] == 'Label' and c['fbt'] in (None, '0')]
+    d['def_focus_reel'] = [c['nom'] for c in C if c['onselect'] and c['type'] in ('Label', 'Image') and c['fbt'] in (None, '0')
+                           and (focalisable(c) or tabv(c) == 'formule')]
     d['def_sans_nom'] = [c['nom'] for c in inter if c['type'] in ('Image', 'Rectangle') and c['al'] in (None, '""') and not voile(c)]
     d['techniques_1x1'] = [c['nom'] for c in C if technique(c)]
     d['voiles'] = [c['nom'] for c in C if voile(c)]
@@ -87,7 +89,7 @@ for e, d in R.items():
     for k, v in d.items():
         tot[k] += len(v) if isinstance(v, list) else v
 json.dump({'ecrans': R, 'total': tot}, open(os.path.join(ICI, 'regles_studio.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-cols = ['controles', 'hors_galerie', 'TAQUET', 'FOCUS', 'ETIQUETTE', 'ORDRE', 'interactifs', 'def_sans_tab', 'def_focus_invisible', 'def_sans_nom',
+cols = ['controles', 'hors_galerie', 'TAQUET', 'FOCUS', 'ETIQUETTE', 'ORDRE', 'interactifs', 'def_sans_tab', 'def_focus_invisible', 'def_focus_reel', 'def_sans_nom',
         'techniques_1x1', 'bruit_TAQUET_statique', 'bruit_ETIQUETTE_decor', 'arrets_actuels', 'arrets_si_tab0_partout']
 print('| écran | ' + ' | '.join(cols) + ' |')
 print('|' + '---|' * (len(cols) + 1))

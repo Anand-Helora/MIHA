@@ -114,7 +114,7 @@ def main():
         for f in prop(fs, ou):
             s = txt(f)
             n = len(re.findall(r"RemoveIf\(colIdxLus,[^;]*\);\s*true,\s*false\)", s))
-            vu = 'index de recherche non mis à jour' in s or 'index non mis à jour' in s
+            vu = 'index de recherche non mis à jour' in s.lower() or 'index non mis à jour' in s.lower()
             note('SP-4b', 'OK' if vu else 'KO', f'{f.fichier}:{f.l0} {ou} : échec de mise à jour de l\'index signalé à l\'utilisateur : {"oui" if vu else "non"} '
                                                f'({n} IfError(…; true, false) dont le résultat est ignoré)')
 

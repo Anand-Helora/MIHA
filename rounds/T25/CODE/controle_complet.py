@@ -561,7 +561,7 @@ REGLES = [
           'mineur', ''),
     Regle('A01', 'Interactif (OnSelect non trivial) sans TabIndex >= 0', 'majeur', ''),
     Regle('A02', 'Interactif sans étiquette accessible (hors Label, qui lit son texte)', 'majeur', ''),
-    Regle('A03', 'Interactif sans focus visible (FocusedBorderThickness absent ou 0)', 'majeur', ''),
+    Regle('A03', 'Étiquette cliquable et tabulable sans focus visible (FocusedBorderThickness absent ou 0)', 'majeur', ''),
     Regle('S01', 'Studio « Étiquette accessible manquante » (règle déduite)', 'info', '1037'),
     Regle('S02', 'Studio « Taquet de tabulation manquant » (règle déduite)', 'info', '2340'),
     Regle('S03', 'Studio « Le focus n\'est pas visible » (règle déduite)', 'info', '1204'),
@@ -576,6 +576,7 @@ REGLES = [
           'info', ''),
     Regle('P05', 'Délégation SharePoint : appel probablement non délégable sur une liste (approximation)', 'info',
           '65'),
+    Regle('P09', 'Studio « délégation » (règle déduite, calée sur les 65 et l\'historique T20-T23)', 'info', '65'),
     Regle('P05b', 'Requête Filter/LookUp sur une liste de plus de 2 000 éléments : colonnes du filtre et index',
           'info', ''),
     Regle('P06', 'Entrée de texte avec OnChange sans DelayOutput', 'info', ''),
@@ -675,6 +676,7 @@ class Controleur:
         self.r_accessibilite()
         self.r_studio_a11y()
         self.r_performances()
+        self.r_delegation_studio()
         self.r_sources()
         self.r_fr()
 
@@ -1003,7 +1005,10 @@ class Controleur:
                 if al is None or al in ('=""', '='):
                     self.ajoute('A02', c.ecran, ou, f'{c.type.split("@")[0]}, AccessibleLabel {al or "absent"}')
             fbt = c.val('FocusedBorderThickness')
-            if (fbt is None or fbt == '=0') and not (ti and re.fullmatch(r'=-\d+', ti)) and not cache:
+            # Image et Rectangle ont une épaisseur de focus non nulle par défaut (Studio ne les signale pas : S03) ;
+            # Label : 0 par défaut.
+            if c.type.startswith('Label') and (fbt is None or fbt == '=0') and not (ti and re.fullmatch(r'=-\d+', ti)) \
+                    and not cache:
                 self.ajoute('A03', c.ecran, ou, f'{c.type.split("@")[0]}, FocusedBorderThickness {fbt or "absent"}')
 
     @staticmethod
@@ -1123,6 +1128,71 @@ class Controleur:
                     a, b = ap.args[1]
                     if b - a > 1:
                         self.ajoute('P05', fo.lieu.ecran, lieu, f'{ap.nom}(\'{s0}\', formule) : tri calculé ; {gr}')
+
+    def r_delegation_studio(self) -> None:
+        """P09 : reproduit les 65 avertissements « Formules » de Studio (relevé du 10/12, répartition par écran). Règles
+        déduites, non publiées par Microsoft : (a) LookUp sur une liste écrit à l'intérieur d'un With ou d'un ForAll : 2 ;
+        (b) Sort/SortByColumns d'un Filter sur une liste dont le prédicat cite un nom posé par With, ForAll As ou un
+        paramètre : 2 (« ne peut pas être évaluée à distance » + délégation) ; (c) dans une UDF, Filter/LookUp sur une liste
+        dont le prédicat cite un paramètre : 2 ; (d) appel d'une telle UDF : 1 par appel ; (e) Filter/LookUp à prédicat
+        littéral (true, false) : 1 (« Ce prédicat est une valeur littérale »)."""
+        udf_param: set[str] = set()
+        for d in self.defs.values():
+            if d.genre.startswith('udf') and d.formule and d.parametres:
+                params = {p for p, _ in d.parametres}
+                for ap in appels(d.formule):
+                    if ap.nom in ('Filter', 'LookUp') and len(ap.args) >= 2 and self._source_directe(d.formule, ap.args[0]):
+                        if self._cite(d.formule, ap.args[1:], params):
+                            udf_param.add(d.nom)
+                            self.ajoute('P09', 'App', self._lieu(d.formule, d.formule.jetons[ap.k].pos),
+                                        f'(c) x2 {ap.nom}(\'{d.formule.jetons[ap.args[0][0]].texte}\', …) cite le paramètre')
+                            self.ajoute('P09', 'App', self._lieu(d.formule, d.formule.jetons[ap.k].pos), '(c) second avertissement')
+        for fo in self.app.formules:
+            j = fo.jetons
+            liste = list(appels(fo))
+            portees = [(ap, self._noms_portee(fo, ap)) for ap in liste if ap.nom in ('With', 'ForAll')]
+            for ap in liste:
+                lieu = self._lieu(fo, j[ap.k].pos)
+                fin = fo.paires.get(ap.k + 1, ap.k)
+                englobants = [(w, noms) for w, noms in portees if w.k < ap.k and fo.paires.get(w.k + 1, w.k) > fin]
+                if ap.nom in self.udfs and ap.nom in udf_param:
+                    self.ajoute('P09', fo.lieu.ecran, lieu, f'(d) x1 appel de {ap.nom}')
+                if not ap.args:
+                    continue
+                s0 = self._source_directe(fo, ap.args[0])
+                if ap.nom == 'LookUp' and s0 and englobants:
+                    for _ in range(2):
+                        self.ajoute('P09', fo.lieu.ecran, lieu, f'(a) x2 LookUp(\'{s0}\', …) dans {englobants[-1][0].nom}')
+                if ap.nom in ('Sort', 'SortByColumns') and ap.args[0][1] - ap.args[0][0] > 3:
+                    a0 = ap.args[0][0]
+                    if j[a0].texte == 'Filter' and j[a0 + 1].texte == '(':
+                        interne = next((x for x in liste if x.k == a0), None)
+                        if interne and len(interne.args) >= 2 and self._source_directe(fo, interne.args[0]):
+                            noms = set().union(*(n for _, n in englobants)) | set(fo.parametres)
+                            if self._cite(fo, interne.args[1:], noms):
+                                for _ in range(2):
+                                    self.ajoute('P09', fo.lieu.ecran, lieu, f'(b) x2 Sort(Filter(\'{j[interne.args[0][0]].texte}\', …nom local…))')
+                if ap.nom in ('Filter', 'LookUp') and len(ap.args) >= 2:
+                    a, b = ap.args[1]
+                    if b - a == 1 and j[a].texte in ('true', 'false'):
+                        self.ajoute('P09', fo.lieu.ecran, lieu, f'(e) x1 prédicat littéral {ap.nom}(…, {j[a].texte})')
+
+    @staticmethod
+    def _noms_portee(fo: Formule, ap: Appel) -> set[str]:
+        """Noms posés par un With (champs de son premier argument) ou un ForAll (alias « As x »)."""
+        if ap.nom == 'With' and ap.args:
+            return {n for n, _ in champs_du_record(fo, ap.args[0])}
+        if ap.nom == 'ForAll' and ap.args:
+            a, b = ap.args[0]
+            j = fo.jetons
+            return {j[k + 1].texte for k in range(a, b - 1) if j[k].texte == 'As'}
+        return set()
+
+    @staticmethod
+    def _cite(fo: Formule, args: list[tuple[int, int]], noms: set[str]) -> bool:
+        j = fo.jetons
+        return any(j[m].genre in ('id', 'qid') and j[m].texte in noms and (m == 0 or j[m - 1].texte != '.')
+                   for a, b in args for m in range(a, b))
 
     def _ecritures(self, fo: Formule, arg: tuple[int, int]) -> set[str]:
         """Écritures (Patch, Collect…) sur une collection ou une source dans l'intervalle de jetons donné."""
