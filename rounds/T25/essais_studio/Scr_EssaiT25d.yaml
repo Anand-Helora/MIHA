@@ -1,0 +1,28 @@
+Screens:
+  Scr_EssaiT25d:
+    Properties:
+      Fill: =RGBA(255, 255, 255, 1)
+    Children:
+      - esd_lblA:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="D. Patch groupé, 3 lignes dont la 2e trop longue : retour ligne par ligne"
+            X: =40
+            Y: =30
+            Width: =700
+            Height: =44
+            Fill: =RGBA(220, 235, 235, 1)
+            TabIndex: =0
+            OnSelect: |-
+              =Set(gD1, "début"); Set(gDR, Patch('MIHA - Journal des locaux', ForAll(Sequence(3) As x, Defaults('MIHA - Journal des locaux')), Table({Title: "ESSAI-T25/D1", Champ: "ESSAI T25", Origine: "Essai"}, {Title: Concat(Sequence(300), "x"), Champ: "ESSAI T25", Origine: "Essai"}, {Title: "ESSAI-T25/D3", Champ: "ESSAI T25", Origine: "Essai"}))); Set(gD1, "après patch"); Set(gD2, IfError(Text(CountRows(gDR)), "CountRows en erreur : " & FirstError.Message)); Set(gD3, IfError(Concat(ForAll(Sequence(3) As i, {t: If(IsError(Index(gDR, i.Value)), "E", "ok")}), t, ","), "boucle en erreur : " & FirstError.Message)); Set(gD4, IfError(Concat(ForAll(Sequence(3) As i, {t: IfError(Text(Index(gDR, i.Value).ID), "err")}), t, ","), "ID en erreur : " & FirstError.Message)); Set(gD5, IfError(If(IsError(gDR), "table en erreur", "table sans erreur globale"), "IsError en erreur"))
+      - esd_lblRes:
+          Control: Label@2.5.1
+          Properties:
+            Text: =gD1 & " | " & gD2 & " | " & gD3 & " | " & gD4 & " | " & gD5
+            X: =40
+            Y: =100
+            Width: =1280
+            Height: =300
+            VerticalAlign: =VerticalAlign.Top
+            Size: =14
