@@ -77,7 +77,7 @@ App.OnError n'est PAS dans le dépôt : posé à la main dans Studio (à relever
   Revérifier ne suffit pas, il faut réévaluer la formule (taper un espace puis l'effacer dans la barre de formule : toutes les
   formules de l'écran sont reliées à nouveau pour la délégation, une seule pour l'étiquette).
 
-## Relevé final du 10/12/2026 ~17 h 40 (écarts aec59c5 appliqués)
+## Relevé final du 10/12/2026 ~17 h 25 (écarts aec59c5 appliqués)
 - Formules 0, Runtime 0, Accessibilité 0, Source de données 0.
 - Performances 15 avertissements : trop de contrôles sur un écran 9 (Etage, Coupe, Projets, Historique, ProjParam, ProjFile,
   ProjAtlas, ProjPlanning, LocauxTB) ; modifier une collection ou une source dans ForAll 6 (écritures SharePoint ligne par

@@ -238,7 +238,7 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
   - AP-19 : prj_btnGrHors, prj_btnExRelire, atl_btnPilotage, pmj_btnRejouer, pla_btnVoirSans, uti_btnTous
     (pla_btnVideAction garde « Afficher les projets sans dates » dans son If, comme dans aec59c5).
 - Contrôle de l'écart : pour chaque écran non recollé, le diff bac0237 -> aec59c5 ne contient plus que ces changements.
-- Vérificateur final (vers 17 h 40, après « Revérifier tout ») : formules 0, runtime 0, accessibilité 0, sources 0,
+- Vérificateur final (vers 17 h 25, après « Revérifier tout ») : formules 0, runtime 0, accessibilité 0, sources 0,
   performances 15 = 9 « trop de contrôles » + 6 « modifier une source dans ForAll » (écritures SharePoint ligne par ligne,
   gardées après essai). Deux étiquettes « manquantes » périmées (uti_txtNom, uti_txtServ, texte jamais vide) réévaluées.
 - Aperçu (lecture seule, aucune écriture) : File de travail lue par gFil, compteurs 62 / 49 / 3 / 10 / 3 / 13 / 82 / 46 / 119,
