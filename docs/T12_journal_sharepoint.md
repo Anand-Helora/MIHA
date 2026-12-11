@@ -202,3 +202,28 @@ Retour arrière : supprimer les 13 colonnes MIHA_* de la liste BU (aucune autre 
 - Prévu : (1) 001 Nom « test » → « test MIHA T26 » et 002 Service « TEST » → « TEST MIHA T26 » dans une même demande, puis
   retour aux valeurs d'origine par une seconde demande ; (2) influences de 001 : AA 4 → 5 et AB (nouvelle), puis AA remis à 4 par
   l'appli et la ligne AB créée par l'essai mise à la corbeille par l'API REST.
+- Fait (1), demande M0065 à 12 h 05 (aperçu Studio, « Demande M0065 : 2 locaux modifiés sur 2. ») ; relu par l'API REST :
+  HEL-ISE 171 Nom local « test MIHA T26 », 172 Service « TEST MIHA T26 » ; Index : ID 63 et 64 passés à N 2 (M2 87,1 et 6,5),
+  ID 6052 (Nom « test MIHA T26 », N 1, 87,1) et 6053 (Service « TEST MIHA T26 », N 1, 6,5) créés ; Room Change Request ID 65
+  (M0065) ; Details ID 61 et 62 ; Journal ID 38 (Projet 1) et 39 (Projet 134), Lot 20261211-120519.
+- Fait (1, retour), demande M0066 à 12 h 09 - 12 h 11 (« Demande M0066 : 2 locaux modifiés sur 2. », les deux lignes « écrit ») ;
+  relu par l'API REST : HEL-ISE 171 « test »/« test », 172 « TEST »/« TEST », Surface inchangée (87,1 et 6,5) ; Index CHJ/A/N00
+  revenu à 37 lignes, ID 63 et 64 de nouveau N 3, M2 93,6, ID 6052 et 6053 retirés par l'appli ; Room Change Request ID 66
+  (M0066) ; Details ID 63 et 64 (ancien/nouveau nom et service justes) ; Journal ID 40 et 41, Lot 20261211-120936.
+  Restent, comme toute demande réelle : les demandes M0065 et M0066, leurs 4 lignes de détail et les 4 lignes du journal (trace).
+- Correction du plan (2) : le référentiel RGIE n'a pas de famille AB, et les locaux 171 et 172 ont déjà une ligne pour chacune
+  des 17 familles (ID 2 à 18 et 19 à 35). Aucune création possible sur un local de test sans toucher un autre local : l'essai (2)
+  porte donc sur deux modifications groupées du local 171 : AA 4 (AA4) → 5 (AA5, ligne ID 2) et AD 9 (AD1) → AD2 (ligne ID 3),
+  motif « Correction d'une erreur », précision « Essai technique MIHA (T26)… », puis retour AA4 et AD1 par l'appli.
+- Fait (2), 12 h 17 (aperçu Studio, « 2 influences écrites sur 2 · journal écrit. ») ; relu par l'API REST :
+  HEL-ISE_Influences_Externes ID 2 (AA) 4 → 5 et ID 3 (AD) 9 → 10, modifiées à la même seconde (11:17:35Z, Patch groupé) ;
+  Journal ID 42 et 43 (Origine « Influences externes », Lot 20261211-121735-I171, Projet 1). Aucune ligne créée (34 lignes).
+- Fait (2, retour), 12 h 20 (« 2 influences écrites sur 2 · journal écrit. ») ; relu par l'API REST : ID 2 revenu à 4, ID 3
+  revenu à 9 (11:20:39Z) ; les 17 lignes du local 171 ont de nouveau exactement leurs valeurs de 12 h 03 ; les 17 lignes du
+  local 172 n'ont pas bougé ; toujours 34 lignes. Journal ID 44 et 45, Lot 20261211-122038-I171.
+- Bilan : HEL-ISE (171, 172), Index CHJ/A/N00 et influences du local 171 sont revenus à l'état de 12 h 03. Restent, comme trace
+  normale de toute écriture : Room Change Request ID 65 et 66 (M0065, M0066), Details ID 61 à 64, Journal ID 38 à 45.
+  Retour arrière complet si souhaité : mettre ces lignes à la corbeille (rien d'autre ne les utilise).
+- Non essayé en réel : la création d'une ligne d'influence (branche « nouvelle famille »), faute de famille manquante sur les
+  locaux de test ; la même forme d'écriture groupée (Patch(liste, ForAll(... Defaults(...)), ...)) a été vérifiée en réel ce
+  jour sur l'Index (ID 6052, 6053) et sur le Journal.

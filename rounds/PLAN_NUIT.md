@@ -271,4 +271,14 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
   Ungroup, puis signale « First » dans un filtre : pmj_btnRejouer lit le lot une fois (lotA) ; colResI (jamais mise à jour) devient gResI.
 - Collé dans Studio (6 formules OnSelect, par la barre de formule) et enregistré. Vérificateur final (11 h 55) : formules 0,
   runtime 0, accessibilité 0, sources 0, performances 9 (les 9 « trop de contrôles » laissés par décision d'Anand).
-- Non essayé en réel : uti_btnGo et rel_btnEcrire écrivent dans HEL-ISE ; ils n'ont été exécutés qu'en simulation. **Non publié.**
+- Essai réel (accord d'Anand, « oui », 11 h 59), en aperçu Studio, détail dans docs/T12_journal_sharepoint.md :
+  - « Changer l'utilisation » sur CHJ/A/N00/001 et 002 (demande M0065, 12 h 05), puis retour (M0066, 12 h 09) : « 2 locaux modifiés
+    sur 2 » les deux fois ; relu par REST : HEL-ISE, Index (mises à jour, créations puis retraits groupés), détails et journal justes ;
+    HEL-ISE et Index revenus à l'état de 12 h 03.
+  - Influences de 001 : AA4 → AA5 et AD1 → AD2 en un Patch groupé (12 h 17), puis retour (12 h 20) : « 2 influences écrites sur 2 »
+    les deux fois ; les 17 lignes du local sont revenues à leurs valeurs de 12 h 03.
+  - Restent comme trace normale : demandes M0065 et M0066, Details 61 à 64, Journal 38 à 45.
+  - Non essayé en réel : la création d'une ligne d'influence (aucune famille manquante sur les locaux de test ; pas de famille AB
+    dans le référentiel). Même forme de création groupée vérifiée en réel sur l'Index et le Journal.
+- Remarqué pendant l'essai (ancien, non corrigé) : le titre de « Changer l'utilisation » affiche « 2 localaux »
+  (tools/miha_t12.py, uti_lblTitre : « local » & « aux »). **Non publié.**
