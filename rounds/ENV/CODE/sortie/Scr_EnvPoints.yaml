@@ -304,6 +304,7 @@ Screens:
                   DisplayMode: =DisplayMode.Disabled
                   DisabledColor: =Self.Color
                   DisabledFill: =Self.Fill
+                  DisabledBorderColor: =Self.BorderColor
                   FocusedBorderThickness: =2
                   Text: |-
                     =If(ThisItem.NbB2 > 0 && ThisItem.N > ThisItem.NbB2, "B2 et autres", ThisItem.NbB2 > 0, "B2 seul", "sans B2")
@@ -314,16 +315,14 @@ Screens:
                   Font: |-
                     =Font.'Segoe UI'
                   Size: =9
-                  Color: =If(ThisItem.NbB2 > 0, RGBA(26, 18, 6, 1), gPal.Encre2)
+                  Color: =If(ThisItem.NbB2 > 0, gPal.Encre, gPal.Encre2)
                   PaddingLeft: =0
                   FontWeight: =FontWeight.Semibold
                   Align: =Align.Center
                   PaddingRight: =0
-                  Fill: |-
-                    =If(ThisItem.NbB2 > 0 && ThisItem.N > ThisItem.NbB2, gPal.Chaud, gPal.Transparent)
+                  Fill: =gPal.Transparent
                   BorderColor: =If(ThisItem.NbB2 > 0, gPal.Chaud, gPal.TraitFort)
-                  BorderThickness: |-
-                    =If(ThisItem.NbB2 > 0 && ThisItem.N > ThisItem.NbB2, 0, 1)
+                  BorderThickness: =1
             - evp_lblPtDet:
                 Control: Label@2.5.1
                 Properties:
@@ -659,7 +658,7 @@ Screens:
             DisabledFill: =Self.Fill
             FocusedBorderThickness: =2
             Text: |-
-              ="À examiner · ce point reçoit du B2 et d'autres flux."
+              ="Information · ce point reçoit du B2 et d'autres flux : contenants séparés à vérifier sur place."
             X: =540
             Y: =516
             Width: =794
@@ -667,7 +666,7 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =10
-            Color: =gPal.ChaudTexte
+            Color: =gPal.Encre
             PaddingLeft: =0
             FontWeight: =FontWeight.Semibold
             TabIndex: =0
@@ -681,7 +680,7 @@ Screens:
             DisabledFill: =Self.Fill
             FocusedBorderThickness: =2
             Text: |-
-              ="AGW 30/06/1994 : un mélange contenant du B2 suit les règles B2 (art. 3) ; classes séparées à la collecte et au transport (art. 4). Application au point de dépôt : interprétation à valider par le conseiller. MIHA ne juge pas le point."
+              ="AGW 30/06/1994 : classes séparées à la collecte et au transport (art. 4), sauf mélange traité selon la classe la plus contraignante, B2 s'il y en a (art. 3). Des contenants distincts dans un même local ne sont pas visés : à vérifier sur place. MIHA ne juge pas le point."
             X: =540
             Y: =540
             Width: =794

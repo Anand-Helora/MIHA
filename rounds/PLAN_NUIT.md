@@ -384,3 +384,9 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
 - Qualité des données : 7e contrôle « Type désactivé » (affectation active sur un type désactivé) ; lignes de 67 px.
 - Non fait, en attente d'Anand : point de dépôt mixte en information (Q2 TR-B), Code LER, filtre « sans flux classé B2 ».
 - Transfert vers Studio par différences de lignes (patch JS vérifié par SHA-256). Vérificateur 0/0/0/9/0. Enregistré. Non publié.
+
+## 19 h 25 — carte blanche d'Anand sur les questions TR3 (« fais pour un mieux »)
+- Décisions consignées dans rounds/ENV/TR3/DECISIONS_TR3.md (réponses recommandées ; rien d'écrit dans Melina ni dans les BU).
+- MIHA : point de dépôt mixte en « Information » neutre (points, coupe, fiche BU, tableau de bord), texte AGW art. 3/4
+  reformulé, filtre de la coupe « Avec flux, aucun B2 ». Collés : Scr_EnvPoints, Scr_EnvFicheBU, Scr_EnvCoupe, Scr_EnvTdb.
+- Vérificateur 0/0/0/9/0. Enregistré. Publication tentée, bloquée par une protection de l'atelier : à confirmer par Anand.

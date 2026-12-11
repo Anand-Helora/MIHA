@@ -119,10 +119,9 @@ def fiche_bu():
     pt = section(P, 'Pt', x, y, w, h, '="Point de dépôt"', vis) + [
         {f'{P}_lblPtNoms': txt(f'=If(IsEmpty({FXB}), "Aucun point de dépôt (pas de flux).", Concat(Distinct({FXB}, Point), Value, ", "))',
                                x + 16, y + 40, w - 32, 44, 12, '=gPal.Encre', '=FontWeight.Semibold', VerticalAlign='=VerticalAlign.Top', Visible=vis)},
-        {f'{P}_lblPtMix': txt(f'="À examiner · un point de cette BU reçoit du B2 et d\'autres flux."', x + 16, y + 84, w - 32, 22, 10, '=gPal.Chaud',
+        {f'{P}_lblPtMix': txt(f'="Information · un point de cette BU reçoit du B2 et d\'autres flux."', x + 16, y + 84, w - 32, 22, 10, '=gPal.Encre',
                               Visible=f'{vis} && {mix}')},
-        {f'{P}_lblPtAgw': txt('="AGW 30/06/1994 : un mélange contenant du B2 suit les règles B2 (art. 3) ; classes séparées à la collecte et au '
-                              'transport (art. 4). Application au point de dépôt : interprétation à valider par le conseiller."',
+        {f'{P}_lblPtAgw': txt('="AGW 30/06/1994 : classes séparées à la collecte et au transport (art. 4), sauf mélange traité selon la classe la plus contraignante, B2 s\'il y en a (art. 3). Des contenants distincts dans un même local ne sont pas visés : à vérifier sur place."',
                               x + 16, y + 108, w - 32, 54, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', Visible=f'{vis} && {mix}')},
         {f'{P}_lblPtLocal': txt('="Adéquation du local au stockage : non renseignée (type de local à confirmer)."', x + 16, y + 168, w - 32, 22, 9,
                                 '=gPal.Encre2', Visible=f'{vis} && !IsEmpty({FXB})')},

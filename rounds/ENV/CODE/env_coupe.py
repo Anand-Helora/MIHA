@@ -71,7 +71,7 @@ def sites():
 
 def filtres():
     F = [('tout', '"Toutes les BU (" & gEnvC.Tot & ")"', 150), ('b2', '"Avec B2 (" & gEnvC.B2 & ")"', 116),
-         ('sansb2', '"Avec flux, sans B2 (" & gEnvC.SansB2 & ")"', 180), ('sans', '"Sans flux (" & gEnvC.Sans & ")"', 130)]
+         ('sansb2', '"Avec flux, aucun B2 (" & gEnvC.SansB2 & ")"', 180), ('sans', '"Sans flux (" & gEnvC.Sans & ")"', 130)]
     ch, x = [], 72
     for cle, t, w in F:
         on = f'gEnvFiltre = "{cle}"' if cle != 'tout' else '(IsBlank(gEnvFiltre) || gEnvFiltre = "tout")'
@@ -174,7 +174,7 @@ def volet():
                               VerticalAlign='=VerticalAlign.Top', **vis)},
         B23.gal(f'{P}_galFlux', f'=SortByColumns({FX}, "TypeNom")', x + 16, y + 82, w - 32, 250, 42, tpl,
                 AccessibleLabel='="Flux de la BU " & gEnvBu.Title', **vis),
-        {f'{P}_lblStMix': txt('="À examiner · un point de dépôt de cette BU reçoit du B2 et d\'autres flux (AGW art. 3 et 4, interprétation à valider)"',
+        {f'{P}_lblStMix': txt('="Information · un point de dépôt de cette BU reçoit du B2 et d\'autres flux : contenants séparés à vérifier sur place (AGW art. 3 et 4)."',
                               x + 16, y + 340, w - 32, 46, 9, '=gPal.Encre', VerticalAlign='=VerticalAlign.Top',
                               Visible=f'={VU} && !IsEmpty(Filter({FX}, PointId in colEnvPtsMix.Value))')},
         {f'{P}_lblStCirc': txt(f'="À vérifier dans Melina · " & CountRows(Filter({FX}, !IsBlank(CircuitType) && CircuitType <> TypeNom)) & '

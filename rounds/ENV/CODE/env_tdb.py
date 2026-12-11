@@ -237,7 +237,7 @@ def surveiller():
          ('Circ', 'circuit', f'{HX}Chaud', 'gEnv.AffB2Autre & " affectations"', 'verif', '"B2 rattachées à un circuit d\'un autre type"',
           '"À vérifier dans Melina · un contrôle de circuit ne vaut que pour son type"'),
          ('Pts', 'point', f'{HX}Chaud', 'gEnv.PtsMixtes & " points"', 'verif', '"reçoivent du B2 et d\'autres flux"',
-          '"À examiner · AGW art. 3 et 4, interprétation à valider"'),
+          '"Information · contenants séparés à vérifier sur place"'),
          ('Qual', 'qualite', f'{HX}Chaud', 'gEnv.AffAutreType & " sur " & gEnv.NbAff', 'verif', '"affectations sur un circuit d\'un autre type"',
           '"Qualité des données · type du circuit lu dans Melina-Routing"'),
          ('NC', 'balance', f'{HX}Encre2', '"non calculable"', 'gris', '"couverture attendue, poids, coûts, permis"',
