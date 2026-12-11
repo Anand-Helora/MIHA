@@ -312,3 +312,7 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
   (essai en réel), d'où la galerie imbriquée à une étiquette par case. Complexité 283.
 - Vérificateur 0/0/0/9/0 ; enregistré ; essai en aperçu juste. **Non publié.** Rien écrit dans SharePoint.
 - Suite : page 3 (fiche BU et fiche flux).
+
+## 11/12/2026 16 h 02 — Publié (décision d'Anand, « publie et enchaîne », 16 h 00)
+- « Publish successful » à 16 h 02 : pages 1 et 2 du module Environnement en ligne (données Melina de test).
+- Suite : page 3 (fiche BU et fiche flux).
