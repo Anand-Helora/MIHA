@@ -31,3 +31,15 @@ Confirmation « données réelles » (retirer le bandeau) ; validation de la tab
 ## À vérifier au codage
 Colonne type de Melina-Routing ; appariement des recherches Flow → BU et Flow → HEL-ISE ; date de dernière modification
 des listes ; délégation et complexité (agents de surveillance du vérificateur, départ 0/0/0/9/0).
+
+## Contrôle distinct (contrôleur de traçabilité, agent séparé)
+Verdict : accepté avec corrections. Tous les chiffres recalculés exacts (1/24, 8/119, 111, 16, 11/12, 9 points, 12/29,
+6 à 8 jours, 3 étages B2, 3 affectations B2 sur PMC, 3 points mixtes). Corrections appliquées le 11/12 :
+stockage 24 h (annexe) marqué « vise les installations, application à l'hôpital à confirmer » ; DASRI affiché « DASRI »
+(B2 réservé à la classe) ; HEL-ISE « vérifié au codage » ; carte 12/16 grise « à confirmer » ; « correspondance retenue »
+DASRI → B2 ; pastille « conforme » neutre. Libellés longs : ce sont ceux de Melina-Type (ajoutés à DONNEES.md).
+
+## Rétrospective
+- A changé le verdict : le relevé « une BU = un étage » (abandon de la couverture attendue) ; la critique B→A (un seul
+  statut qualité) ; le contrôleur (annexe B2 vise les installations).
+- Reste ouvert : données réelles ou d'exemple (question à Anand) ; colonne type de Melina-Routing ; libellés de pôles.

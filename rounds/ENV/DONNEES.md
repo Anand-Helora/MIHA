@@ -10,6 +10,9 @@
 PMC (PMC, courant) ; Verre (VER, courant) ; Papier et carton (PAP, courant) ; Papiers confidentiels (CON, spécifique) ;
 Piles (PIL, spécifique) ; DASRI (B2, spécifique) ; Cytotoxiques (CYT, spécifique) ; Médicaments (MED, spécifique) ;
 DEEE (spécifique) ; Résiduels assimilés ménagers (RES, courant) ; Chimiques de labo (CHI, spécifique) ; Organiques de cuisine (ORG, courant).
+Libellés complets (REST 11/12) : Papiers confidentiels à détruire ; Piles et petites batteries ; Déchets d'activités de soins à
+risque infectieux (DASRI) ; Déchets cytotoxiques et cytostatiques ; Médicaments périmés ou non utilisés ; Équipements électriques
+et électroniques ; Déchets résiduels assimilés ménagers ; Produits chimiques de laboratoire ; Déchets organiques de cuisine.
 Pas de colonne « classe réglementaire ».
 
 ## Melina-Flow (16 affectations actives, 8 BU, toutes au CHJ)

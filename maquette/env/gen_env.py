@@ -92,7 +92,7 @@ def statut(txt, kind):
         return f'<span style="display: inline-block; padding: 0 6px; border: 1px solid {ORA}; color: #F1D3B0; font-size: 12px">{txt}</span>'
     if kind == 'gris':
         return f'<span style="display: inline-block; padding: 0 6px; border: 1px dashed #4A6366; color: {GRIS}; font-size: 12px">{txt}</span>'
-    return f'<span style="display: inline-block; padding: 0 6px; border: 1px solid {ACC}; color: {ACC}; font-size: 12px">{txt}</span>'
+    return f'<span style="display: inline-block; padding: 0 6px; border: 1px solid #4A6366; color: {TXT}; font-size: 12px">{txt}</span>'
 
 # ------------------------------------------------------------------ données (DONNEES.md)
 POLES = [('PO1', [('CHJ', 119), ('KEN', 60), ('CHN', 47), ('CHL', 36), ('CHW', 22), ('CON', 20), ('CHT', 9), ('HDN', 4)]),
@@ -171,7 +171,7 @@ surv = '<ul style="list-style: none; margin: 0; padding: 0">' + ''.join([
     item(statut(f'{len(ET_B2)} étages', 'b2'), 'avec un flux B2 (infectieux, cytotoxiques)', 'A/N00, A/N03, A/N05 · classe B2 : AGW 30/06/1994, art. 1, 6°'),
     item(statut(f'{len(AFF_B2)} affectations', 'verif'), 'B2 rattachées au circuit PMC', 'À vérifier dans Melina · le contrôle du 04/12 ne vaut que pour le PMC'),
     item(statut(f'{len(PT_PARTAGES)} points', 'verif'), 'reçoivent du B2 et d\'autres flux', 'À examiner · AGW art. 3 et 4, interprétation à valider'),
-    item(statut('12 sur 16', 'verif'), 'affectations sur un circuit d\'un autre type', 'Qualité des données · si la colonne type du circuit est confirmée'),
+    item(statut('à confirmer', 'gris'), 'affectations sur un circuit d\'un autre type', 'Qualité des données · calcul quand la colonne type du circuit sera lue'),
     item(statut('non calculable', 'gris'), 'couverture attendue, poids, coûts, permis', 'Pas de type d\'étage ni de données d\'enlèvement'),
 ]) + '</ul>'
 sec_surv = section(736, 268, 614, 400, 'À surveiller', surv)
@@ -195,9 +195,10 @@ main = page('Environnement, tableau de bord du groupe', chrome(fil(('Groupe', No
 
 # ------------------------------------------------------------------ 2. coupe du site (CHJ)
 def puce(t):
+    lib = 'DASRI' if t == 'B2' else t
     if t in B2:
-        return f'<span title="{TYPES[t]} : classe B2" style="display: inline-block; padding: 1px 6px; background: {ORA}; color: #1A1206; font-weight: 600; font-size: 12px">{t}</span>'
-    return f'<span title="{TYPES[t]}" style="display: inline-block; padding: 0 6px; border: 1px solid #4A6366; color: {TXT}; font-size: 12px">{t}</span>'
+        return f'<span title="{TYPES[t]} : classe B2" style="display: inline-block; padding: 1px 6px; background: {ORA}; color: #1A1206; font-weight: 600; font-size: 12px">{lib}</span>'
+    return f'<span title="{TYPES[t]}" style="display: inline-block; padding: 0 6px; border: 1px solid #4A6366; color: {TXT}; font-size: 12px">{lib}</span>'
 
 def barre(bloc, et, aff, sel=False):
     pts = sorted({p for _, p in aff})
@@ -227,7 +228,7 @@ coupe_corps = (
     f'<div style="margin-top: 18px; font-size: 12px; line-height: 18px; color: {SEC}">'
     f'<div style="display: flex; align-items: center; gap: 8px"><span style="width: 6px; height: 14px; background: {ORA}"></span>Étage avec un flux B2 (texte : AGW 30/06/1994, art. 1, 6°)</div>'
     f'<div style="display: flex; align-items: center; gap: 8px"><span style="width: 22px; height: 12px; background: {HACH}; border: 1px dashed #3E5659"></span>Aucun flux renseigné</div>'
-    f'<div>Codes : types de déchets de Melina ; « B2 » est le code Melina des DASRI.</div></div></div>')
+    f'<div>Codes : types de déchets de Melina (DASRI = code Melina « B2 ») ; fond orange = classe B2.</div></div></div>')
 sec_coupe = section(72, 150, 990, 528, 'Coupe du CHJ · vue environnement', coupe_corps)
 
 filtres = (f'<div role="toolbar" aria-label="Filtres" style="position: absolute; left: 72px; top: 108px; display: flex; gap: 2px; font-size: 13px">'
@@ -273,7 +274,7 @@ fbu_tab = tab(['Type de déchet', 'Classe', 'Point de dépôt', 'Circuit', 'Date
 sec_aff = section(72, 152, 1000, 262, 'Affectations de l\'étage (Melina-Flow)', fbu_tab)
 
 pt_corps = (f'<div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px">'
-            f'<div><b style="font-weight: 600">CHJ/A/N03/063</b> <span style="color: {SEC}">· local de l\'inventaire HEL-ISE</span></div>'
+            f'<div><b style="font-weight: 600">CHJ/A/N03/063</b> <span style="color: {SEC}">· appariement avec HEL-ISE vérifié au codage</span></div>'
             f'<div>{statut("à examiner", "verif")} reçoit du B2 (cytotoxiques) et 3 autres flux</div>'
             f'<div style="font-size: 12px; line-height: 17px; color: {SEC}">AGW 30/06/1994 : un mélange contenant du B2 suit les règles B2 (art. 3) ; classes séparées à la collecte et au transport (art. 4). '
             f'Application au point de dépôt : interprétation à valider par le conseiller.</div>'
@@ -319,7 +320,7 @@ oblig = (f'<ul style="margin: 0; padding: 0 0 0 18px; font-size: 13px; line-heig
          f'<li>Mélange contenant du B2 : règles B2 (art. 3) ; classes séparées à la collecte et au transport (art. 4).</li>'
          f'<li>Collecteur ou transporteur agréé (art. 11).</li>'
          f'<li>Preuves d\'élimination gardées 5 ans (art. 14).</li>'
-         f'<li>Stockage : 24 h au plus, local étanche à accès restreint (annexe, point 2).</li></ul>'
+         f'<li style="color: {GRIS}">Stockage 24 h au plus, local étanche à accès restreint (annexe, point 2) : vise les installations de regroupement ou de traitement ; application à l\'hôpital à confirmer.</li></ul>'
          f'<p style="margin: 10px 0 0; font-size: 12px; color: {SEC}">Rappel du texte, à vérifier hors MIHA : MIHA ne dit jamais « conforme » pour ces obligations.</p>')
 sec_obl = section(72, 336, 820, 214, 'Obligations de la classe B2 (rappel)', oblig)
 
@@ -332,7 +333,7 @@ sec_abs = section(72, 562, 820, 116, 'Pas encore dans les listes', abs_corps)
 ff_aside = (f'<aside aria-label="Type de déchet" style="position: absolute; left: 904px; top: 152px; width: 446px; height: 526px; background: {PAN}; border: 1px solid {BORD}; box-sizing: border-box; padding: 16px">'
             f'<div style="display: flex; align-items: center; gap: 10px">{puce("B2")}<h2 style="margin: 0; font-size: 15px; font-weight: 600">{TYPES["B2"]}</h2></div>'
             f'<dl style="margin: 14px 0 0; display: grid; grid-template-columns: 130px 1fr; row-gap: 9px; font-size: 13px">'
-            f'<dt style="color: {SEC}">Code Melina</dt><dd style="margin: 0">B2</dd>'
+            f'<dt style="color: {SEC}">Code Melina</dt><dd style="margin: 0">« B2 » <span style="font-size: 12px; color: {SEC}">(code de liste, distinct de la classe)</span></dd>'
             f'<dt style="color: {SEC}">Catégorie</dt><dd style="margin: 0">Flux spécifiques</dd>'
             f'<dt style="color: {SEC}">Classe</dt><dd style="margin: 0">{statut("B2", "b2")} <span style="font-size: 12px; color: {SEC}">texte de l\'AGW</span></dd>'
             f'<dt style="color: {SEC}">Affectations</dt><dd style="margin: 0">2, au CHJ</dd>'
@@ -345,7 +346,7 @@ ff_aside = (f'<aside aria-label="Type de déchet" style="position: absolute; lef
             f'{btn(MELINA_ICO + "Ouvrir le flux dans Melina", "#", True)}{btn("Retour au tableau de bord", "Main.dc.html")}</div></aside>')
 
 tete4 = (f'<h1 style="position: absolute; left: 72px; top: 98px; margin: 0; font-size: 24px; line-height: 30px; font-weight: 600">Flux · déchets d\'activités de soins à risque infectieux</h1>'
-         f'<p style="position: absolute; left: 72px; top: 128px; margin: 0; font-size: 13px; color: {SEC}">Libellé Melina « DASRI » ; en Wallonie : déchets hospitaliers de classe B2. Lecture seule.</p>')
+         f'<p style="position: absolute; left: 72px; top: 128px; margin: 0; font-size: 13px; color: {SEC}">Libellé Melina « DASRI » ; correspondance retenue : classe B2 (AGW 30/06/1994, art. 1, 6°). Lecture seule.</p>')
 fiche_flux = page('Fiche du flux DASRI', chrome(fil(('Groupe', 'Main.dc.html'), ('Flux DASRI', None))) + '\n' + BANDEAU + tete4 + sec_ff + sec_obl + sec_abs + ff_aside)
 
 # ------------------------------------------------------------------ écriture
