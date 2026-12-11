@@ -158,6 +158,8 @@ def fiche_bu():
                                         x + 16, y + 300, w - 32, 54, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', Visible=vis)},
               {f'{P}_lblIntrouvable': txt('="BU introuvable : choisissez-la sur la coupe."', x + 16, y + 16, w - 32, 40, 10, '=gPal.Encre2',
                                           Visible=f'={PRET} && IsBlank({BU}.Id)')}]
+    volet += lien(P, 'Etage', x + 10, y + h - 116, w - 20, '="Locaux de l\'étage"', '=Navigate(Scr_EnvEtage, ScreenTransition.None)',
+                  f'="Locaux de l\'étage " & {BU}.Title & " et points de dépôt"', V)
     volet += lien(P, 'Melina', x + 10, y + h - 80, w - 20, '="Ouvrir dans Melina"', f'=Launch("{MELINA}", {{}}, LaunchTarget.New)',
                   f'="Ouvrir l\'application Melina dans un nouvel onglet (BU " & {BU}.Title & ")"', V, icone=True)
     volet += lien(P, 'Coupe', x + 10, y + h - 44, w - 20, '="Retour à l\'écran précédent"',

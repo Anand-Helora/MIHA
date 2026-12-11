@@ -763,7 +763,7 @@ Screens:
               ="Fiche de la BU"
             X: =1090
             Y: =594
-            Width: =200
+            Width: =110
             Height: =28
             Font: |-
               =Font.'Segoe UI'
@@ -776,6 +776,30 @@ Screens:
             TabIndex: =0
             Tooltip: |-
               ="Fiche de la BU " & gEnvBu.Title
+            Visible: |-
+              =gEnvEtat = "pret" && gEnvSel > 0
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
+      - evc_lblEtageBu:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Locaux de l'étage"
+            X: =1208
+            Y: =594
+            Width: =130
+            Height: =28
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Underline: =true
+            OnSelect: =Navigate(Scr_EnvEtage, ScreenTransition.None)
+            TabIndex: =0
+            Tooltip: |-
+              ="Locaux de l'étage " & gEnvBu.Title
             Visible: |-
               =gEnvEtat = "pret" && gEnvSel > 0
             FocusedBorderThickness: =2

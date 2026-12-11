@@ -970,6 +970,46 @@ Screens:
             TabIndex: =0
             Visible: |-
               =gEnvEtat = "pret" && IsBlank(LookUp(colEnvBU, Id = gEnvSel).Id)
+      - evb_lblEtage:
+          Control: Label@2.5.1
+          Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="Locaux de l'étage"
+            X: =1100
+            Y: =562
+            Width: =216
+            Height: =28
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            TabIndex: =0
+            Underline: =true
+            Visible: |-
+              =gEnvEtat = "pret"
+      - evb_btnEtage:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1094
+            Y: =562
+            Width: =246
+            Height: =28
+            Fill: =gPal.Transparent
+            HoverFill: =gPal.Survol
+            PressedFill: =gPal.Actif
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: =Navigate(Scr_EnvEtage, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="Locaux de l'étage " & LookUp(colEnvBU, Id = gEnvSel).Title & " et points de dépôt"
+            TabIndex: =0
+            Visible: |-
+              =gEnvEtat = "pret"
       - evb_imgMelina:
           Control: Image@2.2.3
           Properties:

@@ -390,3 +390,13 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
 - MIHA : point de dépôt mixte en « Information » neutre (points, coupe, fiche BU, tableau de bord), texte AGW art. 3/4
   reformulé, filtre de la coupe « Avec flux, aucun B2 ». Collés : Scr_EnvPoints, Scr_EnvFicheBU, Scr_EnvCoupe, Scr_EnvTdb.
 - Vérificateur 0/0/0/9/0. Enregistré. Publication tentée, bloquée par une protection de l'atelier : à confirmer par Anand.
+
+## 19 h 55 — page 7 : étage, vue environnement (Scr_EnvEtage, carte blanche d'Anand)
+- Nouvel écran (env_etage.py, préfixe eve, 81 contrôles) : locaux de l'étage lus dans HEL-ISE (StartsWith(Title), lecture seule),
+  croisés avec les points de dépôt de Melina-Flow (Point de dépôt = ID HEL-ISE). Filtres Points de dépôt / Tous les locaux ;
+  détail du local (nom, service, surface, flux déposés avec classe, BU, circuit) ; lien « Ouvrir l'étage dans Locaux » (Scr_Etage).
+- Fiches « Existe = Non » écartées et comptées, sauf si le local est un point de dépôt : alors gardé et signalé
+  (cas réel : CHJ/A/N04/057, utility sale, point de dépôt de Melina, « Existe = Non » dans HEL-ISE).
+- Accès : coupe (volet de la BU, « Locaux de l'étage » à côté de « Fiche de la BU ») et fiche BU.
+- Collés : Scr_EnvEtage, Scr_EnvCoupe, Scr_EnvFicheBU. Vérificateur 0/0/0/9/0. Enregistré. Aperçu : CHJ/A/N00 (68 locaux
+  existants, 133 écartés, point N00/029 avec 3 flux), CHJ/A/N04 (point N04/057 signalé), lien vers Locaux (201 locaux). Non publié.
