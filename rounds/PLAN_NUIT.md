@@ -323,3 +323,8 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
 - Collés dans Studio, vérificateur 0/0/0/9/0, enregistré. Parcours testé en aperçu : tableau de bord → coupe CHJ → A/N00 → fiche BU → flux DASRI.
 - Non publié (décision d'Anand).
 - Reste : légende de la coupe tronquée en fin de ligne, libellés N01b/N02b abrégés dans le bloc N.
+
+## 16 h 45 — Corrections de la coupe et publication (demande d'Anand : « corrige puis publie »)
+- Légende raccourcie (« chiffre = nombre de flux de la BU »), plus de texte coupé.
+- Demi-niveaux N01b / N02b lisibles : police 7 et marges nulles dans les demi-cases.
+- Vérificateur 0/0/0/9/0, enregistré, publié à 16 h 45 (11/12/2026).

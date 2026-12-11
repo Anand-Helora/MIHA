@@ -399,7 +399,7 @@ Screens:
                         Height: =RoundDown(gEnvGeo.R / 2, 0) - 2
                         Font: |-
                           =Font.'Segoe UI'
-                        Size: =9
+                        Size: =If(ThisItem.NbB > 0, 9, 7)
                         Color: |-
                           =If(!(Switch(gEnvFiltre, "b2", ThisItem.B2B, "sansb2", ThisItem.NbB > 0 && !ThisItem.B2B, "sans", ThisItem.NbB = 0, true)) || ThisItem.NbB = 0, gPal.Encre2, ThisItem.B2B, RGBA(26, 18, 6, 1), gPal.Encre)
                         PaddingLeft: =0
@@ -407,6 +407,9 @@ Screens:
                         Align: =Align.Center
                         Wrap: =false
                         Visible: =ThisItem.IdB > 0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        PaddingBottom: =0
                         Fill: |-
                           =If(!(Switch(gEnvFiltre, "b2", ThisItem.B2B, "sansb2", ThisItem.NbB > 0 && !ThisItem.B2B, "sans", ThisItem.NbB = 0, true)), If(gSombre, RGBA(10, 21, 23, 0.72), RGBA(240, 244, 244, 0.72)), ThisItem.B2B, gPal.Chaud, ThisItem.NbB > 0, gPal.Selection, gPal.Transparent)
                         BorderColor: |-
@@ -439,6 +442,9 @@ Screens:
                         Align: =Align.Center
                         Wrap: =false
                         Visible: =ThisItem.Id > 0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        PaddingBottom: =0
                         Fill: |-
                           =If(!(Switch(gEnvFiltre, "b2", ThisItem.B2, "sansb2", ThisItem.Nb > 0 && !ThisItem.B2, "sans", ThisItem.Nb = 0, true)), If(gSombre, RGBA(10, 21, 23, 0.72), RGBA(240, 244, 244, 0.72)), ThisItem.B2, gPal.Chaud, ThisItem.Nb > 0, gPal.Selection, gPal.Transparent)
                         BorderColor: |-
@@ -461,7 +467,7 @@ Screens:
             DisabledFill: =Self.Fill
             FocusedBorderThickness: =2
             Image: |-
-              ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='700' height='20' viewBox='0 0 700 20' font-family='Segoe UI, sans-serif'>" & "<rect x='0.5' y='4.5' width='17' height='11' fill='" & gPal.HxChaud & "'/>" & "<text x='24' y='14' font-size='11' fill='" & gPal.HxEncre2 & "'>flux B2 (AGW 30/06/1994, art. 1, 6°)</text>" & "<rect x='230.5' y='4.5' width='17' height='11' fill='" & gPal.HxSelection & "' stroke='" & gPal.HxAccentTexte & "'/>" & "<text x='254' y='14' font-size='11' fill='" & gPal.HxEncre2 & "'>au moins un flux</text>" & "<text x='370' y='14' font-size='11' fill='" & gPal.HxEncre2 & "'>sans couleur : aucun flux · chiffre = flux de la BU, sinon code de l'étage</text>" & "</svg>")
+              ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='700' height='20' viewBox='0 0 700 20' font-family='Segoe UI, sans-serif'>" & "<rect x='0.5' y='4.5' width='17' height='11' fill='" & gPal.HxChaud & "'/>" & "<text x='24' y='14' font-size='11' fill='" & gPal.HxEncre2 & "'>flux B2 (AGW 30/06/1994, art. 1, 6°)</text>" & "<rect x='230.5' y='4.5' width='17' height='11' fill='" & gPal.HxSelection & "' stroke='" & gPal.HxAccentTexte & "'/>" & "<text x='254' y='14' font-size='11' fill='" & gPal.HxEncre2 & "'>au moins un flux</text>" & "<text x='370' y='14' font-size='10' fill='" & gPal.HxEncre2 & "'>sans couleur : aucun flux · chiffre = nombre de flux de la BU</text>" & "</svg>")
             X: =88
             Y: =652
             Width: =700

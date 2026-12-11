@@ -98,10 +98,12 @@ def coupe():
         sel = f'ThisItem.{idf} = gEnvSel'
         dans = f'Switch(gEnvFiltre, "b2", ThisItem.{b2f}, "sansb2", ThisItem.{nbf} > 0 && !ThisItem.{b2f}, "sans", ThisItem.{nbf} = 0, true)'
         code = 'ThisItem.Code & "b"' if suf == 'B' else 'ThisItem.Code'
-        return {f'{P}_lblCase{suf}': lbl(f'=If(ThisItem.{nbf} > 0, Text(ThisItem.{nbf}), {code})', 3, y, f'{G}.P - 6', h, 9,
+        return {f'{P}_lblCase{suf}': lbl(f'=If(ThisItem.{nbf} > 0, Text(ThisItem.{nbf}), {code})', 3, y, f'{G}.P - 6', h,
+                                        f'If(ThisItem.{nbf} > 0, 9, 7)' if suf == 'B' else 9,
                                         f'=If(!({dans}) || ThisItem.{nbf} = 0, gPal.Encre2, ThisItem.{b2f}, RGBA(26, 18, 6, 1), gPal.Encre)',
                                         f'=If(ThisItem.{nbf} > 0, FontWeight.Semibold, FontWeight.Normal)',
                                         Align='=Align.Center', Wrap='=false', Visible=f'=ThisItem.{idf} > 0',
+                                        PaddingRight='=0', PaddingTop='=0', PaddingBottom='=0',
                                         Fill=f'=If(!({dans}), If(gSombre, RGBA(10, 21, 23, 0.72), RGBA(240, 244, 244, 0.72)), ThisItem.{b2f}, gPal.Chaud, '
                                              f'ThisItem.{nbf} > 0, gPal.Selection, gPal.Transparent)',
                                         BorderColor=f'=If({sel}, gPal.Chaud, ({dans}) && (ThisItem.{nbf} > 0 || gEnvFiltre = "sans"), gPal.AccentTexte, gPal.Transparent)',
@@ -129,7 +131,7 @@ def coupe():
            f'"<text x=\'24\' y=\'14\' font-size=\'11\' fill=\'" & {HX}Encre2 & "\'>flux B2 (AGW 30/06/1994, art. 1, 6°)</text>" & '
            f'"<rect x=\'230.5\' y=\'4.5\' width=\'17\' height=\'11\' fill=\'" & {HX}Selection & "\' stroke=\'" & {HX}AccentTexte & "\'/>" & '
            f'"<text x=\'254\' y=\'14\' font-size=\'11\' fill=\'" & {HX}Encre2 & "\'>au moins un flux</text>" & '
-           f'"<text x=\'370\' y=\'14\' font-size=\'11\' fill=\'" & {HX}Encre2 & "\'>sans couleur : aucun flux · chiffre = flux de la BU, sinon code de l\'étage</text>"')
+           f'"<text x=\'370\' y=\'14\' font-size=\'10\' fill=\'" & {HX}Encre2 & "\'>sans couleur : aucun flux · chiffre = nombre de flux de la BU</text>"')
     return [
         {f'{P}_imgCoupe': img(f'=CoupeSvg(gEnvBlocs, {G}, "", "", gSombre)', X, Y, 986, 460, ImagePosition='=ImagePosition.Fill', DisabledFill='=Self.Fill',
                               AccessibleLabel='="Coupe schématique de " & gEnvSite', DisplayMode='=DisplayMode.Disabled', **vis)},
