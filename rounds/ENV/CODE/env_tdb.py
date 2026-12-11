@@ -193,6 +193,15 @@ def deploiement():
         {f'{P}_imgPoleSites': img(puces_svg(), 128, 2, 480, 40,
                                   AccessibleLabel='="Sites du pôle " & ThisItem.Pole & " : " & Concat(SortByColumns(Filter(colEnvSites, Pole = ThisItem.Pole), "Rang"), '
                                                   'Site & " " & If(Avec > 0, Avec & " BU avec flux sur " & N, N & " BU, non déployé"), " ; ")')},
+        # cases cliquables posées sur les cartes du dessin (même pas de 60 px, même rang) : un clic ouvre la coupe du site
+        B23.gal(f'{P}_galPoleSites', '=SortByColumns(Filter(colEnvSites, Pole = ThisItem.Pole), "Rang")', 128, 4, 480, 36, 60,
+                [{f'{P}_lblSiteClic': lbl('=""', 0, 0, 56, 36, 10, '=gPal.Encre', Fill='=gPal.Transparent', HoverFill='=RGBA(255, 255, 255, 0.10)',
+                                          PressedFill='=RGBA(255, 255, 255, 0.18)', BorderColor='=gPal.Transparent', HoverBorderColor='=gPal.AccentTexte',
+                                          BorderThickness='=1', TabIndex='=0', FocusedBorderColor='=gPal.Focus', FocusedBorderThickness='=2',
+                                          Tooltip='="Ouvrir la coupe de " & ThisItem.Site',
+                                          AccessibleLabel='="Ouvrir la coupe de " & ThisItem.Site & If(ThisItem.Avec > 0, ", " & ThisItem.Avec & " BU avec flux sur " & ThisItem.N, ", non déployé")',
+                                          OnSelect='=Set(gEnvSite, ThisItem.Site); Navigate(Scr_EnvCoupe, ScreenTransition.None)')}],
+                horiz=True, ShowScrollbar='=false', AccessibleLabel='="Sites du pôle " & ThisItem.Pole'),
     ]
     leg = (f'"<rect x=\'0.5\' y=\'4.5\' width=\'17\' height=\'11\' fill=\'" & {HX}Selection & "\' stroke=\'" & {HX}AccentTexte & "\'/>" & '
            f'"<text x=\'24\' y=\'14\' font-size=\'11\' fill=\'" & {HX}Encre2 & "\'>déployé (barre : BU avec un flux)</text>" & '

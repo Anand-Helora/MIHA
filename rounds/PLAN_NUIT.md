@@ -328,3 +328,9 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
 - Légende raccourcie (« chiffre = nombre de flux de la BU »), plus de texte coupé.
 - Demi-niveaux N01b / N02b lisibles : police 7 et marges nulles dans les demi-cases.
 - Vérificateur 0/0/0/9/0, enregistré, publié à 16 h 45 (11/12/2026).
+
+## 16 h 55 — Tableau de bord : un clic sur un site ouvre sa coupe (demande d'Anand)
+- Galerie de cases cliquables posée sur les cartes de sites (même pas de 60 px) : Set(gEnvSite) puis Navigate(Scr_EnvCoupe).
+  Info-bulle et libellé accessible « Ouvrir la coupe de <site> ». Fonctionne aussi pour un site non déployé (coupe sans flux).
+- Collé (le premier collage a échoué sans message, recollé), vérificateur 0/0/0/9/0, enregistré. Essai en aperçu : CHJ et KEN.
+- Non publié.

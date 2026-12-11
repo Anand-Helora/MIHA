@@ -736,6 +736,52 @@ Screens:
                   ImagePosition: =ImagePosition.Fit
                   AccessibleLabel: |-
                     ="Sites du pôle " & ThisItem.Pole & " : " & Concat(SortByColumns(Filter(colEnvSites, Pole = ThisItem.Pole), "Rang"), Site & " " & If(Avec > 0, Avec & " BU avec flux sur " & N, N & " BU, non déployé"), " ; ")
+            - env_galPoleSites:
+                Control: Gallery@2.15.0
+                Variant: Horizontal
+                Properties:
+                  TabIndex: =0
+                  Items: |-
+                    =SortByColumns(Filter(colEnvSites, Pole = ThisItem.Pole), "Rang")
+                  X: =128
+                  Y: =4
+                  Width: =480
+                  Height: =36
+                  TemplateSize: =60
+                  TemplatePadding: =0
+                  ShowScrollbar: =false
+                  Fill: =gPal.Transparent
+                  BorderThickness: =0
+                  AccessibleLabel: |-
+                    ="Sites du pôle " & ThisItem.Pole
+                Children:
+                  - env_lblSiteClic:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          =""
+                        X: =0
+                        Y: =0
+                        Width: =56
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        Color: =gPal.Encre
+                        PaddingLeft: =0
+                        Fill: =gPal.Transparent
+                        HoverFill: =RGBA(255, 255, 255, 0.10)
+                        PressedFill: =RGBA(255, 255, 255, 0.18)
+                        BorderColor: =gPal.Transparent
+                        HoverBorderColor: =gPal.AccentTexte
+                        BorderThickness: =1
+                        TabIndex: =0
+                        FocusedBorderColor: =gPal.Focus
+                        FocusedBorderThickness: =2
+                        Tooltip: |-
+                          ="Ouvrir la coupe de " & ThisItem.Site
+                        OnSelect: |-
+                          =Set(gEnvSite, ThisItem.Site); Navigate(Scr_EnvCoupe, ScreenTransition.None)
       - env_imgLegende:
           Control: Image@2.2.3
           Properties:
