@@ -227,3 +227,12 @@ Retour arrière : supprimer les 13 colonnes MIHA_* de la liste BU (aucune autre 
 - Non essayé en réel : la création d'une ligne d'influence (branche « nouvelle famille »), faute de famille manquante sur les
   locaux de test ; la même forme d'écriture groupée (Patch(liste, ForAll(... Defaults(...)), ...)) a été vérifiée en réel ce
   jour sur l'Index (ID 6052, 6053) et sur le Journal.
+
+## 11/12/2026 15 h 13 — Melina-Type : colonne « Classe réglementaire » (accord d'Anand, 15 h 12 : « tu peux modifier la liste »)
+- Avant : Melina-Type sans colonne de classe (12 éléments, ID 1 à 13 sauf 3, modifiés le 05/12).
+- Fait : colonne Choix créée, nom interne ClasseReg, titre « Classe réglementaire », choix A / B1 / B2 / Hors AGW 1994,
+  non obligatoire, sans valeur par défaut, non ajoutée aux affichages (Options 8 = AddToNoContentType).
+- Renseigné seulement ce que dit le texte : ID 7 (DASRI) et ID 8 (cytotoxiques et cytostatiques) = B2 (AGW 30/06/1994,
+  art. 1, 6°), 14:13:01Z. Les 10 autres types restent vides (« non classé », table à valider par Anand).
+- Retour arrière : supprimer la colonne ClasseReg de Melina-Type (aucune autre donnée touchée).
+- Non fait : « type de BU » sur « Helora - Business Units » (liste commune, 402 lignes, une BU = un étage) : en attente.

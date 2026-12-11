@@ -22,7 +22,9 @@ from miha import C, lbl, img, rect, bouton, statut  # noqa: E402
 import t23_b as B23  # noqa: E402   (helpers _prop, _insere_apres, gal, T20)
 
 ECRAN, P = 'Scr_EnvTdb', 'env'
-B2 = '["B2", "CYT"]'            # codes Melina dont la classe B2 est écrite dans l'AGW du 30/06/1994, art. 1, 6°
+# classe B2 : colonne « Classe réglementaire » de Melina-Type (ajoutée le 11/12/2026 ; DASRI et cytotoxiques = B2, AGW 30/06/1994, art. 1, 6°)
+MELINA = ('https://apps.powerapps.com/play/e/default-c05b1ea9-1362-43c8-b571-dd0326f7914a/a/074167e9-f619-486e-a9ff-d823e29c4aa4'
+          '?tenantId=c05b1ea9-1362-43c8-b571-dd0326f7914a')
 ENV = 'gNav.Metier = "environnement"'
 PRET = 'gEnvEtat = "pret"'
 HX = 'gPal.Hx'
@@ -35,6 +37,7 @@ def svg(w, h, corps):
 
 
 ICO = {
+    'lien': 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
     'site': 'M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
     'bu': 'M4 21h16M6 21V4h12v17M9 8h2M13 8h2M9 12h2M13 12h2M9 16h2M13 16h2',
     'flux': 'M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4',
@@ -66,7 +69,7 @@ BU0 = 'ForAll(colEnvBUSrc As b, {Id: b.ID, Title: Trim(b.Title), Pole: Trim(b.P�
 FLUX = ('ForAll(Filter(colEnvFluxSrc, Actif) As f, With({bu: LookUp(colEnvBU As b, b.Id = f.\'BU d\'\'origine\'.Id), '
         'ty: LookUp(colEnvType As t, t.ID = f.\'Type de déchet\'.Id)}, {BuId: f.\'BU d\'\'origine\'.Id, BU: Coalesce(bu.Title, f.\'BU d\'\'origine\'.Value), '
         'Site: Coalesce(bu.Site, First(Split(f.\'BU d\'\'origine\'.Value, "/")).Value), TypeId: f.\'Type de déchet\'.Id, TypeNom: Coalesce(ty.Title, f.\'Type de déchet\'.Value), '
-        'Code: ty.\'Code du déchet\', PointId: f.\'Point de dépôt\'.Id, Point: f.\'Point de dépôt\'.Value, '
+        'Code: ty.\'Code du déchet\', Classe: ty.\'Classe réglementaire\'.Value, PointId: f.\'Point de dépôt\'.Id, Point: f.\'Point de dépôt\'.Value, '
         'CircuitType: LookUp(colEnvRout As r, r.ID = f.\'Circuit logistique\'.Id).\'Type de déchet\'.Value}))')
 SITES0 = ('ForAll(GroupBy(colEnvBU, Pole, Site, Lignes) As g, {Pole: g.Pole, Site: g.Site, N: CountRows(g.Lignes), '
           'Avec: CountRows(Filter(g.Lignes As l, l.Id in colEnvFlux.BuId))})')
@@ -77,7 +80,7 @@ SITES = ('With({tri: SortByColumns(colEnvSites0, "Pole", SortOrder.Ascending, "N
 POLES = ('SortByColumns(ForAll(GroupBy(colEnvSites, Pole, S) As p, {Pole: p.Pole, NbSites: CountRows(p.S), NbBU: Sum(p.S, N), '
          'Avec: Sum(p.S, Avec), Dep: CountRows(Filter(p.S, Avec > 0))}), "Pole")')
 ATT = 'Filter(colEnvProp, PropStatus.Value = "En attente")'
-CHIFFRES = ('Set(gEnv, With({att: ' + ATT + ', dep: Filter(colEnvSites, Avec > 0), b2: Filter(colEnvFlux, Code in ' + B2 + '), '
+CHIFFRES = ('Set(gEnv, With({att: ' + ATT + ', dep: Filter(colEnvSites, Avec > 0), b2: Filter(colEnvFlux, Classe = "B2"), '
             'rout: Filter(colEnvRout, Actif)}, '
             '{NbSites: CountRows(colEnvSites), SitesDep: CountRows(dep), SitesDepNoms: Concat(dep, Site, ", "), '
             'BuDep: Sum(dep, N), BuAvec: Sum(dep, Avec), NbAff: CountRows(colEnvFlux), '
@@ -88,7 +91,7 @@ CHIFFRES = ('Set(gEnv, With({att: ' + ATT + ', dep: Filter(colEnvSites, Avec > 0
             'AttMax: First(SortByColumns(att, "CapturedOn", SortOrder.Descending)).CapturedOn, '
             'BuB2: Concat(Distinct(b2, BU), Value, ", "), NbBuB2: CountRows(Distinct(b2, BU)), '
             'AffB2Autre: CountRows(Filter(b2, !IsBlank(CircuitType) && CircuitType <> TypeNom)), '
-            'PtsMixtes: CountRows(Filter(Distinct(b2, PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && !(f.Code in ' + B2 + '))))), '
+            'PtsMixtes: CountRows(Filter(Distinct(b2, PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && f.Classe <> "B2")))), '
             'AffAutreType: CountRows(Filter(colEnvFlux, !IsBlank(CircuitType) && CircuitType <> TypeNom)), '
             'NbCirc: CountRows(rout), CircCode: First(rout).\'Code du circuit\', CircRev: First(rout).\'Numéro de révision\', '
             'CircStatut: First(rout).\'Statut du circuit\'.Value, CircType: First(rout).\'Type de déchet\'.Value, '
@@ -116,7 +119,7 @@ def bandeau():
         {f'{P}_rectBandeau': rect(56, 56, 1310, 30, '=If(gSombre, RGBA(42, 34, 22, 1), RGBA(253, 241, 226, 1))', BorderColor='=gPal.Chaud',
                                   BorderThickness='=1', **v)},
         {f'{P}_imgBandeau': img(ico('alerte', f'{HX}Chaud'), 72, 63, 16, 16, **v)},
-        {f'{P}_lblBandeau': txt('="Données Melina d\'exemple ou à confirmer · " & gEnv.SitesDep & If(gEnv.SitesDep > 1, " sites renseignés", " site renseigné") & '
+        {f'{P}_lblBandeau': txt('="Données Melina de test (fictives) · " & gEnv.SitesDep & If(gEnv.SitesDep > 1, " sites renseignés", " site renseigné") & '
                                 '" sur " & gEnv.NbSites & " · lecture seule, lu le " & Text(gEnv.Le, "dd/mm/yyyy hh:mm") & If(gEnv.Tronque, " · attention : une liste atteint la limite de lecture, chiffres peut-être incomplets", "")', 96, 56, 1240, 30, 10, '=gPal.Encre',
                                 Wrap='=false', **v)},
     ]
@@ -127,6 +130,10 @@ def tete():
         {f'{P}_lblTitre': lbl('="Environnement · tableau de bord du groupe"', 72, 92, 760, 34, 18, '=gPal.Encre', '=FontWeight.Semibold',
                               Role='=TextRole.Heading1', Wrap='=false')},
         {f'{P}_lblSous': txt('="Regard en lecture seule sur les circuits de déchets de Melina."', 72, 124, 760, 20, 10, '=gPal.Encre2')},
+        {f'{P}_imgMelina': img(ico('lien', f'{HX}AccentTexte', 16), 1192, 102, 16, 16, Visible=f'={PRET}')},
+        {f'{P}_lblMelina': txt('="Ouvrir Melina"', 1214, 96, 150, 28, 11, '=gPal.AccentTexte', Underline='=true', Visible=f'={PRET}')},
+        {f'{P}_btnMelina': bouton(1186, 96, 180, 28, f'=Launch("{MELINA}", {{}}, LaunchTarget.New)', '="Ouvrir l\'application Melina dans un nouvel onglet"',
+                                  Visible=f'={PRET}')},
     ]
 
 
@@ -253,8 +260,8 @@ def circuits():
 
 def pied():
     return [{f'{P}_lblPied': txt('="Sources : Melina-Flow, Melina-Type, Melina-Routing, Melina-Propositions, Helora - Business Units. '
-                                 'MIHA n\'écrit rien dans Melina. Aucun nom de personne n\'est affiché. Classe B2 : seulement les types que '
-                                 'l\'AGW du 30/06/1994 range en B2 (DASRI, cytotoxiques)."', 72, 690, 1278, 36, 9, '=gPal.Encre2',
+                                 'MIHA n\'écrit rien dans Melina. Aucun nom de personne n\'est affiché. Classe B2 : colonne « Classe réglementaire » de Melina-Type, '
+                                 'renseignée seulement pour les types que l\'AGW du 30/06/1994 range en B2 (DASRI, cytotoxiques)."', 72, 690, 1278, 36, 9, '=gPal.Encre2',
                                  VerticalAlign='=VerticalAlign.Top', Visible=f'={PRET}')}]
 
 

@@ -297,3 +297,11 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
 - Enregistré. **Non publié** (attend la décision d'Anand).
 - Reporté aux pages 2 et 3 : boutons « Ouvrir dans Melina » (lien de l'appli Melina inconnu), liens vers la coupe et les fiches.
 - En attente de confirmation : colonnes « type de BU » et « classe réglementaire » ; bandeau « données d'exemple ou à confirmer ».
+
+## 11/12/2026 15 h 20 — Environnement page 1 : suite des réponses d'Anand (15 h 12)
+- Données Melina confirmées fictives (tests) : bandeau « Données Melina de test (fictives) ».
+- Lien « Ouvrir Melina » en haut à droite (Launch, nouvel onglet, lien d'appli donné par Anand).
+- Melina-Type : colonne « Classe réglementaire » (ClasseReg) créée ; DASRI et cytotoxiques = B2 ; journal T12. Le compte B2 de
+  l'écran lit maintenant cette colonne (plus de codes en dur) : toujours 3 BU, 3 affectations, 3 points.
+- Studio : source Melina-Type actualisée, écran remplacé, vérificateur 0/0/0/9/0, enregistré. **Non publié.**
+- Reste : « type de BU » sur Helora - Business Units (liste commune) en attente ; noms de pôles ; pages 2 et 3.
