@@ -130,53 +130,80 @@ TYPES_UTIL = {t for t, _ in AFF}; assert len(TYPES_UTIL) == 11 and 'CHI' not in 
 SANS = 119 - NB_ET  # 111
 
 # ------------------------------------------------------------------ 1. tableau de bord groupe
-def tuile(x, y, w, gros, titre, detail, aria):
-    return (f'<div role="group" aria-label="{aria}" style="position: absolute; left: {x}px; top: {y}px; width: {w}px; height: 104px; background: {PAN}; border: 1px solid {BORD}; box-sizing: border-box; padding: 12px 14px">'
-            f'<div style="font-size: 26px; line-height: 32px; font-weight: 600">{gros}</div>'
+ICO = {
+ 'site': '<path d="M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle>',
+ 'etages': '<path d="M4 21h16M6 21V4h12v17M9 8h2M13 8h2M9 12h2M13 12h2M9 16h2M13 16h2"></path>',
+ 'flux': '<path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4"></path>',
+ 'prop': '<path d="M4 13l3-8h10l3 8v6H4zM4 13h5l1 2h4l1-2h5"></path>',
+ 'b2': '<path d="M18 2l4 4M17 7l3-3M14 4l6 6M15 9l-8 8-4 1 1-4 8-8M10 12l2 2"></path>',
+ 'point': '<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"></path>',
+ 'qualite': '<path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3M20 6v5M15 18l2 2 4-4"></path>',
+ 'balance': '<path d="M12 4v16M8 20h8M5 8h14M5 8l-3 6h6zM19 8l-3 6h6z"></path>',
+ 'circuit': '<path d="M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 15V9a3 3 0 0 1 3-3h7M18 9v6a3 3 0 0 1-3 3H8"></path>',
+}
+def ico(nom, coul=ACC, t=20):
+    return f'<svg aria-hidden="true" width="{t}" height="{t}" viewBox="0 0 24 24" fill="none" stroke="{coul}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{ICO[nom]}</svg>'
+def pastille(nom, coul=ACC, fond='#12393B'):
+    return f'<span style="width: 40px; height: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: {fond}">{ico(nom, coul, 22)}</span>'
+
+def tuile(x, y, w, nom, gros, titre, detail, aria):
+    return (f'<div role="group" aria-label="{aria}" style="position: absolute; left: {x}px; top: {y}px; width: {w}px; height: 104px; background: {PAN}; border: 1px solid {BORD}; box-sizing: border-box; padding: 12px 14px; display: flex; gap: 12px">'
+            f'{pastille(nom)}<div style="min-width: 0">'
+            f'<div style="font-size: 26px; line-height: 30px; font-weight: 600">{gros}</div>'
             f'<div style="font-size: 13px; line-height: 18px; margin-top: 2px">{titre}</div>'
-            f'<div style="font-size: 12px; line-height: 16px; color: {SEC}; margin-top: 2px">{detail}</div></div>')
+            f'<div style="font-size: 12px; line-height: 16px; color: {SEC}; margin-top: 2px">{detail}</div></div></div>')
 
 tw, tx0, ty = 310, 72, 152
 tuiles = ''.join([
-    tuile(tx0, ty, tw, '1 <span style="font-size: 15px; font-weight: 400">site sur 24</span>', 'renseigné dans Melina', 'CHJ ; les 23 autres : non déployés', 'Sites renseignés'),
-    tuile(tx0 + (tw + 12), ty, tw, f'{NB_ET} <span style="font-size: 15px; font-weight: 400">étages sur 119</span>', 'avec au moins un flux au CHJ', f'{SANS} étages du CHJ sans flux renseigné', 'Étages avec un flux'),
-    tuile(tx0 + 2 * (tw + 12), ty, tw, f'{NB_AFF} <span style="font-size: 15px; font-weight: 400">affectations</span>', f'{len(TYPES_UTIL)} types sur 12, {len(POINTS)} points de dépôt', 'Type absent : produits chimiques de labo', 'Affectations'),
-    tuile(tx0 + 3 * (tw + 12), ty, tw, '12 <span style="font-size: 15px; font-weight: 400">en attente</span>', 'propositions du terrain, sur 29', 'saisies du 3 au 5/12, il y a 6 à 8 jours', 'Propositions'),
+    tuile(tx0, ty, tw, 'site', '1 <span style="font-size: 15px; font-weight: 400">site sur 24</span>', 'renseigné dans Melina', 'CHJ ; les 23 autres : non déployés', 'Sites renseignés'),
+    tuile(tx0 + (tw + 12), ty, tw, 'etages', f'{NB_ET} <span style="font-size: 15px; font-weight: 400">étages sur 119</span>', 'avec au moins un flux au CHJ', f'{SANS} étages du CHJ sans flux', 'Étages avec un flux'),
+    tuile(tx0 + 2 * (tw + 12), ty, tw, 'flux', f'{NB_AFF} <span style="font-size: 15px; font-weight: 400">affectations</span>', f'{len(TYPES_UTIL)} types sur 12, {len(POINTS)} points de dépôt', 'absent : chimiques de labo', 'Affectations'),
+    tuile(tx0 + 3 * (tw + 12), ty, tw, 'prop', '12 <span style="font-size: 15px; font-weight: 400">en attente</span>', 'propositions du terrain, sur 29', 'saisies du 3 au 5/12 (6 à 8 jours)', 'Propositions'),
 ])
 
-def ligne_pole(pole, sites, y):
-    chips = ''
-    for code, n in sites:
-        if code == 'CHJ':
-            chips += (f'<a href="Coupe.dc.html" title="Ouvrir la coupe du CHJ" style="display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border: 1px solid {ACC}; color: {TXT}; text-decoration: none; font-size: 12px">'
-                      f'<b style="font-weight: 600">CHJ</b><span>{NB_ET}/{n} étages</span></a>')
-        else:
-            chips += (f'<span title="Non déployé dans Melina" style="display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 7px; background: {HACH}; border: 1px dashed #3E5659; color: {GRIS}; font-size: 12px">'
-                      f'{code}<span style="font-size: 11px">{n}</span></span>')
-    return (f'<div style="position: absolute; left: 16px; top: {y}px; width: 624px; display: flex; align-items: center; gap: 10px">'
-            f'<span style="width: 44px; flex-shrink: 0; color: {SEC}; font-weight: 600">{pole}</span>'
-            f'<div style="display: flex; flex-wrap: wrap; gap: 6px">{chips}</div></div>')
+def carte_site(code, n):
+    if code == 'CHJ':
+        pct = round(100 * NB_ET / n, 1)
+        return (f'<a href="Coupe.dc.html" title="CHJ : {NB_ET} étages sur {n} avec un flux. Ouvrir la coupe" style="width: 56px; height: 36px; box-sizing: border-box; padding: 3px 5px 0; border: 1px solid {ACC}; background: #12393B; color: {TXT}; text-decoration: none; display: flex; flex-direction: column; position: relative">'
+                f'<b style="font-size: 12px; line-height: 14px; font-weight: 600">CHJ</b><span style="font-size: 11px; line-height: 13px">{NB_ET}/{n}</span>'
+                f'<span style="position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #26393C"><span style="display: block; width: {pct}%; height: 4px; background: {ACC}"></span></span></a>')
+    return (f'<span title="{code} : {n} étages, non déployé dans Melina" style="width: 56px; height: 36px; box-sizing: border-box; padding: 3px 5px 0; border: 1px dashed #3E5659; background: {HACH}; color: {GRIS}; display: flex; flex-direction: column">'
+            f'<span style="font-size: 12px; line-height: 14px; font-weight: 600">{code}</span><span style="font-size: 11px; line-height: 13px">{n} ét.</span></span>')
 
-dep = ''.join(ligne_pole(p, s, 46 + i * 44) for i, (p, s) in enumerate(POLES))
-dep += (f'<p style="position: absolute; left: 16px; bottom: 12px; margin: 0; font-size: 12px; color: {SEC}">Hachuré : site non déployé dans Melina (aucune affectation). '
-        'Le chiffre est le nombre d\'étages du site. Aucun pourcentage de groupe tant qu\'un seul site est renseigné.</p>')
+def ligne_pole(pole, sites, y):
+    tot = sum(n for _, n in sites)
+    dep_ = sum(1 for c, _ in sites if c == 'CHJ')
+    return (f'<div style="position: absolute; left: 16px; top: {y}px; width: 620px; display: flex; align-items: center; gap: 10px">'
+            f'<div style="width: 112px; flex-shrink: 0; display: flex; flex-direction: column">'
+            f'<b style="font-size: 13px; font-weight: 600">{pole}</b>'
+            f'<span style="font-size: 11px; color: {SEC}">{len(sites)} sites · {tot} étages</span>'
+            f'<span style="font-size: 11px; color: {ACC if dep_ else GRIS}">{dep_} déployé{"" if dep_ < 2 else "s"}</span></div>'
+            f'<div style="display: flex; flex-wrap: wrap; gap: 6px">{"".join(carte_site(c, n) for c, n in sites)}</div></div>')
+
+dep = ''.join(ligne_pole(p, s, 42 + i * 46) for i, (p, s) in enumerate(POLES))
+dep += (f'<div style="position: absolute; left: 16px; bottom: 10px; display: flex; align-items: center; gap: 16px; font-size: 12px; color: {SEC}">'
+        f'<span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 12px; border: 1px solid {ACC}; background: #12393B"></span>déployé (barre : étages avec un flux)</span>'
+        f'<span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 12px; border: 1px dashed #3E5659; background: {HACH}"></span>non déployé</span>'
+        f'<span>« ét. » = étages ; aucun pourcentage de groupe</span></div>')
 sec_dep = section(72, 268, 652, 314, 'Déploiement par pôle et par site', dep)
 
-def item(sig, txt, det):
-    return (f'<li style="display: flex; flex-direction: column; gap: 3px; padding: 8px 0; border-top: 1px solid {BORD}">'
+def item(sig, nom, coul, txt, det):
+    return (f'<li style="display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid {BORD}">'
+            f'<span style="width: 28px; flex-shrink: 0; padding-top: 1px">{ico(nom, coul, 22)}</span>'
+            f'<div style="display: flex; flex-direction: column; gap: 3px">'
             f'<div style="display: flex; align-items: center; gap: 8px">{sig}<span style="font-size: 13px">{txt}</span></div>'
-            f'<span style="font-size: 12px; line-height: 16px; color: {SEC}">{det}</span></li>')
+            f'<span style="font-size: 12px; line-height: 16px; color: {SEC}">{det}</span></div></li>')
 
 surv = '<ul style="list-style: none; margin: 0; padding: 0">' + ''.join([
-    item(statut(f'{len(ET_B2)} étages', 'b2'), 'avec un flux B2 (infectieux, cytotoxiques)', 'A/N00, A/N03, A/N05 · classe B2 : AGW 30/06/1994, art. 1, 6°'),
-    item(statut(f'{len(AFF_B2)} affectations', 'verif'), 'B2 rattachées au circuit PMC', 'À vérifier dans Melina · le contrôle du 04/12 ne vaut que pour le PMC'),
-    item(statut(f'{len(PT_PARTAGES)} points', 'verif'), 'reçoivent du B2 et d\'autres flux', 'À examiner · AGW art. 3 et 4, interprétation à valider'),
-    item(statut('à confirmer', 'gris'), 'affectations sur un circuit d\'un autre type', 'Qualité des données · calcul quand la colonne type du circuit sera lue'),
-    item(statut('non calculable', 'gris'), 'couverture attendue, poids, coûts, permis', 'Pas de type d\'étage ni de données d\'enlèvement'),
+    item(statut(f'{len(ET_B2)} étages', 'b2'), 'b2', ORA, 'avec un flux B2 (infectieux, cytotoxiques)', 'A/N00, A/N03, A/N05 · classe B2 : AGW 30/06/1994, art. 1, 6°'),
+    item(statut(f'{len(AFF_B2)} affectations', 'verif'), 'circuit', ORA, 'B2 rattachées au circuit PMC', 'À vérifier dans Melina · le contrôle du 04/12 ne vaut que pour le PMC'),
+    item(statut(f'{len(PT_PARTAGES)} points', 'verif'), 'point', ORA, 'reçoivent du B2 et d\'autres flux', 'À examiner · AGW art. 3 et 4, interprétation à valider'),
+    item(statut('12 sur 16', 'verif'), 'qualite', ORA, 'affectations sur un circuit d\'un autre type', 'Qualité des données · circuit de type PMC (lu le 11/12)'),
+    item(statut('non calculable', 'gris'), 'balance', GRIS, 'couverture attendue, poids, coûts, permis', 'Pas de type d\'étage ni de données d\'enlèvement'),
 ]) + '</ul>'
 sec_surv = section(736, 268, 614, 400, 'À surveiller', surv)
 
-circ = (f'<div style="display: flex; align-items: center; gap: 12px; font-size: 13px"><b style="font-weight: 600">1 circuit publié</b><span>CIR-CHJ-PMC-001, révision 1</span>'
+circ = (f'<div style="display: flex; align-items: center; gap: 12px; font-size: 13px">{ico("circuit")}<b style="font-weight: 600">1 circuit publié</b><span>CIR-CHJ-PMC-001, révision 1</span>'
         f'{statut("contrôlé conforme le 04/12/2026", "ok")}</div>'
         f'<div style="margin-top: 4px; font-size: 12px; color: {SEC}">valide depuis le 03/12/2026 · départ CHJ/A/N02/004 · enlèvement CHJ/PKG/S-2/011 · 1 étape</div>')
 sec_circ = section(72, 594, 652, 86, 'Circuits', circ)
@@ -238,7 +265,7 @@ filtres = (f'<div role="toolbar" aria-label="Filtres" style="position: absolute;
 
 aside = (f'<aside aria-label="Étage sélectionné" style="position: absolute; left: 1074px; top: 108px; width: 276px; height: 570px; background: {PAN}; border: 1px solid {BORD}; box-sizing: border-box; padding: 16px">'
          f'<h2 style="margin: 0; font-size: 17px; font-weight: 600">CHJ/A/N03</h2>'
-         f'<p style="margin: 4px 0 12px; font-size: 12px; color: {SEC}">4 affectations · point de dépôt A/N03/063</p>'
+         f'<p style="margin: 4px 0 12px; font-size: 12px; color: {SEC}">4 affectations · point de dépôt A/N03/063 · 1 proposition en attente</p>'
          + ''.join(f'<div style="display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid {BORD}">{puce(t)}<span style="font-size: 12px">{TYPES[t]}</span></div>' for t, _ in ETAGES[3][2])
          + f'<div style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px">'
          f'<div>{statut("à examiner", "verif")} <span style="font-size: 12px">point qui reçoit du B2 et 3 autres flux</span></div>'
@@ -284,8 +311,8 @@ sec_pt = section(72, 426, 492, 252, 'Point de dépôt', pt_corps)
 ctrl_corps = (f'<div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px">'
               f'<div>{statut("conforme le 04/12/2026", "ok")} contrôle du circuit PMC (CIR-CHJ-PMC-001)</div>'
               f'<div>{statut("non applicable", "gris")} ce contrôle ne vaut pas pour les cytotoxiques (B2)</div>'
-              f'<div style="margin-top: 6px; font-size: 12px; line-height: 17px; color: {SEC}">Propositions du terrain pour cet étage : détail par étage relevé au codage '
-              f'(groupe : 12 en attente sur 29). Aucun nom de personne affiché.</div></div>')
+              f'<div>{statut("1 en attente", "verif")} proposition du terrain pour cet étage (groupe : 12 sur 29)</div>'
+              f'<div style="margin-top: 6px; font-size: 12px; line-height: 17px; color: {SEC}">Aucun nom de personne affiché ; le détail s\'ouvre dans Melina.</div></div>')
 sec_ctrl = section(576, 426, 496, 252, 'Contrôles et propositions', ctrl_corps)
 
 fbu_aside = (f'<aside aria-label="Étage" style="position: absolute; left: 1084px; top: 152px; width: 266px; height: 526px; background: {PAN}; border: 1px solid {BORD}; box-sizing: border-box; padding: 16px">'

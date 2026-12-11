@@ -33,3 +33,12 @@ Refusées 6 ; Annulées 3.
 ## Melina-History (19 événements) — opérations OP-2026120x (mise en place de l'exemple PMC CHJ, contrôles).
 
 ## Rien sur : poids, enlèvements, coûts, collecteurs, permis, type de BU.
+
+## Relevé complémentaire (11/12/2026 ~13 h 55)
+- Melina-Routing a une colonne « Type de déchet » : le seul circuit est de type PMC → 12 affectations sur 16 ont un type
+  différent de leur circuit (contrôle Q1 calculable).
+- Les 16 affectations ont toutes BU, type, point de dépôt et circuit renseignés ; 9 points de dépôt distincts (ID HEL-ISE
+  4385, 640, 199, 442, 433, 833, 1027, 1195, 1397).
+- Dernière modification : Flow, Type, Routing, Routing-Step, History le 09/12/2026 22 h 30 ; Propositions le 11/12/2026
+  12 h 36 (comptes inchangés : 12 en attente, 8 acceptées, 6 refusées, 3 annulées).
+- En attente par étage : A/N02 6, A/N05 2, A/N06 2, A/N00 1, A/N03 1.
