@@ -902,12 +902,10 @@ Screens:
       - env_lblSB2L:
           Control: Label@2.5.1
           Properties:
-            DisplayMode: =DisplayMode.Disabled
-            DisabledColor: =Self.Color
-            DisabledFill: =Self.Fill
             FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
             Text: |-
-              ="avec un flux B2 (infectieux, cytotoxiques)"
+              ="avec un flux B2 (infectieux, cytotoxiques)" & "  ›"
             X: =914
             Y: =316
             Width: =420
@@ -915,12 +913,17 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =10
-            Color: =gPal.Encre
+            Color: =gPal.AccentTexte
             PaddingLeft: =0
-            TabIndex: =0
             Wrap: =false
+            Underline: =true
+            HoverFill: =gPal.Survol
+            PressedFill: =gPal.Actif
+            TabIndex: =0
             Visible: |-
               =gEnvEtat = "pret"
+            OnSelect: |-
+              =Set(gEnvSite, First(Filter(colEnvFlux, Classe = "B2")).Site); Set(gEnvFiltre, "b2"); Navigate(Scr_EnvCoupe, ScreenTransition.None)
       - env_lblSB2D:
           Control: Label@2.5.1
           Properties:
@@ -1006,12 +1009,10 @@ Screens:
       - env_lblSCircL:
           Control: Label@2.5.1
           Properties:
-            DisplayMode: =DisplayMode.Disabled
-            DisabledColor: =Self.Color
-            DisabledFill: =Self.Fill
             FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
             Text: |-
-              ="B2 rattachées à un circuit d'un autre type"
+              ="B2 rattachées à un circuit d'un autre type" & "  ›"
             X: =914
             Y: =382
             Width: =420
@@ -1019,12 +1020,17 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =10
-            Color: =gPal.Encre
+            Color: =gPal.AccentTexte
             PaddingLeft: =0
-            TabIndex: =0
             Wrap: =false
+            Underline: =true
+            HoverFill: =gPal.Survol
+            PressedFill: =gPal.Actif
+            TabIndex: =0
             Visible: |-
               =gEnvEtat = "pret"
+            OnSelect: |-
+              =Set(gEnvQual, "autre"); Navigate(Scr_EnvQualite, ScreenTransition.None)
       - env_lblSCircD:
           Control: Label@2.5.1
           Properties:
@@ -1110,12 +1116,10 @@ Screens:
       - env_lblSPtsL:
           Control: Label@2.5.1
           Properties:
-            DisplayMode: =DisplayMode.Disabled
-            DisabledColor: =Self.Color
-            DisabledFill: =Self.Fill
             FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
             Text: |-
-              ="reçoivent du B2 et d'autres flux"
+              ="reçoivent du B2 et d'autres flux" & "  ›"
             X: =914
             Y: =448
             Width: =420
@@ -1123,12 +1127,17 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =10
-            Color: =gPal.Encre
+            Color: =gPal.AccentTexte
             PaddingLeft: =0
-            TabIndex: =0
             Wrap: =false
+            Underline: =true
+            HoverFill: =gPal.Survol
+            PressedFill: =gPal.Actif
+            TabIndex: =0
             Visible: |-
               =gEnvEtat = "pret"
+            OnSelect: |-
+              =Set(gEnvPtFiltre, "mixte"); Set(gEnvPoint, Blank()); Navigate(Scr_EnvPoints, ScreenTransition.None)
       - env_lblSPtsD:
           Control: Label@2.5.1
           Properties:
@@ -1214,12 +1223,10 @@ Screens:
       - env_lblSQualL:
           Control: Label@2.5.1
           Properties:
-            DisplayMode: =DisplayMode.Disabled
-            DisabledColor: =Self.Color
-            DisabledFill: =Self.Fill
             FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
             Text: |-
-              ="affectations sur un circuit d'un autre type"
+              ="affectations sur un circuit d'un autre type" & "  ›"
             X: =914
             Y: =514
             Width: =420
@@ -1227,12 +1234,17 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =10
-            Color: =gPal.Encre
+            Color: =gPal.AccentTexte
             PaddingLeft: =0
-            TabIndex: =0
             Wrap: =false
+            Underline: =true
+            HoverFill: =gPal.Survol
+            PressedFill: =gPal.Actif
+            TabIndex: =0
             Visible: |-
               =gEnvEtat = "pret"
+            OnSelect: |-
+              =Set(gEnvQual, Blank()); Navigate(Scr_EnvQualite, ScreenTransition.None)
       - env_lblSQualD:
           Control: Label@2.5.1
           Properties:
@@ -1253,48 +1265,6 @@ Screens:
             PaddingLeft: =0
             TabIndex: =0
             Wrap: =false
-            Visible: |-
-              =gEnvEtat = "pret"
-      - env_lblSQualLien:
-          Control: Label@2.5.1
-          Properties:
-            DisplayMode: =DisplayMode.Disabled
-            DisabledColor: =Self.Color
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            Text: |-
-              ="Voir le détail"
-            X: =1224
-            Y: =514
-            Width: =110
-            Height: =22
-            Font: |-
-              =Font.'Segoe UI'
-            Size: =10
-            Color: =gPal.AccentTexte
-            PaddingLeft: =0
-            TabIndex: =0
-            Underline: =true
-            Align: =Align.Right
-            Visible: |-
-              =gEnvEtat = "pret"
-      - env_btnSQual:
-          Control: Rectangle@2.3.0
-          Properties:
-            X: =748
-            Y: =508
-            Width: =590
-            Height: =52
-            Fill: =gPal.Transparent
-            HoverFill: =gPal.Survol
-            PressedFill: =gPal.Actif
-            FocusedBorderColor: =gPal.Focus
-            FocusedBorderThickness: =2
-            OnSelect: |-
-              =Set(gEnvQual, Blank()); Navigate(Scr_EnvQualite, ScreenTransition.None)
-            AccessibleLabel: |-
-              ="Qualité des données : détail des écarts relevés dans Melina"
-            TabIndex: =0
             Visible: |-
               =gEnvEtat = "pret"
       - env_rectSNC:

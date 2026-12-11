@@ -345,3 +345,13 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
 
 ## 17 h 26 — Publication (demande d'Anand : « publie »)
 - Publié à 17 h 26 (11/12/2026) : clic site → coupe, page 4 Qualité des données. Vérificateur 0/0/0/9/0.
+
+## 17 h 55 — Page 5 : Points de dépôt (Scr_EnvPoints)
+- Nouveau fichier rounds/ENV/CODE/env_points.py (chargé par t25_assemble.py). Lecture seule. Un point = la valeur « Point de dépôt »
+  de Melina-Flow (pas de liste des points dans Melina). 9 points au CHJ, dont 3 avec B2, tous les 3 « B2 et autres flux ».
+- Filtres Tous / Avec B2 / B2 et autres flux ; liste à gauche, détail du point à droite (flux, classe, BU cliquable, circuit),
+  rappel AGW art. 3 et 4 « interprétation à valider » pour un point mixte (décision ENV n° 7). MIHA ne juge pas le point.
+- Tableau de bord : les 4 lignes « À surveiller » sont des liens (B2 → coupe filtrée B2 ; B2 sur autre circuit → qualité ;
+  points mixtes → points de dépôt ; qualité → qualité). La ligne elle-même est le lien : un premier essai avec des boutons
+  en plus avait fait passer Scr_EnvTdb au-dessus du seuil « trop de contrôles » (performances 10) ; corrigé, 113 contrôles.
+- Vérificateur 0/0/0/9/0, enregistré, essayé en aperçu. Non publié.

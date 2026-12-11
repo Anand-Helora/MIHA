@@ -120,6 +120,11 @@ def assemble(racine: Path) -> Path:
     s.loader.exec_module(mf)
     for nom, f in mf.ECRANS.items():
         (app / 'screens' / f'{nom}.yaml').write_text(mf.E.bloc(f()), encoding='utf-8')
+    s = importlib.util.spec_from_file_location('env_points', racine / 'rounds/ENV/CODE/env_points.py')
+    mp = importlib.util.module_from_spec(s)
+    s.loader.exec_module(mp)
+    for nom, f in mp.ECRANS.items():
+        (app / 'screens' / f'{nom}.yaml').write_text(mf.E.bloc(f()), encoding='utf-8')
     s = importlib.util.spec_from_file_location('env_qualite', racine / 'rounds/ENV/CODE/env_qualite.py')
     mq = importlib.util.module_from_spec(s)
     s.loader.exec_module(mq)

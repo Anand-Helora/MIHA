@@ -247,13 +247,21 @@ def surveiller():
         ch += [{f'{P}_rectS{k}': rect(x + 16, yy - 6, w - 32, 1, '=gPal.Trait', **vis)},
                {f'{P}_imgS{k}': img(ico(nom, coul), x + 16, yy + 2, 22, 22, **vis)},
                {f'{P}_lblS{k}P': txt(f'={puce}', x + 50, yy + 3, 118, 20, 9, Align='=Align.Center', Wrap='=false', PaddingRight='=0', **sty, **vis)},
-               {f'{P}_lblS{k}L': txt(f'={ligne}', x + 178, yy + 2, w - 194, 22, 10, '=gPal.Encre', Wrap='=false', **vis)},
+               ({f'{P}_lblS{k}L': txt(f'={ligne}', x + 178, yy + 2, w - 194, 22, 10, '=gPal.Encre', Wrap='=false', **vis)} if k == 'NC' else
+                {f'{P}_lblS{k}L': lbl(f'={ligne} & "  ›"', x + 178, yy + 2, w - 194, 22, 10, '=gPal.AccentTexte', Wrap='=false', Underline='=true',
+                                     HoverFill='=gPal.Survol', PressedFill='=gPal.Actif', TabIndex='=0', **vis)}),
                {f'{P}_lblS{k}D': txt(f'={det}', x + 50, yy + 26, w - 66, 20, 9, '=gPal.Encre2', Wrap='=false', **vis)}]
-        if k == 'Qual':   # la ligne qualité ouvre l'écran « Qualité des données » (décision ENV n° 9)
-            ch += [{f'{P}_lblSQualLien': txt('="Voir le détail"', x + w - 126, yy + 2, 110, 22, 10, '=gPal.AccentTexte', Underline='=true',
-                                             Align='=Align.Right', **vis)},
-                   {f'{P}_btnSQual': bouton(x + 12, yy - 4, w - 24, 52, '=Set(gEnvQual, Blank()); Navigate(Scr_EnvQualite, ScreenTransition.None)',
-                                            '="Qualité des données : détail des écarts relevés dans Melina"', **vis)}]
+        # lignes cliquables : chacune ouvre l'écran qui en donne le détail
+        aller = {'B2': ('=Set(gEnvSite, First(Filter(colEnvFlux, Classe = "B2")).Site); Set(gEnvFiltre, "b2"); Navigate(Scr_EnvCoupe, ScreenTransition.None)',
+                        '="BU avec un flux B2 : ouvrir la coupe filtrée sur le B2"'),
+                 'Circ': ('=Set(gEnvQual, "autre"); Navigate(Scr_EnvQualite, ScreenTransition.None)',
+                          '="Affectations B2 sur un circuit d\'un autre type : ouvrir la qualité des données"'),
+                 'Pts': ('=Set(gEnvPtFiltre, "mixte"); Set(gEnvPoint, Blank()); Navigate(Scr_EnvPoints, ScreenTransition.None)',
+                         '="Points de dépôt recevant du B2 et d\'autres flux : ouvrir les points de dépôt"'),
+                 'Qual': ('=Set(gEnvQual, Blank()); Navigate(Scr_EnvQualite, ScreenTransition.None)',
+                          '="Qualité des données : détail des écarts relevés dans Melina"')}
+        if k in aller:   # la ligne elle-même est le lien (pas de contrôle en plus : limite « trop de contrôles »)
+            ch[-2][f'{P}_lblS{k}L']['Properties'].update(OnSelect=aller[k][0], AccessibleLabel=aller[k][1])
     return ch
 
 
