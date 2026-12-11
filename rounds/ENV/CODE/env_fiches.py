@@ -75,7 +75,7 @@ def ecran(nom, P, ch, fil, ouvrir):
     rail = json.loads(json.dumps(rail).replace('env_', f'{P}_'))
     ch += statut(P, 32, 92) + entete(P, fil) + rail
     vis = T.ecran_vis('Set(gRail, false)', 'Set(gNav, Patch(gNav, {Metier: "environnement"}))',
-                      f'Set(gCharge, "Lecture des listes Melina…"); {ouvrir}; Set(gCharge, "")')
+                      f'Set(gCharge, "Lecture des listes Melina…"); ' + (E.NOMS + '; ' if nom == 'Scr_EnvFicheBU' else '') + f'{ouvrir}; Set(gCharge, "")')
     e = B23.T20._voile(nom, P, {'Properties': {'Fill': '=gPal.Fond', 'OnVisible': vis}, 'Children': ch})
     return miha.emit_screen(nom, e)
 
@@ -145,7 +145,7 @@ def fiche_bu():
     ]
     # volet
     x, y, w, h = 1084, 152, 266, 526
-    dl = [('Site', f'{BU}.Site & " · pôle " & {BU}.Pole'), ('Bloc', f'{BU}.Bloc'), ('Étage', f'{BU}.Etage'),
+    dl = [('Site', f'{BU}.Site & " · " & Coalesce(LookUp(colEnvPoleNom, Title = {BU}.Pole).Description, "pôle " & {BU}.Pole)'), ('Bloc', f'{BU}.Bloc'), ('Étage', f'{BU}.Etage'),
           ('Flux', f'CountRows(Distinct({FXB}, TypeId)) & " sur " & gEnv.NbTypesTot & " types"'),
           ('Classe B2', f'If(IsEmpty({b2}), "non", "oui (" & Concat(Distinct({b2}, TypeNom), Value, ", ") & ")")'),
           ('Usage', '"non renseigné"')]
@@ -161,8 +161,8 @@ def fiche_bu():
                                           Visible=f'={PRET} && IsBlank({BU}.Id)')}]
     volet += lien(P, 'Melina', x + 10, y + h - 80, w - 20, '="Ouvrir dans Melina"', f'=Launch("{MELINA}", {{}}, LaunchTarget.New)',
                   f'="Ouvrir l\'application Melina dans un nouvel onglet (BU " & {BU}.Title & ")"', V, icone=True)
-    volet += lien(P, 'Coupe', x + 10, y + h - 44, w - 20, '="Retour à la coupe"',
-                  f'=Set(gEnvSite, {BU}.Site); Navigate(Scr_EnvCoupe, ScreenTransition.None)', '="Retour à la coupe du site"', V)
+    volet += lien(P, 'Coupe', x + 10, y + h - 44, w - 20, '="Retour à l\'écran précédent"',
+                  '=Back(ScreenTransition.None)', '="Retour à l\'écran d\'où la fiche a été ouverte"', V)
     pied = [{f'{P}_lblPied': txt('="Sources : Helora - Business Units, Melina-Flow, Melina-Type (classe), Melina-Routing, Melina-Propositions. '
                                  'MIHA n\'écrit rien dans Melina."', 72, 690, 1278, 20, 9, '=gPal.Encre2', Visible=V)}]
     fil = FIL0 + [('"Coupe · " & ' + BU + '.Site', f'=Set(gEnvSite, {BU}.Site); Set(gMsg, ""); Navigate(Scr_EnvCoupe, ScreenTransition.None)'),
@@ -240,8 +240,8 @@ def fiche_flux():
                                           Visible=f'={PRET} && IsBlank({TY}.ID)')}]
     volet += lien(P, 'Melina', x + 10, y + h - 80, w - 20, '="Ouvrir le flux dans Melina"', f'=Launch("{MELINA}", {{}}, LaunchTarget.New)',
                   f'="Ouvrir l\'application Melina dans un nouvel onglet (flux " & {TY}.Title & ")"', V, icone=True)
-    volet += lien(P, 'Tdb', x + 10, y + h - 44, w - 20, '="Retour au tableau de bord"', '=Navigate(Scr_EnvTdb, ScreenTransition.None)',
-                  '="Retour au tableau de bord environnement"', V)
+    volet += lien(P, 'Tdb', x + 10, y + h - 44, w - 20, '="Retour à l\'écran précédent"', '=Back(ScreenTransition.None)',
+                  '="Retour à l\'écran d\'où la fiche a été ouverte"', V)
     pied = [{f'{P}_lblPied': txt('="Sources : Melina-Type (classe), Melina-Flow, Melina-Routing. AGW du 30/06/1994 (Wallex). MIHA n\'écrit rien dans Melina."',
                                  72, 690, 1278, 20, 9, '=gPal.Encre2', Visible=V)}]
     fil = FIL0 + [(f'"Flux · " & Coalesce({TY}.Title, "")', None)]

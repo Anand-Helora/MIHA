@@ -101,6 +101,9 @@ CHIFFRES = ('Set(gEnv, With({att: ' + ATT + ', dep: Filter(colEnvSites, Avec > 0
             'CircEnl: First(rout).\'Code du local d\'\'enlèvement (historique)\', '
             'Etapes: CountRows(Filter(colEnvEtape, \'Circuit logistique\'.Id = First(rout).ID)), '
             'Tronque: Max(CountRows(colEnvBUSrc), CountRows(colEnvFluxSrc), CountRows(colEnvProp)) >= ProjLimiteLignes, Le: Now()}))')
+NOMS = ('If(IsEmpty(colEnvPoleNom), IfError(ClearCollect(colEnvPoleNom, ShowColumns(Filter(\'Liste des pôles\', StartsWith(Title, "")), '
+        'Title, Description)), Clear(colEnvPoleNom)))')
+NOMPOLE = 'Coalesce(LookUp(colEnvPoleNom, Title = ThisItem.Pole).Description, ThisItem.Pole)'
 LIRE = ('Set(gEnvEtat, "lecture"); Set(gEnvErreur, ""); '
         'IfError(ClearCollect(colEnvType, Filter(\'Melina-Type\', StartsWith(Title, ""))); ClearCollect(colEnvRout, Filter(\'Melina-Routing\', StartsWith(Title, ""))); '
         'ClearCollect(colEnvEtape, Filter(\'Melina-Routing-Step\', StartsWith(Title, ""))); ClearCollect(colEnvProp, Filter(\'Melina-Propositions\', StartsWith(Title, ""))); '
@@ -190,11 +193,11 @@ def deploiement():
           f'If(ThisItem.Avec > 0, "<rect x=\'0\' y=\'4\' width=\'" & Max(2, Round(44 * ThisItem.Avec / Max(ThisItem.NbBU, 1), 0)) & "\' height=\'4\' fill=\'" & {HX}AccentTexte & "\'/>", "") & '
           f'"<text x=\'50\' y=\'10\' font-size=\'10\' fill=\'" & If(ThisItem.Avec > 0, {HX}AccentTexte, {HX}Encre2) & "\'>" & ThisItem.Avec & " avec flux</text>"')
     tpl = [
-        {f'{P}_lblPole': txt('=ThisItem.Pole', 0, 0, 120, 18, 10, '=gPal.Encre', '=FontWeight.Semibold')},
-        {f'{P}_lblPoleTot': txt('=ThisItem.NbSites & " sites · " & ThisItem.NbBU & " BU"', 0, 17, 120, 15, 8, '=gPal.Encre2')},
+        {f'{P}_lblPole': txt(f'={NOMPOLE}', 0, 0, 124, 18, 10, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false', Tooltip=f'=ThisItem.Pole & " · " & {NOMPOLE}')},
+        {f'{P}_lblPoleTot': txt('=ThisItem.Pole & " · " & ThisItem.NbSites & " sites · " & ThisItem.NbBU & " BU"', 0, 17, 124, 15, 8, '=gPal.Encre2')},
         {f'{P}_imgPoleJauge': img(svg(120, 12, jg), 0, 32, 120, 12, AccessibleLabel='=ThisItem.Avec & " BU avec flux sur " & ThisItem.NbBU')},
         {f'{P}_imgPoleSites': img(puces_svg(), 128, 2, 480, 40,
-                                  AccessibleLabel='="Sites du pôle " & ThisItem.Pole & " : " & Concat(SortByColumns(Filter(colEnvSites, Pole = ThisItem.Pole), "Rang"), '
+                                  AccessibleLabel=f'="Sites du pôle " & {NOMPOLE} & " : " & Concat(SortByColumns(Filter(colEnvSites, Pole = ThisItem.Pole), "Rang"), '
                                                   'Site & " " & If(Avec > 0, Avec & " BU avec flux sur " & N, N & " BU, non déployé"), " ; ")')},
         # cases cliquables posées sur les cartes du dessin (même pas de 60 px, même rang) : un clic ouvre la coupe du site
         B23.gal(f'{P}_galPoleSites', '=SortByColumns(Filter(colEnvSites, Pole = ThisItem.Pole), "Rang")', 128, 4, 480, 36, 60,
@@ -338,7 +341,7 @@ def scr():
     ch = B23.T20.insecables(ch)
     ch += statut(P, 32, 92) + entete() + rail()
     vis = T.ecran_vis('Set(gRail, false)', 'Set(gNav, Patch(gNav, {Metier: "environnement"}))',
-                      f'Set(gCharge, "Lecture des listes Melina…"); {LIRE}; Set(gCharge, "")')
+                      f'Set(gCharge, "Lecture des listes Melina…"); {NOMS}; {LIRE}; Set(gCharge, "")')
     e = B23.T20._voile(ECRAN, P, {'Properties': {'Fill': '=gPal.Fond', 'OnVisible': vis}, 'Children': ch})
     return miha.emit_screen(ECRAN, e)
 

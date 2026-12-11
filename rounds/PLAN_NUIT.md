@@ -368,3 +368,12 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
 - Tableau de bord : la tuile « en attente » ouvre la liste filtrée (btnTProp) ; Scr_EnvTdb à 114 contrôles, vérificateur inchangé.
 - Correctifs après aperçu : pastille « en attente » tronquée, motifs de refus longs coupés (ligne 54 px, colonne motif élargie).
 - Vérificateur : 0 / 0 / 0 / 9 / 0. Enregistré. Non publié (attente décision).
+
+## 19 h 05 — noms des pôles, retour depuis les fiches, tables rondes TR3
+- Noms des pôles lus dans « Liste des pôles » (colonne Description : « Pôle hospitalier »…), code PO1… en petit dessous ;
+  collection colEnvPoleNom chargée par Scr_EnvTdb et Scr_EnvFicheBU seulement (lecture seule).
+- Fiches BU et flux : « Retour à l'écran précédent » (Back) au lieu de la coupe / du tableau de bord.
+- Collés : Scr_EnvTdb, Scr_EnvFicheBU, Scr_EnvFicheFlux. Vérificateur 0 / 0 / 0 / 9 / 0. Enregistré. Non publié.
+  (Un clic a ouvert par erreur la fenêtre « Publier » : refermée sans publier.)
+- Tables rondes TR3 (rounds/ENV/TR3/) : TR-A type de BU, TR-B classes et types de déchets ; 2 tours chacune,
+  synthèses TRA_SYNTHESE.md et TRB_SYNTHESE.md, 8 questions chacune pour Anand. Version audio publiée (artefact).
