@@ -50,7 +50,8 @@ def puce_classe(nom, x, y, vis='=true'):
     return {nom: lbl('=If(ThisItem.Classe = "Hors AGW 1994", "hors", Coalesce(ThisItem.Classe, "n.c."))', x, y, 46, 18, 8, '=If(ThisItem.Classe = "B2", RGBA(26, 18, 6, 1), gPal.Encre2)',
                      '=FontWeight.Semibold', Align='=Align.Center', Fill='=If(ThisItem.Classe = "B2", gPal.Chaud, gPal.Transparent)',
                      BorderColor='=gPal.TraitFort', BorderThickness='=If(ThisItem.Classe = "B2", 0, 1)', Visible=vis,
-                     DisplayMode='=DisplayMode.Disabled')}
+                     DisplayMode='=DisplayMode.Disabled', DisabledColor='=Self.Color', DisabledFill='=Self.Fill',
+                     DisabledBorderColor='=Self.BorderColor')}
 
 
 def entete(P, fil):

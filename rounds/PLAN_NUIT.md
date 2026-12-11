@@ -462,3 +462,7 @@ Citation : « ok on fait ca. je publierai demain matin. » (plan proposé à 22 
   P_bim_support). Gêne commune aux 4 : le retour au tableau de bord relit tout (20 à 25 s). Autres gênes fortes : étage et local
   difficiles à retrouver (codes d'étage non affichés sur la coupe, local non présélectionné), alertes qui ne disent pas qui agit,
   liens « Ouvrir Melina » qui ouvrent l'accueil, retours incohérents, comptes « Existe = Non » ambigus, jargon.
+- 00 h 12 : N6 tour 1 rendu (TR6-A : ergonomie, terrain, vocabulaire ; TR6-B : données, performance, qualité). Synthèses en cours.
+  Incident : la liaison avec Chrome (Studio) s'est coupée vers 00 h 12 (redémarrage du serveur de la session) ; le code continue,
+  le collage dans Studio attend le retour de la liaison. Dernière version enregistrée dans Studio : 23 h 45 (N1, N2, N3).
+  Correction de la puce B2 faite dans le code (env_fiches.puce_classe), pas encore collée.
