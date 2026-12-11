@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Atlas des projets, interactif</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#5FD0CA}a:hover{color:#E4EEEE}
+.mi button{font-family:inherit;cursor:pointer}
+.mi button:focus-visible,.mi a:focus-visible{outline:2px solid #5FD0CA;outline-offset:1px}
+</style>
+</helmet>
+<div class="mi" style="width: 1366px; height: 768px; position: relative; overflow: hidden; background: #0E1B1D; color: #E4EEEE; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 13px; font-variant-numeric: tabular-nums">
+
+<header style="position: absolute; left: 0; top: 0; width: 1366px; height: 56px; background: #073A43; display: flex; align-items: center; box-sizing: border-box; padding: 0 10px 0 20px; gap: 16px">
+ <a href="Garde.dc.html" aria-label="MIHA, page de garde" style="display: flex; align-items: center; gap: 10px; color: #FFFFFF; text-decoration: none; font-size: 19px; font-weight: 600">
+  <svg aria-hidden="true" width="26" height="24" viewBox="0 0 26 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"><path d="M2 12h13M8.5 5.5v13M21 3v18"></path></svg>MIHA</a>
+ <div style="width: 1px; height: 28px; background: #2E5A60"></div>
+ <nav aria-label="Fil d'Ariane" style="display: flex; align-items: center; gap: 10px; font-size: 15px; color: #B9CCCD">
+  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21V4M4 7h16M8 4l12 3M8 4 4 7M5 21h6M17 7v4.5" stroke="#B9CCCD"></path><path d="M15 11.5h4V15h-4z" stroke="#E39A4B"></path></svg><span>Projets</span><svg aria-hidden="true" width="26" height="10" viewBox="0 0 26 10" fill="none" stroke="#E39A4B" stroke-width="1.5" stroke-linecap="round"><path d="M2 5h22M2 1v8M24 1v8"></path></svg><span style="color: #FFFFFF; font-weight: 600">Atlas</span>
+  <sc-if value="{{ siteNom }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="26" height="10" viewBox="0 0 26 10" fill="none" stroke="#E39A4B" stroke-width="1.5" stroke-linecap="round"><path d="M2 5h22M2 1v8M24 1v8"></path></svg><span style="color: #FFFFFF; font-weight: 600">{{ siteNom }}</span></sc-if>
+ </nav>
+ <div style="flex: 1"></div>
+ <label style="display: flex; align-items: center; gap: 10px; width: 300px; height: 36px; background: #DCE6E7; color: #4A6166; padding: 0 12px; box-sizing: border-box; font-size: 14px">
+  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A6166" stroke-width="1.8" stroke-linecap="round"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4.5-4.5"></path></svg>
+  <input aria-label="Aller à" placeholder="Aller à : n° projet, N° FM, intitulé, site" style="border: 0; background: transparent; outline: none; font: inherit; color: #0F2A2F; width: 240px">
+ </label>
+ <a href="AtlasClair.dc.html" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid #35504F; color: #E4EEEE; text-decoration: none; font-size: 13px; box-sizing: border-box; border-color: #2E5A60; color: #FFFFFF">
+  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>Thème clair</a>
+</header>
+
+<nav aria-label="Menu des métiers" style="position: absolute; left: 0; top: 56px; width: 56px; height: 712px; background: #15272A; border-right: 1px solid #26393C; box-sizing: border-box; display: flex; flex-direction: column; padding-top: 8px">
+ <div style="width: 56px; height: 48px; display: flex; align-items: center; justify-content: center">
+  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A3B8BA" stroke-width="1.5" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></div>
+ <div style="width: 28px; height: 1px; background: #26393C; margin: 4px 14px"></div>
+<a href="Garde.dc.html" aria-label="Locaux" title="Locaux" style="position: relative; width: 56px; height: 48px; display: flex; align-items: center; justify-content: center; background: transparent"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20H4V8h16v12h-8M12 20v-4a4 4 0 0 0-4 4" stroke="#A3B8BA"></path><path d="M4 4.5h16M4 3v3M20 3v3" stroke="#E39A4B"></path></svg></a>
+<a href="Garde.dc.html" aria-label="Sécurité incendie" title="Sécurité incendie" style="position: relative; width: 56px; height: 48px; display: flex; align-items: center; justify-content: center; background: transparent"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21V11a3 3 0 0 1 6 0v10zM12 8V5M10 5h6l1.5 1.5M10 5a3.5 3.5 0 0 0-3.5 3.5V14" stroke="#A3B8BA"></path><path d="M9 15h6" stroke="#E39A4B"></path></svg></a>
+<a href="Garde.dc.html" aria-label="Entretien" title="Entretien" style="position: relative; width: 56px; height: 48px; display: flex; align-items: center; justify-content: center; background: transparent"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h11l-1.5 8h-8zM7.5 12a3 3 0 0 1 6 0M14 15l6-11" stroke="#A3B8BA"></path><path d="M5 3v4M3 5h4" stroke="#E39A4B"></path></svg></a>
+<a href="Garde.dc.html" aria-label="Maintenance" title="Maintenance" style="position: relative; width: 56px; height: 48px; display: flex; align-items: center; justify-content: center; background: transparent"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5a4.5 4.5 0 0 0-5.3 5.8L4 15.5 6.5 18l5.2-5.2a4.5 4.5 0 0 0 5.8-5.3l-2.8 2.8-2.5-.5-.5-2.5z" stroke="#A3B8BA"></path><path d="M17 14h3l1.5 2.6-1.5 2.6h-3l-1.5-2.6z" stroke="#E39A4B"></path></svg></a>
+<a href="Garde.dc.html" aria-label="Environnement" title="Environnement" style="position: relative; width: 56px; height: 48px; display: flex; align-items: center; justify-content: center; background: transparent"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19C5 10 10 5 19 5c0 9-5 14-14 14z" stroke="#A3B8BA"></path><path d="M5 19l9-9" stroke="#E39A4B"></path></svg></a>
+<a href="Main.dc.html" aria-label="Projets" title="Projets" style="position: relative; width: 56px; height: 48px; display: flex; align-items: center; justify-content: center; background: #12393B"><span style="position: absolute; left: 0; top: 0; width: 3px; height: 48px; background: #5FD0CA"></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21V4M4 7h16M8 4l12 3M8 4 4 7M5 21h6M17 7v4.5" stroke="#5FD0CA"></path><path d="M15 11.5h4V15h-4z" stroke="#E39A4B"></path></svg></a>
+<div style="width: 28px; height: 1px; background: #26393C; margin: 4px 14px"></div>
+<a href="Garde.dc.html" aria-label="Bâtiments" title="Bâtiments" style="position: relative; width: 56px; height: 48px; display: flex; align-items: center; justify-content: center; background: transparent"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4,21h16M6,21V4h12v17M6,9h12M6,14h12M10,21v-3h4v3" stroke="#A3B8BA"></path></svg></a>
+<a href="Garde.dc.html" aria-label="Éléments" title="Éléments" style="position: relative; width: 56px; height: 48px; display: flex; align-items: center; justify-content: center; background: transparent"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12 4 7.5" stroke="#A3B8BA"></path></svg></a>
+</nav>
+
+<div style="position: absolute; left: 72px; top: 62px; width: 1278px; display: flex; align-items: flex-start; gap: 12px">
+ <div style="flex: 1; min-width: 0">
+  <h1 style="margin: 0; font-size: 24px; font-weight: 600; line-height: 32px">Atlas des projets</h1>
+  <div style="color: #A3B8BA; font-size: 13px; line-height: 18px">119 projets en cours · suivi budgétaire au 08/12/2026 · montants TVAC</div>
+ </div>
+ <a href="ExportPret.dc.html" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid #35504F; color: #E4EEEE; text-decoration: none; font-size: 13px; box-sizing: border-box">Exporter vers Excel</a>
+ <a href="Planning.dc.html" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid #35504F; color: #E4EEEE; text-decoration: none; font-size: 13px; box-sizing: border-box">Planning</a>
+ <a href="FileTravail.dc.html" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid #35504F; color: #E4EEEE; text-decoration: none; font-size: 13px; box-sizing: border-box">Suivi budgétaire</a>
+ <a href="Pilotage.dc.html" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid #35504F; color: #E4EEEE; text-decoration: none; font-size: 13px; box-sizing: border-box">Pilotage</a>
+ <a href="SyntheseA4.dc.html" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid #35504F; color: #E4EEEE; text-decoration: none; font-size: 13px; box-sizing: border-box; background: #2BB5AF; border-color: #2BB5AF; color: #0E1B1D; font-weight: 600">Synthèse A4</a>
+</div>
+
+<div role="toolbar" aria-label="Filtres" style="position: absolute; left: 72px; top: 114px; display: flex; align-items: center; gap: 2px; font-size: 13px">
+ <span style="color: #A3B8BA; margin-right: 8px">Bassin</span>
+ <sc-for list="{{ bassins }}" as="b" hint-placeholder-count="3">
+  <button type="button" onClick="{{ b.pick }}" aria-pressed="{{ b.on }}" style="{{ b.style }}">{{ b.lib }}</button>
+ </sc-for>
+ <span style="color: #A3B8BA; margin: 0 8px 0 18px">Phase</span>
+ <sc-for list="{{ phases }}" as="f" hint-placeholder-count="5">
+  <button type="button" onClick="{{ f.pick }}" aria-pressed="{{ f.on }}" style="{{ f.style }}">{{ f.lib }} <b style="font-weight: 600; color: #E4EEEE">{{ f.n }}</b></button>
+ </sc-for>
+</div>
+
+<div style="position: absolute; left: 72px; top: 150px; width: 1278px; height: 72px; background: #15272A; border: 1px solid #26393C; box-sizing: border-box; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr))">
+ <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="8">
+  <div style="padding: 8px 12px; border-right: 1px solid #26393C; min-width: 0">
+   <div style="color: #A3B8BA; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ k.l }}</div>
+   <div style="font-size: 19px; font-weight: 600; line-height: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: {{ k.c }}">{{ k.v }}</div>
+   <div style="color: #A3B8BA; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ k.s }}</div>
+  </div>
+ </sc-for>
+</div>
+
+<section aria-label="Carte" style="position: absolute; left: 72px; top: 232px; width: 742px; height: 522px; background: #15272A; border: 1px solid #26393C; box-sizing: border-box">
+ <div style="height: 40px; display: flex; align-items: center; gap: 2px; padding: 0 10px; border-bottom: 1px solid #26393C">
+  <h2 style="margin: 0 12px 0 4px; font-size: 15px; font-weight: 600">Carte</h2>
+  <span style="color: #A3B8BA; font-size: 12px; margin-right: 6px">Taille des bulles</span>
+  <sc-for list="{{ metrics }}" as="m" hint-placeholder-count="5">
+   <button type="button" onClick="{{ m.pick }}" aria-pressed="{{ m.on }}" style="{{ m.style }}">{{ m.lib }}</button>
+  </sc-for>
+ </div>
+ <div style="position: absolute; left: 10px; top: 46px; width: 720px; height: 430px; overflow: hidden">
+  <img src="/_blob/cb06ae999bfb865a36522efec4337bc7" alt="Carte du Hainaut et du Brabant wallon, communes des hôpitaux teintées par bassin" style="position: absolute; left: 0; top: 0; width: 720px; height: 430px">
+  <sc-for list="{{ bulles }}" as="u" hint-placeholder-count="8">
+   <button type="button" onClick="{{ u.pick }}" aria-pressed="{{ u.on }}" aria-label="{{ u.aria }}" title="{{ u.aria }}" style="{{ u.style }}">{{ u.txt }}</button>
+   <div aria-hidden="true" style="{{ u.lstyle }}"><b style="font-weight: 600; color: #E4EEEE">{{ u.nom }}</b><br>{{ u.ville }}</div>
+  </sc-for>
+ </div>
+ <div style="position: absolute; left: 12px; right: 12px; bottom: 8px; display: flex; align-items: center; gap: 14px; font-size: 12px; color: #A3B8BA">
+  <span><span style="display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #26A59F; margin-right: 6px"></span>Bassin Est</span>
+  <span><span style="display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #8E80DE; margin-right: 6px"></span>Bassin Ouest</span>
+  <span>Clic sur une bulle : filtre · second clic : retire</span>
+  <span style="flex: 1"></span>
+  <button type="button" onClick="{{ pickHel }}" aria-pressed="{{ helOn }}" style="{{ helStyle }}">Hors carte · HELORA · 1</button>
+ </div>
+</section>
+
+<section aria-label="Par hôpital" style="position: absolute; left: 828px; top: 232px; width: 522px; height: 314px; background: #15272A; border: 1px solid #26393C; box-sizing: border-box">
+ <div style="height: 40px; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid #26393C; gap: 10px">
+  <h2 style="margin: 0; font-size: 15px; font-weight: 600">Par hôpital</h2><span style="color: #A3B8BA; font-size: 12px">bassin et phase choisis · clic = filtre</span>
+ </div>
+ <div style="display: grid; grid-template-columns: 150px 40px 110px 1fr 56px; gap: 8px; padding: 6px 14px 4px; color: #A3B8BA; font-size: 11.5px">
+  <span>Hôpital · ville</span><span style="text-align: right">Projets</span><span>Phases</span><span style="text-align: right">Budget TVAC</span><span style="text-align: right">Rens.</span>
+ </div>
+ <sc-for list="{{ hops }}" as="h" hint-placeholder-count="9">
+  <button type="button" onClick="{{ h.pick }}" aria-pressed="{{ h.on }}" style="{{ h.style }}">
+   <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: {{ h.col }}"></span>{{ h.nom }} <span style="color: #A3B8BA; font-size: 11.5px">{{ h.ville }}</span></span>
+   <span style="text-align: right; font-weight: 600">{{ h.n }}</span>
+   <span style="display: flex; height: 8px; align-self: center; background: #1B2E31">
+    <span style="{{ h.b0 }}"></span><span style="{{ h.b1 }}"></span><span style="{{ h.b2 }}"></span><span style="{{ h.b3 }}"></span>
+   </span>
+   <span style="text-align: right">{{ h.bud }}</span>
+   <span style="text-align: right; color: #A3B8BA">{{ h.cov }}</span>
+  </button>
+ </sc-for>
+ <div style="position: absolute; left: 14px; bottom: 6px; display: flex; gap: 12px; font-size: 11px; color: #A3B8BA">
+  <span><span style="display: inline-block; width: 10px; height: 8px; background: #2C4A4D; margin-right: 4px"></span>Faisabilité</span>
+  <span><span style="display: inline-block; width: 10px; height: 8px; background: #2E6E6C; margin-right: 4px"></span>Programmation</span>
+  <span><span style="display: inline-block; width: 10px; height: 8px; background: #3A9692; margin-right: 4px"></span>Projet</span>
+  <span><span style="display: inline-block; width: 10px; height: 8px; background: #6FD3CD; margin-right: 4px"></span>Exécution</span>
+ </div>
+</section>
+
+<section aria-label="À surveiller" style="position: absolute; left: 828px; top: 556px; width: 522px; height: 198px; background: #15272A; border: 1px solid #26393C; box-sizing: border-box">
+ <div style="height: 36px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-bottom: 1px solid #26393C">
+  <h2 style="margin: 0; font-size: 15px; font-weight: 600; white-space: nowrap">À surveiller</h2><span style="color: #A3B8BA; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ survTitre }}</span>
+ </div>
+ <sc-for list="{{ surv }}" as="r" hint-placeholder-count="5">
+  <a href="FicheEncodage.dc.html" style="display: grid; grid-template-columns: 64px 40px 1fr 110px; gap: 8px; align-items: center; height: 30px; padding: 0 14px; border-bottom: 1px solid #1F3336; color: #E4EEEE; text-decoration: none; font-size: 12.5px">
+   <b style="font-weight: 600">{{ r.id }}</b><span style="color: #A3B8BA">{{ r.site }}</span>
+   <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.t }}</span>
+   <span style="text-align: right; color: {{ r.c }}">{{ r.v }}</span>
+  </a>
+ </sc-for>
+ <sc-if value="{{ survVide }}" hint-placeholder-val="{{ false }}">
+  <div style="padding: 14px; color: #A3B8BA">Aucun projet à surveiller dans la sélection (seuls les projets qui ont les deux montants sont testés).</div>
+ </sc-if>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1366,"height":768}}'>
+const D=[["000006","CHJ",3,null,null,null,null,"Frais suite travaux R.ND Compassion"],["000008","CHJ",3,null,null,null,null,"Bloc op : marché des sources et Pôle froid"],["000010","CHJ",3,null,null,null,null,"Bloc op : réno salles op existantes"],["000017","CHJ",2,null,null,null,null,"Accueil principal:dépose minute uniquementt"],["000021","CHJ",3,1167650,null,595226,361199,"URGENCES Rénovation"],["000022","CHJ",0,null,null,null,null,"Parking Urgences"],["000026","CHJ",0,null,null,null,null,"Déplacement Anapat au H-2"],["000029","CHJ",3,null,null,null,null,"Assistants sociaux au château"],["000033","CHJ",3,168922,850000,541,541,"Installation lave-endoscopes"],["000035","CHL",3,null,null,null,null,"Masterplan Lobbes 2021 Ph.I: HDJ Onco-Hémato-M"],["000037","CHL",3,null,null,null,null,"Ph. II : HDJ Chirurgical / Unité chir / abords"],["000038","CHL",2,null,null,null,null,"Ph. III : Urgences & QOP"],["000039","CHL",2,null,null,null,null,"Ph. IV : Unité de Gériatrie"],["000040","CHL",2,null,null,null,null,"Ph. IV : Unité de Médecine"],["000041","CHL",2,null,null,null,null,"Ph. IV : HDJ Gériatrique"],["000042","CHL",2,null,null,null,null,"Ph. IV : Pôle mère-enfant"],["000043","CHL",0,null,null,null,null,"Nouveau bâtiment imagerie médicale"],["000047","CHL",1,250000,null,null,null,"Renforcement cabineHT"],["000049","CHN",0,null,null,null,null,"Châssis : remplacement châssis Château (2017)"],["000054","CHN",2,null,null,null,null,"HJ gériatrie : portakabin"],["000055","CHN",0,null,null,null,null,"A2 : extension SOP et salle cathé"],["000057","CHN",1,null,null,null,null,"Installation de bornes électriques"],["000065","CHT",3,null,null,null,null,"SCANNER : travaux d'installation INFRA"],["000066","CHT",3,null,null,null,null,"Remplacement table radio"],["000067","CHT",3,null,null,null,null,"Remplacement table radio Alliance"],["000068","CHT",3,80000,null,108140,80886,"Remise aux normes alim. ELEC. QOP"],["000069","CHT",1,493341,null,null,null,"TOITURE RENOVATION"],["000070","CHT",1,null,null,null,null,"Installation de bornes électriques"],["000074","KEN",3,572748,null,42411,21429,"MATERNITE unique niveau 4A-4B-4C-4D"],["000076","KEN",0,null,null,null,null,"DATA CENTER HELORA - 1B"],["000077","KEN",2,700000,null,null,0,"Parking LABO NIMY"],["000078","KEN",3,273769,null,253647,228105,"SITE DE PRELEVEMENT GARE MONS"],["000079","KEN",3,557900,null,538596,386829,"PHARMACIE C -1 et D"],["000081","KEN",3,883700,null,579921,488728,"3ème SCANNER - R-1"],["000084","KEN",2,null,null,null,null,"PSY D +3 rafraichissement"],["000086","KEN",2,null,null,null,null,"Panneaux photovoltaïques"],["000088","KEN",0,null,null,null,null,"HEMODIALYSE Extra-hospitalière (sources)"],["000090","CON",0,null,null,null,null,"Mise aux normes Cytostatiques"],["000093","CON",2,null,null,null,null,"Installations de 2 scanners"],["000095","CON",2,null,null,null,null,"Phase 2 : Démolition maison/escalier secours"],["000096","CON",3,100000,null,14606,0,"CHM - Parking"],["000097","CON",0,null,null,null,null,"CHM - Radiothérapie (ARA0 EXT)"],["000098","CON",0,null,null,null,null,"CHM - Consult. Radiothérapie (ARA0)"],["000099","CON",0,null,null,null,null,"CHM - USI (ARA1)"],["000100","CON",0,null,null,null,null,"CHM - Unité Coronaire (T1)"],["000101","CON",0,null,null,null,null,"PSY : consultations + unité de crise (moitié A"],["000103","CON",3,258000,null,238396,219555,"Plateau technique - Lave-endoscope"],["000107","CHW",2,null,null,null,null,"Mise en conformité SRI"],["000110","CHW",3,null,null,null,null,"A 2 Consultations Neuro et Rhumato"],["000112","CHW",0,null,null,null,null,"C0 CRPO/Dispensaire/consult ortho"],["000113","CHW",0,null,null,null,null,"A 1 CONSULTATIONS (clim + HVAC)"],["000114","CHW",0,null,null,null,null,"Plateau imagerie méd. Et médecine nucléaire"],["000115","CHW",3,null,null,null,null,"C -1 Scanner Phase. 1"],["000116","CHW",0,600000,null,null,0,"C -1 Radiologie Phase 2"],["000118","CHW",0,null,null,null,null,"B 3 HJ méd & Gér."],["000119","CHW",0,null,null,null,null,"B 4 Unité Gériatrie"],["000120","CHW",3,3200000,null,44244,0,"A0 QOP"],["000121","CHW",3,250000,null,6740,6740,"B -1 URGENCES"],["000123","CHW",0,null,null,null,null,"ABORDS - Entrée parking"],["000124","CHW",0,null,null,null,null,"D 0 - Espace détente"],["000127","CHW",0,null,null,null,null,"A -1 Locaux Administratifs"],["000128","CHW",0,null,null,null,null,"A 0 CONSULTATIONS"],["000129","CHW",3,null,null,null,null,"Toiture A2 - Extension marché 23/3006010"],["000000","HEL",3,null,null,null,null,"NoraH - Mise à jour"],["000136","KEN",1,null,null,null,null,"Tetris"],["000138","CHJ",1,398000,723828,null,null,"Phase suppl : agrandissement urgences Pédia"],["000139","CHJ",2,300000,null,18750,0,"URGENCES ABORDS/PARKINGS"],["000140","CHJ",3,855000,null,39722,25037,"B+2 : chambres/palier et ACU/Poubelles"],["000142","CHJ",2,229598,null,null,null,"Parking principal : deuxième sortie côté Eglis"],["000143","CHJ",2,357498,null,3003,0,"PHARMACIE : ventilation/HVAC mise aux normes ("],["000144","CHJ",3,1786033,null,1451202,220792,"CYTO+ISOLATEUR (BUDGET INFRA) + Containers pro"],["000145","CHJ",2,30000,400000,17182,2118,"ECONOMAT:stockage bouteilles FM_Quai de déchar"],["000146","CHJ",2,1000000,1361000,25091,25091,"RADIO PHARMA/Isolateurs plombés"],["000148","CHJ",3,730538,900000,18438,7611,"Travaux pour service ANAPATH"],["000149","CHJ",3,90000,null,87489,0,"TVX pr remplct table Rx des Urgences (2026)"],["000151","CHJ",1,null,1052700,null,null,"Parking personnel : extension en hauteur"],["000153","CHJ",1,null,100000,null,null,"CT SCAN 2027"],["000154","CHJ",1,null,250000,null,null,"Toiture du C2"],["000155","CHJ",1,null,670000,null,null,"Zone guichets : réorganisation complète"],["000160","CHJ",1,null,100000,null,null,"REMPLACEMENT SCANNER 2028"],["000165","CHL",3,1362800,892100,null,null,"URGENCES B0"],["000166","CHL",1,null,138000,null,null,"Garage des ambulances"],["000167","CHL",1,null,40000,null,null,"Nouveau tableau pompier"],["000168","CHL",1,100000,363000,null,null,"Remplacement SCANNER 2027"],["000174","CHN",3,200000,null,113075,82843,"Installation Gamma Caméra (vient de LOB)"],["000175","CHN",3,35000,null,32437,29024,"DERMATO locaux consult aménagement"],["000176","CHN",3,272000,null,84837,13879,"Nouvel ascenseur bloc C + accès"],["000177","CHN",2,null,328000,null,null,"Cabinets complémentaires bloc C"],["000178","CHN",3,1630000,null,1140013,118701,"QOP : rénovation de 2 SOP"],["000180","CHN",3,15000,2940300,8712,8712,"Salles CORO : étude de faisabilité"],["000181","CHN",1,40498,null,null,null,"Remplacement premier SCANNER (2027)"],["000182","CHN",1,100000,400000,null,null,"Installation SPECT CT (2027)"],["000183","CHN",1,null,250000,null,null,"Rénovation Préfab pr extension OPHTALMO"],["000191","CHT",1,null,500000,null,null,"CHAUFFERIE - TS"],["000194","CHJ",3,675589,null,556353,0,"Remplacement de 4 ascenseurs+monte escaliers"],["000195","KEN",3,1063676,null,916900,81205,"MATERNITE - Lots 3&4"],["000196","KEN",3,1640760,null,1494938,102676,"MATERNITE - Lots 1&2"],["000197","KEN",3,225000,null,114608,0,"Cabine HT D-2:remplct disjonteurs et MEC"],["000198","KEN",3,230000,null,10206,853,"Remplacement ascenseurs - CSS"],["000199","KEN",3,2291667,null,2382169,345217,"CYTOSTATIQUE"],["000202","KEN",3,320000,700000,320000,112000,"Extension urgences - ETUDES (tetris)"],["000204","KEN",0,260000,null,859,859,"Extension USI au OH - ETUDES (tetris)"],["000205","KEN",2,5000,null,1480,0,"Fleur de Lys (étude ORES)"],["000206","KEN",3,510000,750000,219547,3091,"Aménagement 3D (tetris)"],["000207","KEN",3,524411,null,417807,0,"Remplacement ascenseurs - multisites"],["000208","KEN",3,4500250,4700000,2237982,16057,"Extension urgences - EXECUTION (tetris)"],["000209","KEN",2,0,550000,null,null,"Révisions barrières et parkings Kennedy"],["000210","KEN",2,null,600000,null,null,"Complément urgences (pour prise en charge trav"],["000211","KEN",2,1000000,null,null,null,"Coro 2D (Tetris)"],["000216","KEN",0,1358000,null,null,null,"Isolateurs médecine nucléaire= radiopharma"],["000231","CON",3,949429,null,803343,723961,"Phase 2 : Démolition maison/escalier secours"],["000233","CON",0,100000,null,null,0,"Réparation toiture"],["000234","CON",3,2400000,null,2410812,1112434,"PDF123 - (TETRIS)"],["000235","CON",3,355571,null,274065,221777,"Réaménagement parking"],["000249","CHW",3,250000,null,68456,75208,"Rénovation B4 pour T5 (TETRIS)"],["000250","CHW",2,565000,null,467806,404,"Scanner et accueil radio"],["000251","CHW",2,null,null,null,null,"Déplacement densito pour placement CT SCAN"],["000252","CHW",3,38420,null,null,null,"Remplacement table RX (2026)"],["000264","LNI",2,133000,null,null,0,"Démolition bâtiment à rue (pr dito)"]];
+const PH=['Faisabilité','Programmation','Projet','Exécution'];
+const SITES={CHJ:['Jolimont','La Louvière','Est',405.4,292.3],CHL:['Lobbes','Lobbes','Est',458.4,401.5],CHN:['Nivelles','Nivelles','Est',502.8,163.5],CHT:['Tubize','Tubize','Est',414.6,53.4],KEN:['Kennedy','Mons','Ouest',232.4,275.6,'l'],CON:['Constantinople','Mons','Ouest',281.4,330.6],CHW:['Warquignies','Boussu','Ouest',135.5,339.3],LNI:['Labo de Nimy','Nimy','Ouest',275.4,248.5],HEL:['Groupe HELORA','hors carte','Non ventilé',0,0]};
+const ORD=['CHJ','CHL','CHN','CHT','KEN','CON','CHW','LNI','HEL'];
+const COL={Est:'#26A59F',Ouest:'#8E80DE','Non ventilé':'#8C9DA6'};
+const PCOL=['#2C4A4D','#2E6E6C','#3A9692','#6FD3CD'];
+const MET=[['n','Projets'],[3,'Budget'],[4,'Estimation'],[5,'Engagé'],[6,'Facturé']];
+const tab=on=>'background: '+(on?'#12393B':'transparent')+'; color: '+(on?'#5FD0CA':'#A3B8BA')+'; border: 0; border-bottom: 2px solid '+(on?'#5FD0CA':'transparent')+'; padding: 5px 9px 6px; font-size: 13px; font-weight: '+(on?'600':'400');
+const nf=new Intl.NumberFormat('fr-BE',{maximumFractionDigits:0});
+const n0=v=>nf.format(v).replace(/\s/g,'\u202f');
+const meur=v=>v==null?'non renseigné':(Math.abs(v)>=1e6?(v/1e6).toLocaleString('fr-BE',{minimumFractionDigits:2,maximumFractionDigits:2})+' M€':n0(Math.round(v/1e3))+' k€');
+const sg=v=>(v>0?'+':v<0?'−':'')+meur(Math.abs(v));
+const pc=v=>v.toLocaleString('fr-BE',{minimumFractionDigits:1,maximumFractionDigits:1})+' %';
+function agg(L,i){let s=0,n=0;for(const p of L)if(p[i]!=null){s+=p[i];n++}return{s:n?s:null,n}}
+class Component extends DCLogic {
+ constructor(p){super(p);this.state={bassin:'',phase:-1,site:'',met:'n'}}
+ renderVals(){
+  const S=this.state,set=o=>this.setState(o);
+  const base=D.filter(p=>(S.phase<0||p[2]===S.phase)&&(!S.bassin||SITES[p[1]][2]===S.bassin));
+  const sel=base.filter(p=>!S.site||p[1]===S.site);
+  const N=sel.length;
+  const b=agg(sel,3),r=agg(sel,4),e=agg(sel,5),f=agg(sel,6);
+  const ec=sel.filter(p=>p[3]>0&&p[4]!=null),ecS=ec.reduce((a,p)=>a+p[4]-p[3],0);
+  const eg=sel.filter(p=>p[3]>0&&p[5]!=null),egB=eg.reduce((a,p)=>a+p[3],0),egS=eg.reduce((a,p)=>a+p[5],0);
+  const fa=sel.filter(p=>p[3]>0&&p[6]!=null),faB=fa.reduce((a,p)=>a+p[3],0),faS=fa.reduce((a,p)=>a+p[6],0);
+  const r1=sel.filter(p=>p[3]>0&&p[5]!=null&&p[5]>p[3]);
+  const r2=sel.filter(p=>p[3]>0&&p[4]!=null&&p[4]>p[3]*1.1&&!r1.includes(p));
+  const nSites=new Set(sel.map(p=>p[1])).size;
+  const kpis=[
+   {l:'Projets en cours',v:String(N),s:nSites+(nSites>1?' sites':' site'),c:'#E4EEEE'},
+   {l:'Budget TVAC',v:meur(b.s),s:b.n+'/'+N+' renseignés',c:'#E4EEEE'},
+   {l:'Estimation revue',v:meur(r.s),s:r.n+'/'+N+' renseignés',c:'#E4EEEE'},
+   {l:'Écart estimation',v:ec.length?sg(ecS):'—',s:'sur '+ec.length+' projets',c:ecS>0?'#E39A4B':'#E4EEEE'},
+   {l:'Engagé',v:meur(e.s),s:e.n+'/'+N+(egB?' · '+pc(100*egS/egB)+' sur '+eg.length:''),c:'#E4EEEE'},
+   {l:'Facturé',v:meur(f.s),s:f.n+'/'+N+(faB?' · '+pc(100*faS/faB)+' sur '+fa.length:''),c:'#E4EEEE'},
+   {l:'À risque',v:(r1.length+r2.length)+' projets',s:r1.length+' dépassés · '+r2.length+' estim.',c:(r1.length+r2.length)?'#E39A4B':'#E4EEEE'},
+   {l:'Journal projets',v:'0 réelle',s:'2 fictives exclues',c:'#E4EEEE'}];
+  const bassins=[['','Tous'],['Est','Est'],['Ouest','Ouest']].map(([k,l])=>({lib:l,on:S.bassin===k,style:tab(S.bassin===k),pick:()=>set({bassin:k,site:''})}));
+  const pb=D.filter(p=>!S.bassin||SITES[p[1]][2]===S.bassin);
+  const phases=[{lib:'Toutes',n:pb.length,on:S.phase<0,style:tab(S.phase<0),pick:()=>set({phase:-1})}].concat(PH.map((l,i)=>({lib:l,n:pb.filter(p=>p[2]===i).length,on:S.phase===i,style:tab(S.phase===i),pick:()=>set({phase:i})})));
+  const metrics=MET.map(([k,l])=>({lib:l,on:S.met===k,style:tab(S.met===k),pick:()=>set({met:k})}));
+  const val=(L)=>S.met==='n'?L.length:agg(L,S.met).s;
+  const vals=ORD.filter(s=>s!=='HEL').map(s=>val(base.filter(p=>p[1]===s))||0);
+  const mx=Math.max(1,...vals);
+  const bulles=ORD.filter(s=>s!=='HEL'&&base.some(p=>p[1]===s)).map(s=>{
+   const L=base.filter(p=>p[1]===s),v=val(L),[nom,ville,bas,x,y]=SITES[s],on=S.site===s,dim=S.site&&!on;
+   const rr=v==null||v===0?11:Math.round(12+20*Math.sqrt(v/mx)),cl=COL[bas];
+   const txt=S.met==='n'?String(L.length):(v==null?'—':meur(v).replace(' M€','').replace(' k€','k'));
+   const cov=S.met==='n'?'':' · '+agg(L,S.met).n+'/'+L.length+' renseignés';
+   return {nom,ville,txt,on,pick:()=>set({site:on?'':s}),aria:nom+' ('+ville+') : '+L.length+' projets'+(S.met==='n'?'':', '+MET.find(m=>m[0]===S.met)[1]+' '+meur(v)+cov)+(on?', filtre actif':''),
+    style:'position: absolute; left: '+(x-rr)+'px; top: '+(y-rr)+'px; width: '+(2*rr)+'px; height: '+(2*rr)+'px; border-radius: 50%; padding: 0; font-size: '+(rr>16?13:11)+'px; font-weight: 600; color: #0E1B1D; background: '+(v==null?'#15272A':cl)+'; border: '+(v==null?'1.5px dashed '+cl:on?'3px solid #E39A4B':'2px solid #0E1B1D')+'; opacity: '+(dim?0.45:1)+(v==null?'; color: '+cl:''),
+    lstyle:'position: absolute; '+(SITES[s][5]==='l'?'right: '+(720-x+rr+6)+'px; text-align: right':'left: '+(x+rr+6)+'px')+'; top: '+(y-15)+'px; font-size: 11.5px; line-height: 14px; color: #A3B8BA; white-space: nowrap; pointer-events: none; opacity: '+(dim?0.5:1)}});
+  const hops=ORD.map(s=>{
+   const L=base.filter(p=>p[1]===s),n=L.length,[nom,ville,bas]=SITES[s],on=S.site===s,a=agg(L,3);
+   const w=i=>n?Math.round(100*L.filter(p=>p[2]===i).length/n):0;
+   const seg=i=>'display: block; width: '+w(i)+'%; background: '+PCOL[i];
+   return {nom,ville,n,on,col:COL[bas],bud:n?meur(a.s):'—',cov:a.n+'/'+n,b0:seg(0),b1:seg(1),b2:seg(2),b3:seg(3),pick:()=>set({site:on?'':s}),
+    style:'display: grid; grid-template-columns: 150px 40px 110px 1fr 56px; gap: 8px; align-items: center; width: 100%; height: 25px; padding: 0 14px; border: 0; border-top: 1px solid #1F3336; text-align: left; font-size: 12.5px; color: '+(n?'#E4EEEE':'#5E7477')+'; background: '+(on?'#12393B':'transparent')+'; box-shadow: '+(on?'inset 3px 0 0 #E39A4B':'none')}});
+  const surv=r1.map(p=>({id:p[0],site:p[1],t:p[7],v:'engagé '+sg(p[5]-p[3]),c:'#F2867D'})).concat(r2.sort((a,b)=>(b[4]-b[3])-(a[4]-a[3])).map(p=>({id:p[0],site:p[1],t:p[7],v:'estim. '+sg(p[4]-p[3]),c:'#E39A4B'}))).slice(0,5);
+  const helOn=S.site==='HEL';
+  return {kpis,bassins,phases,metrics,bulles,hops,surv,survVide:!surv.length,
+survTitre:(r1.length+r2.length)+' projets · engagé > budget, estimation > budget + 10 %',
+   siteNom:S.site?SITES[S.site][0]:'',helOn,pickHel:()=>set({site:helOn?'':'HEL'}),
+   helStyle:'border: 1px dashed '+(helOn?'#E39A4B':'#4A6166')+'; background: '+(helOn?'#12393B':'transparent')+'; color: #E4EEEE; padding: 4px 10px; font-size: 12px'};
+ }
+}
+</script>
+</body>
+</html>
