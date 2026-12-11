@@ -3,7 +3,7 @@
 ## Business Units (« Helora - Business Units », 402)
 - ATTENTION : une BU = un ÉTAGE d'un bloc (Title SITE/BLOC/ETAGE, ex. CHJ/A/N00), pas un service de soins.
   Champs : Pôle (field_1), Site (field_2), Bloc (field_3), Etage (field_4), totaux MIHA_* (flux de nuit).
-- Par pôle / site : PO1 CHJ 119, KEN 60, CHN 47, CHL 36, CHW 22, CON 20, CHT 9, HDN 4 ; PO2 CHA 15, BUI 12, VIS 6, BUI…,
+- Par pôle / site : PO1 CHJ 119, KEN 60, CHN 47, CHL 36, CHW 22, CON 20, CHT 9, HDN 4 ; PO2 CHA 15, BUI 12, VIS 6,
   ECA 4, NDF 4, RAM 4 ; PO3 CAN 4, MAU 4, MDJ 3, ENF 2, MAL 2, NIV 2 ; PO4 ESP 10, PIT 5 ; PO5 REG 6, PER 2. (24 sites)
 
 ## Melina-Type (12, tous actifs)
