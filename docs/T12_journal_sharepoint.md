@@ -178,3 +178,15 @@ Retour arrière : supprimer les 13 colonnes MIHA_* de la liste BU (aucune autre 
   écrites ; on ne peut pas savoir quelles lignes sont passées sans relire la liste.
 - Nettoyage : ID 29 à 35 mis à la corbeille du site (recycle, HTTP 200) à 14 h 56 ; liste de nouveau vide. Retour arrière :
   restaurer depuis la corbeille.
+
+## 11/12/2026 11 h 38 — MIHA - Journal des locaux : essai de modification et de suppression groupées (T26)
+- Demande d'Anand (11/12 10 h 40) : « répare les erreurs de performances » ; accord pour des écritures d'essai donné le 10/12 à
+  14 h 45 (« oui ») pour réécrire les 6 boucles d'écriture. Essai limité à « MIHA - Journal des locaux » (aucune écriture dans HEL-ISE).
+- But : vérifier sur SharePoint les deux formes encore jamais essayées : Patch(liste, table de lignes relues, table de changements)
+  et Remove(liste, table de lignes). Écran d'essai temporaire Scr_EssaiT26b, lancé une fois en aperçu.
+- Prévu : 2 lignes créées (Lot « ESSAI-T26 », Titre ESSAI-T26/1 et /2), modifiées ensemble (Motif), relues, supprimées ensemble.
+- Fait à 11 h 42, une fois, en aperçu : « créa : 2 | lues : 2 | maj : 2 ok | relu : ESSAI-T26/1=maj groupée ESSAI-T26/1 ;
+  ESSAI-T26/2=maj groupée ESSAI-T26/2 | suppr : ok | reste : 0 ». Les deux formes marchent sur SharePoint ; les deux lignes d'essai
+  ont été supprimées par le même essai (Remove de Power Apps) : la liste est revenue à son état d'avant (aucune ligne « ESSAI-T26 »).
+- Écran d'essai Scr_EssaiT26b supprimé de l'appli. Retour arrière : rien à faire (seules les deux lignes d'essai ont été écrites,
+  puis retirées).

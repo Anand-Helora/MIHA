@@ -1,0 +1,25 @@
+Screens:
+  Scr_EssaiT26b:
+    Properties:
+      Fill: =RGBA(255, 255, 255, 1)
+    Children:
+      - zz26b_btn:
+          Control: Classic/Button@2.2.0
+          Properties:
+            OnSelect: |-
+              =Set(gE26, "début"); Set(gE26, gE26 & " | créa : " & IfError(CountRows(Patch('MIHA - Journal des locaux', ForAll(Sequence(2) As x, Defaults('MIHA - Journal des locaux')), Table({Title: "ESSAI-T26/1", Champ: "ESSAI T26", Origine: "Essai", Lot: "ESSAI-T26", Motif: "Essai T26, à supprimer"}, {Title: "ESSAI-T26/2", Champ: "ESSAI T26", Origine: "Essai", Lot: "ESSAI-T26", Motif: "Essai T26, à supprimer"}))), "erreur " & FirstError.Message)); Set(gE26L, Filter('MIHA - Journal des locaux', Lot = "ESSAI-T26")); Set(gE26, gE26 & " | lues : " & CountRows(gE26L)); Set(gE26, gE26 & " | maj : " & IfError(CountRows(Patch('MIHA - Journal des locaux', ForAll(gE26L As r, r), ForAll(gE26L As r, {Motif: "maj groupée " & r.Title}))) & " ok", "erreur " & FirstError.Message)); Set(gE26, gE26 & " | relu : " & Concat(Filter('MIHA - Journal des locaux', Lot = "ESSAI-T26"), Title & "=" & Motif, " ; ")); Set(gE26, gE26 & " | suppr : " & IfError(Remove('MIHA - Journal des locaux', ForAll(gE26L As r, r)); "ok", "erreur " & FirstError.Message)); Set(gE26, gE26 & " | reste : " & CountRows(Filter('MIHA - Journal des locaux', Lot = "ESSAI-T26")))
+            Text: ="Essai T26 - écriture groupée"
+            X: =40
+            Y: =40
+            Width: =400
+            Height: =50
+      - zz26b_lbl:
+          Control: Label@2.5.1
+          Properties:
+            Text: =gE26
+            X: =40
+            Y: =120
+            Width: =1200
+            Height: =400
+            Size: =14
+            VerticalAlign: =VerticalAlign.Top
