@@ -12,7 +12,7 @@ HACH = 'repeating-linear-gradient(135deg, #15272A 0 6px, #1E3235 6px 12px)'
 # --- en-tête et rail repris de la maquette Projets (lignes 20 à 50), adaptés
 entete = '\n'.join(REF[19:36])
 entete = entete.replace('Garde.dc.html', 'Main.dc.html').replace('AtlasClair.dc.html', 'Main.dc.html')
-entete = entete.replace('n° projet, N° FM, intitulé, site', 'site, étage, local')
+entete = entete.replace('n° projet, N° FM, intitulé, site', 'site, BU, local')
 rail = '\n'.join(REF[36:50]).replace('Garde.dc.html', 'Main.dc.html')
 # Projets inactif, Environnement actif
 rail = rail.replace('background: #12393B"><span style="position: absolute; left: 0; top: 0; width: 3px; height: 48px; background: #5FD0CA"></span>', 'background: transparent">', 1)
@@ -146,17 +146,24 @@ def ico(nom, coul=ACC, t=20):
 def pastille(nom, coul=ACC, fond='#12393B'):
     return f'<span style="width: 40px; height: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: {fond}">{ico(nom, coul, 22)}</span>'
 
-def tuile(x, y, w, nom, gros, titre, detail, aria):
+def jauge(v, n, t=44):
+    # demi-cercle : arc de fond et arc de valeur (v sur n), sans pourcentage écrit
+    r = 18; L = 3.14159 * r; f = L * v / n
+    return (f'<svg role="img" aria-label="{v} sur {n}" width="{t}" height="{t * 0.62:.0f}" viewBox="0 0 44 27" fill="none" stroke-width="5" style="flex-shrink: 0; margin-top: 4px">'
+            f'<path d="M4 24a18 18 0 0 1 36 0" stroke="#26393C"></path>'
+            f'<path d="M4 24a18 18 0 0 1 36 0" stroke="{ACC}" stroke-dasharray="{f:.1f} 200"></path></svg>')
+
+def tuile(x, y, w, nom, gros, titre, detail, aria, j=None):
     return (f'<div role="group" aria-label="{aria}" style="position: absolute; left: {x}px; top: {y}px; width: {w}px; height: 104px; background: {PAN}; border: 1px solid {BORD}; box-sizing: border-box; padding: 12px 14px; display: flex; gap: 12px">'
-            f'{pastille(nom)}<div style="min-width: 0">'
+            f'{jauge(*j) if j else pastille(nom)}<div style="min-width: 0">'
             f'<div style="font-size: 26px; line-height: 30px; font-weight: 600">{gros}</div>'
             f'<div style="font-size: 13px; line-height: 18px; margin-top: 2px">{titre}</div>'
             f'<div style="font-size: 12px; line-height: 16px; color: {SEC}; margin-top: 2px">{detail}</div></div></div>')
 
 tw, tx0, ty = 310, 72, 152
 tuiles = ''.join([
-    tuile(tx0, ty, tw, 'site', '1 <span style="font-size: 15px; font-weight: 400">site sur 24</span>', 'renseigné dans Melina', 'CHJ ; les 23 autres : non déployés', 'Sites renseignés'),
-    tuile(tx0 + (tw + 12), ty, tw, 'etages', f'{NB_ET} <span style="font-size: 15px; font-weight: 400">étages sur 119</span>', 'avec au moins un flux au CHJ', f'{SANS} étages du CHJ sans flux', 'Étages avec un flux'),
+    tuile(tx0, ty, tw, 'site', '1 <span style="font-size: 15px; font-weight: 400">site sur 24</span>', 'renseigné dans Melina', 'CHJ ; les 23 autres : non déployés', 'Sites renseignés', (1, 24)),
+    tuile(tx0 + (tw + 12), ty, tw, 'etages', f'{NB_ET} <span style="font-size: 15px; font-weight: 400">BU sur 119</span>', 'avec au moins un flux au CHJ', f'{SANS} BU du CHJ sans flux', 'BU avec un flux', (NB_ET, 119)),
     tuile(tx0 + 2 * (tw + 12), ty, tw, 'flux', f'{NB_AFF} <span style="font-size: 15px; font-weight: 400">affectations</span>', f'{len(TYPES_UTIL)} types sur 12, {len(POINTS)} points de dépôt', 'absent : chimiques de labo', 'Affectations'),
     tuile(tx0 + 3 * (tw + 12), ty, tw, 'prop', '12 <span style="font-size: 15px; font-weight: 400">en attente</span>', 'propositions du terrain, sur 29', 'saisies du 3 au 5/12 (6 à 8 jours)', 'Propositions'),
 ])
@@ -164,11 +171,14 @@ tuiles = ''.join([
 def carte_site(code, n):
     if code == 'CHJ':
         pct = round(100 * NB_ET / n, 1)
-        return (f'<a href="Coupe.dc.html" title="CHJ : {NB_ET} étages sur {n} avec un flux. Ouvrir la coupe" style="width: 56px; height: 36px; box-sizing: border-box; padding: 3px 5px 0; border: 1px solid {ACC}; background: #12393B; color: {TXT}; text-decoration: none; display: flex; flex-direction: column; position: relative">'
+        return (f'<a href="Coupe.dc.html" title="CHJ : {NB_ET} BU sur {n} avec un flux. Ouvrir la coupe" style="width: 56px; height: 36px; box-sizing: border-box; padding: 3px 5px 0; border: 1px solid {ACC}; background: #12393B; color: {TXT}; text-decoration: none; display: flex; flex-direction: column; position: relative">'
                 f'<b style="font-size: 12px; line-height: 14px; font-weight: 600">CHJ</b><span style="font-size: 11px; line-height: 13px">{NB_ET}/{n}</span>'
                 f'<span style="position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #26393C"><span style="display: block; width: {pct}%; height: 4px; background: {ACC}"></span></span></a>')
-    return (f'<span title="{code} : {n} étages, non déployé dans Melina" style="width: 56px; height: 36px; box-sizing: border-box; padding: 3px 5px 0; border: 1px dashed #3E5659; background: {HACH}; color: {GRIS}; display: flex; flex-direction: column">'
-            f'<span style="font-size: 12px; line-height: 14px; font-weight: 600">{code}</span><span style="font-size: 11px; line-height: 13px">{n} ét.</span></span>')
+    return (f'<span title="{code} : {n} BU, non déployé dans Melina" style="width: 56px; height: 36px; box-sizing: border-box; padding: 3px 5px 0; border: 1px dashed #3E5659; background: {HACH}; color: {GRIS}; display: flex; flex-direction: column">'
+            f'<span style="font-size: 12px; line-height: 14px; font-weight: 600">{code}</span><span style="font-size: 11px; line-height: 13px">{n} BU</span></span>')
+
+def bu_flux(pole):
+    return NB_ET if pole == 'PO1' else 0
 
 def ligne_pole(pole, sites, y):
     tot = sum(n for _, n in sites)
@@ -176,15 +186,16 @@ def ligne_pole(pole, sites, y):
     return (f'<div style="position: absolute; left: 16px; top: {y}px; width: 620px; display: flex; align-items: center; gap: 10px">'
             f'<div style="width: 112px; flex-shrink: 0; display: flex; flex-direction: column">'
             f'<b style="font-size: 13px; font-weight: 600">{pole}</b>'
-            f'<span style="font-size: 11px; color: {SEC}">{len(sites)} sites · {tot} étages</span>'
-            f'<span style="font-size: 11px; color: {ACC if dep_ else GRIS}">{dep_} déployé{"" if dep_ < 2 else "s"}</span></div>'
+            f'<span style="font-size: 11px; color: {SEC}">{len(sites)} sites · {tot} BU</span>'
+            f'<span style="display: flex; align-items: center; gap: 6px; font-size: 11px; line-height: 14px; color: {ACC if dep_ else GRIS}">'
+            f'<span style="display: block; width: 44px; height: 4px; background: #26393C"><span style="display: block; width: {100 * bu_flux(pole) / tot:.1f}%; min-width: {2 if bu_flux(pole) else 0}px; height: 4px; background: {ACC}"></span></span>{bu_flux(pole)} avec flux</span></div>'
             f'<div style="display: flex; flex-wrap: wrap; gap: 6px">{"".join(carte_site(c, n) for c, n in sites)}</div></div>')
 
 dep = ''.join(ligne_pole(p, s, 42 + i * 46) for i, (p, s) in enumerate(POLES))
 dep += (f'<div style="position: absolute; left: 16px; bottom: 10px; display: flex; align-items: center; gap: 16px; font-size: 12px; color: {SEC}">'
-        f'<span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 12px; border: 1px solid {ACC}; background: #12393B"></span>déployé (barre : étages avec un flux)</span>'
+        f'<span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 12px; border: 1px solid {ACC}; background: #12393B"></span>déployé (barre : BU avec un flux)</span>'
         f'<span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 12px; border: 1px dashed #3E5659; background: {HACH}"></span>non déployé</span>'
-        f'<span>« ét. » = étages ; aucun pourcentage de groupe</span></div>')
+        f'<span>nombre = BU du site ; aucun pourcentage de groupe</span></div>')
 sec_dep = section(72, 268, 652, 314, 'Déploiement par pôle et par site', dep)
 
 def item(sig, nom, coul, txt, det):
@@ -195,11 +206,11 @@ def item(sig, nom, coul, txt, det):
             f'<span style="font-size: 12px; line-height: 16px; color: {SEC}">{det}</span></div></li>')
 
 surv = '<ul style="list-style: none; margin: 0; padding: 0">' + ''.join([
-    item(statut(f'{len(ET_B2)} étages', 'b2'), 'b2', ORA, 'avec un flux B2 (infectieux, cytotoxiques)', 'A/N00, A/N03, A/N05 · classe B2 : AGW 30/06/1994, art. 1, 6°'),
+    item(statut(f'{len(ET_B2)} BU', 'b2'), 'b2', ORA, 'avec un flux B2 (infectieux, cytotoxiques)', 'A/N00, A/N03, A/N05 · classe B2 : AGW 30/06/1994, art. 1, 6°'),
     item(statut(f'{len(AFF_B2)} affectations', 'verif'), 'circuit', ORA, 'B2 rattachées au circuit PMC', 'À vérifier dans Melina · le contrôle du 04/12 ne vaut que pour le PMC'),
     item(statut(f'{len(PT_PARTAGES)} points', 'verif'), 'point', ORA, 'reçoivent du B2 et d\'autres flux', 'À examiner · AGW art. 3 et 4, interprétation à valider'),
     item(statut('12 sur 16', 'verif'), 'qualite', ORA, 'affectations sur un circuit d\'un autre type', 'Qualité des données · circuit de type PMC (lu le 11/12)'),
-    item(statut('non calculable', 'gris'), 'balance', GRIS, 'couverture attendue, poids, coûts, permis', 'Pas de type d\'étage ni de données d\'enlèvement'),
+    item(statut('non calculable', 'gris'), 'balance', GRIS, 'couverture attendue, poids, coûts, permis', 'Pas de type de BU ni de données d\'enlèvement'),
 ]) + '</ul>'
 sec_surv = section(736, 268, 614, 400, 'À surveiller', surv)
 
@@ -232,9 +243,9 @@ def barre(bloc, et, aff, sel=False):
     b2 = any(t in B2 for t, _ in aff)
     fond = '#12393B' if sel else PAN
     bord = ACC if sel else BORD
-    marque = (f'<span style="width: 6px; align-self: stretch; background: {ORA}" title="Étage avec un flux B2"></span>' if b2
+    marque = (f'<span style="width: 6px; align-self: stretch; background: {ORA}" title="BU avec un flux B2"></span>' if b2
               else f'<span style="width: 6px; align-self: stretch; background: transparent"></span>')
-    return (f'<a href="FicheBU.dc.html" aria-label="Étage CHJ/{bloc}/{et}, {len(aff)} flux{", dont B2" if b2 else ""}" style="display: flex; align-items: center; gap: 10px; height: 44px; box-sizing: border-box; padding-right: 10px; background: {fond}; border: 1px solid {bord}; color: {TXT}; text-decoration: none">'
+    return (f'<a href="FicheBU.dc.html" aria-label="BU CHJ/{bloc}/{et}, {len(aff)} flux{", dont B2" if b2 else ""}" style="display: flex; align-items: center; gap: 10px; height: 44px; box-sizing: border-box; padding-right: 10px; background: {fond}; border: 1px solid {bord}; color: {TXT}; text-decoration: none">'
             f'{marque}<b style="width: 40px; font-weight: 600">{et}</b>'
             f'<span style="display: flex; gap: 4px; flex-wrap: wrap; width: 210px">{"".join(puce(t) for t, _ in aff)}</span>'
             f'<span style="font-size: 12px; color: {SEC}">{" · ".join(p.split("/", 1)[1] for p in pts)}</span></a>')
@@ -243,41 +254,41 @@ blocA = ''.join(barre(b, e, a, sel=(e == 'N03' and b == 'A')) for b, e, a in ETA
 blocB = ''.join(barre(b, e, a) for b, e, a in ETAGES if b == 'B')
 coupe_corps = (
     f'<div style="position: absolute; left: 16px; top: 46px; width: 470px">'
-    f'<div style="font-size: 12px; color: {SEC}; margin-bottom: 6px">Bloc A · étages avec un flux</div>'
+    f'<div style="font-size: 12px; color: {SEC}; margin-bottom: 6px">Bloc A · BU avec un flux</div>'
     f'<div style="display: flex; flex-direction: column; gap: 6px">{blocA}</div></div>'
     f'<div style="position: absolute; left: 504px; top: 46px; width: 470px">'
-    f'<div style="font-size: 12px; color: {SEC}; margin-bottom: 6px">Bloc B · étages avec un flux</div>'
+    f'<div style="font-size: 12px; color: {SEC}; margin-bottom: 6px">Bloc B · BU avec un flux</div>'
     f'<div style="display: flex; flex-direction: column; gap: 6px">{blocB}</div>'
     f'<div style="margin-top: 18px; height: 124px; box-sizing: border-box; padding: 12px 14px; background: {HACH}; border: 1px dashed #3E5659; color: {GRIS}">'
-    f'<div style="font-size: 20px; font-weight: 600">{SANS} étages</div>'
+    f'<div style="font-size: 20px; font-weight: 600">{SANS} BU</div>'
     f'<div style="font-size: 13px; margin-top: 4px">du CHJ sans flux renseigné dans Melina, tous blocs confondus</div>'
     f'<div style="font-size: 12px; margin-top: 6px">Dans MIHA, ils restent visibles sur la coupe, hachurés.</div></div>'
     f'<div style="margin-top: 18px; font-size: 12px; line-height: 18px; color: {SEC}">'
-    f'<div style="display: flex; align-items: center; gap: 8px"><span style="width: 6px; height: 14px; background: {ORA}"></span>Étage avec un flux B2 (texte : AGW 30/06/1994, art. 1, 6°)</div>'
+    f'<div style="display: flex; align-items: center; gap: 8px"><span style="width: 6px; height: 14px; background: {ORA}"></span>BU avec un flux B2 (texte : AGW 30/06/1994, art. 1, 6°)</div>'
     f'<div style="display: flex; align-items: center; gap: 8px"><span style="width: 22px; height: 12px; background: {HACH}; border: 1px dashed #3E5659"></span>Aucun flux renseigné</div>'
     f'<div>Codes : types de déchets de Melina (DASRI = code Melina « B2 ») ; fond orange = classe B2.</div></div></div>')
 sec_coupe = section(72, 150, 990, 528, 'Coupe du CHJ · vue environnement', coupe_corps)
 
 filtres = (f'<div role="toolbar" aria-label="Filtres" style="position: absolute; left: 72px; top: 108px; display: flex; gap: 2px; font-size: 13px">'
            + ''.join(f'<button type="button" aria-pressed="{"true" if i == 0 else "false"}" style="height: 32px; padding: 0 14px; border: 1px solid {ACC if i == 0 else "#35504F"}; background: {"#12393B" if i == 0 else "transparent"}; color: {TXT}">{t}</button>'
-                     for i, t in enumerate([f'Tous les étages', f'Avec B2 ({len(ET_B2)})', f'Renseignés sans B2 ({NB_ET - len(ET_B2)})', f'Sans flux ({SANS})']))
+                     for i, t in enumerate([f'Toutes les BU', f'Avec B2 ({len(ET_B2)})', f'Renseignés sans B2 ({NB_ET - len(ET_B2)})', f'Sans flux ({SANS})']))
            + '</div>')
 
-aside = (f'<aside aria-label="Étage sélectionné" style="position: absolute; left: 1074px; top: 108px; width: 276px; height: 570px; background: {PAN}; border: 1px solid {BORD}; box-sizing: border-box; padding: 16px">'
+aside = (f'<aside aria-label="BU sélectionnée" style="position: absolute; left: 1074px; top: 108px; width: 276px; height: 570px; background: {PAN}; border: 1px solid {BORD}; box-sizing: border-box; padding: 16px">'
          f'<h2 style="margin: 0; font-size: 17px; font-weight: 600">CHJ/A/N03</h2>'
          f'<p style="margin: 4px 0 12px; font-size: 12px; color: {SEC}">4 affectations · point de dépôt A/N03/063 · 1 proposition en attente</p>'
          + ''.join(f'<div style="display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid {BORD}">{puce(t)}<span style="font-size: 12px">{TYPES[t]}</span></div>' for t, _ in ETAGES[3][2])
          + f'<div style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px">'
          f'<div>{statut("à examiner", "verif")} <span style="font-size: 12px">point qui reçoit du B2 et 3 autres flux</span></div>'
          f'<div>{statut("à vérifier", "verif")} <span style="font-size: 12px">cytotoxiques sur le circuit PMC</span></div>'
-         f'<div>{statut("non renseigné", "gris")} <span style="font-size: 12px">usage de l\'étage (colonne à créer)</span></div></div>'
+         f'<div>{statut("non renseigné", "gris")} <span style="font-size: 12px">usage de la BU (colonne à créer)</span></div></div>'
          f'<div style="position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px">'
-         f'{btn("Fiche de l\'étage", "FicheBU.dc.html", True)}{btn(MELINA_ICO + "Ouvrir dans Melina", "#")}</div></aside>')
+         f'{btn("Fiche de la BU", "FicheBU.dc.html", True)}{btn(MELINA_ICO + "Ouvrir dans Melina", "#")}</div></aside>')
 
 tete2 = (f'<h1 style="position: absolute; left: 400px; top: 98px; margin: 0; font-size: 0; width: 1px; height: 1px; overflow: hidden">Coupe du CHJ, vue environnement</h1>'
          f'<p style="position: absolute; left: 72px; top: 690px; margin: 0; width: 990px; font-size: 12px; line-height: 17px; color: {SEC}">'
-         f'Maquette : seuls les étages qui ont un flux sont dessinés ; dans l\'appli, la coupe reprend celle du module Locaux (tous les blocs et étages du CHJ). '
-         f'Un clic sur un étage ouvre sa fiche.</p>'
+         f'Maquette : seules les BU qui ont un flux sont dessinées ; dans l\'appli, la coupe reprend celle du module Locaux (tous les blocs et étages du CHJ). '
+         f'Un clic sur une BU ouvre sa fiche.</p>'
          f'<div style="position: absolute; left: 72px; top: 726px">{btn("Retour au tableau de bord", "Main.dc.html")}</div>')
 coupe = page('Coupe du CHJ, vue environnement', chrome(fil(('Groupe', 'Main.dc.html'), ('Pôle PO1', None), ('CHJ', None))) + '\n' + BANDEAU + filtres + sec_coupe + aside + tete2)
 
@@ -298,7 +309,7 @@ for t, p in ETAGES[3][2]:
     circuit = 'CIR-CHJ-PMC-001' if t == 'PMC' else f'CIR-CHJ-PMC-001 {statut("à vérifier", "verif")}'
     lig.append([f'{puce(t)} {TYPES[t]}', cl(t), p, circuit, statut('non renseignée', 'gris')])
 fbu_tab = tab(['Type de déchet', 'Classe', 'Point de dépôt', 'Circuit', 'Date d\'effet'], lig, [330, 130, 150, 230, 120])
-sec_aff = section(72, 152, 1000, 262, 'Affectations de l\'étage (Melina-Flow)', fbu_tab)
+sec_aff = section(72, 152, 1000, 262, 'Affectations de la BU (Melina-Flow)', fbu_tab)
 
 pt_corps = (f'<div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px">'
             f'<div><b style="font-weight: 600">CHJ/A/N03/063</b> <span style="color: {SEC}">· appariement avec HEL-ISE vérifié au codage</span></div>'
@@ -311,12 +322,12 @@ sec_pt = section(72, 426, 492, 252, 'Point de dépôt', pt_corps)
 ctrl_corps = (f'<div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px">'
               f'<div>{statut("conforme le 04/12/2026", "ok")} contrôle du circuit PMC (CIR-CHJ-PMC-001)</div>'
               f'<div>{statut("non applicable", "gris")} ce contrôle ne vaut pas pour les cytotoxiques (B2)</div>'
-              f'<div>{statut("1 en attente", "verif")} proposition du terrain pour cet étage (groupe : 12 sur 29)</div>'
+              f'<div>{statut("1 en attente", "verif")} proposition du terrain pour cette BU (groupe : 12 sur 29)</div>'
               f'<div style="margin-top: 6px; font-size: 12px; line-height: 17px; color: {SEC}">Aucun nom de personne affiché ; le détail s\'ouvre dans Melina.</div></div>')
 sec_ctrl = section(576, 426, 496, 252, 'Contrôles et propositions', ctrl_corps)
 
-fbu_aside = (f'<aside aria-label="Étage" style="position: absolute; left: 1084px; top: 152px; width: 266px; height: 526px; background: {PAN}; border: 1px solid {BORD}; box-sizing: border-box; padding: 16px">'
-             f'<h2 style="margin: 0; font-size: 15px; font-weight: 600">Étage CHJ/A/N03</h2>'
+fbu_aside = (f'<aside aria-label="BU" style="position: absolute; left: 1084px; top: 152px; width: 266px; height: 526px; background: {PAN}; border: 1px solid {BORD}; box-sizing: border-box; padding: 16px">'
+             f'<h2 style="margin: 0; font-size: 15px; font-weight: 600">BU CHJ/A/N03</h2>'
              f'<dl style="margin: 12px 0 0; display: grid; grid-template-columns: 96px 1fr; row-gap: 8px; font-size: 13px">'
              f'<dt style="color: {SEC}">Site</dt><dd style="margin: 0">CHJ · pôle PO1</dd>'
              f'<dt style="color: {SEC}">Bloc</dt><dd style="margin: 0">A</dd>'
@@ -325,22 +336,22 @@ fbu_aside = (f'<aside aria-label="Étage" style="position: absolute; left: 1084p
              f'<dt style="color: {SEC}">Flux</dt><dd style="margin: 0">4 sur 12 types</dd>'
              f'<dt style="color: {SEC}">Classe B2</dt><dd style="margin: 0">oui (cytotoxiques)</dd></dl>'
              f'<p style="margin: 14px 0 0; font-size: 12px; line-height: 17px; color: {SEC}">« Usage » : colonne à ajouter à la liste des BU et à remplir par le conseiller ; '
-             f'elle permettra plus tard de comparer aux flux attendus. Aucun score, aucun classement d\'étages.</p>'
+             f'elle permettra plus tard de comparer aux flux attendus. Aucun score, aucun classement de BU.</p>'
              f'<div style="position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px">'
              f'{btn("Fiche du flux cytotoxiques", "FicheFlux.dc.html")}{btn(MELINA_ICO + "Ouvrir dans Melina", "#", True)}</div></aside>')
 
-tete3 = (f'<h1 style="position: absolute; left: 72px; top: 98px; margin: 0; font-size: 24px; line-height: 30px; font-weight: 600">Étage CHJ/A/N03 · environnement</h1>'
-         f'<p style="position: absolute; left: 72px; top: 128px; margin: 0; font-size: 13px; color: {SEC}">Une BU de Melina est un étage d\'un bloc. Lecture seule.</p>'
+tete3 = (f'<h1 style="position: absolute; left: 72px; top: 98px; margin: 0; font-size: 24px; line-height: 30px; font-weight: 600">BU CHJ/A/N03 · environnement</h1>'
+         f'<p style="position: absolute; left: 72px; top: 128px; margin: 0; font-size: 13px; color: {SEC}">BU de Melina (bloc A, étage N03 du CHJ). Lecture seule.</p>'
          f'<div style="position: absolute; left: 72px; top: 700px">{btn("Retour à la coupe", "Coupe.dc.html")}</div>')
-fiche_bu = page('Fiche de l\'étage CHJ/A/N03', chrome(fil(('Groupe', 'Main.dc.html'), ('CHJ', 'Coupe.dc.html'), ('A/N03', None))) + '\n' + BANDEAU + tete3 + sec_aff + sec_pt + sec_ctrl + fbu_aside)
+fiche_bu = page('Fiche de la BU CHJ/A/N03', chrome(fil(('Groupe', 'Main.dc.html'), ('CHJ', 'Coupe.dc.html'), ('A/N03', None))) + '\n' + BANDEAU + tete3 + sec_aff + sec_pt + sec_ctrl + fbu_aside)
 
 # ------------------------------------------------------------------ 4. fiche flux (DASRI)
 et_dasri = [(f'CHJ/{b}/{e}', p) for b, e, a in ETAGES for t, p in a if t == 'B2']
 assert len(et_dasri) == 2
-ff_tab = tab(['Étage', 'Point de dépôt', 'Circuit', 'Date d\'effet'],
+ff_tab = tab(['BU', 'Point de dépôt', 'Circuit', 'Date d\'effet'],
              [[f'<a href="FicheBU.dc.html" style="color: {TXT}">{e}</a>', p, f'CIR-CHJ-PMC-001 {statut("à vérifier : circuit PMC", "verif")}', statut('non renseignée', 'gris')] for e, p in et_dasri],
              [160, 170, 330, 140])
-sec_ff = section(72, 152, 820, 172, f'Étages desservis ({len(et_dasri)})', ff_tab)
+sec_ff = section(72, 152, 820, 172, f'BU desservies ({len(et_dasri)})', ff_tab)
 
 oblig = (f'<ul style="margin: 0; padding: 0 0 0 18px; font-size: 13px; line-height: 20px">'
          f'<li>Classe B2 : AGW du 30/06/1994, art. 1, 6°.</li>'
@@ -379,7 +390,7 @@ fiche_flux = page('Fiche du flux DASRI', chrome(fil(('Groupe', 'Main.dc.html'), 
 # ------------------------------------------------------------------ écriture
 fichiers = {'Main.dc.html': main, 'Coupe.dc.html': coupe, 'FicheBU.dc.html': fiche_bu, 'FicheFlux.dc.html': fiche_flux}
 titres = {'Main.dc.html': 'Tableau de bord du groupe', 'Coupe.dc.html': 'Coupe du CHJ, vue environnement',
-          'FicheBU.dc.html': 'Fiche de l\'étage CHJ/A/N03', 'FicheFlux.dc.html': 'Fiche du flux DASRI (B2)'}
+          'FicheBU.dc.html': 'Fiche de la BU CHJ/A/N03', 'FicheFlux.dc.html': 'Fiche du flux DASRI (B2)'}
 os.makedirs(P, exist_ok=True)
 for n, t in fichiers.items():
     assert t.count('<sc-') == t.count('</sc-')
