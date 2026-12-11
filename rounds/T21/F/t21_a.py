@@ -1492,16 +1492,16 @@ ENREGISTRER = R(
                          '& " (Mise à jour du " & Text(Now(), "dd/mm/yyyy à hh:mm") & ")."'))
 REJOUER = R(
     '=With({att: colProjAttente}, Set(gCharge, "Écriture du journal…"); '
-    'If(!IsEmpty(att), IfError(With({deja: ‹lus›}, With({neuves: Filter(att As c, IsBlank(LookUp(deja As e, ‹cle›)))}, '
+    'If(!IsEmpty(att), With({lotA: First(att).Lot}, IfError(With({deja: ‹lus›}, With({neuves: Filter(att As c, IsBlank(LookUp(deja As e, ‹cle›)))}, '
     'If(!IsEmpty(neuves), IfError(Patch(‹LJ›, ForAll(neuves As c, Defaults(‹LJ›)), ForAll(neuves As c, ‹lj›)); true, false)); '
-    'With({lus: ‹lus›}, RemoveIf(colProjAttente, !IsBlank(LookUp(lus As e, e.‹j_maj› = Lot && e.Projet.Id = ID && e.‹j_champ› = Champ)))); true)), false)); '
+    'With({lus: ‹lus›}, RemoveIf(colProjAttente, !IsBlank(LookUp(lus As e, e.‹j_maj› = Lot && e.Projet.Id = ID && e.‹j_champ› = Champ)))); true)), false))); '
     # colProjAttente ne tient que les lignes d'une seule mise à jour (Enregistrer est refusé tant qu'elle n'est pas vide) : un seul lot,
     # un seul projet. Lecture directe du lot (Filter sur la liste dans le With) : Studio refuse les noms affichés (« Mise à jour »,
-    # « Champ modifié ») sur des lignes passées par Ungroup (essai du 11/12).
+    # « Champ modifié ») sur des lignes passées par Ungroup, et signale « First » dans le filtre : le lot est lu une fois (lotA).
     'If(!IsEmpty(att), ProjOuvrir(First(att).ID)); '
     'UpdateContext({locMajErr: !IsEmpty(colProjAttente), locMajMsg: If(IsEmpty(colProjAttente), "Journal complété : toutes les lignes de la mise à jour sont écrites.", '
     'CountRows(colProjAttente) & " ligne(s) de journal toujours non écrites. Réessayez, ou signalez-le à l\'administrateur de MIHA.")}); Set(gCharge, ""))',
-    lj=LIGNE_J, lus=R('Filter(‹LJ›, ‹j_maj› = First(att).Lot)'),
+    lj=LIGNE_J, lus=R('Filter(‹LJ›, ‹j_maj› = lotA)'),
     cle=R('e.‹j_maj› = c.Lot && e.Projet.Id = c.ID && e.‹j_champ› = c.Champ'))
 
 

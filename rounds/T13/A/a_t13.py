@@ -519,21 +519,22 @@ def scr_relire():
         # T26 (11/12, « répare les erreurs de performances ») : plus d'écriture dans un ForAll. Un Patch groupé pour les influences
         # nouvelles, un pour celles qui changent, puis relecture des influences du local : une influence est écrite si sa ligne relue
         # porte la valeur choisie (le retour d'un Patch groupé ne dit pas quelles lignes sont passées) ; relecture impossible : on s'en
-        # tient au retour de chaque Patch. Seules les influences écrites vont au journal.
+        # tient au retour de chaque Patch. Seules les influences écrites vont au journal. Compte rendu dans la variable de table gResI
+        # (une collection jamais mise à jour après son ClearCollect est signalée par Studio).
         'With({nv: Filter(colDiff, LigneID = 0), md: Filter(colDiff, LigneID <> 0)}, '
         "With({okN: If(IsEmpty(nv), true, IfError(Patch('HEL-ISE_Influences_Externes', ForAll(nv As d, Defaults('HEL-ISE_Influences_Externes')), ForAll(nv As d, With({ref: LookUp(colRefInfl, ID = d.eRef)}, "
         "{Title: gCleInfl & d.k, Local: {Id: gLocalID, Value: gCleLocal}, CodeInfluence: d.k, InfluenceSelectionnee: {Id: ref.ID, Value: ref.'TexteAffiché'}}))); true, false))}, "
         "With({okM: If(IsEmpty(md), true, IfError(Patch('HEL-ISE_Influences_Externes', ForAll(md As d, LookUp(gInflFrais, ID = d.LigneID)), ForAll(md As d, With({ref: LookUp(colRefInfl, ID = d.eRef)}, "
         "{InfluenceSelectionnee: {Id: ref.ID, Value: ref.'TexteAffiché'}}))); true, false))}, "
         "With({relu: IfError(Set(gInflFrais, Filter('HEL-ISE_Influences_Externes', StartsWith(Title, gCleInfl))); true, false)}, "
-        'ClearCollect(colResI, ForAll(colDiff As d, {k: d.k, Ok: If(relu, With({f: LookUp(gInflFrais, CodeInfluence = d.k && Local.Value = gCleLocal)}, '
+        'Set(gResI, ForAll(colDiff As d, {k: d.k, Ok: If(relu, With({f: LookUp(gInflFrais, CodeInfluence = d.k && Local.Value = gCleLocal)}, '
         '!IsBlank(f) && f.InfluenceSelectionnee.Id = d.eRef), If(d.LigneID = 0, okN, okM))})); '
-        f'Collect(colJournalAttente, ForAll(Filter(colDiff As d, LookUp(colResI, k = d.k).Ok) As d, {{Title: gCleLocal, LocalID: gLocalID, Site: gNav.Site, '
+        f'Collect(colJournalAttente, ForAll(Filter(colDiff As d, LookUp(gResI, k = d.k).Ok) As d, {{Title: gCleLocal, LocalID: gLocalID, Site: gNav.Site, '
         f'Champ: d.champ, Avant: d.Avant, Apres: d.Apres, Motif: {motif}, '
         'Origine: "Influences externes", Lot: lot, Demande: ""})))))); '
         + T.JOURNAL_ECRIRE + "; " +
-        'Set(gMsg, CountIf(colResI, Ok) & " influence" & If(CountIf(colResI, Ok) > 1, "s", "") & " écrite" & If(CountIf(colResI, Ok) > 1, "s", "") & " sur " & CountRows(colResI) & '
-        'If(CountIf(colResI, !Ok) > 0, " ; non écrites : " & Concat(Filter(colResI, !Ok), k, ", "), "") & '
+        'Set(gMsg, CountIf(gResI, Ok) & " influence" & If(CountIf(gResI, Ok) > 1, "s", "") & " écrite" & If(CountIf(gResI, Ok) > 1, "s", "") & " sur " & CountRows(gResI) & '
+        'If(CountIf(gResI, !Ok) > 0, " ; non écrites : " & Concat(Filter(gResI, !Ok), k, ", "), "") & '
         'If(IsEmpty(colJournalAttente), " · journal écrit.", " · journal non écrit : « Réécrire le journal ».")); '
         f'Set(gGarderSaisie, false); {retour}))')
     besoin_prec = f'(CountIf(colDiff, secu) > 0 || {P}_ddMotif.Selected.Value = "Autre")'

@@ -310,12 +310,12 @@ def essai_influences():
         return rt, infl, lj
     rt, infl, lj = un()
     v = {l['CodeInfluence']: l['InfluenceSelectionnee']['Id'] for l in infl.lignes}
-    doit(v == {'AA': 11.0, 'BB': 20.0} and [r['Ok'] for r in rt.cols['colResI']] == [True, True], f'R1 : {v}, {rt.cols["colResI"]}')
+    doit(v == {'AA': 11.0, 'BB': 20.0} and [r['Ok'] for r in rt.glob['gResI']] == [True, True], f'R1 : {v}, {rt.glob["gResI"]}')
     doit(sorted(l['Champ'] for l in lj.lignes) == ['Influence AA', 'Influence BB'] and not rt.cols['colJournalAttente'] and
          rt.glob.get('gMsg') == '2 influences écrites sur 2 · journal écrit.', f'R1 journal : {rt.glob.get("gMsg")}')
     rt, infl, lj = un(lambda l: l.refus_creation.add(1))
     v = {l['CodeInfluence']: l['InfluenceSelectionnee']['Id'] for l in infl.lignes}
-    doit(v == {'AA': 11.0} and {r['k']: r['Ok'] for r in rt.cols['colResI']} == {'AA': True, 'BB': False} and
+    doit(v == {'AA': 11.0} and {r['k']: r['Ok'] for r in rt.glob['gResI']} == {'AA': True, 'BB': False} and
          [l['Champ'] for l in lj.lignes] == ['Influence AA'] and rt.glob.get('gMsg') == '1 influence écrite sur 2 ; non écrites : BB · journal écrit.',
          f'R2 : {v}, {rt.glob.get("gMsg")}')
     print('R. influences externes : une nouvelle et une modifiée écrites, journal ; la nouvelle refusée : dite non écrite, hors journal')
