@@ -24,3 +24,9 @@ Relevés en faisant le parcours qui a produit les captures ; à verser aux table
     « Existe = Non » gardé (N04/057) est compté dans les 34 ? À vérifier (libellé à préciser).
 11. Lien de départ du trajet (circuits) : ouvre l'étage sans présélection du local (décision TR4) ; le local de départ
     (CHJ/A/N02/004) n'est pas un point de dépôt et n'apparaît pas avec le filtre par défaut « Points de dépôt ».
+12. Bogue d'affichage de la puce de classe (env_fiches.puce_classe, utilisée par la fiche BU, les points, l'étage, la qualité,
+    les types et les circuits) : DisplayMode Disabled posé sans DisabledColor ni DisabledFill, donc la puce « B2 » s'affiche
+    en gris sans fond orange (captures 04, 06, 08, 10, 11), alors que le code prévoit fond Chaud et texte foncé. Le volet de la
+    coupe (sa propre puce) est correct. Correction : DisabledColor = Self.Color, DisabledFill = Self.Fill,
+    DisabledBorderColor = Self.BorderColor dans puce_classe (aucun contrôle ajouté).
+13. Thème clair vérifié sur l'écran Circuits (aperçu, 23 h 58) : lisible ; même défaut de puce B2.
