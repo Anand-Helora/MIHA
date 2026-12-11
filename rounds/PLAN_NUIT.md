@@ -406,9 +406,9 @@ Citation : « ok on fait ca. je publierai demain matin. » (plan proposé à 22 
 
 ## Étapes (module Environnement ; cocher en avançant ; noter l'heure)
 - [ ] N1. Écran Circuits logistiques : table ronde (2 tours), puis construction, collage, enregistrement.
-- [ ] N2. Écran Catalogue des types de déchets (classe ou « n.c. », nombre de BU, de points, de circuits ; code LER plus tard).
+- [x] N2. Écran Catalogue des types de déchets (classe ou « n.c. », nombre de BU, de points, de circuits ; code LER plus tard).
 - [ ] N3. Écran Historique des opérations Melina (Melina-History, aucun nom de personne).
-- [x] N4. Qualité : contrôle « point de dépôt sur un local Existe = Non » ; galerie des contrôles en défilement. (23 h 25)
+- [x] N4. Qualité : contrôle « point de dépôt sur un local Existe = Non » ; galerie des contrôles en défilement. (23 h 04)
 - [ ] N5. Tests d'utilisation par 4 personas (responsable environnement, chef de service hospitalier, responsable de site,
       BIM support) : tout le module, dans tous les sens ; noter ce qui les dérange.
 - [ ] N6. Deux tables rondes sur leurs remarques ; appliquer ; vérificateur et aperçu de chaque écran.
@@ -424,7 +424,15 @@ Citation : « ok on fait ca. je publierai demain matin. » (plan proposé à 22 
 ## Journal de la nuit du 11 au 12
 - 22 h 52 : plan accepté. Dernière version de Scr_EnvEtage enregistrée (19 h 55), non publiée : partira avec la publication d'Anand.
 - 22 h 52 : Anand a lancé une publication depuis Studio (notification « Start publishing 22:52:34 »).
-- 23 h 25 : N4 fait. Contrôle « Local « Existe = Non » » (lecture HEL-ISE par ID, une fois par point de dépôt) : 2 écarts
+- 23 h 04 : N4 fait. Contrôle « Local « Existe = Non » » (lecture HEL-ISE par ID, une fois par point de dépôt) : 2 écarts
   (CHJ/A/N04/057, DEEE et papier). 8 contrôles tenus sans défilement (lignes de 59 px, descriptions raccourcies).
-  Vérificateur 0/0/0/9/0. **Enregistré 23 h 22.**
-- 23 h 25 : N1 : tour 1 de TR4 rendu (logistique, données, écrans) ; synthèse en cours.
+  Vérificateur 0/0/0/9/0. **Enregistré vers 23 h 02** (heure corrigée : 23 h 22 et 23 h 25 notés par erreur ; le commit fait foi, 23 h 04).
+- 23 h 04 : N1 : tour 1 de TR4 rendu (logistique, données, écrans) ; synthèse en cours.
+- 23 h 08 : sources Melina-Routing et Melina-Routing-Step actualisées dans Studio, Melina-History ajoutée (lecture seule).
+- 23 h 20 : N2 fait. Écran « Types de déchets » (Scr_EnvTypes, 84 contrôles) : 12 types, filtres tous / utilisés (11) /
+  non utilisés (1, CHI) / sans classe (10) ; colonnes affectations, BU, points, circuits ; détail avec classe, BU, description
+  Melina-Type telle que saisie (« [TEST pire cas] à supprimer » pour 10 types : vérifié en REST, c'est la donnée).
+  Accès : tuile « 11 types sur 12 · catalogue » du tableau de bord (114 contrôles, inchangé) et lien dans la fiche du flux (92).
+  Vérificateur 0/0/0/9 et « Source de données (1) » (Melina-History pas encore utilisée, attendu). **Enregistré 23 h 19.**
+  À corriger au prochain collage de la fiche du flux : le lien vers le catalogue doit remettre le filtre sur « tous »
+  (sinon le type du flux peut être remplacé par le premier du filtre en cours).

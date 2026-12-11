@@ -147,8 +147,8 @@ def tuiles():
           'gEnv.SitesDepNoms & " ; les " & (gEnv.NbSites - gEnv.SitesDep) & " autres : non déployés"', 'gEnv.SitesDep', 'gEnv.NbSites'),
          ('BU', 'bu', '', 'gEnv.BuAvec & " BU sur " & gEnv.BuDep', '"avec au moins un flux"',
           '(gEnv.BuDep - gEnv.BuAvec) & " BU des sites renseignés sans flux"', 'gEnv.BuAvec', 'gEnv.BuDep'),
-         ('Aff', 'flux', '', 'gEnv.NbAff & " affectations"', 'gEnv.NbTypes & " types sur " & gEnv.NbTypesTot & ", " & gEnv.NbPoints & " points de dépôt"',
-          'If(IsBlank(gEnv.TypesAbsents), "tous les types sont utilisés", "absent : " & gEnv.TypesAbsents)', None, None),
+         ('Aff', 'flux', '', 'gEnv.NbAff & " affectations"', 'gEnv.NbTypes & " types sur " & gEnv.NbTypesTot & " · catalogue  ›"',
+          'gEnv.NbPoints & " points de dépôt ; " & If(IsBlank(gEnv.TypesAbsents), "tous les types sont utilisés", "absent : " & gEnv.TypesAbsents)', None, None),
          ('Prop', 'prop', '', 'gEnv.NbAtt & " en attente"', '"propositions du terrain, sur " & gEnv.NbProp',
           'If(gEnv.NbAtt = 0, "aucune en attente", Text(gEnv.AttMin, "d/m") = Text(gEnv.AttMax, "d/m"), '
           '"saisies le " & Text(gEnv.AttMin, "d/m") & " (il y a " & DateDiff(gEnv.AttMin, Now(), TimeUnit.Days) & " jours)", '
@@ -163,6 +163,11 @@ def tuiles():
                {f'{P}_lblT{k}G': txt(f'={gros}', x + 70, 160, 230, 32, 17, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false', **vis)},
                {f'{P}_lblT{k}T': txt(f'={titre}', x + 70, 192, 230, 20, 10, '=gPal.Encre', Wrap='=false', **vis)},
                {f'{P}_lblT{k}D': txt(f'={det}', x + 70, 212, 230, 36, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', **vis)}]
+        if k == 'Aff':    # la ligne des types ouvre le catalogue des types (aucun contrôle ajouté)
+            ch[-2][f'{P}_lblTAffT'] = lbl(f'={titre}', x + 70, 192, 230, 20, 10, '=gPal.AccentTexte', Wrap='=false', Underline='=true',
+                                          OnSelect='=Set(gEnvTypFiltre, "tous"); Navigate(Scr_EnvTypes, ScreenTransition.None)', TabIndex='=0',
+                                          AccessibleLabel='="Catalogue des types de déchets : " & gEnv.NbTypes & " types utilisés sur " & gEnv.NbTypesTot',
+                                          HoverFill='=gPal.Survol', PressedFill='=gPal.Actif', **vis)
         if k == 'Prop':   # la tuile des propositions ouvre l'écran « Propositions du terrain »
             ch.append({f'{P}_btnTProp': bouton(x, 152, 310, 104, '=Set(gEnvPropFiltre, "En attente"); Navigate(Scr_EnvProps, ScreenTransition.None)',
                                                '="Propositions du terrain : " & gEnv.NbAtt & " en attente, ouvrir la liste"', **vis)})

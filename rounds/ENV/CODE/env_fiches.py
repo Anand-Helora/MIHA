@@ -239,6 +239,8 @@ def fiche_flux():
                                      BorderColor='=gPal.Chaud', BorderThickness='=1', PaddingLeft='=10', PaddingTop='=6', Visible=f'{vis} && {autre}')},
               {f'{P}_lblIntrouvable': txt('="Type de déchet introuvable : ouvrez-le depuis une fiche de BU."', x + 16, y + 16, w - 32, 40, 10, '=gPal.Encre2',
                                           Visible=f'={PRET} && IsBlank({TY}.ID)')}]
+    volet += lien(P, 'Types', x + 10, y + h - 116, w - 20, '="Catalogue des types de déchets"', '=Navigate(Scr_EnvTypes, ScreenTransition.None)',
+                  '="Catalogue des types de déchets de Melina, avec leur classe et leur usage"', V)
     volet += lien(P, 'Melina', x + 10, y + h - 80, w - 20, '="Ouvrir le flux dans Melina"', f'=Launch("{MELINA}", {{}}, LaunchTarget.New)',
                   f'="Ouvrir l\'application Melina dans un nouvel onglet (flux " & {TY}.Title & ")"', V, icone=True)
     volet += lien(P, 'Tdb', x + 10, y + h - 44, w - 20, '="Retour à l\'écran précédent"', '=Back(ScreenTransition.None)',

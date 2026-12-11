@@ -422,12 +422,8 @@ Screens:
       - env_lblTAffT:
           Control: Label@2.5.1
           Properties:
-            DisplayMode: =DisplayMode.Disabled
-            DisabledColor: =Self.Color
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
             Text: |-
-              =gEnv.NbTypes & " types sur " & gEnv.NbTypesTot & ", " & gEnv.NbPoints & " points de dépôt"
+              =gEnv.NbTypes & " types sur " & gEnv.NbTypesTot & " · catalogue  ›"
             X: =786
             Y: =192
             Width: =230
@@ -435,12 +431,19 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =10
-            Color: =gPal.Encre
+            Color: =gPal.AccentTexte
             PaddingLeft: =0
-            TabIndex: =0
             Wrap: =false
+            Underline: =true
+            OnSelect: |-
+              =Set(gEnvTypFiltre, "tous"); Navigate(Scr_EnvTypes, ScreenTransition.None)
+            TabIndex: =0
+            HoverFill: =gPal.Survol
+            PressedFill: =gPal.Actif
             Visible: |-
               =gEnvEtat = "pret"
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - env_lblTAffD:
           Control: Label@2.5.1
           Properties:
@@ -449,7 +452,7 @@ Screens:
             DisabledFill: =Self.Fill
             FocusedBorderThickness: =2
             Text: |-
-              =If(IsBlank(gEnv.TypesAbsents), "tous les types sont utilisés", "absent : " & gEnv.TypesAbsents)
+              =gEnv.NbPoints & " points de dépôt ; " & If(IsBlank(gEnv.TypesAbsents), "tous les types sont utilisés", "absent : " & gEnv.TypesAbsents)
             X: =786
             Y: =212
             Width: =230
