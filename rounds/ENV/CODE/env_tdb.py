@@ -160,6 +160,9 @@ def tuiles():
                {f'{P}_lblT{k}G': txt(f'={gros}', x + 70, 160, 230, 32, 17, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false', **vis)},
                {f'{P}_lblT{k}T': txt(f'={titre}', x + 70, 192, 230, 20, 10, '=gPal.Encre', Wrap='=false', **vis)},
                {f'{P}_lblT{k}D': txt(f'={det}', x + 70, 212, 230, 36, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', **vis)}]
+        if k == 'Prop':   # la tuile des propositions ouvre l'écran « Propositions du terrain »
+            ch.append({f'{P}_btnTProp': bouton(x, 152, 310, 104, '=Set(gEnvPropFiltre, "En attente"); Navigate(Scr_EnvProps, ScreenTransition.None)',
+                                               '="Propositions du terrain : " & gEnv.NbAtt & " en attente, ouvrir la liste"', **vis)})
     return ch
 
 

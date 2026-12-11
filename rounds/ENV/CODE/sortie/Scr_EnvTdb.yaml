@@ -564,6 +564,25 @@ Screens:
             VerticalAlign: =VerticalAlign.Top
             Visible: |-
               =gEnvEtat = "pret"
+      - env_btnTProp:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1038
+            Y: =152
+            Width: =310
+            Height: =104
+            Fill: =gPal.Transparent
+            HoverFill: =gPal.Survol
+            PressedFill: =gPal.Actif
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gEnvPropFiltre, "En attente"); Navigate(Scr_EnvProps, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="Propositions du terrain : " & gEnv.NbAtt & " en attente, ouvrir la liste"
+            TabIndex: =0
+            Visible: |-
+              =gEnvEtat = "pret"
       - env_rectDep:
           Control: Rectangle@2.3.0
           Properties:

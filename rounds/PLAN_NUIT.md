@@ -361,3 +361,10 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
 - Clic sur un site (ou « Ouvrir la coupe ») remet le filtre de la coupe sur « Toutes les BU » ; la ligne B2 garde « Avec B2 ».
 - Qualité, « Type non classé » : écart raccourci (« classe vide · n affect. »), plus de texte coupé.
 - Vérificateur 0/0/0/9/0, publié à 18 h 16.
+
+## 18 h 35 — page 6 : propositions du terrain (Scr_EnvProps)
+- Nouvel écran Scr_EnvProps (env_props.py, préfixe evr) : filtres En attente / Acceptées / Refusées / Annulées / Toutes, tableau (saisie, BU cliquable vers la fiche BU, nature, déchet, local, motif ou décision, statut), volet « En attente » (nombre, ancienneté, répartition par nature et par BU).
+- Colonnes non affichées : DecidedByName, DecidedByEmail, PropComment (aucun nom de personne).
+- Tableau de bord : la tuile « en attente » ouvre la liste filtrée (btnTProp) ; Scr_EnvTdb à 114 contrôles, vérificateur inchangé.
+- Correctifs après aperçu : pastille « en attente » tronquée, motifs de refus longs coupés (ligne 54 px, colonne motif élargie).
+- Vérificateur : 0 / 0 / 0 / 9 / 0. Enregistré. Non publié (attente décision).
