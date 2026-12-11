@@ -409,8 +409,8 @@ Citation : « ok on fait ca. je publierai demain matin. » (plan proposé à 22 
 - [x] N2. Écran Catalogue des types de déchets (classe ou « n.c. », nombre de BU, de points, de circuits ; code LER plus tard). (23 h 20)
 - [x] N3. Écran Historique des opérations Melina (Melina-History, aucun nom de personne). (23 h 48)
 - [x] N4. Qualité : contrôle « point de dépôt sur un local Existe = Non » ; galerie des contrôles en défilement. (23 h 04)
-- [ ] N5. Tests d'utilisation par 4 personas (responsable environnement, chef de service hospitalier, responsable de site,
-      BIM support) : tout le module, dans tous les sens ; noter ce qui les dérange.
+- [x] N5. Tests d'utilisation par 4 personas (responsable environnement, chef de service hospitalier, responsable de site,
+      BIM support) : tout le module, dans tous les sens ; noter ce qui les dérange. (00 h 08)
 - [ ] N6. Deux tables rondes sur leurs remarques ; appliquer ; vérificateur et aperçu de chaque écran.
 - [ ] N7. Enregistrer. **Pas de publication** : Anand publie le 12/12 au matin.
 
@@ -457,3 +457,8 @@ Citation : « ok on fait ca. je publierai demain matin. » (plan proposé à 22 
   disparues au collage des circuits. Vérificateur 0/0/0/9/0 (Melina-History désormais utilisée). **Enregistré 23 h 45.**
   Aperçu : circuits → historique (19 sur 19 pour CIR-CHJ-PMC-001) → affectation modifiée (CHJ/B/N02 + PMC, 3 événements de
   l'opération) → filtre Références (2) → filtre du circuit retiré.
+- 00 h 08 : N5 fait. Parcours complet dans l'aperçu (12 captures, rounds/ENV/TR5/captures), constats (OBS_testeur.md, dont le
+  bogue de la puce B2 sans fond orange), 4 personas (P_chef_de_service, P_responsable_de_site, P_responsable_environnement,
+  P_bim_support). Gêne commune aux 4 : le retour au tableau de bord relit tout (20 à 25 s). Autres gênes fortes : étage et local
+  difficiles à retrouver (codes d'étage non affichés sur la coupe, local non présélectionné), alertes qui ne disent pas qui agit,
+  liens « Ouvrir Melina » qui ouvrent l'accueil, retours incohérents, comptes « Existe = Non » ambigus, jargon.
