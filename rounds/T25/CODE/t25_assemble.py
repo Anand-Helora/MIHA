@@ -8,7 +8,8 @@
   3. régénération de la chaîne : tools/miha_t20.py (v9, base des essais T21), tools/miha_t21.py (v10),
      rounds/T23/C/t23_c.py (T23/C/sortie), tools/t23_phase1.py (T23/F1) ;
   4. assemblage de l'appli : v10/screens (20 écrans) puis T23/F1/screens par-dessus (Scr_Pole, Scr_Coupe, Scr_LocauxTB),
-     App.Formulas de F1 -> <racine>/rounds/T25/app_genere/ (21 écrans + 2 App.Formulas) ;
+     App.Formulas de F1, puis le module Environnement (rounds/ENV/CODE/env_tdb.py : Scr_EnvTdb, tuile de Scr_Pole)
+     -> <racine>/rounds/T25/app_genere/ (22 écrans + 2 App.Formulas) ;
   5. comparaison octet par octet avec --reference (par défaut l'appli collée rounds/T25/app/ du dépôt réel) : elle porte
      sur la sortie de la CHAÎNE, avant la passe finale (sans correctif, elle doit dire « identique ») ;
   5b. passe finale (sauf --sans-passe-finale) : recette d'accessibilité T25 sur tous les écrans de app_genere
@@ -105,6 +106,13 @@ def assemble(racine: Path) -> Path:
         shutil.copy2(f, app / 'screens' / f.name)
     for nom in ('App.Formulas.en.pfx', 'App.Formulas.fr.pfx'):
         shutil.copy2(f1 / nom, app / nom)
+    # module Environnement (rounds/ENV/CODE/env_tdb.py) : écran Scr_EnvTdb et tuile de Scr_Pole, avant la passe finale
+    s = importlib.util.spec_from_file_location('env_tdb', racine / 'rounds/ENV/CODE/env_tdb.py')
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    (app / 'screens' / f'{m.ECRAN}.yaml').write_text(m.bloc(m.scr()), encoding='utf-8')
+    pole = app / 'screens' / 'Scr_Pole.yaml'
+    pole.write_text(m.pole(pole.read_text(encoding='utf-8'))[0], encoding='utf-8')
     return app
 
 

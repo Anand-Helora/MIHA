@@ -1,0 +1,367 @@
+"""MIHA, module Environnement, page 1 : tableau de bord du groupe (Scr_EnvTdb, préfixe env_), lecture seule sur Melina.
+
+Décisions : rounds/ENV/TRAME_DECISION.md (+ notes d'Anand du 11/12 : « BU » et non « étages », jauges).
+Maquette : artefact « MIHA · Module Environnement · maquette » (maquette/env/gen_env.py).
+Sources (à ajouter dans Studio) : 'Melina-Flow', 'Melina-Type', 'Melina-Routing', 'Melina-Routing-Step', 'Melina-Propositions' ;
+déjà dans l'appli : 'Helora - Business Units'. Toutes lues entières en collection (petites listes : aucune délégation).
+Aucune écriture : ni Patch, ni Collect vers une source, ni SubmitForm.
+Retouche d'un écran existant : la tuile « Tableau de bord » de Scr_Pole devient active pour le métier Environnement.
+Syntaxe en-US (tools/fx_fr convertit pour Studio). Règles de Studio : rounds/T23/CONSIGNE.md (1 à 14).
+Usage : python3 -B rounds/ENV/CODE/env_tdb.py  -> rounds/ENV/CODE/sortie/Scr_EnvTdb.yaml, Scr_Pole.yaml + comptes."""
+import os
+import re
+import sys
+
+sys.dont_write_bytecode = True
+for _p in ('/home/claude/norah/tools', '/home/claude/norah/rounds/T13/C', '/home/claude/norah/rounds/T23/B'):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+import miha  # noqa: E402
+import miha_t12 as T  # noqa: E402
+from miha import C, lbl, img, rect, bouton, statut  # noqa: E402
+import t23_b as B23  # noqa: E402   (helpers _prop, _insere_apres, gal, T20)
+
+ECRAN, P = 'Scr_EnvTdb', 'env'
+B2 = '["B2", "CYT"]'            # codes Melina dont la classe B2 est écrite dans l'AGW du 30/06/1994, art. 1, 6°
+ENV = 'gNav.Metier = "environnement"'
+PRET = 'gEnvEtat = "pret"'
+HX = 'gPal.Hx'
+
+
+def svg(w, h, corps):
+    """Image SVG (data URI) ; corps = expression texte Power Fx."""
+    return (f'="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'{w}\' height=\'{h}\' '
+            f'viewBox=\'0 0 {w} {h}\' font-family=\'Segoe UI, sans-serif\'>" & {corps} & "</svg>")')
+
+
+ICO = {
+    'site': 'M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+    'bu': 'M4 21h16M6 21V4h12v17M9 8h2M13 8h2M9 12h2M13 12h2M9 16h2M13 16h2',
+    'flux': 'M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4',
+    'prop': 'M4 13l3-8h10l3 8v6H4zM4 13h5l1 2h4l1-2h5',
+    'b2': 'M18 2l4 4M17 7l3-3M14 4l6 6M15 9l-8 8-4 1 1-4 8-8M10 12l2 2',
+    'point': 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5',
+    'qualite': 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3M20 6v5M15 18l2 2 4-4',
+    'balance': 'M12 4v16M8 20h8M5 8h14M5 8l-3 6h6zM19 8l-3 6h6z',
+    'circuit': 'M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 15V9a3 3 0 0 1 3-3h7M18 9v6a3 3 0 0 1-3 3H8',
+    'alerte': 'M12 3 2 20h20zM12 10v4M12 17v.5',
+}
+
+
+def ico(nom, coul=f'{HX}AccentTexte', t=24):
+    return (f'="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' '
+            f'stroke=\'" & {coul} & "\' stroke-width=\'1.6\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><path d=\'{ICO[nom]}\'/></svg>")')
+
+
+def jauge(v, n):
+    """Demi-cercle 44 x 27 : fond et valeur (v sur n), sans pourcentage écrit."""
+    corps = (f'"<path d=\'M4 24a18 18 0 0 1 36 0\' fill=\'none\' stroke-width=\'5\' stroke=\'" & {HX}Trait & "\'/>" & '
+             f'"<path d=\'M4 24a18 18 0 0 1 36 0\' fill=\'none\' stroke-width=\'5\' stroke=\'" & {HX}AccentTexte & "\' stroke-dasharray=\'" & '
+             f'Text(56.5 * ({v}) / Max({n}, 1), "0.0", "en-US") & " 200\'/>"')
+    return svg(44, 27, corps)
+
+
+# ====================================================================== lecture (OnVisible et Réessayer)
+BU0 = 'ForAll(colEnvBUSrc As b, {Id: b.ID, Title: Trim(b.Title), Pole: Trim(b.Pôle), Site: Trim(b.Site)})'
+FLUX = ('ForAll(Filter(colEnvFluxSrc, Actif) As f, With({bu: LookUp(colEnvBU As b, b.Id = f.\'BU d\'\'origine\'.Id), '
+        'ty: LookUp(colEnvType As t, t.ID = f.\'Type de déchet\'.Id)}, {BuId: f.\'BU d\'\'origine\'.Id, BU: Coalesce(bu.Title, f.\'BU d\'\'origine\'.Value), '
+        'Site: Coalesce(bu.Site, First(Split(f.\'BU d\'\'origine\'.Value, "/")).Value), TypeId: f.\'Type de déchet\'.Id, TypeNom: Coalesce(ty.Title, f.\'Type de déchet\'.Value), '
+        'Code: ty.\'Code du déchet\', PointId: f.\'Point de dépôt\'.Id, Point: f.\'Point de dépôt\'.Value, '
+        'CircuitType: LookUp(colEnvRout As r, r.ID = f.\'Circuit logistique\'.Id).\'Type de déchet\'.Value}))')
+SITES0 = ('ForAll(GroupBy(colEnvBU, Pole, Site, Lignes) As g, {Pole: g.Pole, Site: g.Site, N: CountRows(g.Lignes), '
+          'Avec: CountRows(Filter(g.Lignes As l, l.Id in colEnvFlux.BuId))})')
+SITES = ('ForAll(colEnvSites0 As s, {Pole: s.Pole, Site: s.Site, N: s.N, Avec: s.Avec, '
+         'Rang: CountRows(Filter(colEnvSites0 As t, t.Pole = s.Pole && (t.N > s.N || (t.N = s.N && t.Site < s.Site))))})')
+POLES = ('SortByColumns(ForAll(GroupBy(colEnvSites, Pole, S) As p, {Pole: p.Pole, NbSites: CountRows(p.S), NbBU: Sum(p.S, N), '
+         'Avec: Sum(p.S, Avec), Dep: CountRows(Filter(p.S, Avec > 0))}), "Pole")')
+ATT = 'Filter(colEnvProp, PropStatus.Value = "En attente")'
+CHIFFRES = ('Set(gEnv, With({att: ' + ATT + ', dep: Filter(colEnvSites, Avec > 0), b2: Filter(colEnvFlux, Code in ' + B2 + '), '
+            'rout: Filter(colEnvRout, Actif)}, '
+            '{NbSites: CountRows(colEnvSites), SitesDep: CountRows(dep), SitesDepNoms: Concat(dep, Site, ", "), '
+            'BuDep: Sum(dep, N), BuAvec: Sum(dep, Avec), NbAff: CountRows(colEnvFlux), '
+            'NbTypes: CountRows(Distinct(colEnvFlux, TypeId)), NbTypesTot: CountRows(Filter(colEnvType, Actif)), '
+            'TypesAbsents: Concat(Filter(colEnvType, Actif && !(ID in colEnvFlux.TypeId)), Title, ", "), '
+            'NbPoints: CountRows(Distinct(colEnvFlux, PointId)), NbProp: CountRows(colEnvProp), NbAtt: CountRows(att), '
+            'AttMin: Min(att, CapturedOn), AttMax: Max(att, CapturedOn), '
+            'BuB2: Concat(Distinct(b2, BU), Value, ", "), NbBuB2: CountRows(Distinct(b2, BU)), '
+            'AffB2Autre: CountRows(Filter(b2, !IsBlank(CircuitType) && CircuitType <> TypeNom)), '
+            'PtsMixtes: CountRows(Filter(Distinct(b2, PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && !(f.Code in ' + B2 + '))))), '
+            'AffAutreType: CountRows(Filter(colEnvFlux, !IsBlank(CircuitType) && CircuitType <> TypeNom)), '
+            'NbCirc: CountRows(rout), CircCode: First(rout).\'Code du circuit\', CircRev: First(rout).\'Numéro de révision\', '
+            'CircStatut: First(rout).\'Statut du circuit\'.Value, CircType: First(rout).\'Type de déchet\'.Value, '
+            'CircDebut: First(rout).\'Date de début de validité\', CircCtrlLe: First(rout).\'Date du contrôle de conformité\', '
+            'CircCtrlEtat: First(rout).\'État de conformité\'.Value, CircDepart: First(rout).\'Code du point de départ (historique)\', '
+            'CircEnl: First(rout).\'Code du local d\'\'enlèvement (historique)\', '
+            'Etapes: CountRows(Filter(colEnvEtape, \'Circuit logistique\'.Id = First(rout).ID)), '
+            'Tronque: Max(CountRows(colEnvBUSrc), CountRows(colEnvFluxSrc), CountRows(colEnvProp)) >= ProjLimiteLignes, Le: Now()}))')
+LIRE = ('Set(gEnvEtat, "lecture"); Set(gEnvErreur, ""); '
+        'IfError(ClearCollect(colEnvType, Filter(\'Melina-Type\', StartsWith(Title, ""))); ClearCollect(colEnvRout, Filter(\'Melina-Routing\', StartsWith(Title, ""))); '
+        'ClearCollect(colEnvEtape, Filter(\'Melina-Routing-Step\', StartsWith(Title, ""))); ClearCollect(colEnvProp, Filter(\'Melina-Propositions\', StartsWith(Title, ""))); '
+        'ClearCollect(colEnvFluxSrc, Filter(\'Melina-Flow\', StartsWith(Title, ""))); ClearCollect(colEnvBUSrc, Filter(\'Helora - Business Units\', StartsWith(Title, ""))); '
+        f'ClearCollect(colEnvBU, {BU0}); ClearCollect(colEnvFlux, {FLUX}); ClearCollect(colEnvSites0, {SITES0}); ClearCollect(colEnvSites, {SITES}); '
+        f'ClearCollect(colEnvPoles, {POLES}); {CHIFFRES}; Set(gEnvEtat, "pret"), '
+        'Set(gEnvErreur, "Les listes Melina n\'ont pas pu être lues. Détail : " & FirstError.Message); Set(gEnvEtat, "erreur"))')
+
+
+def txt(fx, x, y, w, h, size=11, color='=gPal.Encre', weight=None, **kw):
+    return lbl(fx, x, y, w, h, size, color, weight, TabIndex='=-1', **kw)
+
+
+def bandeau():
+    v = dict(Visible=f'={PRET}')
+    return [
+        {f'{P}_rectBandeau': rect(56, 56, 1310, 30, '=If(gSombre, RGBA(42, 34, 22, 1), RGBA(253, 241, 226, 1))', BorderColor='=gPal.Chaud',
+                                  BorderThickness='=1', **v)},
+        {f'{P}_imgBandeau': img(ico('alerte', f'{HX}Chaud'), 72, 63, 16, 16, **v)},
+        {f'{P}_lblBandeau': txt('="Données Melina d\'exemple ou à confirmer · " & gEnv.SitesDep & If(gEnv.SitesDep > 1, " sites renseignés", " site renseigné") & '
+                                '" sur " & gEnv.NbSites & " · lecture seule, lu le " & Text(gEnv.Le, "dd/mm/yyyy hh:mm") & If(gEnv.Tronque, " · attention : une liste atteint la limite de lecture, chiffres peut-être incomplets", "")', 96, 56, 1240, 30, 10, '=gPal.Encre',
+                                Wrap='=false', **v)},
+    ]
+
+
+def tete():
+    return [
+        {f'{P}_lblTitre': lbl('="Environnement · tableau de bord du groupe"', 72, 92, 760, 34, 18, '=gPal.Encre', '=FontWeight.Semibold',
+                              Role='=TextRole.Heading1', Wrap='=false')},
+        {f'{P}_lblSous': txt('="Regard en lecture seule sur les circuits de déchets de Melina."', 72, 124, 760, 20, 10, '=gPal.Encre2')},
+    ]
+
+
+def tuiles():
+    t = [('Sites', 'site', '1, 24', 'gEnv.SitesDep & " site" & If(gEnv.SitesDep > 1, "s", "") & " sur " & gEnv.NbSites',
+          '"renseigné" & If(gEnv.SitesDep > 1, "s", "") & " dans Melina"',
+          'gEnv.SitesDepNoms & " ; les " & (gEnv.NbSites - gEnv.SitesDep) & " autres : non déployés"', 'gEnv.SitesDep', 'gEnv.NbSites'),
+         ('BU', 'bu', '', 'gEnv.BuAvec & " BU sur " & gEnv.BuDep', '"avec au moins un flux"',
+          '(gEnv.BuDep - gEnv.BuAvec) & " BU des sites renseignés sans flux"', 'gEnv.BuAvec', 'gEnv.BuDep'),
+         ('Aff', 'flux', '', 'gEnv.NbAff & " affectations"', 'gEnv.NbTypes & " types sur " & gEnv.NbTypesTot & ", " & gEnv.NbPoints & " points de dépôt"',
+          'If(IsBlank(gEnv.TypesAbsents), "tous les types sont utilisés", "absent : " & gEnv.TypesAbsents)', None, None),
+         ('Prop', 'prop', '', 'gEnv.NbAtt & " en attente"', '"propositions du terrain, sur " & gEnv.NbProp',
+          'If(gEnv.NbAtt = 0, "aucune en attente", "saisies du " & Text(gEnv.AttMin, "d/m") & " au " & Text(gEnv.AttMax, "d/m") & '
+          '" (" & DateDiff(gEnv.AttMax, Now(), TimeUnit.Days) & " à " & DateDiff(gEnv.AttMin, Now(), TimeUnit.Days) & " jours)")', None, None)]
+    ch = []
+    for i, (k, nom, _, gros, titre, det, v, n) in enumerate(t):
+        x = 72 + i * 322
+        vis = dict(Visible=f'={PRET}')
+        ch += [{f'{P}_rectT{k}': rect(x, 152, 310, 104, '=gPal.Surface', BorderColor='=gPal.Trait', BorderThickness='=1', **vis)},
+               {f'{P}_imgT{k}': img(jauge(v, n) if v else ico(nom), x + 14, 166 if v else 164, 44 if v else 28, 27 if v else 28, **vis)},
+               {f'{P}_lblT{k}G': txt(f'={gros}', x + 70, 160, 230, 32, 17, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false', **vis)},
+               {f'{P}_lblT{k}T': txt(f'={titre}', x + 70, 192, 230, 20, 10, '=gPal.Encre', Wrap='=false', **vis)},
+               {f'{P}_lblT{k}D': txt(f'={det}', x + 70, 212, 230, 36, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', **vis)}]
+    return ch
+
+
+def puces_svg():
+    """Cartes des sites d'un pôle (ThisItem de la galerie des pôles), rangées par nombre de BU."""
+    dep = (f'"<rect x=\'0.5\' y=\'0.5\' width=\'55\' height=\'35\' fill=\'" & {HX}Selection & "\' stroke=\'" & {HX}AccentTexte & "\'/>" & '
+           f'"<text x=\'6\' y=\'14\' font-size=\'12\' font-weight=\'600\' fill=\'" & {HX}Encre & "\'>" & s.Site & "</text>" & '
+           f'"<text x=\'6\' y=\'27\' font-size=\'11\' fill=\'" & {HX}Encre & "\'>" & s.Avec & "/" & s.N & "</text>" & '
+           f'"<rect x=\'0\' y=\'32\' width=\'56\' height=\'4\' fill=\'" & {HX}Trait & "\'/>" & '
+           f'"<rect x=\'0\' y=\'32\' width=\'" & Max(2, Round(56 * s.Avec / Max(s.N, 1), 0)) & "\' height=\'4\' fill=\'" & {HX}AccentTexte & "\'/>"')
+    non = (f'"<rect x=\'0.5\' y=\'0.5\' width=\'55\' height=\'35\' fill=\'url(#h)\' stroke=\'" & {HX}TraitFort & "\' stroke-dasharray=\'3 2\'/>" & '
+           f'"<text x=\'6\' y=\'14\' font-size=\'12\' font-weight=\'600\' fill=\'" & {HX}Encre2 & "\'>" & s.Site & "</text>" & '
+           f'"<text x=\'6\' y=\'27\' font-size=\'11\' fill=\'" & {HX}Encre2 & "\'>" & s.N & " BU</text>"')
+    corps = (f'"<defs><pattern id=\'h\' width=\'6\' height=\'6\' patternUnits=\'userSpaceOnUse\' patternTransform=\'rotate(45)\'>'
+             f'<rect width=\'6\' height=\'6\' fill=\'" & {HX}Surface & "\'/><rect width=\'3\' height=\'6\' fill=\'" & {HX}Ligne & "\'/></pattern></defs>" & '
+             f'Concat(SortByColumns(Filter(colEnvSites, Pole = ThisItem.Pole), "Rang") As s, "<g transform=\'translate(" & (s.Rang * 60) & " 2)\'>" & '
+             f'If(s.Avec > 0, {dep}, {non}) & "</g>")')
+    return svg(480, 40, corps)
+
+
+def deploiement():
+    x, y, w, h = 72, 268, 652, 314
+    vis = dict(Visible=f'={PRET}')
+    jg = (f'"<rect x=\'0\' y=\'4\' width=\'44\' height=\'4\' fill=\'" & {HX}Trait & "\'/>" & '
+          f'If(ThisItem.Avec > 0, "<rect x=\'0\' y=\'4\' width=\'" & Max(2, Round(44 * ThisItem.Avec / Max(ThisItem.NbBU, 1), 0)) & "\' height=\'4\' fill=\'" & {HX}AccentTexte & "\'/>", "") & '
+          f'"<text x=\'50\' y=\'10\' font-size=\'10\' fill=\'" & If(ThisItem.Avec > 0, {HX}AccentTexte, {HX}Encre2) & "\'>" & ThisItem.Avec & " avec flux</text>"')
+    tpl = [
+        {f'{P}_lblPole': txt('=ThisItem.Pole', 0, 0, 120, 18, 10, '=gPal.Encre', '=FontWeight.Semibold')},
+        {f'{P}_lblPoleTot': txt('=ThisItem.NbSites & " sites · " & ThisItem.NbBU & " BU"', 0, 17, 120, 15, 8, '=gPal.Encre2')},
+        {f'{P}_imgPoleJauge': img(svg(120, 12, jg), 0, 32, 120, 12, AccessibleLabel='=ThisItem.Avec & " BU avec flux sur " & ThisItem.NbBU')},
+        {f'{P}_imgPoleSites': img(puces_svg(), 128, 2, 480, 40,
+                                  AccessibleLabel='="Sites du pôle " & ThisItem.Pole & " : " & Concat(SortByColumns(Filter(colEnvSites, Pole = ThisItem.Pole), "Rang"), '
+                                                  'Site & " " & If(Avec > 0, Avec & " BU avec flux sur " & N, N & " BU, non déployé"), " ; ")')},
+    ]
+    leg = (f'"<rect x=\'0.5\' y=\'4.5\' width=\'17\' height=\'11\' fill=\'" & {HX}Selection & "\' stroke=\'" & {HX}AccentTexte & "\'/>" & '
+           f'"<text x=\'24\' y=\'14\' font-size=\'11\' fill=\'" & {HX}Encre2 & "\'>déployé (barre : BU avec un flux)</text>" & '
+           f'"<rect x=\'230.5\' y=\'4.5\' width=\'17\' height=\'11\' fill=\'" & {HX}Ligne & "\' stroke=\'" & {HX}TraitFort & "\' stroke-dasharray=\'3 2\'/>" & '
+           f'"<text x=\'254\' y=\'14\' font-size=\'11\' fill=\'" & {HX}Encre2 & "\'>non déployé</text>" & '
+           f'"<text x=\'350\' y=\'14\' font-size=\'11\' fill=\'" & {HX}Encre2 & "\'>nombre = BU du site ; aucun pourcentage de groupe</text>"')
+    return [
+        {f'{P}_rectDep': rect(x, y, w, h, '=gPal.Surface', BorderColor='=gPal.Trait', BorderThickness='=1', **vis)},
+        {f'{P}_lblDep': txt('="Déploiement par pôle et par site"', x + 16, y + 12, 400, 22, 11, '=gPal.Encre', '=FontWeight.Semibold',
+                            Role='=TextRole.Heading2', **vis)},
+        B23.gal(f'{P}_galPoles', '=colEnvPoles', x + 16, y + 42, 620, 236, 47, tpl, ShowScrollbar='=false', AccessibleLabel='="Déploiement par pôle"', **vis),
+        {f'{P}_imgLegende': img(svg(620, 20, leg), x + 16, y + h - 30, 620, 20, AccessibleLabel='="Légende : déployé, barre des BU avec un flux ; hachuré, non déployé"', **vis)},
+    ]
+
+
+def surveiller():
+    x, y, w, h = 736, 268, 614, 400
+    vis = dict(Visible=f'={PRET}')
+    # (clé, icône, couleur de l'icône, puce : texte, style, ligne, détail)
+    L = [('B2', 'b2', f'{HX}Chaud', 'gEnv.NbBuB2 & " BU"', 'b2', '"avec un flux B2 (infectieux, cytotoxiques)"',
+          'If(IsBlank(gEnv.BuB2), "aucune", gEnv.BuB2) & " · classe B2 : AGW 30/06/1994, art. 1, 6°"'),
+         ('Circ', 'circuit', f'{HX}Chaud', 'gEnv.AffB2Autre & " affectations"', 'verif', '"B2 rattachées à un circuit d\'un autre type"',
+          '"À vérifier dans Melina · un contrôle de circuit ne vaut que pour son type"'),
+         ('Pts', 'point', f'{HX}Chaud', 'gEnv.PtsMixtes & " points"', 'verif', '"reçoivent du B2 et d\'autres flux"',
+          '"À examiner · AGW art. 3 et 4, interprétation à valider"'),
+         ('Qual', 'qualite', f'{HX}Chaud', 'gEnv.AffAutreType & " sur " & gEnv.NbAff', 'verif', '"affectations sur un circuit d\'un autre type"',
+          '"Qualité des données · type du circuit lu dans Melina-Routing"'),
+         ('NC', 'balance', f'{HX}Encre2', '"non calculable"', 'gris', '"couverture attendue, poids, coûts, permis"',
+          '"Pas de type de BU ni de données d\'enlèvement"')]
+    ch = [{f'{P}_rectSurv': rect(x, y, w, h, '=gPal.Surface', BorderColor='=gPal.Trait', BorderThickness='=1', **vis)},
+          {f'{P}_lblSurv': txt('="À surveiller"', x + 16, y + 12, 400, 22, 11, '=gPal.Encre', '=FontWeight.Semibold', Role='=TextRole.Heading2', **vis)}]
+    for i, (k, nom, coul, puce, st, ligne, det) in enumerate(L):
+        yy = y + 46 + i * 66
+        sty = {'b2': dict(Fill='=gPal.Chaud', Color='=gPal.SurAccent', BorderThickness='=0', FontWeight='=FontWeight.Semibold'),
+               'verif': dict(Fill='=gPal.Transparent', Color='=gPal.Encre', BorderColor='=gPal.Chaud', BorderThickness='=1'),
+               'gris': dict(Fill='=gPal.Transparent', Color='=gPal.Encre2', BorderColor='=gPal.TraitFort', BorderThickness='=1',
+                            BorderStyle='=BorderStyle.Dashed')}[st]
+        ch += [{f'{P}_rectS{k}': rect(x + 16, yy - 6, w - 32, 1, '=gPal.Trait', **vis)},
+               {f'{P}_imgS{k}': img(ico(nom, coul), x + 16, yy + 2, 22, 22, **vis)},
+               {f'{P}_lblS{k}P': txt(f'={puce}', x + 50, yy + 3, 118, 20, 9, Align='=Align.Center', Wrap='=false', PaddingRight='=0', **sty, **vis)},
+               {f'{P}_lblS{k}L': txt(f'={ligne}', x + 178, yy + 2, w - 194, 22, 10, '=gPal.Encre', Wrap='=false', **vis)},
+               {f'{P}_lblS{k}D': txt(f'={det}', x + 50, yy + 26, w - 66, 20, 9, '=gPal.Encre2', Wrap='=false', **vis)}]
+    return ch
+
+
+def circuits():
+    x, y, w, h = 72, 594, 652, 86
+    vis = dict(Visible=f'={PRET}')
+    return [
+        {f'{P}_rectCirc': rect(x, y, w, h, '=gPal.Surface', BorderColor='=gPal.Trait', BorderThickness='=1', **vis)},
+        {f'{P}_lblCirc': txt('="Circuits"', x + 16, y + 8, 200, 22, 11, '=gPal.Encre', '=FontWeight.Semibold', Role='=TextRole.Heading2', **vis)},
+        {f'{P}_imgCirc': img(ico('circuit'), x + 16, y + 34, 20, 20, **vis)},
+        {f'{P}_lblCircM': txt('=If(gEnv.NbCirc = 0, "Aucun circuit actif", gEnv.NbCirc & If(gEnv.NbCirc > 1, " circuits actifs · premier : ", " circuit actif · ") & '
+                              'gEnv.CircCode & ", révision " & gEnv.CircRev & " · " & Lower(gEnv.CircStatut))',
+                              x + 44, y + 32, 380, 24, 10, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false', **vis)},
+        {f'{P}_lblCircC': txt('=If(IsBlank(gEnv.CircCtrlLe), "contrôle non renseigné", '
+                              '"contrôle « " & Lower(gEnv.CircCtrlEtat) & " » le " & Text(gEnv.CircCtrlLe, "dd/mm/yyyy"))',
+                              x + 432, y + 34, 204, 20, 9, '=gPal.Encre', Align='=Align.Center', Wrap='=false', BorderColor='=gPal.TraitFort',
+                              BorderThickness='=1', Visible=f'={PRET} && gEnv.NbCirc > 0')},
+        {f'{P}_lblCircD': txt('="type " & gEnv.CircType & " · valide depuis le " & Text(gEnv.CircDebut, "dd/mm/yyyy") & '
+                              '" · départ " & gEnv.CircDepart & " · enlèvement " & gEnv.CircEnl & '
+                              '" · " & gEnv.Etapes & If(gEnv.Etapes > 1, " étapes", " étape")', x + 44, y + 58, w - 60, 20, 9, '=gPal.Encre2', Wrap='=false',
+                              Visible=f'={PRET} && gEnv.NbCirc > 0')},
+    ]
+
+
+def pied():
+    return [{f'{P}_lblPied': txt('="Sources : Melina-Flow, Melina-Type, Melina-Routing, Melina-Propositions, Helora - Business Units. '
+                                 'MIHA n\'écrit rien dans Melina. Aucun nom de personne n\'est affiché. Classe B2 : seulement les types que '
+                                 'l\'AGW du 30/06/1994 range en B2 (DASRI, cytotoxiques)."', 72, 690, 1278, 36, 9, '=gPal.Encre2',
+                                 VerticalAlign='=VerticalAlign.Top', Visible=f'={PRET}')}]
+
+
+def etats():
+    """Lecture en cours / erreur : un message à la place du contenu, et Réessayer."""
+    return [
+        {f'{P}_lblEtat': txt('=If(gEnvEtat = "erreur", gEnvErreur, "Lecture des listes Melina…")', 72, 160, 900, 60, 11, '=gPal.Encre',
+                             Visible=f'=!({PRET})', Live='=Live.Polite')},
+        {f'{P}_lblReessayer': txt('="Réessayer"', 72, 226, 140, 36, 11, '=gPal.AccentTexte', Underline='=true', Visible='=gEnvEtat = "erreur"')},
+        {f'{P}_btnReessayer': bouton(72, 226, 140, 36, f'=Set(gCharge, "Lecture des listes Melina…"); {LIRE}; Set(gCharge, "")', '="Réessayer la lecture"',
+                                     Visible='=gEnvEtat = "erreur"')},
+    ]
+
+
+def entete():
+    fil = [('"Environnement"', '=Set(gNav, Patch(gNav, {Metier: "environnement"})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None)'),
+           ('"Tableau de bord"', None)]
+    ch = T.entete(P, fil)
+    for nom, c in B23.T20._tous(ch):
+        if nom == f'{P}_imgMetier':
+            c['Properties']['Image'] = '=IcoMetier("environnement", "environnement", "#FFFFFF", gPal.HxChaudSurMarque)'
+    return ch
+
+
+def rail():
+    """Rail commun ; choisir un autre métier ouvre le choix du pôle (on quitte le tableau de bord environnement)."""
+    ch = T.rail(P, 'true', False)
+    ancien = T.choix_metier(False)
+    fin = 'IsBlank(gNav.Site), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})))'
+    assert ancien.endswith(fin), ancien[-160:]
+    neuf = ancien[:-len(fin)] + 'Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None))'
+    n = 0
+    for nom, c in B23.T20._tous(ch):
+        if c['Properties'].get('OnSelect') == ancien:
+            c['Properties']['OnSelect'] = neuf
+            n += 1
+    assert n == 2, n
+    return ch
+
+
+def scr():
+    ch = bandeau() + tete() + tuiles() + deploiement() + surveiller() + circuits() + pied() + etats()
+    ch = B23.T20.insecables(ch)
+    ch += statut(P, 32, 92) + entete() + rail()
+    vis = T.ecran_vis('Set(gRail, false)', 'Set(gNav, Patch(gNav, {Metier: "environnement"}))',
+                      f'Set(gCharge, "Lecture des listes Melina…"); {LIRE}; Set(gCharge, "")')
+    e = B23.T20._voile(ECRAN, P, {'Properties': {'Fill': '=gPal.Fond', 'OnVisible': vis}, 'Children': ch})
+    return miha.emit_screen(ECRAN, e)
+
+
+# ====================================================================== tuile de Scr_Pole
+LOC = 'gNav.Metier = "locaux"'
+ACT = f'({LOC} || {ENV})'
+
+
+def pole(y):
+    """La tuile « Tableau de bord » de Scr_Pole s'active aussi pour Environnement (rien d'autre ne change)."""
+    E = B23
+    rep = [
+        ('pol_rectTdb', 'BorderColor', f'=If({ACT}, gPal.AccentTexte, gPal.TraitFort)'),
+        ('pol_rectTdb', 'BorderStyle', f'=If({ACT}, BorderStyle.Solid, BorderStyle.Dashed)'),
+        ('pol_rectTdb', 'AccessibleLabel', f'=If({ACT}, "", "Tableau de bord, en préparation")'),
+        ('pol_rectTdb', 'Height', f'=If({ACT}, 76, 64)'),
+        ('pol_imgTdb', 'Y', f'=If({ACT}, 707, 701)'),
+        ('pol_lblMetierDesc', 'Text', f'=If({ENV}, "Circuits de déchets de Melina, en lecture seule. Compteurs : en préparation.", LookUp(MenuMetiers, Cle = gNav.Metier).Desc)'),
+        ('pol_imgTdb', 'Image', f'=IcoSvg("pilotage", If({ACT}, gPal.HxAccentTexte, gPal.HxEncre2), false)'),
+        ('pol_lblTdb', 'Text', f'=If({LOC}, "Tableau de bord des locaux", {ENV}, "Tableau de bord environnement", "Tableau de bord")'),
+        ('pol_lblTdb', 'FontWeight', f'=If({ACT}, FontWeight.Semibold, FontWeight.Normal)'),
+        ('pol_rectTdbPrep', 'Visible', f'=!({ACT})'),
+        ('pol_lblTdbPrep', 'Text', f'=If({LOC}, {E.TUILE_SOUS}, {ENV}, "Circuits de déchets de Melina · lecture seule", "En préparation")'),
+        ('pol_lblTdbPrep', 'X', f'=If({ACT}, 1110, 1124)'),
+        ('pol_lblTdbPrep', 'Y', f'=If({ACT}, 709, 714)'),
+        ('pol_lblTdbPrep', 'Height', f'=If({ACT}, 46, 20)'),
+        ('pol_lblTdbPrep', 'Size', f'=If({ACT}, 9, 10)'),
+        ('pol_lblTdbPrep', 'VerticalAlign', f'=If({ACT}, VerticalAlign.Top, VerticalAlign.Middle)'),
+        ('pol_lblTdbPrep', 'PaddingTop', f'=If({ACT}, 0, 5)'),
+        ('pol_lblTdbPrep', 'PaddingBottom', f'=If({ACT}, 0, 5)'),
+        ('pol_imgTdbSuite', 'Visible', f'={ACT}'),
+        ('pol_btnTdb', 'Visible', f'={ACT}'),
+        ('pol_btnTdb', 'OnSelect', f'=Set(gMsg, ""); If({ENV}, Navigate(Scr_EnvTdb, ScreenTransition.None), Navigate(Scr_LocauxTB, ScreenTransition.None))'),
+    ]
+    for c, k, v in rep:
+        y = E._prop(y, c, k, v)
+    ancien = '="Tableau de bord des locaux, " & '
+    assert y.count(ancien) == 1
+    y = y.replace(ancien, f'=If({ENV}, "Tableau de bord environnement, circuits de déchets de Melina, lecture seule", "Tableau de bord des locaux, " & ', 1)
+    y = y.replace('LocTuile())\n            TabIndex: =0\n            Visible:', 'LocTuile()))\n            TabIndex: =0\n            Visible:', 1)
+    return y, [c for c, _, _ in rep]
+
+
+def bloc(t):
+    """Formules contenant « : » ou « # » en bloc |- (copie de tools/miha_t15.bloc)."""
+    out = []
+    for ligne in t.split('\n'):
+        m = re.match(r'^(\s+)([A-Za-z]+): (=.*)$', ligne)
+        if m and (': ' in m.group(3) or ' #' in m.group(3)):
+            out += [f'{m.group(1)}{m.group(2)}: |-', f'{m.group(1)}  {m.group(3)}']
+        else:
+            out.append(ligne)
+    return '\n'.join(out)
+
+
+if __name__ == '__main__':
+    import yaml
+    ICI = os.path.dirname(os.path.abspath(__file__))
+    OUT = os.path.join(ICI, 'sortie')
+    os.makedirs(OUT, exist_ok=True)
+    y = bloc(scr())
+    yaml.safe_load(y)
+    open(os.path.join(OUT, f'{ECRAN}.yaml'), 'w').write(y)
+    src = open('/home/claude/miha/rounds/T25/app_genere/screens/Scr_Pole.yaml').read()
+    py, chg = pole(src)
+    yaml.safe_load(py)
+    open(os.path.join(OUT, 'Scr_Pole.yaml'), 'w').write(py)
+    print(ECRAN, y.count('Control:'), 'contrôles', len(y), 'caractères ; Scr_Pole : propriétés changées', len(chg))

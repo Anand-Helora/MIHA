@@ -460,3 +460,59 @@ Created|Créé|DateTime|L
 Author|Créé par|User|L
 Editor|Modifié par|User|L
 Attachments|Pièces jointes|Attachments|
+# Listes Melina lues par le module Environnement (REST, lecture seule, 11/12/2026 ~14 h 20)
+## Melina-Flow|16|vtrue
+Title|Nom de l'affectation|Text|R|
+OriginBU|BU d'origine|Lookup|IR|
+WasteRouting|Circuit logistique|Lookup|IR|
+Active|Actif|Boolean||
+FlowKey|Clé unique de l'affectation|Text|IR|
+WasteType|Type de déchet|Lookup|IR|
+AssignmentValidFrom|Date d'effet de l'affectation|DateTime||
+ChangeReason|Motif de modification|Note||
+DepositPoint|Point de dépôt|Lookup|IR|
+DepositLocalID|ID du local de dépôt (historique)|Number|I|
+DepositLocalCode|Code du local de dépôt (historique)|Text||
+DepositSiteCode|Site du local de dépôt (historique)|Text||
+RoutingChecked|RoutingChecked|Boolean||
+ID|ID|Counter|L|
+Modified|Modifié|DateTime|L|
+Created|Créé|DateTime|L|
+## Melina-Type|12|vtrue
+Title|Nom du déchet|Text|R|
+WasteCode|Code du déchet|Text|IR|
+Category|Catégorie|Choice|R|Flux courants;Flux spécifiques
+Description|Description|Note||
+Active|Actif|Boolean||
+MotsCles|MotsCles|Text||
+Ordre|Ordre|Number||
+ID|ID|Counter|L|
+## Melina-Routing|1|vtrue
+Title|Nom du circuit|Text|R|
+CollectionPoint|Point de départ du circuit|Lookup|IR|
+WasteType|Type de déchet|Lookup|IR|
+RemovalPoint|Zone d'enlèvement|Lookup|IR|
+Active|Actif|Boolean||
+RoutingCode|Code du circuit|Text|IR|
+RevisionNumber|Numéro de révision|Number|R|
+ValidFrom|Date de début de validité|DateTime||
+ValidTo|Date de fin de validité|DateTime||
+RoutingStatus|Statut du circuit|Choice|R|Brouillon;Publié;Archivé
+CollectionLocalCode|Code du point de départ (historique)|Text||
+RemovalLocalCode|Code du local d'enlèvement (historique)|Text||
+IntegrityCheckedOn|Date du contrôle de conformité|DateTime||
+IntegrityStatus|État de conformité|Choice||
+ID|ID|Counter|L|
+## Melina-Routing-Step|1|vtrue
+Title|Nom de l'étape|Text|R|
+WasteRouting|Circuit logistique|Lookup|IR|
+StepOrder|Ordre de passage|Number|R|
+StepType|Type d'étape|Text|R|
+ID|ID|Counter|L|
+## Melina-Propositions|29|vtrue
+Title|Titre|Text|R|
+PropKind|PropKind|Choice||Point de dépôt;Déplacement;Non concerné;Anomalie local/QR;Anomalie BU
+PropStatus|PropStatus|Choice|I|En attente;Acceptée;Refusée;Annulée
+BUCode|BUCode|Text||
+CapturedOn|CapturedOn|DateTime||
+ID|ID|Counter|L|
