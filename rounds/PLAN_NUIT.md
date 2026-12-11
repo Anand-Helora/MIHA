@@ -405,7 +405,7 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
 Citation : « ok on fait ca. je publierai demain matin. » (plan proposé à 22 h 46, accepté tel quel ; carte blanche donnée à 19 h 36)
 
 ## Étapes (module Environnement ; cocher en avançant ; noter l'heure)
-- [ ] N1. Écran Circuits logistiques : table ronde (2 tours), puis construction, collage, enregistrement.
+- [x] N1. Écran Circuits logistiques : table ronde (2 tours), puis construction, collage, enregistrement. (23 h 35)
 - [x] N2. Écran Catalogue des types de déchets (classe ou « n.c. », nombre de BU, de points, de circuits ; code LER plus tard).
 - [ ] N3. Écran Historique des opérations Melina (Melina-History, aucun nom de personne).
 - [x] N4. Qualité : contrôle « point de dépôt sur un local Existe = Non » ; galerie des contrôles en défilement. (23 h 04)
@@ -436,3 +436,14 @@ Citation : « ok on fait ca. je publierai demain matin. » (plan proposé à 22 
   Vérificateur 0/0/0/9 et « Source de données (1) » (Melina-History pas encore utilisée, attendu). **Enregistré 23 h 19.**
   À corriger au prochain collage de la fiche du flux : le lien vers le catalogue doit remettre le filtre sur « tous »
   (sinon le type du flux peut être remplacé par le premier du filtre en cours).
+- 23 h 35 : N1 fait. TR4 tour 2 : synthèse rounds/ENV/TR4/SYNTHESE.md (spécification complète, 88 contrôles). Écran « Circuits logistiques »
+  (Scr_EnvCircuits, préfixe evl, 88 contrôles) : une ligne = une révision de Melina-Routing ; filtres Actifs (défaut), Avec écart,
+  Brouillons, Archivés, Tous ; trajet Départ → étapes → Enlèvement (chaque lieu ouvre son étage si la BU existe) ; « Contrôle du trajet
+  (Melina) » en toutes lettres ; écarts relevés par MIHA à part (8 règles). Recette sur les données de test conforme à la synthèse :
+  1 écart (12 affectations sur 16 d'un autre type que PMC, dont 3 B2) ; 16 affectations, 8 BU, 9 points ; trajet CHJ/A/N02/004 →
+  CHJ/CU/S-1/001 → CHJ/PKG/S-2/011 (pas de BU CHJ/PKG/S-2 : texte simple, vérifié en REST). Colonnes vérifiées en REST avant codage
+  (« Détails du contrôle de conformité », « Type d'étape » en texte, recherches HEL-ISE affichant le code du local).
+  Accès sans contrôle ajouté : ligne « Circuits » du tableau de bord (114), colonne Circuit de la fiche du flux (92, bouton BU réduit
+  à 360) et de l'écran Points (78) ; lien catalogue de la fiche du flux remet le filtre sur « tous » (correction notée à 23 h 20).
+  Aperçu : tableau de bord → circuits → étage CHJ/A/N02 → retour → point CHJ/A/N00/029 → circuit → qualité (« Circuit d'un autre type »,
+  12 écarts) : tout navigue. Vérificateur 0/0/0/9 et « Source de données (1) » (Melina-History, attendu). **Enregistré 23 h 31.**

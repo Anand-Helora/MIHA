@@ -82,7 +82,10 @@ def points():
                             OnSelect='=Set(gEnvSel, ThisItem.BuId); Navigate(Scr_EnvFicheBU, ScreenTransition.None)', TabIndex='=0',
                             HoverFill='=gPal.Survol', PressedFill='=gPal.Actif')},
         {f'{P}_lblFCirc': lbl(f'=Coalesce(ThisItem.CircuitCode, "aucun circuit") & If({autre}, " · circuit " & ThisItem.CircuitType, "")', 528, 0, 266, 30, 9,
-                              f'=If({autre}, gPal.Chaud, gPal.Encre)', Wrap='=false')},
+                              f'=If({autre}, gPal.Chaud, IsBlank(ThisItem.CircuitCode), gPal.Encre, gPal.AccentTexte)', Wrap='=false',
+                              Underline='=!IsBlank(ThisItem.CircuitCode)', TabIndex='=If(IsBlank(ThisItem.CircuitCode), -1, 0)', OnSelect=f'={F.ALLER}',
+                              HoverFill='=If(IsBlank(ThisItem.CircuitCode), gPal.Transparent, gPal.Survol)', PressedFill='=gPal.Actif',
+                              Tooltip='=If(IsBlank(ThisItem.CircuitCode), "Aucun circuit", "Circuit " & ThisItem.CircuitCode)')},
         {f'{P}_btnF': bouton(0, 0, 300, 30, '=Set(gEnvType, ThisItem.TypeId); Navigate(Scr_EnvFicheFlux, ScreenTransition.None)',
                              '="Fiche du flux " & ThisItem.TypeNom')},
     ]

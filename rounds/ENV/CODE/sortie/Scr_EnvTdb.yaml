@@ -1455,10 +1455,6 @@ Screens:
       - env_lblCircM:
           Control: Label@2.5.1
           Properties:
-            DisplayMode: =DisplayMode.Disabled
-            DisabledColor: =Self.Color
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
             Text: |-
               =If(gEnv.NbCirc = 0, "Aucun circuit actif", gEnv.NbCirc & If(gEnv.NbCirc > 1, " circuits actifs · premier : ", " circuit actif · ") & gEnv.CircCode & ", révision " & gEnv.CircRev & " · " & Lower(gEnv.CircStatut))
             X: =116
@@ -1468,13 +1464,20 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =10
-            Color: =gPal.Encre
+            Color: =gPal.AccentTexte
             PaddingLeft: =0
             FontWeight: =FontWeight.Semibold
-            TabIndex: =0
             Wrap: =false
+            Underline: =true
+            TabIndex: =0
+            HoverFill: =gPal.Survol
+            PressedFill: =gPal.Actif
+            OnSelect: |-
+              =Set(gEnvCirc, First(Filter(colEnvRout, Actif)).ID); Set(gEnvCircFiltre, Blank()); Navigate(Scr_EnvCircuits, ScreenTransition.None)
             Visible: |-
               =gEnvEtat = "pret"
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - env_lblCircC:
           Control: Label@2.5.1
           Properties:

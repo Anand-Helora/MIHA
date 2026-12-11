@@ -25,6 +25,11 @@ FXB = 'Filter(colEnvFlux, BuId = gEnvSel)'
 TY = 'LookUp(colEnvType, ID = gEnvType)'
 FXT = 'Filter(colEnvFlux, TypeId = gEnvType)'
 AUTRE = '!IsBlank(ThisItem.CircuitType) && ThisItem.CircuitType <> ThisItem.TypeNom'
+# écran des circuits (Scr_EnvCircuits) : accès depuis une ligne de galerie sur colEnvFlux (fiche du flux, points) : révision exacte de l'affectation
+ALLER = ('If(!IsBlank(ThisItem.CircuitCode), Set(gEnvCirc, LookUp(colEnvFluxSrc As f, f.Actif && f.\'BU d\'\'origine\'.Id = ThisItem.BuId && '
+         'f.\'Type de déchet\'.Id = ThisItem.TypeId && f.\'Point de dépôt\'.Id = ThisItem.PointId).\'Circuit logistique\'.Id); '
+         'Set(gEnvCircFiltre, Blank()); Navigate(Scr_EnvCircuits, ScreenTransition.None))')
+
 
 
 def section(P, nom, x, y, w, h, titre, vis):
@@ -188,8 +193,11 @@ def fiche_flux():
         {f'{P}_lblBuNom': lbl('=ThisItem.BU', 0, 0, 170, 26, 10, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false')},
         {f'{P}_lblBuPoint': lbl('=ThisItem.Point', 180, 0, 180, 26, 10, '=gPal.Encre', Wrap='=false')},
         {f'{P}_lblBuCirc': lbl(f'=Coalesce(ThisItem.CircuitCode, "aucun circuit") & If({AUTRE}, " · à vérifier : circuit " & ThisItem.CircuitType, "")',
-                               370, 0, 418, 26, 10, f'=If({AUTRE}, gPal.Chaud, gPal.Encre)', Wrap='=false')},
-        {f'{P}_btnBu': bouton(0, 0, 788, 26, '=Set(gEnvSel, ThisItem.BuId); Navigate(Scr_EnvFicheBU, ScreenTransition.None)',
+                               370, 0, 418, 26, 10, f'=If({AUTRE}, gPal.Chaud, IsBlank(ThisItem.CircuitCode), gPal.Encre, gPal.AccentTexte)', Wrap='=false',
+                               Underline='=!IsBlank(ThisItem.CircuitCode)', TabIndex='=If(IsBlank(ThisItem.CircuitCode), -1, 0)', OnSelect=f'={ALLER}',
+                               HoverFill='=If(IsBlank(ThisItem.CircuitCode), gPal.Transparent, gPal.Survol)', PressedFill='=gPal.Actif',
+                               Tooltip='=If(IsBlank(ThisItem.CircuitCode), "Aucun circuit", "Circuit " & ThisItem.CircuitCode)')},
+        {f'{P}_btnBu': bouton(0, 0, 360, 26, '=Set(gEnvSel, ThisItem.BuId); Navigate(Scr_EnvFicheBU, ScreenTransition.None)',
                               '="Fiche de la BU " & ThisItem.BU')},
     ]
     bus = section(P, 'Bus', x, y, w, h, '="BU desservies · " & CountRows(' + FXT + ')', vis) + hd + [
@@ -239,7 +247,7 @@ def fiche_flux():
                                      BorderColor='=gPal.Chaud', BorderThickness='=1', PaddingLeft='=10', PaddingTop='=6', Visible=f'{vis} && {autre}')},
               {f'{P}_lblIntrouvable': txt('="Type de déchet introuvable : ouvrez-le depuis une fiche de BU."', x + 16, y + 16, w - 32, 40, 10, '=gPal.Encre2',
                                           Visible=f'={PRET} && IsBlank({TY}.ID)')}]
-    volet += lien(P, 'Types', x + 10, y + h - 116, w - 20, '="Catalogue des types de déchets"', '=Navigate(Scr_EnvTypes, ScreenTransition.None)',
+    volet += lien(P, 'Types', x + 10, y + h - 116, w - 20, '="Catalogue des types de déchets"', '=Set(gEnvTypFiltre, "tous"); Navigate(Scr_EnvTypes, ScreenTransition.None)',
                   '="Catalogue des types de déchets de Melina, avec leur classe et leur usage"', V)
     volet += lien(P, 'Melina', x + 10, y + h - 80, w - 20, '="Ouvrir le flux dans Melina"', f'=Launch("{MELINA}", {{}}, LaunchTarget.New)',
                   f'="Ouvrir l\'application Melina dans un nouvel onglet (flux " & {TY}.Title & ")"', V, icone=True)

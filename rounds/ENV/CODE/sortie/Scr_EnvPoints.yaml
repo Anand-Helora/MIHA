@@ -616,11 +616,6 @@ Screens:
             - evp_lblFCirc:
                 Control: Label@2.5.1
                 Properties:
-                  TabIndex: =0
-                  DisplayMode: =DisplayMode.Disabled
-                  DisabledColor: =Self.Color
-                  DisabledFill: =Self.Fill
-                  FocusedBorderThickness: =2
                   Text: |-
                     =Coalesce(ThisItem.CircuitCode, "aucun circuit") & If(!IsBlank(ThisItem.CircuitType) && ThisItem.CircuitType <> ThisItem.TypeNom, " · circuit " & ThisItem.CircuitType, "")
                   X: =528
@@ -630,9 +625,19 @@ Screens:
                   Font: |-
                     =Font.'Segoe UI'
                   Size: =9
-                  Color: =If(!IsBlank(ThisItem.CircuitType) && ThisItem.CircuitType <> ThisItem.TypeNom, gPal.ChaudTexte, gPal.Encre)
+                  Color: =If(!IsBlank(ThisItem.CircuitType) && ThisItem.CircuitType <> ThisItem.TypeNom, gPal.ChaudTexte, IsBlank(ThisItem.CircuitCode), gPal.Encre, gPal.AccentTexte)
                   PaddingLeft: =0
                   Wrap: =false
+                  Underline: =!IsBlank(ThisItem.CircuitCode)
+                  TabIndex: =If(IsBlank(ThisItem.CircuitCode), -1, 0)
+                  OnSelect: |-
+                    =If(!IsBlank(ThisItem.CircuitCode), Set(gEnvCirc, LookUp(colEnvFluxSrc As f, f.Actif && f.'BU d''origine'.Id = ThisItem.BuId && f.'Type de déchet'.Id = ThisItem.TypeId && f.'Point de dépôt'.Id = ThisItem.PointId).'Circuit logistique'.Id); Set(gEnvCircFiltre, Blank()); Navigate(Scr_EnvCircuits, ScreenTransition.None))
+                  HoverFill: =If(IsBlank(ThisItem.CircuitCode), gPal.Transparent, gPal.Survol)
+                  PressedFill: =gPal.Actif
+                  Tooltip: |-
+                    =If(IsBlank(ThisItem.CircuitCode), "Aucun circuit", "Circuit " & ThisItem.CircuitCode)
+                  FocusedBorderThickness: =2
+                  FocusedBorderColor: =gPal.Focus
             - evp_btnF:
                 Control: Rectangle@2.3.0
                 Properties:

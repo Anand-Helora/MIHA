@@ -283,9 +283,12 @@ def circuits():
         {f'{P}_rectCirc': rect(x, y, w, h, '=gPal.Surface', BorderColor='=gPal.Trait', BorderThickness='=1', **vis)},
         {f'{P}_lblCirc': txt('="Circuits"', x + 16, y + 8, 200, 22, 11, '=gPal.Encre', '=FontWeight.Semibold', Role='=TextRole.Heading2', **vis)},
         {f'{P}_imgCirc': img(ico('circuit'), x + 16, y + 34, 20, 20, **vis)},
-        {f'{P}_lblCircM': txt('=If(gEnv.NbCirc = 0, "Aucun circuit actif", gEnv.NbCirc & If(gEnv.NbCirc > 1, " circuits actifs · premier : ", " circuit actif · ") & '
+        {f'{P}_lblCircM': lbl('=If(gEnv.NbCirc = 0, "Aucun circuit actif", gEnv.NbCirc & If(gEnv.NbCirc > 1, " circuits actifs · premier : ", " circuit actif · ") & '
                               'gEnv.CircCode & ", révision " & gEnv.CircRev & " · " & Lower(gEnv.CircStatut))',
-                              x + 44, y + 32, 380, 24, 10, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false', **vis)},
+                              x + 44, y + 32, 380, 24, 10, '=gPal.AccentTexte', '=FontWeight.Semibold', Wrap='=false', Underline='=true', TabIndex='=0',
+                              HoverFill='=gPal.Survol', PressedFill='=gPal.Actif', AccessibleLabel='="Ouvrir l\'écran des circuits logistiques"',
+                              OnSelect='=Set(gEnvCirc, First(Filter(colEnvRout, Actif)).ID); Set(gEnvCircFiltre, Blank()); '
+                                       'Navigate(Scr_EnvCircuits, ScreenTransition.None)', **vis)},
         {f'{P}_lblCircC': txt('=If(IsBlank(gEnv.CircCtrlLe), "contrôle non renseigné", '
                               '"contrôle « " & Lower(gEnv.CircCtrlEtat) & " » le " & Text(gEnv.CircCtrlLe, "dd/mm/yyyy"))',
                               x + 432, y + 34, 204, 20, 9, '=gPal.Encre', Align='=Align.Center', Wrap='=false', BorderColor='=gPal.TraitFort',
