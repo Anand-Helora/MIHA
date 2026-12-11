@@ -477,3 +477,5 @@ Citation : « ok on fait ca. je publierai demain matin. » (plan proposé à 22 
   textes AGW présentés comme résumé à relire ; jargon défini ; puce B2 orange (DisabledColor/DisabledFill).
   **Non collé dans Studio** : la liaison Chrome est toujours coupée. Les 11 YAML sont dans rounds/ENV/CODE/sortie et
   rounds/T25/app_genere/screens (sha16 dans le commit). À coller, vérifier (vérificateur, aperçu de chaque écran) puis enregistrer.
+- 00 h 55 : relecture indépendante des formules N6 (RELECTURE_N6.md) : 0 erreur bloquante, 0 probable ; suites C1, C2, C3, E1
+  appliquées, E3 gardé ; YAML régénérés (fiche BU et Types changent ; sha dans TR6/A_COLLER.md). Liaison Chrome toujours coupée.

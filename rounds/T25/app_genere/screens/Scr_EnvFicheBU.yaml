@@ -570,7 +570,7 @@ Screens:
             TabIndex: =0
             VerticalAlign: =VerticalAlign.Top
             Visible: |-
-              =gEnvEtat = "pret" && !IsBlank(LookUp(colEnvBU, Id = gEnvSel).Id) && (gEnv.NbCirc = 0 || !IsEmpty(Filter(Filter(colEnvFlux, BuId = gEnvSel), CircuitCode = gEnv.CircCode && TypeNom = gEnv.CircType)))
+              =gEnvEtat = "pret" && !IsBlank(LookUp(colEnvBU, Id = gEnvSel).Id) && (gEnv.NbCirc = 0 || !IsEmpty(Filter(Filter(colEnvFlux, BuId = gEnvSel), CircuitCode = gEnv.CircCode && !Autre && !IsBlank(CircuitType))))
       - evb_lblCtrlNa:
           Control: Label@2.5.1
           Properties:

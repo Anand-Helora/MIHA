@@ -92,7 +92,7 @@ def types():
         {f'{P}_lblDetUsage': txt(f'=If({TY}.NbAff = 0, "Aucune affectation active dans Melina-Flow.", {TY}.NbAff & If({TY}.NbAff > 1, " affectations", " affectation") & '
                                  f'" · " & {TY}.NbBu & " BU · " & {TY}.NbPts & If({TY}.NbPts > 1, " points de dépôt", " point de dépôt") & " · " & '
                                  f'If({TY}.NbCirc = 0, "aucun circuit de ce type", {TY}.NbCirc & If({TY}.NbCirc > 1, " circuits", " circuit") & " de ce type")) & '
-                                 'With({c: Filter(colEnvFlux, TypeId = gEnvType && Autre)}, If(IsEmpty(c), "", " ; rattachées à " & '
+                                 'With({c: Filter(colEnvFlux, TypeId = gEnvType && Autre)}, If(IsEmpty(c), "", " ; " & If(CountRows(c) > 1, "rattachées", "rattachée") & " à " & '
                                  'Concat(Distinct(c, CircuitCode & " (type " & CircuitType & ")"), Value, ", ")))',
                                  x + 16, y + 108, w - 32, 40, 10, '=gPal.Encre', VerticalAlign='=VerticalAlign.Top', Visible=vis)},
         {f'{P}_lblDetBuT': txt('="BU qui ont ce flux"', x + 16, y + 154, w - 32, 18, 9, '=gPal.Encre2', Visible=f'{vis} && {TY}.NbAff > 0')},

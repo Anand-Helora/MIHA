@@ -88,7 +88,8 @@ def coupe():
     """Coupe dessinée comme celle du module Locaux : même fonction CoupeSvg (blocs, sol, sous-sols), même géométrie GeoCoupe, et par-dessus
     une galerie des blocs avec, dans chaque bloc, la galerie de ses niveaux (imbriquée, comme cou_galTours / cou_galNiv). Chaque niveau
     porte une étiquette cliquable par BU (niveau entier, et demi-case haute pour un niveau intermédiaire « b ») : orange si un flux B2,
-    couleur de sélection si au moins un flux, rien si aucun flux (le dessin reste visible) ; chiffre = nombre de flux."""
+    couleur de sélection si au moins un flux, rien si aucun flux (le dessin reste visible) ; la case porte son code d'étage,
+    ses affectations sont au survol et dans le volet (TR6-A, A2)."""
     X, Y = 72, 186
     vis = dict(Visible=f'={PRET} && CountRows(gEnvBlocs) > 0')
     G = 'gEnvGeo'
@@ -112,7 +113,7 @@ def coupe():
                                         OnSelect=f'=Set(gEnvSel, ThisItem.{idf}); Set(gEnvBu, LookUp(colEnvCoupe, Id = ThisItem.{idf}))',
                                         HoverFill='=gPal.CaseSurvol', PressedFill='=gPal.CaseAppui', TabIndex='=0',
                                         FocusedBorderColor='=gPal.Focus', FocusedBorderThickness='=2',
-                                        Tooltip=bulle, AccessibleLabel=bulle)}
+                                        Tooltip=bulle)}
 
     demi = f'RoundDown({G}.R / 2, 0)'
     cases = [case('B', 'IdB', 'NbB', 'B2B', 'TitreB', 1, f'{demi} - 2'),

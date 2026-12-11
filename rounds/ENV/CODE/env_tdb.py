@@ -135,8 +135,7 @@ def bandeau(p=P, relire=None):
         {f'{p}_lblBandeau': lbl('="Données Melina de test (fictives) · " & gEnv.SitesDep & If(gEnv.SitesDep > 1, " sites renseignés", " site renseigné") & '
                                 '" sur " & gEnv.NbSites & " · lecture seule, lu le " & Text(gEnv.Le, "dd/mm/yyyy hh:mm") & " · relire  ›" & If(gEnv.Tronque, " · attention : une liste atteint la limite de lecture, chiffres peut-être incomplets", "")', 96, 56, 1240, 30, 10, '=gPal.Encre',
                                 Wrap='=false', TabIndex='=0', HoverFill='=gPal.Survol', PressedFill='=gPal.Actif', OnSelect=f'={relire}',
-                                Tooltip='="Relire maintenant les listes Melina et Helora - Business Units"',
-                                AccessibleLabel='="Relire les listes ; lecture actuelle du " & Text(gEnv.Le, "dd/mm/yyyy hh:mm")', **v)},
+                                Tooltip='="Relire maintenant les listes Melina et Helora - Business Units"', **v)},
     ]
 
 
@@ -147,7 +146,7 @@ def tete():
         {f'{P}_lblSous': txt('="Regard en lecture seule sur les circuits de déchets de Melina."', 72, 124, 760, 20, 10, '=gPal.Encre2')},
         {f'{P}_lblMelina': lbl('="Ouvrir Melina"', 1214, 96, 136, 28, 11, '=gPal.AccentTexte', Underline='=true', TabIndex='=0',
                                OnSelect=f'=Launch("{MELINA}", {{}}, LaunchTarget.New)', HoverFill='=gPal.Survol', PressedFill='=gPal.Actif',
-                               Tooltip='="Ouvrir l\'accueil de Melina dans un nouvel onglet"', AccessibleLabel='="Ouvrir l\'accueil de Melina dans un nouvel onglet"', Visible=f'={PRET}')},
+                               Tooltip='="Ouvrir l\'accueil de Melina dans un nouvel onglet"', Visible=f'={PRET}')},
     ]
 
 

@@ -143,7 +143,7 @@ def fiche_bu():
         {f'{P}_lblCtrlCirc': txt('=If(gEnv.NbCirc = 0, "Aucun circuit actif dans Melina.", "Contrôle du circuit " & gEnv.CircCode & " (type " & gEnv.CircType & ") : "'
                                  ' & Lower(Coalesce(gEnv.CircCtrlEtat, "non renseigné")) & If(IsBlank(gEnv.CircCtrlLe), "", " le " & Text(gEnv.CircCtrlLe, "dd/mm/yyyy")) & " (vaut pour les flux " & gEnv.CircType & ")")',
                                  x + 16, y + 40, w - 32, 40, 10, '=gPal.Encre', VerticalAlign='=VerticalAlign.Top',
-                                 Visible=f'{vis} && (gEnv.NbCirc = 0 || !IsEmpty(Filter({FXB}, CircuitCode = gEnv.CircCode && TypeNom = gEnv.CircType)))')},
+                                 Visible=f'{vis} && (gEnv.NbCirc = 0 || !IsEmpty(Filter({FXB}, CircuitCode = gEnv.CircCode && !Autre && !IsBlank(CircuitType))))')},
         {f'{P}_lblCtrlNa': txt(f'="Contrôle non applicable aux flux rattachés à un circuit d\'un autre type : " & Concat(Distinct(Filter({FXB}, Autre), TypeNom), Value, ", ") & "."',
                                x + 16, y + 84, w - 32, 54, 10, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top',
                                Visible=f'{vis} && !IsEmpty(Filter({FXB}, Autre))')},

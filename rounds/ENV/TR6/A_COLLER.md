@@ -9,13 +9,13 @@ N3 Historique), vérifiée : vérificateur 0/0/0/9/0, aperçu de chaque nouvel �
 |---|---|---|
 | Scr_EnvTdb | 996ede557f45bf1a | 112 |
 | Scr_EnvCoupe | d1d0ad5205be25fd | 77 |
-| Scr_EnvFicheBU | a2e575d6b8646fd4 | 97 |
+| Scr_EnvFicheBU | 6e5555a52e121fc6 | 97 |
 | Scr_EnvFicheFlux | 2ab8ea8f3fa6d542 | 91 |
 | Scr_EnvPoints | e46afb3e5e38eab8 | 77 |
 | Scr_EnvProps | 3b9a8f8455ed3b31 | 83 |
 | Scr_EnvQualite | 56e86ccd77cc1f6e | 72 |
 | Scr_EnvEtage | 0a5582664e6adc2c | 81 |
-| Scr_EnvTypes | 30e1b37553f14259 | 84 |
+| Scr_EnvTypes | f540d8126246adcd | 84 |
 | Scr_EnvCircuits | 03ad188a209ba0ce | 90 |
 | Scr_EnvHisto | dbb6cc0f6c184588 | 83 |
 
@@ -32,4 +32,7 @@ N3 Historique), vérifiée : vérificateur 0/0/0/9/0, aperçu de chaque nouvel �
 4. Ne pas publier : Anand publie.
 
 ## Relecture
-Une relecture indépendante des formules (sans Studio) est dans rounds/ENV/TR6/RELECTURE_N6.md quand elle est rendue.
+Relecture indépendante des formules (sans Studio) : rounds/ENV/TR6/RELECTURE_N6.md, aucune erreur bloquante ni probable. Suites données
+(00 h 55) : C1 (contrôle du circuit de la fiche BU comparé par ID), C2 (accord « rattachée »), docstring de la coupe, arguments
+AccessibleLabel morts retirés des Label (Studio les refuse ; Text et Tooltip lus). E3 gardé tel quel : la liste où corriger est donnée
+par « À vérifier dans … » sous le titre, pour ne pas la répéter deux fois.
