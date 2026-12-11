@@ -4,7 +4,7 @@ Entrées :
   - fiche BU : gEnvSel (ID de la BU dans « Helora - Business Units »), posé par la coupe (bouton « Fiche de la BU ») ou par la fiche flux ;
   - fiche flux : gEnvType (ID de Melina-Type), posé par un clic sur une affectation de la fiche BU.
 Rien d'inventé : pas de date d'effet (relevée sur 2 lignes seulement, non affichée) ni d'usage de BU (colonne absente) ; les obligations B2 ne s'affichent que pour un type que la
-colonne « Classe réglementaire » range en B2, comme rappel du texte, jamais comme « conforme ».
+colonne « Classe réglementaire » range en B2, comme résumé à relire, jamais comme « conforme ».
 Usage : importé par rounds/T25/CODE/t25_assemble.py."""
 import os
 import sys
@@ -96,8 +96,9 @@ def fiche_bu():
     tete = [
         {f'{P}_lblTitre': lbl(f'="BU " & {BU}.Title & " · environnement"', 72, 92, 760, 34, 18, '=gPal.Encre', '=FontWeight.Semibold',
                               Role='=TextRole.Heading1', Wrap='=false')},
-        {f'{P}_lblSous': txt(f'="BU de Melina (bloc " & {BU}.Bloc & ", étage " & {BU}.Etage & " du site " & {BU}.Site & "). Lecture seule."',
-                             72, 124, 900, 20, 10, '=gPal.Encre2')},
+        {f'{P}_lblSous': txt(f'="Étage " & {BU}.Etage & " du bloc " & {BU}.Bloc & ", site " & {BU}.Site & " (une BU = un étage, liste Helora - Business Units). '
+                             'Lecture seule. « n.c. » : classe pas encore saisie dans Melina-Type."',
+                             72, 124, 1000, 20, 10, '=gPal.Encre2')},
     ]
     # affectations
     x, y, w, h = 72, 152, 1000, 262
@@ -108,11 +109,14 @@ def fiche_bu():
         puce_classe(f'{P}_lblAffClasse', 336, 8),
         {f'{P}_lblAffPoint': lbl('=ThisItem.Point', 424, 0, 170, 34, 10, '=gPal.Encre', Wrap='=false')},
         {f'{P}_lblAffCirc': lbl(f'=Coalesce(ThisItem.CircuitCode, "aucun circuit") & If({AUTRE}, " · à vérifier : circuit " & ThisItem.CircuitType, "")',
-                                604, 0, 360, 34, 10, f'=If({AUTRE}, gPal.Chaud, gPal.Encre)', Wrap='=false')},
-        {f'{P}_btnAff': bouton(0, 0, 964, 34, '=Set(gEnvType, ThisItem.TypeId); Navigate(Scr_EnvFicheFlux, ScreenTransition.None)',
+                                604, 0, 360, 34, 10, f'=If({AUTRE}, gPal.Chaud, IsBlank(ThisItem.CircuitCode), gPal.Encre, gPal.AccentTexte)', Wrap='=false',
+                                Underline='=!IsBlank(ThisItem.CircuitCode)', TabIndex='=If(IsBlank(ThisItem.CircuitCode), -1, 0)', OnSelect=f'={ALLER}',
+                                HoverFill='=If(IsBlank(ThisItem.CircuitCode), gPal.Transparent, gPal.Survol)', PressedFill='=gPal.Actif',
+                                Tooltip='=If(IsBlank(ThisItem.CircuitCode), "Aucun circuit", "Circuit " & ThisItem.CircuitCode)')},
+        {f'{P}_btnAff': bouton(0, 0, 600, 34, '=Set(gEnvType, ThisItem.TypeId); Navigate(Scr_EnvFicheFlux, ScreenTransition.None)',
                                '="Fiche du flux " & ThisItem.TypeNom & ", classe " & Coalesce(ThisItem.Classe, "non classé")', BorderColor='=gPal.Trait', BorderThickness='=0')},
     ]
-    aff = section(P, 'Aff', x, y, w, h, '="Affectations de la BU (Melina-Flow) · " & CountRows(' + FXB + ')', vis) + hd + [
+    aff = section(P, 'Aff', x, y, w, h, '="Affectations de l\'étage (déchet, point de dépôt, circuit) · " & CountRows(' + FXB + ')', vis) + hd + [
         B23.gal(f'{P}_galAff', f'=SortByColumns({FXB}, "TypeNom")', x + 16, y + 58, w - 32, h - 70, 34, tpl,
                 AccessibleLabel=f'="Affectations de la BU " & {BU}.Title', Visible=vis),
         {f'{P}_lblAffVide': txt('="Aucun flux renseigné dans Melina pour cette BU."', x + 16, y + 60, 600, 24, 10, '=gPal.Encre2',
@@ -126,9 +130,9 @@ def fiche_bu():
                                x + 16, y + 40, w - 32, 44, 12, '=gPal.Encre', '=FontWeight.Semibold', VerticalAlign='=VerticalAlign.Top', Visible=vis)},
         {f'{P}_lblPtMix': txt(f'="Information · un point de cette BU reçoit du B2 et d\'autres flux."', x + 16, y + 84, w - 32, 22, 10, '=gPal.Encre',
                               Visible=f'{vis} && {mix}')},
-        {f'{P}_lblPtAgw': txt('="AGW 30/06/1994 : classes séparées à la collecte et au transport (art. 4), sauf mélange traité selon la classe la plus contraignante, B2 s\'il y en a (art. 3). Des contenants distincts dans un même local ne sont pas visés : à vérifier sur place."',
-                              x + 16, y + 108, w - 32, 54, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', Visible=f'{vis} && {mix}')},
-        {f'{P}_lblPtLocal': txt('="Adéquation du local au stockage : non renseignée (type de local à confirmer)."', x + 16, y + 168, w - 32, 22, 9,
+        {f'{P}_lblPtAgw': txt('="AGW 30/06/1994 (résumé, à relire) : classes séparées à la collecte et au transport (art. 4), sauf mélange traité selon la classe la plus contraignante, B2 s\'il y en a (art. 3). Application au local de dépôt : à valider ; contenants séparés à vérifier sur place."',
+                              x + 16, y + 108, w - 32, 62, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', Visible=f'{vis} && {mix}')},
+        {f'{P}_lblPtLocal': txt('="Adéquation du local au stockage : non renseignée (type de local à confirmer)."', x + 16, y + 174, w - 32, 22, 9,
                                 '=gPal.Encre2', Visible=f'{vis} && !IsEmpty({FXB})')},
     ]
     # contrôles et propositions
@@ -140,39 +144,40 @@ def fiche_bu():
                                  ' & Lower(Coalesce(gEnv.CircCtrlEtat, "non renseigné")) & If(IsBlank(gEnv.CircCtrlLe), "", " le " & Text(gEnv.CircCtrlLe, "dd/mm/yyyy")) & " (vaut pour les flux " & gEnv.CircType & ")")',
                                  x + 16, y + 40, w - 32, 40, 10, '=gPal.Encre', VerticalAlign='=VerticalAlign.Top',
                                  Visible=f'{vis} && (gEnv.NbCirc = 0 || !IsEmpty(Filter({FXB}, CircuitCode = gEnv.CircCode && TypeNom = gEnv.CircType)))')},
-        {f'{P}_lblCtrlNa': txt(f'="Contrôle non applicable à " & Concat(Distinct(Filter({FXB}, Autre), TypeNom), Value, ", ") & " (rattachés à un circuit d\'un autre type)."',
-                               x + 16, y + 84, w - 32, 40, 10, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top',
+        {f'{P}_lblCtrlNa': txt(f'="Contrôle non applicable aux flux rattachés à un circuit d\'un autre type : " & Concat(Distinct(Filter({FXB}, Autre), TypeNom), Value, ", ") & "."',
+                               x + 16, y + 84, w - 32, 54, 10, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top',
                                Visible=f'{vis} && !IsEmpty(Filter({FXB}, Autre))')},
         {f'{P}_lblCtrlProp': txt(f'={att} & If({att} > 1, " propositions", " proposition") & " du terrain en attente pour cette BU (groupe : " & gEnv.NbAtt & " sur " & gEnv.NbProp & ")"',
-                                 x + 16, y + 132, w - 32, 40, 10, f'=If({att} > 0, gPal.Chaud, gPal.Encre)', VerticalAlign='=VerticalAlign.Top', Visible=vis)},
-        {f'{P}_lblCtrlRgpd': txt('="Aucun nom de personne affiché ; le détail s\'ouvre dans Melina."', x + 16, y + 180, w - 32, 22, 9, '=gPal.Encre2', Visible=vis)},
+                                 x + 16, y + 142, w - 32, 40, 10, f'=If({att} > 0, gPal.Chaud, gPal.Encre)', VerticalAlign='=VerticalAlign.Top', Visible=vis)},
+        {f'{P}_lblCtrlRgpd': txt('="« À vérifier » : saisie à vérifier dans Melina par son propriétaire (contact non indiqué dans les listes). Aucun nom de personne affiché."',
+                                 x + 16, y + 184, w - 32, 34, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', Visible=vis)},
     ]
     # volet
     x, y, w, h = 1084, 152, 266, 526
     dl = [('Site', f'{BU}.Site & " · " & Coalesce(LookUp(colEnvPoleNom, Title = {BU}.Pole).Description, "pôle " & {BU}.Pole)'), ('Bloc', f'{BU}.Bloc'), ('Étage', f'{BU}.Etage'),
-          ('Flux', f'CountRows(Distinct({FXB}, TypeId)) & " sur " & gEnv.NbTypesTot & " types"'),
-          ('Classe B2', f'If(IsEmpty({b2}), "non", "oui (" & Concat(Distinct({b2}, TypeNom), Value, ", ") & ")")'),
-          ('Usage', '"non renseigné"')]
+          ('Flux', f'With({{n: CountRows(Distinct({FXB}, TypeId))}}, n & If(n > 1, " types", " type") & " (" & gEnv.NbTypesTot & " au catalogue)")'),
+          ('Classe B2', f'If(IsEmpty({b2}), "non", "oui (" & Concat(Distinct({b2}, TypeNom), Value, ", ") & ")")')]
     volet = [{f'{P}_rectVolet': rect(x, y, w, h, '=gPal.Surface', BorderColor='=gPal.Trait', BorderThickness='=1', Visible=V)},
              {f'{P}_lblBu': lbl(f'="BU " & {BU}.Title', x + 16, y + 12, w - 32, 26, 13, '=gPal.Encre', '=FontWeight.Semibold',
                                 Role='=TextRole.Heading2', Wrap='=false', Visible=vis)}]
     for i, (k, v) in enumerate(dl):
         volet += [{f'{P}_lblK{i}': txt(f'="{k}"', x + 16, y + 48 + i * 40, 80, 36, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', Visible=vis)},
-                  {f'{P}_lblV{i}': txt(f'={v}', x + 96, y + 48 + i * 40, w - 112, 36, 10, '=gPal.Encre', VerticalAlign='=VerticalAlign.Top', Visible=vis)}]
-    volet += [{f'{P}_lblUsageNote': txt('="« Usage » : colonne pas encore créée dans la liste des BU (à décider). Aucun score, aucun classement de BU."',
+                  {f'{P}_lblV{i}': txt(f'={v}', x + 96, y + 48 + i * 40, w - 112, 76 if k == 'Classe B2' else 36, 10, '=gPal.Encre',
+                                       VerticalAlign='=VerticalAlign.Top', Visible=vis)}]
+    volet += [{f'{P}_lblUsageNote': txt('="Usage de l\'étage : pas encore dans les listes (liste Melina-UsageBU prévue). Aucun score, aucun classement de BU."',
                                         x + 16, y + 300, w - 32, 54, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', Visible=vis)},
               {f'{P}_lblIntrouvable': txt('="BU introuvable : choisissez-la sur la coupe."', x + 16, y + 16, w - 32, 40, 10, '=gPal.Encre2',
                                           Visible=f'={PRET} && IsBlank({BU}.Id)')}]
     volet += lien(P, 'Etage', x + 10, y + h - 116, w - 20, '="Locaux de l\'étage"', '=Navigate(Scr_EnvEtage, ScreenTransition.None)',
                   f'="Locaux de l\'étage " & {BU}.Title & " et points de dépôt"', V)
-    volet += lien(P, 'Melina', x + 10, y + h - 80, w - 20, '="Ouvrir dans Melina"', f'=Launch("{MELINA}", {{}}, LaunchTarget.New)',
-                  f'="Ouvrir l\'application Melina dans un nouvel onglet (BU " & {BU}.Title & ")"', V, icone=True)
+    volet += lien(P, 'Melina', x + 10, y + h - 80, w - 20, '="Ouvrir Melina"', f'=Launch("{MELINA}", {{}}, LaunchTarget.New)',
+                  '="Ouvrir l\'accueil de Melina dans un nouvel onglet"', V)
     volet += lien(P, 'Coupe', x + 10, y + h - 44, w - 20, '="Retour à l\'écran précédent"',
                   '=Back(ScreenTransition.None)', '="Retour à l\'écran d\'où la fiche a été ouverte"', V)
     pied = [{f'{P}_lblPied': txt('="Sources : Helora - Business Units, Melina-Flow, Melina-Type (classe), Melina-Routing, Melina-Propositions. '
                                  'MIHA n\'écrit rien dans Melina."', 72, 690, 1278, 20, 9, '=gPal.Encre2', Visible=V)}]
     fil = FIL0 + [('"Coupe · " & ' + BU + '.Site', f'=Set(gEnvSite, {BU}.Site); Set(gMsg, ""); Navigate(Scr_EnvCoupe, ScreenTransition.None)'),
-                  (f'If(IsBlank({BU}.Id), "BU", {BU}.Bloc & "/" & {BU}.Etage)', None)]
+                  (f'If(IsBlank({BU}.Id), "BU", "BU " & {BU}.Bloc & "/" & {BU}.Etage)', None)]
     return ecran('Scr_EnvFicheBU', P, tete + aff + pt + ctrl + volet + pied, fil, PREP)
 
 
@@ -190,14 +195,14 @@ def fiche_flux():
     entetes = [('BU (un clic ouvre la fiche)', 16, 170), ('Point de dépôt', 196, 180), ('Circuit', 386, 420)]
     hd = [{f'{P}_lblH{i}': txt(f'="{t}"', x + xx, y + 38, ww, 18, 9, '=gPal.Encre2', Visible=vis)} for i, (t, xx, ww) in enumerate(entetes)]
     tpl = [
-        {f'{P}_lblBuNom': lbl('=ThisItem.BU', 0, 0, 170, 26, 10, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false')},
+        {f'{P}_lblBuNom': lbl('=ThisItem.BU', 0, 0, 170, 26, 10, '=gPal.AccentTexte', '=FontWeight.Semibold', Wrap='=false', Underline='=true')},
         {f'{P}_lblBuPoint': lbl('=ThisItem.Point', 180, 0, 180, 26, 10, '=gPal.Encre', Wrap='=false')},
         {f'{P}_lblBuCirc': lbl(f'=Coalesce(ThisItem.CircuitCode, "aucun circuit") & If({AUTRE}, " · à vérifier : circuit " & ThisItem.CircuitType, "")',
                                370, 0, 418, 26, 10, f'=If({AUTRE}, gPal.Chaud, IsBlank(ThisItem.CircuitCode), gPal.Encre, gPal.AccentTexte)', Wrap='=false',
                                Underline='=!IsBlank(ThisItem.CircuitCode)', TabIndex='=If(IsBlank(ThisItem.CircuitCode), -1, 0)', OnSelect=f'={ALLER}',
                                HoverFill='=If(IsBlank(ThisItem.CircuitCode), gPal.Transparent, gPal.Survol)', PressedFill='=gPal.Actif',
                                Tooltip='=If(IsBlank(ThisItem.CircuitCode), "Aucun circuit", "Circuit " & ThisItem.CircuitCode)')},
-        {f'{P}_btnBu': bouton(0, 0, 360, 26, '=Set(gEnvSel, ThisItem.BuId); Navigate(Scr_EnvFicheBU, ScreenTransition.None)',
+        {f'{P}_btnBu': bouton(0, 0, 176, 26, '=Set(gEnvSel, ThisItem.BuId); Navigate(Scr_EnvFicheBU, ScreenTransition.None)',
                               '="Fiche de la BU " & ThisItem.BU')},
     ]
     bus = section(P, 'Bus', x, y, w, h, '="BU desservies · " & CountRows(' + FXT + ')', vis) + hd + [
@@ -206,15 +211,15 @@ def fiche_flux():
         {f'{P}_lblBusVide': txt('="Aucune BU n\'a ce flux dans Melina."', x + 16, y + 60, 600, 24, 10, '=gPal.Encre2', Visible=f'{vis} && IsEmpty({FXT})')},
     ]
     x, y, w, h = 72, 336, 820, 214
-    obl = section(P, 'Obl', x, y, w, h, f'=If({b2}, "Obligations de la classe B2 (rappel du texte)", "Obligations de classe")', vis) + [
-        {f'{P}_lblOblTxt': txt('="• Classe B2 : AGW du 30/06/1994, art. 1, 6°." & Char(10) & "• Mélange contenant du B2 : règles B2 (art. 3) ; classes séparées à la '
-                            'collecte et au transport (art. 4)." & Char(10) & "• Collecteur ou transporteur agréé (art. 11)." & Char(10) & '
-                            '"• Preuves d\'élimination gardées 5 ans (art. 14)."', x + 16, y + 40, w - 32, 90, 10, '=gPal.Encre',
+    obl = section(P, 'Obl', x, y, w, h, f'=If({b2}, "Obligations de la classe B2 (résumé de l\'AGW, à relire)", "Obligations de classe")', vis) + [
+        {f'{P}_lblOblTxt': txt('="• Classe B2 : AGW du 30/06/1994, art. 1, 6°." & Char(10) & "• Classes séparées à la collecte et au transport (art. 4), sauf '
+                            'mélange traité selon la classe la plus contraignante, B2 s\'il y en a (art. 3)." & Char(10) & "• Collecteur agréé B2 (art. 11)." & Char(10) & '
+                            '"• Preuves d\'élimination gardées 5 ans (art. 14)."', x + 16, y + 40, w - 32, 100, 10, '=gPal.Encre',
                             VerticalAlign='=VerticalAlign.Top', Visible=f'{vis} && {b2}')},
         {f'{P}_lblObl24': txt('="Stockage 24 h au plus, local étanche à accès restreint (annexe, point 2) : vise les installations de regroupement ou de '
-                              'traitement ; application à l\'hôpital à confirmer."', x + 16, y + 132, w - 32, 36, 9, '=gPal.Encre2',
+                              'traitement ; application à l\'hôpital à confirmer."', x + 16, y + 140, w - 32, 36, 9, '=gPal.Encre2',
                               VerticalAlign='=VerticalAlign.Top', Visible=f'{vis} && {b2}')},
-        {f'{P}_lblOblNote': txt(f'=If({b2}, "Rappel du texte, à vérifier hors MIHA : MIHA ne juge pas le respect de ces obligations.", '
+        {f'{P}_lblOblNote': txt(f'=If({b2}, "Résumé, pas le texte officiel : à relire mot à mot avant toute citation. MIHA ne juge pas le respect de ces obligations.", '
                                 f'If(IsBlank({TY}.\'Classe réglementaire\'.Value), "Type non classé dans Melina-Type : aucune obligation de classe affichée.", "Classe " & {TY}.\'Classe réglementaire\'.Value & " : pas de rappel d\'obligation affiché dans MIHA."))', x + 16, y + h - 36, w - 32, 24, 9,
                                 '=gPal.Encre2', Visible=vis)},
     ]
@@ -224,15 +229,15 @@ def fiche_flux():
               'Concat(ForAll(Sequence(4), {i: Value, t: Index(["Collecteur", "Agrément et échéance", "Poids enlevés", "Coûts"], Value).Value}), '
               '"<g transform=\'translate(" & ((i - 1) * 197) & " 0)\'><rect x=\'0.5\' y=\'0.5\' width=\'186\' height=\'59\' fill=\'url(#h)\' stroke=\'" & '
               'gPal.HxTraitFort & "\' stroke-dasharray=\'3 2\'/><text x=\'10\' y=\'22\' font-size=\'12\' fill=\'" & gPal.HxEncre2 & "\'>" & t & "</text>'
-              '<text x=\'10\' y=\'44\' font-size=\'12\' fill=\'" & gPal.HxEncre2 & "\'>non renseigné</text></g>")')
+              '<text x=\'10\' y=\'44\' font-size=\'12\' fill=\'" & gPal.HxEncre2 & "\'>pas de colonne</text></g>")')
     absn = section(P, 'Abs', x, y, w, h, '="Pas encore dans les listes"', vis) + [
         {f'{P}_imgAbs': img(svg(788, 60, tuiles), x + 16, y + 42, 788, 60,
-                            AccessibleLabel='="Pas encore dans les listes : collecteur, agrément et échéance, poids enlevés, coûts ; non renseignés"', Visible=vis)}]
+                            AccessibleLabel='="Pas encore dans les listes : collecteur, agrément et échéance, poids enlevés, coûts ; aucune colonne dans les listes lues"', Visible=vis)}]
     x, y, w, h = 904, 152, 446, 526
     autre = f'!IsEmpty(Filter({FXT}, Autre))'
     dl = [('Code Melina', f'"« " & {TY}.\'Code du déchet\' & " » (code de liste, distinct de la classe)"'),
           ('Catégorie', f'{TY}.\'Catégorie\'.Value'),
-          ('Classe', f'Coalesce({TY}.\'Classe réglementaire\'.Value, "non classé") & If({b2}, " · texte de l\'AGW", "")'),
+          ('Classe', f'Coalesce({TY}.\'Classe réglementaire\'.Value, "non classé") & If({b2}, " · AGW, art. 1, 6°", "")'),
           ('Affectations', f'CountRows({FXT}) & If(IsEmpty({FXT}), "", ", " & Concat(Distinct({FXT}, Site), Value, ", "))'),
           ('Circuit', f'If(IsEmpty({FXT}), "—", Concat(Distinct({FXT}, Coalesce(CircuitType, "aucun")), Value, ", ") & If({autre}, " (circuit d\'un autre type)", ""))'),
           ('Contrôle', f'If(!IsEmpty(Filter({FXT}, !Autre && !IsBlank(CircuitType) && CircuitCode = gEnv.CircCode)), Lower(Coalesce(gEnv.CircCtrlEtat, "non renseigné")) & If(IsBlank(gEnv.CircCtrlLe), "", " le " & Text(gEnv.CircCtrlLe, "dd/mm/yyyy")), "non applicable : aucun contrôle ne porte sur ce type")')]
@@ -242,18 +247,18 @@ def fiche_flux():
     for i, (k, v) in enumerate(dl):
         volet += [{f'{P}_lblK{i}': txt(f'="{k}"', x + 16, y + 56 + i * 42, 110, 38, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', Visible=vis)},
                   {f'{P}_lblV{i}': txt(f'={v}', x + 130, y + 56 + i * 42, w - 146, 38, 10, '=gPal.Encre', VerticalAlign='=VerticalAlign.Top', Visible=vis)}]
-    volet += [{f'{P}_lblAlerte': txt('="À vérifier dans Melina : des affectations de ce flux sont rattachées à un circuit d\'un autre type. Données de test ou à corriger."',
+    volet += [{f'{P}_lblAlerte': txt('="À vérifier dans Melina par son propriétaire : des affectations de ce flux sont rattachées à un circuit d\'un autre type. Données de test ou à corriger."',
                                      x + 16, y + 316, w - 32, 64, 10, '=gPal.Chaud', VerticalAlign='=VerticalAlign.Top',
                                      BorderColor='=gPal.Chaud', BorderThickness='=1', PaddingLeft='=10', PaddingTop='=6', Visible=f'{vis} && {autre}')},
               {f'{P}_lblIntrouvable': txt('="Type de déchet introuvable : ouvrez-le depuis une fiche de BU."', x + 16, y + 16, w - 32, 40, 10, '=gPal.Encre2',
                                           Visible=f'={PRET} && IsBlank({TY}.ID)')}]
     volet += lien(P, 'Types', x + 10, y + h - 116, w - 20, '="Catalogue des types de déchets"', '=Set(gEnvTypFiltre, "tous"); Navigate(Scr_EnvTypes, ScreenTransition.None)',
                   '="Catalogue des types de déchets de Melina, avec leur classe et leur usage"', V)
-    volet += lien(P, 'Melina', x + 10, y + h - 80, w - 20, '="Ouvrir le flux dans Melina"', f'=Launch("{MELINA}", {{}}, LaunchTarget.New)',
-                  f'="Ouvrir l\'application Melina dans un nouvel onglet (flux " & {TY}.Title & ")"', V, icone=True)
+    volet += lien(P, 'Melina', x + 10, y + h - 80, w - 20, '="Ouvrir Melina"', f'=Launch("{MELINA}", {{}}, LaunchTarget.New)',
+                  '="Ouvrir l\'accueil de Melina dans un nouvel onglet"', V)
     volet += lien(P, 'Tdb', x + 10, y + h - 44, w - 20, '="Retour à l\'écran précédent"', '=Back(ScreenTransition.None)',
                   '="Retour à l\'écran d\'où la fiche a été ouverte"', V)
-    pied = [{f'{P}_lblPied': txt('="Sources : Melina-Type (classe), Melina-Flow, Melina-Routing. AGW du 30/06/1994 (Wallex). MIHA n\'écrit rien dans Melina."',
+    pied = [{f'{P}_lblPied': txt('="Sources : Melina-Type (classe), Melina-Flow, Melina-Routing. AGW du 30/06/1994 : résumé de la version Wallex au 08/04/2020, non relu mot à mot. MIHA n\'écrit rien dans Melina."',
                                  72, 690, 1278, 20, 9, '=gPal.Encre2', Visible=V)}]
     fil = FIL0 + [(f'"Flux · " & Coalesce({TY}.Title, "")', None)]
     return ecran('Scr_EnvFicheFlux', P, tete + bus + obl + absn + volet + pied, fil, PREP)

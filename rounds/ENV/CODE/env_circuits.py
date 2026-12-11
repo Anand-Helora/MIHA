@@ -186,7 +186,7 @@ def circuits():
                    f'=Set(gEnvHistCode, {CI}.Code); Set(gEnvHistCat, "tous"); Set(gEnvHist, Blank()); Navigate(Scr_EnvHisto, ScreenTransition.None)',
                    f'="Historique Melina du circuit " & {CI}.Code', W)
     circ += F.lien(P, 'Melina', x + 10, y + h - 46, 160, '="Ouvrir Melina"', f'=Launch("{MELINA}", {{}}, LaunchTarget.New)',
-                   '="Ouvrir l\'application Melina dans un nouvel onglet"', V)
+                   '="Ouvrir l\'accueil de Melina dans un nouvel onglet"', V)
     circ += F.lien(P, 'Retour', x + 180, y + h - 46, 210, '="Retour à l\'écran précédent"', '=Back(ScreenTransition.None)',
                    '="Retour à l\'écran d\'où les circuits ont été ouverts"', V)
 
@@ -203,8 +203,8 @@ def circuits():
                                f'If(IsBlank({CI}.TypeNom), "", " · vaut pour le type " & {CI}.TypeNom)', x + 176, y + 40, w - 192, 22, 9, '=gPal.Encre',
                                Wrap='=false', Visible=W)},
         {f'{P}_lblCtrlDet': txt(f'=If(IsBlank({CI}.CtrlDet), "Détails du contrôle : non renseignés dans Melina.", "Détails (Melina) : " & {CI}.CtrlDet)',
-                                x + 16, y + 70, w - 32, 48, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', Tooltip=f'={CI}.CtrlDet', Visible=W)},
-        {f'{P}_lblEcarts': txt(f'={ECARTS}', x + 16, y + 122, w - 32, 84, 9, '=gPal.Encre', VerticalAlign='=VerticalAlign.Top', PaddingLeft='=8',
+                                x + 16, y + 70, w - 32, 62, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', Overflow='=Overflow.Scroll', Tooltip=f'={CI}.CtrlDet', Visible=W)},
+        {f'{P}_lblEcarts': txt(f'={ECARTS}', x + 16, y + 136, w - 32, 70, 9, '=gPal.Encre', VerticalAlign='=VerticalAlign.Top', PaddingLeft='=8',
                                PaddingTop='=4', Overflow='=Overflow.Scroll', BorderColor=f'=If({CI}.NbEc > 0, gPal.Chaud, gPal.Trait)',
                                BorderThickness='=1', Visible=W)},
         {f'{P}_lblQual': lbl('="Affectations d\'un autre type que leur circuit : qualité des données  ›"', x + 16, y + 210, w - 32, 22, 10,

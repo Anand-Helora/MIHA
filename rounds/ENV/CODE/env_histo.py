@@ -136,7 +136,7 @@ def histo():
                              '=gPal.Encre2', Visible=V)},
     ]
     det += F.lien(P, 'Melina', x + 10, y + h - 46, 160, '="Ouvrir Melina"', f'=Launch("{MELINA}", {{}}, LaunchTarget.New)',
-                  '="Ouvrir l\'application Melina dans un nouvel onglet"', V)
+                  '="Ouvrir l\'accueil de Melina dans un nouvel onglet"', V)
     det += F.lien(P, 'Retour', x + w - 220, y + h - 46, 210, '="Retour à l\'écran précédent"', '=Back(ScreenTransition.None)',
                   '="Retour à l\'écran d\'où l\'historique a été ouvert"', V)
     pied = [{f'{P}_lblPied': txt('="Source : Melina-History (libellé, type, dates, circuit, affectation, motif, opération) ; Helora - Business Units et '

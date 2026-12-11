@@ -51,7 +51,7 @@ def tete():
         {f'{P}_lblSous': txt('="Coupe sans échelle, blocs par ordre alphabétique (une BU = un étage). Cliquez une case : ses flux s\'ouvrent à droite."',
                              72, 124, 900, 20, 10, '=gPal.Encre2')},
         {f'{P}_lblMelina': lbl('="Ouvrir Melina"', 1214, 96, 136, 28, 11, '=gPal.AccentTexte', Underline='=true', Visible=f'={PRET}',
-                               OnSelect=f'=Launch("{MELINA}", {{}}, LaunchTarget.New)', TabIndex='=0', Tooltip='="Ouvrir l\'application Melina dans un nouvel onglet"')},
+                               OnSelect=f'=Launch("{MELINA}", {{}}, LaunchTarget.New)', TabIndex='=0', Tooltip='="Ouvrir l\'accueil de Melina dans un nouvel onglet"')},
     ]
 
 
@@ -97,8 +97,10 @@ def coupe():
         sel = f'ThisItem.{idf} = gEnvSel'
         dans = f'Switch(gEnvFiltre, "b2", ThisItem.{b2f}, "sansb2", ThisItem.{nbf} > 0 && !ThisItem.{b2f}, "sans", ThisItem.{nbf} = 0, true)'
         code = 'ThisItem.Code & "b"' if suf == 'B' else 'ThisItem.Code'
-        return {f'{P}_lblCase{suf}': lbl(f'=If(ThisItem.{nbf} > 0, Text(ThisItem.{nbf}), {code})', 3, y, f'{G}.P - 6', h,
-                                        f'If(ThisItem.{nbf} > 0, 9, 7)' if suf == 'B' else 9,
+        bulle = (f'=ThisItem.{titref} & " · " & If(ThisItem.{nbf} = 0, "aucune affectation", ThisItem.{nbf} & If(ThisItem.{nbf} > 1, " affectations", " affectation")) & '
+                 f'If(ThisItem.{b2f}, ", dont B2", "")')
+        return {f'{P}_lblCase{suf}': lbl(f'={code}', 3, y, f'{G}.P - 6', h,
+                                        7 if suf == 'B' else 9,
                                         f'=If(!({dans}) || ThisItem.{nbf} = 0, gPal.Encre2, ThisItem.{b2f}, RGBA(26, 18, 6, 1), gPal.Encre)',
                                         f'=If(ThisItem.{nbf} > 0, FontWeight.Semibold, FontWeight.Normal)',
                                         Align='=Align.Center', Wrap='=false', Visible=f'=ThisItem.{idf} > 0',
@@ -110,7 +112,7 @@ def coupe():
                                         OnSelect=f'=Set(gEnvSel, ThisItem.{idf}); Set(gEnvBu, LookUp(colEnvCoupe, Id = ThisItem.{idf}))',
                                         HoverFill='=gPal.CaseSurvol', PressedFill='=gPal.CaseAppui', TabIndex='=0',
                                         FocusedBorderColor='=gPal.Focus', FocusedBorderThickness='=2',
-                                        Tooltip=f'=ThisItem.{titref} & " · " & If(ThisItem.{nbf} = 0, "aucun flux", ThisItem.{nbf} & " flux") & If(ThisItem.{b2f}, ", dont B2", "")')}
+                                        Tooltip=bulle, AccessibleLabel=bulle)}
 
     demi = f'RoundDown({G}.R / 2, 0)'
     cases = [case('B', 'IdB', 'NbB', 'B2B', 'TitreB', 1, f'{demi} - 2'),
@@ -130,14 +132,14 @@ def coupe():
            f'"<text x=\'24\' y=\'14\' font-size=\'11\' fill=\'" & {HX}Encre2 & "\'>flux B2 (AGW 30/06/1994, art. 1, 6°)</text>" & '
            f'"<rect x=\'230.5\' y=\'4.5\' width=\'17\' height=\'11\' fill=\'" & {HX}Selection & "\' stroke=\'" & {HX}AccentTexte & "\'/>" & '
            f'"<text x=\'254\' y=\'14\' font-size=\'11\' fill=\'" & {HX}Encre2 & "\'>au moins un flux</text>" & '
-           f'"<text x=\'370\' y=\'14\' font-size=\'10\' fill=\'" & {HX}Encre2 & "\'>sans couleur : aucun flux · chiffre = nombre de flux de la BU</text>"')
+           f'"<text x=\'370\' y=\'14\' font-size=\'10\' fill=\'" & {HX}Encre2 & "\'>sans couleur : aucun flux · affectations : dans le volet</text>"')
     return [
         {f'{P}_imgCoupe': img(f'=CoupeSvg(gEnvBlocs, {G}, "", "", gSombre)', X, Y, 986, 460, ImagePosition='=ImagePosition.Fill', DisabledFill='=Self.Fill',
                               AccessibleLabel='="Coupe schématique de " & gEnvSite', DisplayMode='=DisplayMode.Disabled', **vis)},
         B23.gal(f'{P}_galBlocs', '=gEnvBlocs', f'{X} + {G}.X0', Y, f'Max(1, CountRows(gEnvBlocs)) * {G}.P', f'{G}.YN + 22', f'{G}.P', bloc, horiz=True,
                 ShowScrollbar='=false', AccessibleLabel='="Coupe de " & gEnvSite & " : blocs par ordre alphabétique"', **vis),
         {f'{P}_imgLegende': img(svg(700, 20, leg), X + 16, 652, 700, 20,
-                                AccessibleLabel='="Légende : orange, flux B2 ; couleur de sélection, au moins un flux ; sans couleur, aucun flux ; le chiffre est le nombre de flux de la BU"',
+                                AccessibleLabel='="Légende : orange, flux B2 ; couleur de sélection, au moins un flux ; sans couleur, aucun flux ; chaque case porte son code d\'étage, ses affectations sont dans le volet"',
                                 Visible=f'={PRET}')},
         {f'{P}_lblHors': txt('=If(gEnvC.Hors > 0, gEnvC.Hors & " BU hors coupe (étage " & gEnvC.HorsNoms & ")", "")', X + 730, 650, 260, 24, 9,
                              '=gPal.Encre2', Align='=Align.Right', Visible=f'={PRET}')},
@@ -151,14 +153,16 @@ def volet():
     vis = dict(Visible=f'={VU}')
     nbatt = 'CountRows(Filter(colEnvProp, BUID = gEnvSel && PropStatus.Value = "En attente"))'
     tpl = [
-        {f'{P}_lblFxType': lbl('=ThisItem.TypeNom', 0, 2, 190, 18, 10, '=gPal.Encre', Wrap='=false')},
+        {f'{P}_lblFxType': lbl('=ThisItem.TypeNom', 0, 2, 190, 18, 10, '=gPal.AccentTexte', Wrap='=false', Underline='=true', TabIndex='=0',
+                               OnSelect='=Set(gEnvType, ThisItem.TypeId); Navigate(Scr_EnvFicheFlux, ScreenTransition.None)',
+                               HoverFill='=gPal.Survol', PressedFill='=gPal.Actif', Tooltip='="Fiche du flux " & ThisItem.TypeNom')},
         {f'{P}_lblFxClasse': lbl('=Coalesce(ThisItem.Classe, "n.c.")', 196, 3, 46, 16, 8,
                                  '=If(ThisItem.Classe = "B2", gPal.SurAccent, gPal.Encre2)', '=FontWeight.Semibold', Align='=Align.Center',
                                  Fill='=If(ThisItem.Classe = "B2", gPal.Chaud, gPal.Transparent)', BorderColor='=gPal.TraitFort',
                                  BorderThickness='=If(ThisItem.Classe = "B2", 0, 1)',
                                  Tooltip='=If(ThisItem.Classe = "B2", "Classe B2 (AGW 30/06/1994, art. 1, 6°)", IsBlank(ThisItem.Classe), "Non classé dans Melina-Type", ThisItem.Classe = "Hors AGW 1994", "Hors AGW 1994 (autre régime, à vérifier)", "Classe " & ThisItem.Classe)')},
         {f'{P}_lblFxPoint': lbl('="point " & ThisItem.Point & If(ThisItem.Autre, '
-                                '" · circuit " & ThisItem.CircuitType, "")', 0, 20, 244, 16, 8, '=gPal.Encre2', Wrap='=false')},
+                                '" · à vérifier : circuit " & ThisItem.CircuitType, "")', 0, 20, 244, 16, 8, '=gPal.Encre2', Wrap='=false')},
     ]
     return [
         {f'{P}_rectVolet': rect(x, y, w, h, '=gPal.Surface', BorderColor='=gPal.Trait', BorderThickness='=1', Visible=f'={PRET}')},
@@ -169,15 +173,15 @@ def volet():
                            Role='=TextRole.Heading2', Wrap='=false', **vis)},
         {f'{P}_lblBuRes': txt(f'=gEnvBu.Nb & If(gEnvBu.Nb > 1, " affectations", " affectation") & " · " & '
                               f'If(gEnvBu.Nb = 0, "aucun point de dépôt", Concat(Distinct({FX}, Point), Value, ", ")) & " · " & '
-                              f'{nbatt} & " proposition(s) en attente"', x + 16, y + 40, w - 32, 34, 9, '=gPal.Encre2',
+                              f'{nbatt} & If({nbatt} > 1, " propositions en attente", " proposition en attente")', x + 16, y + 40, w - 32, 34, 9, '=gPal.Encre2',
                               VerticalAlign='=VerticalAlign.Top', **vis)},
-        B23.gal(f'{P}_galFlux', f'=SortByColumns({FX}, "TypeNom")', x + 16, y + 82, w - 32, 250, 42, tpl,
+        B23.gal(f'{P}_galFlux', f'=SortByColumns({FX}, "TypeNom")', x + 16, y + 82, w - 32, 230, 42, tpl,
                 AccessibleLabel='="Flux de la BU " & gEnvBu.Title', **vis),
         {f'{P}_lblStMix': txt('="Information · un point de dépôt de cette BU reçoit du B2 et d\'autres flux : contenants séparés à vérifier sur place (AGW art. 3 et 4)."',
-                              x + 16, y + 340, w - 32, 46, 9, '=gPal.Encre', VerticalAlign='=VerticalAlign.Top',
+                              x + 16, y + 316, w - 32, 60, 9, '=gPal.Encre', VerticalAlign='=VerticalAlign.Top',
                               Visible=f'={VU} && !IsEmpty(Filter({FX}, PointId in colEnvPtsMix.Value))')},
-        {f'{P}_lblStCirc': txt(f'="À vérifier dans Melina · " & With({{n: CountRows(Filter({FX}, Autre))}}, n & If(n > 1, " affectations", " affectation")) & '
-                               f'" sur un circuit d\'un autre type"', x + 16, y + 390, w - 32, 34, 9, '=gPal.Encre',
+        {f'{P}_lblStCirc': txt(f'="À vérifier dans Melina par son propriétaire · " & With({{n: CountRows(Filter({FX}, Autre))}}, n & If(n > 1, " affectations", " affectation")) & '
+                               f'" sur un circuit d\'un autre type"', x + 16, y + 382, w - 32, 52, 9, '=gPal.Encre',
                                VerticalAlign='=VerticalAlign.Top',
                                Visible=f'={VU} && !IsEmpty(Filter({FX}, Autre))')},
         {f'{P}_lblStSans': txt('="Aucun flux renseigné dans Melina pour cette BU."', x + 16, y + 82, w - 32, 24, 10, '=gPal.Encre2',
@@ -186,14 +190,14 @@ def volet():
                                 OnSelect='=Navigate(Scr_EnvFicheBU, ScreenTransition.None)', TabIndex='=0', Tooltip='="Fiche de la BU " & gEnvBu.Title', **vis)},
         {f'{P}_lblEtageBu': lbl('="Locaux de l\'étage"', x + 134, y + h - 82, 130, 28, 11, '=gPal.AccentTexte', '=FontWeight.Semibold', Underline='=true',
                                 OnSelect='=Navigate(Scr_EnvEtage, ScreenTransition.None)', TabIndex='=0', Tooltip='="Locaux de l\'étage " & gEnvBu.Title', **vis)},
-        {f'{P}_lblMelinaBu': lbl('="Ouvrir dans Melina"', x + 16, y + h - 46, 200, 28, 11, '=gPal.AccentTexte', Underline='=true',
+        {f'{P}_lblMelinaBu': lbl('="Ouvrir Melina"', x + 16, y + h - 46, 200, 28, 11, '=gPal.AccentTexte', Underline='=true',
                                  OnSelect=f'=Launch("{MELINA}", {{}}, LaunchTarget.New)', TabIndex='=0',
-                                 Tooltip='="Ouvrir l\'application Melina dans un nouvel onglet (BU " & gEnvBu.Title & ")"', **vis)},
+                                 Tooltip='="Ouvrir l\'accueil de Melina dans un nouvel onglet"', **vis)},
     ]
 
 
 def pied():
-    return [{f'{P}_lblPied': txt('="Sources : Helora - Business Units (blocs et étages), Melina-Flow, Melina-Type (classe), Melina-Routing, '
+    return [{f'{P}_lblPied': txt('="Sources : Helora - Business Units (blocs et étages), Melina-Flow, Melina-Type (classe ; « n.c. » = non classé), Melina-Routing, '
                                  'Melina-Propositions. MIHA n\'écrit rien dans Melina."', 72, 690, 1278, 20, 9, '=gPal.Encre2', Visible=f'={PRET}')}]
 
 

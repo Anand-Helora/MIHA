@@ -3,7 +3,7 @@ Screens:
     Properties:
       Fill: =gPal.Fond
       OnVisible: |-
-        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); Set(gNav, Patch(gNav, {Metier: "environnement"})); Set(gCharge, "Lecture des listes Melina…"); If(IsEmpty(colEnvPoleNom), IfError(ClearCollect(colEnvPoleNom, ShowColumns(Filter('Liste des pôles', StartsWith(Title, "")), Title, Description)), Clear(colEnvPoleNom))); If(gEnvEtat <> "pret", Set(gEnvEtat, "lecture"); Set(gEnvErreur, ""); IfError(ClearCollect(colEnvType, Filter('Melina-Type', StartsWith(Title, ""))); ClearCollect(colEnvRout, Filter('Melina-Routing', StartsWith(Title, ""))); ClearCollect(colEnvEtape, Filter('Melina-Routing-Step', StartsWith(Title, ""))); ClearCollect(colEnvProp, Filter('Melina-Propositions', StartsWith(Title, ""))); ClearCollect(colEnvFluxSrc, Filter('Melina-Flow', StartsWith(Title, ""))); ClearCollect(colEnvBUSrc, Filter('Helora - Business Units', StartsWith(Title, ""))); ClearCollect(colEnvBU, ForAll(colEnvBUSrc As b, {Id: b.ID, Title: Trim(b.Title), Pole: Trim(b.Pôle), Site: Trim(b.Site), Bloc: Trim(b.Bloc), Etage: Trim(b.Etage)})); ClearCollect(colEnvFlux, ForAll(Filter(colEnvFluxSrc, Actif) As f, With({bu: LookUp(colEnvBU As b, b.Id = f.'BU d''origine'.Id), ty: LookUp(colEnvType As t, t.ID = f.'Type de déchet'.Id)}, {BuId: f.'BU d''origine'.Id, BU: Coalesce(bu.Title, f.'BU d''origine'.Value), Site: Coalesce(bu.Site, First(Split(f.'BU d''origine'.Value, "/")).Value), TypeId: f.'Type de déchet'.Id, TypeNom: Coalesce(ty.Title, f.'Type de déchet'.Value), Code: ty.'Code du déchet', Classe: ty.'Classe réglementaire'.Value, PointId: f.'Point de dépôt'.Id, Point: f.'Point de dépôt'.Value, CircuitType: LookUp(colEnvRout As r, r.ID = f.'Circuit logistique'.Id).'Type de déchet'.Value, CircuitCode: LookUp(colEnvRout As r, r.ID = f.'Circuit logistique'.Id).'Code du circuit'}))); ClearCollect(colEnvSites0, ForAll(GroupBy(colEnvBU, Pole, Site, Lignes) As g, {Pole: g.Pole, Site: g.Site, N: CountRows(g.Lignes), Avec: CountRows(Filter(g.Lignes As l, l.Id in colEnvFlux.BuId))})); ClearCollect(colEnvSites, With({tri: SortByColumns(colEnvSites0, "Pole", SortOrder.Ascending, "N", SortOrder.Descending, "Site", SortOrder.Ascending)}, ForAll(Sequence(CountRows(tri)), With({r: Index(tri, Value)}, {Pole: r.Pole, Site: r.Site, N: r.N, Avec: r.Avec, Rang: CountRows(Filter(FirstN(tri, Value - 1), Pole = r.Pole))})))); ClearCollect(colEnvPoles, SortByColumns(ForAll(GroupBy(colEnvSites, Pole, S) As p, {Pole: p.Pole, NbSites: CountRows(p.S), NbBU: Sum(p.S, N), Avec: Sum(p.S, Avec), Dep: CountRows(Filter(p.S, Avec > 0))}), "Pole")); Set(gEnv, With({att: Filter(colEnvProp, PropStatus.Value = "En attente"), dep: Filter(colEnvSites, Avec > 0), b2: Filter(colEnvFlux, Classe = "B2"), rout: Filter(colEnvRout, Actif)}, {NbSites: CountRows(colEnvSites), SitesDep: CountRows(dep), SitesDepNoms: Concat(dep, Site, ", "), BuDep: Sum(dep, N), BuAvec: Sum(dep, Avec), NbAff: CountRows(colEnvFlux), NbTypes: CountRows(Distinct(colEnvFlux, TypeId)), NbTypesTot: CountRows(Filter(colEnvType, Actif)), TypesAbsents: Concat(Filter(colEnvType, Actif && !(ID in colEnvFlux.TypeId)), Title, ", "), NbPoints: CountRows(Distinct(colEnvFlux, PointId)), NbProp: CountRows(colEnvProp), NbAtt: CountRows(att), AttMin: First(SortByColumns(att, "CapturedOn", SortOrder.Ascending)).CapturedOn, AttMax: First(SortByColumns(att, "CapturedOn", SortOrder.Descending)).CapturedOn, BuB2: Concat(Distinct(b2, BU), Value, ", "), NbBuB2: CountRows(Distinct(b2, BU)), AffB2Autre: CountRows(Filter(b2, !IsBlank(CircuitType) && CircuitType <> TypeNom)), PtsMixtes: CountRows(Filter(Distinct(b2, PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && f.Classe <> "B2")))), AffAutreType: CountRows(Filter(colEnvFlux, !IsBlank(CircuitType) && CircuitType <> TypeNom)), NbCirc: CountRows(rout), CircCode: First(rout).'Code du circuit', CircRev: First(rout).'Numéro de révision', CircStatut: First(rout).'Statut du circuit'.Value, CircType: First(rout).'Type de déchet'.Value, CircDebut: First(rout).'Date de début de validité', CircCtrlLe: First(rout).'Date du contrôle de conformité', CircCtrlEtat: First(rout).'État de conformité'.Value, CircDepart: First(rout).'Code du point de départ (historique)', CircEnl: First(rout).'Code du local d''enlèvement (historique)', Etapes: CountRows(Filter(colEnvEtape, 'Circuit logistique'.Id = First(rout).ID)), Tronque: Max(CountRows(colEnvBUSrc), CountRows(colEnvFluxSrc), CountRows(colEnvProp)) >= ProjLimiteLignes, Le: Now()})); Set(gEnvEtat, "pret"), Set(gEnvErreur, "Les listes Melina n'ont pas pu être lues. Détail : " & FirstError.Message); Set(gEnvEtat, "erreur"))); ClearCollect(colEnvPtsMix, Filter(Distinct(Filter(colEnvFlux, Classe = "B2"), PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && f.Classe <> "B2")))); Set(gCharge, "")
+        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); Set(gNav, Patch(gNav, {Metier: "environnement"})); Set(gCharge, "Lecture des listes Melina…"); If(IsEmpty(colEnvPoleNom), IfError(ClearCollect(colEnvPoleNom, ShowColumns(Filter('Liste des pôles', StartsWith(Title, "")), Title, Description)), Clear(colEnvPoleNom))); If(gEnvEtat <> "pret", Set(gEnvEtat, "lecture"); Set(gEnvErreur, ""); IfError(ClearCollect(colEnvType, Filter('Melina-Type', StartsWith(Title, ""))); ClearCollect(colEnvRout, Filter('Melina-Routing', StartsWith(Title, ""))); ClearCollect(colEnvEtape, Filter('Melina-Routing-Step', StartsWith(Title, ""))); ClearCollect(colEnvProp, Filter('Melina-Propositions', StartsWith(Title, ""))); ClearCollect(colEnvFluxSrc, Filter('Melina-Flow', StartsWith(Title, ""))); ClearCollect(colEnvBUSrc, Filter('Helora - Business Units', StartsWith(Title, ""))); ClearCollect(colEnvBU, ForAll(colEnvBUSrc As b, {Id: b.ID, Title: Trim(b.Title), Pole: Trim(b.Pôle), Site: Trim(b.Site), Bloc: Trim(b.Bloc), Etage: Trim(b.Etage)})); ClearCollect(colEnvFlux, ForAll(Filter(colEnvFluxSrc, Actif) As f, With({bu: LookUp(colEnvBU As b, b.Id = f.'BU d''origine'.Id), ty: LookUp(colEnvType As t, t.ID = f.'Type de déchet'.Id), ci: LookUp(colEnvRout As r, r.ID = f.'Circuit logistique'.Id)}, {BuId: f.'BU d''origine'.Id, BU: Coalesce(bu.Title, f.'BU d''origine'.Value), Site: Coalesce(bu.Site, First(Split(f.'BU d''origine'.Value, "/")).Value), TypeId: f.'Type de déchet'.Id, TypeNom: Coalesce(ty.Title, f.'Type de déchet'.Value), Code: ty.'Code du déchet', Classe: ty.'Classe réglementaire'.Value, PointId: f.'Point de dépôt'.Id, Point: f.'Point de dépôt'.Value, CircId: f.'Circuit logistique'.Id, CircuitType: ci.'Type de déchet'.Value, CircuitCode: ci.'Code du circuit', Autre: !IsBlank(ci.'Type de déchet'.Id) && ci.'Type de déchet'.Id <> f.'Type de déchet'.Id}))); ClearCollect(colEnvSites0, ForAll(GroupBy(colEnvBU, Pole, Site, Lignes) As g, {Pole: g.Pole, Site: g.Site, N: CountRows(g.Lignes), Avec: CountRows(Filter(g.Lignes As l, l.Id in colEnvFlux.BuId))})); ClearCollect(colEnvSites, With({tri: SortByColumns(colEnvSites0, "Pole", SortOrder.Ascending, "N", SortOrder.Descending, "Site", SortOrder.Ascending)}, ForAll(Sequence(CountRows(tri)), With({r: Index(tri, Value)}, {Pole: r.Pole, Site: r.Site, N: r.N, Avec: r.Avec, Rang: CountRows(Filter(FirstN(tri, Value - 1), Pole = r.Pole))})))); ClearCollect(colEnvPoles, SortByColumns(ForAll(GroupBy(colEnvSites, Pole, S) As p, {Pole: p.Pole, NbSites: CountRows(p.S), NbBU: Sum(p.S, N), Avec: Sum(p.S, Avec), Dep: CountRows(Filter(p.S, Avec > 0))}), "Pole")); Set(gEnv, With({att: Filter(colEnvProp, PropStatus.Value = "En attente"), dep: Filter(colEnvSites, Avec > 0), b2: Filter(colEnvFlux, Classe = "B2"), rout: Filter(colEnvRout, Actif)}, {NbSites: CountRows(colEnvSites), SitesDep: CountRows(dep), SitesDepNoms: Concat(dep, Site, ", "), BuDep: Sum(dep, N), BuAvec: Sum(dep, Avec), NbAff: CountRows(colEnvFlux), HorsSans: CountRows(Filter(colEnvBU As b, b.Site in dep.Site && !IsMatch(b.Etage, "S-\d+|N\d\db?", MatchOptions.Complete) && !(b.Id in colEnvFlux.BuId))), NbTypes: CountRows(Distinct(colEnvFlux, TypeId)), NbTypesTot: CountRows(Filter(colEnvType, Actif)), TypesAbsents: Concat(Filter(colEnvType, Actif && !(ID in colEnvFlux.TypeId)), Title, ", "), NbPoints: CountRows(Distinct(colEnvFlux, PointId)), NbProp: CountRows(colEnvProp), NbAtt: CountRows(att), AttMin: First(SortByColumns(att, "CapturedOn", SortOrder.Ascending)).CapturedOn, AttMax: First(SortByColumns(att, "CapturedOn", SortOrder.Descending)).CapturedOn, BuB2: Concat(Distinct(b2, BU), Value, ", "), NbBuB2: CountRows(Distinct(b2, BU)), AffB2Autre: CountRows(Filter(b2, Autre)), PtsMixtes: CountRows(Filter(Distinct(b2, PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && f.Classe <> "B2")))), AffAutreType: CountRows(Filter(colEnvFlux, Autre)), NbCirc: CountRows(rout), CircCode: First(rout).'Code du circuit', CircRev: First(rout).'Numéro de révision', CircStatut: First(rout).'Statut du circuit'.Value, CircType: First(rout).'Type de déchet'.Value, CircDebut: First(rout).'Date de début de validité', CircCtrlLe: First(rout).'Date du contrôle de conformité', CircCtrlEtat: First(rout).'État de conformité'.Value, CircDepart: Coalesce(First(rout).'Point de départ du circuit'.Value, First(rout).'Code du point de départ (historique)'), CircEnl: Coalesce(First(rout).'Zone d''enlèvement'.Value, First(rout).'Code du local d''enlèvement (historique)'), Etapes: CountRows(Filter(colEnvEtape, 'Circuit logistique'.Id = First(rout).ID)), Tronque: Max(CountRows(colEnvBUSrc), CountRows(colEnvFluxSrc), CountRows(colEnvProp), CountRows(colEnvType), CountRows(colEnvRout), CountRows(colEnvEtape)) >= ProjLimiteLignes, Le: Now()})); Set(gEnvLocCle, Blank()); Set(gEnvEtat, "pret"), Set(gEnvErreur, "Les listes Melina n'ont pas pu être lues. Détail : " & FirstError.Message); Set(gEnvEtat, "erreur"))); ClearCollect(colEnvPtsMix, Filter(Distinct(Filter(colEnvFlux, Classe = "B2"), PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && f.Classe <> "B2")))); Set(gCharge, "")
     Children:
       - evb_rectBandeau:
           Control: Rectangle@2.3.0
@@ -42,12 +42,8 @@ Screens:
       - evb_lblBandeau:
           Control: Label@2.5.1
           Properties:
-            DisplayMode: =DisplayMode.Disabled
-            DisabledColor: =Self.Color
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
             Text: |-
-              ="Données Melina de test (fictives) · " & gEnv.SitesDep & If(gEnv.SitesDep > 1, " sites renseignés", " site renseigné") & " sur " & gEnv.NbSites & " · lecture seule, lu le " & Text(gEnv.Le, "dd/mm/yyyy hh:mm") & If(gEnv.Tronque, " · attention : une liste atteint la limite de lecture, chiffres peut-être incomplets", "")
+              ="Données Melina de test (fictives) · " & gEnv.SitesDep & If(gEnv.SitesDep > 1, " sites renseignés", " site renseigné") & " sur " & gEnv.NbSites & " · lecture seule, lu le " & Text(gEnv.Le, "dd/mm/yyyy hh:mm") & " · relire  ›" & If(gEnv.Tronque, " · attention : une liste atteint la limite de lecture, chiffres peut-être incomplets", "")
             X: =96
             Y: =56
             Width: =1240
@@ -57,10 +53,18 @@ Screens:
             Size: =10
             Color: =gPal.Encre
             PaddingLeft: =0
-            TabIndex: =0
             Wrap: =false
+            TabIndex: =0
+            HoverFill: =gPal.Survol
+            PressedFill: =gPal.Actif
+            OnSelect: |-
+              =Set(gCharge, "Lecture des listes Melina…"); Set(gEnvEtat, "lecture"); Set(gEnvErreur, ""); IfError(ClearCollect(colEnvType, Filter('Melina-Type', StartsWith(Title, ""))); ClearCollect(colEnvRout, Filter('Melina-Routing', StartsWith(Title, ""))); ClearCollect(colEnvEtape, Filter('Melina-Routing-Step', StartsWith(Title, ""))); ClearCollect(colEnvProp, Filter('Melina-Propositions', StartsWith(Title, ""))); ClearCollect(colEnvFluxSrc, Filter('Melina-Flow', StartsWith(Title, ""))); ClearCollect(colEnvBUSrc, Filter('Helora - Business Units', StartsWith(Title, ""))); ClearCollect(colEnvBU, ForAll(colEnvBUSrc As b, {Id: b.ID, Title: Trim(b.Title), Pole: Trim(b.Pôle), Site: Trim(b.Site), Bloc: Trim(b.Bloc), Etage: Trim(b.Etage)})); ClearCollect(colEnvFlux, ForAll(Filter(colEnvFluxSrc, Actif) As f, With({bu: LookUp(colEnvBU As b, b.Id = f.'BU d''origine'.Id), ty: LookUp(colEnvType As t, t.ID = f.'Type de déchet'.Id), ci: LookUp(colEnvRout As r, r.ID = f.'Circuit logistique'.Id)}, {BuId: f.'BU d''origine'.Id, BU: Coalesce(bu.Title, f.'BU d''origine'.Value), Site: Coalesce(bu.Site, First(Split(f.'BU d''origine'.Value, "/")).Value), TypeId: f.'Type de déchet'.Id, TypeNom: Coalesce(ty.Title, f.'Type de déchet'.Value), Code: ty.'Code du déchet', Classe: ty.'Classe réglementaire'.Value, PointId: f.'Point de dépôt'.Id, Point: f.'Point de dépôt'.Value, CircId: f.'Circuit logistique'.Id, CircuitType: ci.'Type de déchet'.Value, CircuitCode: ci.'Code du circuit', Autre: !IsBlank(ci.'Type de déchet'.Id) && ci.'Type de déchet'.Id <> f.'Type de déchet'.Id}))); ClearCollect(colEnvSites0, ForAll(GroupBy(colEnvBU, Pole, Site, Lignes) As g, {Pole: g.Pole, Site: g.Site, N: CountRows(g.Lignes), Avec: CountRows(Filter(g.Lignes As l, l.Id in colEnvFlux.BuId))})); ClearCollect(colEnvSites, With({tri: SortByColumns(colEnvSites0, "Pole", SortOrder.Ascending, "N", SortOrder.Descending, "Site", SortOrder.Ascending)}, ForAll(Sequence(CountRows(tri)), With({r: Index(tri, Value)}, {Pole: r.Pole, Site: r.Site, N: r.N, Avec: r.Avec, Rang: CountRows(Filter(FirstN(tri, Value - 1), Pole = r.Pole))})))); ClearCollect(colEnvPoles, SortByColumns(ForAll(GroupBy(colEnvSites, Pole, S) As p, {Pole: p.Pole, NbSites: CountRows(p.S), NbBU: Sum(p.S, N), Avec: Sum(p.S, Avec), Dep: CountRows(Filter(p.S, Avec > 0))}), "Pole")); Set(gEnv, With({att: Filter(colEnvProp, PropStatus.Value = "En attente"), dep: Filter(colEnvSites, Avec > 0), b2: Filter(colEnvFlux, Classe = "B2"), rout: Filter(colEnvRout, Actif)}, {NbSites: CountRows(colEnvSites), SitesDep: CountRows(dep), SitesDepNoms: Concat(dep, Site, ", "), BuDep: Sum(dep, N), BuAvec: Sum(dep, Avec), NbAff: CountRows(colEnvFlux), HorsSans: CountRows(Filter(colEnvBU As b, b.Site in dep.Site && !IsMatch(b.Etage, "S-\d+|N\d\db?", MatchOptions.Complete) && !(b.Id in colEnvFlux.BuId))), NbTypes: CountRows(Distinct(colEnvFlux, TypeId)), NbTypesTot: CountRows(Filter(colEnvType, Actif)), TypesAbsents: Concat(Filter(colEnvType, Actif && !(ID in colEnvFlux.TypeId)), Title, ", "), NbPoints: CountRows(Distinct(colEnvFlux, PointId)), NbProp: CountRows(colEnvProp), NbAtt: CountRows(att), AttMin: First(SortByColumns(att, "CapturedOn", SortOrder.Ascending)).CapturedOn, AttMax: First(SortByColumns(att, "CapturedOn", SortOrder.Descending)).CapturedOn, BuB2: Concat(Distinct(b2, BU), Value, ", "), NbBuB2: CountRows(Distinct(b2, BU)), AffB2Autre: CountRows(Filter(b2, Autre)), PtsMixtes: CountRows(Filter(Distinct(b2, PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && f.Classe <> "B2")))), AffAutreType: CountRows(Filter(colEnvFlux, Autre)), NbCirc: CountRows(rout), CircCode: First(rout).'Code du circuit', CircRev: First(rout).'Numéro de révision', CircStatut: First(rout).'Statut du circuit'.Value, CircType: First(rout).'Type de déchet'.Value, CircDebut: First(rout).'Date de début de validité', CircCtrlLe: First(rout).'Date du contrôle de conformité', CircCtrlEtat: First(rout).'État de conformité'.Value, CircDepart: Coalesce(First(rout).'Point de départ du circuit'.Value, First(rout).'Code du point de départ (historique)'), CircEnl: Coalesce(First(rout).'Zone d''enlèvement'.Value, First(rout).'Code du local d''enlèvement (historique)'), Etapes: CountRows(Filter(colEnvEtape, 'Circuit logistique'.Id = First(rout).ID)), Tronque: Max(CountRows(colEnvBUSrc), CountRows(colEnvFluxSrc), CountRows(colEnvProp), CountRows(colEnvType), CountRows(colEnvRout), CountRows(colEnvEtape)) >= ProjLimiteLignes, Le: Now()})); Set(gEnvLocCle, Blank()); Set(gEnvEtat, "pret"), Set(gEnvErreur, "Les listes Melina n'ont pas pu être lues. Détail : " & FirstError.Message); Set(gEnvEtat, "erreur")); If(gEnvEtat <> "pret", Set(gEnvEtat, "lecture"); Set(gEnvErreur, ""); IfError(ClearCollect(colEnvType, Filter('Melina-Type', StartsWith(Title, ""))); ClearCollect(colEnvRout, Filter('Melina-Routing', StartsWith(Title, ""))); ClearCollect(colEnvEtape, Filter('Melina-Routing-Step', StartsWith(Title, ""))); ClearCollect(colEnvProp, Filter('Melina-Propositions', StartsWith(Title, ""))); ClearCollect(colEnvFluxSrc, Filter('Melina-Flow', StartsWith(Title, ""))); ClearCollect(colEnvBUSrc, Filter('Helora - Business Units', StartsWith(Title, ""))); ClearCollect(colEnvBU, ForAll(colEnvBUSrc As b, {Id: b.ID, Title: Trim(b.Title), Pole: Trim(b.Pôle), Site: Trim(b.Site), Bloc: Trim(b.Bloc), Etage: Trim(b.Etage)})); ClearCollect(colEnvFlux, ForAll(Filter(colEnvFluxSrc, Actif) As f, With({bu: LookUp(colEnvBU As b, b.Id = f.'BU d''origine'.Id), ty: LookUp(colEnvType As t, t.ID = f.'Type de déchet'.Id), ci: LookUp(colEnvRout As r, r.ID = f.'Circuit logistique'.Id)}, {BuId: f.'BU d''origine'.Id, BU: Coalesce(bu.Title, f.'BU d''origine'.Value), Site: Coalesce(bu.Site, First(Split(f.'BU d''origine'.Value, "/")).Value), TypeId: f.'Type de déchet'.Id, TypeNom: Coalesce(ty.Title, f.'Type de déchet'.Value), Code: ty.'Code du déchet', Classe: ty.'Classe réglementaire'.Value, PointId: f.'Point de dépôt'.Id, Point: f.'Point de dépôt'.Value, CircId: f.'Circuit logistique'.Id, CircuitType: ci.'Type de déchet'.Value, CircuitCode: ci.'Code du circuit', Autre: !IsBlank(ci.'Type de déchet'.Id) && ci.'Type de déchet'.Id <> f.'Type de déchet'.Id}))); ClearCollect(colEnvSites0, ForAll(GroupBy(colEnvBU, Pole, Site, Lignes) As g, {Pole: g.Pole, Site: g.Site, N: CountRows(g.Lignes), Avec: CountRows(Filter(g.Lignes As l, l.Id in colEnvFlux.BuId))})); ClearCollect(colEnvSites, With({tri: SortByColumns(colEnvSites0, "Pole", SortOrder.Ascending, "N", SortOrder.Descending, "Site", SortOrder.Ascending)}, ForAll(Sequence(CountRows(tri)), With({r: Index(tri, Value)}, {Pole: r.Pole, Site: r.Site, N: r.N, Avec: r.Avec, Rang: CountRows(Filter(FirstN(tri, Value - 1), Pole = r.Pole))})))); ClearCollect(colEnvPoles, SortByColumns(ForAll(GroupBy(colEnvSites, Pole, S) As p, {Pole: p.Pole, NbSites: CountRows(p.S), NbBU: Sum(p.S, N), Avec: Sum(p.S, Avec), Dep: CountRows(Filter(p.S, Avec > 0))}), "Pole")); Set(gEnv, With({att: Filter(colEnvProp, PropStatus.Value = "En attente"), dep: Filter(colEnvSites, Avec > 0), b2: Filter(colEnvFlux, Classe = "B2"), rout: Filter(colEnvRout, Actif)}, {NbSites: CountRows(colEnvSites), SitesDep: CountRows(dep), SitesDepNoms: Concat(dep, Site, ", "), BuDep: Sum(dep, N), BuAvec: Sum(dep, Avec), NbAff: CountRows(colEnvFlux), HorsSans: CountRows(Filter(colEnvBU As b, b.Site in dep.Site && !IsMatch(b.Etage, "S-\d+|N\d\db?", MatchOptions.Complete) && !(b.Id in colEnvFlux.BuId))), NbTypes: CountRows(Distinct(colEnvFlux, TypeId)), NbTypesTot: CountRows(Filter(colEnvType, Actif)), TypesAbsents: Concat(Filter(colEnvType, Actif && !(ID in colEnvFlux.TypeId)), Title, ", "), NbPoints: CountRows(Distinct(colEnvFlux, PointId)), NbProp: CountRows(colEnvProp), NbAtt: CountRows(att), AttMin: First(SortByColumns(att, "CapturedOn", SortOrder.Ascending)).CapturedOn, AttMax: First(SortByColumns(att, "CapturedOn", SortOrder.Descending)).CapturedOn, BuB2: Concat(Distinct(b2, BU), Value, ", "), NbBuB2: CountRows(Distinct(b2, BU)), AffB2Autre: CountRows(Filter(b2, Autre)), PtsMixtes: CountRows(Filter(Distinct(b2, PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && f.Classe <> "B2")))), AffAutreType: CountRows(Filter(colEnvFlux, Autre)), NbCirc: CountRows(rout), CircCode: First(rout).'Code du circuit', CircRev: First(rout).'Numéro de révision', CircStatut: First(rout).'Statut du circuit'.Value, CircType: First(rout).'Type de déchet'.Value, CircDebut: First(rout).'Date de début de validité', CircCtrlLe: First(rout).'Date du contrôle de conformité', CircCtrlEtat: First(rout).'État de conformité'.Value, CircDepart: Coalesce(First(rout).'Point de départ du circuit'.Value, First(rout).'Code du point de départ (historique)'), CircEnl: Coalesce(First(rout).'Zone d''enlèvement'.Value, First(rout).'Code du local d''enlèvement (historique)'), Etapes: CountRows(Filter(colEnvEtape, 'Circuit logistique'.Id = First(rout).ID)), Tronque: Max(CountRows(colEnvBUSrc), CountRows(colEnvFluxSrc), CountRows(colEnvProp), CountRows(colEnvType), CountRows(colEnvRout), CountRows(colEnvEtape)) >= ProjLimiteLignes, Le: Now()})); Set(gEnvLocCle, Blank()); Set(gEnvEtat, "pret"), Set(gEnvErreur, "Les listes Melina n'ont pas pu être lues. Détail : " & FirstError.Message); Set(gEnvEtat, "erreur"))); ClearCollect(colEnvPtsMix, Filter(Distinct(Filter(colEnvFlux, Classe = "B2"), PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && f.Classe <> "B2")))); Set(gCharge, "")
+            Tooltip: |-
+              ="Relire maintenant les listes Melina et Helora - Business Units"
             Visible: |-
               =gEnvEtat = "pret"
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
       - evb_lblTitre:
           Control: Label@2.5.1
           Properties:
@@ -91,10 +95,10 @@ Screens:
             DisabledFill: =Self.Fill
             FocusedBorderThickness: =2
             Text: |-
-              ="BU de Melina (bloc " & LookUp(colEnvBU, Id = gEnvSel).Bloc & ", étage " & LookUp(colEnvBU, Id = gEnvSel).Etage & " du site " & LookUp(colEnvBU, Id = gEnvSel).Site & "). Lecture seule."
+              ="Étage " & LookUp(colEnvBU, Id = gEnvSel).Etage & " du bloc " & LookUp(colEnvBU, Id = gEnvSel).Bloc & ", site " & LookUp(colEnvBU, Id = gEnvSel).Site & " (une BU = un étage, liste Helora - Business Units). Lecture seule. « n.c. » : classe pas encore saisie dans Melina-Type."
             X: =72
             Y: =124
-            Width: =900
+            Width: =1000
             Height: =20
             Font: |-
               =Font.'Segoe UI'
@@ -127,7 +131,7 @@ Screens:
             DisabledFill: =Self.Fill
             FocusedBorderThickness: =2
             Text: |-
-              ="Affectations de la BU (Melina-Flow) · " & CountRows(Filter(colEnvFlux, BuId = gEnvSel))
+              ="Affectations de l'étage (déchet, point de dépôt, circuit) · " & CountRows(Filter(colEnvFlux, BuId = gEnvSel))
             X: =88
             Y: =162
             Width: =968
@@ -291,6 +295,9 @@ Screens:
                     =If(ThisItem.Classe = "B2", 0, 1)
                   Visible: =true
                   DisplayMode: =DisplayMode.Disabled
+                  DisabledColor: =Self.Color
+                  DisabledFill: =Self.Fill
+                  DisabledBorderColor: =Self.BorderColor
             - evb_lblAffPoint:
                 Control: Label@2.5.1
                 Properties:
@@ -313,13 +320,8 @@ Screens:
             - evb_lblAffCirc:
                 Control: Label@2.5.1
                 Properties:
-                  TabIndex: =0
-                  DisplayMode: =DisplayMode.Disabled
-                  DisabledColor: =Self.Color
-                  DisabledFill: =Self.Fill
-                  FocusedBorderThickness: =2
                   Text: |-
-                    =Coalesce(ThisItem.CircuitCode, "aucun circuit") & If(!IsBlank(ThisItem.CircuitType) && ThisItem.CircuitType <> ThisItem.TypeNom, " · à vérifier : circuit " & ThisItem.CircuitType, "")
+                    =Coalesce(ThisItem.CircuitCode, "aucun circuit") & If(ThisItem.Autre, " · à vérifier : circuit " & ThisItem.CircuitType, "")
                   X: =604
                   Y: =0
                   Width: =360
@@ -327,15 +329,25 @@ Screens:
                   Font: |-
                     =Font.'Segoe UI'
                   Size: =10
-                  Color: =If(!IsBlank(ThisItem.CircuitType) && ThisItem.CircuitType <> ThisItem.TypeNom, gPal.ChaudTexte, gPal.Encre)
+                  Color: =If(ThisItem.Autre, gPal.ChaudTexte, IsBlank(ThisItem.CircuitCode), gPal.Encre, gPal.AccentTexte)
                   PaddingLeft: =0
                   Wrap: =false
+                  Underline: =!IsBlank(ThisItem.CircuitCode)
+                  TabIndex: =If(IsBlank(ThisItem.CircuitCode), -1, 0)
+                  OnSelect: |-
+                    =If(!IsBlank(ThisItem.CircuitCode), Set(gEnvCirc, ThisItem.CircId); Set(gEnvCircFiltre, Blank()); Navigate(Scr_EnvCircuits, ScreenTransition.None))
+                  HoverFill: =If(IsBlank(ThisItem.CircuitCode), gPal.Transparent, gPal.Survol)
+                  PressedFill: =gPal.Actif
+                  Tooltip: |-
+                    =If(IsBlank(ThisItem.CircuitCode), "Aucun circuit", "Circuit " & ThisItem.CircuitCode)
+                  FocusedBorderThickness: =2
+                  FocusedBorderColor: =gPal.Focus
             - evb_btnAff:
                 Control: Rectangle@2.3.0
                 Properties:
                   X: =0
                   Y: =0
-                  Width: =964
+                  Width: =600
                   Height: =34
                   Fill: =gPal.Transparent
                   HoverFill: =gPal.Survol
@@ -462,11 +474,11 @@ Screens:
             DisabledFill: =Self.Fill
             FocusedBorderThickness: =2
             Text: |-
-              ="AGW 30/06/1994 : classes séparées à la collecte et au transport (art. 4), sauf mélange traité selon la classe la plus contraignante, B2 s'il y en a (art. 3). Des contenants distincts dans un même local ne sont pas visés : à vérifier sur place."
+              ="AGW 30/06/1994 (résumé, à relire) : classes séparées à la collecte et au transport (art. 4), sauf mélange traité selon la classe la plus contraignante, B2 s'il y en a (art. 3). Application au local de dépôt : à valider ; contenants séparés à vérifier sur place."
             X: =88
             Y: =534
             Width: =460
-            Height: =54
+            Height: =62
             Font: |-
               =Font.'Segoe UI'
             Size: =9
@@ -486,7 +498,7 @@ Screens:
             Text: |-
               ="Adéquation du local au stockage : non renseignée (type de local à confirmer)."
             X: =88
-            Y: =594
+            Y: =600
             Width: =460
             Height: =22
             Font: |-
@@ -567,11 +579,11 @@ Screens:
             DisabledFill: =Self.Fill
             FocusedBorderThickness: =2
             Text: |-
-              ="Contrôle non applicable à " & Concat(Distinct(Filter(Filter(colEnvFlux, BuId = gEnvSel), !IsBlank(CircuitType) && CircuitType <> TypeNom), TypeNom), Value, ", ") & " (rattachés à un circuit d'un autre type)."
+              ="Contrôle non applicable aux flux rattachés à un circuit d'un autre type : " & Concat(Distinct(Filter(Filter(colEnvFlux, BuId = gEnvSel), Autre), TypeNom), Value, ", ") & "."
             X: =592
             Y: =510
             Width: =464
-            Height: =40
+            Height: =54
             Font: |-
               =Font.'Segoe UI'
             Size: =10
@@ -580,7 +592,7 @@ Screens:
             TabIndex: =0
             VerticalAlign: =VerticalAlign.Top
             Visible: |-
-              =gEnvEtat = "pret" && !IsBlank(LookUp(colEnvBU, Id = gEnvSel).Id) && !IsEmpty(Filter(Filter(colEnvFlux, BuId = gEnvSel), !IsBlank(CircuitType) && CircuitType <> TypeNom))
+              =gEnvEtat = "pret" && !IsBlank(LookUp(colEnvBU, Id = gEnvSel).Id) && !IsEmpty(Filter(Filter(colEnvFlux, BuId = gEnvSel), Autre))
       - evb_lblCtrlProp:
           Control: Label@2.5.1
           Properties:
@@ -591,7 +603,7 @@ Screens:
             Text: |-
               =CountRows(Filter(colEnvProp, BUID = gEnvSel && PropStatus.Value = "En attente")) & If(CountRows(Filter(colEnvProp, BUID = gEnvSel && PropStatus.Value = "En attente")) > 1, " propositions", " proposition") & " du terrain en attente pour cette BU (groupe : " & gEnv.NbAtt & " sur " & gEnv.NbProp & ")"
             X: =592
-            Y: =558
+            Y: =568
             Width: =464
             Height: =40
             Font: |-
@@ -611,17 +623,18 @@ Screens:
             DisabledFill: =Self.Fill
             FocusedBorderThickness: =2
             Text: |-
-              ="Aucun nom de personne affiché ; le détail s'ouvre dans Melina."
+              ="« À vérifier » : saisie à vérifier dans Melina par son propriétaire (contact non indiqué dans les listes). Aucun nom de personne affiché."
             X: =592
-            Y: =606
+            Y: =610
             Width: =464
-            Height: =22
+            Height: =34
             Font: |-
               =Font.'Segoe UI'
             Size: =9
             Color: =gPal.Encre2
             PaddingLeft: =0
             TabIndex: =0
+            VerticalAlign: =VerticalAlign.Top
             Visible: |-
               =gEnvEtat = "pret" && !IsBlank(LookUp(colEnvBU, Id = gEnvSel).Id)
       - evb_rectVolet:
@@ -825,7 +838,7 @@ Screens:
             DisabledFill: =Self.Fill
             FocusedBorderThickness: =2
             Text: |-
-              =CountRows(Distinct(Filter(colEnvFlux, BuId = gEnvSel), TypeId)) & " sur " & gEnv.NbTypesTot & " types"
+              =With({n: CountRows(Distinct(Filter(colEnvFlux, BuId = gEnvSel), TypeId))}, n & If(n > 1, " types", " type") & " (" & gEnv.NbTypesTot & " au catalogue)")
             X: =1180
             Y: =320
             Width: =154
@@ -873,51 +886,7 @@ Screens:
             X: =1180
             Y: =360
             Width: =154
-            Height: =36
-            Font: |-
-              =Font.'Segoe UI'
-            Size: =10
-            Color: =gPal.Encre
-            PaddingLeft: =0
-            TabIndex: =0
-            VerticalAlign: =VerticalAlign.Top
-            Visible: |-
-              =gEnvEtat = "pret" && !IsBlank(LookUp(colEnvBU, Id = gEnvSel).Id)
-      - evb_lblK5:
-          Control: Label@2.5.1
-          Properties:
-            DisplayMode: =DisplayMode.Disabled
-            DisabledColor: =Self.Color
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            Text: |-
-              ="Usage"
-            X: =1100
-            Y: =400
-            Width: =80
-            Height: =36
-            Font: |-
-              =Font.'Segoe UI'
-            Size: =9
-            Color: =gPal.Encre2
-            PaddingLeft: =0
-            TabIndex: =0
-            VerticalAlign: =VerticalAlign.Top
-            Visible: |-
-              =gEnvEtat = "pret" && !IsBlank(LookUp(colEnvBU, Id = gEnvSel).Id)
-      - evb_lblV5:
-          Control: Label@2.5.1
-          Properties:
-            DisplayMode: =DisplayMode.Disabled
-            DisabledColor: =Self.Color
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            Text: |-
-              ="non renseigné"
-            X: =1180
-            Y: =400
-            Width: =154
-            Height: =36
+            Height: =76
             Font: |-
               =Font.'Segoe UI'
             Size: =10
@@ -935,7 +904,7 @@ Screens:
             DisabledFill: =Self.Fill
             FocusedBorderThickness: =2
             Text: |-
-              ="« Usage » : colonne pas encore créée dans la liste des BU (à décider). Aucun score, aucun classement de BU."
+              ="Usage de l'étage : pas encore dans les listes (liste Melina-UsageBU prévue). Aucun score, aucun classement de BU."
             X: =1100
             Y: =452
             Width: =234
@@ -1010,23 +979,6 @@ Screens:
             TabIndex: =0
             Visible: |-
               =gEnvEtat = "pret"
-      - evb_imgMelina:
-          Control: Image@2.2.3
-          Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            AccessibleLabel: =" "
-            Image: |-
-              ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='" & gPal.HxAccentTexte & "' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/></svg>")
-            X: =1100
-            Y: =604
-            Width: =16
-            Height: =16
-            ImagePosition: =ImagePosition.Fit
-            Visible: |-
-              =gEnvEtat = "pret"
       - evb_lblMelina:
           Control: Label@2.5.1
           Properties:
@@ -1035,8 +987,8 @@ Screens:
             DisabledFill: =Self.Fill
             FocusedBorderThickness: =2
             Text: |-
-              ="Ouvrir dans Melina"
-            X: =1122
+              ="Ouvrir Melina"
+            X: =1100
             Y: =598
             Width: =216
             Height: =28
@@ -1064,7 +1016,7 @@ Screens:
             OnSelect: |-
               =Launch("https://apps.powerapps.com/play/e/default-c05b1ea9-1362-43c8-b571-dd0326f7914a/a/074167e9-f619-486e-a9ff-d823e29c4aa4?tenantId=c05b1ea9-1362-43c8-b571-dd0326f7914a", {}, LaunchTarget.New)
             AccessibleLabel: |-
-              ="Ouvrir l'application Melina dans un nouvel onglet (BU " & LookUp(colEnvBU, Id = gEnvSel).Title & ")"
+              ="Ouvrir l'accueil de Melina dans un nouvel onglet"
             TabIndex: =0
             Visible: |-
               =gEnvEtat = "pret"
@@ -1186,7 +1138,7 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
-              =Set(gCharge, "Lecture des listes Melina…"); Set(gEnvEtat, "lecture"); Set(gEnvErreur, ""); IfError(ClearCollect(colEnvType, Filter('Melina-Type', StartsWith(Title, ""))); ClearCollect(colEnvRout, Filter('Melina-Routing', StartsWith(Title, ""))); ClearCollect(colEnvEtape, Filter('Melina-Routing-Step', StartsWith(Title, ""))); ClearCollect(colEnvProp, Filter('Melina-Propositions', StartsWith(Title, ""))); ClearCollect(colEnvFluxSrc, Filter('Melina-Flow', StartsWith(Title, ""))); ClearCollect(colEnvBUSrc, Filter('Helora - Business Units', StartsWith(Title, ""))); ClearCollect(colEnvBU, ForAll(colEnvBUSrc As b, {Id: b.ID, Title: Trim(b.Title), Pole: Trim(b.Pôle), Site: Trim(b.Site), Bloc: Trim(b.Bloc), Etage: Trim(b.Etage)})); ClearCollect(colEnvFlux, ForAll(Filter(colEnvFluxSrc, Actif) As f, With({bu: LookUp(colEnvBU As b, b.Id = f.'BU d''origine'.Id), ty: LookUp(colEnvType As t, t.ID = f.'Type de déchet'.Id)}, {BuId: f.'BU d''origine'.Id, BU: Coalesce(bu.Title, f.'BU d''origine'.Value), Site: Coalesce(bu.Site, First(Split(f.'BU d''origine'.Value, "/")).Value), TypeId: f.'Type de déchet'.Id, TypeNom: Coalesce(ty.Title, f.'Type de déchet'.Value), Code: ty.'Code du déchet', Classe: ty.'Classe réglementaire'.Value, PointId: f.'Point de dépôt'.Id, Point: f.'Point de dépôt'.Value, CircuitType: LookUp(colEnvRout As r, r.ID = f.'Circuit logistique'.Id).'Type de déchet'.Value, CircuitCode: LookUp(colEnvRout As r, r.ID = f.'Circuit logistique'.Id).'Code du circuit'}))); ClearCollect(colEnvSites0, ForAll(GroupBy(colEnvBU, Pole, Site, Lignes) As g, {Pole: g.Pole, Site: g.Site, N: CountRows(g.Lignes), Avec: CountRows(Filter(g.Lignes As l, l.Id in colEnvFlux.BuId))})); ClearCollect(colEnvSites, With({tri: SortByColumns(colEnvSites0, "Pole", SortOrder.Ascending, "N", SortOrder.Descending, "Site", SortOrder.Ascending)}, ForAll(Sequence(CountRows(tri)), With({r: Index(tri, Value)}, {Pole: r.Pole, Site: r.Site, N: r.N, Avec: r.Avec, Rang: CountRows(Filter(FirstN(tri, Value - 1), Pole = r.Pole))})))); ClearCollect(colEnvPoles, SortByColumns(ForAll(GroupBy(colEnvSites, Pole, S) As p, {Pole: p.Pole, NbSites: CountRows(p.S), NbBU: Sum(p.S, N), Avec: Sum(p.S, Avec), Dep: CountRows(Filter(p.S, Avec > 0))}), "Pole")); Set(gEnv, With({att: Filter(colEnvProp, PropStatus.Value = "En attente"), dep: Filter(colEnvSites, Avec > 0), b2: Filter(colEnvFlux, Classe = "B2"), rout: Filter(colEnvRout, Actif)}, {NbSites: CountRows(colEnvSites), SitesDep: CountRows(dep), SitesDepNoms: Concat(dep, Site, ", "), BuDep: Sum(dep, N), BuAvec: Sum(dep, Avec), NbAff: CountRows(colEnvFlux), NbTypes: CountRows(Distinct(colEnvFlux, TypeId)), NbTypesTot: CountRows(Filter(colEnvType, Actif)), TypesAbsents: Concat(Filter(colEnvType, Actif && !(ID in colEnvFlux.TypeId)), Title, ", "), NbPoints: CountRows(Distinct(colEnvFlux, PointId)), NbProp: CountRows(colEnvProp), NbAtt: CountRows(att), AttMin: First(SortByColumns(att, "CapturedOn", SortOrder.Ascending)).CapturedOn, AttMax: First(SortByColumns(att, "CapturedOn", SortOrder.Descending)).CapturedOn, BuB2: Concat(Distinct(b2, BU), Value, ", "), NbBuB2: CountRows(Distinct(b2, BU)), AffB2Autre: CountRows(Filter(b2, !IsBlank(CircuitType) && CircuitType <> TypeNom)), PtsMixtes: CountRows(Filter(Distinct(b2, PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && f.Classe <> "B2")))), AffAutreType: CountRows(Filter(colEnvFlux, !IsBlank(CircuitType) && CircuitType <> TypeNom)), NbCirc: CountRows(rout), CircCode: First(rout).'Code du circuit', CircRev: First(rout).'Numéro de révision', CircStatut: First(rout).'Statut du circuit'.Value, CircType: First(rout).'Type de déchet'.Value, CircDebut: First(rout).'Date de début de validité', CircCtrlLe: First(rout).'Date du contrôle de conformité', CircCtrlEtat: First(rout).'État de conformité'.Value, CircDepart: First(rout).'Code du point de départ (historique)', CircEnl: First(rout).'Code du local d''enlèvement (historique)', Etapes: CountRows(Filter(colEnvEtape, 'Circuit logistique'.Id = First(rout).ID)), Tronque: Max(CountRows(colEnvBUSrc), CountRows(colEnvFluxSrc), CountRows(colEnvProp)) >= ProjLimiteLignes, Le: Now()})); Set(gEnvEtat, "pret"), Set(gEnvErreur, "Les listes Melina n'ont pas pu être lues. Détail : " & FirstError.Message); Set(gEnvEtat, "erreur")); If(gEnvEtat <> "pret", Set(gEnvEtat, "lecture"); Set(gEnvErreur, ""); IfError(ClearCollect(colEnvType, Filter('Melina-Type', StartsWith(Title, ""))); ClearCollect(colEnvRout, Filter('Melina-Routing', StartsWith(Title, ""))); ClearCollect(colEnvEtape, Filter('Melina-Routing-Step', StartsWith(Title, ""))); ClearCollect(colEnvProp, Filter('Melina-Propositions', StartsWith(Title, ""))); ClearCollect(colEnvFluxSrc, Filter('Melina-Flow', StartsWith(Title, ""))); ClearCollect(colEnvBUSrc, Filter('Helora - Business Units', StartsWith(Title, ""))); ClearCollect(colEnvBU, ForAll(colEnvBUSrc As b, {Id: b.ID, Title: Trim(b.Title), Pole: Trim(b.Pôle), Site: Trim(b.Site), Bloc: Trim(b.Bloc), Etage: Trim(b.Etage)})); ClearCollect(colEnvFlux, ForAll(Filter(colEnvFluxSrc, Actif) As f, With({bu: LookUp(colEnvBU As b, b.Id = f.'BU d''origine'.Id), ty: LookUp(colEnvType As t, t.ID = f.'Type de déchet'.Id)}, {BuId: f.'BU d''origine'.Id, BU: Coalesce(bu.Title, f.'BU d''origine'.Value), Site: Coalesce(bu.Site, First(Split(f.'BU d''origine'.Value, "/")).Value), TypeId: f.'Type de déchet'.Id, TypeNom: Coalesce(ty.Title, f.'Type de déchet'.Value), Code: ty.'Code du déchet', Classe: ty.'Classe réglementaire'.Value, PointId: f.'Point de dépôt'.Id, Point: f.'Point de dépôt'.Value, CircuitType: LookUp(colEnvRout As r, r.ID = f.'Circuit logistique'.Id).'Type de déchet'.Value, CircuitCode: LookUp(colEnvRout As r, r.ID = f.'Circuit logistique'.Id).'Code du circuit'}))); ClearCollect(colEnvSites0, ForAll(GroupBy(colEnvBU, Pole, Site, Lignes) As g, {Pole: g.Pole, Site: g.Site, N: CountRows(g.Lignes), Avec: CountRows(Filter(g.Lignes As l, l.Id in colEnvFlux.BuId))})); ClearCollect(colEnvSites, With({tri: SortByColumns(colEnvSites0, "Pole", SortOrder.Ascending, "N", SortOrder.Descending, "Site", SortOrder.Ascending)}, ForAll(Sequence(CountRows(tri)), With({r: Index(tri, Value)}, {Pole: r.Pole, Site: r.Site, N: r.N, Avec: r.Avec, Rang: CountRows(Filter(FirstN(tri, Value - 1), Pole = r.Pole))})))); ClearCollect(colEnvPoles, SortByColumns(ForAll(GroupBy(colEnvSites, Pole, S) As p, {Pole: p.Pole, NbSites: CountRows(p.S), NbBU: Sum(p.S, N), Avec: Sum(p.S, Avec), Dep: CountRows(Filter(p.S, Avec > 0))}), "Pole")); Set(gEnv, With({att: Filter(colEnvProp, PropStatus.Value = "En attente"), dep: Filter(colEnvSites, Avec > 0), b2: Filter(colEnvFlux, Classe = "B2"), rout: Filter(colEnvRout, Actif)}, {NbSites: CountRows(colEnvSites), SitesDep: CountRows(dep), SitesDepNoms: Concat(dep, Site, ", "), BuDep: Sum(dep, N), BuAvec: Sum(dep, Avec), NbAff: CountRows(colEnvFlux), NbTypes: CountRows(Distinct(colEnvFlux, TypeId)), NbTypesTot: CountRows(Filter(colEnvType, Actif)), TypesAbsents: Concat(Filter(colEnvType, Actif && !(ID in colEnvFlux.TypeId)), Title, ", "), NbPoints: CountRows(Distinct(colEnvFlux, PointId)), NbProp: CountRows(colEnvProp), NbAtt: CountRows(att), AttMin: First(SortByColumns(att, "CapturedOn", SortOrder.Ascending)).CapturedOn, AttMax: First(SortByColumns(att, "CapturedOn", SortOrder.Descending)).CapturedOn, BuB2: Concat(Distinct(b2, BU), Value, ", "), NbBuB2: CountRows(Distinct(b2, BU)), AffB2Autre: CountRows(Filter(b2, !IsBlank(CircuitType) && CircuitType <> TypeNom)), PtsMixtes: CountRows(Filter(Distinct(b2, PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && f.Classe <> "B2")))), AffAutreType: CountRows(Filter(colEnvFlux, !IsBlank(CircuitType) && CircuitType <> TypeNom)), NbCirc: CountRows(rout), CircCode: First(rout).'Code du circuit', CircRev: First(rout).'Numéro de révision', CircStatut: First(rout).'Statut du circuit'.Value, CircType: First(rout).'Type de déchet'.Value, CircDebut: First(rout).'Date de début de validité', CircCtrlLe: First(rout).'Date du contrôle de conformité', CircCtrlEtat: First(rout).'État de conformité'.Value, CircDepart: First(rout).'Code du point de départ (historique)', CircEnl: First(rout).'Code du local d''enlèvement (historique)', Etapes: CountRows(Filter(colEnvEtape, 'Circuit logistique'.Id = First(rout).ID)), Tronque: Max(CountRows(colEnvBUSrc), CountRows(colEnvFluxSrc), CountRows(colEnvProp)) >= ProjLimiteLignes, Le: Now()})); Set(gEnvEtat, "pret"), Set(gEnvErreur, "Les listes Melina n'ont pas pu être lues. Détail : " & FirstError.Message); Set(gEnvEtat, "erreur"))); ClearCollect(colEnvPtsMix, Filter(Distinct(Filter(colEnvFlux, Classe = "B2"), PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && f.Classe <> "B2")))); Set(gCharge, "")
+              =Set(gCharge, "Lecture des listes Melina…"); Set(gEnvEtat, "lecture"); Set(gEnvErreur, ""); IfError(ClearCollect(colEnvType, Filter('Melina-Type', StartsWith(Title, ""))); ClearCollect(colEnvRout, Filter('Melina-Routing', StartsWith(Title, ""))); ClearCollect(colEnvEtape, Filter('Melina-Routing-Step', StartsWith(Title, ""))); ClearCollect(colEnvProp, Filter('Melina-Propositions', StartsWith(Title, ""))); ClearCollect(colEnvFluxSrc, Filter('Melina-Flow', StartsWith(Title, ""))); ClearCollect(colEnvBUSrc, Filter('Helora - Business Units', StartsWith(Title, ""))); ClearCollect(colEnvBU, ForAll(colEnvBUSrc As b, {Id: b.ID, Title: Trim(b.Title), Pole: Trim(b.Pôle), Site: Trim(b.Site), Bloc: Trim(b.Bloc), Etage: Trim(b.Etage)})); ClearCollect(colEnvFlux, ForAll(Filter(colEnvFluxSrc, Actif) As f, With({bu: LookUp(colEnvBU As b, b.Id = f.'BU d''origine'.Id), ty: LookUp(colEnvType As t, t.ID = f.'Type de déchet'.Id), ci: LookUp(colEnvRout As r, r.ID = f.'Circuit logistique'.Id)}, {BuId: f.'BU d''origine'.Id, BU: Coalesce(bu.Title, f.'BU d''origine'.Value), Site: Coalesce(bu.Site, First(Split(f.'BU d''origine'.Value, "/")).Value), TypeId: f.'Type de déchet'.Id, TypeNom: Coalesce(ty.Title, f.'Type de déchet'.Value), Code: ty.'Code du déchet', Classe: ty.'Classe réglementaire'.Value, PointId: f.'Point de dépôt'.Id, Point: f.'Point de dépôt'.Value, CircId: f.'Circuit logistique'.Id, CircuitType: ci.'Type de déchet'.Value, CircuitCode: ci.'Code du circuit', Autre: !IsBlank(ci.'Type de déchet'.Id) && ci.'Type de déchet'.Id <> f.'Type de déchet'.Id}))); ClearCollect(colEnvSites0, ForAll(GroupBy(colEnvBU, Pole, Site, Lignes) As g, {Pole: g.Pole, Site: g.Site, N: CountRows(g.Lignes), Avec: CountRows(Filter(g.Lignes As l, l.Id in colEnvFlux.BuId))})); ClearCollect(colEnvSites, With({tri: SortByColumns(colEnvSites0, "Pole", SortOrder.Ascending, "N", SortOrder.Descending, "Site", SortOrder.Ascending)}, ForAll(Sequence(CountRows(tri)), With({r: Index(tri, Value)}, {Pole: r.Pole, Site: r.Site, N: r.N, Avec: r.Avec, Rang: CountRows(Filter(FirstN(tri, Value - 1), Pole = r.Pole))})))); ClearCollect(colEnvPoles, SortByColumns(ForAll(GroupBy(colEnvSites, Pole, S) As p, {Pole: p.Pole, NbSites: CountRows(p.S), NbBU: Sum(p.S, N), Avec: Sum(p.S, Avec), Dep: CountRows(Filter(p.S, Avec > 0))}), "Pole")); Set(gEnv, With({att: Filter(colEnvProp, PropStatus.Value = "En attente"), dep: Filter(colEnvSites, Avec > 0), b2: Filter(colEnvFlux, Classe = "B2"), rout: Filter(colEnvRout, Actif)}, {NbSites: CountRows(colEnvSites), SitesDep: CountRows(dep), SitesDepNoms: Concat(dep, Site, ", "), BuDep: Sum(dep, N), BuAvec: Sum(dep, Avec), NbAff: CountRows(colEnvFlux), HorsSans: CountRows(Filter(colEnvBU As b, b.Site in dep.Site && !IsMatch(b.Etage, "S-\d+|N\d\db?", MatchOptions.Complete) && !(b.Id in colEnvFlux.BuId))), NbTypes: CountRows(Distinct(colEnvFlux, TypeId)), NbTypesTot: CountRows(Filter(colEnvType, Actif)), TypesAbsents: Concat(Filter(colEnvType, Actif && !(ID in colEnvFlux.TypeId)), Title, ", "), NbPoints: CountRows(Distinct(colEnvFlux, PointId)), NbProp: CountRows(colEnvProp), NbAtt: CountRows(att), AttMin: First(SortByColumns(att, "CapturedOn", SortOrder.Ascending)).CapturedOn, AttMax: First(SortByColumns(att, "CapturedOn", SortOrder.Descending)).CapturedOn, BuB2: Concat(Distinct(b2, BU), Value, ", "), NbBuB2: CountRows(Distinct(b2, BU)), AffB2Autre: CountRows(Filter(b2, Autre)), PtsMixtes: CountRows(Filter(Distinct(b2, PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && f.Classe <> "B2")))), AffAutreType: CountRows(Filter(colEnvFlux, Autre)), NbCirc: CountRows(rout), CircCode: First(rout).'Code du circuit', CircRev: First(rout).'Numéro de révision', CircStatut: First(rout).'Statut du circuit'.Value, CircType: First(rout).'Type de déchet'.Value, CircDebut: First(rout).'Date de début de validité', CircCtrlLe: First(rout).'Date du contrôle de conformité', CircCtrlEtat: First(rout).'État de conformité'.Value, CircDepart: Coalesce(First(rout).'Point de départ du circuit'.Value, First(rout).'Code du point de départ (historique)'), CircEnl: Coalesce(First(rout).'Zone d''enlèvement'.Value, First(rout).'Code du local d''enlèvement (historique)'), Etapes: CountRows(Filter(colEnvEtape, 'Circuit logistique'.Id = First(rout).ID)), Tronque: Max(CountRows(colEnvBUSrc), CountRows(colEnvFluxSrc), CountRows(colEnvProp), CountRows(colEnvType), CountRows(colEnvRout), CountRows(colEnvEtape)) >= ProjLimiteLignes, Le: Now()})); Set(gEnvLocCle, Blank()); Set(gEnvEtat, "pret"), Set(gEnvErreur, "Les listes Melina n'ont pas pu être lues. Détail : " & FirstError.Message); Set(gEnvEtat, "erreur")); If(gEnvEtat <> "pret", Set(gEnvEtat, "lecture"); Set(gEnvErreur, ""); IfError(ClearCollect(colEnvType, Filter('Melina-Type', StartsWith(Title, ""))); ClearCollect(colEnvRout, Filter('Melina-Routing', StartsWith(Title, ""))); ClearCollect(colEnvEtape, Filter('Melina-Routing-Step', StartsWith(Title, ""))); ClearCollect(colEnvProp, Filter('Melina-Propositions', StartsWith(Title, ""))); ClearCollect(colEnvFluxSrc, Filter('Melina-Flow', StartsWith(Title, ""))); ClearCollect(colEnvBUSrc, Filter('Helora - Business Units', StartsWith(Title, ""))); ClearCollect(colEnvBU, ForAll(colEnvBUSrc As b, {Id: b.ID, Title: Trim(b.Title), Pole: Trim(b.Pôle), Site: Trim(b.Site), Bloc: Trim(b.Bloc), Etage: Trim(b.Etage)})); ClearCollect(colEnvFlux, ForAll(Filter(colEnvFluxSrc, Actif) As f, With({bu: LookUp(colEnvBU As b, b.Id = f.'BU d''origine'.Id), ty: LookUp(colEnvType As t, t.ID = f.'Type de déchet'.Id), ci: LookUp(colEnvRout As r, r.ID = f.'Circuit logistique'.Id)}, {BuId: f.'BU d''origine'.Id, BU: Coalesce(bu.Title, f.'BU d''origine'.Value), Site: Coalesce(bu.Site, First(Split(f.'BU d''origine'.Value, "/")).Value), TypeId: f.'Type de déchet'.Id, TypeNom: Coalesce(ty.Title, f.'Type de déchet'.Value), Code: ty.'Code du déchet', Classe: ty.'Classe réglementaire'.Value, PointId: f.'Point de dépôt'.Id, Point: f.'Point de dépôt'.Value, CircId: f.'Circuit logistique'.Id, CircuitType: ci.'Type de déchet'.Value, CircuitCode: ci.'Code du circuit', Autre: !IsBlank(ci.'Type de déchet'.Id) && ci.'Type de déchet'.Id <> f.'Type de déchet'.Id}))); ClearCollect(colEnvSites0, ForAll(GroupBy(colEnvBU, Pole, Site, Lignes) As g, {Pole: g.Pole, Site: g.Site, N: CountRows(g.Lignes), Avec: CountRows(Filter(g.Lignes As l, l.Id in colEnvFlux.BuId))})); ClearCollect(colEnvSites, With({tri: SortByColumns(colEnvSites0, "Pole", SortOrder.Ascending, "N", SortOrder.Descending, "Site", SortOrder.Ascending)}, ForAll(Sequence(CountRows(tri)), With({r: Index(tri, Value)}, {Pole: r.Pole, Site: r.Site, N: r.N, Avec: r.Avec, Rang: CountRows(Filter(FirstN(tri, Value - 1), Pole = r.Pole))})))); ClearCollect(colEnvPoles, SortByColumns(ForAll(GroupBy(colEnvSites, Pole, S) As p, {Pole: p.Pole, NbSites: CountRows(p.S), NbBU: Sum(p.S, N), Avec: Sum(p.S, Avec), Dep: CountRows(Filter(p.S, Avec > 0))}), "Pole")); Set(gEnv, With({att: Filter(colEnvProp, PropStatus.Value = "En attente"), dep: Filter(colEnvSites, Avec > 0), b2: Filter(colEnvFlux, Classe = "B2"), rout: Filter(colEnvRout, Actif)}, {NbSites: CountRows(colEnvSites), SitesDep: CountRows(dep), SitesDepNoms: Concat(dep, Site, ", "), BuDep: Sum(dep, N), BuAvec: Sum(dep, Avec), NbAff: CountRows(colEnvFlux), HorsSans: CountRows(Filter(colEnvBU As b, b.Site in dep.Site && !IsMatch(b.Etage, "S-\d+|N\d\db?", MatchOptions.Complete) && !(b.Id in colEnvFlux.BuId))), NbTypes: CountRows(Distinct(colEnvFlux, TypeId)), NbTypesTot: CountRows(Filter(colEnvType, Actif)), TypesAbsents: Concat(Filter(colEnvType, Actif && !(ID in colEnvFlux.TypeId)), Title, ", "), NbPoints: CountRows(Distinct(colEnvFlux, PointId)), NbProp: CountRows(colEnvProp), NbAtt: CountRows(att), AttMin: First(SortByColumns(att, "CapturedOn", SortOrder.Ascending)).CapturedOn, AttMax: First(SortByColumns(att, "CapturedOn", SortOrder.Descending)).CapturedOn, BuB2: Concat(Distinct(b2, BU), Value, ", "), NbBuB2: CountRows(Distinct(b2, BU)), AffB2Autre: CountRows(Filter(b2, Autre)), PtsMixtes: CountRows(Filter(Distinct(b2, PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && f.Classe <> "B2")))), AffAutreType: CountRows(Filter(colEnvFlux, Autre)), NbCirc: CountRows(rout), CircCode: First(rout).'Code du circuit', CircRev: First(rout).'Numéro de révision', CircStatut: First(rout).'Statut du circuit'.Value, CircType: First(rout).'Type de déchet'.Value, CircDebut: First(rout).'Date de début de validité', CircCtrlLe: First(rout).'Date du contrôle de conformité', CircCtrlEtat: First(rout).'État de conformité'.Value, CircDepart: Coalesce(First(rout).'Point de départ du circuit'.Value, First(rout).'Code du point de départ (historique)'), CircEnl: Coalesce(First(rout).'Zone d''enlèvement'.Value, First(rout).'Code du local d''enlèvement (historique)'), Etapes: CountRows(Filter(colEnvEtape, 'Circuit logistique'.Id = First(rout).ID)), Tronque: Max(CountRows(colEnvBUSrc), CountRows(colEnvFluxSrc), CountRows(colEnvProp), CountRows(colEnvType), CountRows(colEnvRout), CountRows(colEnvEtape)) >= ProjLimiteLignes, Le: Now()})); Set(gEnvLocCle, Blank()); Set(gEnvEtat, "pret"), Set(gEnvErreur, "Les listes Melina n'ont pas pu être lues. Détail : " & FirstError.Message); Set(gEnvEtat, "erreur"))); ClearCollect(colEnvPtsMix, Filter(Distinct(Filter(colEnvFlux, Classe = "B2"), PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && f.Classe <> "B2")))); Set(gCharge, "")
             AccessibleLabel: |-
               ="Réessayer la lecture"
             TabIndex: =0
@@ -1513,11 +1465,11 @@ Screens:
             DisabledFill: =Self.Fill
             FocusedBorderThickness: =2
             Text: |-
-              =If(IsBlank(LookUp(colEnvBU, Id = gEnvSel).Id), "BU", LookUp(colEnvBU, Id = gEnvSel).Bloc & "/" & LookUp(colEnvBU, Id = gEnvSel).Etage)
+              =If(IsBlank(LookUp(colEnvBU, Id = gEnvSel).Id), "BU", "BU " & LookUp(colEnvBU, Id = gEnvSel).Bloc & "/" & LookUp(colEnvBU, Id = gEnvSel).Etage)
             X: =evb_imgCote3.X + 30
             Y: =0
             Width: |-
-              =Min(280, LargeurTexte(If(IsBlank(LookUp(colEnvBU, Id = gEnvSel).Id), "BU", LookUp(colEnvBU, Id = gEnvSel).Bloc & "/" & LookUp(colEnvBU, Id = gEnvSel).Etage), 11, true) + 8)
+              =Min(280, LargeurTexte(If(IsBlank(LookUp(colEnvBU, Id = gEnvSel).Id), "BU", "BU " & LookUp(colEnvBU, Id = gEnvSel).Bloc & "/" & LookUp(colEnvBU, Id = gEnvSel).Etage), 11, true) + 8)
             Height: =56
             Font: |-
               =Font.'Segoe UI'

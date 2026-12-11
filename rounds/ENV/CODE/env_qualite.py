@@ -47,11 +47,11 @@ LIGNES = ('ClearCollect(colEnvQualL, '
           '{Regle: "etage", BuId: b.Id, BU: b.Title, TypeId: 0, Type: "—", Classe: "", Point: "—", PointId: 0, CircId: 0, Rang: 1, '
           'Note: "étage « " & Coalesce(b.Etage, "vide") & " » : hors coupe"}))')
 REGLES = [   # clé, titre (avec l'unité comptée), détail, liste où corriger (TR6-B, B6 et B7)
-    ('autre', 'Affectations sur un circuit d\'un autre type', 'Le circuit de l\'affectation est d\'un autre type (Melina-Routing) : son contrôle ne vaut pas pour elle.',
+    ('autre', 'Affectations sur un circuit d\'un autre type', 'Affectation rattachée à un circuit d\'un autre type (Melina-Routing) : le contrôle du circuit ne vaut pas pour elle.',
      'Melina-Flow (circuit de l\'affectation) ou Melina-Routing (type du circuit)'),
     ('sanscirc', 'Affectations sans circuit', 'Affectation active sans circuit logistique.', 'Melina-Flow (circuit de l\'affectation)'),
     ('sanspoint', 'Affectations sans point de dépôt', 'Affectation active sans point de dépôt.', 'Melina-Flow (point de dépôt de l\'affectation)'),
-    ('bu', 'Affectations d\'une BU non retrouvée', 'La BU d\'origine de l\'affectation n\'existe pas dans la liste « Helora - Business Units ».',
+    ('bu', 'Affectations d\'une BU non retrouvée', 'Affectation dont la BU d\'origine n\'existe pas dans la liste « Helora - Business Units ».',
      'Melina-Flow (BU de l\'affectation) ou Helora - Business Units'),
     ('existenon', 'Affectations sur un local « Existe = Non »', 'Affectation dont le point de dépôt a une fiche HEL-ISE « Existe = Non ».',
      'HEL-ISE (« Existe ? » du local) ou Melina-Flow (point de dépôt de l\'affectation)'),
@@ -74,8 +74,8 @@ def qualite():
     tete = [
         {f'{P}_lblTitre': lbl('="Environnement · qualité des données"', 72, 92, 760, 34, 18, '=gPal.Encre', '=FontWeight.Semibold',
                               Role='=TextRole.Heading1', Wrap='=false')},
-        {f'{P}_lblSous': txt('="Écarts relevés dans les listes Melina, en lecture seule. MIHA ne corrige rien : les corrections se font dans Melina."',
-                             72, 124, 900, 20, 10, '=gPal.Encre2')},
+        {f'{P}_lblSous': txt('="Écarts relevés dans Melina, HEL-ISE et Helora - Business Units, en lecture seule. MIHA ne corrige rien : chaque écart se corrige dans sa liste source."',
+                             72, 124, 1278, 20, 10, '=gPal.Encre2')},
     ]
     # contrôles
     x, y, w, h = 72, 152, 440, 526
@@ -106,8 +106,10 @@ def qualite():
               'ThisItem.BuId > 0, Set(gEnvSel, ThisItem.BuId); Navigate(Scr_EnvFicheBU, ScreenTransition.None), '
               'Set(gEnvType, ThisItem.TypeId); Navigate(Scr_EnvFicheFlux, ScreenTransition.None))')
     tpl = [
-        {f'{P}_lblLBu': lbl('=ThisItem.BU', 0, 0, 150, 30, 10, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false')},
-        {f'{P}_lblLType': lbl('=ThisItem.Type', 158, 0, 230, 30, 9, '=gPal.Encre', Wrap='=false')},
+        {f'{P}_lblLBu': lbl('=ThisItem.BU', 0, 0, 150, 30, 10, '=If(ThisItem.BuId > 0, gPal.AccentTexte, gPal.Encre)', '=FontWeight.Semibold', Wrap='=false',
+                            Underline='=ThisItem.BuId > 0')},
+        {f'{P}_lblLType': lbl('=ThisItem.Type', 158, 0, 230, 30, 9, '=If(ThisItem.BuId = 0, gPal.AccentTexte, gPal.Encre)', Wrap='=false',
+                              Underline='=ThisItem.BuId = 0')},
         F.puce_classe(f'{P}_lblLClasse', 396, 6, '=ThisItem.Regle <> "etage"'),
         {f'{P}_lblLPoint': lbl('=ThisItem.Point', 458, 0, 120, 30, 10, '=gPal.Encre', Wrap='=false')},
         {f'{P}_lblLNote': lbl('=ThisItem.Note', 586, 0, 208, 30, 9, '=gPal.Chaud', Wrap='=false', Underline='=ThisItem.Regle = "autre"',
@@ -116,7 +118,7 @@ def qualite():
                                        'Navigate(Scr_EnvCircuits, ScreenTransition.None), ' + ouvrir[1:] + ')')},
         {f'{P}_btnL': bouton(0, 0, 578, 30, ouvrir,
                              '=If(ThisItem.Regle = "existenon", "Étage du point " & ThisItem.Point, ThisItem.BuId > 0, "Fiche de la BU " & ThisItem.BU, '
-                             '"Fiche du flux " & ThisItem.Type) & " : " & ThisItem.Note')},
+                             '"Fiche du flux " & ThisItem.Type) & " : " & ThisItem.Note', Tooltip='=ThisItem.BU & " · " & ThisItem.Type')},
     ]
     ecarts = F.section(P, 'Ec', x, y, w, h, f'={R}.Titre & " : " & {R}.N & With({{p: CountRows(colEnvPtNon), b: CountRows(Filter(colEnvQualL, Regle = gEnvQual && Rang = 0))}}, '
                        'If(gEnvQual = "existenon" && p > 0, " sur " & p & If(p > 1, " points de dépôt", " point de dépôt"), "") & '
@@ -130,10 +132,10 @@ def qualite():
         {f'{P}_lblEcNote': txt('="Données de test (fictives). Un écart corrigé dans sa liste source apparaît ici après « relire » (bandeau du haut)."',
                                x + 16, y + h - 80, w - 32, 22, 9, '=gPal.Encre2', Visible=V)},
     ]
-    ecarts += F.lien(P, 'Melina', x + 10, y + h - 46, 260, '="Corriger dans Melina"', f'=Launch("{MELINA}", {{}}, LaunchTarget.New)',
-                     '="Ouvrir l\'application Melina dans un nouvel onglet pour corriger"', V, icone=True)
-    ecarts += F.lien(P, 'Tdb', x + w - 270, y + h - 46, 260, '="Retour au tableau de bord"', '=Navigate(Scr_EnvTdb, ScreenTransition.None)',
-                     '="Retour au tableau de bord environnement"', V)
+    ecarts += F.lien(P, 'Melina', x + 10, y + h - 46, 260, '="Ouvrir Melina"', f'=Launch("{MELINA}", {{}}, LaunchTarget.New)',
+                     '="Ouvrir l\'accueil de Melina dans un nouvel onglet"', V)
+    ecarts += F.lien(P, 'Tdb', x + w - 270, y + h - 46, 260, '="Retour à l\'écran précédent"', '=Back(ScreenTransition.None)',
+                     '="Retour à l\'écran d\'où cet écran a été ouvert"', V)
     pied = [{f'{P}_lblPied': txt('="Sources : Melina-Flow, Melina-Type (classe), Melina-Routing (type du circuit), Helora - Business Units (étages), HEL-ISE (« Existe ? » des points). '
                                  'MIHA n\'écrit rien dans Melina. Aucun nom de personne n\'est affiché."', 72, 690, 1278, 20, 9, '=gPal.Encre2', Visible=V)}]
     fil = F.FIL0 + [('"Qualité des données"', None)]

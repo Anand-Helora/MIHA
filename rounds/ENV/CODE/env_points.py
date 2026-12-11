@@ -83,7 +83,7 @@ def points():
         {f'{P}_lblFBu': lbl('=ThisItem.BU', 370, 0, 150, 30, 10, '=gPal.AccentTexte', '=FontWeight.Semibold', Wrap='=false', Underline='=true',
                             OnSelect='=Set(gEnvSel, ThisItem.BuId); Navigate(Scr_EnvFicheBU, ScreenTransition.None)', TabIndex='=0',
                             HoverFill='=gPal.Survol', PressedFill='=gPal.Actif')},
-        {f'{P}_lblFCirc': lbl(f'=Coalesce(ThisItem.CircuitCode, "aucun circuit") & If({autre}, " · circuit " & ThisItem.CircuitType, "")', 528, 0, 266, 30, 9,
+        {f'{P}_lblFCirc': lbl(f'=Coalesce(ThisItem.CircuitCode, "aucun circuit") & If({autre}, " · à vérifier : circuit " & ThisItem.CircuitType, "")', 528, 0, 266, 30, 9,
                               f'=If({autre}, gPal.Chaud, IsBlank(ThisItem.CircuitCode), gPal.Encre, gPal.AccentTexte)', Wrap='=false',
                               Underline='=!IsBlank(ThisItem.CircuitCode)', TabIndex='=If(IsBlank(ThisItem.CircuitCode), -1, 0)', OnSelect=f'={F.ALLER}',
                               HoverFill='=If(IsBlank(ThisItem.CircuitCode), gPal.Transparent, gPal.Survol)', PressedFill='=gPal.Actif',
@@ -93,13 +93,13 @@ def points():
     ]
     detail = F.section(P, 'Det', x, y, w, h, f'="Point " & {PT}.Point', vis) + [
         {f'{P}_lblDetSous': txt(f'="Site " & {PT}.Site & " · " & {PT}.N & " affectations · " & {PT}.NbBu & If({PT}.NbBu > 1, " BU", " BU") & '
-                                f'" · " & If({PT}.NbB2 = 0, "aucun flux B2", {PT}.NbB2 & " flux B2")', x + 16, y + 36, w - 32, 22, 10, '=gPal.Encre2', Visible=vis)},
+                                f'" · " & If({PT}.NbB2 = 0, "aucune affectation B2 dans Melina", {PT}.NbB2 & If({PT}.NbB2 > 1, " affectations B2", " affectation B2"))', x + 16, y + 36, w - 32, 22, 10, '=gPal.Encre2', Visible=vis)},
     ] + hd + [
         B23.gal(f'{P}_galF', f'=SortByColumns({FX}, "TypeNom")', x + 16, y + 82, w - 32, 240, 30, tpl,
                 AccessibleLabel=f'="Flux du point " & {PT}.Point', Visible=vis),
         {f'{P}_lblMix': txt('="Information · ce point reçoit du B2 et d\'autres flux : contenants séparés à vérifier sur place."', x + 16, y + 332, w - 32, 22, 10, '=gPal.Encre',
                             '=FontWeight.Semibold', Visible=f'{vis} && {MIX}')},
-        {f'{P}_lblAgw': txt('="AGW 30/06/1994 : classes séparées à la collecte et au transport (art. 4), sauf mélange traité selon la classe la plus contraignante, B2 s\'il y en a (art. 3). Des contenants distincts dans un même local ne sont pas visés : à vérifier sur place. MIHA ne juge pas le point."',
+        {f'{P}_lblAgw': txt('="AGW 30/06/1994 (résumé, à relire) : classes séparées à la collecte et au transport (art. 4), sauf mélange traité selon la classe la plus contraignante, B2 s\'il y en a (art. 3). Application au local de dépôt : à valider ; contenants séparés à vérifier sur place. MIHA ne juge pas le point."',
                             x + 16, y + 356, w - 32, 40, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', Visible=f'{vis} && {MIX}')},
         {f'{P}_lblLocal': lbl(f'=With({{e: {ETG}}}, If(IsBlank(e.Id), "Local HEL-ISE " & {PT}.Point & " : étage absent de la liste des BU.", '
                               '"Local HEL-ISE : nom, service et « Existe ? » sur l\'étage " & e.Title & "  ›"))', x + 16, y + 404, w - 32, 22, 9,
@@ -110,10 +110,10 @@ def points():
         {f'{P}_lblDetVide': txt('="Choisissez un point dans la liste."', x + 16, y + 16, 500, 24, 10, '=gPal.Encre2', Visible=f'={PRET} && IsBlank({PT}.Id)')},
     ]
     detail += F.lien(P, 'Melina', x + 10, y + h - 46, 260, '="Ouvrir Melina"', f'=Launch("{MELINA}", {{}}, LaunchTarget.New)',
-                     '="Ouvrir l\'application Melina dans un nouvel onglet"', V, icone=True)
-    detail += F.lien(P, 'Tdb', x + w - 270, y + h - 46, 260, '="Retour au tableau de bord"', '=Navigate(Scr_EnvTdb, ScreenTransition.None)',
-                     '="Retour au tableau de bord environnement"', V)
-    pied = [{f'{P}_lblPied': txt('="Sources : Melina-Flow (point de dépôt, BU, type), Melina-Type (classe), Melina-Routing (type du circuit). '
+                     '="Ouvrir l\'accueil de Melina dans un nouvel onglet"', V)
+    detail += F.lien(P, 'Tdb', x + w - 270, y + h - 46, 260, '="Retour à l\'écran précédent"', '=Back(ScreenTransition.None)',
+                     '="Retour à l\'écran d\'où cet écran a été ouvert"', V)
+    pied = [{f'{P}_lblPied': txt('="Sources : Melina-Flow (point de dépôt, BU, type), Melina-Type (classe ; « n.c. » = non classé), Melina-Routing (type du circuit). '
                                  'MIHA n\'écrit rien dans Melina. Aucun nom de personne n\'est affiché."', 72, 690, 1278, 20, 9, '=gPal.Encre2', Visible=V)}]
     fil = F.FIL0 + [('"Points de dépôt"', None)]
     return F.ecran('Scr_EnvPoints', P, tete + filt + liste + detail + pied, fil, PREP)

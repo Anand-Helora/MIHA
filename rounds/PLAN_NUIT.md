@@ -466,3 +466,14 @@ Citation : « ok on fait ca. je publierai demain matin. » (plan proposé à 22 
   Incident : la liaison avec Chrome (Studio) s'est coupée vers 00 h 12 (redémarrage du serveur de la session) ; le code continue,
   le collage dans Studio attend le retour de la liaison. Dernière version enregistrée dans Studio : 23 h 45 (N1, N2, N3).
   Correction de la puce B2 faite dans le code (env_fiches.puce_classe), pas encore collée.
+- 00 h 40 : N6, deux synthèses rendues (TR6-B : B1 à B20 ; TR6-A : A1 à A18), toutes codées, 0 contrôle ajouté. Comptes après codage,
+  égaux à ceux annoncés par les synthèses : tableau de bord 112 (114 avant), fiche BU 97, fiche flux 91, Circuits 90, Types 84,
+  Historique 83, Propositions 83, Étage 81, Coupe 77, Points 77, Qualité 72. Générateur : « Résultat : OK », verif_studio OK, aucun
+  identifiant inconnu nouveau. Principales corrections : retour au tableau de bord sans relecture avant 15 min ; « relire › » dans le
+  bandeau des 11 écrans (formule recopiée, pas de Select) ; règle « autre type » par ID dans FLUX (CircId, Autre) ; lien B2 du tableau
+  de bord vers Circuits (filtre Avec écart) ; étage « 33 locaux existants … dont 1 sur une fiche Existe = Non » ; local présélectionné
+  (gEnvLocVoulu) depuis le trajet, les points et la qualité ; coupe : code d'étage dans chaque case, BU gardée au retour ; Qualité :
+  unités, B2 en tête, liste où corriger, code du circuit en lien ; liens « Ouvrir Melina » unifiés (accueil) ; retours en Back() ;
+  textes AGW présentés comme résumé à relire ; jargon défini ; puce B2 orange (DisabledColor/DisabledFill).
+  **Non collé dans Studio** : la liaison Chrome est toujours coupée. Les 11 YAML sont dans rounds/ENV/CODE/sortie et
+  rounds/T25/app_genere/screens (sha16 dans le commit). À coller, vérifier (vérificateur, aperçu de chaque écran) puis enregistrer.

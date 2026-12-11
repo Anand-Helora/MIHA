@@ -74,8 +74,8 @@ def types():
     ]
     liste = F.section(P, 'Ty', x, y, w, h, f'="Types · " & CountRows({FILTRE}) & " sur " & CountRows(colEnvTypL)', V) + hd + [
         B23.gal(f'{P}_galTy', f'={LISTE}', x + 16, y + 62, w - 32, h - 108, 40, tpl, AccessibleLabel='="Types de déchets de Melina"', Visible=V),
-        {f'{P}_lblTyPied': txt('="Classe « n.c. » : non renseignée dans Melina-Type. « hors » : Hors AGW 1994. Les comptes portent sur les '
-                               'affectations actives ; un circuit compte une fois par code."', x + 16, y + h - 42, w - 32, 34, 9, '=gPal.Encre2',
+        {f'{P}_lblTyPied': txt('="Code : code de liste de Melina-Type, distinct de la classe. Classe « n.c. » : non renseignée dans Melina-Type ; « hors » : Hors AGW 1994. '
+                               'Comptes sur les affectations actives ; « Circuits du type » : un circuit compte une fois par code."', x + 16, y + h - 42, w - 32, 34, 9, '=gPal.Encre2',
                                VerticalAlign='=VerticalAlign.Top', Visible=V)},
     ]
     # détail du type choisi
@@ -84,8 +84,8 @@ def types():
     classe = (f'If(IsBlank({TY}.Classe), "Classe non renseignée dans Melina-Type : affichée « n.c. », sans classe par défaut.", '
               f'{TY}.Classe = "Hors AGW 1994", "Hors AGW 1994 : relève d\'un autre régime (à vérifier).", '
               f'"Classe " & {TY}.Classe & " selon Melina-Type." & If({TY}.Classe = "B2", " AGW du 30/06/1994, art. 1, 6°.", ""))')
-    detail = F.section(P, 'Det', x, y, w, h, f'=Coalesce({TY}.Code, "—") & " · " & {TY}.Nom', vis) + [
-        {f'{P}_lblDetCat': txt(f'={TY}.Cat & If({TY}.Actif, " · actif", " · désactivé dans Melina-Type")', x + 16, y + 38, w - 32, 20, 10,
+    detail = F.section(P, 'Det', x, y, w, h, f'={TY}.Nom', vis) + [
+        {f'{P}_lblDetCat': txt(f'="Code Melina « " & Coalesce({TY}.Code, "—") & " » · " & {TY}.Cat & If({TY}.Actif, " · actif", " · désactivé dans Melina-Type")', x + 16, y + 38, w - 32, 20, 10,
                                '=gPal.Encre', Visible=vis)},
         {f'{P}_lblDetClasse': txt(f'={classe}', x + 16, y + 62, w - 32, 40, 10, f'=If(IsBlank({TY}.Classe), gPal.Encre2, gPal.Encre)',
                                   VerticalAlign='=VerticalAlign.Top', Visible=vis)},
@@ -101,7 +101,7 @@ def types():
         {f'{P}_lblDetDescT': txt('="Description dans Melina-Type"', x + 16, y + 256, w - 32, 18, 9, '=gPal.Encre2', Visible=vis)},
         {f'{P}_lblDetDesc': txt(f'=Coalesce({TY}.Desc, "—") & If(IsBlank({TY}.Mots), "", " · mots-clés : " & {TY}.Mots)', x + 16, y + 274, w - 32, 96, 10,
                                 '=gPal.Encre', VerticalAlign='=VerticalAlign.Top', Visible=vis)},
-        {f'{P}_lblDetLer': txt('="Code LER : colonne pas encore créée dans Melina-Type (décision TR-B, à faire par le propriétaire de Melina)."',
+        {f'{P}_lblDetLer': txt('="Code LER : pas encore de colonne dans Melina-Type (ajout retenu, à faire par le propriétaire de Melina)."',
                                x + 16, y + 376, w - 32, 34, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', Visible=vis)},
     ]
     detail += F.lien(P, 'Fiche', x + 10, y + h - 82, w - 20, '="Fiche du flux"', '=Navigate(Scr_EnvFicheFlux, ScreenTransition.None)',

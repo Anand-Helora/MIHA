@@ -90,15 +90,18 @@ def etage():
     vis = f'={PRET} && !IsBlank({LOC}.Id)'
     pt = f'{LOC}.NbF > 0'
     cols = [('Type de déchet (fiche du flux)', 0, 270), ('Classe', 278, 54), ('BU (fiche)', 340, 130), ('Circuit', 478, 236)]
-    hd = [{f'{P}_lblH{i}': txt(f'="{t}"', x + 16 + xx, y + 92, ww, 18, 9, '=gPal.Encre2', Visible=f'{vis} && {pt}')} for i, (t, xx, ww) in enumerate(cols)]
+    hd = [{f'{P}_lblH{i}': txt(f'="{t}"', x + 16 + xx, y + 100, ww, 18, 9, '=gPal.Encre2', Visible=f'{vis} && {pt}')} for i, (t, xx, ww) in enumerate(cols)]
     tpl = [
         {f'{P}_lblFType': lbl('=ThisItem.TypeNom', 0, 0, 270, 30, 9, '=gPal.Encre', Wrap='=false')},
         F.puce_classe(f'{P}_lblFClasse', 278, 6),
         {f'{P}_lblFBu': lbl('=ThisItem.BU', 340, 0, 130, 30, 10, '=gPal.AccentTexte', '=FontWeight.Semibold', Wrap='=false', Underline='=true',
                             OnSelect='=Set(gEnvSel, ThisItem.BuId); Navigate(Scr_EnvFicheBU, ScreenTransition.None)', TabIndex='=0',
                             HoverFill='=gPal.Survol', PressedFill='=gPal.Actif')},
-        {f'{P}_lblFCirc': lbl(f'=Coalesce(ThisItem.CircuitCode, "aucun circuit") & If({F.AUTRE}, " · circuit " & ThisItem.CircuitType, "")',
-                              478, 0, 236, 30, 9, f'=If({F.AUTRE}, gPal.Chaud, gPal.Encre)', Wrap='=false')},
+        {f'{P}_lblFCirc': lbl(f'=Coalesce(ThisItem.CircuitCode, "aucun circuit") & If({F.AUTRE}, " · à vérifier : circuit " & ThisItem.CircuitType, "")',
+                              478, 0, 236, 30, 9, f'=If({F.AUTRE}, gPal.Chaud, IsBlank(ThisItem.CircuitCode), gPal.Encre, gPal.AccentTexte)', Wrap='=false',
+                              Underline='=!IsBlank(ThisItem.CircuitCode)', TabIndex='=If(IsBlank(ThisItem.CircuitCode), -1, 0)', OnSelect=f'={F.ALLER}',
+                              HoverFill='=If(IsBlank(ThisItem.CircuitCode), gPal.Transparent, gPal.Survol)', PressedFill='=gPal.Actif',
+                              Tooltip='=If(IsBlank(ThisItem.CircuitCode), "Aucun circuit", "Circuit " & ThisItem.CircuitCode)')},
         {f'{P}_btnF': bouton(0, 0, 270, 30, '=Set(gEnvType, ThisItem.TypeId); Navigate(Scr_EnvFicheFlux, ScreenTransition.None)',
                              '="Fiche du flux " & ThisItem.TypeNom')},
     ]
@@ -108,11 +111,12 @@ def etage():
                                f'If(IsBlank({LOC}.Surface), "", " · " & Text({LOC}.Surface, "# ##0") & " m²")', x + 16, y + 36, w - 32, 22, 10,
                                '=gPal.Encre', Visible=vis)},
         {f'{P}_lblDetPt': txt(f'=If({pt}, "Point de dépôt dans Melina · " & {LOC}.NbF & If({LOC}.NbF > 1, " affectations", " affectation") & '
-                              f'" · " & {LOC}.NbBu & " BU · " & If({LOC}.NbB2 = 0, "aucun flux B2", {LOC}.NbB2 & " flux B2"), '
-                              f'"Ce local n\'est pas un point de dépôt dans Melina.") & If({LOC}.Non, " · À vérifier : la fiche HEL-ISE porte « Existe = Non ».", "")', x + 16, y + 62, w - 32, 22, 9,
+                              f'" · " & {LOC}.NbBu & " BU · " & If({LOC}.NbB2 = 0, "aucune affectation B2 dans Melina", {LOC}.NbB2 & If({LOC}.NbB2 > 1, " affectations B2", " affectation B2")), '
+                              f'"Ce local n\'est pas un point de dépôt dans Melina.") & If({LOC}.Non, " · HEL-ISE (liste des locaux) indique « Existe = Non » : si la pièce existe, '
+                              f'sa fiche HEL-ISE est à corriger (contact non indiqué dans les listes).", "")', x + 16, y + 62, w - 32, 34, 9,
                               f'=If({LOC}.Non, gPal.Chaud, {pt}, gPal.AccentTexte, gPal.Encre2)', Visible=vis)},
     ] + hd + [
-        B23.gal(f'{P}_galF', f'=SortByColumns({FXL}, "TypeNom")', x + 16, y + 112, w - 32, 210, 30, tpl,
+        B23.gal(f'{P}_galF', f'=SortByColumns({FXL}, "TypeNom")', x + 16, y + 120, w - 32, 202, 30, tpl,
                 AccessibleLabel=f'="Flux déposés au local " & {LOC}.Code', Visible=f'{vis} && {pt}'),
         {f'{P}_lblMix': txt('="Information · ce point reçoit du B2 et d\'autres flux : contenants séparés à vérifier sur place (AGW art. 3 et 4)."',
                             x + 16, y + 330, w - 32, 22, 9, '=gPal.Encre', Visible=f'{vis} && {mix}')},
@@ -132,7 +136,7 @@ def etage():
                                  'Melina-Type (classe), Melina-Routing (circuit). MIHA n\'écrit rien. Aucun nom de personne n\'est affiché."',
                                  72, 690, 1278, 20, 9, '=gPal.Encre2', Visible=V)}]
     fil = F.FIL0 + [(f'"Coupe · " & {BU}.Site', f'=Set(gEnvSite, {BU}.Site); Set(gMsg, ""); Navigate(Scr_EnvCoupe, ScreenTransition.None)'),
-                    (f'{BU}.Bloc & "/" & {BU}.Etage', None)]
+                    (f'If(IsBlank({BU}.Id), "Étage", "Étage " & {BU}.Bloc & "/" & {BU}.Etage)', None)]
     return F.ecran('Scr_EnvEtage', P, tete + filt + liste + detail + pied, fil, PREP)
 
 

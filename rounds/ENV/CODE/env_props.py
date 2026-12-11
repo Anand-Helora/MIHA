@@ -42,8 +42,8 @@ def props():
                                          OnSelect=f'=Set(gEnvPropFiltre, "{cle}")', Visible=V)})
     # tableau
     x, y, w, h = 72, 184, 900, 494
-    cols = [('Saisie', 0, 54), ('BU (fiche)', 60, 104), ('Nature', 170, 118), ('Déchet', 294, 48), ('Local', 348, 118),
-            ('Motif ou décision', 472, 306), ('Statut', 786, 66)]
+    cols = [('Saisie', 0, 54), ('BU (fiche)', 60, 104), ('Nature', 170, 118), ('Déchet', 294, 150), ('Local', 450, 118),
+            ('Motif ou décision', 574, 204), ('Statut', 786, 66)]
     hd = [{f'{P}_lblH{i}': txt(f'="{t}"', x + 16 + xx, y + 42, ww, 18, 9, '=gPal.Encre2', Visible=V)} for i, (t, xx, ww) in enumerate(cols)]
     motif = ('Trim(Coalesce(ThisItem.Reason, "") & If(IsBlank(ThisItem.RefusalReason), "", If(IsBlank(ThisItem.Reason), "", " · ") & "Refus : " & '
              'ThisItem.RefusalReason) & If(IsBlank(ThisItem.SuggestedLocalCode), "", " · local proposé : " & ThisItem.SuggestedLocalCode))')
@@ -54,10 +54,12 @@ def props():
                             OnSelect='=Set(gEnvSel, ThisItem.BUID); Navigate(Scr_EnvFicheBU, ScreenTransition.None)', TabIndex='=0',
                             HoverFill='=gPal.Survol', PressedFill='=gPal.Actif', Tooltip='="Fiche de la BU " & ThisItem.BUCode')},
         {f'{P}_lblLNat': lbl('=ThisItem.PropKind.Value', 170, 0, 118, 52, 9, '=gPal.Encre', Wrap='=true')},
-        {f'{P}_lblLDec': lbl('=Coalesce(ThisItem.WasteCode, "—")', 294, 0, 48, 52, 9, '=gPal.Encre', Wrap='=false')},
+        {f'{P}_lblLDec': lbl('=If(IsBlank(ThisItem.WasteCode), "—", Coalesce(LookUp(colEnvType, \'Code du déchet\' = ThisItem.WasteCode).Title, ThisItem.WasteCode))',
+                             294, 0, 150, 52, 9, '=gPal.Encre', Wrap='=true',
+                             Tooltip='=If(IsBlank(ThisItem.WasteCode), "Aucun code de déchet", "Code Melina « " & ThisItem.WasteCode & " »")')},
         {f'{P}_lblLLoc': lbl('=If(IsBlank(ThisItem.OldLocalCode), "", ThisItem.OldLocalCode & " → ") & Coalesce(ThisItem.LocalCode, "—")',
-                             348, 0, 118, 52, 9, '=gPal.Encre', Wrap='=true')},
-        {f'{P}_lblLMotif': lbl(f'=Coalesce({motif}, "—")', 472, 0, 306, 52, 8, '=gPal.Encre2', Wrap='=true', VerticalAlign='=VerticalAlign.Middle',
+                             450, 0, 118, 52, 9, '=gPal.Encre', Wrap='=true')},
+        {f'{P}_lblLMotif': lbl(f'=Coalesce({motif}, "—")', 574, 0, 204, 52, 8, '=gPal.Encre2', Wrap='=true', VerticalAlign='=VerticalAlign.Middle',
                                PaddingTop='=2', PaddingBottom='=2', Tooltip=f'={motif}')},
         {f'{P}_lblLStat': lbl('=If(' + att + ', "en attente", Lower(ThisItem.PropStatus.Value))', 786, 16, 66, 20, 8,
                               f'=If({att}, RGBA(26, 18, 6, 1), gPal.Encre2)', '=FontWeight.Semibold', Align='=Align.Center', PaddingRight='=0', PaddingLeft='=0',
@@ -85,13 +87,13 @@ def props():
         {f'{P}_lblVolBu': txt('=Concat(Sort(Distinct(Filter(colEnvProp, PropStatus.Value = "En attente"), BUCode), Value) As b, b.Value & " : " & '
                               'CountRows(Filter(colEnvProp, PropStatus.Value = "En attente" && BUCode = b.Value)), Char(10))',
                               x + 16, y + 264, w - 32, 110, 10, '=gPal.Encre', VerticalAlign='=VerticalAlign.Top', Visible=V)},
-        {f'{P}_lblVolNote': txt('="Les décisions (accepter, refuser) se prennent dans Melina. Le nom du décideur n\'est pas affiché."',
+        {f'{P}_lblVolNote': txt('="Les décisions (accepter, refuser) se prennent dans Melina, pas dans MIHA, qui n\'indique pas qui décide."',
                                 x + 16, y + 380, w - 32, 36, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', Visible=V)},
     ]
-    volet += F.lien(P, 'Melina', x + 10, y + h - 80, w - 20, '="Décider dans Melina"', f'=Launch("{MELINA}", {{}}, LaunchTarget.New)',
-                    '="Ouvrir l\'application Melina dans un nouvel onglet pour décider"', V, icone=True)
-    volet += F.lien(P, 'Tdb', x + 10, y + h - 44, w - 20, '="Retour au tableau de bord"', '=Navigate(Scr_EnvTdb, ScreenTransition.None)',
-                    '="Retour au tableau de bord environnement"', V)
+    volet += F.lien(P, 'Melina', x + 10, y + h - 80, w - 20, '="Ouvrir Melina"', f'=Launch("{MELINA}", {{}}, LaunchTarget.New)',
+                    '="Ouvrir l\'accueil de Melina dans un nouvel onglet"', V)
+    volet += F.lien(P, 'Tdb', x + 10, y + h - 44, w - 20, '="Retour à l\'écran précédent"', '=Back(ScreenTransition.None)',
+                    '="Retour à l\'écran d\'où cet écran a été ouvert"', V)
     pied = [{f'{P}_lblPied': txt('="Source : Melina-Propositions (données de test). Colonnes non affichées : nom et courriel du décideur, commentaire libre. '
                                  'MIHA n\'écrit rien dans Melina."', 72, 690, 1278, 20, 9, '=gPal.Encre2', Visible=V)}]
     fil = F.FIL0 + [('"Propositions du terrain"', None)]

@@ -145,10 +145,9 @@ def tete():
         {f'{P}_lblTitre': lbl('="Environnement · tableau de bord du groupe"', 72, 92, 760, 34, 18, '=gPal.Encre', '=FontWeight.Semibold',
                               Role='=TextRole.Heading1', Wrap='=false')},
         {f'{P}_lblSous': txt('="Regard en lecture seule sur les circuits de déchets de Melina."', 72, 124, 760, 20, 10, '=gPal.Encre2')},
-        {f'{P}_imgMelina': img(ico('lien', f'{HX}AccentTexte', 16), 1192, 102, 16, 16, Visible=f'={PRET}')},
-        {f'{P}_lblMelina': txt('="Ouvrir Melina"', 1214, 96, 150, 28, 11, '=gPal.AccentTexte', Underline='=true', Visible=f'={PRET}')},
-        {f'{P}_btnMelina': bouton(1186, 96, 180, 28, f'=Launch("{MELINA}", {{}}, LaunchTarget.New)', '="Ouvrir l\'application Melina dans un nouvel onglet"',
-                                  Visible=f'={PRET}')},
+        {f'{P}_lblMelina': lbl('="Ouvrir Melina"', 1214, 96, 136, 28, 11, '=gPal.AccentTexte', Underline='=true', TabIndex='=0',
+                               OnSelect=f'=Launch("{MELINA}", {{}}, LaunchTarget.New)', HoverFill='=gPal.Survol', PressedFill='=gPal.Actif',
+                               Tooltip='="Ouvrir l\'accueil de Melina dans un nouvel onglet"', AccessibleLabel='="Ouvrir l\'accueil de Melina dans un nouvel onglet"', Visible=f'={PRET}')},
     ]
 
 
@@ -156,7 +155,7 @@ def tuiles():
     t = [('Sites', 'site', '1, 24', 'gEnv.SitesDep & " site" & If(gEnv.SitesDep > 1, "s", "") & " sur " & gEnv.NbSites',
           '"renseigné" & If(gEnv.SitesDep > 1, "s", "") & " dans Melina"',
           'gEnv.SitesDepNoms & " ; les " & (gEnv.NbSites - gEnv.SitesDep) & " autres : non déployés"', 'gEnv.SitesDep', 'gEnv.NbSites'),
-         ('BU', 'bu', '', 'gEnv.BuAvec & " BU sur " & gEnv.BuDep', '"avec au moins un flux"',
+         ('BU', 'bu', '', 'gEnv.BuAvec & " BU sur " & gEnv.BuDep', '"étages (BU) avec au moins un flux"',
           '(gEnv.BuDep - gEnv.BuAvec) & " BU des sites renseignés sans flux" & If(gEnv.HorsSans > 0, " (dont " & gEnv.HorsSans & " hors coupe)", "")', 'gEnv.BuAvec', 'gEnv.BuDep'),
          ('Aff', 'flux', '', 'gEnv.NbAff & " affectations"', 'gEnv.NbTypes & " types sur " & gEnv.NbTypesTot & " · catalogue  ›"',
           'gEnv.NbPoints & " points de dépôt ; " & If(IsBlank(gEnv.TypesAbsents), "tous les types sont utilisés", "absent : " & gEnv.TypesAbsents)', None, None),
@@ -179,7 +178,8 @@ def tuiles():
                                           OnSelect='=Set(gEnvTypFiltre, "tous"); Navigate(Scr_EnvTypes, ScreenTransition.None)', TabIndex='=0',
                                           AccessibleLabel='="Catalogue des types de déchets : " & gEnv.NbTypes & " types utilisés sur " & gEnv.NbTypesTot',
                                           HoverFill='=gPal.Survol', PressedFill='=gPal.Actif', **vis)
-        if k == 'Prop':   # la tuile des propositions ouvre l'écran « Propositions du terrain »
+        if k == 'Prop':   # la tuile des propositions ouvre l'écran « Propositions du terrain » ; son titre a l'aspect d'un lien (TR6-A, A8)
+            ch[-2][f'{P}_lblTPropT'] = txt(f'={titre} & "  ›"', x + 70, 192, 230, 20, 10, '=gPal.AccentTexte', Wrap='=false', Underline='=true', **vis)
             ch.append({f'{P}_btnTProp': bouton(x, 152, 310, 104, '=Set(gEnvPropFiltre, "En attente"); Navigate(Scr_EnvProps, ScreenTransition.None)',
                                                '="Propositions du terrain : " & gEnv.NbAtt & " en attente, ouvrir la liste"', **vis)})
     return ch
@@ -251,8 +251,8 @@ def surveiller():
     L = [('B2', 'b2', f'{HX}Chaud', 'gEnv.NbBuB2 & " BU"', 'b2', '"avec un flux B2 (infectieux, cytotoxiques)"',
           'If(IsBlank(gEnv.BuB2), "aucune", gEnv.BuB2) & " · classe B2 : AGW 30/06/1994, art. 1, 6°"'),
          ('Circ', 'circuit', f'{HX}Chaud', 'gEnv.AffB2Autre & " affectations"', 'verif', '"B2 rattachées à un circuit d\'un autre type"',
-          '"À vérifier dans Melina · un contrôle de circuit ne vaut que pour son type"'),
-         ('Pts', 'point', f'{HX}Chaud', 'gEnv.PtsMixtes & " points"', 'verif', '"reçoivent du B2 et d\'autres flux"',
+          '"À vérifier dans Melina, puis sur place si réel · un contrôle ne vaut que pour son type"'),
+         ('Pts', 'point', f'{HX}Encre2', 'gEnv.PtsMixtes & " points"', 'info', '"reçoivent du B2 et d\'autres flux"',
           '"Information · contenants séparés à vérifier sur place"'),
          ('Qual', 'qualite', f'{HX}Chaud', 'gEnv.AffAutreType & " sur " & gEnv.NbAff', 'verif', '"affectations sur un circuit d\'un autre type"',
           '"Qualité des données · type du circuit lu dans Melina-Routing"'),
@@ -264,6 +264,7 @@ def surveiller():
         yy = y + 46 + i * 66
         sty = {'b2': dict(Fill='=gPal.Chaud', Color='=gPal.SurAccent', BorderThickness='=0', FontWeight='=FontWeight.Semibold'),
                'verif': dict(Fill='=gPal.Transparent', Color='=gPal.Encre', BorderColor='=gPal.Chaud', BorderThickness='=1'),
+               'info': dict(Fill='=gPal.Transparent', Color='=gPal.Encre', BorderColor='=gPal.TraitFort', BorderThickness='=1'),
                'gris': dict(Fill='=gPal.Transparent', Color='=gPal.Encre2', BorderColor='=gPal.TraitFort', BorderThickness='=1',
                             BorderStyle='=BorderStyle.Dashed')}[st]
         ch += [{f'{P}_rectS{k}': rect(x + 16, yy - 6, w - 32, 1, '=gPal.Trait', **vis)},
@@ -315,7 +316,8 @@ def circuits():
 def pied():
     return [{f'{P}_lblPied': txt('="Sources : Melina-Flow, Melina-Type, Melina-Routing, Melina-Propositions, Helora - Business Units. '
                                  'MIHA n\'écrit rien dans Melina. Aucun nom de personne n\'est affiché. Classe réglementaire lue dans Melina-Type ; '
-                                 'B2 : AGW du 30/06/1994, art. 1, 6°. Un type sans classe est affiché « n.c. »."', 72, 690, 1278, 36, 9, '=gPal.Encre2',
+                                 'B2 : AGW du 30/06/1994, art. 1, 6°. Un type sans classe est affiché « n.c. » (non classé). Une BU = un étage ; une affectation = une ligne de '
+                                 'Melina-Flow (BU, type de déchet, point de dépôt, circuit)."', 72, 690, 1278, 36, 9, '=gPal.Encre2',
                                  VerticalAlign='=VerticalAlign.Top', Visible=f'={PRET}')}]
 
 
