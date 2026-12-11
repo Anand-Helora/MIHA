@@ -408,7 +408,7 @@ Citation : « ok on fait ca. je publierai demain matin. » (plan proposé à 22 
 - [ ] N1. Écran Circuits logistiques : table ronde (2 tours), puis construction, collage, enregistrement.
 - [ ] N2. Écran Catalogue des types de déchets (classe ou « n.c. », nombre de BU, de points, de circuits ; code LER plus tard).
 - [ ] N3. Écran Historique des opérations Melina (Melina-History, aucun nom de personne).
-- [ ] N4. Qualité : contrôle « point de dépôt sur un local Existe = Non » ; galerie des contrôles en défilement.
+- [x] N4. Qualité : contrôle « point de dépôt sur un local Existe = Non » ; galerie des contrôles en défilement. (23 h 25)
 - [ ] N5. Tests d'utilisation par 4 personas (responsable environnement, chef de service hospitalier, responsable de site,
       BIM support) : tout le module, dans tous les sens ; noter ce qui les dérange.
 - [ ] N6. Deux tables rondes sur leurs remarques ; appliquer ; vérificateur et aperçu de chaque écran.
@@ -423,3 +423,8 @@ Citation : « ok on fait ca. je publierai demain matin. » (plan proposé à 22 
 
 ## Journal de la nuit du 11 au 12
 - 22 h 52 : plan accepté. Dernière version de Scr_EnvEtage enregistrée (19 h 55), non publiée : partira avec la publication d'Anand.
+- 22 h 52 : Anand a lancé une publication depuis Studio (notification « Start publishing 22:52:34 »).
+- 23 h 25 : N4 fait. Contrôle « Local « Existe = Non » » (lecture HEL-ISE par ID, une fois par point de dépôt) : 2 écarts
+  (CHJ/A/N04/057, DEEE et papier). 8 contrôles tenus sans défilement (lignes de 59 px, descriptions raccourcies).
+  Vérificateur 0/0/0/9/0. **Enregistré 23 h 22.**
+- 23 h 25 : N1 : tour 1 de TR4 rendu (logistique, données, écrans) ; synthèse en cours.

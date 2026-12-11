@@ -7,7 +7,8 @@ Contrôles (rien d'inventé, tout vient des colonnes lues) :
   - sanspoint: affectation sans point de dépôt ;
   - bu       : affectation dont la BU d'origine n'est pas retrouvée dans « Helora - Business Units » ;
   - classe   : type actif de Melina-Type sans « Classe réglementaire » (non classé) ;
-  - etage    : BU d'un site renseigné dont l'étage n'est pas un code de niveau (hors coupe).
+  - etage    : BU d'un site renseigné dont l'étage n'est pas un code de niveau (hors coupe) ;
+  - existenon: affectation dont le point de dépôt est un local HEL-ISE marqué « Existe = Non » (lu par ID, 1 appel par point).
 Entrée : gEnvQual (clé du contrôle affiché) ; vide = premier contrôle avec au moins un écart.
 Usage : importé par rounds/T25/CODE/t25_assemble.py."""
 import os
@@ -31,11 +32,14 @@ def ligne(regle, src, note):
             f'Point: Coalesce(f.Point, "—"), Note: {note}}})')
 
 
+PTNON = ('IfError(ClearCollect(colEnvPtNon, Filter(ForAll(Distinct(Filter(colEnvFlux, !IsBlank(PointId)), PointId) As p, '
+         '{Id: p.Value, Ex: LookUp(\'HEL-ISE\', ID = p.Value).\'Existe?\'}), Ex = "Non")), Clear(colEnvPtNon))')
 LIGNES = ('ClearCollect(colEnvQualL, '
           + ligne('autre', f'Filter(colEnvFlux, {AUTRE})', '"type du circuit : " & f.CircuitType') + ', '
           + ligne('sanscirc', 'Filter(colEnvFlux, IsBlank(CircuitCode))', '"aucun circuit logistique"') + ', '
           + ligne('sanspoint', 'Filter(colEnvFlux, IsBlank(PointId))', '"aucun point de dépôt"') + ', '
           + ligne('bu', 'Filter(colEnvFlux, !(BuId in colEnvBU.Id))', '"BU absente de Helora - Business Units"') + ', '
+          + ligne('existenon', 'Filter(colEnvFlux, PointId in colEnvPtNon.Id)', '"local « Existe = Non » dans HEL-ISE"') + ', '
           + ligne('inactif', 'Filter(colEnvFlux As x, !Coalesce(LookUp(colEnvType As t, t.ID = x.TypeId).Actif, true))', '"type désactivé dans Melina-Type"') + ', '
           'ForAll(Filter(colEnvType, Actif && IsBlank(\'Classe réglementaire\'.Value)) As t, {Regle: "classe", BuId: 0, BU: "—", TypeId: t.ID, Type: t.Title, '
           'Classe: "", Point: "—", Note: "classe vide · " & CountRows(Filter(colEnvFlux, TypeId = t.ID)) & " affect."}), '
@@ -43,11 +47,12 @@ LIGNES = ('ClearCollect(colEnvQualL, '
           '{Regle: "etage", BuId: b.Id, BU: b.Title, TypeId: 0, Type: "—", Classe: "", Point: "—", '
           'Note: "étage « " & Coalesce(b.Etage, "vide") & " » : hors coupe"}))')
 REGLES = [
-    ('autre', 'Circuit d\'un autre type', 'L\'affectation pointe vers un circuit d\'un autre type (Melina-Routing) : le contrôle du circuit ne vaut pas pour elle.'),
+    ('autre', 'Circuit d\'un autre type', 'Le circuit de l\'affectation est d\'un autre type (Melina-Routing) : son contrôle ne vaut pas pour elle.'),
     ('sanscirc', 'Sans circuit', 'Affectation active sans circuit logistique dans Melina-Flow.'),
     ('sanspoint', 'Sans point de dépôt', 'Affectation active sans point de dépôt dans Melina-Flow.'),
     ('bu', 'BU non retrouvée', 'La BU d\'origine de l\'affectation n\'existe pas dans la liste « Helora - Business Units ».'),
-    ('classe', 'Type non classé', 'Type actif de Melina-Type sans « Classe réglementaire » : MIHA l\'affiche « n.c. », jamais avec une classe par défaut.'),
+    ('existenon', 'Local « Existe = Non »', 'Point de dépôt dont la fiche HEL-ISE porte « Existe = Non » : à vérifier dans HEL-ISE ou Melina.'),
+    ('classe', 'Type non classé', 'Type actif sans « Classe réglementaire » dans Melina-Type : affiché « n.c. », sans classe par défaut.'),
     ('inactif', 'Type désactivé', 'Affectation active sur un type de déchet désactivé dans Melina-Type.'),
     ('etage', 'BU hors coupe', 'BU d\'un site renseigné dont l\'étage n\'est pas un code de niveau (S-1, N00, N01b…) : hors coupe.'),
 ]
@@ -55,7 +60,7 @@ REG = 'Table(' + ', '.join(
     '{Cle: "%s", Ordre: %d, Titre: "%s", Det: "%s"}' % (k, i, t.replace('"', '""'), d.replace('"', '""')) for i, (k, t, d) in enumerate(REGLES)) + ')'
 COMPTE = f'ClearCollect(colEnvQualR, ForAll({REG} As r, {{Cle: r.Cle, Ordre: r.Ordre, Titre: r.Titre, Det: r.Det, N: CountRows(Filter(colEnvQualL, Regle = r.Cle))}}))'
 CHOIX = 'If(IsBlank(gEnvQual), Set(gEnvQual, Coalesce(First(SortByColumns(Filter(colEnvQualR, N > 0), "Ordre")).Cle, "autre")))'
-PREP = f'If(gEnvEtat <> "pret", {LIRE}); {LIGNES}; {COMPTE}; {CHOIX}'
+PREP = f'If(gEnvEtat <> "pret", {LIRE}); {PTNON}; {LIGNES}; {COMPTE}; {CHOIX}'
 R = 'LookUp(colEnvQualR, Cle = gEnvQual)'
 L = 'SortByColumns(Filter(colEnvQualL, Regle = gEnvQual), "BU", SortOrder.Ascending, "Type", SortOrder.Ascending)'
 
@@ -72,19 +77,19 @@ def qualite():
     x, y, w, h = 72, 152, 440, 526
     sel = 'ThisItem.Cle = gEnvQual'
     tpl = [
-        {f'{P}_rectRegSel': rect(0, 0, 408, 64, f'=If({sel}, gPal.Selection, gPal.Transparent)', BorderColor=f'=If({sel}, gPal.AccentTexte, gPal.Trait)',
+        {f'{P}_rectRegSel': rect(0, 0, 408, 56, f'=If({sel}, gPal.Selection, gPal.Transparent)', BorderColor=f'=If({sel}, gPal.AccentTexte, gPal.Trait)',
                                  BorderThickness=f'=If({sel}, 2, 0)')},
-        {f'{P}_lblRegN': lbl('=Text(ThisItem.N)', 10, 10, 50, 24, 11, '=If(ThisItem.N > 0, gPal.Encre, gPal.Encre2)', '=FontWeight.Semibold',
+        {f'{P}_lblRegN': lbl('=Text(ThisItem.N)', 10, 8, 50, 24, 11, '=If(ThisItem.N > 0, gPal.Encre, gPal.Encre2)', '=FontWeight.Semibold',
                              Align='=Align.Center', PaddingRight='=0', BorderColor='=If(ThisItem.N > 0, gPal.Chaud, gPal.TraitFort)', BorderThickness='=1',
                              DisplayMode='=DisplayMode.Disabled', DisabledColor='=Self.Color', DisabledBorderColor='=Self.BorderColor', DisabledFill='=gPal.Transparent')},
-        {f'{P}_lblRegT': lbl('=ThisItem.Titre', 72, 4, 320, 22, 10, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false')},
-        {f'{P}_lblRegD': lbl('=ThisItem.Det', 72, 25, 330, 40, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', PaddingTop='=0')},
-        {f'{P}_btnReg': bouton(0, 0, 408, 64, '=Set(gEnvQual, ThisItem.Cle)',
+        {f'{P}_lblRegT': lbl('=ThisItem.Titre', 72, 2, 320, 22, 10, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false')},
+        {f'{P}_lblRegD': lbl('=ThisItem.Det', 72, 23, 330, 34, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', PaddingTop='=0')},
+        {f'{P}_btnReg': bouton(0, 0, 408, 56, '=Set(gEnvQual, ThisItem.Cle)',
                                '=ThisItem.Titre & " : " & ThisItem.N & If(ThisItem.N > 1, " écarts", " écart")',
                                BorderThickness='=0')},
     ]
     regles = F.section(P, 'Reg', x, y, w, h, '="Contrôles · " & CountRows(Filter(colEnvQualR, N > 0)) & " sur " & CountRows(colEnvQualR) & " avec des écarts"', V) + [
-        B23.gal(f'{P}_galReg', '=SortByColumns(colEnvQualR, "Ordre")', x + 16, y + 42, w - 32, 7 * 67, 67, tpl, ShowScrollbar='=false',
+        B23.gal(f'{P}_galReg', '=SortByColumns(colEnvQualR, "Ordre")', x + 16, y + 42, w - 32, 8 * 59, 59, tpl, ShowScrollbar='=false',
                 AccessibleLabel='="Contrôles de qualité des données"', Visible=V),
     ]
     # écarts du contrôle choisi
@@ -116,7 +121,7 @@ def qualite():
                      '="Ouvrir l\'application Melina dans un nouvel onglet pour corriger"', V, icone=True)
     ecarts += F.lien(P, 'Tdb', x + w - 270, y + h - 46, 260, '="Retour au tableau de bord"', '=Navigate(Scr_EnvTdb, ScreenTransition.None)',
                      '="Retour au tableau de bord environnement"', V)
-    pied = [{f'{P}_lblPied': txt('="Sources : Melina-Flow, Melina-Type (classe), Melina-Routing (type du circuit), Helora - Business Units (étages). '
+    pied = [{f'{P}_lblPied': txt('="Sources : Melina-Flow, Melina-Type (classe), Melina-Routing (type du circuit), Helora - Business Units (étages), HEL-ISE (« Existe ? » des points). '
                                  'MIHA n\'écrit rien dans Melina. Aucun nom de personne n\'est affiché."', 72, 690, 1278, 20, 9, '=gPal.Encre2', Visible=V)}]
     fil = F.FIL0 + [('"Qualité des données"', None)]
     return F.ecran('Scr_EnvQualite', P, tete + regles + ecarts + pied, fil, PREP)
