@@ -245,3 +245,30 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
   lignes affichées, aucun bandeau d'erreur.
 - Reste : « trop de contrôles » (refonte en composants = chantier séparé, à décider) ; SP-1 B (Blank() sur Oui/Non, attend une
   fiche test) ; **publication : décision d'Anand**.
+
+## 11/12/2026 10 h 40 - 11 h 58 — « répare les erreurs de performances » (Anand), T26
+- Relevé Studio au départ : 15 avertissements (9 « trop de contrôles », 6 « modifier une source dans ForAll »).
+- Règle de Studio pour « trop de contrôles », mesurée sur une copie de Scr_Historique puis vérifiée sur les 9 écrans (chiffre exact
+  partout) : 1 par contrôle, 6 par galerie, 5 par contrôle placé dans une galerie (25 dans une galerie imbriquée) ; seuil 300 ;
+  un composant compte 1 quel que soit son contenu (essai). Complexités : LocauxTB 842, Projets 763, ProjPlanning 480, ProjParam 447,
+  Coupe 445, ProjFile 405, Etage 395, Historique 358, ProjAtlas 344. Objets d'essai (Scr_Historique_1, Component1) supprimés.
+- Question posée (allègement réel et découpage, composants, allègements seuls, ou laisser) : Anand a choisi « Laisser ces
+  9 avertissements » ; seules les 6 boucles d'écriture sont corrigées.
+- Écritures groupées (générateurs : tools/miha_t12.py, rounds/T13/A/a_t13.py, rounds/T21/A et F/t21_a.py ; essai rounds/T26/essai_t26.py
+  ajouté à t25_assemble) :
+  - journal des locaux (loc_lblRejouer, inf_lblRejouer, uti_btnGo, rel_btnEcrire) : lignes déjà présentes relues et écartées, un
+    Patch groupé, relecture des lots ; seules les lignes retrouvées sortent de colJournalAttente (plus de doublon au « Réessayer ») ;
+  - uti_btnGo : HEL-ISE en un Patch groupé puis relecture de l'étage ; index par mouvements additionnés (retraits, mises à jour,
+    créations groupés) ; détails Heloise en un Collect ; compte rendu par local inchangé (« non vérifié : relecture impossible » si
+    la relecture échoue) ;
+  - rel_btnEcrire (influences) : un Patch groupé pour les nouvelles, un pour celles qui changent, relecture ; compte rendu gResI ;
+  - pmj_btnEnregistrer / pmj_btnRejouer : un Patch groupé, relecture du lot (« Mise à jour ») ; Rejouer n'écrit que les lignes absentes.
+- Essais : chaîne complète et 7 essais OK (essai_a simule le journal des projets avec une ligne refusée puis réécrite ; essai_t26 :
+  journal, changement d'utilisation, influences, pannes, et plus aucun ForAll qui écrit). Essai Studio (écran temporaire, aucune
+  écriture) : ces formes ne donnent ni erreur ni avertissement. Essai SharePoint (journal SharePoint, 11 h 42) : modification et
+  suppression groupées sur 2 lignes d'essai, liste revenue à l'état d'avant.
+- Deux retouches après collage : Studio refuse les noms affichés (« Mise à jour », « Champ modifié ») sur des lignes passées par
+  Ungroup, puis signale « First » dans un filtre : pmj_btnRejouer lit le lot une fois (lotA) ; colResI (jamais mise à jour) devient gResI.
+- Collé dans Studio (6 formules OnSelect, par la barre de formule) et enregistré. Vérificateur final (11 h 55) : formules 0,
+  runtime 0, accessibilité 0, sources 0, performances 9 (les 9 « trop de contrôles » laissés par décision d'Anand).
+- Non essayé en réel : uti_btnGo et rel_btnEcrire écrivent dans HEL-ISE ; ils n'ont été exécutés qu'en simulation. **Non publié.**

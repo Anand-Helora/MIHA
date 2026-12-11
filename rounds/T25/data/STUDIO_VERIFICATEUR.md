@@ -85,3 +85,13 @@ App.OnError n'est PAS dans le dépôt : posé à la main dans Studio (à relever
 - Les 6 « collection jamais mise à jour » et les 2 ForAll sur collection (bordereau, valeurs normales) ont disparu.
 - Méthode retenue pour les petits écarts : Rechercher › Remplacer (cocher seulement les lignes voulues ; l'état des cases
   est parfois inversé après un clic, toujours relire avant « Remplacer ») plutôt qu'un recollage d'écran (5 à 20 min).
+
+## Relevé du 11/12/2026 ~11 h 55 (T26, écritures groupées collées)
+- Formules 0, Runtime 0, Accessibilité 0, Source de données 0.
+- Performances 9 : trop de contrôles sur un écran (laissés par décision d'Anand le 11/12). Plus aucun « modifier une collection ou
+  une source dans ForAll ».
+- Règle « trop de contrôles » (mesurée le 11/12, exacte sur les 9 écrans) : complexité = somme des poids, 1 par contrôle, 6 par
+  galerie, multipliés par 5 à chaque niveau de galerie englobante ; seuil 300 (signalé au-delà) ; une instance de composant compte 1.
+- Leçons : après Ungroup, Studio n'accepte plus les noms affichés d'une liste (« Mise à jour », « Champ modifié ») ; First(table locale)
+  dans le prédicat d'un Filter sur une liste donne un avertissement de délégation (valeur à lire d'abord dans un With) ; une collection
+  seulement remplie par ClearCollect est signalée « jamais mise à jour » (variable de table à la place).
