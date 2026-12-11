@@ -631,7 +631,7 @@ Screens:
             X: =452
             Y: =368
             Width: =368
-            Height: =258
+            Height: =222
             TemplateSize: =40
             TemplatePadding: =0
             ShowScrollbar: =true
@@ -726,6 +726,47 @@ Screens:
                   PaddingLeft: =0
                   Wrap: =false
                   Tooltip: =ThisItem.Info
+      - evl_lblHist:
+          Control: Label@2.5.1
+          Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="Historique Melina de ce circuit  ›"
+            X: =452
+            Y: =596
+            Width: =350
+            Height: =28
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            TabIndex: =0
+            Underline: =true
+            Visible: |-
+              =gEnvEtat = "pret" && !IsBlank(LookUp(colEnvCirc, Id = gEnvCirc).Id)
+      - evl_btnHist:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =446
+            Y: =596
+            Width: =380
+            Height: =28
+            Fill: =gPal.Transparent
+            HoverFill: =gPal.Survol
+            PressedFill: =gPal.Actif
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gEnvHistCode, LookUp(colEnvCirc, Id = gEnvCirc).Code); Set(gEnvHistCat, "tous"); Set(gEnvHist, Blank()); Navigate(Scr_EnvHisto, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="Historique Melina du circuit " & LookUp(colEnvCirc, Id = gEnvCirc).Code
+            TabIndex: =0
+            Visible: |-
+              =gEnvEtat = "pret" && !IsBlank(LookUp(colEnvCirc, Id = gEnvCirc).Id)
       - evl_lblMelina:
           Control: Label@2.5.1
           Properties:

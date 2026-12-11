@@ -4,6 +4,7 @@ les affectations actives de Melina-Flow. Spécification : rounds/ENV/TR4/SYNTHES
 L'état du contrôle du trajet est celui de Melina, écrit en toutes lettres ; les écarts sont des constats de MIHA, à vérifier dans Melina.
 Jamais lues ni affichées : InterSiteApprovedBy, Team, Constraints, OpsNotes, Frequency, CollectionDays, Schedule, ContainerType.
 Aucun nom de personne n'est affiché. Rien n'est écrit.
+Sortie : lien « Historique Melina de ce circuit » (Scr_EnvHisto, gEnvHistCode).
 Entrées : gEnvCircFiltre (actifs, ecart, brouillon, archive, tous ; vide = défaut) ; gEnvCirc (ID de la ligne Melina-Routing choisie).
 Usage : importé par rounds/T25/CODE/t25_assemble.py."""
 import os
@@ -179,8 +180,11 @@ def circuits():
         {f'{P}_lblTrajT': txt(f'="Trajet dans l\'ordre de passage · " & If({CI}.NbEt = 0, "trajet direct, aucune étape", {CI}.NbEt & '
                               f'If({CI}.NbEt > 1, " étapes", " étape"))', x + 16, y + 160, w - 32, 20, 10, '=gPal.Encre', '=FontWeight.Semibold',
                               Wrap='=false', Visible=W)},
-        B23.gal(f'{P}_galTrajet', f'={TRAJET}', x + 16, y + 184, w - 32, 258, 40, ttpl, AccessibleLabel=f'="Trajet du circuit " & {CI}.Code', Visible=W),
+        B23.gal(f'{P}_galTrajet', f'={TRAJET}', x + 16, y + 184, w - 32, 222, 40, ttpl, AccessibleLabel=f'="Trajet du circuit " & {CI}.Code', Visible=W),
     ]
+    circ += F.lien(P, 'Hist', x + 10, y + 412, w - 20, '="Historique Melina de ce circuit  ›"',
+                   f'=Set(gEnvHistCode, {CI}.Code); Set(gEnvHistCat, "tous"); Set(gEnvHist, Blank()); Navigate(Scr_EnvHisto, ScreenTransition.None)',
+                   f'="Historique Melina du circuit " & {CI}.Code', W)
     circ += F.lien(P, 'Melina', x + 10, y + h - 46, 160, '="Ouvrir Melina"', f'=Launch("{MELINA}", {{}}, LaunchTarget.New)',
                    '="Ouvrir l\'application Melina dans un nouvel onglet"', V)
     circ += F.lien(P, 'Retour', x + 180, y + h - 46, 210, '="Retour à l\'écran précédent"', '=Back(ScreenTransition.None)',

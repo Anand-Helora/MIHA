@@ -406,8 +406,8 @@ Citation : « ok on fait ca. je publierai demain matin. » (plan proposé à 22 
 
 ## Étapes (module Environnement ; cocher en avançant ; noter l'heure)
 - [x] N1. Écran Circuits logistiques : table ronde (2 tours), puis construction, collage, enregistrement. (23 h 35)
-- [x] N2. Écran Catalogue des types de déchets (classe ou « n.c. », nombre de BU, de points, de circuits ; code LER plus tard).
-- [ ] N3. Écran Historique des opérations Melina (Melina-History, aucun nom de personne).
+- [x] N2. Écran Catalogue des types de déchets (classe ou « n.c. », nombre de BU, de points, de circuits ; code LER plus tard). (23 h 20)
+- [x] N3. Écran Historique des opérations Melina (Melina-History, aucun nom de personne). (23 h 48)
 - [x] N4. Qualité : contrôle « point de dépôt sur un local Existe = Non » ; galerie des contrôles en défilement. (23 h 04)
 - [ ] N5. Tests d'utilisation par 4 personas (responsable environnement, chef de service hospitalier, responsable de site,
       BIM support) : tout le module, dans tous les sens ; noter ce qui les dérange.
@@ -447,3 +447,13 @@ Citation : « ok on fait ca. je publierai demain matin. » (plan proposé à 22 
   à 360) et de l'écran Points (78) ; lien catalogue de la fiche du flux remet le filtre sur « tous » (correction notée à 23 h 20).
   Aperçu : tableau de bord → circuits → étage CHJ/A/N02 → retour → point CHJ/A/N00/029 → circuit → qualité (« Circuit d'un autre type »,
   12 écarts) : tout navigue. Vérificateur 0/0/0/9 et « Source de données (1) » (Melina-History, attendu). **Enregistré 23 h 31.**
+- 23 h 48 : N3 fait. Écran « Historique Melina » (Scr_EnvHisto, préfixe evh, 83 contrôles) : 19 événements de Melina-History,
+  du plus récent au plus ancien ; filtres Tous, Circuits, Affectations, Références, Opérations ; filtre « Circuit … » quand on vient
+  d'un circuit (retirable) ; détail : libellé, date, lien vers le circuit (révision), affectation nommée (clé BU:50|TYPE:1 lue comme
+  CHJ/B/N02 + PMC, lien vers la fiche BU), opération, motif, et les autres événements de la même opération dans l'ordre.
+  Projection explicite des colonnes à la lecture : ni ActorIdentifier, ni ActorDisplayName, ni BeforeSnapshot, ni AfterSnapshot,
+  ni SourceListGuid. Accès : lien « Historique Melina de ce circuit » dans l'écran Circuits (90 contrôles ; galerie du trajet
+  ramenée de 258 à 222 px). Collage de l'historique avant les circuits : 76 erreurs transitoires (gEnvHistCode pas encore typé),
+  disparues au collage des circuits. Vérificateur 0/0/0/9/0 (Melina-History désormais utilisée). **Enregistré 23 h 45.**
+  Aperçu : circuits → historique (19 sur 19 pour CIR-CHJ-PMC-001) → affectation modifiée (CHJ/B/N02 + PMC, 3 événements de
+  l'opération) → filtre Références (2) → filtre du circuit retiré.
