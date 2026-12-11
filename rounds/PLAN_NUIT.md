@@ -342,3 +342,6 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
   les écarts du contrôle choisi ; un clic ouvre la fiche de la BU (ou du flux pour « type non classé »). Lien « Corriger dans Melina ».
 - Tableau de bord : la ligne « Qualité des données » ouvre cet écran (lien « Voir le détail »).
 - Collé, vérificateur 0/0/0/9/0, enregistré, essayé en aperçu. Non publié.
+
+## 17 h 26 — Publication (demande d'Anand : « publie »)
+- Publié à 17 h 26 (11/12/2026) : clic site → coupe, page 4 Qualité des données. Vérificateur 0/0/0/9/0.
