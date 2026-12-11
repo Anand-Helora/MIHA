@@ -36,6 +36,7 @@ LIGNES = ('ClearCollect(colEnvQualL, '
           + ligne('sanscirc', 'Filter(colEnvFlux, IsBlank(CircuitCode))', '"aucun circuit logistique"') + ', '
           + ligne('sanspoint', 'Filter(colEnvFlux, IsBlank(PointId))', '"aucun point de dépôt"') + ', '
           + ligne('bu', 'Filter(colEnvFlux, !(BuId in colEnvBU.Id))', '"BU absente de Helora - Business Units"') + ', '
+          + ligne('inactif', 'Filter(colEnvFlux As x, !Coalesce(LookUp(colEnvType As t, t.ID = x.TypeId).Actif, true))', '"type désactivé dans Melina-Type"') + ', '
           'ForAll(Filter(colEnvType, Actif && IsBlank(\'Classe réglementaire\'.Value)) As t, {Regle: "classe", BuId: 0, BU: "—", TypeId: t.ID, Type: t.Title, '
           'Classe: "", Point: "—", Note: "classe vide · " & CountRows(Filter(colEnvFlux, TypeId = t.ID)) & " affect."}), '
           f'ForAll(Filter(colEnvBU, Site in {DEP} && !IsMatch(Etage, "{NIV}", MatchOptions.Complete)) As b, '
@@ -46,7 +47,8 @@ REGLES = [
     ('sanscirc', 'Sans circuit', 'Affectation active sans circuit logistique dans Melina-Flow.'),
     ('sanspoint', 'Sans point de dépôt', 'Affectation active sans point de dépôt dans Melina-Flow.'),
     ('bu', 'BU non retrouvée', 'La BU d\'origine de l\'affectation n\'existe pas dans la liste « Helora - Business Units ».'),
-    ('classe', 'Type non classé', 'Type actif de Melina-Type sans « Classe réglementaire ». Seuls DASRI et cytotoxiques sont classés (B2).'),
+    ('classe', 'Type non classé', 'Type actif de Melina-Type sans « Classe réglementaire » : MIHA l\'affiche « n.c. », jamais avec une classe par défaut.'),
+    ('inactif', 'Type désactivé', 'Affectation active sur un type de déchet désactivé dans Melina-Type.'),
     ('etage', 'BU hors coupe', 'BU d\'un site renseigné dont l\'étage n\'est pas un code de niveau (S-1, N00, N01b…) : hors coupe.'),
 ]
 REG = 'Table(' + ', '.join(
@@ -70,19 +72,19 @@ def qualite():
     x, y, w, h = 72, 152, 440, 526
     sel = 'ThisItem.Cle = gEnvQual'
     tpl = [
-        {f'{P}_rectRegSel': rect(0, 0, 408, 74, f'=If({sel}, gPal.Selection, gPal.Transparent)', BorderColor=f'=If({sel}, gPal.AccentTexte, gPal.Trait)',
+        {f'{P}_rectRegSel': rect(0, 0, 408, 64, f'=If({sel}, gPal.Selection, gPal.Transparent)', BorderColor=f'=If({sel}, gPal.AccentTexte, gPal.Trait)',
                                  BorderThickness=f'=If({sel}, 2, 0)')},
-        {f'{P}_lblRegN': lbl('=Text(ThisItem.N)', 10, 12, 50, 24, 11, '=If(ThisItem.N > 0, gPal.Encre, gPal.Encre2)', '=FontWeight.Semibold',
+        {f'{P}_lblRegN': lbl('=Text(ThisItem.N)', 10, 10, 50, 24, 11, '=If(ThisItem.N > 0, gPal.Encre, gPal.Encre2)', '=FontWeight.Semibold',
                              Align='=Align.Center', PaddingRight='=0', BorderColor='=If(ThisItem.N > 0, gPal.Chaud, gPal.TraitFort)', BorderThickness='=1',
                              DisplayMode='=DisplayMode.Disabled', DisabledColor='=Self.Color', DisabledBorderColor='=Self.BorderColor', DisabledFill='=gPal.Transparent')},
-        {f'{P}_lblRegT': lbl('=ThisItem.Titre', 72, 6, 320, 22, 10, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false')},
-        {f'{P}_lblRegD': lbl('=ThisItem.Det', 72, 28, 330, 46, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', PaddingTop='=0')},
-        {f'{P}_btnReg': bouton(0, 0, 408, 74, '=Set(gEnvQual, ThisItem.Cle)',
+        {f'{P}_lblRegT': lbl('=ThisItem.Titre', 72, 4, 320, 22, 10, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false')},
+        {f'{P}_lblRegD': lbl('=ThisItem.Det', 72, 25, 330, 40, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', PaddingTop='=0')},
+        {f'{P}_btnReg': bouton(0, 0, 408, 64, '=Set(gEnvQual, ThisItem.Cle)',
                                '=ThisItem.Titre & " : " & ThisItem.N & If(ThisItem.N > 1, " écarts", " écart")',
                                BorderThickness='=0')},
     ]
     regles = F.section(P, 'Reg', x, y, w, h, '="Contrôles · " & CountRows(Filter(colEnvQualR, N > 0)) & " sur " & CountRows(colEnvQualR) & " avec des écarts"', V) + [
-        B23.gal(f'{P}_galReg', '=SortByColumns(colEnvQualR, "Ordre")', x + 16, y + 42, w - 32, 6 * 78, 78, tpl, ShowScrollbar='=false',
+        B23.gal(f'{P}_galReg', '=SortByColumns(colEnvQualR, "Ordre")', x + 16, y + 42, w - 32, 7 * 67, 67, tpl, ShowScrollbar='=false',
                 AccessibleLabel='="Contrôles de qualité des données"', Visible=V),
     ]
     # écarts du contrôle choisi

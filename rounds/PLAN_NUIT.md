@@ -377,3 +377,10 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
   (Un clic a ouvert par erreur la fenêtre « Publier » : refermée sans publier.)
 - Tables rondes TR3 (rounds/ENV/TR3/) : TR-A type de BU, TR-B classes et types de déchets ; 2 tours chacune,
   synthèses TRA_SYNTHESE.md et TRB_SYNTHESE.md, 8 questions chacune pour Anand. Version audio publiée (artefact).
+
+## 19 h 10 — TR-B appliquée côté MIHA (sans décision d'Anand requise)
+- Textes en dur corrigés : pied du tableau de bord (classe lue dans Melina-Type, « n.c. » si vide), règle « Type non classé »
+  (sans « seuls DASRI et cytotoxiques »), note de la fiche flux selon la classe, infobulle « Hors AGW 1994 (autre régime, à vérifier) ».
+- Qualité des données : 7e contrôle « Type désactivé » (affectation active sur un type désactivé) ; lignes de 67 px.
+- Non fait, en attente d'Anand : point de dépôt mixte en information (Q2 TR-B), Code LER, filtre « sans flux classé B2 ».
+- Transfert vers Studio par différences de lignes (patch JS vérifié par SHA-256). Vérificateur 0/0/0/9/0. Enregistré. Non publié.

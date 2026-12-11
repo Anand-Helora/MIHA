@@ -294,8 +294,8 @@ def circuits():
 
 def pied():
     return [{f'{P}_lblPied': txt('="Sources : Melina-Flow, Melina-Type, Melina-Routing, Melina-Propositions, Helora - Business Units. '
-                                 'MIHA n\'écrit rien dans Melina. Aucun nom de personne n\'est affiché. Classe B2 : colonne « Classe réglementaire » de Melina-Type, '
-                                 'renseignée seulement pour les types que l\'AGW du 30/06/1994 range en B2 (DASRI, cytotoxiques)."', 72, 690, 1278, 36, 9, '=gPal.Encre2',
+                                 'MIHA n\'écrit rien dans Melina. Aucun nom de personne n\'est affiché. Classe réglementaire lue dans Melina-Type ; '
+                                 'B2 : AGW du 30/06/1994, art. 1, 6°. Un type sans classe est affiché « n.c. »."', 72, 690, 1278, 36, 9, '=gPal.Encre2',
                                  VerticalAlign='=VerticalAlign.Top', Visible=f'={PRET}')}]
 
 

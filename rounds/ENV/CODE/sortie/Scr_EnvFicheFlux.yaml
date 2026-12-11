@@ -415,7 +415,7 @@ Screens:
             DisabledFill: =Self.Fill
             FocusedBorderThickness: =2
             Text: |-
-              =If(LookUp(colEnvType, ID = gEnvType).'Classe réglementaire'.Value = "B2", "Rappel du texte, à vérifier hors MIHA : MIHA ne juge pas le respect de ces obligations.", "Type non classé B2 dans Melina-Type : aucune obligation de classe affichée.")
+              =If(LookUp(colEnvType, ID = gEnvType).'Classe réglementaire'.Value = "B2", "Rappel du texte, à vérifier hors MIHA : MIHA ne juge pas le respect de ces obligations.", If(IsBlank(LookUp(colEnvType, ID = gEnvType).'Classe réglementaire'.Value), "Type non classé dans Melina-Type : aucune obligation de classe affichée.", "Classe " & LookUp(colEnvType, ID = gEnvType).'Classe réglementaire'.Value & " : pas de rappel d'obligation affiché dans MIHA."))
             X: =88
             Y: =514
             Width: =788

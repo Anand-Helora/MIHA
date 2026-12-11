@@ -157,7 +157,7 @@ def volet():
                                  '=If(ThisItem.Classe = "B2", gPal.SurAccent, gPal.Encre2)', '=FontWeight.Semibold', Align='=Align.Center',
                                  Fill='=If(ThisItem.Classe = "B2", gPal.Chaud, gPal.Transparent)', BorderColor='=gPal.TraitFort',
                                  BorderThickness='=If(ThisItem.Classe = "B2", 0, 1)',
-                                 Tooltip='=If(ThisItem.Classe = "B2", "Classe B2 (AGW 30/06/1994, art. 1, 6°)", IsBlank(ThisItem.Classe), "Non classé dans Melina-Type", "Classe " & ThisItem.Classe)')},
+                                 Tooltip='=If(ThisItem.Classe = "B2", "Classe B2 (AGW 30/06/1994, art. 1, 6°)", IsBlank(ThisItem.Classe), "Non classé dans Melina-Type", ThisItem.Classe = "Hors AGW 1994", "Hors AGW 1994 (autre régime, à vérifier)", "Classe " & ThisItem.Classe)')},
         {f'{P}_lblFxPoint': lbl('="point " & ThisItem.Point & If(!IsBlank(ThisItem.CircuitType) && ThisItem.CircuitType <> ThisItem.TypeNom, '
                                 '" · circuit " & ThisItem.CircuitType, "")', 0, 20, 244, 16, 8, '=gPal.Encre2', Wrap='=false')},
     ]

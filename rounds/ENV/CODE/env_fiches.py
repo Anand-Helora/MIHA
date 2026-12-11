@@ -206,7 +206,7 @@ def fiche_flux():
                               'traitement ; application à l\'hôpital à confirmer."', x + 16, y + 132, w - 32, 36, 9, '=gPal.Encre2',
                               VerticalAlign='=VerticalAlign.Top', Visible=f'{vis} && {b2}')},
         {f'{P}_lblOblNote': txt(f'=If({b2}, "Rappel du texte, à vérifier hors MIHA : MIHA ne juge pas le respect de ces obligations.", '
-                                f'"Type non classé B2 dans Melina-Type : aucune obligation de classe affichée.")', x + 16, y + h - 36, w - 32, 24, 9,
+                                f'If(IsBlank({TY}.\'Classe réglementaire\'.Value), "Type non classé dans Melina-Type : aucune obligation de classe affichée.", "Classe " & {TY}.\'Classe réglementaire\'.Value & " : pas de rappel d\'obligation affiché dans MIHA."))', x + 16, y + h - 36, w - 32, 24, 9,
                                 '=gPal.Encre2', Visible=vis)},
     ]
     x, y, w, h = 72, 562, 820, 116
