@@ -1463,7 +1463,10 @@ ENREGISTRER = R(
     'n\'a été écrit. La colonne « Valeur actuelle » montre maintenant la liste ; vérifiez vos saisies, puis enregistrez de nouveau."}); false, '
     'With({lignes: ForAll(ch As c, ‹instant›)}, Collect(colProjAttente, lignes); UpdateContext({locMajEtape: "projet"}); '
     'With({g: ‹patch›}, UpdateContext({locMajEtape: "journal"}); IfError(UpdateIf(colProj, ID = b.ID, ‹ligne_g›); true, ProjetsCharger(true); false)); '
-    'ForAll(lignes As c, IfError(Patch(‹LJ›, Defaults(‹LJ›), ‹lj›); RemoveIf(colProjAttente, Lot = c.Lot && Champ = c.Champ); true, false)); '
+    # T26 (11/12, « répare les erreurs de performances ») : un seul Patch groupé pour les lignes du journal, puis relecture des lignes
+    # de ce lot ; seules les lignes retrouvées sortent de colProjAttente (le retour d'un Patch groupé ne dit pas quelles lignes sont passées)
+    'IfError(Patch(‹LJ›, ForAll(lignes As c, Defaults(‹LJ›)), ForAll(lignes As c, ‹lj›)); true, false); '
+    'IfError(With({lus: Filter(‹LJ›, ‹j_maj› = lot)}, RemoveIf(colProjAttente, Lot = lot && !IsBlank(LookUp(lus As e, e.Projet.Id = ID && e.‹j_champ› = Champ))); true), false); '
     'IfError(ProjOuvrir(b.ID); true, false); '
     'If(IsEmpty(colProjAttente), ‹retour›, UpdateContext({locMajErr: true, locMajMsg: "Montants enregistrés dans la liste, mais " & CountRows(colProjAttente) & '
     '" ligne(s) de journal sur " & CountRows(lignes) & " n\'ont pas pu être écrites : le journal est incomplet. « Réessayer le journal » les écrit de nouveau."})); '
@@ -1479,11 +1482,15 @@ ENREGISTRER = R(
                          '& " (Mise à jour du " & Text(Now(), "dd/mm/yyyy à hh:mm") & ")."'))
 REJOUER = R(
     '=With({att: colProjAttente}, Set(gCharge, "Écriture du journal…"); '
-    'With({res: ForAll(att As c, {‹champs›, Ok: IfError(Patch(‹LJ›, Defaults(‹LJ›), ‹lj›); true, false)})}, '
-    'ClearCollect(colProjAttente, ForAll(Filter(res, !Ok) As c, {‹champs›}))); ForAll(Distinct(att, ID) As d, ProjOuvrir(d.Value)); '
+    'IfError(With({deja: ‹lus›}, With({neuves: Filter(att As c, IsBlank(LookUp(deja As e, ‹cle›)))}, '
+    'If(!IsEmpty(neuves), IfError(Patch(‹LJ›, ForAll(neuves As c, Defaults(‹LJ›)), ForAll(neuves As c, ‹lj›)); true, false)); '
+    'With({lus: ‹lus›}, RemoveIf(colProjAttente, !IsBlank(LookUp(lus As e, e.‹j_maj› = Lot && e.Projet.Id = ID && e.‹j_champ› = Champ)))); true)), false); '
+    # colProjAttente ne tient que les lignes d'une seule mise à jour (Enregistrer est refusé tant qu'elle n'est pas vide) : un seul projet
+    'If(!IsEmpty(att), ProjOuvrir(First(att).ID)); '
     'UpdateContext({locMajErr: !IsEmpty(colProjAttente), locMajMsg: If(IsEmpty(colProjAttente), "Journal complété : toutes les lignes de la mise à jour sont écrites.", '
     'CountRows(colProjAttente) & " ligne(s) de journal toujours non écrites. Réessayez, ou signalez-le à l\'administrateur de MIHA.")}); Set(gCharge, ""))',
-    champs=', '.join(f'{k}: c.{k}' for k in CHAMPS_INSTANT), lj=LIGNE_J)
+    lj=LIGNE_J, lus=R('Ungroup(Filter(ForAll(Distinct(att, Lot) As l, {T: Filter(‹LJ›, ‹j_maj› = l.Value)}), !IsEmpty(T)), T)'),
+    cle=R('e.‹j_maj› = c.Lot && e.Projet.Id = c.ID && e.‹j_champ› = c.Champ'))
 
 
 def _carte_projet():

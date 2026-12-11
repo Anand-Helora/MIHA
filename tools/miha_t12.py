@@ -1182,8 +1182,21 @@ def scr_local():
 
 
 IDX = "'MIHA - Index de recherche'"
-# T25 SP-2 : journal des locaux écrit ligne par ligne ; seules les lignes non écrites restent dans colJournalAttente
-JOURNAL_ECRIRE = "With({att: colJournalAttente}, With({res: ForAll(att As j, {Title: j.Title, LocalID: j.LocalID, Site: j.Site, Champ: j.Champ, Avant: j.Avant, Apres: j.Apres, Motif: j.Motif, Origine: j.Origine, Lot: j.Lot, Demande: j.Demande, Projet: j.Projet, Ok: IfError(Patch('MIHA - Journal des locaux', Defaults('MIHA - Journal des locaux'), {Title: j.Title, LocalID: j.LocalID, Site: j.Site, Champ: j.Champ, Avant: j.Avant, Apres: j.Apres, Motif: j.Motif, Origine: j.Origine, Lot: j.Lot, Demande: j.Demande, Projet: j.Projet}); true, false)})}, ClearCollect(colJournalAttente, ForAll(Filter(res, !Ok) As j, {Title: j.Title, LocalID: j.LocalID, Site: j.Site, Champ: j.Champ, Avant: j.Avant, Apres: j.Apres, Motif: j.Motif, Origine: j.Origine, Lot: j.Lot, Demande: j.Demande, Projet: j.Projet}))))"
+# T25 SP-2 : seules les lignes non écrites restent dans colJournalAttente.
+# T26 (11/12, « répare les erreurs de performances ») : plus d'écriture dans un ForAll. Les lignes déjà présentes au journal (même lot,
+# même local, même champ : écrites par un essai précédent dont le retour s'est perdu) sont d'abord relues et écartées, les autres sont
+# écrites d'un seul Patch groupé, puis les lots sont relus : seules les lignes retrouvées sortent de colJournalAttente (le retour d'un
+# Patch groupé est une erreur globale dès qu'une ligne est refusée, même quand les autres sont écrites : essai Studio du 10/12).
+# Lecture impossible : rien n'est écrit, colJournalAttente reste telle quelle.
+LJL = "'MIHA - Journal des locaux'"
+_J_REC = ('{Title: j.Title, LocalID: j.LocalID, Site: j.Site, Champ: j.Champ, Avant: j.Avant, Apres: j.Apres, Motif: j.Motif, Origine: j.Origine, '
+          'Lot: j.Lot, Demande: j.Demande, Projet: j.Projet}')
+_J_LUS = f'Ungroup(Filter(ForAll(Distinct(att, Lot) As l, {{T: Filter({LJL}, Lot = l.Value)}}), !IsEmpty(T)), T)'
+_J_CLE = 'e.Lot = j.Lot && e.Title = j.Title && e.Champ = j.Champ && e.LocalID = j.LocalID'
+JOURNAL_ECRIRE = (f'With({{att: colJournalAttente}}, If(!IsEmpty(att), IfError(With({{deja: {_J_LUS}}}, '
+                  f'With({{neuves: Filter(att As j, IsBlank(LookUp(deja As e, {_J_CLE})))}}, '
+                  f'If(!IsEmpty(neuves), IfError(Patch({LJL}, ForAll(neuves As j, Defaults({LJL})), ForAll(neuves As j, {_J_REC})); true, false)); '
+                  f'With({{lus: {_J_LUS}}}, ClearCollect(colJournalAttente, Filter(att As j, IsBlank(LookUp(lus As e, {_J_CLE}))))); true)), false)))')
 
 
 def idx_maj(code, av_nom, ap_nom, av_serv, ap_serv, surf, surf_av=None, lire=True):
@@ -1221,6 +1234,73 @@ def idx_maj(code, av_nom, ap_nom, av_serv, ap_serv, surf, surf_av=None, lire=Tru
             f'RemoveIf(colIdx, Site = First(Split({code}, "/")).Value); RemoveIf(colIdxLus, Value = First(Split({code}, "/")).Value || Value = "*"); true, false))')
 
 
+# T26 (11/12, « répare les erreurs de performances ») : changement d'utilisation sans écriture dans un ForAll. Ordre inchangé :
+# HEL-ISE, colLocaux, index de recherche, détails Heloise, journal, compte rendu par local (colRes).
+#  1. état de chaque local (relu et inchangé depuis l'ouverture ?), comme avant ;
+#  2. un Patch groupé sur HEL-ISE pour les locaux prêts, puis relecture de l'étage : un local est écrit si sa ligne relue porte le nom
+#     et le service demandés et un « Modifié » nouveau (le retour d'un Patch groupé ne dit pas quelles lignes sont passées) ; relecture
+#     impossible : on s'en tient au retour du Patch, et un local non retenu est dit « non vérifié » ;
+#  3. index : les mouvements (retrait de l'ancienne valeur, ajout de la nouvelle) sont additionnés par valeur, puis appliqués en trois
+#     écritures groupées (lignes à retirer, à mettre à jour, à créer) ; une valeur absente de l'index part de zéro (seuls les ajouts
+#     comptent), une ligne qui tombe à zéro est retirée ; mêmes règles qu'avant (NA et vide ignorés, nom ou service inchangé ignoré) ;
+#  4. détails Heloise : un Collect groupé ; en cas d'erreur, relecture des détails de la demande pour savoir lesquels sont passés ;
+#  5. journal : lignes construites pour les locaux écrits, écrites par JOURNAL_ECRIRE (groupé, relu).
+UTI_ETATS = ("With({ets: ForAll(colUtilApres As u, With({fr: LookUp(gIseUti, ID = u.ID)}, {ID: u.ID, Code: u.Code, NomAvant: u.NomAvant, "
+             "ServAvant: u.ServAvant, NomApres: u.NomApres, ServApres: u.ServApres, Lu: !IsBlank(fr), Mod: fr.'Modifié', "
+             "Pret: !IsBlank(fr) && fr.'Modifié' = LookUp(colLocaux, ID = u.ID).'Modifié'}))}, With({prets: Filter(ets, Pret)}, ")
+UTI_ISE = ("With({iseOk: If(IsEmpty(prets), true, IfError(Patch('HEL-ISE', ForAll(prets As u, LookUp(gIseUti, ID = u.ID)), "
+           "ForAll(prets As u, {'Nom local': u.NomApres, Service: u.ServApres})); true, false))}, "
+           "With({relOk: IfError(Set(gIseUti, Filter('HEL-ISE', StartsWith(Title, gEtageVu))); true, false)}, "
+           "With({ecrits: Filter(ForAll(prets As u, With({n: LookUp(gIseUti, ID = u.ID)}, {ID: u.ID, Code: u.Code, NomAvant: u.NomAvant, "
+           "ServAvant: u.ServAvant, NomApres: u.NomApres, ServApres: u.ServApres, "
+           "R: If(relOk, n, Patch(LookUp(colLocaux, ID = u.ID), {'Nom local': u.NomApres, Service: u.ServApres})), "
+           "Ok: If(relOk, !IsBlank(n) && n.'Modifié' <> u.Mod && Coalesce(n.'Nom local', \"\") = Coalesce(u.NomApres, \"\") && "
+           "Coalesce(n.Service, \"\") = Coalesce(u.ServApres, \"\"), iseOk)})), Ok)}, "
+           "RemoveIf(colLocaux, ID in ecrits.ID); Collect(colLocaux, ForAll(ecrits As e, e.R)); ")
+
+
+def _uti_mouvements():
+    def deux(nature, av, ap):
+        diff = f'Lower(Trim(e.{av})) <> Lower(Trim(e.{ap}))'
+        ok = lambda v: f'!IsBlank(Trim(e.{v})) && Upper(Trim(e.{v})) <> "NA"'  # noqa: E731
+        return (f'{{Nature: "{nature}", V: Trim(e.{av}), dN: -1, dM: -Coalesce(e.R.Surface, 0), Ok: {diff} && {ok(av)}}}, '
+                f'{{Nature: "{nature}", V: Trim(e.{ap}), dN: 1, dM: Coalesce(e.R.Surface, 0), Ok: {diff} && {ok(ap)}}}')
+    return ('Ungroup(Filter(ForAll(ixe As e, {L: Filter(Table(' + deux('Service', 'ServAvant', 'ServApres') + ', '
+            + deux('Nom', 'NomAvant', 'NomApres') + '), Ok)}), !IsEmpty(L)), L)')
+
+
+UTI_INDEX = (
+    'With({ixe: Filter(ecrits As e, gIdxLu && Left(e.Code, Len(e.Code) - Len(Last(Split(e.Code, "/")).Value) - 1) = gIdxCle)}, '
+    'With({ixOk: If(IsEmpty(ixe), true, With({f: gIdxCle, p: Split(gIdxCle, "/"), lotI: Coalesce(First(Filter(colIdxEt, Title = gIdxCle)).Lot, 1)}, '
+    'With({mv: ' + _uti_mouvements() + '}, '
+    'With({cles: ForAll(Distinct(mv, Nature & "|" & Lower(V)) As k, With({g: Filter(mv, Nature & "|" & Lower(V) = k.Value)}, '
+    'With({x: LookUp(colIdxEt, Title = f && Nature = First(g).Nature && Lower(Valeur) = Lower(First(g).V))}, '
+    '{X: x, Nature: First(g).Nature, V: Coalesce(First(Filter(g, dN > 0)).V, First(g).V), '
+    'N2: If(IsBlank(x), Sum(Filter(g, dN > 0), dN), x.N + Sum(g, dN)), '
+    'M2: If(IsBlank(x), Sum(Filter(g, dN > 0), dM), Coalesce(x.M2, 0) + Sum(g, dM))})))}, '
+    'With({ret: Filter(cles, !IsBlank(X) && N2 <= 0), maj: Filter(cles, !IsBlank(X) && N2 > 0), neu: Filter(cles, IsBlank(X) && N2 > 0)}, '
+    f'IfError(If(!IsEmpty(ret), Remove({IDX}, ForAll(ret As a, a.X))); '
+    f'If(!IsEmpty(maj), Patch({IDX}, ForAll(maj As a, a.X), ForAll(maj As a, {{N: a.N2, M2: a.M2}}))); '
+    f'If(!IsEmpty(neu), Patch({IDX}, ForAll(neu As a, Defaults({IDX})), ForAll(neu As a, {{Title: f, Site: Index(p, 1).Value, Bloc: Index(p, 2).Value, '
+    'Etage: Index(p, 3).Value, Nature: a.Nature, Valeur: a.V, N: a.N2, M2: a.M2, Lot: lotI}))); '
+    'RemoveIf(colIdx, Site = First(p).Value); RemoveIf(colIdxLus, Value = First(p).Value || Value = "*"); true, false))))))}, ')
+UTI_DETAILS = (
+    "With({okD: IsEmpty(ecrits) || IfError(Collect('Heloise - Room Change Request Details', ForAll(ecrits As u, {Id: num & \"-\" & u.Code, ID_Request: num, "
+    "Room_Number: u.Code, Room_Name: u.NomAvant, Service_Name: u.ServAvant, Room_Projete: u.NomApres, 'Service_Projeté': u.ServApres, Site: gNav.Site})); "
+    "true, false)}, With({dl: If(okD, Blank(), IfError(Filter('Heloise - Room Change Request Details', ID_Request = num), Blank()))}, ")
+UTI_JOURNAL = (
+    "Collect(colJournalAttente, Filter(Ungroup(Filter(ForAll(ecrits As u, With({r: u.R}, {L: Table("
+    '{Title: u.Code, LocalID: u.ID, Site: gNav.Site, Champ: "Nom du local", Avant: u.NomAvant, Apres: u.NomApres, Motif: Trim(uti_txtRaison.Text), Origine: "Changement d\'utilisation", Lot: lot, Demande: num}, '
+    '{Title: u.Code, LocalID: u.ID, Site: gNav.Site, Champ: "Service", Avant: u.ServAvant, Apres: u.ServApres, Motif: Trim(uti_txtRaison.Text), Origine: "Changement d\'utilisation", Lot: lot, Demande: num})})), '
+    '!IsEmpty(L)), L), Avant <> Apres)); ')
+UTI_RES = (
+    'Collect(colRes, ForAll(ets As u, If(!u.Pret, {Code: u.Code, Ok: false, Note: If(!u.Lu, "non relu : non écrit", "modifié entre-temps : non écrit")}, '
+    'With({e: LookUp(ecrits, ID = u.ID)}, If(IsBlank(e), {Code: u.Code, Ok: false, Note: If(relOk, "non modifié", "non vérifié : relecture impossible")}, '
+    '{Code: u.Code, Ok: true, Note: If(!(okD || IfError(!IsBlank(LookUp(dl, Room_Number = u.Code)), false)), "écrit, demande Heloise incomplète", '
+    '!(ixOk && !IsBlank(LookUp(ixe, ID = u.ID))), "écrit, index non mis à jour", "écrit")})))))))))))))); ')
+UTI_ECRITURES = UTI_ETATS + UTI_ISE + UTI_INDEX + UTI_DETAILS + UTI_JOURNAL + UTI_RES
+
+
 # ---------------------------------------------------------------- Scr_Utilisation : nom et service, circuit Heloise (format V2) + journal
 def scr_utilisation():
     P = 'uti'
@@ -1255,19 +1335,7 @@ def scr_utilisation():
         'With({num: "M" & Text(dem.ID, "0000"), lot: Text(Now(), "yyyymmdd-hhmmss")}, '
         "UpdateContext({locRenOk: IfError(Patch('Heloise - Room Change Request', dem, {Item_ID: num}); true, false)}); "
         "Set(gIseUti, Filter('HEL-ISE', StartsWith(Title, gEtageVu))); Set(gIdxCle, Left(gEtageVu, Len(gEtageVu) - 1)); Set(gIdxLu, IfError(ClearCollect(colIdxEt, Filter('MIHA - Index de recherche', StartsWith(Title, gIdxCle))); true, Clear(colIdxEt); false)); "
-        "ForAll(colUtilApres As u, With({fr: LookUp(gIseUti, ID = u.ID)}, If(IsBlank(fr) || fr.'Modifié' <> LookUp(colLocaux, ID = u.ID).'Modifié', "
-        'Collect(colRes, {Code: u.Code, Ok: false, Note: If(IsBlank(fr), "non relu : non écrit", "modifié entre-temps : non écrit")}), '
-        "With({r: IfError(Patch('HEL-ISE', fr, {'Nom local': u.NomApres, Service: u.ServApres}), Blank())}, "
-        'If(IsBlank(r), Collect(colRes, {Code: u.Code, Ok: false, Note: "non modifié"}), '
-        'RemoveIf(colLocaux, ID = r.ID); Collect(colLocaux, r); '
-        'With({ix: ' + idx_maj('u.Code', 'u.NomAvant', 'u.NomApres', 'u.ServAvant', 'u.ServApres', 'r.Surface', lire=False) + ', ' +
-        "okD: IfError(Collect('Heloise - Room Change Request Details', {Id: num & \"-\" & u.Code, ID_Request: num, Room_Number: u.Code, Room_Name: u.NomAvant, Service_Name: u.ServAvant, "
-        "Room_Projete: u.NomApres, 'Service_Projeté': u.ServApres, Site: gNav.Site}); true, false)}, "
-        "Collect(colJournalAttente, Filter(Table("
-        '{Title: u.Code, LocalID: u.ID, Site: gNav.Site, Champ: "Nom du local", Avant: u.NomAvant, Apres: u.NomApres, Motif: Trim(uti_txtRaison.Text), Origine: "Changement d\'utilisation", Lot: lot, Demande: num}, '
-        '{Title: u.Code, LocalID: u.ID, Site: gNav.Site, Champ: "Service", Avant: u.ServAvant, Apres: u.ServApres, Motif: Trim(uti_txtRaison.Text), Origine: "Changement d\'utilisation", Lot: lot, Demande: num}), '
-        'Avant <> Apres)); '
-        'Collect(colRes, {Code: u.Code, Ok: true, Note: If(!okD, "écrit, demande Heloise incomplète", !ix, "écrit, index non mis à jour", "écrit")}))))))); '
+        + UTI_ECRITURES
         + JOURNAL_ECRIRE + '; UpdateContext({locFait: true, locNum: num}); '
         'Set(gMsg, "Demande " & num & " : " & CountIf(colRes, Ok) & If(CountIf(colRes, Ok) > 1, " locaux modifiés", " local modifié") & " sur " & CountRows(colRes) & "." '
         '& If(IsEmpty(colJournalAttente), "", " Journal incomplet : « Réécrire le journal » sur la fiche du local.") & If(locRenOk, "", " Demande Heloise restée « MIHA » : à renommer " & num & ".")))))); '

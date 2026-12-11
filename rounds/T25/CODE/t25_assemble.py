@@ -15,7 +15,7 @@
      (voir le bloc « passe finale » ci-dessous) ; compte rendu par famille et liste des changements notables ;
   6. barrière : rounds/T25/CODE/controle_complet.py --app app_genere (sortie 0 exigée : aucune règle bloquante) ;
   6b. tools/verif_studio.py sur les 21 écrans et App.Formulas de app_genere (sortie 0 exigée) ;
-  7. les 6 essais existants (CONSIGNE T25), lancés dans la racine, chacun doit finir sans erreur.
+  7. les 6 essais existants (CONSIGNE T25) et l'essai T26 des écritures groupées, lancés dans la racine, chacun doit finir sans erreur.
 Code de sortie : 0 si la chaîne tourne, la barrière passe et les 6 essais passent ; 1 sinon ; 2 si refus.
 
 Usage :
@@ -54,7 +54,8 @@ ESSAIS = [['tools/verif_studio.py', 'v10'],
           ['rounds/T21/B/essai_b.py', '--avec-a'],
           ['rounds/T23/A/essai_t23a.py'],
           ['rounds/T23/B/controle_t23b.py'],
-          ['rounds/T23/C/essai_t23.py', '--autotest']]
+          ['rounds/T23/C/essai_t23.py', '--autotest'],
+          ['rounds/T26/essai_t26.py']]   # T26 : écritures groupées (plus de ForAll qui écrit)
 EXCLUS = ('.png', '.jpg', '.gif', '.pdf')
 
 

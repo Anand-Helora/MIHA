@@ -1,0 +1,75 @@
+Screens:
+  Scr_EssaiT26:
+    Properties:
+      Fill: =RGBA(255, 255, 255, 1)
+    Children:
+      - zz26_b1:
+          Control: Classic/Button@2.2.0
+          Properties:
+            OnSelect: |-
+              =Set(gEssai26a, Ungroup(ForAll(Distinct(colJournalAttente, Lot) As l, {T: Filter('MIHA - Journal des locaux', Lot = l.Value)}), T))
+            Text: ="zz26_b1"
+            X: =40
+            Y: =40
+            Width: =300
+            Height: =40
+      - zz26_b2:
+          Control: Classic/Button@2.2.0
+          Properties:
+            OnSelect: |-
+              =With({k: First(colJournalAttente).Lot}, Set(gEssai26b, Filter('MIHA - Journal des locaux', Lot = k)))
+            Text: ="zz26_b2"
+            X: =40
+            Y: =100
+            Width: =300
+            Height: =40
+      - zz26_b3:
+          Control: Classic/Button@2.2.0
+          Properties:
+            OnSelect: |-
+              =Set(gEssai26c, Filter('Journal des modifications des projets', 'Mise à jour' = First(colProjAttente).Lot))
+            Text: ="zz26_b3"
+            X: =40
+            Y: =160
+            Width: =300
+            Height: =40
+      - zz26_b4:
+          Control: Classic/Button@2.2.0
+          Properties:
+            OnSelect: |-
+              =IfError(Patch('MIHA - Journal des locaux', ForAll(colJournalAttente As x, Defaults('MIHA - Journal des locaux')), ForAll(colJournalAttente As j, {Title: j.Title, LocalID: j.LocalID, Site: j.Site, Champ: j.Champ, Avant: j.Avant, Apres: j.Apres, Motif: j.Motif, Origine: j.Origine, Lot: j.Lot, Demande: j.Demande, Projet: j.Projet})), Blank())
+            Text: ="zz26_b4"
+            X: =40
+            Y: =220
+            Width: =300
+            Height: =40
+      - zz26_b5:
+          Control: Classic/Button@2.2.0
+          Properties:
+            OnSelect: |-
+              =IfError(Patch('HEL-ISE', ForAll(colUtilApres As u, LookUp(gIseUti, ID = u.ID)), ForAll(colUtilApres As u, {'Nom local': u.NomApres, Service: u.ServApres})), Blank())
+            Text: ="zz26_b5"
+            X: =40
+            Y: =280
+            Width: =300
+            Height: =40
+      - zz26_b6:
+          Control: Classic/Button@2.2.0
+          Properties:
+            OnSelect: |-
+              =IfError(Remove('MIHA - Index de recherche', Filter(colIdxEt, N <= 0)), Blank())
+            Text: ="zz26_b6"
+            X: =40
+            Y: =340
+            Width: =300
+            Height: =40
+      - zz26_b7:
+          Control: Classic/Button@2.2.0
+          Properties:
+            OnSelect: |-
+              =Set(gEssai26d, Filter('Heloise - Room Change Request Details', ID_Request = First(colRes).Code))
+            Text: ="zz26_b7"
+            X: =40
+            Y: =400
+            Width: =300
+            Height: =40

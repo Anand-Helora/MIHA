@@ -521,6 +521,25 @@ def interprete():
                     return (max if f == 'Max' else min)(vals)
             if f == 'Defaults':
                 return {'__defauts__': True}
+            if f == 'Patch' and len(args) == 3:
+                # T26 : Patch groupé Patch(liste, table de bases, table de changements), comme SharePoint (essai Studio du 10/12) :
+                # chaque ligne est écrite ou refusée pour elle-même ; si une ligne est refusée, l'appel entier rend une erreur
+                cible = E(args[0])
+                base = E(args[1])
+                if isinstance(cible, pfx.Liste) and isinstance(base, list):
+                    if not cx.comport:
+                        raise pfx.Err('Patch hors comportement')
+                    chg = pfx.table_de(E(args[2]))
+                    assert len(base) == len(chg), 'Patch groupé : tables de tailles différentes'
+                    rendu, erreur = [], None
+                    for b, c in zip(base, chg):
+                        try:
+                            rendu.append(cible.patch(b, c, s.maintenant))
+                        except pfx.Err as e:
+                            erreur = erreur or e
+                    if erreur:
+                        raise erreur
+                    return rendu
             if f == 'Navigate':
                 if not cx.comport:
                     raise pfx.Err('Navigate hors comportement')

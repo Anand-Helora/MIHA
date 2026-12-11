@@ -516,14 +516,21 @@ def scr_relire():
         '!IsEmpty(Filter(colDiff As d, With({f: LookUp(gInflFrais, CodeInfluence = d.k && Local.Value = gCleLocal)}, '
         "If(d.LigneID = 0, !IsBlank(f), IsBlank(f) || f.'Modifié' <> LookUp(colInfl, ID = d.LigneID).'Modifié')))), "
         'UpdateContext({locConflit: true}); Set(gMsg, "Les influences de ce local ont changé pendant votre saisie. Rien n\'a été écrit : revenez (l\'écran sera relu), puis recommencez."), '
-        'Clear(colResI); '
-        'ForAll(colDiff As d, With({ref: LookUp(colRefInfl, ID = d.eRef)}, '
-        "With({r: IfError(If(d.LigneID = 0, Patch('HEL-ISE_Influences_Externes', Defaults('HEL-ISE_Influences_Externes'), "
-        "{Title: gCleInfl & d.k, Local: {Id: gLocalID, Value: gCleLocal}, CodeInfluence: d.k, InfluenceSelectionnee: {Id: ref.ID, Value: ref.'TexteAffiché'}}), "
-        "Patch('HEL-ISE_Influences_Externes', LookUp(gInflFrais, ID = d.LigneID), {InfluenceSelectionnee: {Id: ref.ID, Value: ref.'TexteAffiché'}})), Blank())}, "
-        'If(IsBlank(r), Collect(colResI, {k: d.k, Ok: false}), Collect(colResI, {k: d.k, Ok: true}); '
-        f'Collect(colJournalAttente, {{Title: gCleLocal, LocalID: gLocalID, Site: gNav.Site, Champ: d.champ, Avant: d.Avant, Apres: d.Apres, Motif: {motif}, '
-        'Origine: "Influences externes", Lot: lot, Demande: ""}))))); '
+        # T26 (11/12, « répare les erreurs de performances ») : plus d'écriture dans un ForAll. Un Patch groupé pour les influences
+        # nouvelles, un pour celles qui changent, puis relecture des influences du local : une influence est écrite si sa ligne relue
+        # porte la valeur choisie (le retour d'un Patch groupé ne dit pas quelles lignes sont passées) ; relecture impossible : on s'en
+        # tient au retour de chaque Patch. Seules les influences écrites vont au journal.
+        'With({nv: Filter(colDiff, LigneID = 0), md: Filter(colDiff, LigneID <> 0)}, '
+        "With({okN: If(IsEmpty(nv), true, IfError(Patch('HEL-ISE_Influences_Externes', ForAll(nv As d, Defaults('HEL-ISE_Influences_Externes')), ForAll(nv As d, With({ref: LookUp(colRefInfl, ID = d.eRef)}, "
+        "{Title: gCleInfl & d.k, Local: {Id: gLocalID, Value: gCleLocal}, CodeInfluence: d.k, InfluenceSelectionnee: {Id: ref.ID, Value: ref.'TexteAffiché'}}))); true, false))}, "
+        "With({okM: If(IsEmpty(md), true, IfError(Patch('HEL-ISE_Influences_Externes', ForAll(md As d, LookUp(gInflFrais, ID = d.LigneID)), ForAll(md As d, With({ref: LookUp(colRefInfl, ID = d.eRef)}, "
+        "{InfluenceSelectionnee: {Id: ref.ID, Value: ref.'TexteAffiché'}}))); true, false))}, "
+        "With({relu: IfError(Set(gInflFrais, Filter('HEL-ISE_Influences_Externes', StartsWith(Title, gCleInfl))); true, false)}, "
+        'ClearCollect(colResI, ForAll(colDiff As d, {k: d.k, Ok: If(relu, With({f: LookUp(gInflFrais, CodeInfluence = d.k && Local.Value = gCleLocal)}, '
+        '!IsBlank(f) && f.InfluenceSelectionnee.Id = d.eRef), If(d.LigneID = 0, okN, okM))})); '
+        f'Collect(colJournalAttente, ForAll(Filter(colDiff As d, LookUp(colResI, k = d.k).Ok) As d, {{Title: gCleLocal, LocalID: gLocalID, Site: gNav.Site, '
+        f'Champ: d.champ, Avant: d.Avant, Apres: d.Apres, Motif: {motif}, '
+        'Origine: "Influences externes", Lot: lot, Demande: ""})))))); '
         + T.JOURNAL_ECRIRE + "; " +
         'Set(gMsg, CountIf(colResI, Ok) & " influence" & If(CountIf(colResI, Ok) > 1, "s", "") & " écrite" & If(CountIf(colResI, Ok) > 1, "s", "") & " sur " & CountRows(colResI) & '
         'If(CountIf(colResI, !Ok) > 0, " ; non écrites : " & Concat(Filter(colResI, !Ok), k, ", "), "") & '
