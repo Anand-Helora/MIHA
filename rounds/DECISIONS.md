@@ -95,3 +95,10 @@ Source : `rounds/T11/BRIEF_MIHA.md` (copie du brief d'Anand).
    bouton « Recalculer », qui corrige une fiche et qui contacter.
 7. Fiches « test » de CHJ/A/N00 : passage en « Existe = Non » **plus tard** (J.3 inchangé).
 8. Modifications de liste SharePoint (index de « Modifié », marquage « hors périmètre », noms usuels des blocs) : **aucune pour l'instant**.
+
+## K. 11/12/2026 — Module Environnement
+- Pas de refonte de Melina : la partie Environnement de MIHA est un regard en lecture seule sur les listes Melina-* (tableaux de bord…).
+- Écrans de la maquette : tableau de bord groupe, coupe du site, fiche BU et fiche flux ; avis d'un agent « conseiller en
+  environnement » demandé avant la maquette ; maquette d'abord, code ensuite.
+- Au moment de coder : des agents surveillent le nombre d'alertes du vérificateur d'application (Formules, Runtime,
+  Accessibilité, Performances, Sources) et signalent toute hausse par rapport au relevé de départ (au 11/12 : 0/0/0/9/0).
