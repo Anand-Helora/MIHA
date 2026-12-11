@@ -1,4 +1,4 @@
-# Colonnes des 22 listes SharePoint utilisées par MIHA (REST, lecture seule, 10/12/2026 ~10 h 25)
+# Colonnes des 23 listes SharePoint utilisées par MIHA (REST, lecture seule, 10/12/2026 ~10 h 25 ; Melina-Routing, -Step, -History : 11/12/2026 23 h 30. Colonnes de personnes, d'auteur, d'instantanés JSON et de texte libre d'exploitation volontairement omises : MIHA ne doit pas les lire)
 # Format : ## Liste|Éléments|vVersions ; puis NomInterne|Titre|Type|Drapeaux(I indexé, R obligatoire, L lecture seule)|Choix
 ## BIM-DataSheet|2|vtrue
 Title|Titre|Text|
@@ -491,24 +491,55 @@ ID|ID|Counter|L|
 ## Melina-Routing|1|vtrue
 Title|Nom du circuit|Text|R|
 CollectionPoint|Point de départ du circuit|Lookup|IR|
+GroupingPoint|Point de regroupement (obsolète)|Lookup|I|
 WasteType|Type de déchet|Lookup|IR|
 RemovalPoint|Zone d'enlèvement|Lookup|IR|
+Description|Description|Note||
 Active|Actif|Boolean||
 RoutingCode|Code du circuit|Text|IR|
 RevisionNumber|Numéro de révision|Number|R|
+RoutingVersionKey|Clé unique de révision|Text|IR|
 ValidFrom|Date de début de validité|DateTime||
 ValidTo|Date de fin de validité|DateTime||
 RoutingStatus|Statut du circuit|Choice|R|Brouillon;Publié;Archivé
+InterSite|Transfert intersites|Boolean||
+InterSiteJustification|Justification du transfert intersites|Note||
+InterSiteApproved|Transfert intersites approuvé|Boolean||
+InterSiteApprovedOn|Date d'approbation du transfert|DateTime||
+CollectionLocalID|ID du point de départ (historique)|Number|I|
 CollectionLocalCode|Code du point de départ (historique)|Text||
+CollectionSiteCode|Site du point de départ (historique)|Text||
 RemovalLocalCode|Code du local d'enlèvement (historique)|Text||
+RemovalSiteCode|Code du site d'enlèvement (historique)|Text||
 IntegrityCheckedOn|Date du contrôle de conformité|DateTime||
-IntegrityStatus|État de conformité|Choice||
+IntegrityDetails|Détails du contrôle de conformité|Note||
+RemovalLocalID|ID du local d'enlèvement (historique)|Number|I|
+IntegrityStatus|État de conformité|Choice|I|Non vérifié;Conforme;Non conforme
 ID|ID|Counter|L|
 ## Melina-Routing-Step|1|vtrue
 Title|Nom de l'étape|Text|R|
 WasteRouting|Circuit logistique|Lookup|IR|
 StepOrder|Ordre de passage|Number|R|
 StepType|Type d'étape|Text|R|
+Location|Local intermédiaire|Lookup|IR|
+Description|Description|Note||
+StepKey|Clé unique de l'étape|Text|IR|
+LocationLocalID|ID du local intermédiaire (historique)|Number|I|
+LocationLocalCode|Code du local intermédiaire (historique)|Text||
+LocationSiteCode|Code du site intermédiaire (historique)|Text||
+ID|ID|Counter|L|
+## Melina-History|19|vtrue
+Title|Libellé de l'événement|Text|R|
+EventKey|Clé unique de l'événement|Text|IR|
+OperationID|Identifiant de l'opération|Text|IR|
+OccurredOn|Date et heure de l'événement|DateTime|IR|
+EffectiveOn|Date et heure d'effet|DateTime||
+RoutingCode|Code du circuit|Text|I|
+RevisionNumber|Numéro de révision|Number||
+FlowKey|Clé de l'affectation|Text|I|
+ChangeReason|Motif de modification|Note||
+EventType|Type d'événement|Choice|R|Circuit publié;Circuit archivé;Affectation créée;Affectation modifiée;Affectation désactivée;Affectation réactivée;Référence invalidée;Référence rétablie;Opération démarrée;Opération terminée;Opération en échec;Brouillon enregistré;Trajet modifié;Trajet vérifié;Transfert déclaré;Transfert approuvé;Transfert retiré
+SourceItemID|ID de l'élément source|Number||
 ID|ID|Counter|L|
 ## Melina-Propositions|29|vtrue
 Title|Titre|Text|R|
