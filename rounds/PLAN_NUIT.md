@@ -400,3 +400,26 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
 - Accès : coupe (volet de la BU, « Locaux de l'étage » à côté de « Fiche de la BU ») et fiche BU.
 - Collés : Scr_EnvEtage, Scr_EnvCoupe, Scr_EnvFicheBU. Vérificateur 0/0/0/9/0. Enregistré. Aperçu : CHJ/A/N00 (68 locaux
   existants, 133 écartés, point N00/029 avec 3 flux), CHJ/A/N04 (point N04/057 signalé), lien vers Locaux (201 locaux). Non publié.
+
+# Plan de nuit du 11 au 12 décembre 2026 (accord d'Anand, 22 h 52) — à relire après chaque reprise
+Citation : « ok on fait ca. je publierai demain matin. » (plan proposé à 22 h 46, accepté tel quel ; carte blanche donnée à 19 h 36)
+
+## Étapes (module Environnement ; cocher en avançant ; noter l'heure)
+- [ ] N1. Écran Circuits logistiques : table ronde (2 tours), puis construction, collage, enregistrement.
+- [ ] N2. Écran Catalogue des types de déchets (classe ou « n.c. », nombre de BU, de points, de circuits ; code LER plus tard).
+- [ ] N3. Écran Historique des opérations Melina (Melina-History, aucun nom de personne).
+- [ ] N4. Qualité : contrôle « point de dépôt sur un local Existe = Non » ; galerie des contrôles en défilement.
+- [ ] N5. Tests d'utilisation par 4 personas (responsable environnement, chef de service hospitalier, responsable de site,
+      BIM support) : tout le module, dans tous les sens ; noter ce qui les dérange.
+- [ ] N6. Deux tables rondes sur leurs remarques ; appliquer ; vérificateur et aperçu de chaque écran.
+- [ ] N7. Enregistrer. **Pas de publication** : Anand publie le 12/12 au matin.
+
+## Règles
+- Français, sans emoji, rien d'inventé. Aucune écriture dans Melina, HEL-ISE, Helora - Business Units ; rien dans les Excel.
+- Graphisme inchangé sauf justification d'une table ronde. Scr_EnvTdb ≤ 114 contrôles (alerte Studio vers 121).
+- Enregistrer dans Studio au moins une fois par heure (le noter ici) ; pousser sur GitHub à chaque étape.
+- Studio : ne jamais cliquer près de « Publier » (1112, 69) ; fermer l'aperçu par la croix (1108, 75) et vérifier par capture.
+- Transfert vers Studio : différences de lignes vérifiées par SHA-256 (window.__patch) ; écran neuf : base64 gzip par morceaux.
+
+## Journal de la nuit du 11 au 12
+- 22 h 52 : plan accepté. Dernière version de Scr_EnvEtage enregistrée (19 h 55), non publiée : partira avec la publication d'Anand.
