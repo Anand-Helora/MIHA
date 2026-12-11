@@ -305,3 +305,10 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
   l'écran lit maintenant cette colonne (plus de codes en dur) : toujours 3 BU, 3 affectations, 3 points.
 - Studio : source Melina-Type actualisée, écran remplacé, vérificateur 0/0/0/9/0, enregistré. **Non publié.**
 - Reste : « type de BU » sur Helora - Business Units (liste commune) en attente ; noms de pôles ; pages 2 et 3.
+
+## 11/12/2026 16 h — Environnement page 2 (coupe du site) codée dans Studio (« on enchaîne », 15 h 22)
+- Nouvel écran Scr_EnvCoupe (rounds/ENV/CODE/env_coupe.py) ; lien « Ouvrir la coupe de CHJ » sur la page 1.
+- Revue par un agent relecteur (REVUE_P2.md) avant collage ; corrections appliquées ; WrapCount plafonné à 10 dans Studio
+  (essai en réel), d'où la galerie imbriquée à une étiquette par case. Complexité 283.
+- Vérificateur 0/0/0/9/0 ; enregistré ; essai en aperçu juste. **Non publié.** Rien écrit dans SharePoint.
+- Suite : page 3 (fiche BU et fiche flux).

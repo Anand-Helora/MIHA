@@ -111,6 +111,10 @@ def assemble(racine: Path) -> Path:
     m = importlib.util.module_from_spec(s)
     s.loader.exec_module(m)
     (app / 'screens' / f'{m.ECRAN}.yaml').write_text(m.bloc(m.scr()), encoding='utf-8')
+    s = importlib.util.spec_from_file_location('env_coupe', racine / 'rounds/ENV/CODE/env_coupe.py')
+    mc = importlib.util.module_from_spec(s)
+    s.loader.exec_module(mc)
+    (app / 'screens' / f'{mc.ECRAN}.yaml').write_text(mc.E.bloc(mc.scr()), encoding='utf-8')
     pole = app / 'screens' / 'Scr_Pole.yaml'
     pole.write_text(m.pole(pole.read_text(encoding='utf-8'))[0], encoding='utf-8')
     return app

@@ -65,7 +65,7 @@ def jauge(v, n):
 
 
 # ====================================================================== lecture (OnVisible et Réessayer)
-BU0 = 'ForAll(colEnvBUSrc As b, {Id: b.ID, Title: Trim(b.Title), Pole: Trim(b.Pôle), Site: Trim(b.Site)})'
+BU0 = 'ForAll(colEnvBUSrc As b, {Id: b.ID, Title: Trim(b.Title), Pole: Trim(b.Pôle), Site: Trim(b.Site), Bloc: Trim(b.Bloc), Etage: Trim(b.Etage)})'
 FLUX = ('ForAll(Filter(colEnvFluxSrc, Actif) As f, With({bu: LookUp(colEnvBU As b, b.Id = f.\'BU d\'\'origine\'.Id), '
         'ty: LookUp(colEnvType As t, t.ID = f.\'Type de déchet\'.Id)}, {BuId: f.\'BU d\'\'origine\'.Id, BU: Coalesce(bu.Title, f.\'BU d\'\'origine\'.Value), '
         'Site: Coalesce(bu.Site, First(Split(f.\'BU d\'\'origine\'.Value, "/")).Value), TypeId: f.\'Type de déchet\'.Id, TypeNom: Coalesce(ty.Title, f.\'Type de déchet\'.Value), '
@@ -202,6 +202,11 @@ def deploiement():
         {f'{P}_rectDep': rect(x, y, w, h, '=gPal.Surface', BorderColor='=gPal.Trait', BorderThickness='=1', **vis)},
         {f'{P}_lblDep': txt('="Déploiement par pôle et par site"', x + 16, y + 12, 400, 22, 11, '=gPal.Encre', '=FontWeight.Semibold',
                             Role='=TextRole.Heading2', **vis)},
+        {f'{P}_lblCoupe': txt('="Ouvrir la coupe de " & First(SortByColumns(colEnvSites, "Avec", SortOrder.Descending, "N", SortOrder.Descending)).Site', x + w - 236, y + 10, 220, 26, 10,
+                              '=gPal.AccentTexte', Underline='=true', Align='=Align.Right', Visible=f'={PRET} && gEnv.SitesDep > 0')},
+        {f'{P}_btnCoupe': bouton(x + w - 240, y + 10, 228, 26, '=Set(gEnvSite, First(SortByColumns(colEnvSites, "Avec", SortOrder.Descending, "N", SortOrder.Descending)).Site); '
+                                 'Navigate(Scr_EnvCoupe, ScreenTransition.None)', '="Ouvrir la coupe du site le plus renseigné, vue environnement"',
+                                 Visible=f'={PRET} && gEnv.SitesDep > 0')},
         B23.gal(f'{P}_galPoles', '=colEnvPoles', x + 16, y + 42, 620, 236, 47, tpl, ShowScrollbar='=false', AccessibleLabel='="Déploiement par pôle"', **vis),
         {f'{P}_imgLegende': img(svg(620, 20, leg), x + 16, y + h - 30, 620, 20, AccessibleLabel='="Légende : déployé, barre des BU avec un flux ; hachuré, non déployé"', **vis)},
     ]
