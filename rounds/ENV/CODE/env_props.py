@@ -19,7 +19,7 @@ P = 'evr'
 STATUTS = [('En attente', 'En attente'), ('Acceptée', 'Acceptées'), ('Refusée', 'Refusées'), ('Annulée', 'Annulées'), ('tout', 'Toutes')]
 NATURES = ['Point de dépôt', 'Déplacement', 'Non concerné', 'Anomalie local/QR', 'Anomalie BU']
 FILTRE = 'If(gEnvPropFiltre = "tout", colEnvProp, Filter(colEnvProp, PropStatus.Value = gEnvPropFiltre))'
-LISTE = f'SortByColumns({FILTRE}, "CapturedOn", SortOrder.Descending)'
+LISTE = f'SortByColumns({FILTRE}, "CapturedOn", If(gEnvPropFiltre = "En attente", SortOrder.Ascending, SortOrder.Descending))'
 PREP = f'If(gEnvEtat <> "pret", {LIRE}); If(IsBlank(gEnvPropFiltre), Set(gEnvPropFiltre, "En attente"))'
 
 
@@ -64,7 +64,7 @@ def props():
                               Fill=f'=If({att}, gPal.Chaud, gPal.Transparent)', BorderColor='=gPal.TraitFort', BorderThickness=f'=If({att}, 0, 1)')},
     ]
     titre = 'If(gEnvPropFiltre = "tout", "Toutes les propositions", gEnvPropFiltre = "En attente", "Propositions en attente", "Propositions " & Lower(gEnvPropFiltre) & "s")'
-    table = F.section(P, 'Tab', x, y, w, h, f'={titre} & " · " & CountRows({FILTRE})', V) + hd + [
+    table = F.section(P, 'Tab', x, y, w, h, f'={titre} & " · " & CountRows({FILTRE}) & If(gEnvPropFiltre = "En attente", " · la plus ancienne en tête", " · la plus récente en tête")', V) + hd + [
         B23.gal(f'{P}_galProps', f'={LISTE}', x + 16, y + 62, w - 32, h - 74, 54, tpl, AccessibleLabel='="Propositions du terrain"', Visible=V),
         {f'{P}_lblVide': txt('="Aucune proposition pour ce filtre."', x + 16, y + 66, 400, 24, 10, '=gPal.Encre2', Visible=f'={PRET} && IsEmpty({FILTRE})')},
     ]
@@ -75,7 +75,8 @@ def props():
     volet = F.section(P, 'Vol', x, y, w, h, '="En attente"', V) + [
         {f'{P}_lblVolN': txt('=gEnv.NbAtt & " sur " & gEnv.NbProp & " propositions"', x + 16, y + 40, w - 32, 26, 14, '=gPal.Encre', '=FontWeight.Semibold',
                              Visible=V)},
-        {f'{P}_lblVolAge': txt('=If(gEnv.NbAtt = 0, "aucune en attente", "saisies du " & Text(gEnv.AttMin, "dd/mm") & " au " & Text(gEnv.AttMax, "dd/mm") & '
+        {f'{P}_lblVolAge': txt('=If(gEnv.NbAtt = 0, "aucune en attente", If(Text(gEnv.AttMin, "dd/mm") = Text(gEnv.AttMax, "dd/mm"), "saisies le " & Text(gEnv.AttMin, "dd/mm"), '
+                               '"saisies du " & Text(gEnv.AttMin, "dd/mm") & " au " & Text(gEnv.AttMax, "dd/mm")) & '
                                '" · la plus ancienne attend depuis " & DateDiff(gEnv.AttMin, Now(), TimeUnit.Days) & " jours")', x + 16, y + 68, w - 32, 40, 9,
                                '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', Visible=V)},
         {f'{P}_lblVolNatT': txt('="Par nature"', x + 16, y + 114, w - 32, 20, 10, '=gPal.Encre', '=FontWeight.Semibold', Visible=V)},

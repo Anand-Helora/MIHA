@@ -77,9 +77,9 @@ def histo():
                               BorderColor='=gPal.TraitFort', BorderThickness='=If(ThisItem.Echec, 0, 1)', Wrap='=false')},
         {f'{P}_lblHRef': lbl('=If(IsBlank(ThisItem.Code), "", ThisItem.Code & " · rév. " & ThisItem.Rev)', 350, 6, 206, 20, 9, '=gPal.Encre2',
                              Align='=Align.Right', Wrap='=false')},
-        {f'{P}_lblHLib': lbl('=ThisItem.Lib', 12, 28, 544, 20, 9, '=gPal.Encre2', Wrap='=false')},
+        {f'{P}_lblHLib': lbl('=If(IsBlank(ThisItem.Motif), ThisItem.Lib, "Motif : " & ThisItem.Motif)', 12, 28, 544, 20, 9, '=gPal.Encre2', Wrap='=false')},
         {f'{P}_btnH': bouton(0, 0, 568, 54, '=Set(gEnvHist, ThisItem.Id)',
-                             f'="Événement du " & Text(ThisItem.Le, {DH}) & ", " & ThisItem.Type & ", " & ThisItem.Lib', BorderThickness='=0')},
+                             f'="Événement du " & Text(ThisItem.Le, {DH}) & ", " & ThisItem.Type & ", " & Coalesce(ThisItem.Motif, ThisItem.Lib)', BorderThickness='=0')},
     ]
     liste = F.section(P, 'Liste', x, y, w, h, f'="Événements · " & CountRows({FILTRE}) & " sur " & CountRows(colEnvHist)', V) + [
         B23.gal(f'{P}_galH', f'={LISTE}', x + 16, y + 42, w - 32, h - 54, 58, tpl, AccessibleLabel='="Événements de Melina-History"', Visible=V),

@@ -90,7 +90,7 @@ TRAJET = ('With({c: ' + CI + ', e: SortByColumns(Filter(colEnvEt, CircId = gEnvC
           'Role: Switch(k.Value, 1, "Départ · point de départ du circuit", n, "Enlèvement · zone d\'enlèvement", '
           '"Étape · ordre " & s.Ordre & " · " & Coalesce(s.TypeEt, "type non renseigné")), '
           'Info: If(k.Value > 1 && k.Value < n, s.Nom & If(IsBlank(s.Desc), "", " · " & s.Desc), ""), Cle: cle, '
-          'BuId: LookUp(colEnvBU, Title = cle).Id}))))))')
+          'BuId: LookUp(colEnvBU, Title = cle).Id, LocId: Switch(k.Value, 1, c.DepId, n, c.EnlId, s.LieuId)}))))))')
 
 
 def puce(cle, i, titre, V, liste):
@@ -161,7 +161,7 @@ def circuits():
         {f'{P}_lblTrLieu': lbl('=ThisItem.Lieu & ThisItem.Note', 40, 0, 328, 22, 10,
                                '=If(!ThisItem.Lien, gPal.Chaud, IsBlank(ThisItem.BuId), gPal.Encre, gPal.AccentTexte)', '=FontWeight.Semibold',
                                Wrap='=false', Underline='=!IsBlank(ThisItem.BuId)', TabIndex='=If(IsBlank(ThisItem.BuId), -1, 0)',
-                               OnSelect='=If(!IsBlank(ThisItem.BuId), Set(gEnvSel, ThisItem.BuId); Navigate(Scr_EnvEtage, ScreenTransition.None))',
+                               OnSelect='=If(!IsBlank(ThisItem.BuId), Set(gEnvSel, ThisItem.BuId); Set(gEnvLocVoulu, ThisItem.LocId); Navigate(Scr_EnvEtage, ScreenTransition.None))',
                                HoverFill='=If(IsBlank(ThisItem.BuId), gPal.Transparent, gPal.Survol)', PressedFill='=gPal.Actif',
                                Tooltip='=If(IsBlank(ThisItem.BuId), "Étage " & ThisItem.Cle & " absent de la liste des BU", "Ouvrir l\'étage " & ThisItem.Cle)')},
         {f'{P}_lblTrRole': lbl('=ThisItem.Role', 40, 21, 328, 18, 9, '=gPal.Encre2', Wrap='=false', Tooltip='=ThisItem.Info')},

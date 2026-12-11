@@ -67,11 +67,11 @@ def jauge(v, n):
 # ====================================================================== lecture (OnVisible et Réessayer)
 BU0 = 'ForAll(colEnvBUSrc As b, {Id: b.ID, Title: Trim(b.Title), Pole: Trim(b.Pôle), Site: Trim(b.Site), Bloc: Trim(b.Bloc), Etage: Trim(b.Etage)})'
 FLUX = ('ForAll(Filter(colEnvFluxSrc, Actif) As f, With({bu: LookUp(colEnvBU As b, b.Id = f.\'BU d\'\'origine\'.Id), '
-        'ty: LookUp(colEnvType As t, t.ID = f.\'Type de déchet\'.Id)}, {BuId: f.\'BU d\'\'origine\'.Id, BU: Coalesce(bu.Title, f.\'BU d\'\'origine\'.Value), '
+        'ty: LookUp(colEnvType As t, t.ID = f.\'Type de déchet\'.Id), ci: LookUp(colEnvRout As r, r.ID = f.\'Circuit logistique\'.Id)}, {BuId: f.\'BU d\'\'origine\'.Id, BU: Coalesce(bu.Title, f.\'BU d\'\'origine\'.Value), '
         'Site: Coalesce(bu.Site, First(Split(f.\'BU d\'\'origine\'.Value, "/")).Value), TypeId: f.\'Type de déchet\'.Id, TypeNom: Coalesce(ty.Title, f.\'Type de déchet\'.Value), '
         'Code: ty.\'Code du déchet\', Classe: ty.\'Classe réglementaire\'.Value, PointId: f.\'Point de dépôt\'.Id, Point: f.\'Point de dépôt\'.Value, '
-        'CircuitType: LookUp(colEnvRout As r, r.ID = f.\'Circuit logistique\'.Id).\'Type de déchet\'.Value, '
-        'CircuitCode: LookUp(colEnvRout As r, r.ID = f.\'Circuit logistique\'.Id).\'Code du circuit\'}))')
+        'CircId: f.\'Circuit logistique\'.Id, CircuitType: ci.\'Type de déchet\'.Value, CircuitCode: ci.\'Code du circuit\', '
+        'Autre: !IsBlank(ci.\'Type de déchet\'.Id) && ci.\'Type de déchet\'.Id <> f.\'Type de déchet\'.Id}))')
 SITES0 = ('ForAll(GroupBy(colEnvBU, Pole, Site, Lignes) As g, {Pole: g.Pole, Site: g.Site, N: CountRows(g.Lignes), '
           'Avec: CountRows(Filter(g.Lignes As l, l.Id in colEnvFlux.BuId))})')
 # rang d'un site dans son pôle (par nombre de BU décroissant, puis nom) ; Power Fx ne compare pas deux textes avec « < »
@@ -80,27 +80,31 @@ SITES = ('With({tri: SortByColumns(colEnvSites0, "Pole", SortOrder.Ascending, "N
          'Rang: CountRows(Filter(FirstN(tri, Value - 1), Pole = r.Pole))})))')
 POLES = ('SortByColumns(ForAll(GroupBy(colEnvSites, Pole, S) As p, {Pole: p.Pole, NbSites: CountRows(p.S), NbBU: Sum(p.S, N), '
          'Avec: Sum(p.S, Avec), Dep: CountRows(Filter(p.S, Avec > 0))}), "Pole")')
+NIV = 'S-\\d+|N\\d\\db?'   # code de niveau d'un étage (coupe) ; hors de ce motif : BU hors coupe
 ATT = 'Filter(colEnvProp, PropStatus.Value = "En attente")'
 CHIFFRES = ('Set(gEnv, With({att: ' + ATT + ', dep: Filter(colEnvSites, Avec > 0), b2: Filter(colEnvFlux, Classe = "B2"), '
             'rout: Filter(colEnvRout, Actif)}, '
             '{NbSites: CountRows(colEnvSites), SitesDep: CountRows(dep), SitesDepNoms: Concat(dep, Site, ", "), '
             'BuDep: Sum(dep, N), BuAvec: Sum(dep, Avec), NbAff: CountRows(colEnvFlux), '
+            'HorsSans: CountRows(Filter(colEnvBU As b, b.Site in dep.Site && !IsMatch(b.Etage, "' + NIV + '", MatchOptions.Complete) && !(b.Id in colEnvFlux.BuId))), '
             'NbTypes: CountRows(Distinct(colEnvFlux, TypeId)), NbTypesTot: CountRows(Filter(colEnvType, Actif)), '
             'TypesAbsents: Concat(Filter(colEnvType, Actif && !(ID in colEnvFlux.TypeId)), Title, ", "), '
             'NbPoints: CountRows(Distinct(colEnvFlux, PointId)), NbProp: CountRows(colEnvProp), NbAtt: CountRows(att), '
             'AttMin: First(SortByColumns(att, "CapturedOn", SortOrder.Ascending)).CapturedOn, '
             'AttMax: First(SortByColumns(att, "CapturedOn", SortOrder.Descending)).CapturedOn, '
             'BuB2: Concat(Distinct(b2, BU), Value, ", "), NbBuB2: CountRows(Distinct(b2, BU)), '
-            'AffB2Autre: CountRows(Filter(b2, !IsBlank(CircuitType) && CircuitType <> TypeNom)), '
+            'AffB2Autre: CountRows(Filter(b2, Autre)), '
             'PtsMixtes: CountRows(Filter(Distinct(b2, PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && f.Classe <> "B2")))), '
-            'AffAutreType: CountRows(Filter(colEnvFlux, !IsBlank(CircuitType) && CircuitType <> TypeNom)), '
+            'AffAutreType: CountRows(Filter(colEnvFlux, Autre)), '
             'NbCirc: CountRows(rout), CircCode: First(rout).\'Code du circuit\', CircRev: First(rout).\'Numéro de révision\', '
             'CircStatut: First(rout).\'Statut du circuit\'.Value, CircType: First(rout).\'Type de déchet\'.Value, '
             'CircDebut: First(rout).\'Date de début de validité\', CircCtrlLe: First(rout).\'Date du contrôle de conformité\', '
-            'CircCtrlEtat: First(rout).\'État de conformité\'.Value, CircDepart: First(rout).\'Code du point de départ (historique)\', '
-            'CircEnl: First(rout).\'Code du local d\'\'enlèvement (historique)\', '
+            'CircCtrlEtat: First(rout).\'État de conformité\'.Value, '
+            'CircDepart: Coalesce(First(rout).\'Point de départ du circuit\'.Value, First(rout).\'Code du point de départ (historique)\'), '
+            'CircEnl: Coalesce(First(rout).\'Zone d\'\'enlèvement\'.Value, First(rout).\'Code du local d\'\'enlèvement (historique)\'), '
             'Etapes: CountRows(Filter(colEnvEtape, \'Circuit logistique\'.Id = First(rout).ID)), '
-            'Tronque: Max(CountRows(colEnvBUSrc), CountRows(colEnvFluxSrc), CountRows(colEnvProp)) >= ProjLimiteLignes, Le: Now()}))')
+            'Tronque: Max(CountRows(colEnvBUSrc), CountRows(colEnvFluxSrc), CountRows(colEnvProp), CountRows(colEnvType), CountRows(colEnvRout), '
+            'CountRows(colEnvEtape)) >= ProjLimiteLignes, Le: Now()}))')
 NOMS = ('If(IsEmpty(colEnvPoleNom), IfError(ClearCollect(colEnvPoleNom, ShowColumns(Filter(\'Liste des pôles\', StartsWith(Title, "")), '
         'Title, Description)), Clear(colEnvPoleNom)))')
 NOMPOLE = 'Coalesce(LookUp(colEnvPoleNom, Title = ThisItem.Pole).Description, ThisItem.Pole)'
@@ -109,7 +113,7 @@ LIRE = ('Set(gEnvEtat, "lecture"); Set(gEnvErreur, ""); '
         'ClearCollect(colEnvEtape, Filter(\'Melina-Routing-Step\', StartsWith(Title, ""))); ClearCollect(colEnvProp, Filter(\'Melina-Propositions\', StartsWith(Title, ""))); '
         'ClearCollect(colEnvFluxSrc, Filter(\'Melina-Flow\', StartsWith(Title, ""))); ClearCollect(colEnvBUSrc, Filter(\'Helora - Business Units\', StartsWith(Title, ""))); '
         f'ClearCollect(colEnvBU, {BU0}); ClearCollect(colEnvFlux, {FLUX}); ClearCollect(colEnvSites0, {SITES0}); ClearCollect(colEnvSites, {SITES}); '
-        f'ClearCollect(colEnvPoles, {POLES}); {CHIFFRES}; Set(gEnvEtat, "pret"), '
+        f'ClearCollect(colEnvPoles, {POLES}); {CHIFFRES}; Set(gEnvLocCle, Blank()); Set(gEnvEtat, "pret"), '
         'Set(gEnvErreur, "Les listes Melina n\'ont pas pu être lues. Détail : " & FirstError.Message); Set(gEnvEtat, "erreur"))')
 
 
@@ -117,15 +121,22 @@ def txt(fx, x, y, w, h, size=11, color='=gPal.Encre', weight=None, **kw):
     return lbl(fx, x, y, w, h, size, color, weight, TabIndex='=-1', **kw)
 
 
-def bandeau():
+def bandeau(p=P, relire=None):
+    """Bandeau commun à tous les écrans Environnement (p = préfixe de l'écran). « relire » relance la lecture des listes, puis la
+    préparation de l'écran (relire = formule de son bouton Réessayer ; par défaut, celle du tableau de bord). TR6-B, B2 : pas de
+    Select() d'un bouton masqué, la formule est recopiée."""
+    if relire is None:
+        relire = f'Set(gCharge, "Lecture des listes Melina…"); {LIRE}; Set(gCharge, "")'
     v = dict(Visible=f'={PRET}')
     return [
-        {f'{P}_rectBandeau': rect(56, 56, 1310, 30, '=If(gSombre, RGBA(42, 34, 22, 1), RGBA(253, 241, 226, 1))', BorderColor='=gPal.Chaud',
+        {f'{p}_rectBandeau': rect(56, 56, 1310, 30, '=If(gSombre, RGBA(42, 34, 22, 1), RGBA(253, 241, 226, 1))', BorderColor='=gPal.Chaud',
                                   BorderThickness='=1', **v)},
-        {f'{P}_imgBandeau': img(ico('alerte', f'{HX}Chaud'), 72, 63, 16, 16, **v)},
-        {f'{P}_lblBandeau': txt('="Données Melina de test (fictives) · " & gEnv.SitesDep & If(gEnv.SitesDep > 1, " sites renseignés", " site renseigné") & '
-                                '" sur " & gEnv.NbSites & " · lecture seule, lu le " & Text(gEnv.Le, "dd/mm/yyyy hh:mm") & If(gEnv.Tronque, " · attention : une liste atteint la limite de lecture, chiffres peut-être incomplets", "")', 96, 56, 1240, 30, 10, '=gPal.Encre',
-                                Wrap='=false', **v)},
+        {f'{p}_imgBandeau': img(ico('alerte', f'{HX}Chaud'), 72, 63, 16, 16, **v)},
+        {f'{p}_lblBandeau': lbl('="Données Melina de test (fictives) · " & gEnv.SitesDep & If(gEnv.SitesDep > 1, " sites renseignés", " site renseigné") & '
+                                '" sur " & gEnv.NbSites & " · lecture seule, lu le " & Text(gEnv.Le, "dd/mm/yyyy hh:mm") & " · relire  ›" & If(gEnv.Tronque, " · attention : une liste atteint la limite de lecture, chiffres peut-être incomplets", "")', 96, 56, 1240, 30, 10, '=gPal.Encre',
+                                Wrap='=false', TabIndex='=0', HoverFill='=gPal.Survol', PressedFill='=gPal.Actif', OnSelect=f'={relire}',
+                                Tooltip='="Relire maintenant les listes Melina et Helora - Business Units"',
+                                AccessibleLabel='="Relire les listes ; lecture actuelle du " & Text(gEnv.Le, "dd/mm/yyyy hh:mm")', **v)},
     ]
 
 
@@ -146,13 +157,13 @@ def tuiles():
           '"renseigné" & If(gEnv.SitesDep > 1, "s", "") & " dans Melina"',
           'gEnv.SitesDepNoms & " ; les " & (gEnv.NbSites - gEnv.SitesDep) & " autres : non déployés"', 'gEnv.SitesDep', 'gEnv.NbSites'),
          ('BU', 'bu', '', 'gEnv.BuAvec & " BU sur " & gEnv.BuDep', '"avec au moins un flux"',
-          '(gEnv.BuDep - gEnv.BuAvec) & " BU des sites renseignés sans flux"', 'gEnv.BuAvec', 'gEnv.BuDep'),
+          '(gEnv.BuDep - gEnv.BuAvec) & " BU des sites renseignés sans flux" & If(gEnv.HorsSans > 0, " (dont " & gEnv.HorsSans & " hors coupe)", "")', 'gEnv.BuAvec', 'gEnv.BuDep'),
          ('Aff', 'flux', '', 'gEnv.NbAff & " affectations"', 'gEnv.NbTypes & " types sur " & gEnv.NbTypesTot & " · catalogue  ›"',
           'gEnv.NbPoints & " points de dépôt ; " & If(IsBlank(gEnv.TypesAbsents), "tous les types sont utilisés", "absent : " & gEnv.TypesAbsents)', None, None),
          ('Prop', 'prop', '', 'gEnv.NbAtt & " en attente"', '"propositions du terrain, sur " & gEnv.NbProp',
-          'If(gEnv.NbAtt = 0, "aucune en attente", Text(gEnv.AttMin, "d/m") = Text(gEnv.AttMax, "d/m"), '
-          '"saisies le " & Text(gEnv.AttMin, "d/m") & " (il y a " & DateDiff(gEnv.AttMin, Now(), TimeUnit.Days) & " jours)", '
-          '"saisies du " & Text(gEnv.AttMin, "d/m") & " au " & Text(gEnv.AttMax, "d/m") & '
+          'If(gEnv.NbAtt = 0, "aucune en attente", Text(gEnv.AttMin, "dd/mm") = Text(gEnv.AttMax, "dd/mm"), '
+          '"saisies le " & Text(gEnv.AttMin, "dd/mm") & " (il y a " & DateDiff(gEnv.AttMin, Now(), TimeUnit.Days) & " jours)", '
+          '"saisies du " & Text(gEnv.AttMin, "dd/mm") & " au " & Text(gEnv.AttMax, "dd/mm") & '
           '" (" & DateDiff(gEnv.AttMax, Now(), TimeUnit.Days) & " à " & DateDiff(gEnv.AttMin, Now(), TimeUnit.Days) & " jours)")', None, None)]
     ch = []
     for i, (k, nom, _, gros, titre, det, v, n) in enumerate(t):
@@ -265,8 +276,9 @@ def surveiller():
         # lignes cliquables : chacune ouvre l'écran qui en donne le détail
         aller = {'B2': ('=Set(gEnvSite, First(Filter(colEnvFlux, Classe = "B2")).Site); Set(gEnvFiltre, "b2"); Navigate(Scr_EnvCoupe, ScreenTransition.None)',
                         '="BU avec un flux B2 : ouvrir la coupe filtrée sur le B2"'),
-                 'Circ': ('=Set(gEnvQual, "autre"); Navigate(Scr_EnvQualite, ScreenTransition.None)',
-                          '="Affectations B2 sur un circuit d\'un autre type : ouvrir la qualité des données"'),
+                 'Circ': ('=Set(gEnvCirc, First(Filter(colEnvFlux, Classe = "B2" && Autre)).CircId); Set(gEnvCircFiltre, "ecart"); '
+                          'Navigate(Scr_EnvCircuits, ScreenTransition.None)',
+                          '="Affectations B2 sur un circuit d\'un autre type : ouvrir le circuit logistique"'),
                  'Pts': ('=Set(gEnvPtFiltre, "mixte"); Set(gEnvPoint, Blank()); Navigate(Scr_EnvPoints, ScreenTransition.None)',
                          '="Points de dépôt recevant du B2 et d\'autres flux : ouvrir les points de dépôt"'),
                  'Qual': ('=Set(gEnvQual, Blank()); Navigate(Scr_EnvQualite, ScreenTransition.None)',
@@ -349,7 +361,7 @@ def scr():
     ch = B23.T20.insecables(ch)
     ch += statut(P, 32, 92) + entete() + rail()
     vis = T.ecran_vis('Set(gRail, false)', 'Set(gNav, Patch(gNav, {Metier: "environnement"}))',
-                      f'Set(gCharge, "Lecture des listes Melina…"); {NOMS}; {LIRE}; Set(gCharge, "")')
+                      f'Set(gCharge, "Lecture des listes Melina…"); {NOMS}; If(gEnvEtat <> "pret" || DateDiff(gEnv.Le, Now(), TimeUnit.Minutes) >= 15, {LIRE}); Set(gCharge, "")')
     e = B23.T20._voile(ECRAN, P, {'Properties': {'Fill': '=gPal.Fond', 'OnVisible': vis}, 'Children': ch})
     return miha.emit_screen(ECRAN, e)
 

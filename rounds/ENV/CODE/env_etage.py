@@ -2,7 +2,8 @@
 Une BU = un étage (Helora - Business Units). L'écran lit les locaux de l'étage dans HEL-ISE (lecture seule, Title commence par
 SITE/BLOC/ETAGE/, délégable) et les croise avec les points de dépôt de Melina-Flow (Point de dépôt = local HEL-ISE, par ID).
 Rien n'est écrit, ni dans HEL-ISE ni dans Melina. Aucun nom de personne n'est affiché.
-Entrées : gEnvSel (ID de la BU) ; gEnvLocFiltre (points, tous) ; gEnvLoc (ID HEL-ISE du local choisi).
+Entrées : gEnvSel (ID de la BU) ; gEnvLocFiltre (points, tous) ; gEnvLoc (ID HEL-ISE du local choisi) ;
+gEnvLocVoulu (ID HEL-ISE du local à présélectionner à l'arrivée, vidé ensuite : trajet d'un circuit, points, qualité).
 Usage : importé par rounds/T25/CODE/t25_assemble.py."""
 import os
 import sys
@@ -24,12 +25,14 @@ LIRE_LOC = (f'Set(gEnvLocErr, ""); Set(gEnvLocCle, {CLE}); Set(gEnvLocFiltre, Bl
             'Set(gEnvLocErr, "HEL-ISE n\'a pas pu être lu : " & FirstError.Message)); '
             'ClearCollect(colEnvLoc, ForAll(Filter(colEnvLocSrc, Coalesce(\'Existe?\', "") <> "Non" || ID in colEnvFlux.PointId) As l, With({f: Filter(colEnvFlux, PointId = l.ID)}, '
             '{Id: l.ID, Code: l.Title, Non: Coalesce(l.\'Existe?\', "") = "Non", Nom: Coalesce(l.\'Nom local\', ""), Service: Coalesce(l.Service, ""), Surface: l.Surface, '
-            'NbF: CountRows(f), NbB2: CountRows(Filter(f, Classe = "B2")), NbBu: CountRows(Distinct(f, BuId))}))); '
+            'NbF: CountRows(f), NbT: CountRows(Distinct(f, TypeId)), NbB2: CountRows(Filter(f, Classe = "B2")), NbBu: CountRows(Distinct(f, BuId))}))); '
             'Set(gEnvLocNon, CountRows(colEnvLocSrc) - CountRows(colEnvLoc)); Clear(colEnvLocSrc)')
 NONPT = 'Filter(colEnvLoc, Non && NbF > 0)'
 FILTRE = 'If(gEnvLocFiltre = "tous", colEnvLoc, Filter(colEnvLoc, NbF > 0))'
 LISTE = f'SortByColumns({FILTRE}, "Code")'
 CHOIX = (f'If(gEnvLocCle <> {CLE} || IsEmpty(colEnvLoc), {LIRE_LOC}); '
+         'If(!IsBlank(gEnvLocVoulu) && gEnvLocVoulu in colEnvLoc.Id, Set(gEnvLocFiltre, If(LookUp(colEnvLoc, Id = gEnvLocVoulu).NbF > 0, "points", "tous")); '
+         'Set(gEnvLoc, gEnvLocVoulu)); Set(gEnvLocVoulu, Blank()); '
          'If(IsBlank(gEnvLocFiltre) || (gEnvLocFiltre = "points" && IsEmpty(Filter(colEnvLoc, NbF > 0))), '
          'Set(gEnvLocFiltre, If(IsEmpty(Filter(colEnvLoc, NbF > 0)), "tous", "points"))); '
          f'If(IsBlank(gEnvLoc) || !(gEnvLoc in {FILTRE}.Id), Set(gEnvLoc, First({LISTE}).Id))')
@@ -47,9 +50,10 @@ def etage():
         {f'{P}_lblTitre': lbl(f'="Étage " & {BU}.Title & " · environnement"', 72, 92, 760, 34, 18, '=gPal.Encre', '=FontWeight.Semibold',
                               Role='=TextRole.Heading1', Wrap='=false')},
         {f'{P}_lblSous': txt(f'="Locaux de l\'étage lus dans HEL-ISE, points de dépôt lus dans Melina-Flow. Lecture seule · " & '
-                             f'CountRows(colEnvLoc) & " locaux existants" & If(gEnvLocNon > 0, " (" & gEnvLocNon & " fiches « Existe = Non » écartées)", "") & ", " & '
-                             f'With({{n: CountRows(Filter(colEnvLoc, NbF > 0))}}, n & If(n > 1, " points de dépôt.", " point de dépôt."))',
-                             72, 124, 1000, 20, 10, '=gPal.Encre2')},
+                             f'CountRows(Filter(colEnvLoc, !Non)) & " locaux existants" & If(gEnvLocNon > 0, " (" & gEnvLocNon & " fiches « Existe = Non » écartées)", "") & ", " & '
+                             f'With({{n: CountRows(Filter(colEnvLoc, NbF > 0)), k: CountRows({NONPT})}}, n & If(n > 1, " points de dépôt", " point de dépôt") & '
+                             f'If(k > 0, ", dont " & k & " sur une fiche « Existe = Non »", "") & ".")',
+                             72, 124, 1278, 20, 10, '=gPal.Encre2')},
     ]
     filt = []
     for i, (cle, titre) in enumerate([('points', '"Points de dépôt (" & CountRows(Filter(colEnvLoc, NbF > 0)) & ")"'),
@@ -67,13 +71,13 @@ def etage():
         {f'{P}_rectLocSel': rect(0, 0, 488, 50, f'=If({sel}, gPal.Selection, gPal.Transparent)', BorderColor=f'=If({sel}, gPal.AccentTexte, gPal.Trait)',
                                  BorderThickness=f'=If({sel}, 2, 0)')},
         {f'{P}_lblLocCode': lbl('=ThisItem.Code', 12, 4, 200, 22, 10, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false')},
-        {f'{P}_lblLocEtat': lbl('=If(ThisItem.NbF = 0, "", ThisItem.NbF & " flux" & If(ThisItem.NbB2 > 0, " · B2", ""))', 368, 6, 108, 20, 9,
+        {f'{P}_lblLocEtat': lbl('=If(ThisItem.NbF = 0, "", ThisItem.NbT & " flux" & If(ThisItem.NbB2 > 0, " · B2", ""))', 368, 6, 108, 20, 9,
                                 '=gPal.Encre', '=FontWeight.Semibold', Align='=Align.Center', PaddingRight='=0', Fill='=gPal.Transparent',
                                 BorderColor='=If(ThisItem.NbB2 > 0, gPal.Chaud, gPal.AccentTexte)', BorderThickness='=If(ThisItem.NbF > 0, 1, 0)')},
         {f'{P}_lblLocNom': lbl('=Trim(ThisItem.Nom & If(IsBlank(ThisItem.Service), "", " · " & ThisItem.Service)) & If(ThisItem.Non, " · fiche « Existe = Non »", "")', 12, 25, 464, 20, 9,
                                '=If(ThisItem.Non, gPal.Chaud, gPal.Encre2)', Wrap='=false')},
         {f'{P}_btnLoc': bouton(0, 0, 488, 50, '=Set(gEnvLoc, ThisItem.Id)',
-                               '="Local " & ThisItem.Code & If(ThisItem.NbF > 0, ", point de dépôt, " & ThisItem.NbF & " flux", "")',
+                               '="Local " & ThisItem.Code & If(ThisItem.NbF > 0, ", point de dépôt, " & ThisItem.NbT & " flux", "")',
                                BorderThickness='=0')},
     ]
     liste = F.section(P, 'Loc', x, y, w, h, f'="Locaux · " & CountRows({FILTRE}) & " sur " & CountRows(colEnvLoc)', V) + [
@@ -124,7 +128,7 @@ def etage():
                      'Navigate(Scr_Etage, ScreenTransition.None)', f'="Ouvrir l\'étage " & {BU}.Title & " dans le métier Locaux (plan, fiches)"', vis_bu)
     detail += F.lien(P, 'Retour', x + w - 250, y + h - 46, 240, '="Retour à l\'écran précédent"', '=Back(ScreenTransition.None)',
                      '="Retour à l\'écran d\'où l\'étage a été ouvert"', V)
-    pied = [{f'{P}_lblPied': txt('="Sources : HEL-ISE (locaux de l\'étage, fiches « Existe = Non » écartées), Melina-Flow (point de dépôt = local), '
+    pied = [{f'{P}_lblPied': txt('="Sources : HEL-ISE (locaux de l\'étage, fiches « Existe = Non » écartées sauf points de dépôt), Melina-Flow (point de dépôt = local), '
                                  'Melina-Type (classe), Melina-Routing (circuit). MIHA n\'écrit rien. Aucun nom de personne n\'est affiché."',
                                  72, 690, 1278, 20, 9, '=gPal.Encre2', Visible=V)}]
     fil = F.FIL0 + [(f'"Coupe · " & {BU}.Site', f'=Set(gEnvSite, {BU}.Site); Set(gMsg, ""); Navigate(Scr_EnvCoupe, ScreenTransition.None)'),

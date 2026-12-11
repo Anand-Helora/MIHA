@@ -1,6 +1,6 @@
 """MIHA, module Environnement, page 5 : points de dépôt (Scr_EnvPoints, préfixe evp_).
-Lecture seule sur Melina. Un point de dépôt = la valeur « Point de dépôt » des affectations actives de Melina-Flow (pas de liste des points
-dans Melina : rien d'autre n'est affiché sur le point, ni local, ni capacité, ni fréquence d'enlèvement).
+Lecture seule sur Melina. Un point de dépôt = la valeur « Point de dépôt » des affectations actives de Melina-Flow, recherche sur un local
+HEL-ISE (pas de liste des points dans Melina : ni capacité, ni fréquence d'enlèvement) ; le local s'ouvre dans l'étage (gEnvLocVoulu).
 Repère : décision ENV n° 7 (rounds/ENV/TRAME_DECISION.md) — un point qui reçoit du B2 et d'autres flux est « à examiner », avec le rappel
 AGW 30/06/1994 art. 3 et 4 marqué « interprétation, à valider ». MIHA ne juge pas le point conforme ou non conforme.
 Entrées : gEnvPtFiltre (tout, b2, mixte) ; gEnvPoint (ID du point choisi), vide = premier point de la liste filtrée.
@@ -18,7 +18,7 @@ from env_tdb import B23, lbl, rect, bouton, txt, PRET, MELINA, LIRE  # noqa: E40
 P = 'evp'
 PTS = ('ClearCollect(colEnvPts, ForAll(GroupBy(Filter(colEnvFlux, !IsBlank(PointId)), PointId, Point, L) As g, '
        '{Id: g.PointId, Point: g.Point, Site: First(g.L).Site, N: CountRows(g.L), NbB2: CountRows(Filter(g.L, Classe = "B2")), '
-       'NbBu: CountRows(Distinct(g.L, BuId)), Bus: Concat(Distinct(g.L, BU), Value, ", ")}))')
+       'NbBu: CountRows(Distinct(g.L, BuId)), NbT: CountRows(Distinct(g.L, TypeId)), Bus: Concat(Distinct(g.L, BU), Value, ", ")}))')
 FILTRE = 'Switch(gEnvPtFiltre, "b2", Filter(colEnvPts, NbB2 > 0), "mixte", Filter(colEnvPts, NbB2 > 0 && N > NbB2), colEnvPts)'
 LISTE = f'SortByColumns({FILTRE}, "Point")'
 CHOIX = f'If(IsBlank(gEnvPtFiltre), Set(gEnvPtFiltre, "tout")); If(IsBlank(gEnvPoint) || !(gEnvPoint in {FILTRE}.Id), Set(gEnvPoint, First({LISTE}).Id))'
@@ -26,6 +26,8 @@ PREP = f'If(gEnvEtat <> "pret", {LIRE}); {PTS}; {CHOIX}'
 PT = 'LookUp(colEnvPts, Id = gEnvPoint)'
 FX = 'Filter(colEnvFlux, PointId = gEnvPoint)'
 MIX = f'({PT}.NbB2 > 0 && {PT}.N > {PT}.NbB2)'
+# étage (BU) du point : les trois premiers segments du code du local
+ETG = f'LookUp(colEnvBU, Title = Concat(FirstN(Split({PT}.Point, "/"), 3), Value, "/"))'
 
 
 def points():
@@ -33,8 +35,8 @@ def points():
     tete = [
         {f'{P}_lblTitre': lbl('="Environnement · points de dépôt"', 72, 92, 760, 34, 18, '=gPal.Encre', '=FontWeight.Semibold',
                               Role='=TextRole.Heading1', Wrap='=false')},
-        {f'{P}_lblSous': txt('="Points de dépôt cités par les affectations de Melina-Flow, en lecture seule. Un point = un code de Melina ; '
-                             'local, capacité et enlèvements ne sont pas dans les listes."', 72, 124, 1000, 20, 10, '=gPal.Encre2')},
+        {f'{P}_lblSous': txt('="Points de dépôt cités par les affectations de Melina-Flow, en lecture seule. Un point = un local HEL-ISE ; '
+                             'capacité et enlèvements ne sont pas dans les listes."', 72, 124, 1000, 20, 10, '=gPal.Encre2')},
     ]
     # filtres (même dessin que ceux de la coupe)
     filt = []
@@ -59,10 +61,10 @@ def points():
                                f'=If(ThisItem.NbB2 > 0, gPal.Encre, gPal.Encre2)', '=FontWeight.Semibold', Align='=Align.Center', PaddingRight='=0',
                                Fill='=gPal.Transparent', BorderColor=f'=If(ThisItem.NbB2 > 0, gPal.Chaud, gPal.TraitFort)',
                                BorderThickness='=1')},
-        {f'{P}_lblPtDet': lbl('=ThisItem.N & If(ThisItem.N > 1, " flux", " flux") & " · " & ThisItem.NbBu & " BU · " & ThisItem.Bus',
+        {f'{P}_lblPtDet': lbl('=ThisItem.NbT & " flux · " & ThisItem.NbBu & " BU · " & ThisItem.Bus',
                               12, 30, 384, 22, 9, '=gPal.Encre2', Wrap='=false')},
         {f'{P}_btnPt': bouton(0, 0, 408, 58, '=Set(gEnvPoint, ThisItem.Id)',
-                              f'="Point " & ThisItem.Point & ", " & ThisItem.N & " flux" & If({mixi}, ", reçoit du B2 et d\'autres flux", "")',
+                              f'="Point " & ThisItem.Point & ", " & ThisItem.NbT & " flux" & If({mixi}, ", reçoit du B2 et d\'autres flux", "")',
                               BorderThickness='=0')},
     ]
     liste = F.section(P, 'Pts', x, y, w, h, f'="Points · " & CountRows({FILTRE}) & " sur " & CountRows(colEnvPts)', V) + [
@@ -74,7 +76,7 @@ def points():
     vis = f'={PRET} && !IsBlank({PT}.Id)'
     cols = [('Type de déchet (un clic ouvre la fiche du flux)', 0, 300), ('Classe', 308, 54), ('BU (fiche)', 370, 150), ('Circuit', 528, 266)]
     hd = [{f'{P}_lblH{i}': txt(f'="{t}"', x + 16 + xx, y + 62, ww, 18, 9, '=gPal.Encre2', Visible=vis)} for i, (t, xx, ww) in enumerate(cols)]
-    autre = '!IsBlank(ThisItem.CircuitType) && ThisItem.CircuitType <> ThisItem.TypeNom'
+    autre = 'ThisItem.Autre'
     tpl = [
         {f'{P}_lblFType': lbl('=ThisItem.TypeNom', 0, 0, 300, 30, 9, '=gPal.Encre', Wrap='=false')},
         F.puce_classe(f'{P}_lblFClasse', 308, 6),
@@ -99,8 +101,12 @@ def points():
                             '=FontWeight.Semibold', Visible=f'{vis} && {MIX}')},
         {f'{P}_lblAgw': txt('="AGW 30/06/1994 : classes séparées à la collecte et au transport (art. 4), sauf mélange traité selon la classe la plus contraignante, B2 s\'il y en a (art. 3). Des contenants distincts dans un même local ne sont pas visés : à vérifier sur place. MIHA ne juge pas le point."',
                             x + 16, y + 356, w - 32, 40, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', Visible=f'{vis} && {MIX}')},
-        {f'{P}_lblLocal': txt('="Local, capacité, fréquence d\'enlèvement : pas encore dans les listes."', x + 16, y + 404, w - 32, 22, 9, '=gPal.Encre2',
-                              Visible=vis)},
+        {f'{P}_lblLocal': lbl(f'=With({{e: {ETG}}}, If(IsBlank(e.Id), "Local HEL-ISE " & {PT}.Point & " : étage absent de la liste des BU.", '
+                              '"Local HEL-ISE : nom, service et « Existe ? » sur l\'étage " & e.Title & "  ›"))', x + 16, y + 404, w - 32, 22, 9,
+                              f'=If(IsBlank({ETG}.Id), gPal.Encre2, gPal.AccentTexte)', Wrap='=false', Underline=f'=!IsBlank({ETG}.Id)',
+                              TabIndex=f'=If(IsBlank({ETG}.Id), -1, 0)', HoverFill=f'=If(IsBlank({ETG}.Id), gPal.Transparent, gPal.Survol)', PressedFill='=gPal.Actif',
+                              OnSelect=f'=With({{e: {ETG}}}, If(!IsBlank(e.Id), Set(gEnvSel, e.Id); Set(gEnvLocVoulu, gEnvPoint); '
+                                       'Navigate(Scr_EnvEtage, ScreenTransition.None)))', Visible=vis)},
         {f'{P}_lblDetVide': txt('="Choisissez un point dans la liste."', x + 16, y + 16, 500, 24, 10, '=gPal.Encre2', Visible=f'={PRET} && IsBlank({PT}.Id)')},
     ]
     detail += F.lien(P, 'Melina', x + 10, y + h - 46, 260, '="Ouvrir Melina"', f'=Launch("{MELINA}", {{}}, LaunchTarget.New)',

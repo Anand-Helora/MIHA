@@ -18,10 +18,9 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 if ICI not in sys.path:
     sys.path.insert(0, ICI)
 import env_tdb as E  # noqa: E402
-from env_tdb import miha, T, B23, lbl, img, rect, bouton, statut, txt, svg, ico, HX, PRET, MELINA, LIRE  # noqa: E402
+from env_tdb import miha, T, B23, lbl, img, rect, bouton, statut, txt, svg, ico, HX, PRET, MELINA, LIRE, NIV  # noqa: E402
 
 ECRAN, P = 'Scr_EnvCoupe', 'evc'
-NIV = 'S-\\d+|N\\d\\db?'
 # préparation de la coupe du site gEnvSite (OnVisible, choix d'un site)
 COUPE = ('ClearCollect(colEnvCoupe, ForAll(Filter(colEnvBU, Site = gEnvSite && IsMatch(Etage, "' + NIV + '", MatchOptions.Complete)) As b, '
          'With({f: Filter(colEnvFlux, BuId = b.Id)}, {Id: b.Id, Title: b.Title, Bloc: b.Bloc, Etage: b.Etage, Nb: CountRows(f), '
@@ -35,7 +34,7 @@ COUPE = ('ClearCollect(colEnvCoupe, ForAll(Filter(colEnvBU, Site = gEnvSite && I
          'Set(gEnvC, {Tot: CountRows(colEnvCoupe), B2: CountRows(Filter(colEnvCoupe, B2)), SansB2: CountRows(Filter(colEnvCoupe, Nb > 0 && !B2)), '
          'Sans: CountRows(Filter(colEnvCoupe, Nb = 0)), Hors: CountRows(Filter(colEnvBU, Site = gEnvSite)) - CountRows(colEnvCoupe), '
          'HorsNoms: Concat(Distinct(Filter(colEnvBU, Site = gEnvSite && !IsMatch(Etage, "' + NIV + '", MatchOptions.Complete)), Etage), Value, ", ")}); '
-         'Set(gEnvSel, 0); Set(gEnvBu, Blank())')
+         'Set(gEnvBu, LookUp(colEnvCoupe, Id = gEnvSel)); If(IsBlank(gEnvBu.Id), Set(gEnvSel, 0))')
 SITE_DEF = 'First(SortByColumns(colEnvSites, "Avec", SortOrder.Descending, "N", SortOrder.Descending)).Site'
 OUVRIR = f'If(IsBlank(gEnvSite), Set(gEnvSite, {SITE_DEF})); {COUPE}'
 # la case répond-elle au filtre ?
@@ -158,7 +157,7 @@ def volet():
                                  Fill='=If(ThisItem.Classe = "B2", gPal.Chaud, gPal.Transparent)', BorderColor='=gPal.TraitFort',
                                  BorderThickness='=If(ThisItem.Classe = "B2", 0, 1)',
                                  Tooltip='=If(ThisItem.Classe = "B2", "Classe B2 (AGW 30/06/1994, art. 1, 6°)", IsBlank(ThisItem.Classe), "Non classé dans Melina-Type", ThisItem.Classe = "Hors AGW 1994", "Hors AGW 1994 (autre régime, à vérifier)", "Classe " & ThisItem.Classe)')},
-        {f'{P}_lblFxPoint': lbl('="point " & ThisItem.Point & If(!IsBlank(ThisItem.CircuitType) && ThisItem.CircuitType <> ThisItem.TypeNom, '
+        {f'{P}_lblFxPoint': lbl('="point " & ThisItem.Point & If(ThisItem.Autre, '
                                 '" · circuit " & ThisItem.CircuitType, "")', 0, 20, 244, 16, 8, '=gPal.Encre2', Wrap='=false')},
     ]
     return [
@@ -177,10 +176,10 @@ def volet():
         {f'{P}_lblStMix': txt('="Information · un point de dépôt de cette BU reçoit du B2 et d\'autres flux : contenants séparés à vérifier sur place (AGW art. 3 et 4)."',
                               x + 16, y + 340, w - 32, 46, 9, '=gPal.Encre', VerticalAlign='=VerticalAlign.Top',
                               Visible=f'={VU} && !IsEmpty(Filter({FX}, PointId in colEnvPtsMix.Value))')},
-        {f'{P}_lblStCirc': txt(f'="À vérifier dans Melina · " & CountRows(Filter({FX}, !IsBlank(CircuitType) && CircuitType <> TypeNom)) & '
-                               f'" flux sur un circuit d\'un autre type"', x + 16, y + 390, w - 32, 34, 9, '=gPal.Encre',
+        {f'{P}_lblStCirc': txt(f'="À vérifier dans Melina · " & With({{n: CountRows(Filter({FX}, Autre))}}, n & If(n > 1, " affectations", " affectation")) & '
+                               f'" sur un circuit d\'un autre type"', x + 16, y + 390, w - 32, 34, 9, '=gPal.Encre',
                                VerticalAlign='=VerticalAlign.Top',
-                               Visible=f'={VU} && !IsEmpty(Filter({FX}, !IsBlank(CircuitType) && CircuitType <> TypeNom))')},
+                               Visible=f'={VU} && !IsEmpty(Filter({FX}, Autre))')},
         {f'{P}_lblStSans': txt('="Aucun flux renseigné dans Melina pour cette BU."', x + 16, y + 82, w - 32, 24, 10, '=gPal.Encre2',
                                Visible=f'={VU} && gEnvBu.Nb = 0')},
         {f'{P}_lblFicheBu': lbl('="Fiche de la BU"', x + 16, y + h - 82, 110, 28, 11, '=gPal.AccentTexte', '=FontWeight.Semibold', Underline='=true',
@@ -232,7 +231,7 @@ def renomme(items):
 
 
 def scr():
-    ch = renomme(E.bandeau()) + tete() + filtres() + sites() + coupe() + volet() + pied() + etats()
+    ch = E.bandeau(P, f'Set(gCharge, "Lecture des listes Melina…"); {LIRE}; {OUVRIR}; Set(gCharge, "")') + tete() + filtres() + sites() + coupe() + volet() + pied() + etats()
     ch = B23.T20.insecables(ch)
     ch += statut(P, 32, 92) + entete() + renomme(rail())
     vis = T.ecran_vis('Set(gRail, false)', 'Set(gNav, Patch(gNav, {Metier: "environnement"}))',

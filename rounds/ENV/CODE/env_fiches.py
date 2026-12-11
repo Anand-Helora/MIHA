@@ -24,11 +24,10 @@ BU = 'LookUp(colEnvBU, Id = gEnvSel)'
 FXB = 'Filter(colEnvFlux, BuId = gEnvSel)'
 TY = 'LookUp(colEnvType, ID = gEnvType)'
 FXT = 'Filter(colEnvFlux, TypeId = gEnvType)'
-AUTRE = '!IsBlank(ThisItem.CircuitType) && ThisItem.CircuitType <> ThisItem.TypeNom'
+AUTRE = 'ThisItem.Autre'
 # écran des circuits (Scr_EnvCircuits) : accès depuis une ligne de galerie sur colEnvFlux (fiche du flux, points) : révision exacte de l'affectation
-ALLER = ('If(!IsBlank(ThisItem.CircuitCode), Set(gEnvCirc, LookUp(colEnvFluxSrc As f, f.Actif && f.\'BU d\'\'origine\'.Id = ThisItem.BuId && '
-         'f.\'Type de déchet\'.Id = ThisItem.TypeId && f.\'Point de dépôt\'.Id = ThisItem.PointId).\'Circuit logistique\'.Id); '
-         'Set(gEnvCircFiltre, Blank()); Navigate(Scr_EnvCircuits, ScreenTransition.None))')
+ALLER = ('If(!IsBlank(ThisItem.CircuitCode), Set(gEnvCirc, ThisItem.CircId); Set(gEnvCircFiltre, Blank()); '
+         'Navigate(Scr_EnvCircuits, ScreenTransition.None))')
 
 
 
@@ -73,7 +72,7 @@ def etats(P, ouvrir):
 
 
 def ecran(nom, P, ch, fil, ouvrir):
-    ch = EC.renomme(E.bandeau()).copy() + ch + etats(P, ouvrir)
+    ch = E.bandeau(P, f'Set(gCharge, "Lecture des listes Melina…"); {LIRE}; {ouvrir}; Set(gCharge, "")') + ch + etats(P, ouvrir)
     ch = [{k.replace('evc_', f'{P}_', 1): v} for d in ch for k, v in d.items()]
     ch = B23.T20.insecables(ch)
     rail = [{k.replace('env_', f'{P}_', 1): v} for d in E.rail() for k, v in d.items()]
@@ -141,9 +140,9 @@ def fiche_bu():
                                  ' & Lower(Coalesce(gEnv.CircCtrlEtat, "non renseigné")) & If(IsBlank(gEnv.CircCtrlLe), "", " le " & Text(gEnv.CircCtrlLe, "dd/mm/yyyy")) & " (vaut pour les flux " & gEnv.CircType & ")")',
                                  x + 16, y + 40, w - 32, 40, 10, '=gPal.Encre', VerticalAlign='=VerticalAlign.Top',
                                  Visible=f'{vis} && (gEnv.NbCirc = 0 || !IsEmpty(Filter({FXB}, CircuitCode = gEnv.CircCode && TypeNom = gEnv.CircType)))')},
-        {f'{P}_lblCtrlNa': txt(f'="Contrôle non applicable à " & Concat(Distinct(Filter({FXB}, !IsBlank(CircuitType) && CircuitType <> TypeNom), TypeNom), Value, ", ") & " (rattachés à un circuit d\'un autre type)."',
+        {f'{P}_lblCtrlNa': txt(f'="Contrôle non applicable à " & Concat(Distinct(Filter({FXB}, Autre), TypeNom), Value, ", ") & " (rattachés à un circuit d\'un autre type)."',
                                x + 16, y + 84, w - 32, 40, 10, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top',
-                               Visible=f'{vis} && !IsEmpty(Filter({FXB}, !IsBlank(CircuitType) && CircuitType <> TypeNom))')},
+                               Visible=f'{vis} && !IsEmpty(Filter({FXB}, Autre))')},
         {f'{P}_lblCtrlProp': txt(f'={att} & If({att} > 1, " propositions", " proposition") & " du terrain en attente pour cette BU (groupe : " & gEnv.NbAtt & " sur " & gEnv.NbProp & ")"',
                                  x + 16, y + 132, w - 32, 40, 10, f'=If({att} > 0, gPal.Chaud, gPal.Encre)', VerticalAlign='=VerticalAlign.Top', Visible=vis)},
         {f'{P}_lblCtrlRgpd': txt('="Aucun nom de personne affiché ; le détail s\'ouvre dans Melina."', x + 16, y + 180, w - 32, 22, 9, '=gPal.Encre2', Visible=vis)},
@@ -230,13 +229,13 @@ def fiche_flux():
         {f'{P}_imgAbs': img(svg(788, 60, tuiles), x + 16, y + 42, 788, 60,
                             AccessibleLabel='="Pas encore dans les listes : collecteur, agrément et échéance, poids enlevés, coûts ; non renseignés"', Visible=vis)}]
     x, y, w, h = 904, 152, 446, 526
-    autre = f'!IsEmpty(Filter({FXT}, !IsBlank(CircuitType) && CircuitType <> TypeNom))'
+    autre = f'!IsEmpty(Filter({FXT}, Autre))'
     dl = [('Code Melina', f'"« " & {TY}.\'Code du déchet\' & " » (code de liste, distinct de la classe)"'),
           ('Catégorie', f'{TY}.\'Catégorie\'.Value'),
           ('Classe', f'Coalesce({TY}.\'Classe réglementaire\'.Value, "non classé") & If({b2}, " · texte de l\'AGW", "")'),
           ('Affectations', f'CountRows({FXT}) & If(IsEmpty({FXT}), "", ", " & Concat(Distinct({FXT}, Site), Value, ", "))'),
           ('Circuit', f'If(IsEmpty({FXT}), "—", Concat(Distinct({FXT}, Coalesce(CircuitType, "aucun")), Value, ", ") & If({autre}, " (circuit d\'un autre type)", ""))'),
-          ('Contrôle', f'If(!IsEmpty(Filter({FXT}, CircuitType = TypeNom && CircuitCode = gEnv.CircCode)), Lower(Coalesce(gEnv.CircCtrlEtat, "non renseigné")) & If(IsBlank(gEnv.CircCtrlLe), "", " le " & Text(gEnv.CircCtrlLe, "dd/mm/yyyy")), "non applicable : aucun contrôle ne porte sur ce type")')]
+          ('Contrôle', f'If(!IsEmpty(Filter({FXT}, !Autre && !IsBlank(CircuitType) && CircuitCode = gEnv.CircCode)), Lower(Coalesce(gEnv.CircCtrlEtat, "non renseigné")) & If(IsBlank(gEnv.CircCtrlLe), "", " le " & Text(gEnv.CircCtrlLe, "dd/mm/yyyy")), "non applicable : aucun contrôle ne porte sur ce type")')]
     volet = [{f'{P}_rectVolet': rect(x, y, w, h, '=gPal.Surface', BorderColor='=gPal.Trait', BorderThickness='=1', Visible=V)},
              {f'{P}_lblType': lbl(f'={TY}.Title', x + 16, y + 10, w - 32, 40, 12, '=gPal.Encre', '=FontWeight.Semibold', Role='=TextRole.Heading2',
                                   Wrap='=true', VerticalAlign='=VerticalAlign.Top', Visible=vis)}]
