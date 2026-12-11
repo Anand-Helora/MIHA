@@ -355,3 +355,9 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
   points mixtes → points de dépôt ; qualité → qualité). La ligne elle-même est le lien : un premier essai avec des boutons
   en plus avait fait passer Scr_EnvTdb au-dessus du seuil « trop de contrôles » (performances 10) ; corrigé, 113 contrôles.
 - Vérificateur 0/0/0/9/0, enregistré, essayé en aperçu. Non publié.
+
+## 18 h 16 — Corrections après démonstration et publication (« oui corrige, publie »)
+- Démonstration enregistrée (GIF téléchargé chez Anand : demo_MIHA_environnement.gif).
+- Clic sur un site (ou « Ouvrir la coupe ») remet le filtre de la coupe sur « Toutes les BU » ; la ligne B2 garde « Avec B2 ».
+- Qualité, « Type non classé » : écart raccourci (« classe vide · n affect. »), plus de texte coupé.
+- Vérificateur 0/0/0/9/0, publié à 18 h 16.

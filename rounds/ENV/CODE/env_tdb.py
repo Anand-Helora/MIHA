@@ -200,7 +200,7 @@ def deploiement():
                                           BorderThickness='=1', TabIndex='=0', FocusedBorderColor='=gPal.Focus', FocusedBorderThickness='=2',
                                           Tooltip='="Ouvrir la coupe de " & ThisItem.Site',
                                           AccessibleLabel='="Ouvrir la coupe de " & ThisItem.Site & If(ThisItem.Avec > 0, ", " & ThisItem.Avec & " BU avec flux sur " & ThisItem.N, ", non déployé")',
-                                          OnSelect='=Set(gEnvSite, ThisItem.Site); Navigate(Scr_EnvCoupe, ScreenTransition.None)')}],
+                                          OnSelect='=Set(gEnvSite, ThisItem.Site); Set(gEnvFiltre, "tout"); Navigate(Scr_EnvCoupe, ScreenTransition.None)')}],
                 horiz=True, ShowScrollbar='=false', AccessibleLabel='="Sites du pôle " & ThisItem.Pole'),
     ]
     leg = (f'"<rect x=\'0.5\' y=\'4.5\' width=\'17\' height=\'11\' fill=\'" & {HX}Selection & "\' stroke=\'" & {HX}AccentTexte & "\'/>" & '
@@ -214,7 +214,7 @@ def deploiement():
                             Role='=TextRole.Heading2', **vis)},
         {f'{P}_lblCoupe': txt('="Ouvrir la coupe de " & First(SortByColumns(colEnvSites, "Avec", SortOrder.Descending, "N", SortOrder.Descending)).Site', x + w - 236, y + 10, 220, 26, 10,
                               '=gPal.AccentTexte', Underline='=true', Align='=Align.Right', Visible=f'={PRET} && gEnv.SitesDep > 0')},
-        {f'{P}_btnCoupe': bouton(x + w - 240, y + 10, 228, 26, '=Set(gEnvSite, First(SortByColumns(colEnvSites, "Avec", SortOrder.Descending, "N", SortOrder.Descending)).Site); '
+        {f'{P}_btnCoupe': bouton(x + w - 240, y + 10, 228, 26, '=Set(gEnvSite, First(SortByColumns(colEnvSites, "Avec", SortOrder.Descending, "N", SortOrder.Descending)).Site); Set(gEnvFiltre, "tout"); '
                                  'Navigate(Scr_EnvCoupe, ScreenTransition.None)', '="Ouvrir la coupe du site le plus renseigné, vue environnement"',
                                  Visible=f'={PRET} && gEnv.SitesDep > 0')},
         B23.gal(f'{P}_galPoles', '=colEnvPoles', x + 16, y + 42, 620, 236, 47, tpl, ShowScrollbar='=false', AccessibleLabel='="Déploiement par pôle"', **vis),

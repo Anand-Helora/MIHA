@@ -37,7 +37,7 @@ LIGNES = ('ClearCollect(colEnvQualL, '
           + ligne('sanspoint', 'Filter(colEnvFlux, IsBlank(PointId))', '"aucun point de dépôt"') + ', '
           + ligne('bu', 'Filter(colEnvFlux, !(BuId in colEnvBU.Id))', '"BU absente de Helora - Business Units"') + ', '
           'ForAll(Filter(colEnvType, Actif && IsBlank(\'Classe réglementaire\'.Value)) As t, {Regle: "classe", BuId: 0, BU: "—", TypeId: t.ID, Type: t.Title, '
-          'Classe: "", Point: "—", Note: CountRows(Filter(colEnvFlux, TypeId = t.ID)) & " affectation(s) ; classe vide dans Melina-Type"}), '
+          'Classe: "", Point: "—", Note: "classe vide · " & CountRows(Filter(colEnvFlux, TypeId = t.ID)) & " affect."}), '
           f'ForAll(Filter(colEnvBU, Site in {DEP} && !IsMatch(Etage, "{NIV}", MatchOptions.Complete)) As b, '
           '{Regle: "etage", BuId: b.Id, BU: b.Title, TypeId: 0, Type: "—", Classe: "", Point: "—", '
           'Note: "étage « " & Coalesce(b.Etage, "vide") & " » : hors coupe"}))')
