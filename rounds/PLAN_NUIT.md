@@ -334,3 +334,11 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
   Info-bulle et libellé accessible « Ouvrir la coupe de <site> ». Fonctionne aussi pour un site non déployé (coupe sans flux).
 - Collé (le premier collage a échoué sans message, recollé), vérificateur 0/0/0/9/0, enregistré. Essai en aperçu : CHJ et KEN.
 - Non publié.
+
+## 17 h 20 — Page 4 : Qualité des données (Scr_EnvQualite, décision ENV n° 9 ; choix d'Anand)
+- Nouveau fichier rounds/ENV/CODE/env_qualite.py, chargé par t25_assemble.py. Lecture seule, rien d'écrit dans Melina.
+- Six contrôles calculés sur les listes lues : circuit d'un autre type (12), sans circuit (0), sans point de dépôt (0), BU non
+  retrouvée (0), type non classé (10), BU hors coupe (2 : CHJ/NA/NA, CHJ/TOUS/TOUS). À gauche la liste des contrôles, à droite
+  les écarts du contrôle choisi ; un clic ouvre la fiche de la BU (ou du flux pour « type non classé »). Lien « Corriger dans Melina ».
+- Tableau de bord : la ligne « Qualité des données » ouvre cet écran (lien « Voir le détail »).
+- Collé, vérificateur 0/0/0/9/0, enregistré, essayé en aperçu. Non publié.

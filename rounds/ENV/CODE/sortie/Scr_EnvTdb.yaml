@@ -1255,6 +1255,48 @@ Screens:
             Wrap: =false
             Visible: |-
               =gEnvEtat = "pret"
+      - env_lblSQualLien:
+          Control: Label@2.5.1
+          Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="Voir le détail"
+            X: =1224
+            Y: =514
+            Width: =110
+            Height: =22
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            TabIndex: =0
+            Underline: =true
+            Align: =Align.Right
+            Visible: |-
+              =gEnvEtat = "pret"
+      - env_btnSQual:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =748
+            Y: =508
+            Width: =590
+            Height: =52
+            Fill: =gPal.Transparent
+            HoverFill: =gPal.Survol
+            PressedFill: =gPal.Actif
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gEnvQual, Blank()); Navigate(Scr_EnvQualite, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="Qualité des données : détail des écarts relevés dans Melina"
+            TabIndex: =0
+            Visible: |-
+              =gEnvEtat = "pret"
       - env_rectSNC:
           Control: Rectangle@2.3.0
           Properties:

@@ -249,6 +249,11 @@ def surveiller():
                {f'{P}_lblS{k}P': txt(f'={puce}', x + 50, yy + 3, 118, 20, 9, Align='=Align.Center', Wrap='=false', PaddingRight='=0', **sty, **vis)},
                {f'{P}_lblS{k}L': txt(f'={ligne}', x + 178, yy + 2, w - 194, 22, 10, '=gPal.Encre', Wrap='=false', **vis)},
                {f'{P}_lblS{k}D': txt(f'={det}', x + 50, yy + 26, w - 66, 20, 9, '=gPal.Encre2', Wrap='=false', **vis)}]
+        if k == 'Qual':   # la ligne qualité ouvre l'écran « Qualité des données » (décision ENV n° 9)
+            ch += [{f'{P}_lblSQualLien': txt('="Voir le détail"', x + w - 126, yy + 2, 110, 22, 10, '=gPal.AccentTexte', Underline='=true',
+                                             Align='=Align.Right', **vis)},
+                   {f'{P}_btnSQual': bouton(x + 12, yy - 4, w - 24, 52, '=Set(gEnvQual, Blank()); Navigate(Scr_EnvQualite, ScreenTransition.None)',
+                                            '="Qualité des données : détail des écarts relevés dans Melina"', **vis)}]
     return ch
 
 
