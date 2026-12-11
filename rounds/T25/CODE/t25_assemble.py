@@ -115,6 +115,11 @@ def assemble(racine: Path) -> Path:
     mc = importlib.util.module_from_spec(s)
     s.loader.exec_module(mc)
     (app / 'screens' / f'{mc.ECRAN}.yaml').write_text(mc.E.bloc(mc.scr()), encoding='utf-8')
+    s = importlib.util.spec_from_file_location('env_fiches', racine / 'rounds/ENV/CODE/env_fiches.py')
+    mf = importlib.util.module_from_spec(s)
+    s.loader.exec_module(mf)
+    for nom, f in mf.ECRANS.items():
+        (app / 'screens' / f'{nom}.yaml').write_text(mf.E.bloc(f()), encoding='utf-8')
     pole = app / 'screens' / 'Scr_Pole.yaml'
     pole.write_text(m.pole(pole.read_text(encoding='utf-8'))[0], encoding='utf-8')
     return app

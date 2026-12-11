@@ -70,7 +70,8 @@ FLUX = ('ForAll(Filter(colEnvFluxSrc, Actif) As f, With({bu: LookUp(colEnvBU As 
         'ty: LookUp(colEnvType As t, t.ID = f.\'Type de déchet\'.Id)}, {BuId: f.\'BU d\'\'origine\'.Id, BU: Coalesce(bu.Title, f.\'BU d\'\'origine\'.Value), '
         'Site: Coalesce(bu.Site, First(Split(f.\'BU d\'\'origine\'.Value, "/")).Value), TypeId: f.\'Type de déchet\'.Id, TypeNom: Coalesce(ty.Title, f.\'Type de déchet\'.Value), '
         'Code: ty.\'Code du déchet\', Classe: ty.\'Classe réglementaire\'.Value, PointId: f.\'Point de dépôt\'.Id, Point: f.\'Point de dépôt\'.Value, '
-        'CircuitType: LookUp(colEnvRout As r, r.ID = f.\'Circuit logistique\'.Id).\'Type de déchet\'.Value}))')
+        'CircuitType: LookUp(colEnvRout As r, r.ID = f.\'Circuit logistique\'.Id).\'Type de déchet\'.Value, '
+        'CircuitCode: LookUp(colEnvRout As r, r.ID = f.\'Circuit logistique\'.Id).\'Code du circuit\'}))')
 SITES0 = ('ForAll(GroupBy(colEnvBU, Pole, Site, Lignes) As g, {Pole: g.Pole, Site: g.Site, N: CountRows(g.Lignes), '
           'Avec: CountRows(Filter(g.Lignes As l, l.Id in colEnvFlux.BuId))})')
 # rang d'un site dans son pôle (par nombre de BU décroissant, puis nom) ; Power Fx ne compare pas deux textes avec « < »

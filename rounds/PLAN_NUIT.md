@@ -316,3 +316,10 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
 ## 11/12/2026 16 h 02 — Publié (décision d'Anand, « publie et enchaîne », 16 h 00)
 - « Publish successful » à 16 h 02 : pages 1 et 2 du module Environnement en ligne (données Melina de test).
 - Suite : page 3 (fiche BU et fiche flux).
+
+## 16 h 45 — Coupe refaite façon Locaux, page 3 (fiches)
+- Retour d'Anand (16 h 09) : barre de défilement des sites retirée, remplacée par une liste déroulante « Site ». Coupe refaite sur le modèle de Scr_Coupe (Locaux) : image CoupeSvg + galeries blocs/niveaux, chaque case porte le nombre de flux ou le code d'étage ; orange = B2.
+- Page 3 : Scr_EnvFicheBU et Scr_EnvFicheFlux (lecture seule, liens croisés, rappel des obligations B2 sans jugement).
+- Collés dans Studio, vérificateur 0/0/0/9/0, enregistré. Parcours testé en aperçu : tableau de bord → coupe CHJ → A/N00 → fiche BU → flux DASRI.
+- Non publié (décision d'Anand).
+- Reste : légende de la coupe tronquée en fin de ligne, libellés N01b/N02b abrégés dans le bloc N.

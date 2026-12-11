@@ -26,16 +26,15 @@ NIV = 'S-\\d+|N\\d\\db?'
 COUPE = ('ClearCollect(colEnvCoupe, ForAll(Filter(colEnvBU, Site = gEnvSite && IsMatch(Etage, "' + NIV + '", MatchOptions.Complete)) As b, '
          'With({f: Filter(colEnvFlux, BuId = b.Id)}, {Id: b.Id, Title: b.Title, Bloc: b.Bloc, Etage: b.Etage, Nb: CountRows(f), '
          'B2: !IsEmpty(Filter(f, Classe = "B2"))}))); '
-         'ClearCollect(colEnvBlocs, SortByColumns(Distinct(colEnvCoupe, Bloc), "Value")); '
-         'ClearCollect(colEnvNiv, SortByColumns(ForAll(Distinct(colEnvCoupe, Etage) As e, {Code: e.Value, '
-         'Rang: If(StartsWith(e.Value, "S"), -Value(Mid(e.Value, 3, 2)), Value(Mid(e.Value, 2, 2)) + If(EndsWith(e.Value, "b"), 0.5, 0))}), '
-         '"Rang", SortOrder.Descending)); '
+         'Set(gEnvBlocs, With({lignes: Filter(colEnvBU, Site = gEnvSite && !IsBlank(RangEtage(Etage)))}, Sort(ForAll(Distinct(lignes, Bloc) As d, '
+         'With({m: Filter(lignes, Bloc = d.Value)}, {Bloc: d.Value, RangMin: Min(m, RoundDown(RangEtage(Etage), 0)), RangMax: Max(m, RoundDown(RangEtage(Etage), 0)), '
+         'Niveaux: Concat(Sort(Distinct(m, Etage), RangEtage(Value), SortOrder.Descending), Value, "|")})), Bloc))); '
+         'Set(gEnvGeo, GeoCoupe(gEnvBlocs)); '
          'ClearCollect(colEnvPtsMix, Filter(Distinct(Filter(colEnvFlux, Classe = "B2"), PointId) As p, '
          '!IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && f.Classe <> "B2")))); '
          'Set(gEnvC, {Tot: CountRows(colEnvCoupe), B2: CountRows(Filter(colEnvCoupe, B2)), SansB2: CountRows(Filter(colEnvCoupe, Nb > 0 && !B2)), '
          'Sans: CountRows(Filter(colEnvCoupe, Nb = 0)), Hors: CountRows(Filter(colEnvBU, Site = gEnvSite)) - CountRows(colEnvCoupe), '
-         'HorsNoms: Concat(Distinct(Filter(colEnvBU, Site = gEnvSite && !IsMatch(Etage, "' + NIV + '", MatchOptions.Complete)), Etage), Value, ", "), '
-         'R: Min(32, RoundDown(372 / Max(1, CountRows(colEnvNiv)), 0)), P: Min(64, RoundDown(912 / Max(1, CountRows(colEnvBlocs)), 0))}); '
+         'HorsNoms: Concat(Distinct(Filter(colEnvBU, Site = gEnvSite && !IsMatch(Etage, "' + NIV + '", MatchOptions.Complete)), Etage), Value, ", ")}); '
          'Set(gEnvSel, 0); Set(gEnvBu, Blank())')
 SITE_DEF = 'First(SortByColumns(colEnvSites, "Avec", SortOrder.Descending, "N", SortOrder.Descending)).Site'
 OUVRIR = f'If(IsBlank(gEnvSite), Set(gEnvSite, {SITE_DEF})); {COUPE}'
@@ -50,31 +49,24 @@ def tete():
     return [
         {f'{P}_lblTitre': lbl('="Coupe de " & gEnvSite & " · vue environnement"', 72, 92, 760, 34, 18, '=gPal.Encre', '=FontWeight.Semibold',
                               Role='=TextRole.Heading1', Wrap='=false')},
-        {f'{P}_lblSous': txt('="Tous les blocs et étages du site (une BU = un étage). Un clic sur une BU montre ses flux."', 72, 124, 760, 20, 10, '=gPal.Encre2')},
-        {f'{P}_imgMelina': img(ico('lien', f'{HX}AccentTexte', 16), 1192, 102, 16, 16, Visible=f'={PRET}')},
-        {f'{P}_lblMelina': txt('="Ouvrir Melina"', 1214, 96, 150, 28, 11, '=gPal.AccentTexte', Underline='=true', Visible=f'={PRET}')},
-        {f'{P}_btnMelina': bouton(1186, 96, 180, 28, f'=Launch("{MELINA}", {{}}, LaunchTarget.New)', '="Ouvrir l\'application Melina dans un nouvel onglet"',
-                                  Visible=f'={PRET}')},
+        {f'{P}_lblSous': txt('="Coupe sans échelle, blocs par ordre alphabétique (une BU = un étage). Cliquez une case : ses flux s\'ouvrent à droite."',
+                             72, 124, 900, 20, 10, '=gPal.Encre2')},
+        {f'{P}_lblMelina': lbl('="Ouvrir Melina"', 1214, 96, 136, 28, 11, '=gPal.AccentTexte', Underline='=true', Visible=f'={PRET}',
+                               OnSelect=f'=Launch("{MELINA}", {{}}, LaunchTarget.New)', TabIndex='=0', Tooltip='="Ouvrir l\'application Melina dans un nouvel onglet"')},
     ]
 
 
 def sites():
-    """Choix du site : une puce par site (déployés d'abord), pointillée si le site n'a aucun flux."""
-    actif = 'ThisItem.Site = gEnvSite'
-    tpl = [
-        {f'{P}_lblSite': lbl('=ThisItem.Site & " " & ThisItem.Avec & "/" & ThisItem.N', 0, 0, 60, 30, 9,
-                             f'=If({actif}, gPal.Encre, ThisItem.Avec > 0, gPal.AccentTexte, gPal.Encre2)',
-                             f'=If({actif}, FontWeight.Semibold, FontWeight.Normal)', Align='=Align.Center', Wrap='=false',
-                             Fill=f'=If({actif}, gPal.Selection, gPal.Transparent)',
-                             BorderColor=f'=If({actif}, gPal.AccentTexte, ThisItem.Avec > 0, gPal.Trait, gPal.TraitFort)',
-                             BorderStyle='=If(ThisItem.Avec > 0, BorderStyle.Solid, BorderStyle.Dashed)', BorderThickness='=1')},
-        {f'{P}_btnSite': bouton(0, 0, 60, 30, f'=Set(gEnvSite, ThisItem.Site); {COUPE}',
-                                '="Site " & ThisItem.Site & ", " & If(ThisItem.Avec > 0, ThisItem.Avec & " BU avec un flux sur " & ThisItem.N, '
-                                'ThisItem.N & " BU, aucun flux") & If(ThisItem.Site = gEnvSite, ", choisi", "")')},
-    ]
-    return [B23.gal(f'{P}_galSites', '=SortByColumns(colEnvSites, "Avec", SortOrder.Descending, "N", SortOrder.Descending)',
-                    72, 150, 990, 40, 64, tpl, horiz=True, ShowScrollbar='=true', Visible=f'={PRET}',
-                    AccessibleLabel='="Sites, déployés d\'abord"')]
+    """Choix du site : une liste déroulante (déployés d'abord), comme le choix du bloc dans le module Locaux."""
+    items = ('=ForAll(SortByColumns(colEnvSites, "Avec", SortOrder.Descending, "N", SortOrder.Descending) As s, '
+             '{Value: s.Site & " · " & s.Avec & " BU avec flux sur " & s.N, Site: s.Site})')
+    dd = miha.C('Classic/DropDown@2.3.1', {
+        'Items': items, 'Default': '=LookUp(colEnvSites, Site = gEnvSite).Site & " · " & LookUp(colEnvSites, Site = gEnvSite).Avec & " BU avec flux sur " & LookUp(colEnvSites, Site = gEnvSite).N',
+        'X': '=812', 'Y': '=148', 'Width': '=250', 'Height': '=32', 'Font': miha.FONT, 'Size': '=10', 'Fill': '=gPal.Fond', 'Color': '=gPal.Encre',
+        'BorderColor': '=If(gPal.Sombre, gPal.Bouton, gPal.Encre2)', 'BorderThickness': '=1', 'ChevronBackground': '=gPal.Fond', 'ChevronFill': '=gPal.Encre',
+        'HoverFill': '=gPal.Survol', 'SelectionFill': '=gPal.Actif', 'PressedFill': '=gPal.Actif', 'AccessibleLabel': '="Site"',
+        'OnChange': f'=Set(gEnvSite, Self.Selected.Site); {COUPE}', 'Visible': f'={PRET}'})
+    return [{f'{P}_lblSite': txt('="Site"', 772, 148, 36, 32, 10, '=gPal.Encre2', Visible=f'={PRET}')}, {f'{P}_ddSite': dd}]
 
 
 def filtres():
@@ -83,65 +75,73 @@ def filtres():
     ch, x = [], 72
     for cle, t, w in F:
         on = f'gEnvFiltre = "{cle}"' if cle != 'tout' else '(IsBlank(gEnvFiltre) || gEnvFiltre = "tout")'
-        ch += [{f'{P}_lblF_{cle}': lbl(f'={t}', x, 196, w, 30, 10, '=gPal.Encre', f'=If({on}, FontWeight.Semibold, FontWeight.Normal)',
+        ch += [{f'{P}_lblF_{cle}': lbl(f'={t}', x, 148, w, 32, 10, '=gPal.Encre', f'=If({on}, FontWeight.Semibold, FontWeight.Normal)',
                                         Align='=Align.Center', Wrap='=false', Fill=f'=If({on}, gPal.Selection, gPal.Transparent)',
-                                        BorderColor=f'=If({on}, gPal.AccentTexte, gPal.TraitFort)', BorderThickness='=1', Visible=f'={PRET}')},
-               {f'{P}_btnF_{cle}': bouton(x, 196, w, 30, f'=Set(gEnvFiltre, "{cle}")', f'="Filtre : " & {t} & If({on}, ", actif", "")',
-                                          Visible=f'={PRET}')}]
+                                        BorderColor=f'=If({on}, gPal.AccentTexte, gPal.TraitFort)', BorderThickness='=1', Visible=f'={PRET}',
+                                        HoverFill='=gPal.Survol', PressedFill='=gPal.Actif', OnSelect=f'=Set(gEnvFiltre, "{cle}")', TabIndex='=0',
+                                        FocusedBorderColor='=gPal.Focus', FocusedBorderThickness='=2',
+                                        Tooltip=f'="Filtre : " & {t} & If({on}, ", actif", "")')}]
         x += w + 4
     return ch
 
 
 def coupe():
-    """Coupe : galerie horizontale des blocs, et dans chaque bloc une galerie verticale de ses étages (imbriquée ; WrapCount de Power Apps
-    plafonne à 10, une grille à renvoi ne tient pas 23 blocs). Pour rester sous le seuil de complexité (300), une case = UNE étiquette
-    cliquable : fond orange si un flux B2, fond accent si au moins un flux, pointillé si aucun flux ; chiffre = nombre de flux.
-    Les noms d'étages sont une seule image SVG."""
-    x, y, w, h = 72, 236, 990, 440
-    vis = dict(Visible=f'={PRET}')
-    case = [
-        {f'{P}_lblCase': lbl('=If(ThisItem.Nb > 0, Text(ThisItem.Nb), "")', 2, 1, 'gEnvC.P - 4', 'gEnvC.R - 2', 8,
-                             f'=If(!({DANS}), gPal.Encre2, ThisItem.B2, RGBA(26, 18, 6, 1), gPal.Encre)', '=FontWeight.Semibold',
-                             Align='=Align.Center', Wrap='=false', Visible='=ThisItem.Existe',
-                             Fill=f'=If(!({DANS}), gPal.Fond, ThisItem.B2, gPal.Chaud, ThisItem.Nb > 0, gPal.Selection, gPal.Surface)',
-                             BorderColor=f'=If({SEL}, gPal.Encre, !({DANS}), gPal.Trait, ThisItem.Nb > 0, gPal.AccentTexte, gPal.TraitFort)',
-                             BorderStyle=f'=If(ThisItem.Nb > 0 || {SEL}, BorderStyle.Solid, BorderStyle.Dotted)',
-                             BorderThickness=f'=If({SEL}, 2, 1)',
-                             OnSelect='=Set(gEnvSel, ThisItem.Id); Set(gEnvBu, LookUp(colEnvCoupe, Id = ThisItem.Id))',
-                             HoverFill='=gPal.CaseSurvol', PressedFill='=gPal.CaseAppui', TabIndex='=0',
-                             FocusedBorderColor='=gPal.Focus', FocusedBorderThickness='=2',
-                             Tooltip='=ThisItem.Titre & " · " & If(ThisItem.Nb = 0, "aucun flux", ThisItem.Nb & " flux") & If(ThisItem.B2, ", dont B2", "")')},
-    ]
-    niv = ('=With({t: ThisItem}, ForAll(colEnvNiv As n, With({b: LookUp(colEnvCoupe, Bloc = t.Value && Etage = n.Code)}, '
-           '{Code: n.Code, Existe: !IsBlank(b.Id), Id: Coalesce(b.Id, 0), Titre: b.Title, Nb: Coalesce(b.Nb, 0), B2: Coalesce(b.B2, false)})))')
+    """Coupe dessinée comme celle du module Locaux : même fonction CoupeSvg (blocs, sol, sous-sols), même géométrie GeoCoupe, et par-dessus
+    une galerie des blocs avec, dans chaque bloc, la galerie de ses niveaux (imbriquée, comme cou_galTours / cou_galNiv). Chaque niveau
+    porte une étiquette cliquable par BU (niveau entier, et demi-case haute pour un niveau intermédiaire « b ») : orange si un flux B2,
+    couleur de sélection si au moins un flux, rien si aucun flux (le dessin reste visible) ; chiffre = nombre de flux."""
+    X, Y = 72, 186
+    vis = dict(Visible=f'={PRET} && CountRows(gEnvBlocs) > 0')
+    G = 'gEnvGeo'
+
+    def case(suf, idf, nbf, b2f, titref, y, h):
+        sel = f'ThisItem.{idf} = gEnvSel'
+        dans = f'Switch(gEnvFiltre, "b2", ThisItem.{b2f}, "sansb2", ThisItem.{nbf} > 0 && !ThisItem.{b2f}, "sans", ThisItem.{nbf} = 0, true)'
+        code = 'ThisItem.Code & "b"' if suf == 'B' else 'ThisItem.Code'
+        return {f'{P}_lblCase{suf}': lbl(f'=If(ThisItem.{nbf} > 0, Text(ThisItem.{nbf}), {code})', 3, y, f'{G}.P - 6', h, 9,
+                                        f'=If(!({dans}) || ThisItem.{nbf} = 0, gPal.Encre2, ThisItem.{b2f}, RGBA(26, 18, 6, 1), gPal.Encre)',
+                                        f'=If(ThisItem.{nbf} > 0, FontWeight.Semibold, FontWeight.Normal)',
+                                        Align='=Align.Center', Wrap='=false', Visible=f'=ThisItem.{idf} > 0',
+                                        Fill=f'=If(!({dans}), If(gSombre, RGBA(10, 21, 23, 0.72), RGBA(240, 244, 244, 0.72)), ThisItem.{b2f}, gPal.Chaud, '
+                                             f'ThisItem.{nbf} > 0, gPal.Selection, gPal.Transparent)',
+                                        BorderColor=f'=If({sel}, gPal.Chaud, ({dans}) && (ThisItem.{nbf} > 0 || gEnvFiltre = "sans"), gPal.AccentTexte, gPal.Transparent)',
+                                        BorderThickness=f'=If({sel}, 2, 1)',
+                                        OnSelect=f'=Set(gEnvSel, ThisItem.{idf}); Set(gEnvBu, LookUp(colEnvCoupe, Id = ThisItem.{idf}))',
+                                        HoverFill='=gPal.CaseSurvol', PressedFill='=gPal.CaseAppui', TabIndex='=0',
+                                        FocusedBorderColor='=gPal.Focus', FocusedBorderThickness='=2',
+                                        Tooltip=f'=ThisItem.{titref} & " · " & If(ThisItem.{nbf} = 0, "aucun flux", ThisItem.{nbf} & " flux") & If(ThisItem.{b2f}, ", dont B2", "")')}
+
+    demi = f'RoundDown({G}.R / 2, 0)'
+    cases = [case('B', 'IdB', 'NbB', 'B2B', 'TitreB', 1, f'{demi} - 2'),
+             case('', 'Id', 'Nb', 'B2', 'Titre', f'If(ThisItem.IdB > 0, {demi}, 0) + 1', f'If(ThisItem.IdB > 0, {G}.R - {demi}, {G}.R) - 2')]
+    niv = (f'=With({{t: ThisItem}}, ForAll(Sequence({G}.H0 - {G}.L0 + 1), With({{c: CodeEtage({G}.H0 - Value + 1)}}, '
+           'With({m: LookUp(colEnvCoupe, Bloc = t.Bloc && Etage = c), b: LookUp(colEnvCoupe, Bloc = t.Bloc && Etage = c & "b")}, '
+           '{Code: c, Id: Coalesce(m.Id, 0), Titre: m.Title, Nb: Coalesce(m.Nb, 0), B2: Coalesce(m.B2, false), '
+           'IdB: Coalesce(b.Id, 0), TitreB: b.Title, NbB: Coalesce(b.Nb, 0), B2B: Coalesce(b.B2, false)}))))')
     bloc = [
-        {f'{P}_lblBloc': lbl('=ThisItem.Value', 0, 0, 'gEnvC.P', 20, 9, '=gPal.Encre', '=FontWeight.Semibold', Align='=Align.Center', Wrap='=false')},
-        B23.gal(f'{P}_galNiv', niv, 0, 22, 'gEnvC.P', 'Max(1, CountRows(colEnvNiv)) * gEnvC.R', 'gEnvC.R', case, ShowScrollbar='=false',
-                AccessibleLabel='="Bloc " & ThisItem.Value & ", étages du plus haut au plus bas"'),
+        {f'{P}_lblBloc': lbl('=ThisItem.Bloc', 0, f'{G}.YN', f'{G}.P', 20, 9, '=gPal.Encre', '=FontWeight.Semibold', Align='=Align.Center', Wrap='=false')},
+        B23.gal(f'{P}_galNiv', niv, 0, f'{G}.T0', f'{G}.P', f'({G}.H0 - {G}.L0 + 1) * {G}.R', f'{G}.R', cases, ShowScrollbar='=false',
+                AccessibleLabel='="Bloc " & ThisItem.Bloc & ", niveaux du plus haut au plus bas"'),
     ]
-    noms = (f'Concat(ForAll(Sequence(CountRows(colEnvNiv)), {{i: Value, c: Index(colEnvNiv, Value).Code}}), '
-            f'"<text x=\'38\' text-anchor=\'end\' font-size=\'10\' fill=\'" & {HX}Encre2 & "\' y=\'" & ((i - 1) * gEnvC.R + gEnvC.R / 2 + 4) & "\'>" & c & "</text>")')
+    noms = (f'Concat(Sequence({G}.H0 - {G}.L0 + 1), "<text x=\'38\' text-anchor=\'end\' font-size=\'10\' fill=\'" & {HX}Encre2 & "\' y=\'" & '
+            f'((Value - 1) * {G}.R + {G}.R / 2 + 4) & "\'>" & CodeEtage({G}.H0 - Value + 1) & "</text>")')
     leg = (f'"<rect x=\'0.5\' y=\'4.5\' width=\'17\' height=\'11\' fill=\'" & {HX}Chaud & "\'/>" & '
            f'"<text x=\'24\' y=\'14\' font-size=\'11\' fill=\'" & {HX}Encre2 & "\'>flux B2 (AGW 30/06/1994, art. 1, 6°)</text>" & '
            f'"<rect x=\'230.5\' y=\'4.5\' width=\'17\' height=\'11\' fill=\'" & {HX}Selection & "\' stroke=\'" & {HX}AccentTexte & "\'/>" & '
            f'"<text x=\'254\' y=\'14\' font-size=\'11\' fill=\'" & {HX}Encre2 & "\'>au moins un flux</text>" & '
-           f'"<rect x=\'370.5\' y=\'4.5\' width=\'17\' height=\'11\' fill=\'" & {HX}Surface & "\' stroke=\'" & {HX}TraitFort & "\' stroke-dasharray=\'1 2\'/>" & '
-           f'"<text x=\'394\' y=\'14\' font-size=\'11\' fill=\'" & {HX}Encre2 & "\'>aucun flux · chiffre = flux de la BU</text>"')
+           f'"<text x=\'370\' y=\'14\' font-size=\'11\' fill=\'" & {HX}Encre2 & "\'>sans couleur : aucun flux · chiffre = flux de la BU, sinon code de l\'étage</text>"')
     return [
-        {f'{P}_rectCoupe': rect(x, y, w, h, '=gPal.Surface', BorderColor='=gPal.Trait', BorderThickness='=1', **vis)},
-        {f'{P}_imgNiv': img(f'="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'40\' height=\'" & '
-                            f'Max(1, CountRows(colEnvNiv) * gEnvC.R) & "\' font-family=\'Segoe UI, sans-serif\'>" & {noms} & "</svg>")',
-                            x + 8, y + 32, 40, 'Max(1, CountRows(colEnvNiv) * gEnvC.R)', ImagePosition='=ImagePosition.Fit',
-                            AccessibleLabel='="Étages du site, du plus haut au plus bas : " & Concat(colEnvNiv, Code, ", ")', **vis)},
-        B23.gal(f'{P}_galBlocs', '=colEnvBlocs', x + 62, y + 10, 'Max(1, CountRows(colEnvBlocs)) * gEnvC.P', '22 + Max(1, CountRows(colEnvNiv)) * gEnvC.R',
-                'gEnvC.P', bloc, horiz=True, ShowScrollbar='=false',
-                AccessibleLabel='="Coupe de " & gEnvSite & " : blocs par ordre alphabétique"', **vis),
-        {f'{P}_imgLegende': img(svg(700, 20, leg), x + 16, y + h - 28, 700, 20,
-                                AccessibleLabel='="Légende : orange, flux B2 ; accent, au moins un flux ; pointillé, aucun flux ; le chiffre est le nombre de flux de la BU"', **vis)},
-        {f'{P}_lblHors': txt('=If(gEnvC.Hors > 0, gEnvC.Hors & " BU hors coupe (étage " & gEnvC.HorsNoms & ")", "")', x + 730, y + h - 30, 250, 24, 9,
-                             '=gPal.Encre2', Align='=Align.Right', **vis)},
-        {f'{P}_lblVide': txt('="Aucune BU avec un code d\'étage pour ce site."', x + 16, y + 40, 600, 24, 11, '=gPal.Encre2',
-                             Visible=f'={PRET} && gEnvC.Tot = 0')},
+        {f'{P}_imgCoupe': img(f'=CoupeSvg(gEnvBlocs, {G}, "", "", gSombre)', X, Y, 986, 460, ImagePosition='=ImagePosition.Fill', DisabledFill='=Self.Fill',
+                              AccessibleLabel='="Coupe schématique de " & gEnvSite', DisplayMode='=DisplayMode.Disabled', **vis)},
+        B23.gal(f'{P}_galBlocs', '=gEnvBlocs', f'{X} + {G}.X0', Y, f'Max(1, CountRows(gEnvBlocs)) * {G}.P', f'{G}.YN + 22', f'{G}.P', bloc, horiz=True,
+                ShowScrollbar='=false', AccessibleLabel='="Coupe de " & gEnvSite & " : blocs par ordre alphabétique"', **vis),
+        {f'{P}_imgLegende': img(svg(700, 20, leg), X + 16, 652, 700, 20,
+                                AccessibleLabel='="Légende : orange, flux B2 ; couleur de sélection, au moins un flux ; sans couleur, aucun flux ; le chiffre est le nombre de flux de la BU"',
+                                Visible=f'={PRET}')},
+        {f'{P}_lblHors': txt('=If(gEnvC.Hors > 0, gEnvC.Hors & " BU hors coupe (étage " & gEnvC.HorsNoms & ")", "")', X + 730, 650, 260, 24, 9,
+                             '=gPal.Encre2', Align='=Align.Right', Visible=f'={PRET}')},
+        {f'{P}_lblVide': txt('="Aucune BU avec un code d\'étage pour ce site : pas de coupe."', X + 16, Y + 40, 600, 24, 11, '=gPal.Encre2',
+                             Visible=f'={PRET} && CountRows(gEnvBlocs) = 0')},
     ]
 
 
@@ -181,10 +181,11 @@ def volet():
                                Visible=f'={VU} && !IsEmpty(Filter({FX}, !IsBlank(CircuitType) && CircuitType <> TypeNom))')},
         {f'{P}_lblStSans': txt('="Aucun flux renseigné dans Melina pour cette BU."', x + 16, y + 82, w - 32, 24, 10, '=gPal.Encre2',
                                Visible=f'={VU} && gEnvBu.Nb = 0')},
-        {f'{P}_imgMelinaBu': img(ico('lien', f'{HX}AccentTexte', 16), x + 16, y + h - 40, 16, 16, **vis)},
-        {f'{P}_lblMelinaBu': txt('="Ouvrir dans Melina"', x + 38, y + h - 46, 200, 28, 11, '=gPal.AccentTexte', Underline='=true', **vis)},
-        {f'{P}_btnMelinaBu': bouton(x + 10, y + h - 46, w - 20, 28, f'=Launch("{MELINA}", {{}}, LaunchTarget.New)',
-                                    '="Ouvrir l\'application Melina dans un nouvel onglet (BU " & gEnvBu.Title & ")"', **vis)},
+        {f'{P}_lblFicheBu': lbl('="Fiche de la BU"', x + 16, y + h - 82, 200, 28, 11, '=gPal.AccentTexte', '=FontWeight.Semibold', Underline='=true',
+                                OnSelect='=Navigate(Scr_EnvFicheBU, ScreenTransition.None)', TabIndex='=0', Tooltip='="Fiche de la BU " & gEnvBu.Title', **vis)},
+        {f'{P}_lblMelinaBu': lbl('="Ouvrir dans Melina"', x + 16, y + h - 46, 200, 28, 11, '=gPal.AccentTexte', Underline='=true',
+                                 OnSelect=f'=Launch("{MELINA}", {{}}, LaunchTarget.New)', TabIndex='=0',
+                                 Tooltip='="Ouvrir l\'application Melina dans un nouvel onglet (BU " & gEnvBu.Title & ")"', **vis)},
     ]
 
 
@@ -227,7 +228,7 @@ def renomme(items):
 
 
 def scr():
-    ch = renomme(E.bandeau()) + tete() + sites() + filtres() + coupe() + volet() + pied() + etats()
+    ch = renomme(E.bandeau()) + tete() + filtres() + sites() + coupe() + volet() + pied() + etats()
     ch = B23.T20.insecables(ch)
     ch += statut(P, 32, 92) + entete() + renomme(rail())
     vis = T.ecran_vis('Set(gRail, false)', 'Set(gNav, Patch(gNav, {Metier: "environnement"}))',
