@@ -287,3 +287,13 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
 - Studio : enregistré, vérificateur formules 0, runtime 0, accessibilité 0, sources 0, performances 9 (laissés par décision).
 - Publication « Publish successful » à 12 h 36 : la version T26 (écritures groupées, essai réel validé) est en ligne.
 - Suite décidée : partie Environnement de MIHA = un regard sur les données Melina (tableaux de bord…), sans refaire Melina.
+
+## 11/12/2026 14 h 50 — Environnement, page 1 codée dans Studio (« on peut lancer la 1ère page », 14 h 02)
+- Nouvel écran Scr_EnvTdb (rounds/ENV/CODE/env_tdb.py) ; tuile « Tableau de bord environnement » activée sur Scr_Pole pour le métier environnement.
+- 5 sources ajoutées dans Studio en lecture : Melina-Flow, Melina-Type, Melina-Routing, Melina-Routing-Step, Melina-Propositions. Rien écrit dans SharePoint ni dans Melina.
+- Aperçu vérifié sur données réelles : 1 site sur 24, 8 BU sur 119, 16 affectations, 11 types sur 12, 9 points, 12 propositions en attente sur 29 (saisies le 5/12), 3 BU B2, circuit CIR-CHJ-PMC-001 rév. 1.
+- Corrigé : comparaison de textes (t.Site < s.Site) remplacée par un rang Sequence/FirstN ; texte des propositions quand toutes ont la même date. La maquette disait à tort « du 3 au 5/12 ».
+- Vérificateur après Revérifier tout : formules 0, runtime 0, accessibilité 0, sources 0, performances 9 (= référence). Complexité Scr_EnvTdb 233 < 300.
+- Enregistré. **Non publié** (attend la décision d'Anand).
+- Reporté aux pages 2 et 3 : boutons « Ouvrir dans Melina » (lien de l'appli Melina inconnu), liens vers la coupe et les fiches.
+- En attente de confirmation : colonnes « type de BU » et « classe réglementaire » ; bandeau « données d'exemple ou à confirmer ».

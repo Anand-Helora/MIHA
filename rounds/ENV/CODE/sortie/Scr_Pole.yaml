@@ -309,8 +309,7 @@ Screens:
             BorderThickness: =1
             BorderStyle: |-
               =If((gNav.Metier = "locaux" || gNav.Metier = "environnement"), BorderStyle.Solid, BorderStyle.Dashed)
-            AccessibleLabel: |-
-              =If((gNav.Metier = "locaux" || gNav.Metier = "environnement"), "", "Tableau de bord, en préparation")
+            AccessibleLabel: =Coalesce(If((gNav.Metier = "locaux" || gNav.Metier = "environnement"), "", "Tableau de bord, en préparation"), " ")
       - pol_imgTdb:
           Control: Image@2.2.3
           Properties:

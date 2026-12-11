@@ -70,8 +70,10 @@ FLUX = ('ForAll(Filter(colEnvFluxSrc, Actif) As f, With({bu: LookUp(colEnvBU As 
         'CircuitType: LookUp(colEnvRout As r, r.ID = f.\'Circuit logistique\'.Id).\'Type de déchet\'.Value}))')
 SITES0 = ('ForAll(GroupBy(colEnvBU, Pole, Site, Lignes) As g, {Pole: g.Pole, Site: g.Site, N: CountRows(g.Lignes), '
           'Avec: CountRows(Filter(g.Lignes As l, l.Id in colEnvFlux.BuId))})')
-SITES = ('ForAll(colEnvSites0 As s, {Pole: s.Pole, Site: s.Site, N: s.N, Avec: s.Avec, '
-         'Rang: CountRows(Filter(colEnvSites0 As t, t.Pole = s.Pole && (t.N > s.N || (t.N = s.N && t.Site < s.Site))))})')
+# rang d'un site dans son pôle (par nombre de BU décroissant, puis nom) ; Power Fx ne compare pas deux textes avec « < »
+SITES = ('With({tri: SortByColumns(colEnvSites0, "Pole", SortOrder.Ascending, "N", SortOrder.Descending, "Site", SortOrder.Ascending)}, '
+         'ForAll(Sequence(CountRows(tri)), With({r: Index(tri, Value)}, {Pole: r.Pole, Site: r.Site, N: r.N, Avec: r.Avec, '
+         'Rang: CountRows(Filter(FirstN(tri, Value - 1), Pole = r.Pole))})))')
 POLES = ('SortByColumns(ForAll(GroupBy(colEnvSites, Pole, S) As p, {Pole: p.Pole, NbSites: CountRows(p.S), NbBU: Sum(p.S, N), '
          'Avec: Sum(p.S, Avec), Dep: CountRows(Filter(p.S, Avec > 0))}), "Pole")')
 ATT = 'Filter(colEnvProp, PropStatus.Value = "En attente")'
@@ -82,7 +84,8 @@ CHIFFRES = ('Set(gEnv, With({att: ' + ATT + ', dep: Filter(colEnvSites, Avec > 0
             'NbTypes: CountRows(Distinct(colEnvFlux, TypeId)), NbTypesTot: CountRows(Filter(colEnvType, Actif)), '
             'TypesAbsents: Concat(Filter(colEnvType, Actif && !(ID in colEnvFlux.TypeId)), Title, ", "), '
             'NbPoints: CountRows(Distinct(colEnvFlux, PointId)), NbProp: CountRows(colEnvProp), NbAtt: CountRows(att), '
-            'AttMin: Min(att, CapturedOn), AttMax: Max(att, CapturedOn), '
+            'AttMin: First(SortByColumns(att, "CapturedOn", SortOrder.Ascending)).CapturedOn, '
+            'AttMax: First(SortByColumns(att, "CapturedOn", SortOrder.Descending)).CapturedOn, '
             'BuB2: Concat(Distinct(b2, BU), Value, ", "), NbBuB2: CountRows(Distinct(b2, BU)), '
             'AffB2Autre: CountRows(Filter(b2, !IsBlank(CircuitType) && CircuitType <> TypeNom)), '
             'PtsMixtes: CountRows(Filter(Distinct(b2, PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && !(f.Code in ' + B2 + '))))), '
@@ -136,7 +139,9 @@ def tuiles():
          ('Aff', 'flux', '', 'gEnv.NbAff & " affectations"', 'gEnv.NbTypes & " types sur " & gEnv.NbTypesTot & ", " & gEnv.NbPoints & " points de dépôt"',
           'If(IsBlank(gEnv.TypesAbsents), "tous les types sont utilisés", "absent : " & gEnv.TypesAbsents)', None, None),
          ('Prop', 'prop', '', 'gEnv.NbAtt & " en attente"', '"propositions du terrain, sur " & gEnv.NbProp',
-          'If(gEnv.NbAtt = 0, "aucune en attente", "saisies du " & Text(gEnv.AttMin, "d/m") & " au " & Text(gEnv.AttMax, "d/m") & '
+          'If(gEnv.NbAtt = 0, "aucune en attente", Text(gEnv.AttMin, "d/m") = Text(gEnv.AttMax, "d/m"), '
+          '"saisies le " & Text(gEnv.AttMin, "d/m") & " (il y a " & DateDiff(gEnv.AttMin, Now(), TimeUnit.Days) & " jours)", '
+          '"saisies du " & Text(gEnv.AttMin, "d/m") & " au " & Text(gEnv.AttMax, "d/m") & '
           '" (" & DateDiff(gEnv.AttMax, Now(), TimeUnit.Days) & " à " & DateDiff(gEnv.AttMin, Now(), TimeUnit.Days) & " jours)")', None, None)]
     ch = []
     for i, (k, nom, _, gros, titre, det, v, n) in enumerate(t):
@@ -360,7 +365,7 @@ if __name__ == '__main__':
     y = bloc(scr())
     yaml.safe_load(y)
     open(os.path.join(OUT, f'{ECRAN}.yaml'), 'w').write(y)
-    src = open('/home/claude/miha/rounds/T25/app_genere/screens/Scr_Pole.yaml').read()
+    src = open('/home/claude/miha/rounds/T23/F1/screens/Scr_Pole.yaml').read()
     py, chg = pole(src)
     yaml.safe_load(py)
     open(os.path.join(OUT, 'Scr_Pole.yaml'), 'w').write(py)

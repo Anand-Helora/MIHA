@@ -3,11 +3,16 @@ Screens:
     Properties:
       Fill: =gPal.Fond
       OnVisible: |-
-        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); Set(gNav, Patch(gNav, {Metier: "environnement"})); Set(gCharge, "Lecture des listes Melina…"); Set(gEnvEtat, "lecture"); Set(gEnvErreur, ""); IfError(ClearCollect(colEnvType, Filter('Melina-Type', StartsWith(Title, ""))); ClearCollect(colEnvRout, Filter('Melina-Routing', StartsWith(Title, ""))); ClearCollect(colEnvEtape, Filter('Melina-Routing-Step', StartsWith(Title, ""))); ClearCollect(colEnvProp, Filter('Melina-Propositions', StartsWith(Title, ""))); ClearCollect(colEnvFluxSrc, Filter('Melina-Flow', StartsWith(Title, ""))); ClearCollect(colEnvBUSrc, Filter('Helora - Business Units', StartsWith(Title, ""))); ClearCollect(colEnvBU, ForAll(colEnvBUSrc As b, {Id: b.ID, Title: Trim(b.Title), Pole: Trim(b.Pôle), Site: Trim(b.Site)})); ClearCollect(colEnvFlux, ForAll(Filter(colEnvFluxSrc, Actif) As f, With({bu: LookUp(colEnvBU As b, b.Id = f.'BU d''origine'.Id), ty: LookUp(colEnvType As t, t.ID = f.'Type de déchet'.Id)}, {BuId: f.'BU d''origine'.Id, BU: Coalesce(bu.Title, f.'BU d''origine'.Value), Site: Coalesce(bu.Site, First(Split(f.'BU d''origine'.Value, "/")).Value), TypeId: f.'Type de déchet'.Id, TypeNom: Coalesce(ty.Title, f.'Type de déchet'.Value), Code: ty.'Code du déchet', PointId: f.'Point de dépôt'.Id, Point: f.'Point de dépôt'.Value, CircuitType: LookUp(colEnvRout As r, r.ID = f.'Circuit logistique'.Id).'Type de déchet'.Value}))); ClearCollect(colEnvSites0, ForAll(GroupBy(colEnvBU, Pole, Site, Lignes) As g, {Pole: g.Pole, Site: g.Site, N: CountRows(g.Lignes), Avec: CountRows(Filter(g.Lignes As l, l.Id in colEnvFlux.BuId))})); ClearCollect(colEnvSites, ForAll(colEnvSites0 As s, {Pole: s.Pole, Site: s.Site, N: s.N, Avec: s.Avec, Rang: CountRows(Filter(colEnvSites0 As t, t.Pole = s.Pole && (t.N > s.N || (t.N = s.N && t.Site < s.Site))))})); ClearCollect(colEnvPoles, SortByColumns(ForAll(GroupBy(colEnvSites, Pole, S) As p, {Pole: p.Pole, NbSites: CountRows(p.S), NbBU: Sum(p.S, N), Avec: Sum(p.S, Avec), Dep: CountRows(Filter(p.S, Avec > 0))}), "Pole")); Set(gEnv, With({att: Filter(colEnvProp, PropStatus.Value = "En attente"), dep: Filter(colEnvSites, Avec > 0), b2: Filter(colEnvFlux, Code in ["B2", "CYT"]), rout: Filter(colEnvRout, Actif)}, {NbSites: CountRows(colEnvSites), SitesDep: CountRows(dep), SitesDepNoms: Concat(dep, Site, ", "), BuDep: Sum(dep, N), BuAvec: Sum(dep, Avec), NbAff: CountRows(colEnvFlux), NbTypes: CountRows(Distinct(colEnvFlux, TypeId)), NbTypesTot: CountRows(Filter(colEnvType, Actif)), TypesAbsents: Concat(Filter(colEnvType, Actif && !(ID in colEnvFlux.TypeId)), Title, ", "), NbPoints: CountRows(Distinct(colEnvFlux, PointId)), NbProp: CountRows(colEnvProp), NbAtt: CountRows(att), AttMin: Min(att, CapturedOn), AttMax: Max(att, CapturedOn), BuB2: Concat(Distinct(b2, BU), Value, ", "), NbBuB2: CountRows(Distinct(b2, BU)), AffB2Autre: CountRows(Filter(b2, !IsBlank(CircuitType) && CircuitType <> TypeNom)), PtsMixtes: CountRows(Filter(Distinct(b2, PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && !(f.Code in ["B2", "CYT"]))))), AffAutreType: CountRows(Filter(colEnvFlux, !IsBlank(CircuitType) && CircuitType <> TypeNom)), NbCirc: CountRows(rout), CircCode: First(rout).'Code du circuit', CircRev: First(rout).'Numéro de révision', CircStatut: First(rout).'Statut du circuit'.Value, CircType: First(rout).'Type de déchet'.Value, CircDebut: First(rout).'Date de début de validité', CircCtrlLe: First(rout).'Date du contrôle de conformité', CircCtrlEtat: First(rout).'État de conformité'.Value, CircDepart: First(rout).'Code du point de départ (historique)', CircEnl: First(rout).'Code du local d''enlèvement (historique)', Etapes: CountRows(Filter(colEnvEtape, 'Circuit logistique'.Id = First(rout).ID)), Tronque: Max(CountRows(colEnvBUSrc), CountRows(colEnvFluxSrc), CountRows(colEnvProp)) >= ProjLimiteLignes, Le: Now()})); Set(gEnvEtat, "pret"), Set(gEnvErreur, "Les listes Melina n'ont pas pu être lues. Détail : " & FirstError.Message); Set(gEnvEtat, "erreur")); Set(gCharge, "")
+        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); Set(gNav, Patch(gNav, {Metier: "environnement"})); Set(gCharge, "Lecture des listes Melina…"); Set(gEnvEtat, "lecture"); Set(gEnvErreur, ""); IfError(ClearCollect(colEnvType, Filter('Melina-Type', StartsWith(Title, ""))); ClearCollect(colEnvRout, Filter('Melina-Routing', StartsWith(Title, ""))); ClearCollect(colEnvEtape, Filter('Melina-Routing-Step', StartsWith(Title, ""))); ClearCollect(colEnvProp, Filter('Melina-Propositions', StartsWith(Title, ""))); ClearCollect(colEnvFluxSrc, Filter('Melina-Flow', StartsWith(Title, ""))); ClearCollect(colEnvBUSrc, Filter('Helora - Business Units', StartsWith(Title, ""))); ClearCollect(colEnvBU, ForAll(colEnvBUSrc As b, {Id: b.ID, Title: Trim(b.Title), Pole: Trim(b.Pôle), Site: Trim(b.Site)})); ClearCollect(colEnvFlux, ForAll(Filter(colEnvFluxSrc, Actif) As f, With({bu: LookUp(colEnvBU As b, b.Id = f.'BU d''origine'.Id), ty: LookUp(colEnvType As t, t.ID = f.'Type de déchet'.Id)}, {BuId: f.'BU d''origine'.Id, BU: Coalesce(bu.Title, f.'BU d''origine'.Value), Site: Coalesce(bu.Site, First(Split(f.'BU d''origine'.Value, "/")).Value), TypeId: f.'Type de déchet'.Id, TypeNom: Coalesce(ty.Title, f.'Type de déchet'.Value), Code: ty.'Code du déchet', PointId: f.'Point de dépôt'.Id, Point: f.'Point de dépôt'.Value, CircuitType: LookUp(colEnvRout As r, r.ID = f.'Circuit logistique'.Id).'Type de déchet'.Value}))); ClearCollect(colEnvSites0, ForAll(GroupBy(colEnvBU, Pole, Site, Lignes) As g, {Pole: g.Pole, Site: g.Site, N: CountRows(g.Lignes), Avec: CountRows(Filter(g.Lignes As l, l.Id in colEnvFlux.BuId))})); ClearCollect(colEnvSites, With({tri: SortByColumns(colEnvSites0, "Pole", SortOrder.Ascending, "N", SortOrder.Descending, "Site", SortOrder.Ascending)}, ForAll(Sequence(CountRows(tri)), With({r: Index(tri, Value)}, {Pole: r.Pole, Site: r.Site, N: r.N, Avec: r.Avec, Rang: CountRows(Filter(FirstN(tri, Value - 1), Pole = r.Pole))})))); ClearCollect(colEnvPoles, SortByColumns(ForAll(GroupBy(colEnvSites, Pole, S) As p, {Pole: p.Pole, NbSites: CountRows(p.S), NbBU: Sum(p.S, N), Avec: Sum(p.S, Avec), Dep: CountRows(Filter(p.S, Avec > 0))}), "Pole")); Set(gEnv, With({att: Filter(colEnvProp, PropStatus.Value = "En attente"), dep: Filter(colEnvSites, Avec > 0), b2: Filter(colEnvFlux, Code in ["B2", "CYT"]), rout: Filter(colEnvRout, Actif)}, {NbSites: CountRows(colEnvSites), SitesDep: CountRows(dep), SitesDepNoms: Concat(dep, Site, ", "), BuDep: Sum(dep, N), BuAvec: Sum(dep, Avec), NbAff: CountRows(colEnvFlux), NbTypes: CountRows(Distinct(colEnvFlux, TypeId)), NbTypesTot: CountRows(Filter(colEnvType, Actif)), TypesAbsents: Concat(Filter(colEnvType, Actif && !(ID in colEnvFlux.TypeId)), Title, ", "), NbPoints: CountRows(Distinct(colEnvFlux, PointId)), NbProp: CountRows(colEnvProp), NbAtt: CountRows(att), AttMin: First(SortByColumns(att, "CapturedOn", SortOrder.Ascending)).CapturedOn, AttMax: First(SortByColumns(att, "CapturedOn", SortOrder.Descending)).CapturedOn, BuB2: Concat(Distinct(b2, BU), Value, ", "), NbBuB2: CountRows(Distinct(b2, BU)), AffB2Autre: CountRows(Filter(b2, !IsBlank(CircuitType) && CircuitType <> TypeNom)), PtsMixtes: CountRows(Filter(Distinct(b2, PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && !(f.Code in ["B2", "CYT"]))))), AffAutreType: CountRows(Filter(colEnvFlux, !IsBlank(CircuitType) && CircuitType <> TypeNom)), NbCirc: CountRows(rout), CircCode: First(rout).'Code du circuit', CircRev: First(rout).'Numéro de révision', CircStatut: First(rout).'Statut du circuit'.Value, CircType: First(rout).'Type de déchet'.Value, CircDebut: First(rout).'Date de début de validité', CircCtrlLe: First(rout).'Date du contrôle de conformité', CircCtrlEtat: First(rout).'État de conformité'.Value, CircDepart: First(rout).'Code du point de départ (historique)', CircEnl: First(rout).'Code du local d''enlèvement (historique)', Etapes: CountRows(Filter(colEnvEtape, 'Circuit logistique'.Id = First(rout).ID)), Tronque: Max(CountRows(colEnvBUSrc), CountRows(colEnvFluxSrc), CountRows(colEnvProp)) >= ProjLimiteLignes, Le: Now()})); Set(gEnvEtat, "pret"), Set(gEnvErreur, "Les listes Melina n'ont pas pu être lues. Détail : " & FirstError.Message); Set(gEnvEtat, "erreur")); Set(gCharge, "")
     Children:
       - env_rectBandeau:
           Control: Rectangle@2.3.0
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             X: =56
             Y: =56
             Width: =1310
@@ -20,6 +25,11 @@ Screens:
       - env_imgBandeau:
           Control: Image@2.2.3
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             Image: |-
               ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='" & gPal.HxChaud & "' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3 2 20h20zM12 10v4M12 17v.5'/></svg>")
             X: =72
@@ -32,6 +42,10 @@ Screens:
       - env_lblBandeau:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               ="Données Melina d'exemple ou à confirmer · " & gEnv.SitesDep & If(gEnv.SitesDep > 1, " sites renseignés", " site renseigné") & " sur " & gEnv.NbSites & " · lecture seule, lu le " & Text(gEnv.Le, "dd/mm/yyyy hh:mm") & If(gEnv.Tronque, " · attention : une liste atteint la limite de lecture, chiffres peut-être incomplets", "")
             X: =96
@@ -43,13 +57,18 @@ Screens:
             Size: =10
             Color: =gPal.Encre
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             Wrap: =false
             Visible: |-
               =gEnvEtat = "pret"
       - env_lblTitre:
           Control: Label@2.5.1
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               ="Environnement · tableau de bord du groupe"
             X: =72
@@ -67,6 +86,10 @@ Screens:
       - env_lblSous:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               ="Regard en lecture seule sur les circuits de déchets de Melina."
             X: =72
@@ -78,10 +101,15 @@ Screens:
             Size: =10
             Color: =gPal.Encre2
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
       - env_rectTSites:
           Control: Rectangle@2.3.0
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             X: =72
             Y: =152
             Width: =310
@@ -94,6 +122,11 @@ Screens:
       - env_imgTSites:
           Control: Image@2.2.3
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             Image: |-
               ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='44' height='27' viewBox='0 0 44 27' font-family='Segoe UI, sans-serif'>" & "<path d='M4 24a18 18 0 0 1 36 0' fill='none' stroke-width='5' stroke='" & gPal.HxTrait & "'/>" & "<path d='M4 24a18 18 0 0 1 36 0' fill='none' stroke-width='5' stroke='" & gPal.HxAccentTexte & "' stroke-dasharray='" & Text(56.5 * (gEnv.SitesDep) / Max(gEnv.NbSites, 1), "0.0", "en-US") & " 200'/>" & "</svg>")
             X: =86
@@ -106,6 +139,10 @@ Screens:
       - env_lblTSitesG:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               =gEnv.SitesDep & " site" & If(gEnv.SitesDep > 1, "s", "") & " sur " & gEnv.NbSites
             X: =142
@@ -118,13 +155,17 @@ Screens:
             Color: =gPal.Encre
             PaddingLeft: =0
             FontWeight: =FontWeight.Semibold
-            TabIndex: =-1
+            TabIndex: =0
             Wrap: =false
             Visible: |-
               =gEnvEtat = "pret"
       - env_lblTSitesT:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               ="renseigné" & If(gEnv.SitesDep > 1, "s", "") & " dans Melina"
             X: =142
@@ -136,13 +177,17 @@ Screens:
             Size: =10
             Color: =gPal.Encre
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             Wrap: =false
             Visible: |-
               =gEnvEtat = "pret"
       - env_lblTSitesD:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               =gEnv.SitesDepNoms & " ; les " & (gEnv.NbSites - gEnv.SitesDep) & " autres : non déployés"
             X: =142
@@ -154,13 +199,18 @@ Screens:
             Size: =9
             Color: =gPal.Encre2
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             VerticalAlign: =VerticalAlign.Top
             Visible: |-
               =gEnvEtat = "pret"
       - env_rectTBU:
           Control: Rectangle@2.3.0
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             X: =394
             Y: =152
             Width: =310
@@ -173,6 +223,11 @@ Screens:
       - env_imgTBU:
           Control: Image@2.2.3
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             Image: |-
               ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='44' height='27' viewBox='0 0 44 27' font-family='Segoe UI, sans-serif'>" & "<path d='M4 24a18 18 0 0 1 36 0' fill='none' stroke-width='5' stroke='" & gPal.HxTrait & "'/>" & "<path d='M4 24a18 18 0 0 1 36 0' fill='none' stroke-width='5' stroke='" & gPal.HxAccentTexte & "' stroke-dasharray='" & Text(56.5 * (gEnv.BuAvec) / Max(gEnv.BuDep, 1), "0.0", "en-US") & " 200'/>" & "</svg>")
             X: =408
@@ -185,6 +240,10 @@ Screens:
       - env_lblTBUG:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               =gEnv.BuAvec & " BU sur " & gEnv.BuDep
             X: =464
@@ -197,13 +256,17 @@ Screens:
             Color: =gPal.Encre
             PaddingLeft: =0
             FontWeight: =FontWeight.Semibold
-            TabIndex: =-1
+            TabIndex: =0
             Wrap: =false
             Visible: |-
               =gEnvEtat = "pret"
       - env_lblTBUT:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               ="avec au moins un flux"
             X: =464
@@ -215,13 +278,17 @@ Screens:
             Size: =10
             Color: =gPal.Encre
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             Wrap: =false
             Visible: |-
               =gEnvEtat = "pret"
       - env_lblTBUD:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               =(gEnv.BuDep - gEnv.BuAvec) & " BU des sites renseignés sans flux"
             X: =464
@@ -233,13 +300,18 @@ Screens:
             Size: =9
             Color: =gPal.Encre2
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             VerticalAlign: =VerticalAlign.Top
             Visible: |-
               =gEnvEtat = "pret"
       - env_rectTAff:
           Control: Rectangle@2.3.0
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             X: =716
             Y: =152
             Width: =310
@@ -252,6 +324,11 @@ Screens:
       - env_imgTAff:
           Control: Image@2.2.3
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             Image: |-
               ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='" & gPal.HxAccentTexte & "' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4'/></svg>")
             X: =730
@@ -264,6 +341,10 @@ Screens:
       - env_lblTAffG:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               =gEnv.NbAff & " affectations"
             X: =786
@@ -276,13 +357,17 @@ Screens:
             Color: =gPal.Encre
             PaddingLeft: =0
             FontWeight: =FontWeight.Semibold
-            TabIndex: =-1
+            TabIndex: =0
             Wrap: =false
             Visible: |-
               =gEnvEtat = "pret"
       - env_lblTAffT:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               =gEnv.NbTypes & " types sur " & gEnv.NbTypesTot & ", " & gEnv.NbPoints & " points de dépôt"
             X: =786
@@ -294,13 +379,17 @@ Screens:
             Size: =10
             Color: =gPal.Encre
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             Wrap: =false
             Visible: |-
               =gEnvEtat = "pret"
       - env_lblTAffD:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               =If(IsBlank(gEnv.TypesAbsents), "tous les types sont utilisés", "absent : " & gEnv.TypesAbsents)
             X: =786
@@ -312,13 +401,18 @@ Screens:
             Size: =9
             Color: =gPal.Encre2
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             VerticalAlign: =VerticalAlign.Top
             Visible: |-
               =gEnvEtat = "pret"
       - env_rectTProp:
           Control: Rectangle@2.3.0
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             X: =1038
             Y: =152
             Width: =310
@@ -331,6 +425,11 @@ Screens:
       - env_imgTProp:
           Control: Image@2.2.3
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             Image: |-
               ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='" & gPal.HxAccentTexte & "' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M4 13l3-8h10l3 8v6H4zM4 13h5l1 2h4l1-2h5'/></svg>")
             X: =1052
@@ -343,6 +442,10 @@ Screens:
       - env_lblTPropG:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               =gEnv.NbAtt & " en attente"
             X: =1108
@@ -355,13 +458,17 @@ Screens:
             Color: =gPal.Encre
             PaddingLeft: =0
             FontWeight: =FontWeight.Semibold
-            TabIndex: =-1
+            TabIndex: =0
             Wrap: =false
             Visible: |-
               =gEnvEtat = "pret"
       - env_lblTPropT:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               ="propositions du terrain, sur " & gEnv.NbProp
             X: =1108
@@ -373,15 +480,19 @@ Screens:
             Size: =10
             Color: =gPal.Encre
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             Wrap: =false
             Visible: |-
               =gEnvEtat = "pret"
       - env_lblTPropD:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
-              =If(gEnv.NbAtt = 0, "aucune en attente", "saisies du " & Text(gEnv.AttMin, "d/m") & " au " & Text(gEnv.AttMax, "d/m") & " (" & DateDiff(gEnv.AttMax, Now(), TimeUnit.Days) & " à " & DateDiff(gEnv.AttMin, Now(), TimeUnit.Days) & " jours)")
+              =If(gEnv.NbAtt = 0, "aucune en attente", Text(gEnv.AttMin, "d/m") = Text(gEnv.AttMax, "d/m"), "saisies le " & Text(gEnv.AttMin, "d/m") & " (il y a " & DateDiff(gEnv.AttMin, Now(), TimeUnit.Days) & " jours)", "saisies du " & Text(gEnv.AttMin, "d/m") & " au " & Text(gEnv.AttMax, "d/m") & " (" & DateDiff(gEnv.AttMax, Now(), TimeUnit.Days) & " à " & DateDiff(gEnv.AttMin, Now(), TimeUnit.Days) & " jours)")
             X: =1108
             Y: =212
             Width: =230
@@ -391,13 +502,18 @@ Screens:
             Size: =9
             Color: =gPal.Encre2
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             VerticalAlign: =VerticalAlign.Top
             Visible: |-
               =gEnvEtat = "pret"
       - env_rectDep:
           Control: Rectangle@2.3.0
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             X: =72
             Y: =268
             Width: =652
@@ -410,6 +526,10 @@ Screens:
       - env_lblDep:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               ="Déploiement par pôle et par site"
             X: =88
@@ -422,7 +542,7 @@ Screens:
             Color: =gPal.Encre
             PaddingLeft: =0
             FontWeight: =FontWeight.Semibold
-            TabIndex: =-1
+            TabIndex: =0
             Role: =TextRole.Heading2
             Visible: |-
               =gEnvEtat = "pret"
@@ -430,6 +550,7 @@ Screens:
           Control: Gallery@2.15.0
           Variant: Vertical
           Properties:
+            TabIndex: =0
             Items: =colEnvPoles
             X: =88
             Y: =310
@@ -448,6 +569,10 @@ Screens:
             - env_lblPole:
                 Control: Label@2.5.1
                 Properties:
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledColor: =Self.Color
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
                   Text: =ThisItem.Pole
                   X: =0
                   Y: =0
@@ -459,10 +584,14 @@ Screens:
                   Color: =gPal.Encre
                   PaddingLeft: =0
                   FontWeight: =FontWeight.Semibold
-                  TabIndex: =-1
+                  TabIndex: =0
             - env_lblPoleTot:
                 Control: Label@2.5.1
                 Properties:
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledColor: =Self.Color
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
                   Text: |-
                     =ThisItem.NbSites & " sites · " & ThisItem.NbBU & " BU"
                   X: =0
@@ -474,10 +603,14 @@ Screens:
                   Size: =8
                   Color: =gPal.Encre2
                   PaddingLeft: =0
-                  TabIndex: =-1
+                  TabIndex: =0
             - env_imgPoleJauge:
                 Control: Image@2.2.3
                 Properties:
+                  TabIndex: =0
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
                   Image: |-
                     ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='120' height='12' viewBox='0 0 120 12' font-family='Segoe UI, sans-serif'>" & "<rect x='0' y='4' width='44' height='4' fill='" & gPal.HxTrait & "'/>" & If(ThisItem.Avec > 0, "<rect x='0' y='4' width='" & Max(2, Round(44 * ThisItem.Avec / Max(ThisItem.NbBU, 1), 0)) & "' height='4' fill='" & gPal.HxAccentTexte & "'/>", "") & "<text x='50' y='10' font-size='10' fill='" & If(ThisItem.Avec > 0, gPal.HxAccentTexte, gPal.HxEncre2) & "'>" & ThisItem.Avec & " avec flux</text>" & "</svg>")
                   X: =0
@@ -490,6 +623,10 @@ Screens:
             - env_imgPoleSites:
                 Control: Image@2.2.3
                 Properties:
+                  TabIndex: =0
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
                   Image: |-
                     ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='480' height='40' viewBox='0 0 480 40' font-family='Segoe UI, sans-serif'>" & "<defs><pattern id='h' width='6' height='6' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'><rect width='6' height='6' fill='" & gPal.HxSurface & "'/><rect width='3' height='6' fill='" & gPal.HxLigne & "'/></pattern></defs>" & Concat(SortByColumns(Filter(colEnvSites, Pole = ThisItem.Pole), "Rang") As s, "<g transform='translate(" & (s.Rang * 60) & " 2)'>" & If(s.Avec > 0, "<rect x='0.5' y='0.5' width='55' height='35' fill='" & gPal.HxSelection & "' stroke='" & gPal.HxAccentTexte & "'/>" & "<text x='6' y='14' font-size='12' font-weight='600' fill='" & gPal.HxEncre & "'>" & s.Site & "</text>" & "<text x='6' y='27' font-size='11' fill='" & gPal.HxEncre & "'>" & s.Avec & "/" & s.N & "</text>" & "<rect x='0' y='32' width='56' height='4' fill='" & gPal.HxTrait & "'/>" & "<rect x='0' y='32' width='" & Max(2, Round(56 * s.Avec / Max(s.N, 1), 0)) & "' height='4' fill='" & gPal.HxAccentTexte & "'/>", "<rect x='0.5' y='0.5' width='55' height='35' fill='url(#h)' stroke='" & gPal.HxTraitFort & "' stroke-dasharray='3 2'/>" & "<text x='6' y='14' font-size='12' font-weight='600' fill='" & gPal.HxEncre2 & "'>" & s.Site & "</text>" & "<text x='6' y='27' font-size='11' fill='" & gPal.HxEncre2 & "'>" & s.N & " BU</text>") & "</g>") & "</svg>")
                   X: =128
@@ -502,6 +639,10 @@ Screens:
       - env_imgLegende:
           Control: Image@2.2.3
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Image: |-
               ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='620' height='20' viewBox='0 0 620 20' font-family='Segoe UI, sans-serif'>" & "<rect x='0.5' y='4.5' width='17' height='11' fill='" & gPal.HxSelection & "' stroke='" & gPal.HxAccentTexte & "'/>" & "<text x='24' y='14' font-size='11' fill='" & gPal.HxEncre2 & "'>déployé (barre : BU avec un flux)</text>" & "<rect x='230.5' y='4.5' width='17' height='11' fill='" & gPal.HxLigne & "' stroke='" & gPal.HxTraitFort & "' stroke-dasharray='3 2'/>" & "<text x='254' y='14' font-size='11' fill='" & gPal.HxEncre2 & "'>non déployé</text>" & "<text x='350' y='14' font-size='11' fill='" & gPal.HxEncre2 & "'>nombre = BU du site ; aucun pourcentage de groupe</text>" & "</svg>")
             X: =88
@@ -516,6 +657,11 @@ Screens:
       - env_rectSurv:
           Control: Rectangle@2.3.0
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             X: =736
             Y: =268
             Width: =614
@@ -528,6 +674,10 @@ Screens:
       - env_lblSurv:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               ="À surveiller"
             X: =752
@@ -540,13 +690,18 @@ Screens:
             Color: =gPal.Encre
             PaddingLeft: =0
             FontWeight: =FontWeight.Semibold
-            TabIndex: =-1
+            TabIndex: =0
             Role: =TextRole.Heading2
             Visible: |-
               =gEnvEtat = "pret"
       - env_rectSB2:
           Control: Rectangle@2.3.0
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             X: =752
             Y: =308
             Width: =582
@@ -557,6 +712,11 @@ Screens:
       - env_imgSB2:
           Control: Image@2.2.3
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             Image: |-
               ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='" & gPal.HxChaud & "' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M18 2l4 4M17 7l3-3M14 4l6 6M15 9l-8 8-4 1 1-4 8-8M10 12l2 2'/></svg>")
             X: =752
@@ -569,6 +729,10 @@ Screens:
       - env_lblSB2P:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               =gEnv.NbBuB2 & " BU"
             X: =786
@@ -580,7 +744,7 @@ Screens:
             Size: =9
             Color: =gPal.SurAccent
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             Align: =Align.Center
             Wrap: =false
             PaddingRight: =0
@@ -592,6 +756,10 @@ Screens:
       - env_lblSB2L:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               ="avec un flux B2 (infectieux, cytotoxiques)"
             X: =914
@@ -603,13 +771,17 @@ Screens:
             Size: =10
             Color: =gPal.Encre
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             Wrap: =false
             Visible: |-
               =gEnvEtat = "pret"
       - env_lblSB2D:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               =If(IsBlank(gEnv.BuB2), "aucune", gEnv.BuB2) & " · classe B2 : AGW 30/06/1994, art. 1, 6°"
             X: =786
@@ -621,13 +793,18 @@ Screens:
             Size: =9
             Color: =gPal.Encre2
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             Wrap: =false
             Visible: |-
               =gEnvEtat = "pret"
       - env_rectSCirc:
           Control: Rectangle@2.3.0
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             X: =752
             Y: =374
             Width: =582
@@ -638,6 +815,11 @@ Screens:
       - env_imgSCirc:
           Control: Image@2.2.3
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             Image: |-
               ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='" & gPal.HxChaud & "' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 15V9a3 3 0 0 1 3-3h7M18 9v6a3 3 0 0 1-3 3H8'/></svg>")
             X: =752
@@ -650,6 +832,11 @@ Screens:
       - env_lblSCircP:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            DisabledBorderColor: =Self.BorderColor
+            FocusedBorderThickness: =2
             Text: |-
               =gEnv.AffB2Autre & " affectations"
             X: =786
@@ -661,7 +848,7 @@ Screens:
             Size: =9
             Color: =gPal.Encre
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             Align: =Align.Center
             Wrap: =false
             PaddingRight: =0
@@ -673,6 +860,10 @@ Screens:
       - env_lblSCircL:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               ="B2 rattachées à un circuit d'un autre type"
             X: =914
@@ -684,13 +875,17 @@ Screens:
             Size: =10
             Color: =gPal.Encre
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             Wrap: =false
             Visible: |-
               =gEnvEtat = "pret"
       - env_lblSCircD:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               ="À vérifier dans Melina · un contrôle de circuit ne vaut que pour son type"
             X: =786
@@ -702,13 +897,18 @@ Screens:
             Size: =9
             Color: =gPal.Encre2
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             Wrap: =false
             Visible: |-
               =gEnvEtat = "pret"
       - env_rectSPts:
           Control: Rectangle@2.3.0
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             X: =752
             Y: =440
             Width: =582
@@ -719,6 +919,11 @@ Screens:
       - env_imgSPts:
           Control: Image@2.2.3
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             Image: |-
               ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='" & gPal.HxChaud & "' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5'/></svg>")
             X: =752
@@ -731,6 +936,11 @@ Screens:
       - env_lblSPtsP:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            DisabledBorderColor: =Self.BorderColor
+            FocusedBorderThickness: =2
             Text: |-
               =gEnv.PtsMixtes & " points"
             X: =786
@@ -742,7 +952,7 @@ Screens:
             Size: =9
             Color: =gPal.Encre
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             Align: =Align.Center
             Wrap: =false
             PaddingRight: =0
@@ -754,6 +964,10 @@ Screens:
       - env_lblSPtsL:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               ="reçoivent du B2 et d'autres flux"
             X: =914
@@ -765,13 +979,17 @@ Screens:
             Size: =10
             Color: =gPal.Encre
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             Wrap: =false
             Visible: |-
               =gEnvEtat = "pret"
       - env_lblSPtsD:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               ="À examiner · AGW art. 3 et 4, interprétation à valider"
             X: =786
@@ -783,13 +1001,18 @@ Screens:
             Size: =9
             Color: =gPal.Encre2
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             Wrap: =false
             Visible: |-
               =gEnvEtat = "pret"
       - env_rectSQual:
           Control: Rectangle@2.3.0
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             X: =752
             Y: =506
             Width: =582
@@ -800,6 +1023,11 @@ Screens:
       - env_imgSQual:
           Control: Image@2.2.3
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             Image: |-
               ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='" & gPal.HxChaud & "' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3M20 6v5M15 18l2 2 4-4'/></svg>")
             X: =752
@@ -812,6 +1040,11 @@ Screens:
       - env_lblSQualP:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            DisabledBorderColor: =Self.BorderColor
+            FocusedBorderThickness: =2
             Text: |-
               =gEnv.AffAutreType & " sur " & gEnv.NbAff
             X: =786
@@ -823,7 +1056,7 @@ Screens:
             Size: =9
             Color: =gPal.Encre
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             Align: =Align.Center
             Wrap: =false
             PaddingRight: =0
@@ -835,6 +1068,10 @@ Screens:
       - env_lblSQualL:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               ="affectations sur un circuit d'un autre type"
             X: =914
@@ -846,13 +1083,17 @@ Screens:
             Size: =10
             Color: =gPal.Encre
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             Wrap: =false
             Visible: |-
               =gEnvEtat = "pret"
       - env_lblSQualD:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               ="Qualité des données · type du circuit lu dans Melina-Routing"
             X: =786
@@ -864,13 +1105,18 @@ Screens:
             Size: =9
             Color: =gPal.Encre2
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             Wrap: =false
             Visible: |-
               =gEnvEtat = "pret"
       - env_rectSNC:
           Control: Rectangle@2.3.0
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             X: =752
             Y: =572
             Width: =582
@@ -881,6 +1127,11 @@ Screens:
       - env_imgSNC:
           Control: Image@2.2.3
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             Image: |-
               ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='" & gPal.HxEncre2 & "' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M12 4v16M8 20h8M5 8h14M5 8l-3 6h6zM19 8l-3 6h6z'/></svg>")
             X: =752
@@ -893,6 +1144,11 @@ Screens:
       - env_lblSNCP:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            DisabledBorderColor: =Self.BorderColor
+            FocusedBorderThickness: =2
             Text: |-
               ="non calculable"
             X: =786
@@ -904,7 +1160,7 @@ Screens:
             Size: =9
             Color: =gPal.Encre2
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             Align: =Align.Center
             Wrap: =false
             PaddingRight: =0
@@ -917,6 +1173,10 @@ Screens:
       - env_lblSNCL:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               ="couverture attendue, poids, coûts, permis"
             X: =914
@@ -928,13 +1188,17 @@ Screens:
             Size: =10
             Color: =gPal.Encre
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             Wrap: =false
             Visible: |-
               =gEnvEtat = "pret"
       - env_lblSNCD:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               ="Pas de type de BU ni de données d'enlèvement"
             X: =786
@@ -946,13 +1210,18 @@ Screens:
             Size: =9
             Color: =gPal.Encre2
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             Wrap: =false
             Visible: |-
               =gEnvEtat = "pret"
       - env_rectCirc:
           Control: Rectangle@2.3.0
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             X: =72
             Y: =594
             Width: =652
@@ -965,6 +1234,10 @@ Screens:
       - env_lblCirc:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               ="Circuits"
             X: =88
@@ -977,13 +1250,18 @@ Screens:
             Color: =gPal.Encre
             PaddingLeft: =0
             FontWeight: =FontWeight.Semibold
-            TabIndex: =-1
+            TabIndex: =0
             Role: =TextRole.Heading2
             Visible: |-
               =gEnvEtat = "pret"
       - env_imgCirc:
           Control: Image@2.2.3
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             Image: |-
               ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='" & gPal.HxAccentTexte & "' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 15V9a3 3 0 0 1 3-3h7M18 9v6a3 3 0 0 1-3 3H8'/></svg>")
             X: =88
@@ -996,6 +1274,10 @@ Screens:
       - env_lblCircM:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               =If(gEnv.NbCirc = 0, "Aucun circuit actif", gEnv.NbCirc & If(gEnv.NbCirc > 1, " circuits actifs · premier : ", " circuit actif · ") & gEnv.CircCode & ", révision " & gEnv.CircRev & " · " & Lower(gEnv.CircStatut))
             X: =116
@@ -1008,13 +1290,18 @@ Screens:
             Color: =gPal.Encre
             PaddingLeft: =0
             FontWeight: =FontWeight.Semibold
-            TabIndex: =-1
+            TabIndex: =0
             Wrap: =false
             Visible: |-
               =gEnvEtat = "pret"
       - env_lblCircC:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            DisabledBorderColor: =Self.BorderColor
+            FocusedBorderThickness: =2
             Text: |-
               =If(IsBlank(gEnv.CircCtrlLe), "contrôle non renseigné", "contrôle « " & Lower(gEnv.CircCtrlEtat) & " » le " & Text(gEnv.CircCtrlLe, "dd/mm/yyyy"))
             X: =504
@@ -1026,7 +1313,7 @@ Screens:
             Size: =9
             Color: =gPal.Encre
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             Align: =Align.Center
             Wrap: =false
             BorderColor: =gPal.TraitFort
@@ -1036,6 +1323,10 @@ Screens:
       - env_lblCircD:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               ="type " & gEnv.CircType & " · valide depuis le " & Text(gEnv.CircDebut, "dd/mm/yyyy") & " · départ " & gEnv.CircDepart & " · enlèvement " & gEnv.CircEnl & " · " & gEnv.Etapes & If(gEnv.Etapes > 1, " étapes", " étape")
             X: =116
@@ -1047,13 +1338,17 @@ Screens:
             Size: =9
             Color: =gPal.Encre2
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             Wrap: =false
             Visible: |-
               =gEnvEtat = "pret" && gEnv.NbCirc > 0
       - env_lblPied:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               ="Sources : Melina-Flow, Melina-Type, Melina-Routing, Melina-Propositions, Helora - Business Units. MIHA n'écrit rien dans Melina. Aucun nom de personne n'est affiché. Classe B2 : seulement les types que l'AGW du 30/06/1994 range en B2 (DASRI, cytotoxiques)."
             X: =72
@@ -1065,13 +1360,17 @@ Screens:
             Size: =9
             Color: =gPal.Encre2
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             VerticalAlign: =VerticalAlign.Top
             Visible: |-
               =gEnvEtat = "pret"
       - env_lblEtat:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               =If(gEnvEtat = "erreur", gEnvErreur, "Lecture des listes Melina…")
             X: =72
@@ -1083,13 +1382,17 @@ Screens:
             Size: =11
             Color: =gPal.Encre
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             Visible: |-
               =!(gEnvEtat = "pret")
             Live: =Live.Polite
       - env_lblReessayer:
           Control: Label@2.5.1
           Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               ="Réessayer"
             X: =72
@@ -1101,7 +1404,7 @@ Screens:
             Size: =11
             Color: =gPal.AccentTexte
             PaddingLeft: =0
-            TabIndex: =-1
+            TabIndex: =0
             Underline: =true
             Visible: |-
               =gEnvEtat = "erreur"
@@ -1118,7 +1421,7 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
-              =Set(gCharge, "Lecture des listes Melina…"); Set(gEnvEtat, "lecture"); Set(gEnvErreur, ""); IfError(ClearCollect(colEnvType, Filter('Melina-Type', StartsWith(Title, ""))); ClearCollect(colEnvRout, Filter('Melina-Routing', StartsWith(Title, ""))); ClearCollect(colEnvEtape, Filter('Melina-Routing-Step', StartsWith(Title, ""))); ClearCollect(colEnvProp, Filter('Melina-Propositions', StartsWith(Title, ""))); ClearCollect(colEnvFluxSrc, Filter('Melina-Flow', StartsWith(Title, ""))); ClearCollect(colEnvBUSrc, Filter('Helora - Business Units', StartsWith(Title, ""))); ClearCollect(colEnvBU, ForAll(colEnvBUSrc As b, {Id: b.ID, Title: Trim(b.Title), Pole: Trim(b.Pôle), Site: Trim(b.Site)})); ClearCollect(colEnvFlux, ForAll(Filter(colEnvFluxSrc, Actif) As f, With({bu: LookUp(colEnvBU As b, b.Id = f.'BU d''origine'.Id), ty: LookUp(colEnvType As t, t.ID = f.'Type de déchet'.Id)}, {BuId: f.'BU d''origine'.Id, BU: Coalesce(bu.Title, f.'BU d''origine'.Value), Site: Coalesce(bu.Site, First(Split(f.'BU d''origine'.Value, "/")).Value), TypeId: f.'Type de déchet'.Id, TypeNom: Coalesce(ty.Title, f.'Type de déchet'.Value), Code: ty.'Code du déchet', PointId: f.'Point de dépôt'.Id, Point: f.'Point de dépôt'.Value, CircuitType: LookUp(colEnvRout As r, r.ID = f.'Circuit logistique'.Id).'Type de déchet'.Value}))); ClearCollect(colEnvSites0, ForAll(GroupBy(colEnvBU, Pole, Site, Lignes) As g, {Pole: g.Pole, Site: g.Site, N: CountRows(g.Lignes), Avec: CountRows(Filter(g.Lignes As l, l.Id in colEnvFlux.BuId))})); ClearCollect(colEnvSites, ForAll(colEnvSites0 As s, {Pole: s.Pole, Site: s.Site, N: s.N, Avec: s.Avec, Rang: CountRows(Filter(colEnvSites0 As t, t.Pole = s.Pole && (t.N > s.N || (t.N = s.N && t.Site < s.Site))))})); ClearCollect(colEnvPoles, SortByColumns(ForAll(GroupBy(colEnvSites, Pole, S) As p, {Pole: p.Pole, NbSites: CountRows(p.S), NbBU: Sum(p.S, N), Avec: Sum(p.S, Avec), Dep: CountRows(Filter(p.S, Avec > 0))}), "Pole")); Set(gEnv, With({att: Filter(colEnvProp, PropStatus.Value = "En attente"), dep: Filter(colEnvSites, Avec > 0), b2: Filter(colEnvFlux, Code in ["B2", "CYT"]), rout: Filter(colEnvRout, Actif)}, {NbSites: CountRows(colEnvSites), SitesDep: CountRows(dep), SitesDepNoms: Concat(dep, Site, ", "), BuDep: Sum(dep, N), BuAvec: Sum(dep, Avec), NbAff: CountRows(colEnvFlux), NbTypes: CountRows(Distinct(colEnvFlux, TypeId)), NbTypesTot: CountRows(Filter(colEnvType, Actif)), TypesAbsents: Concat(Filter(colEnvType, Actif && !(ID in colEnvFlux.TypeId)), Title, ", "), NbPoints: CountRows(Distinct(colEnvFlux, PointId)), NbProp: CountRows(colEnvProp), NbAtt: CountRows(att), AttMin: Min(att, CapturedOn), AttMax: Max(att, CapturedOn), BuB2: Concat(Distinct(b2, BU), Value, ", "), NbBuB2: CountRows(Distinct(b2, BU)), AffB2Autre: CountRows(Filter(b2, !IsBlank(CircuitType) && CircuitType <> TypeNom)), PtsMixtes: CountRows(Filter(Distinct(b2, PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && !(f.Code in ["B2", "CYT"]))))), AffAutreType: CountRows(Filter(colEnvFlux, !IsBlank(CircuitType) && CircuitType <> TypeNom)), NbCirc: CountRows(rout), CircCode: First(rout).'Code du circuit', CircRev: First(rout).'Numéro de révision', CircStatut: First(rout).'Statut du circuit'.Value, CircType: First(rout).'Type de déchet'.Value, CircDebut: First(rout).'Date de début de validité', CircCtrlLe: First(rout).'Date du contrôle de conformité', CircCtrlEtat: First(rout).'État de conformité'.Value, CircDepart: First(rout).'Code du point de départ (historique)', CircEnl: First(rout).'Code du local d''enlèvement (historique)', Etapes: CountRows(Filter(colEnvEtape, 'Circuit logistique'.Id = First(rout).ID)), Tronque: Max(CountRows(colEnvBUSrc), CountRows(colEnvFluxSrc), CountRows(colEnvProp)) >= ProjLimiteLignes, Le: Now()})); Set(gEnvEtat, "pret"), Set(gEnvErreur, "Les listes Melina n'ont pas pu être lues. Détail : " & FirstError.Message); Set(gEnvEtat, "erreur")); Set(gCharge, "")
+              =Set(gCharge, "Lecture des listes Melina…"); Set(gEnvEtat, "lecture"); Set(gEnvErreur, ""); IfError(ClearCollect(colEnvType, Filter('Melina-Type', StartsWith(Title, ""))); ClearCollect(colEnvRout, Filter('Melina-Routing', StartsWith(Title, ""))); ClearCollect(colEnvEtape, Filter('Melina-Routing-Step', StartsWith(Title, ""))); ClearCollect(colEnvProp, Filter('Melina-Propositions', StartsWith(Title, ""))); ClearCollect(colEnvFluxSrc, Filter('Melina-Flow', StartsWith(Title, ""))); ClearCollect(colEnvBUSrc, Filter('Helora - Business Units', StartsWith(Title, ""))); ClearCollect(colEnvBU, ForAll(colEnvBUSrc As b, {Id: b.ID, Title: Trim(b.Title), Pole: Trim(b.Pôle), Site: Trim(b.Site)})); ClearCollect(colEnvFlux, ForAll(Filter(colEnvFluxSrc, Actif) As f, With({bu: LookUp(colEnvBU As b, b.Id = f.'BU d''origine'.Id), ty: LookUp(colEnvType As t, t.ID = f.'Type de déchet'.Id)}, {BuId: f.'BU d''origine'.Id, BU: Coalesce(bu.Title, f.'BU d''origine'.Value), Site: Coalesce(bu.Site, First(Split(f.'BU d''origine'.Value, "/")).Value), TypeId: f.'Type de déchet'.Id, TypeNom: Coalesce(ty.Title, f.'Type de déchet'.Value), Code: ty.'Code du déchet', PointId: f.'Point de dépôt'.Id, Point: f.'Point de dépôt'.Value, CircuitType: LookUp(colEnvRout As r, r.ID = f.'Circuit logistique'.Id).'Type de déchet'.Value}))); ClearCollect(colEnvSites0, ForAll(GroupBy(colEnvBU, Pole, Site, Lignes) As g, {Pole: g.Pole, Site: g.Site, N: CountRows(g.Lignes), Avec: CountRows(Filter(g.Lignes As l, l.Id in colEnvFlux.BuId))})); ClearCollect(colEnvSites, With({tri: SortByColumns(colEnvSites0, "Pole", SortOrder.Ascending, "N", SortOrder.Descending, "Site", SortOrder.Ascending)}, ForAll(Sequence(CountRows(tri)), With({r: Index(tri, Value)}, {Pole: r.Pole, Site: r.Site, N: r.N, Avec: r.Avec, Rang: CountRows(Filter(FirstN(tri, Value - 1), Pole = r.Pole))})))); ClearCollect(colEnvPoles, SortByColumns(ForAll(GroupBy(colEnvSites, Pole, S) As p, {Pole: p.Pole, NbSites: CountRows(p.S), NbBU: Sum(p.S, N), Avec: Sum(p.S, Avec), Dep: CountRows(Filter(p.S, Avec > 0))}), "Pole")); Set(gEnv, With({att: Filter(colEnvProp, PropStatus.Value = "En attente"), dep: Filter(colEnvSites, Avec > 0), b2: Filter(colEnvFlux, Code in ["B2", "CYT"]), rout: Filter(colEnvRout, Actif)}, {NbSites: CountRows(colEnvSites), SitesDep: CountRows(dep), SitesDepNoms: Concat(dep, Site, ", "), BuDep: Sum(dep, N), BuAvec: Sum(dep, Avec), NbAff: CountRows(colEnvFlux), NbTypes: CountRows(Distinct(colEnvFlux, TypeId)), NbTypesTot: CountRows(Filter(colEnvType, Actif)), TypesAbsents: Concat(Filter(colEnvType, Actif && !(ID in colEnvFlux.TypeId)), Title, ", "), NbPoints: CountRows(Distinct(colEnvFlux, PointId)), NbProp: CountRows(colEnvProp), NbAtt: CountRows(att), AttMin: First(SortByColumns(att, "CapturedOn", SortOrder.Ascending)).CapturedOn, AttMax: First(SortByColumns(att, "CapturedOn", SortOrder.Descending)).CapturedOn, BuB2: Concat(Distinct(b2, BU), Value, ", "), NbBuB2: CountRows(Distinct(b2, BU)), AffB2Autre: CountRows(Filter(b2, !IsBlank(CircuitType) && CircuitType <> TypeNom)), PtsMixtes: CountRows(Filter(Distinct(b2, PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && !(f.Code in ["B2", "CYT"]))))), AffAutreType: CountRows(Filter(colEnvFlux, !IsBlank(CircuitType) && CircuitType <> TypeNom)), NbCirc: CountRows(rout), CircCode: First(rout).'Code du circuit', CircRev: First(rout).'Numéro de révision', CircStatut: First(rout).'Statut du circuit'.Value, CircType: First(rout).'Type de déchet'.Value, CircDebut: First(rout).'Date de début de validité', CircCtrlLe: First(rout).'Date du contrôle de conformité', CircCtrlEtat: First(rout).'État de conformité'.Value, CircDepart: First(rout).'Code du point de départ (historique)', CircEnl: First(rout).'Code du local d''enlèvement (historique)', Etapes: CountRows(Filter(colEnvEtape, 'Circuit logistique'.Id = First(rout).ID)), Tronque: Max(CountRows(colEnvBUSrc), CountRows(colEnvFluxSrc), CountRows(colEnvProp)) >= ProjLimiteLignes, Le: Now()})); Set(gEnvEtat, "pret"), Set(gEnvErreur, "Les listes Melina n'ont pas pu être lues. Détail : " & FirstError.Message); Set(gEnvEtat, "erreur")); Set(gCharge, "")
             AccessibleLabel: |-
               ="Réessayer la lecture"
             TabIndex: =0
@@ -1127,6 +1430,11 @@ Screens:
       - env_rectMsg:
           Control: Rectangle@2.3.0
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             X: =1366 - 32 - 520
             Y: =92
             Width: =520
@@ -1138,6 +1446,11 @@ Screens:
       - env_lblMsg:
           Control: Label@2.5.1
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: =gMsg
             X: =1366 - 32 - 506
             Y: =98
@@ -1176,6 +1489,11 @@ Screens:
       - env_rectEntete:
           Control: Rectangle@2.3.0
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             X: =0
             Y: =0
             Width: =1366
@@ -1184,16 +1502,25 @@ Screens:
       - env_imgSigle:
           Control: Image@2.2.3
           Properties:
+            TabIndex: =0
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             Image: =SigleImg
             X: =20
             Y: =16
             Width: =30
             Height: =24
             ImagePosition: =ImagePosition.Fit
-            DisplayMode: =DisplayMode.View
+            DisplayMode: =DisplayMode.Disabled
       - env_lblApp:
           Control: Label@2.5.1
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: =Appli.Nom
             X: =58
             Y: =0
@@ -1208,6 +1535,11 @@ Screens:
       - env_rectMarqueSep:
           Control: Rectangle@2.3.0
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             X: =132
             Y: =16
             Width: =1
@@ -1216,6 +1548,9 @@ Screens:
       - env_imgMetier:
           Control: Image@2.2.3
           Properties:
+            TabIndex: =0
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Image: |-
               =IcoMetier("environnement", "environnement", "#FFFFFF", gPal.HxChaudSurMarque)
             X: =146
@@ -1223,12 +1558,16 @@ Screens:
             Width: =28
             Height: =28
             ImagePosition: =ImagePosition.Fit
-            AccessibleLabel: |-
-              =""
-            DisplayMode: =DisplayMode.View
+            AccessibleLabel: =" "
+            DisplayMode: =DisplayMode.Disabled
       - env_lblFil0:
           Control: Label@2.5.1
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               ="Environnement"
             X: =184
@@ -1263,13 +1602,17 @@ Screens:
       - env_imgCote1:
           Control: Image@2.2.3
           Properties:
+            TabIndex: =0
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             Image: =CoteImg
             X: =env_lblFil0.X + env_lblFil0.Width + 2
             Y: =23
             Width: =22
             Height: =10
             ImagePosition: =ImagePosition.Fit
-            DisplayMode: =DisplayMode.View
+            DisplayMode: =DisplayMode.Disabled
       - env_btnFil0:
           Control: Rectangle@2.3.0
           Properties:
@@ -1291,6 +1634,11 @@ Screens:
       - env_lblFil1:
           Control: Label@2.5.1
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               ="Tableau de bord"
             X: =env_imgCote1.X + 30
@@ -1334,6 +1682,11 @@ Screens:
       - env_imgLoupe:
           Control: Image@2.2.3
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             Image: |-
               =IcoSvg("recherche", gPal.HxDiscret, false)
             X: =928
@@ -1344,6 +1697,11 @@ Screens:
       - env_fondTheme:
           Control: Rectangle@2.3.0
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             X: =1230
             Y: =8
             Width: =128
@@ -1354,6 +1712,10 @@ Screens:
       - env_imgTheme:
           Control: Image@2.2.3
           Properties:
+            TabIndex: =0
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             Image: |-
               =IcoSvg(If(gSombre, "soleil", "theme"), "#FFFFFF", false)
             X: =1242
@@ -1361,10 +1723,15 @@ Screens:
             Width: =18
             Height: =18
             ImagePosition: =ImagePosition.Fit
-            DisplayMode: =DisplayMode.View
+            DisplayMode: =DisplayMode.Disabled
       - env_lblTheme:
           Control: Label@2.5.1
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               =If(gSombre, "Thème clair", "Vert sombre")
             X: =1268
@@ -1397,6 +1764,11 @@ Screens:
       - env_rectIndice:
           Control: Rectangle@2.3.0
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             X: =918
             Y: =52
             Width: =300
@@ -1409,6 +1781,11 @@ Screens:
       - env_lblIndice:
           Control: Label@2.5.1
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               =With({c: Cible(env_txtAller.Text, gNav), k: RechCle(env_txtAller.Text, gNav)}, If(c.Ok, "Entrée : " & NomCourt(LookUp(colSites, ID = c.SiteId, 'nom complèt')) & If(IsBlank(c.Bloc), ", coupe du site", " · Bloc " & c.Bloc & " · " & c.Etage & If(IsBlank(c.Local), "", " · local " & c.Local)), Len(k.Q) >= 2, "Entrée : chercher « " & k.Q & " » " & If(IsBlank(k.SiteR), "dans les services de tous les sites", "à " & k.SiteR & ", services et noms de locaux"), c.Msg))
             X: =930
@@ -1418,8 +1795,7 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =10
-            Color: |-
-              =If(Cible(env_txtAller.Text, gNav).Ok || Len(RechCle(env_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.Chaud)
+            Color: =If(Cible(env_txtAller.Text, gNav).Ok || Len(RechCle(env_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.ChaudTexte)
             PaddingLeft: =0
             Visible: |-
               =!IsBlank(Trim(env_txtAller.Text)) && IsEmpty(colRech)
@@ -1427,6 +1803,11 @@ Screens:
       - env_rectRes:
           Control: Rectangle@2.3.0
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             X: =838
             Y: =52
             Width: =520
@@ -1438,6 +1819,11 @@ Screens:
       - env_lblResTitre:
           Control: Label@2.5.1
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               =CountRows(colRech) & If(CountRows(colRech) >= 40, " premiers", "") & If(CountRows(colRech) > 1, " résultats", " résultat") & " pour « " & gRech.Q & " »" & If(IsBlank(gRech.SiteR), " · services de tous les sites", " · " & gRech.SiteR)
             X: =854
@@ -1478,6 +1864,7 @@ Screens:
           Control: Gallery@2.15.0
           Variant: Vertical
           Properties:
+            TabIndex: =0
             Items: =colRech
             X: =838
             Y: =94
@@ -1495,6 +1882,11 @@ Screens:
             - env_rectResSep:
                 Control: Rectangle@2.3.0
                 Properties:
+                  TabIndex: =0
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: =" "
                   X: =12
                   Y: =0
                   Width: =Parent.TemplateWidth - 24
@@ -1503,6 +1895,11 @@ Screens:
             - env_lblResV:
                 Control: Label@2.5.1
                 Properties:
+                  TabIndex: =0
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledColor: =Self.Color
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
                   Text: =ThisItem.Valeur
                   X: =16
                   Y: =4
@@ -1518,6 +1915,11 @@ Screens:
             - env_lblResT:
                 Control: Label@2.5.1
                 Properties:
+                  TabIndex: =0
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledColor: =Self.Color
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
                   Text: |-
                     =If(ThisItem.Nature = "Service", "Service", "Nom de local")
                   X: =Parent.TemplateWidth - 120
@@ -1534,6 +1936,11 @@ Screens:
             - env_lblResL:
                 Control: Label@2.5.1
                 Properties:
+                  TabIndex: =0
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledColor: =Self.Color
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
                   Text: |-
                     =ThisItem.Site & " · Bloc " & ThisItem.Bloc & " · " & ThisItem.Etage & " (" & EtageHumain(ThisItem.Etage) & ") · " & ThisItem.N & If(ThisItem.N > 1, " locaux", " local") & If(Coalesce(ThisItem.M2, 0) > 0, " · " & NbFr(Round(ThisItem.M2, 0)) & " m²", "")
                   X: =16
@@ -1567,6 +1974,11 @@ Screens:
       - env_rectRailFond:
           Control: Rectangle@2.3.0
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             X: =0
             Y: =56
             Width: =56
@@ -1575,6 +1987,11 @@ Screens:
       - env_rectRailBord:
           Control: Rectangle@2.3.0
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             X: =55
             Y: =56
             Width: =1
@@ -1583,6 +2000,11 @@ Screens:
       - env_imgRail:
           Control: Image@2.2.3
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             Image: |-
               =IcoSvg("menu", gPal.HxEncre2, false)
             X: =17
@@ -1593,6 +2015,11 @@ Screens:
       - env_rectRailSep1:
           Control: Rectangle@2.3.0
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             X: =14
             Y: =116
             Width: =28
@@ -1621,6 +2048,7 @@ Screens:
           Control: Gallery@2.15.0
           Variant: Vertical
           Properties:
+            TabIndex: =0
             Items: =Sort(MenuMetiers, Ordre)
             X: =0
             Y: =120
@@ -1637,6 +2065,11 @@ Screens:
             - env_rectRailSepG:
                 Control: Rectangle@2.3.0
                 Properties:
+                  TabIndex: =0
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: =" "
                   X: =12
                   Y: =0
                   Width: =32
@@ -1646,6 +2079,11 @@ Screens:
             - env_fondRailM:
                 Control: Rectangle@2.3.0
                 Properties:
+                  TabIndex: =0
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: =" "
                   X: =0
                   Y: =0
                   Width: =56
@@ -1654,6 +2092,11 @@ Screens:
             - env_rectRailBarreM:
                 Control: Rectangle@2.3.0
                 Properties:
+                  TabIndex: =0
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: =" "
                   X: =0
                   Y: =0
                   Width: =3
@@ -1662,6 +2105,11 @@ Screens:
             - env_imgRailM:
                 Control: Image@2.2.3
                 Properties:
+                  TabIndex: =0
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: =" "
                   Image: =IcoMetier(ThisItem.Cle, ThisItem.Ico, If(ThisItem.Cle = gNav.Metier, gPal.HxAccentTexte, gPal.HxEncre2), gPal.HxChaud)
                   X: =17
                   Y: =13
@@ -1690,6 +2138,11 @@ Screens:
       - env_fondRailVoile:
           Control: Rectangle@2.3.0
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             X: =232
             Y: =56
             Width: =1134
@@ -1699,6 +2152,11 @@ Screens:
       - env_rectRailPanneau:
           Control: Rectangle@2.3.0
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             X: =0
             Y: =56
             Width: =232
@@ -1708,6 +2166,11 @@ Screens:
       - env_rectRailPanneauBord:
           Control: Rectangle@2.3.0
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             X: =231
             Y: =56
             Width: =1
@@ -1717,6 +2180,8 @@ Screens:
       - env_rectRailVoile:
           Control: Rectangle@2.3.0
           Properties:
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
             X: =232
             Y: =56
             Width: =1134
@@ -1724,7 +2189,7 @@ Screens:
             Fill: =gPal.Transparent
             Visible: =gRail
             OnSelect: =Set(gRail, false)
-            TabIndex: =-1
+            TabIndex: =0
             AccessibleLabel: |-
               ="Fermer le menu"
             HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
@@ -1733,6 +2198,11 @@ Screens:
       - env_imgRailFermer:
           Control: Image@2.2.3
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             Image: |-
               =IcoSvg("reduire", gPal.HxEncre2, false)
             X: =17
@@ -1744,6 +2214,11 @@ Screens:
       - env_lblRailFermer:
           Control: Label@2.5.1
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Text: |-
               ="Réduire le menu"
             X: =53
@@ -1759,6 +2234,11 @@ Screens:
       - env_rectRailSep2:
           Control: Rectangle@2.3.0
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
             X: =14
             Y: =116
             Width: =204
@@ -1787,6 +2267,7 @@ Screens:
           Control: Gallery@2.15.0
           Variant: Vertical
           Properties:
+            TabIndex: =0
             Items: =Sort(MenuMetiers, Ordre)
             X: =0
             Y: =120
@@ -1804,6 +2285,11 @@ Screens:
             - env_rectRailSepO:
                 Control: Rectangle@2.3.0
                 Properties:
+                  TabIndex: =0
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: =" "
                   X: =14
                   Y: =0
                   Width: =204
@@ -1813,6 +2299,11 @@ Screens:
             - env_fondRailO:
                 Control: Rectangle@2.3.0
                 Properties:
+                  TabIndex: =0
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: =" "
                   X: =0
                   Y: =0
                   Width: =232
@@ -1821,6 +2312,11 @@ Screens:
             - env_rectRailBarreO:
                 Control: Rectangle@2.3.0
                 Properties:
+                  TabIndex: =0
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: =" "
                   X: =0
                   Y: =0
                   Width: =3
@@ -1829,6 +2325,11 @@ Screens:
             - env_imgRailO:
                 Control: Image@2.2.3
                 Properties:
+                  TabIndex: =0
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: =" "
                   Image: =IcoMetier(ThisItem.Cle, ThisItem.Ico, If(ThisItem.Cle = gNav.Metier, gPal.HxAccentTexte, gPal.HxEncre2), gPal.HxChaud)
                   X: =17
                   Y: =13
@@ -1838,6 +2339,11 @@ Screens:
             - env_lblRailO:
                 Control: Label@2.5.1
                 Properties:
+                  TabIndex: =0
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledColor: =Self.Color
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
                   Text: =ThisItem.Titre
                   X: =53
                   Y: =0
@@ -1853,6 +2359,11 @@ Screens:
             - env_rectRailPrep:
                 Control: Rectangle@2.3.0
                 Properties:
+                  TabIndex: =0
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
+                  AccessibleLabel: =" "
                   X: =208
                   Y: =21
                   Width: =6
@@ -1880,6 +2391,10 @@ Screens:
       - env_imgCharge:
           Control: Image@2.2.3
           Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
             Image: =ChargeSvg(gCharge, gPal.HxFond, gPal.HxSurface, gPal.HxLigne, gPal.HxAccentTexte, gPal.HxChaud, gPal.HxEncre, gPal.HxEncre2)
             X: =0
             Y: =0
