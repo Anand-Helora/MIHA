@@ -282,3 +282,8 @@ notes leurs remarques et tu relance 2 table ronde d'une seule equipe ECC. tu app
     dans le référentiel). Même forme de création groupée vérifiée en réel sur l'Index et le Journal.
 - Remarqué pendant l'essai (ancien, non corrigé) : le titre de « Changer l'utilisation » affiche « 2 localaux »
   (tools/miha_t12.py, uti_lblTitre : « local » & « aux »). **Non publié.**
+
+## 11/12/2026 12 h 36 — Enregistré et publié (décision d'Anand, « sauvegarde, publie », 12 h 34)
+- Studio : enregistré, vérificateur formules 0, runtime 0, accessibilité 0, sources 0, performances 9 (laissés par décision).
+- Publication « Publish successful » à 12 h 36 : la version T26 (écritures groupées, essai réel validé) est en ligne.
+- Suite décidée : partie Environnement de MIHA = un regard sur les données Melina (tableaux de bord…), sans refaire Melina.
