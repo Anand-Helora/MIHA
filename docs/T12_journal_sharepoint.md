@@ -190,3 +190,15 @@ Retour arrière : supprimer les 13 colonnes MIHA_* de la liste BU (aucune autre 
   ont été supprimées par le même essai (Remove de Power Apps) : la liste est revenue à son état d'avant (aucune ligne « ESSAI-T26 »).
 - Écran d'essai Scr_EssaiT26b supprimé de l'appli. Retour arrière : rien à faire (seules les deux lignes d'essai ont été écrites,
   puis retirées).
+
+## 11/12/2026 12 h 05 — Essai réel T26 : « Changer l'utilisation » et influences (accord d'Anand, « oui », 11 h 59)
+- But : vérifier en réel les écritures groupées de uti_btnGo et de rel_btnEcrire (influences), puis remettre les valeurs d'origine.
+  Locaux de test habituels CHJ/A/N00/001 (HEL-ISE ID 171) et CHJ/A/N00/002 (ID 172), en aperçu Studio (appli non publiée).
+- État d'origine relevé par l'API REST à 12 h 03 :
+  - HEL-ISE 171 : Nom local « test », Service « test », Surface 87,1 ; 172 : Nom local « TEST », Service « TEST », Surface 6,5.
+  - MIHA - Index de recherche, CHJ/A/N00 (37 lignes) : ID 63 Service « TEST » N 3, M2 93,6, Lot 1 ; ID 64 Nom « TEST » N 3, M2 93,6, Lot 1.
+  - HEL-ISE_Influences_Externes du local 171 : 17 lignes (ID 2 à 18), AA = 4 (ID 2) ; pas de ligne AB.
+  - Dernières lignes : Room Change Request ID 64 (0025, hors MIHA) ; Details ID 56 ; MIHA - Journal des locaux vide.
+- Prévu : (1) 001 Nom « test » → « test MIHA T26 » et 002 Service « TEST » → « TEST MIHA T26 » dans une même demande, puis
+  retour aux valeurs d'origine par une seconde demande ; (2) influences de 001 : AA 4 → 5 et AB (nouvelle), puis AA remis à 4 par
+  l'appli et la ligne AB créée par l'essai mise à la corbeille par l'API REST.
