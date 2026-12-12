@@ -483,3 +483,6 @@ Citation : « ok on fait ca. je publierai demain matin. » (plan proposé à 22 
   vérifiés : 11 sur 11 identiques aux YAML du dépôt). Vérificateur 0/0/0/9/0. **Enregistré 01 h 12.** N6 fini (collage), N7 :
   enregistrement fait ; pas de publication. Demande d'Anand (00 h 52) : tests de toute l'application par des agents métiers et des
   agents « naïfs », puis un rapport.
+- 01 h 14 à 01 h 33 : parcours de toute l'appli en aperçu (aucune écriture, aucune publication), 71 captures, 32 constats
+  (`rounds/TESTS/PARCOURS_CLAUDE.md`). 01 h 40 : huit testeurs lancés (cinq métiers, trois naïfs), consigne
+  `rounds/TESTS/CONSIGNE.md`, résultats attendus dans `rounds/TESTS/agents/`. Rapport en cours : document « Rapport de tests MIHA ».
