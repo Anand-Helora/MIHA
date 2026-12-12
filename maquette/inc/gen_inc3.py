@@ -7,6 +7,7 @@ from collections import defaultdict
 import base
 from base import D, P, DATA, ecrire
 from icones import svg as _svg, ICONES, GROUPES, nouvelles, REPRISES
+import anime
 
 S = dict(Fond='#0E1B1D', Surface='#15272A', Trait='#26393C', Selection='#12393B', Actif='#173A3C', Encre='#E4EEEE', Encre2='#A3B8BA',
          AccentTexte='#5FD0CA', Picto='#8FD6D1', Chaud='#E39A4B', ChaudFond='#E39A4B', SurChaud='#0E1B1D', Alerte='#E0A84A', Bouton='#5E7C7F',
@@ -118,7 +119,9 @@ def chrome(fil_html):
             e = e.replace(a, b)
         for a, b in (('#15272A', '#FFFFFF'), ('#26393C', '#D6E0E1'), ('#A3B8BA', '#4A6166'), ('#12393B', '#E6F4F3'), ('#5FD0CA', '#007A75'), ('#E39A4B', '#B8610F')):
             r = r.replace(a, b)
-    return e + '\n\n' + r
+    out = e + '\n\n' + r
+    out = out.replace(f'd="{anime.EXT_D}"', f'd="{anime.FLAMME_D}"').replace('d="M9 15h6"', f'd="{anime.FLAMME_A}"')
+    return out
 
 def page(titre, corps, w=1366, h=768):
     return f'''<!doctype html>
@@ -222,7 +225,13 @@ def ligne_sel(corps, sel=False, h=34, href='#', label=''):
             f'border-top: 1px solid {K["Trait"]}; color: {K["Encre"]}; text-decoration: none; font-size: 13px; {st}">{corps}</a>')
 
 FIL_PO1 = ('PO1', 'P3_Main.dc.html'); FIL_CHJ = ('CHJ', 'P3_Coupe.dc.html')
-def fil(*parts): return base.fil(*parts) if K['sombre'] else base.fil(*parts).replace('#B9CCCD', '#D6E0E1')
+def fil(*parts):
+    h = base.fil(*parts)
+    if not parts:
+        h = h.replace('<span>Sécurité incendie</span>', '<span style="color: #FFFFFF; font-weight: 600">Sécurité incendie</span>')
+    elif 'P3_Accueil' not in h:
+        h = h.replace('<span>Sécurité incendie</span>', '<a href="P3_Accueil.dc.html" style="color: #B9CCCD; text-decoration: none">Sécurité incendie</a>')
+    return h if K['sombre'] else h.replace('#B9CCCD', '#D6E0E1')
 BANDE_COUPE = ('Extincteurs : fiches créées le 10/06/2026, date de la visite non encodée', f'{LU_COUPE} · locaux {COMPTE}')
 
 # ------------------------------------------------------------------ 1. choix du site (modèle Scr_Site)
@@ -675,7 +684,7 @@ body{{margin:0}}
 </style>
 </helmet>
 <div style="width: 1366px; height: 960px; box-sizing: border-box; padding: 36px 48px; background: {K['Fond']}; color: {K['Encre']}; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 13px">
-<div style="display: flex; align-items: center; gap: 14px">{pastille('extincteur', 44)}<h1 style="margin: 0; font-size: 24px; font-weight: 600">Jeu d'icônes · sécurité incendie</h1>
+<div style="display: flex; align-items: center; gap: 14px">{pastille('flamme', 44)}<h1 style="margin: 0; font-size: 24px; font-weight: 600">Jeu d'icônes · sécurité incendie</h1>
 <span style="color: {K['Encre2']}">{len(ICONES)} icônes : {n_n} nouvelles ou complétées, {len(ICONES) - n_n} reprises de l'appli · chaque icône en 16, 20 et 32 px</span></div>
 <div style="margin: 14px 0 12px; display: flex; flex-wrap: wrap; gap: 6px 28px; font-size: 13px">
 {regle('Format', 'celui de Ico2C : grille 24, trait 1,5, deux tracés (trait et accent), aucun remplissage')}
@@ -694,17 +703,137 @@ renderVals() {{ return {{}}; }}
 </html>
 '''
 
+# ------------------------------------------------------------------ 0. accueil du module : quatre couches, icônes animées
+def tuile_couche(i, nom, lignes, cta, href, vide=False):
+    x = 72 + i * 322
+    ic = anime.svg(nom, K['Encre2'], K['AccentTexte'], 128, .15 + .08 * i, f'acc{i}')
+    etat = (f'<span style="display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border: 1px solid {K["Bouton"]}; color: {K["Encre2"]}; font-size: 13px; white-space: nowrap">{ico("info", K["Encre2"], 16)}{vide}</span>'
+            if vide else '')
+    bas = (f'<a href="{href}" style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: {K["AccentTexte"]}; text-decoration: none">'
+           f'{cta}{ico("suivant", K["AccentTexte"], 16)}</a>' if href else f'<span style="font-size: 13px; color: {K["Encre2"]}">{cta}</span>')
+    return (f'<section aria-label="{anime.ICONES[nom]["titre"]}" style="position: absolute; left: {x}px; top: 140px; width: 310px; height: 404px; box-sizing: border-box; '
+            f'background: {K["Surface"]}; border: 1px solid {K["Trait"]}; display: flex; flex-direction: column">'
+            f'<div style="height: 184px; display: flex; align-items: center; justify-content: center; background: {K["Fond"]}; border-bottom: 1px solid {K["Trait"]}">{ic}</div>'
+            f'<div style="flex: 1; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px">'
+            f'<h2 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 600">{anime.ICONES[nom]["titre"]}</h2>' + (f'<div>{etat}</div>' if etat else '')
+            + ''.join(f'<p style="margin: 0; font-size: 13px; line-height: 18px; color: {K["Encre"] if j == 0 and not vide else K["Encre2"]}">{l}</p>' for j, l in enumerate(lignes))
+            + f'<span style="flex: 1"></span>{bas}</div></section>')
+
+def p_accueil(theme):
+    global K
+    K = theme
+    tuiles = (tuile_couche(0, 'extincteur', [f'{TOT} fiches, à CHJ seulement',
+                                             f'{DIS} disparus, dont 1 aux valeurs d\'essai · {NOK} Nok · {OK} Ok',
+                                             '7 autres sites sans fiche : état inconnu'], 'Choisir un site', 'P3_Main.dc.html')
+              + tuile_couche(1, 'plan', ['Dossiers connus : CHN, CHW, Pôle 5 (Péronnes, Régie)', 'CHJ : dossier sans plan (constaté hors MIHA)',
+                                         'MIHA ouvre les dossiers dans SharePoint, sans les lire'], 'Voir les dossiers', 'P3_PlansCHJ.dc.html')
+              + tuile_couche(2, 'hydrant', ['HEL-Hydrants : 2 fiches d\'essai', 'Dévidoirs et lances : emplacement et type à ajouter à la liste (modification P3 proposée)'],
+                             'Rien à consulter pour l\'instant', None, 'aucune donnée réelle')
+              + tuile_couche(3, 'detecteur', ['Détecteurs de fumée et centrales incendie : aucune liste connue', 'Source à désigner'],
+                             'Rien à consulter pour l\'instant', None, 'aucune source'))
+    loc = (f'<section aria-label="Locaux" style="position: absolute; left: 72px; top: 556px; width: 1276px; height: 92px; box-sizing: border-box; padding: 0 20px; '
+           f'background: {K["Surface"]}; border: 1px solid {K["Trait"]}; display: flex; align-items: center; gap: 18px">'
+           f'<span style="display: flex; gap: 8px">{pastille("rf", 40)}{pastille("produits", 40)}{pastille("rx", 40)}</span>'
+           f'<div style="flex: 1; min-width: 0"><h2 style="margin: 0; font-size: 15px; line-height: 20px; font-weight: 600">Locaux : degré RF, produits dangereux, RX</h2>'
+           f'<p style="margin: 3px 0 0; font-size: 13px; line-height: 18px; color: {K["Encre2"]}">Toujours consultables, étage par étage, depuis la coupe d\'un site. '
+           f'CHJ : 67 locaux RF sur 2 étages ; produits dangereux et RX : aucun « Oui » hors fiches de test.</p></div>'
+           f'{lien("coupe", "Ouvrir la coupe de CHJ", "P3_Coupe.dc.html")}</section>')
+    note = (f'<p style="position: absolute; left: 72px; top: 664px; width: 1276px; margin: 0; font-size: 13px; line-height: 18px; color: {K["Encre2"]}">'
+            f'Les icônes se dessinent à l\'ouverture, puis bougent en boucle discrète ; le réglage « réduire les animations » du poste les fige. '
+            f'Ok et Nok sont des statuts encodés dans les fiches, pas des verdicts de conformité.</p>')
+    out = page('Sécurité incendie, accueil' + ('' if theme['sombre'] else ', thème clair'),
+               chrome(fil()) + '\n' + bande('Sécurité incendie : quatre couches, en lecture seule', f'extincteurs {LU_COUPE} · plans constatés le 12/12/2026, hors MIHA', 'liste')
+               + h1('Sécurité incendie', 'Pôle hospitalier (PO1) · choisissez ce que vous voulez consulter', 'flamme') + tuiles + loc + note)
+    K = S
+    return out
+
+def fige(nom, trait, accent, t):
+    i = anime.ICONES[nom]
+    b = ''.join(f'<path d="{d}" stroke="{trait if k == "t" else accent}"' + (' stroke-dasharray="2.5 2.5"' if c in ('r', 'j1', 'j2') else '') + '/>'
+                for c, d, k in i['b'] if c not in ('p', 'o2', 'f2', 'd1'))
+    return (f'<svg aria-hidden="true" width="{t}" height="{t}" viewBox="0 0 48 48" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display: block">'
+            f'<path d="{i["t"]}" stroke="{trait}"/><path d="{i["a"]}" stroke="{accent}"/>{b}</svg>')
+
+def p_animations():
+    col = ''
+    for j, n in enumerate(anime.ORDRE):
+        i = anime.ICONES[n]
+        col += (f'<div style="width: 296px; display: flex; flex-direction: column; gap: 10px">'
+                f'<div style="height: 200px; display: flex; align-items: center; justify-content: center; background: {K["Surface"]}; border: 1px solid {K["Trait"]}">'
+                f'{anime.svg(n, K["Encre2"], K["AccentTexte"], 160, .15 + .08 * j, f"spe{j}")}</div>'
+                f'<div style="display: flex; align-items: center; gap: 12px"><div style="width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; border: 1px solid {K["Trait"]}">'
+                f'{fige(n, K["Encre2"], K["AccentTexte"], 48)}</div><div style="font-size: 13px; line-height: 18px"><b style="font-weight: 600">{i["titre"]}</b><br>'
+                f'<span style="color: {K["Encre2"]}">Boucle : {i["boucle"]}.</span></div></div></div>')
+    rail_ex = (f'<div style="display: flex; align-items: center; gap: 24px">'
+               f'<div style="width: 56px; height: 48px; display: flex; align-items: center; justify-content: center; background: #12393B; box-shadow: inset 3px 0 0 #5FD0CA">{anime.emblème("#E4EEEE", "#E39A4B", 22)}</div>'
+               f'<div style="width: 56px; height: 48px; display: flex; align-items: center; justify-content: center; background: #15272A">{anime.emblème("#A3B8BA", "#E39A4B", 22)}</div>'
+               f'<div style="height: 48px; padding: 0 14px; display: flex; align-items: center; gap: 8px; background: #073A43; color: #FFFFFF; font-size: 15px">{anime.emblème("#B9CCCD", "#E39A4B", 22)}Sécurité incendie</div>'
+               f'{anime.emblème("#A3B8BA", "#E39A4B", 48)}{anime.emblème("#A3B8BA", "#E39A4B", 96)}</div>')
+    corps = (f'<div style="width: 1366px; height: 768px; box-sizing: border-box; padding: 36px 48px; background: {K["Fond"]}; color: {K["Encre"]}; font-family: \'Segoe UI\', system-ui, sans-serif; font-size: 13px">'
+             f'<div style="display: flex; align-items: center; gap: 14px">{pastille("flamme", 44)}<h1 style="margin: 0; font-size: 24px; font-weight: 600">Icônes animées · accueil Sécurité incendie</h1>'
+             f'<span style="color: {K["Encre2"]}">format des pictogrammes PO1 à PO7 de l\'écran Pôle : 48 × 48, trait 1,5, tracé qui se dessine</span></div>'
+             f'<div style="margin-top: 22px; display: flex; gap: 14px">{col}</div>'
+             f'<div style="margin-top: 26px; padding-top: 16px; border-top: 1px solid {K["Trait"]}; display: flex; gap: 40px; align-items: center">'
+             f'<div style="width: 420px; font-size: 13px; line-height: 19px"><b style="font-size: 15px; font-weight: 600">Emblème du menu : une flamme</b><br>'
+             f'<span style="color: {K["Encre2"]}">Remplace l\'extincteur de l\'emblème « incendie » (table Emblemes) : même format, trait et accent orange, '
+             f'comme les autres entrées du menu. Menu actif, menu inactif, fil d\'Ariane, 48 et 96 px.</span></div>{rail_ex}</div>'
+             f'<p style="margin: 22px 0 0; font-size: 13px; line-height: 19px; color: {K["Encre2"]}">Dans l\'appli : une Image par tuile, Image = la data URI de la table PictosInc '
+             f'(maquette/inc/icones/PictosInc.fr.pfx), comme Pictos pour l\'écran Pôle. Le dessin dure 1,15 s, décalé de 0,08 s d\'une tuile à l\'autre ; la boucle suit. '
+             f'Avec « réduire les animations », l\'image reste figée dans l\'état du cadre de gauche.</p></div>')
+    return f'''<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Icônes animées, accueil Sécurité incendie</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{{margin:0}}
+</style>
+</helmet>
+{corps}
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":1366,"height":768}}}}'>
+class Component extends DCLogic {{
+renderVals() {{ return {{}}; }}
+}}
+</script>
+</body>
+</html>
+'''
+
+def pictos_pfx():
+    lignes = [f'  {{c: "{n}"; Sombre: "{anime.data_uri(n, S["Encre2"], S["AccentTexte"])}"; Clair: "{anime.data_uri(n, C["Encre2"], C["AccentTexte"])}"}}' for n in anime.ORDRE]
+    return ('//=========== Sécurité incendie : quatre icônes animées de l\'accueil (format de Pictos), proposition du 12/12/2026, non collée ===========\n'
+            '// Image d\'une tuile : If(gSombre; LookUp(PictosInc; c = "extincteur").Sombre; LookUp(PictosInc; c = "extincteur").Clair)\n'
+            '// Emblème du menu : dans Emblemes, la ligne {k: "incendie"; …} prend d = flamme, a = flamme intérieure (voir IconesInc, clé i_flamme).\n'
+            'PictosInc = Table(\n' + ';\n'.join(lignes) + '\n);;\n')
+
 # ------------------------------------------------------------------ écriture et canevas (page « Proposition 3 »)
-FICH = [('P3_Main.dc.html', p_main()), ('P3_MainNonLu.dc.html', p_main(True)), ('P3_Coupe.dc.html', p_coupe(S)), ('P3_CoupeClair.dc.html', p_coupe(C)),
+FICH = [('P3_Accueil.dc.html', p_accueil(S)), ('P3_AccueilClair.dc.html', p_accueil(C)), ('P3_Animations.dc.html', p_animations()),
+        ('P3_Main.dc.html', p_main()), ('P3_MainNonLu.dc.html', p_main(True)), ('P3_Coupe.dc.html', p_coupe(S)), ('P3_CoupeClair.dc.html', p_coupe(C)),
         ('P3_Etage.dc.html', p_etage()), ('P3_EtageFiche.dc.html', p_etage_fiche()), ('P3_Tournee.dc.html', p_tournee()),
         ('P3_PlansCHJ.dc.html', p_plans_chj()), ('P3_PlansCHN.dc.html', p_plans_chn()), ('P3_Icones.dc.html', p_icones())]
 for n, h in FICH:
     ecrire(n, h)
 print('proposition 3 :', len(FICH), 'planches')
+os.makedirs(os.path.join(D, 'icones', 'anime'), exist_ok=True)
+open(os.path.join(D, 'icones', 'PictosInc.fr.pfx'), 'w', encoding='utf-8').write(pictos_pfx())
+for n in anime.ORDRE:
+    open(os.path.join(D, 'icones', 'anime', n + '.svg'), 'w', encoding='utf-8').write(
+        anime.svg(n, S['Encre2'], S['AccentTexte'], 48, .15, 'x').replace(' aria-hidden="true"', ' xmlns="http://www.w3.org/2000/svg"', 1) + '\n')
+open(os.path.join(D, 'icones', 'anime', 'flamme.svg'), 'w', encoding='utf-8').write(
+    anime.emblème('#A3B8BA', '#E39A4B', 24).replace(' aria-hidden="true"', ' xmlns="http://www.w3.org/2000/svg"', 1) + '\n')
 
 W, GA = 1366, 80
-Y = [0, 1008, 2016, 3024]
-B3 = {'P3_Main.dc.html': (0, Y[0], W, 768, 'Choix du site (modèle de Scr_Site)'), 'P3_Coupe.dc.html': (W + GA, Y[0], W, 768, 'Coupe de CHJ · bâtiment de l\'appli · thème sombre'),
+Y = [1008, 2016, 3024, 4032]
+B3 = {'P3_Accueil.dc.html': (0, 0, W, 768, 'Accueil du module · quatre couches, icônes animées'),
+      'P3_AccueilClair.dc.html': (W + GA, 0, W, 768, 'Accueil du module · thème clair'),
+      'P3_Animations.dc.html': (2 * (W + GA), 0, W, 768, 'Icônes animées et emblème du menu'),
+      'P3_Main.dc.html': (0, Y[0], W, 768, 'Choix du site (modèle de Scr_Site)'), 'P3_Coupe.dc.html': (W + GA, Y[0], W, 768, 'Coupe de CHJ · bâtiment de l\'appli · thème sombre'),
       'P3_CoupeClair.dc.html': (2 * (W + GA), Y[0], W, 768, 'Coupe de CHJ · thème clair'),
       'P3_Etage.dc.html': (0, Y[1], W, 768, 'Étage CHJ/A/S-3 · locaux et leurs extincteurs'), 'P3_EtageFiche.dc.html': (W + GA, Y[1], W, 768, 'Étage CHJ/A/N00 · fiche d\'un extincteur'),
       'P3_Tournee.dc.html': (2 * (W + GA), Y[1], W, 768, 'Feuille de tournée · 1366 × 768 · page 1'),
@@ -718,13 +847,18 @@ if not any(p['id'] == 'p3' for p in c['pages']):
 for k in list(c['boards']):
     if k.startswith('P3_'): del c['boards'][k]
 for k, (x, y, w, h, t) in B3.items():
-    c['boards'][k] = {'x': x, 'y': y, 'w': w, 'h': h, 'title': t, 'is_interactive': k not in ('P3_Tournee.dc.html', 'P3_Icones.dc.html'), 'page': 'p3'}
+    c['boards'][k] = {'x': x, 'y': y, 'w': w, 'h': h, 'title': t, 'is_interactive': k not in ('P3_Tournee.dc.html', 'P3_Icones.dc.html', 'P3_Animations.dc.html'), 'page': 'p3'}
 c['order'] = [k for k in c['order'] if not k.startswith('P3_')] + list(B3)
 for k in list(c['notes']):
     if k.startswith('p3_'): del c['notes'][k]
 XN = 3 * (W + GA)
 c['notes'].update({
     'p3_titre': {'x': 0, 'y': -300, 'text': 'Sécurité incendie · proposition 3 (trois tables ECC sur la proposition 2 illustrée, 12/12/2026)', 'kind': 'title1', 'maxW': 4258, 'page': 'p3'},
+    'p3_spec0': {'x': XN, 'y': 0, 'w': 460, 'size': 's', 'fill': 'teal', 'page': 'p3', 'text':
+        "Rangée d'accueil (demande d'Anand du 12/12 à 17 h 21) :\n- Le menu prend une flamme (emblème « incendie » de Emblemes, même format).\n"
+        "- Un clic sur le menu ouvre l'accueil : quatre couches avec leur icône animée (extincteur, plan, hydrant, détecteur de fumée), chacune avec son état réel ; "
+        "hydrants et détection disent qu'ils n'ont pas de donnée.\n- Les locaux (RF, produits dangereux, RX) restent en bandeau sous les tuiles (décision M).\n"
+        "- Icônes au format Pictos (écran Pôle) : table PictosInc prête à coller, non collée."},
     'p3_spec1': {'x': XN, 'y': Y[0], 'w': 460, 'size': 's', 'fill': 'teal', 'page': 'p3', 'text':
         "Rangée 1 :\n- Choix du site sur le modèle de Scr_Site : CHJ avec sa silhouette (SilhouetteSvg), les 7 sites sans fiche en liste « état inconnu », "
         "un panneau pour ce que MIHA ne montre pas encore.\n- Coupe : CoupeSvg(gBlocs; geo; \"\"; \"\"; gSombre) comme la coupe Env codée ; cases à plat posées dessus "

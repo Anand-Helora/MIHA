@@ -38,11 +38,11 @@ CAL = 'M4 6h16v14H4zM4 10h16M8 4v4M16 4v4'
 # clé : (libellé, usage, d, a, origine)   origine : nom dans l'appli (v10) ou « nouvelle »
 ICONES = {
     # couches du module
+    'flamme': ('Sécurité incendie', 'Emblème du module : menu et fil d\'Ariane', 'M12 21.5c-3.9 0-6.8-2.7-6.8-6.4 0-2.6 1.3-4.4 2.7-6.1.3 1.5 1 2.6 2.1 3.2-.2-3.7 1.4-6.9 4.2-9.2.3 2.6 1.6 4.3 3 6 1.4 1.7 2.6 3.5 2.6 6.1 0 3.7-3 6.4-7.8 6.4z', 'M12 21.5c-1.9 0-3.2-1.3-3.2-3 0-1.9 1.5-3 2.2-4.8 1 .8 1.6 1.6 1.8 2.6.5-.6.8-1.3.9-2.1 1.2 1 2.2 2.3 2.2 4.2 0 1.8-1.5 3.1-3.9 3.1z', 'nouvelle (remplace l\'emblème « incendie » de Emblemes)'),
     'extincteur': ('Extincteur', 'Couche extincteurs, fiche', 'M9 21V11a3 3 0 0 1 6 0v10zM12 8V5M10 5h6l1.5 1.5M10 5a3.5 3.5 0 0 0-3.5 3.5V14', 'M9 15h6', 'Emblemes « incendie »'),
     'local': ('Local', 'Couche locaux, fiche du local', 'M8 20H4V8h16v12h-8M12 20v-4a4 4 0 0 0-4 4', 'M4 4.5h16M4 3v3M20 3v3', 'Emblemes « locaux »'),
     'plan': ('Plan d\'évacuation', 'Couche plans', 'M3 4h18v16H3zM3 10.5h6.5V4M14.5 20v-5.5H21' + C(6.4, 15.6, 1.4), 'M8.4 15.6h3.6V8.2h4.6M15 6.4l1.8 1.8-1.8 1.8', 'nouvelle'),
-    'hydrant': ('Hydrant', 'Couche hydrants, sans donnée réelle', 'M8.6 8.6a3.4 3.4 0 0 1 6.8 0M12 3.8v1.4M7.4 8.6h9.2M9 8.6V21M15 8.6V21M7 21h10' + C(12, 13.9, 1.3), 'M9 12.4H6.4v3H9M15 12.4h2.6v3H15', 'nouvelle'),
-    'devidoir': ('Dévidoir', 'Type d\'hydrant (proposition P3)', C(11, 12, 8) + C(11, 12, 2.4), 'M11 6.6a5.4 5.4 0 0 1 5.4 5.4M19 12h3', 'nouvelle'),
+    'hydrant': ('Hydrant', 'Dévidoir mural et sa lance, sans donnée réelle', 'M1.8 3v11M1.8 8.5h1' + C(8.5, 8.5, 5.8) + C(8.5, 8.5, 2) + 'M11 14c.6 3.3 2 5.3 4 5.7M15 17.6h3.5v4.2H15z', 'M18.5 17.6l3.2 1.2v1.8l-3.2 1.2', 'nouvelle'),
     'centrale': ('Centrale incendie', 'Couche centrales, aucune source', 'M5 3.5h14a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V5A1.5 1.5 0 0 1 5 3.5zM6.5 6.5h11v4.6h-11zM14.4 14.6h3.1M14.4 17.4h3.1', C(8, 15.9, .9) + C(11.2, 15.9, .9), 'nouvelle'),
     'rf': ('Degré RF', 'Résistance au feu du local', 'M12 3.5l7.5 2.75v5.5c0 4.6-3.2 7.6-7.5 8.75-4.3-1.15-7.5-4.15-7.5-8.75v-5.5z', 'M12 16.4c-1.7 0-2.8-1.1-2.8-2.5 0-1.6 1.2-2.4 1.6-4 .9.8 1.3 1.6 1.3 2.5.6-.4.9-1 1-1.8 1.1.9 1.9 2.1 1.9 3.3 0 1.4-1.2 2.5-3 2.5z', 'nouvelle (bouclier de r_securite)'),
     'produits': ('Produits dangereux', 'Colonne et clé du local', 'M12 2.6l9.4 9.4-9.4 9.4L2.6 12z', 'M10.6 8h2.8M11.1 8v3.1L8.9 15.4h6.2L12.9 11.1V8', 'nouvelle'),
@@ -91,7 +91,7 @@ ICONES = {
     'recherche': ('Rechercher', 'Aller à', 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4.5-4.5', '', 'IcoTab « recherche »'),
     'suivant': ('Ouvrir', 'Ligne repliée, lien de liste', 'M9 6l6 6-6 6', '', 'IcoTab « suivant »'),
 }
-GROUPES = [('Couches du module', ['extincteur', 'local', 'plan', 'hydrant', 'devidoir', 'centrale', 'rf', 'produits', 'rx']),
+GROUPES = [('Couches du module', ['flamme', 'extincteur', 'local', 'plan', 'hydrant', 'centrale', 'rf', 'produits', 'rx']),
            ('Lieux et vues', ['site', 'coupe', 'etage', 'tournee']),
            ('Statuts encodés', ['disparu', 'expire', 'nok', 'ok', 'sans_fiche']),
            ('Agents', ['poudre', 'co2', 'mousse', 'inconnu']),
@@ -135,7 +135,8 @@ if __name__ == '__main__':
     dest = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'icones')
     os.makedirs(dest, exist_ok=True)
     for f in os.listdir(dest):
-        os.remove(os.path.join(dest, f))
+        if f.endswith('.svg') or f == 'IconesInc.fr.pfx':
+            os.remove(os.path.join(dest, f))
     for n in ICONES:
         open(os.path.join(dest, n + '.svg'), 'w', encoding='utf-8').write(fichier_svg(n))
     open(os.path.join(dest, 'IconesInc.fr.pfx'), 'w', encoding='utf-8').write(pfx())

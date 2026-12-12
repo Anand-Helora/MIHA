@@ -76,3 +76,12 @@ fiche CHJ/A/00/004/EXTIN01), P3_Tournee (1366 × 768, page 1, bloc A), P3_PlansC
   du local ; « 2 fiches de test connues » ; photos « présence non relevée » ; date complète des totaux de nuit ; `i_nok` recopiée dans IconesInc.
 - Restent pour Anand : bords `Bouton` du thème clair (#8DA3A6) à 2,44:1 et 2,65:1, sous 3:1 (valeur de PalClair) ; nombre de pages de la
   tournée et budget en points, à mesurer dans Studio.
+
+## Demandes d'Anand du 12/12/2026 à 17 h 21 et 17 h 26
+- Emblème du menu : une flamme (même format que Emblemes ; à coller : clé « incendie », d et a de `i_flamme`).
+- Un clic sur le menu ouvre un accueil : quatre couches avec une icône animée chacune (extincteur, plan, hydrant, détecteur de fumée),
+  au format des pictogrammes PO1 à PO7 (48 × 48, tracé qui se dessine, prefers-reduced-motion), plus une boucle discrète.
+  Chaque tuile dit son état réel ; hydrants et détection disent qu'ils n'ont pas de donnée. Les locaux restent en bandeau (décision M).
+- « Hydrant » = la lance à incendie (dévidoir mural et sa lance), pas la borne : icône fixe et icône animée redessinées ; l'icône
+  « dévidoir » séparée est retirée (un objet, une icône).
+- Fichiers : maquette/inc/anime.py, icones/PictosInc.fr.pfx (4 data URI par thème, vérifiées en image), icones/anime/*.svg. Non collé dans Studio.
