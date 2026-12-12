@@ -47,6 +47,8 @@ ORDRE = ['extincteur', 'plan', 'hydrant', 'detecteur']
 
 # Durée des boucles, en secondes (décision 13 de TR4 : WCAG 2.2.2, C.5) ; None = boucle sans fin (proposition 3 et 4).
 BOUCLE = 5.0
+# Nombre de tours de chaque mouvement après le tracé (décision N.4 d'Anand, 12/12/2026 23 h 28 : « on fait 1 fois l'animation »).
+TOURS = 1
 
 def _finies(css_txt, p):
     """Chaque boucle tourne environ BOUCLE secondes, puis l'icône reste sur l'état de « réduire les animations »."""
@@ -55,7 +57,7 @@ def _finies(css_txt, p):
     def rep(m):
         # tout le mouvement compte (WCAG 2.2.2) : début de la boucle, décalage le plus long d'une variante (+0,5 s), durée la plus longue du groupe (jets : 0,7 s)
         dur = max(float(m.group(2)), .7 if m.group(1).endswith('J') else 0)
-        n = max(1, int((BOUCLE - float(m.group(4)) - .5) // dur))
+        n = TOURS if TOURS else max(1, int((BOUCLE - float(m.group(4)) - .5) // dur))
         return f'{m.group(1)} {m.group(2)}s {m.group(3)} {m.group(4)}s {n} backwards'
     css_txt = re.sub(r'(\w+) (\d*\.?\d+)s ((?:cubic-bezier\([^)]*\)|steps\([^)]*\)|[a-z-]+)) (\d*\.?\d+)s infinite both', rep, css_txt)
     assert 'infinite' not in css_txt

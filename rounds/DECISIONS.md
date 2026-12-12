@@ -124,3 +124,15 @@ Source : `rounds/INC/AVIS_SIPP.md`, `rounds/INC/DONNEES.md`.
 2. Contenu : plans d'évacuation, hydrants, extincteurs, centrales incendie ; et toujours les locaux, avec le degré de
    protection RF, les produits dangereux et les RX.
 3. Méthode : table ronde pour savoir ce qui serait bien, puis maquette.
+
+## N. Réponses d'Anand sur la proposition 5 de la Sécurité incendie (12 décembre 2026, 23 h 28)
+- N.1 Lecture du scan de la feuille de tournée : « pas ici ». MIHA imprime la feuille ; qui scanne, qui lit et qui reporte reste
+  hors de MIHA et hors de ce chantier. Aucun flux, aucun AI Builder.
+- N.2 Les cinq défauts à cocher (Expiré, Percuté, Coup, Benor illisible, Cartouche illisible) sont bien ceux que le SIPP réencode : oui.
+- N.3 Échelle de texte : « ça doit être lisible et propre à l'affichage ». Relevé : l'appli emploie Size 10 et 11 pour le corps
+  (13,3 et 14,7 px, App.Formulas l.238 : px = Size × 4/3), 15, 18, 21 pour les titres. Les pixels des maquettes valent donc ceux
+  de l'écran. Règle de codage : Size = px de maquette × 3/4 arrondi aux tailles déjà employées (13 px → 10, 15 → 11, 18 → 13,
+  24 → 18, 28 → 21) ; jamais sous Size 9 (12 px) : les textes de 11 px des maquettes passent à Size 9.
+- N.4 Icônes animées : « on fait 1 fois l'animation » : tracé, puis un seul tour de chaque mouvement, puis le dessin reste complet.
+- N.5 « tu peux coder » : codage du module dans l'appli (lot INC-1), selon la méthode habituelle (deux tables en parallèle, revue
+  croisée, arbitrage), collage dans Studio et enregistrement ; pas de publication sans décision d'Anand.
