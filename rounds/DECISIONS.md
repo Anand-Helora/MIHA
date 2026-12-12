@@ -116,3 +116,11 @@ Source : `rounds/T11/BRIEF_MIHA.md` (copie du brief d'Anand).
 8. Contraste en thème clair (S26, R39) : **foncer l'orange du thème clair** jusqu'à 4,5:1 ; le thème sombre ne change pas.
 9. Comptage des locaux (R11) : **une seule règle partout** : locaux existants = « Existe = Oui » ; à part, les fiches vides
    et les pièces nommées marquées « Non ».
+
+## M. Sécurité incendie (Anand, 12 décembre 2026, 12 h 09 et 12 h 10)
+Source : `rounds/INC/AVIS_SIPP.md`, `rounds/INC/DONNEES.md`.
+1. **Lecture seule** : MIHA consulte, n'écrit rien (aucun formulaire, aucune écriture SharePoint). L'écran d'encodage des
+   extincteurs de la V2 n'est pas repris.
+2. Contenu : plans d'évacuation, hydrants, extincteurs, centrales incendie ; et toujours les locaux, avec le degré de
+   protection RF, les produits dangereux et les RX.
+3. Méthode : table ronde pour savoir ce qui serait bien, puis maquette.
