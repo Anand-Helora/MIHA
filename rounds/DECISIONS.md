@@ -102,3 +102,17 @@ Source : `rounds/T11/BRIEF_MIHA.md` (copie du brief d'Anand).
   environnement » demandé avant la maquette ; maquette d'abord, code ensuite.
 - Au moment de coder : des agents surveillent le nombre d'alertes du vérificateur d'application (Formules, Runtime,
   Accessibilité, Performances, Sources) et signalent toute hausse par rapport au relevé de départ (au 11/12 : 0/0/0/9/0).
+
+## L. Réponses d'Anand au questionnaire des tests de l'Environnement (12 décembre 2026, 09 h 20)
+1. Lot 1 (navigation, constats S01 à S04 et S28) : **à lancer maintenant, seul**.
+2. Périmètre de l'Environnement (S29) : **les 97 sites actifs** de la Liste des sites (dispensaires et prélèvements compris),
+   pas seulement les 24 sites qui ont des BU.
+3. Commentaire libre des propositions (S14) : **un indice seulement** (« commentaire dans Melina »), sans le texte.
+4. « Qui doit agir » (S09) : **rien pour l'instant**.
+5. Orange (S10) : **orange plein réservé au B2** ; « à vérifier » et « en attente » passent en contour ou en gris
+   (changement de graphisme accepté pour ce point).
+6. Colonnes de tournée de Melina-Routing (S34) : **à afficher**, avec « non renseigné » quand elles sont vides.
+7. Comité (S36, R30) : **impression du tableau de bord** et **export des listes (CSV ou Excel)** ; pas de phrase à copier.
+8. Contraste en thème clair (S26, R39) : **foncer l'orange du thème clair** jusqu'à 4,5:1 ; le thème sombre ne change pas.
+9. Comptage des locaux (R11) : **une seule règle partout** : locaux existants = « Existe = Oui » ; à part, les fiches vides
+   et les pièces nommées marquées « Non ».
