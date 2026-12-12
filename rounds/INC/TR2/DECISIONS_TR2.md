@@ -46,3 +46,12 @@ positions croisées), relevés complémentaires de `DONNEES_MAQUETTE.md` (13 h 0
 3. Fiches de test : valider la liste, et les passer en « Existe = Non » (J.3) avant la mise en service ?
 4. Hydrants (dévidoirs ou bornes), centrales (quelle source), sens du degré RF et de « Statut Evac ».
 5. Modifications de listes P1 à P7 : lesquelles accepter ?
+
+## Contrôle distinct (CONTROLE_P2.md) : accepté avec corrections, appliquées et republiées le 12/12 à 13 h 15
+- Chiffres de fond recalculés exacts (172, cases 10/41/12/54, listes du panneau, A/S-3, tournée de 35 lignes, A/N00, CHN).
+- Corrigé : 293 fiches (et non 294) jamais modifiées depuis le 10/06 ; « expiré, percuté » ; « aucun motif visible » ; heures de lecture
+  retirées là où la source n'en donne pas ; tuile CHJ « constaté hors MIHA » ; V1 de CHJ sans nombre ; « (1 sans ligne d'étage) » ;
+  photos en cadre neutre « lue à l'ouverture » ; consigne de la coupe ; onglets qui ne changent plus d'étage ; annotations V1 / V2 et
+  lignes par page passées en notes ; « Page 1 » ; « Constats à reporter » retiré ; planche des listes reformulée ; onglets sans nombre ;
+  scénario « non lu » sans heure ; villes et « 8 sites » sourcés (DONNEES_MAQUETTE).
+- Décision 9 précisée (non changée) : une surface sans donnée = hachures avec contour en tirets #5E7C7F (au-dessus de 3:1, table C).
