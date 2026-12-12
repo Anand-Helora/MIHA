@@ -713,7 +713,7 @@ def tuile_couche(i, nom, lignes, cta, href, vide=False):
            f'{cta}{ico("suivant", K["AccentTexte"], 16)}</a>' if href else f'<span style="font-size: 13px; color: {K["Encre2"]}">{cta}</span>')
     return (f'<section aria-label="{anime.ICONES[nom]["titre"]}" style="position: absolute; left: {x}px; top: 140px; width: 310px; height: 404px; box-sizing: border-box; '
             f'background: {K["Surface"]}; border: 1px solid {K["Trait"]}; display: flex; flex-direction: column">'
-            f'<div style="height: 184px; display: flex; align-items: center; justify-content: center; background: {K["Fond"]}; border-bottom: 1px solid {K["Trait"]}">{ic}</div>'
+            f'<div style="height: 184px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: {K["Fond"]}; border-bottom: 1px solid {K["Trait"]}">{ic}</div>'
             f'<div style="flex: 1; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px">'
             f'<h2 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 600">{anime.ICONES[nom]["titre"]}</h2>' + (f'<div>{etat}</div>' if etat else '')
             + ''.join(f'<p style="margin: 0; font-size: 13px; line-height: 18px; color: {K["Encre"] if j == 0 and not vide else K["Encre2"]}">{l}</p>' for j, l in enumerate(lignes))
@@ -813,73 +813,78 @@ def pictos_pfx():
             'PictosInc = Table(\n' + ';\n'.join(lignes) + '\n);;\n')
 
 # ------------------------------------------------------------------ écriture et canevas (page « Proposition 3 »)
-FICH = [('P3_Accueil.dc.html', p_accueil(S)), ('P3_AccueilClair.dc.html', p_accueil(C)), ('P3_Animations.dc.html', p_animations()),
-        ('P3_Main.dc.html', p_main()), ('P3_MainNonLu.dc.html', p_main(True)), ('P3_Coupe.dc.html', p_coupe(S)), ('P3_CoupeClair.dc.html', p_coupe(C)),
-        ('P3_Etage.dc.html', p_etage()), ('P3_EtageFiche.dc.html', p_etage_fiche()), ('P3_Tournee.dc.html', p_tournee()),
-        ('P3_PlansCHJ.dc.html', p_plans_chj()), ('P3_PlansCHN.dc.html', p_plans_chn()), ('P3_Icones.dc.html', p_icones())]
-for n, h in FICH:
-    ecrire(n, h)
-print('proposition 3 :', len(FICH), 'planches')
-os.makedirs(os.path.join(D, 'icones', 'anime'), exist_ok=True)
-open(os.path.join(D, 'icones', 'PictosInc.fr.pfx'), 'w', encoding='utf-8').write(pictos_pfx())
-for n in anime.ORDRE:
-    open(os.path.join(D, 'icones', 'anime', n + '.svg'), 'w', encoding='utf-8').write(
-        anime.svg(n, S['Encre2'], S['AccentTexte'], 48, .15, 'x').replace(' aria-hidden="true"', ' xmlns="http://www.w3.org/2000/svg"', 1) + '\n')
-open(os.path.join(D, 'icones', 'anime', 'flamme.svg'), 'w', encoding='utf-8').write(
-    anime.emblème('#A3B8BA', '#E39A4B', 24).replace(' aria-hidden="true"', ' xmlns="http://www.w3.org/2000/svg"', 1) + '\n')
+def main():
+    FICH = [('P3_Accueil.dc.html', p_accueil(S)), ('P3_AccueilClair.dc.html', p_accueil(C)), ('P3_Animations.dc.html', p_animations()),
+            ('P3_Main.dc.html', p_main()), ('P3_MainNonLu.dc.html', p_main(True)), ('P3_Coupe.dc.html', p_coupe(S)), ('P3_CoupeClair.dc.html', p_coupe(C)),
+            ('P3_Etage.dc.html', p_etage()), ('P3_EtageFiche.dc.html', p_etage_fiche()), ('P3_Tournee.dc.html', p_tournee()),
+            ('P3_PlansCHJ.dc.html', p_plans_chj()), ('P3_PlansCHN.dc.html', p_plans_chn()), ('P3_Icones.dc.html', p_icones())]
+    for n, h in FICH:
+        ecrire(n, h)
+    print('proposition 3 :', len(FICH), 'planches')
+    os.makedirs(os.path.join(D, 'icones', 'anime'), exist_ok=True)
+    open(os.path.join(D, 'icones', 'PictosInc.fr.pfx'), 'w', encoding='utf-8').write(pictos_pfx())
+    for n in anime.ORDRE:
+        open(os.path.join(D, 'icones', 'anime', n + '.svg'), 'w', encoding='utf-8').write(
+            anime.svg(n, S['Encre2'], S['AccentTexte'], 48, .15, 'x').replace(' aria-hidden="true"', ' xmlns="http://www.w3.org/2000/svg"', 1) + '\n')
+    open(os.path.join(D, 'icones', 'anime', 'flamme.svg'), 'w', encoding='utf-8').write(
+        anime.emblème('#A3B8BA', '#E39A4B', 24).replace(' aria-hidden="true"', ' xmlns="http://www.w3.org/2000/svg"', 1) + '\n')
 
-W, GA = 1366, 80
-Y = [1008, 2016, 3024, 4032]
-B3 = {'P3_Accueil.dc.html': (0, 0, W, 768, 'Accueil du module · quatre couches, icônes animées'),
-      'P3_AccueilClair.dc.html': (W + GA, 0, W, 768, 'Accueil du module · thème clair'),
-      'P3_Animations.dc.html': (2 * (W + GA), 0, W, 768, 'Icônes animées et emblème du menu'),
-      'P3_Main.dc.html': (0, Y[0], W, 768, 'Choix du site (modèle de Scr_Site)'), 'P3_Coupe.dc.html': (W + GA, Y[0], W, 768, 'Coupe de CHJ · bâtiment de l\'appli · thème sombre'),
-      'P3_CoupeClair.dc.html': (2 * (W + GA), Y[0], W, 768, 'Coupe de CHJ · thème clair'),
-      'P3_Etage.dc.html': (0, Y[1], W, 768, 'Étage CHJ/A/S-3 · locaux et leurs extincteurs'), 'P3_EtageFiche.dc.html': (W + GA, Y[1], W, 768, 'Étage CHJ/A/N00 · fiche d\'un extincteur'),
-      'P3_Tournee.dc.html': (2 * (W + GA), Y[1], W, 768, 'Feuille de tournée · 1366 × 768 · page 1'),
-      'P3_MainNonLu.dc.html': (0, Y[2], W, 768, 'Choix du site · extincteurs non lus'), 'P3_PlansCHJ.dc.html': (W + GA, Y[2], W, 768, 'Plans · CHJ (dossier sans plan)'),
-      'P3_PlansCHN.dc.html': (2 * (W + GA), Y[2], W, 768, 'Plans · CHN par étage (V2)'),
-      'P3_Icones.dc.html': (0, Y[3], W, 960, 'Jeu d\'icônes · proposition 3')}
-cpath = os.path.join(P, 'canvas.json')
-c = json.load(open(cpath, encoding='utf-8'))
-if not any(p['id'] == 'p3' for p in c['pages']):
-    c['pages'].append({'id': 'p3', 'name': 'Proposition 3'})
-for k in list(c['boards']):
-    if k.startswith('P3_'): del c['boards'][k]
-for k, (x, y, w, h, t) in B3.items():
-    c['boards'][k] = {'x': x, 'y': y, 'w': w, 'h': h, 'title': t, 'is_interactive': k not in ('P3_Tournee.dc.html', 'P3_Icones.dc.html', 'P3_Animations.dc.html'), 'page': 'p3'}
-c['order'] = [k for k in c['order'] if not k.startswith('P3_')] + list(B3)
-for k in list(c['notes']):
-    if k.startswith('p3_'): del c['notes'][k]
-XN = 3 * (W + GA)
-c['notes'].update({
-    'p3_titre': {'x': 0, 'y': -300, 'text': 'Sécurité incendie · proposition 3 (trois tables ECC sur la proposition 2 illustrée, 12/12/2026)', 'kind': 'title1', 'maxW': 4258, 'page': 'p3'},
-    'p3_spec0': {'x': XN, 'y': 0, 'w': 460, 'size': 's', 'fill': 'teal', 'page': 'p3', 'text':
-        "Rangée d'accueil (demande d'Anand du 12/12 à 17 h 21) :\n- Le menu prend une flamme (emblème « incendie » de Emblemes, même format).\n"
-        "- Un clic sur le menu ouvre l'accueil : quatre couches avec leur icône animée (extincteur, plan, hydrant, détecteur de fumée), chacune avec son état réel ; "
-        "hydrants et détection disent qu'ils n'ont pas de donnée.\n- Les locaux (RF, produits dangereux, RX) restent en bandeau sous les tuiles (décision M).\n"
-        "- Icônes au format Pictos (écran Pôle) : table PictosInc prête à coller, non collée."},
-    'p3_spec1': {'x': XN, 'y': Y[0], 'w': 460, 'size': 's', 'fill': 'teal', 'page': 'p3', 'text':
-        "Rangée 1 :\n- Choix du site sur le modèle de Scr_Site : CHJ avec sa silhouette (SilhouetteSvg), les 7 sites sans fiche en liste « état inconnu », "
-        "un panneau pour ce que MIHA ne montre pas encore.\n- Coupe : CoupeSvg(gBlocs; geo; \"\"; \"\"; gSombre) comme la coupe Env codée ; cases à plat posées dessus "
-        "(galerie à plat, case visible si sa BU existe). Orange plein et ⊘ = disparu ; chiffre encadré AccentTexte = à traiter ; « Ok » ; façade nue = aucune fiche ; "
-        "cadre Encre 2 px dans la case = étage choisi (Chaud y serait invisible sur une case orange, contrôle P3 n° 2).\n- * : case comptant la fiche aux valeurs d'essai.\n- Un clic choisit l'étage ; le panneau le résume, ouvre l'étage et lance une des deux tournées.\n"
-        "- Toutes les couleurs viennent de gPal : la même planche en thème clair à droite.\n- Budget : 300 points (règle mesurée dans Studio), à compter sur le YAML."},
-    'p3_spec2': {'x': XN, 'y': Y[1], 'w': 460, 'size': 's', 'fill': 'teal', 'page': 'p3', 'text':
-        "Rangée 2 :\n- Étage sans onglets : une galerie des locaux (RF, produits dangereux, RX, résumé des extincteurs) ; filtre par défaut « Avec un extincteur ».\n"
-        "- Panneau : le local et ses extincteurs ; un clic ouvre la fiche, avec retour au local. Pas de liste imbriquée (×25 points).\n"
-        "- Une ligne dit si des extincteurs sont hors des locaux listés (bloc A : N04/039, N07/086, S-1/058).\n"
-        "- Tournée au gabarit Scr_HistA4 (1366 × 768, un Print() par page) ; lignes par page à mesurer dans Studio ; noms des locaux lus étage par étage.\n"
-        "- La feuille revient remplie à la main : MIHA imprime des cases vides, n'écrit rien."},
-    'p3_spec3': {'x': XN, 'y': Y[2], 'w': 460, 'size': 's', 'fill': 'teal', 'page': 'p3', 'text':
-        "Rangée 3 :\n- Non lu : la tuile de CHJ et la liste disent « non lus », jamais « aucune fiche » ; cadre neutre, sans orange.\n"
-        "- Plans CHN : PDF rangés par étage lu dans le nom (+5, +4, +3, +2, +1, 00, -1) ; rapprochement avec les BU non vérifié.\n"
-        "- Plans CHJ : un cadre, MIHA ouvre le dossier sans le lire."},
-    'p3_questions': {'x': XN, 'y': Y[3], 'w': 460, 'size': 's', 'fill': 'orange', 'page': 'p3', 'text':
-        "Questions pour Anand :\n1. Les 296 fiches ont-elles été saisies sur place ? Quand, par qui ?\n2. Qui reporte la feuille de tournée dans SharePoint ?\n"
-        "3. Tablette sur le terrain : une seconde appli, ou jamais (I.6) ?\n4. « Aller à » : accepter le code d'un extincteur dans toute l'appli ?\n"
-        "5. Fiches de test (dont EXTIN03 de A/N08) : les passer en « Existe = Non » ?\n6. Plans : V1 seulement, ou V2 ?\n7. Modifications P1 à P7 : lesquelles ?"},
-})
-c['launch'] = {'view': 'canvas', 'page': 'p3'}
-json.dump(c, open(cpath, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-print('canevas :', len(c['boards']), 'planches,', [p['name'] for p in c['pages']])
+    W, GA = 1366, 80
+    Y = [1008, 2016, 3024, 4032]
+    B3 = {'P3_Accueil.dc.html': (0, 0, W, 768, 'Accueil du module · quatre couches, icônes animées'),
+          'P3_AccueilClair.dc.html': (W + GA, 0, W, 768, 'Accueil du module · thème clair'),
+          'P3_Animations.dc.html': (2 * (W + GA), 0, W, 768, 'Icônes animées et emblème du menu'),
+          'P3_Main.dc.html': (0, Y[0], W, 768, 'Choix du site (modèle de Scr_Site)'), 'P3_Coupe.dc.html': (W + GA, Y[0], W, 768, 'Coupe de CHJ · bâtiment de l\'appli · thème sombre'),
+          'P3_CoupeClair.dc.html': (2 * (W + GA), Y[0], W, 768, 'Coupe de CHJ · thème clair'),
+          'P3_Etage.dc.html': (0, Y[1], W, 768, 'Étage CHJ/A/S-3 · locaux et leurs extincteurs'), 'P3_EtageFiche.dc.html': (W + GA, Y[1], W, 768, 'Étage CHJ/A/N00 · fiche d\'un extincteur'),
+          'P3_Tournee.dc.html': (2 * (W + GA), Y[1], W, 768, 'Feuille de tournée · 1366 × 768 · page 1'),
+          'P3_MainNonLu.dc.html': (0, Y[2], W, 768, 'Choix du site · extincteurs non lus'), 'P3_PlansCHJ.dc.html': (W + GA, Y[2], W, 768, 'Plans · CHJ (dossier sans plan)'),
+          'P3_PlansCHN.dc.html': (2 * (W + GA), Y[2], W, 768, 'Plans · CHN par étage (V2)'),
+          'P3_Icones.dc.html': (0, Y[3], W, 960, 'Jeu d\'icônes · proposition 3')}
+    cpath = os.path.join(P, 'canvas.json')
+    c = json.load(open(cpath, encoding='utf-8'))
+    if not any(p['id'] == 'p3' for p in c['pages']):
+        c['pages'].append({'id': 'p3', 'name': 'Proposition 3'})
+    for k in list(c['boards']):
+        if k.startswith('P3_'): del c['boards'][k]
+    for k, (x, y, w, h, t) in B3.items():
+        c['boards'][k] = {'x': x, 'y': y, 'w': w, 'h': h, 'title': t, 'is_interactive': k not in ('P3_Tournee.dc.html', 'P3_Icones.dc.html', 'P3_Animations.dc.html'), 'page': 'p3'}
+    c['order'] = [k for k in c['order'] if not k.startswith('P3_')] + list(B3)
+    for k in list(c['notes']):
+        if k.startswith('p3_'): del c['notes'][k]
+    XN = 3 * (W + GA)
+    c['notes'].update({
+        'p3_titre': {'x': 0, 'y': -300, 'text': 'Sécurité incendie · proposition 3 (trois tables ECC sur la proposition 2 illustrée, 12/12/2026)', 'kind': 'title1', 'maxW': 4258, 'page': 'p3'},
+        'p3_spec0': {'x': XN, 'y': 0, 'w': 460, 'size': 's', 'fill': 'teal', 'page': 'p3', 'text':
+            "Rangée d'accueil (demande d'Anand du 12/12 à 17 h 21) :\n- Le menu prend une flamme (emblème « incendie » de Emblemes, même format).\n"
+            "- Un clic sur le menu ouvre l'accueil : quatre couches avec leur icône animée (extincteur, plan, hydrant, détecteur de fumée), chacune avec son état réel ; "
+            "hydrants et détection disent qu'ils n'ont pas de donnée.\n- Les locaux (RF, produits dangereux, RX) restent en bandeau sous les tuiles (décision M).\n"
+            "- Icônes au format Pictos (écran Pôle) : table PictosInc prête à coller, non collée."},
+        'p3_spec1': {'x': XN, 'y': Y[0], 'w': 460, 'size': 's', 'fill': 'teal', 'page': 'p3', 'text':
+            "Rangée 1 :\n- Choix du site sur le modèle de Scr_Site : CHJ avec sa silhouette (SilhouetteSvg), les 7 sites sans fiche en liste « état inconnu », "
+            "un panneau pour ce que MIHA ne montre pas encore.\n- Coupe : CoupeSvg(gBlocs; geo; \"\"; \"\"; gSombre) comme la coupe Env codée ; cases à plat posées dessus "
+            "(galerie à plat, case visible si sa BU existe). Orange plein et ⊘ = disparu ; chiffre encadré AccentTexte = à traiter ; « Ok » ; façade nue = aucune fiche ; "
+            "cadre Encre 2 px dans la case = étage choisi (Chaud y serait invisible sur une case orange, contrôle P3 n° 2).\n- * : case comptant la fiche aux valeurs d'essai.\n- Un clic choisit l'étage ; le panneau le résume, ouvre l'étage et lance une des deux tournées.\n"
+            "- Toutes les couleurs viennent de gPal : la même planche en thème clair à droite.\n- Budget : 300 points (règle mesurée dans Studio), à compter sur le YAML."},
+        'p3_spec2': {'x': XN, 'y': Y[1], 'w': 460, 'size': 's', 'fill': 'teal', 'page': 'p3', 'text':
+            "Rangée 2 :\n- Étage sans onglets : une galerie des locaux (RF, produits dangereux, RX, résumé des extincteurs) ; filtre par défaut « Avec un extincteur ».\n"
+            "- Panneau : le local et ses extincteurs ; un clic ouvre la fiche, avec retour au local. Pas de liste imbriquée (×25 points).\n"
+            "- Une ligne dit si des extincteurs sont hors des locaux listés (bloc A : N04/039, N07/086, S-1/058).\n"
+            "- Tournée au gabarit Scr_HistA4 (1366 × 768, un Print() par page) ; lignes par page à mesurer dans Studio ; noms des locaux lus étage par étage.\n"
+            "- La feuille revient remplie à la main : MIHA imprime des cases vides, n'écrit rien."},
+        'p3_spec3': {'x': XN, 'y': Y[2], 'w': 460, 'size': 's', 'fill': 'teal', 'page': 'p3', 'text':
+            "Rangée 3 :\n- Non lu : la tuile de CHJ et la liste disent « non lus », jamais « aucune fiche » ; cadre neutre, sans orange.\n"
+            "- Plans CHN : PDF rangés par étage lu dans le nom (+5, +4, +3, +2, +1, 00, -1) ; rapprochement avec les BU non vérifié.\n"
+            "- Plans CHJ : un cadre, MIHA ouvre le dossier sans le lire."},
+        'p3_questions': {'x': XN, 'y': Y[3], 'w': 460, 'size': 's', 'fill': 'orange', 'page': 'p3', 'text':
+            "Questions pour Anand :\n1. Les 296 fiches ont-elles été saisies sur place ? Quand, par qui ?\n2. Qui reporte la feuille de tournée dans SharePoint ?\n"
+            "3. Tablette sur le terrain : une seconde appli, ou jamais (I.6) ?\n4. « Aller à » : accepter le code d'un extincteur dans toute l'appli ?\n"
+            "5. Fiches de test (dont EXTIN03 de A/N08) : les passer en « Existe = Non » ?\n6. Plans : V1 seulement, ou V2 ?\n7. Modifications P1 à P7 : lesquelles ?"},
+    })
+    c['launch'] = {'view': 'canvas', 'page': 'p3'}
+    json.dump(c, open(cpath, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    print('canevas :', len(c['boards']), 'planches,', [p['name'] for p in c['pages']])
+
+
+if __name__ == '__main__':
+    main()

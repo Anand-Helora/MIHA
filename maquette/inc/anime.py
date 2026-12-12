@@ -24,11 +24,10 @@ ICONES = {
         boucle='projette (jet sous la lance) ; l\'aiguille du manomètre oscille'),
     'hydrant': dict(
         titre='Hydrants',
-        t='M4 4v22M4 15h3' + C(16, 15, 10) + C(16, 15, 2.2) + 'M19.5 24.4c.6 5.8 2 9.6 4.5 10.1M24 30.5h9v8h-9zM27 30.5v8M30 30.5v8',
-        a='M33 30.5l6.5 2.5v3L33 38.5',
-        b=[('k', C(16, 15, 6.2), 't'), ('j1', 'M41 34.5c2.6 0 4.3 2 4.8 5.5', 'a'), ('j2', 'M41 34.5c1.7.6 2.7 2.2 3 4.6', 'a'),
-           ('d1', 'M47.2 41.3c0 .8-.7 1.5-1.5 1.5s-1.5-.7-1.5-1.5c0-1 1.5-2.7 1.5-2.7s1.5 1.7 1.5 2.7z', 'a')],
-        boucle='le tambour tourne, l\'eau jaillit de la lance'),
+        t='M4 4v24M4 16h3' + C(18, 16, 10.5) + C(18, 16, 2.2) + 'M18 26.5v3.5c0 3.6 2.6 6.5 6.2 6.5h.8M25 32.5h5v8h-5zM30 33.5l6 1.3v3.4l-6 1.3M27.5 32.5V29h5.5',
+        a='M36 34.8v3.4',
+        b=[('k', C(18, 16, 6.6), 't'), ('j1', 'M38.5 36.5h8', 'a'), ('j2', 'M38.5 35l7.2-3.6', 'a'), ('j3', 'M38.5 38l7.2 3.6', 'a')],
+        boucle='le tambour tourne, l\'eau sort de la lance en éventail'),
     'plan': dict(
         titre='Plans d\'évacuation',
         t='M42 17V9H6v30h36V23M6 22h12V9M30 39V28h12M22 31v8' + C(12, 32, 2),
@@ -59,10 +58,10 @@ def css(p, delai=0.0):
             f'.{p} .g{{transform-box:view-box;transform-origin:30.5px 11px;animation:{p}G 2.4s ease-in-out {B:.2f}s infinite both,{p}V .3s ease {B - .2:.2f}s 1 both}}'
             f'@keyframes {p}G{{0%,100%{{transform:rotate(-25deg)}}50%{{transform:rotate(35deg)}}}}'
             # hydrant : le tambour tourne (tuyau qui se déroule), jet qui coule, goutte au bout
-            f'.{p} .k{{stroke-dasharray:3 2.4;transform-box:view-box;transform-origin:16px 15px;animation:{p}K 3.2s linear {B:.2f}s infinite both,{p}V .3s ease {B - .2:.2f}s 1 both}}'
+            f'.{p} .k{{stroke-dasharray:3 2.4;transform-box:view-box;transform-origin:18px 16px;animation:{p}K 3.2s linear {B:.2f}s infinite both,{p}V .3s ease {B - .2:.2f}s 1 both}}'
             f'@keyframes {p}K{{to{{transform:rotate(-360deg)}}}}'
             # hydrant : jet qui coule, goutte qui tombe au bout
-            f'.{p} .j1,.{p} .j2{{stroke-dasharray:2 2.6;animation:{p}J .7s linear {B:.2f}s infinite both,{p}V .3s ease {B:.2f}s 1 both}}.{p} .j2{{animation-duration:.55s}}'
+            f'.{p} .j1,.{p} .j2,.{p} .j3{{stroke-dasharray:2 2.6;animation:{p}J .6s linear {B:.2f}s infinite both,{p}V .3s ease {B:.2f}s 1 both}}.{p} .j2,.{p} .j3{{animation-duration:.7s}}'
             f'@keyframes {p}J{{from{{stroke-dashoffset:9.2}}to{{stroke-dashoffset:0}}}}'
             f'.{p} .d1{{animation:{p}D 1.1s cubic-bezier(.5,0,1,1) {B + .3:.2f}s infinite both}}'
             f'@keyframes {p}D{{0%{{opacity:0;transform:translateY(-3px)}}20%{{opacity:1}}100%{{opacity:0;transform:translateY(5px)}}}}'
@@ -78,7 +77,7 @@ def css(p, delai=0.0):
             f'@keyframes {p}O{{0%,55%{{opacity:0}}65%{{opacity:1}}100%{{opacity:0}}}}'
             f'.{p} .l{{animation:{p}L 1.3s steps(1) {B:.2f}s infinite both}}'
             f'@keyframes {p}L{{0%{{opacity:1}}50%{{opacity:.15}}}}'
-            f'@media (prefers-reduced-motion:reduce){{.{p} .t,.{p} .a{{animation:none;stroke-dashoffset:0}}.{p} .b{{animation:none;opacity:1;transform:none;stroke-dasharray:none}}.{p} .r{{stroke-dasharray:2.5 2.5}}.{p} .k{{stroke-dasharray:3 2.4}}.{p} .p,.{p} .o2,.{p} .f2,.{p} .d1{{opacity:0}}}}')
+            f'@media (prefers-reduced-motion:reduce){{.{p} .t,.{p} .a{{animation:none;stroke-dashoffset:0}}.{p} .b{{animation:none;opacity:1;transform:none;stroke-dasharray:none}}.{p} .r,.{p} .j1,.{p} .j2,.{p} .j3{{stroke-dasharray:2.5 2.5}}.{p} .k{{stroke-dasharray:3 2.4}}.{p} .p,.{p} .o2,.{p} .f2,.{p} .d1{{opacity:0}}}}')
 
 def svg(nom, trait, accent, taille=96, delai=0.0, p=None, sw=1.5):
     """SVG en ligne, animé. p : préfixe unique dans la page."""
