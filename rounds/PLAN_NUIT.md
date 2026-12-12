@@ -479,3 +479,7 @@ Citation : « ok on fait ca. je publierai demain matin. » (plan proposé à 22 
   rounds/T25/app_genere/screens (sha16 dans le commit). À coller, vérifier (vérificateur, aperçu de chaque écran) puis enregistrer.
 - 00 h 55 : relecture indépendante des formules N6 (RELECTURE_N6.md) : 0 erreur bloquante, 0 probable ; suites C1, C2, C3, E1
   appliquées, E3 gardé ; YAML régénérés (fiche BU et Types changent ; sha dans TR6/A_COLLER.md). Liaison Chrome toujours coupée.
+- 01 h 13 : liaison Chrome revenue. Les 11 écrans N6 collés dans Studio (différences de lignes reconstruites dans le navigateur, sha
+  vérifiés : 11 sur 11 identiques aux YAML du dépôt). Vérificateur 0/0/0/9/0. **Enregistré 01 h 12.** N6 fini (collage), N7 :
+  enregistrement fait ; pas de publication. Demande d'Anand (00 h 52) : tests de toute l'application par des agents métiers et des
+  agents « naïfs », puis un rapport.
