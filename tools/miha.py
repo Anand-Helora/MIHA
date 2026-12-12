@@ -217,7 +217,8 @@ METIERS = [
     ('incendie', 'Sécurité incendie', 'extincteur', "Extincteurs ; plans d'évacuation, hydrants et centraux à venir. En préparation.", True, False, 1),
     ('entretien', 'Entretien', 'entretien', "Constats, encodage des locaux et des sols, fiches d'entretien. En préparation.", True, False, 1),
     ('maintenance', 'Maintenance', 'maintenance', 'GMAO, documentation et gestion. En préparation.', True, False, 1),
-    ('environnement', 'Environnement', 'environnement', 'Consommations et relevés de compteurs. En préparation.', True, False, 1),
+    # tests du 12/12/2026 (R84) : la partie déchets (regard sur Melina) est livrée ; les compteurs restent à venir
+    ('environnement', 'Environnement', 'environnement', 'Circuits de déchets de Melina, en lecture seule. Consommations et relevés de compteurs : en préparation.', True, True, 1),
     # T20 : module Projets, ordre 6, sans choix de pôle ni de site ; ouvre Scr_Projets (lot 1 : paramètres du module)
     ('projets', 'Projets', 'projets', 'Projets du patrimoine : paramètres du module ; pilotage, atlas, planning et file de travail en préparation.', False, True, 1),
     ('documents', 'Documents et BIM', 'bim', 'PRISME, documents et indices, référentiels documentaires. En préparation.', False, False, 2),
@@ -265,6 +266,8 @@ def formulas_en():
     for i, c in enumerate(['PO1', 'PO2', 'PO3', 'PO4', 'PO5', 'PO6', 'PO7', 'HEL']):
         rows.append('{c: %s, Img: %s}' % (fx_str(c), fx_str(urlsvg(picto_svg(c, i, True, '#A3B8BA', '#5FD0CA')))))
     L.append('PolesImg = Table(\n  ' + ',\n  '.join(rows) + '\n);')
+    L.append('//=========== Environnement : true tant que les listes Melina-* portent des données de test (bandeaux des 11 écrans) ===========')
+    L.append('EnvDonneesTest = true;')   # tests du 12/12/2026 (R91) : un seul interrupteur
     L.append('//=========== Menu : métiers (choix du pôle et du site), puis pages directes ===========')
     L.append('MenuMetiers = Table(\n  ' + ',\n  '.join(
         '{Cle: %s, Titre: %s, Ico: %s, Desc: %s, Site: %s, Pret: %s, Groupe: %d, Ordre: %d}' % (

@@ -37,6 +37,23 @@ MELINA = ('https://apps.powerapps.com/play/e/default-c05b1ea9-1362-43c8-b571-dd0
           '?tenantId=c05b1ea9-1362-43c8-b571-dd0326f7914a')
 ENV = 'gNav.Metier = "environnement"'
 PRET = 'gEnvEtat = "pret"'
+# Données de test : un seul interrupteur, formule nommée EnvDonneesTest d'App.Formulas (tests du 12/12, R91 ; DIR11)
+TEST = 'EnvDonneesTest'
+
+
+def pl(n, un, plusieurs=None):
+    """Accord d'un nombre (tests du 12/12, R90) : « 1 affectation », « 2 affectations »."""
+    return f'{n} & If({n} > 1, " {plusieurs or un + "s"}", " {un}")'
+
+
+def nom_site(code):
+    """Nom court du site (Liste des sites, comme les Locaux), le code seul si le site y manque (tests du 12/12, R89 ; ENV11)."""
+    return f"Coalesce(NomCourt(LookUp(colSites, Nom = {code} && Statut.Value = \"Actif\", 'nom complèt')), {code})"
+
+
+def site_long(code):
+    """« Jolimont (CHJ) », ou « MAU » seul quand le site manque à la Liste des sites."""
+    return f'With({{nm: {nom_site(code)}}}, If(nm = {code}, nm, nm & " (" & {code} & ")"))'
 HX = 'gPal.Hx'
 
 
@@ -94,10 +111,13 @@ NIV = 'S-\\d+|N\\d\\db?'   # code de niveau d'un étage (coupe) ; hors de ce mot
 ATT = 'Filter(colEnvProp, PropStatus.Value = "En attente")'
 CHIFFRES = ('Set(gEnv, With({att: ' + ATT + ', dep: Filter(colEnvSites, Avec > 0), b2: Filter(colEnvFlux, Classe = "B2"), '
             'rout: Filter(colEnvRout, Actif)}, '
-            '{NbSites: CountRows(colEnvSites), SitesDep: CountRows(dep), SitesDepNoms: Concat(dep, Site, ", "), '
+            '{NbSites: CountRows(colEnvSites), SitesDep: CountRows(dep), SitesDepNoms: Concat(dep As d, ' + site_long('d.Site') + ', ", "), '
             'BuDep: Sum(dep, N), BuAvec: Sum(dep, Avec), NbAff: CountRows(colEnvFlux), '
+            'HorsDep: CountRows(Filter(colEnvBU As b, b.Site in dep.Site && !IsMatch(b.Etage, "' + NIV + '", MatchOptions.Complete))), '
             'HorsSans: CountRows(Filter(colEnvBU As b, b.Site in dep.Site && !IsMatch(b.Etage, "' + NIV + '", MatchOptions.Complete) && !(b.Id in colEnvFlux.BuId))), '
             'NbTypes: CountRows(Distinct(colEnvFlux, TypeId)), NbTypesTot: CountRows(Filter(colEnvType, Actif)), '
+            'TypesNC: CountRows(Distinct(Filter(colEnvFlux, IsBlank(Classe)), TypeId)), '
+            'HorsNoms: Concat(Distinct(Filter(colEnvBU As b, b.Site in dep.Site && !IsMatch(b.Etage, "' + NIV + '", MatchOptions.Complete)), Etage), Value, ", "), '
             'TypesAbsents: Concat(Filter(colEnvType, Actif && !(ID in colEnvFlux.TypeId)), Title, ", "), '
             'NbPoints: CountRows(Distinct(colEnvFlux, PointId)), NbProp: CountRows(colEnvProp), NbAtt: CountRows(att), '
             'AttMin: First(SortByColumns(att, "CapturedOn", SortOrder.Ascending)).CapturedOn, '
@@ -142,7 +162,7 @@ def bandeau(p=P, relire=None):
         {f'{p}_rectBandeau': rect(56, 56, 1310, 30, '=If(gSombre, RGBA(42, 34, 22, 1), RGBA(253, 241, 226, 1))', BorderColor='=gPal.Chaud',
                                   BorderThickness='=1', **v)},
         {f'{p}_imgBandeau': img(ico('alerte', f'{HX}Chaud'), 72, 63, 16, 16, **v)},
-        {f'{p}_lblBandeau': lbl('="Données Melina de test (fictives) · " & gEnv.SitesDep & If(gEnv.SitesDep > 1, " sites renseignés", " site renseigné") & '
+        {f'{p}_lblBandeau': lbl(f'=If({TEST}, "Données Melina de test (fictives) · ", "Données Melina · ") & gEnv.SitesDep & If(gEnv.SitesDep > 1, " sites renseignés", " site renseigné") & '
                                 '" sur " & gEnv.NbSites & " · lecture seule, lu le " & Text(gEnv.Le, "dd/mm/yyyy hh:mm") & " · relire  ›" & If(gEnv.Tronque, " · attention : une liste atteint la limite de lecture, chiffres peut-être incomplets", "")', 96, 56, 1240, 30, 10, '=gPal.Encre',
                                 Wrap='=false', TabIndex='=0', HoverFill='=gPal.Survol', PressedFill='=gPal.Actif', OnSelect=f'={relire}',
                                 Tooltip='="Relire maintenant les listes Melina et Helora - Business Units"', **v)},
@@ -164,13 +184,18 @@ def tuiles():
     t = [('Sites', 'site', '1, 24', 'gEnv.SitesDep & " site" & If(gEnv.SitesDep > 1, "s", "") & " sur " & gEnv.NbSites',
           '"renseigné" & If(gEnv.SitesDep > 1, "s", "") & " dans Melina"',
           'gEnv.SitesDepNoms & " ; les " & (gEnv.NbSites - gEnv.SitesDep) & " autres : non déployés"', 'gEnv.SitesDep', 'gEnv.NbSites'),
-         ('BU', 'bu', '', 'gEnv.BuAvec & " BU sur " & gEnv.BuDep', '"étages (BU) avec au moins un flux"',
-          '(gEnv.BuDep - gEnv.BuAvec) & " BU des sites renseignés sans flux" & If(gEnv.HorsSans > 0, " (dont " & gEnv.HorsSans & " hors coupe)", "")', 'gEnv.BuAvec', 'gEnv.BuDep'),
-         ('Aff', 'flux', '', 'gEnv.NbAff & " affectations"', 'gEnv.NbTypes & " types sur " & gEnv.NbTypesTot & " · catalogue  ›"',
-          'gEnv.NbPoints & " points de dépôt ; " & If(IsBlank(gEnv.TypesAbsents), "tous les types sont utilisés", "absent : " & gEnv.TypesAbsents)', None, None),
+         ('BU', 'bu', '', '(gEnv.BuAvec - gEnv.HorsDep + gEnv.HorsSans) & " BU sur " & (gEnv.BuDep - gEnv.HorsDep)',
+          '"étages (BU) avec au moins un flux"',
+          'If(gEnv.SitesDep = 1, gEnv.SitesDepNoms & " : ", "") & (gEnv.BuDep - gEnv.BuAvec - gEnv.HorsSans) & '
+          'If(gEnv.BuDep - gEnv.BuAvec - gEnv.HorsSans > 1, " étages sans flux", " étage sans flux") & '
+          'If(gEnv.HorsDep > 0, " ; " & gEnv.HorsDep & " BU hors coupe (" & gEnv.HorsNoms & If(gEnv.HorsDep > 1, ") non comptées", ") non comptée"), "")',
+          '(gEnv.BuAvec - gEnv.HorsDep + gEnv.HorsSans)', '(gEnv.BuDep - gEnv.HorsDep)'),
+         ('Aff', 'flux', '', pl('gEnv.NbAff', 'affectation'), 'gEnv.NbTypes & If(gEnv.NbTypes > 1, " types sur ", " type sur ") & gEnv.NbTypesTot & " · catalogue  ›"',
+          pl('gEnv.NbPoints', 'point de dépôt', 'points de dépôt') + ' & " ; " & If(IsBlank(gEnv.TypesAbsents), "tous les types sont utilisés", "absent : " & gEnv.TypesAbsents)', None, None),
          ('Prop', 'prop', '', 'gEnv.NbAtt & " en attente"', '"propositions du terrain, sur " & gEnv.NbProp',
           'If(gEnv.NbAtt = 0, "aucune en attente", Text(gEnv.AttMin, "dd/mm") = Text(gEnv.AttMax, "dd/mm"), '
-          '"saisies le " & Text(gEnv.AttMin, "dd/mm") & " (il y a " & DateDiff(gEnv.AttMin, Now(), TimeUnit.Days) & " jours)", '
+          '"saisies le " & Text(gEnv.AttMin, "dd/mm") & With({j: DateDiff(gEnv.AttMin, Now(), TimeUnit.Days)}, '
+          'If(j <= 0, " (aujourd\'hui)", j = 1, " (hier)", " (il y a " & j & " jours)")), '
           '"saisies du " & Text(gEnv.AttMin, "dd/mm") & " au " & Text(gEnv.AttMax, "dd/mm") & '
           '" (" & DateDiff(gEnv.AttMax, Now(), TimeUnit.Days) & " à " & DateDiff(gEnv.AttMin, Now(), TimeUnit.Days) & " jours)")', None, None)]
     ch = []
@@ -219,14 +244,15 @@ def deploiement():
           f'"<text x=\'50\' y=\'10\' font-size=\'10\' fill=\'" & If(ThisItem.Avec > 0, {HX}AccentTexte, {HX}Encre2) & "\'>" & ThisItem.Avec & " avec flux</text>"')
     tpl = [
         {f'{P}_lblPole': txt(f'={NOMPOLE}', 0, 0, 124, 18, 10, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false', Tooltip=f'=ThisItem.Pole & " · " & {NOMPOLE}')},
-        {f'{P}_lblPoleTot': txt('=ThisItem.Pole & " · " & ThisItem.NbSites & " sites · " & ThisItem.NbBU & " BU"', 0, 17, 124, 15, 8, '=gPal.Encre2')},
+        {f'{P}_lblPoleTot': txt('=ThisItem.Pole & " · " & ' + pl('ThisItem.NbSites', 'site') + ' & " · " & ThisItem.NbBU & " BU"', 0, 17, 124, 15, 8, '=gPal.Encre2')},
         {f'{P}_imgPoleJauge': img(svg(120, 12, jg), 0, 32, 120, 12, AccessibleLabel='=ThisItem.Avec & " BU avec flux sur " & ThisItem.NbBU')},
         {f'{P}_imgPoleSites': img(puces_svg(), 128, 2, 480, 40,
                                   AccessibleLabel=f'="Sites du pôle " & {NOMPOLE} & " : " & Concat(SortByColumns(Filter(colEnvSites, Pole = ThisItem.Pole), "Rang"), '
                                                   'Site & " " & If(Avec > 0, Avec & " BU avec flux sur " & N, N & " BU, non déployé"), " ; ")')},
         # cases cliquables posées sur les cartes du dessin (même pas de 60 px, même rang) : un clic ouvre la coupe du site
         B23.gal(f'{P}_galPoleSites', '=SortByColumns(Filter(colEnvSites, Pole = ThisItem.Pole), "Rang")', 128, 4, 480, 36, 60,
-                [{f'{P}_lblSiteClic': lbl('=""', 0, 0, 56, 36, 10, '=gPal.Encre', Fill='=gPal.Transparent', HoverFill='=RGBA(255, 255, 255, 0.10)',
+                [{f'{P}_lblSiteClic': lbl('="Ouvrir la coupe de " & ThisItem.Site', 0, 0, 56, 36, 10, '=gPal.Transparent', Fill='=gPal.Transparent',
+                                          HoverColor='=gPal.Transparent', PressedColor='=gPal.Transparent', HoverFill='=RGBA(255, 255, 255, 0.10)',
                                           PressedFill='=RGBA(255, 255, 255, 0.18)', BorderColor='=gPal.Transparent', HoverBorderColor='=gPal.AccentTexte',
                                           BorderThickness='=1', TabIndex='=0', FocusedBorderColor='=gPal.Focus', FocusedBorderThickness='=2',
                                           Tooltip='="Ouvrir la coupe de " & ThisItem.Site',
@@ -257,11 +283,12 @@ def surveiller():
     x, y, w, h = 736, 268, 614, 400
     vis = dict(Visible=f'={PRET}')
     # (clé, icône, couleur de l'icône, puce : texte, style, ligne, détail)
-    L = [('B2', 'b2', f'{HX}Chaud', 'gEnv.NbBuB2 & " BU"', 'b2', '"avec un flux B2 (infectieux, cytotoxiques)"',
+    L = [('B2', 'b2', f'{HX}Chaud', 'gEnv.NbBuB2 & " BU"', 'b2', '"avec un flux de classe B2"',
+          'If(gEnv.TypesNC > 0, gEnv.TypesNC & If(gEnv.TypesNC > 1, " types utilisés sans classe", " type utilisé sans classe") & " : compte peut-être incomplet · ", "") & '
           'If(IsBlank(gEnv.BuB2), "aucune", gEnv.BuB2) & " · classe B2 : AGW 30/06/1994, art. 1, 6°"'),
-         ('Circ', 'circuit', f'{HX}Chaud', 'gEnv.AffB2Autre & " affectations"', 'verif', '"B2 rattachées à un circuit d\'un autre type"',
+         ('Circ', 'circuit', f'{HX}Chaud', pl('gEnv.AffB2Autre', 'affectation'), 'verif', 'If(gEnv.AffB2Autre > 1, "B2 rattachées", "B2 rattachée") & " à un circuit d\'un autre type"',
           '"À vérifier dans Melina, puis sur place si réel · un contrôle ne vaut que pour son type"'),
-         ('Pts', 'point', f'{HX}Encre2', 'gEnv.PtsMixtes & " points"', 'info', '"reçoivent du B2 et d\'autres flux"',
+         ('Pts', 'point', f'{HX}Encre2', pl('gEnv.PtsMixtes', 'point'), 'info', 'If(gEnv.PtsMixtes > 1, "reçoivent", "reçoit") & " du B2 et d\'autres flux"',
           '"Information · contenants séparés à vérifier sur place"'),
          ('Qual', 'qualite', f'{HX}Chaud', 'gEnv.AffAutreType & " sur " & gEnv.NbAff', 'verif', '"affectations sur un circuit d\'un autre type"',
           '"Qualité des données · type du circuit lu dans Melina-Routing"'),
@@ -291,7 +318,7 @@ def surveiller():
                           '="Affectations B2 sur un circuit d\'un autre type : ouvrir le circuit logistique"'),
                  'Pts': ('=Set(gEnvPtFiltre, "mixte"); Set(gEnvPoint, Blank()); Navigate(Scr_EnvPoints, ScreenTransition.None)',
                          '="Points de dépôt recevant du B2 et d\'autres flux : ouvrir les points de dépôt"'),
-                 'Qual': ('=Set(gEnvQual, Blank()); Navigate(Scr_EnvQualite, ScreenTransition.None)',
+                 'Qual': ('=Set(gEnvQual, Blank()); Set(gEnvQualCalc, true); Navigate(Scr_EnvQualite, ScreenTransition.None)',
                           '="Qualité des données : détail des écarts relevés dans Melina"')}
         if k in aller:   # la ligne elle-même est le lien (pas de contrôle en plus : limite « trop de contrôles »)
             ch[-2][f'{P}_lblS{k}L']['Properties'].update(OnSelect=aller[k][0], AccessibleLabel=aller[k][1])
@@ -391,7 +418,7 @@ def pole(y):
         ('pol_rectTdb', 'AccessibleLabel', f'=If({ACT}, "", "Tableau de bord, en préparation")'),
         ('pol_rectTdb', 'Height', f'=If({ACT}, 76, 64)'),
         ('pol_imgTdb', 'Y', f'=If({ACT}, 707, 701)'),
-        ('pol_lblMetierDesc', 'Text', f'=If({ENV}, "Circuits de déchets de Melina, en lecture seule. Compteurs : en préparation.", LookUp(MenuMetiers, Cle = gNav.Metier).Desc)'),
+        ('pol_lblMetierDesc', 'Text', '=LookUp(MenuMetiers, Cle = gNav.Metier).Desc'),   # texte de l'Environnement dans MenuMetiers (tests du 12/12, R84)
         ('pol_imgTdb', 'Image', f'=IcoSvg("pilotage", If({ACT}, gPal.HxAccentTexte, gPal.HxEncre2), false)'),
         ('pol_lblTdb', 'Text', f'=If({LOC}, "Tableau de bord des locaux", {ENV}, "Tableau de bord environnement", "Tableau de bord")'),
         ('pol_lblTdb', 'FontWeight', f'=If({ACT}, FontWeight.Semibold, FontWeight.Normal)'),
@@ -410,6 +437,13 @@ def pole(y):
     ]
     for c, k, v in rep:
         y = E._prop(y, c, k, v)
+    # sites « avec blocs encodés » : noms distincts (le code CHA figure deux fois dans la Liste des sites ; tests du 12/12, R14)
+    for a, b in (('CountRows(Filter(colSites, Pôle.Value = c && Statut.Value = "Actif" && Nom in s))',
+                  'CountRows(Distinct(Filter(colSites, Pôle.Value = c && Statut.Value = "Actif" && Nom in s), Nom))'),
+                 ('CountIf(colSites, Pôle.Value = c && Statut.Value = "Actif")',
+                  'CountRows(Distinct(Filter(colSites, Pôle.Value = c && Statut.Value = "Actif"), Nom))')):
+        assert y.count(a) == 1, a
+        y = y.replace(a, b, 1)
     ancien = '="Tableau de bord des locaux, " & '
     assert y.count(ancien) == 1
     y = y.replace(ancien, f'=If({ENV}, "Tableau de bord environnement, circuits de déchets de Melina, lecture seule", "Tableau de bord des locaux, " & ', 1)

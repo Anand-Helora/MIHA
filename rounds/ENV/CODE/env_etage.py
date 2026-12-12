@@ -50,7 +50,7 @@ def etage():
         {f'{P}_lblTitre': lbl(f'="Étage " & {BU}.Title & " · environnement"', 72, 92, 760, 34, 18, '=gPal.Encre', '=FontWeight.Semibold',
                               Role='=TextRole.Heading1', Wrap='=false')},
         {f'{P}_lblSous': txt(f'="Locaux de l\'étage lus dans HEL-ISE, points de dépôt lus dans Melina-Flow. Lecture seule · " & '
-                             f'CountRows(Filter(colEnvLoc, !Non)) & " locaux existants" & If(gEnvLocNon > 0, " (" & gEnvLocNon & " fiches « Existe = Non » écartées)", "") & ", " & '
+                             f'With({{n: CountRows(Filter(colEnvLoc, !Non))}}, n & If(n > 1, " locaux existants", " local existant")) & If(gEnvLocNon > 0, " (" & gEnvLocNon & " fiches « Existe = Non » écartées)", "") & ", " & '
                              f'With({{n: CountRows(Filter(colEnvLoc, NbF > 0)), k: CountRows({NONPT})}}, n & If(n > 1, " points de dépôt", " point de dépôt") & '
                              f'If(k > 0, ", dont " & k & " sur une fiche « Existe = Non »", "") & ".")',
                              72, 124, 1278, 20, 10, '=gPal.Encre2')},
@@ -128,7 +128,8 @@ def etage():
     detail += F.lien(P, 'Fiche', x + 10, y + h - 46, 220, '="Fiche de la BU"', '=Navigate(Scr_EnvFicheBU, ScreenTransition.None)',
                      f'="Fiche environnement de la BU " & {BU}.Title', vis_bu)
     detail += F.lien(P, 'Locaux', x + 240, y + h - 46, 250, '="Ouvrir l\'étage dans Locaux"',
-                     f'=With({{b: {BU}}}, Set(gNav, Patch(gNav, {{Metier: "locaux", Pole: b.Pole, Site: b.Site, Bloc: b.Bloc, Etage: b.Etage, Local: ""}}))); '
+                     f'=With({{b: {BU}}}, With({{sx: LookUp(colSites, Nom = b.Site && Statut.Value = "Actif")}}, Set(gNav, Patch(gNav, {{Metier: "locaux", '
+                     'Pole: Coalesce(sx.Pôle.Value, b.Pole), Site: b.Site, SiteId: Coalesce(sx.ID, 0), Bloc: b.Bloc, Etage: b.Etage, Local: ""})))); '
                      'Navigate(Scr_Etage, ScreenTransition.None)', f'="Ouvrir l\'étage " & {BU}.Title & " dans le métier Locaux (plan, fiches)"', vis_bu)
     detail += F.lien(P, 'Retour', x + w - 250, y + h - 46, 240, '="Retour à l\'écran précédent"', '=Back(ScreenTransition.None)',
                      '="Retour à l\'écran d\'où l\'étage a été ouvert"', V)

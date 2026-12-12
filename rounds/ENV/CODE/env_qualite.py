@@ -20,7 +20,7 @@ if ICI not in sys.path:
     sys.path.insert(0, ICI)
 import env_fiches as F  # noqa: E402
 from env_coupe import NIV  # noqa: E402
-from env_tdb import B23, lbl, rect, bouton, txt, PRET, MELINA, LIRE  # noqa: E402
+from env_tdb import B23, lbl, rect, bouton, txt, PRET, MELINA, LIRE, TEST  # noqa: E402
 
 P = 'evq'
 AUTRE = 'Autre'
@@ -33,7 +33,8 @@ def ligne(regle, src, note):
 
 
 PTNON = ('IfError(ClearCollect(colEnvPtNon, Filter(ForAll(Distinct(Filter(colEnvFlux, !IsBlank(PointId)), PointId) As p, '
-         '{Id: p.Value, Ex: LookUp(\'HEL-ISE\', ID = p.Value).\'Existe?\'}), Ex = "Non")), Clear(colEnvPtNon))')
+         '{Id: p.Value, Ex: LookUp(\'HEL-ISE\', ID = p.Value).\'Existe?\'}), Ex = "Non")); Set(gEnvPtNonOk, true), '
+         'Clear(colEnvPtNon); Set(gEnvPtNonOk, false))')
 LIGNES = ('ClearCollect(colEnvQualL, '
           + ligne('autre', f'Filter(colEnvFlux, {AUTRE})', 'f.CircuitCode & " (type " & f.CircuitType & ")"') + ', '
           + ligne('sanscirc', 'Filter(colEnvFlux, IsBlank(CircuitCode))', '"aucun circuit logistique"') + ', '
@@ -62,15 +63,17 @@ REGLES = [   # clé, titre (avec l'unité comptée), détail, liste où corriger
 REG = 'Table(' + ', '.join(
     '{Cle: "%s", Ordre: %d, Titre: "%s", Det: "%s", Ou: "%s"}' % (k, i, t.replace('"', '""'), d.replace('"', '""'), o.replace('"', '""'))
     for i, (k, t, d, o) in enumerate(REGLES)) + ')'
-COMPTE = f'ClearCollect(colEnvQualR, ForAll({REG} As r, {{Cle: r.Cle, Ordre: r.Ordre, Titre: r.Titre, Det: r.Det, Ou: r.Ou, N: CountRows(Filter(colEnvQualL, Regle = r.Cle))}}))'
+COMPTE = (f'ClearCollect(colEnvQualR, ForAll({REG} As r, {{Cle: r.Cle, Ordre: r.Ordre, Titre: r.Titre, Det: r.Det, Ou: r.Ou, '
+          'N: If(r.Cle = "existenon" && !gEnvPtNonOk, Blank(), CountRows(Filter(colEnvQualL, Regle = r.Cle)))}))')
 CHOIX = 'If(IsBlank(gEnvQual), Set(gEnvQual, Coalesce(First(SortByColumns(Filter(colEnvQualR, N > 0), "Ordre")).Cle, "autre")))'
-PREP = f'If(gEnvEtat <> "pret", {LIRE}); {PTNON}; {LIGNES}; {COMPTE}; {CHOIX}'
+PREP = f'Set(gEnvQualCalc, true); If(gEnvEtat <> "pret", {LIRE}); Set(gCharge, "Calcul des contrôles…"); {PTNON}; {LIGNES}; {COMPTE}; {CHOIX}; Set(gEnvQualCalc, false)'
+CALC = ('gEnvQualCalc', 'Calcul des contrôles : « Existe ? » des points de dépôt lu dans HEL-ISE…')
 R = 'LookUp(colEnvQualR, Cle = gEnvQual)'
 L = 'SortByColumns(Filter(colEnvQualL, Regle = gEnvQual), "Rang", SortOrder.Ascending, "BU", SortOrder.Ascending, "Type", SortOrder.Ascending)'
 
 
 def qualite():
-    V = f'={PRET}'
+    V = f'={PRET} && !gEnvQualCalc'
     tete = [
         {f'{P}_lblTitre': lbl('="Environnement · qualité des données"', 72, 92, 760, 34, 18, '=gPal.Encre', '=FontWeight.Semibold',
                               Role='=TextRole.Heading1', Wrap='=false')},
@@ -83,22 +86,22 @@ def qualite():
     tpl = [
         {f'{P}_rectRegSel': rect(0, 0, 408, 56, f'=If({sel}, gPal.Selection, gPal.Transparent)', BorderColor=f'=If({sel}, gPal.AccentTexte, gPal.Trait)',
                                  BorderThickness=f'=If({sel}, 2, 0)')},
-        {f'{P}_lblRegN': lbl('=Text(ThisItem.N)', 10, 8, 50, 24, 11, '=If(ThisItem.N > 0, gPal.Encre, gPal.Encre2)', '=FontWeight.Semibold',
+        {f'{P}_lblRegN': lbl('=If(ThisItem.Cle = "existenon" && !gEnvPtNonOk, "?", Text(ThisItem.N))', 10, 8, 50, 24, 11, '=If(ThisItem.N > 0, gPal.Encre, gPal.Encre2)', '=FontWeight.Semibold',
                              Align='=Align.Center', PaddingRight='=0', BorderColor='=If(ThisItem.N > 0, gPal.Chaud, gPal.TraitFort)', BorderThickness='=1',
                              DisplayMode='=DisplayMode.Disabled', DisabledColor='=Self.Color', DisabledBorderColor='=Self.BorderColor', DisabledFill='=gPal.Transparent')},
         {f'{P}_lblRegT': lbl('=ThisItem.Titre', 72, 2, 320, 22, 10, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false')},
         {f'{P}_lblRegD': lbl('=ThisItem.Det', 72, 23, 330, 34, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', PaddingTop='=0')},
         {f'{P}_btnReg': bouton(0, 0, 408, 56, '=Set(gEnvQual, ThisItem.Cle)',
-                               '=ThisItem.Titre & " : " & ThisItem.N',
+                               '=ThisItem.Titre & " : " & Coalesce(Text(ThisItem.N), "non calculé")',
                                BorderThickness='=0')},
     ]
-    regles = F.section(P, 'Reg', x, y, w, h, '="Contrôles · " & CountRows(Filter(colEnvQualR, N > 0)) & " sur " & CountRows(colEnvQualR) & " avec des écarts"', V) + [
+    regles = F.section(P, 'Reg', x, y, w, h, '="Contrôles · " & CountRows(Filter(colEnvQualR, N > 0)) & " sur " & CountRows(colEnvQualR) & " avec des écarts" & If(gEnvPtNonOk, "", " (1 non calculé)")', V) + [
         B23.gal(f'{P}_galReg', '=SortByColumns(colEnvQualR, "Ordre")', x + 16, y + 42, w - 32, 8 * 59, 59, tpl, ShowScrollbar='=false',
                 AccessibleLabel='="Contrôles de qualité des données"', Visible=V),
     ]
     # écarts du contrôle choisi
     x, y, w, h = 524, 152, 826, 526
-    cols = [('" & If(gEnvQual = "existenon", "BU (un clic : étage du point)", "BU (un clic ouvre la fiche)") & "', 0, 150), ('Type de déchet', 158, 230), ('Classe', 396, 54), ('Point de dépôt', 458, 120), ('Écart', 586, 208)]
+    cols = [('" & If(gEnvQual = "existenon", "BU (clic : étage)", "BU (un clic ouvre la fiche)") & "', 0, 150), ('Type de déchet', 158, 230), ('Classe', 396, 54), ('Point de dépôt', 458, 120), ('Écart', 586, 208)]
     hd = [{f'{P}_lblH{i}': txt(f'="{t}"', x + 16 + xx, y + 92, ww, 18, 9, '=gPal.Encre2', Visible=V)} for i, (t, xx, ww) in enumerate(cols)]
     # « Existe = Non » : la ligne ouvre l'étage du point, local présélectionné (TR6-B, B12) ; sinon la fiche de la BU, ou du flux
     ouvrir = ('=If(ThisItem.Regle = "existenon", Set(gEnvSel, Coalesce(LookUp(colEnvBU, Title = Concat(FirstN(Split(ThisItem.Point, "/"), 3), Value, "/")).Id, '
@@ -120,16 +123,17 @@ def qualite():
                              '=If(ThisItem.Regle = "existenon", "Étage du point " & ThisItem.Point, ThisItem.BuId > 0, "Fiche de la BU " & ThisItem.BU, '
                              '"Fiche du flux " & ThisItem.Type) & " : " & ThisItem.Note', Tooltip='=ThisItem.BU & " · " & ThisItem.Type')},
     ]
-    ecarts = F.section(P, 'Ec', x, y, w, h, f'={R}.Titre & " : " & {R}.N & With({{p: CountRows(colEnvPtNon), b: CountRows(Filter(colEnvQualL, Regle = gEnvQual && Rang = 0))}}, '
+    ecarts = F.section(P, 'Ec', x, y, w, h, f'={R}.Titre & " : " & Coalesce(Text({R}.N), "non calculé") & With({{p: CountRows(colEnvPtNon), b: CountRows(Filter(colEnvQualL, Regle = gEnvQual && Rang = 0))}}, '
                        'If(gEnvQual = "existenon" && p > 0, " sur " & p & If(p > 1, " points de dépôt", " point de dépôt"), "") & '
                        'If(b > 0, " (dont " & b & " de classe B2)", ""))', V) + [
         {f'{P}_lblEcDet': txt(f'={R}.Det & " À vérifier dans " & {R}.Ou & "."', x + 16, y + 38, w - 32, 44, 10, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', Visible=V)},
     ] + hd + [
         B23.gal(f'{P}_galEc', f'={L}', x + 16, y + 112, w - 32, h - 200, 30, tpl,
                 AccessibleLabel=f'="Écarts du contrôle " & {R}.Titre', Visible=V),
-        {f'{P}_lblEcVide': txt('="Aucun écart pour ce contrôle dans les listes lues."', x + 16, y + 116, 600, 24, 10, '=gPal.Encre2',
-                               Visible=f'={PRET} && {R}.N = 0')},
-        {f'{P}_lblEcNote': txt('="Données de test (fictives). Un écart corrigé dans sa liste source apparaît ici après « relire » (bandeau du haut)."',
+        {f'{P}_lblEcVide': txt('=If(gEnvQual = "existenon" && !gEnvPtNonOk, "HEL-ISE n\'a pas pu être lu : ce contrôle n\'est pas calculé. Relire (bandeau du haut).", '
+                               '"Aucun écart pour ce contrôle dans les listes lues.")', x + 16, y + 116, 760, 24, 10, '=gPal.Encre2',
+                               Visible=f'={PRET} && !gEnvQualCalc && Coalesce({R}.N, 0) = 0')},
+        {f'{P}_lblEcNote': txt(f'=If({TEST}, "Données de test (fictives). ", "") & "Un écart corrigé dans sa liste source apparaît ici après « relire » (bandeau du haut)."',
                                x + 16, y + h - 80, w - 32, 22, 9, '=gPal.Encre2', Visible=V)},
     ]
     ecarts += F.lien(P, 'Melina', x + 10, y + h - 46, 260, '="Ouvrir Melina"', f'=Launch("{MELINA}", {{}}, LaunchTarget.New)',
@@ -139,7 +143,7 @@ def qualite():
     pied = [{f'{P}_lblPied': txt('="Sources : Melina-Flow, Melina-Type (classe), Melina-Routing (type du circuit), Helora - Business Units (étages), HEL-ISE (« Existe ? » des points). '
                                  'MIHA n\'écrit rien dans Melina. Aucun nom de personne n\'est affiché."', 72, 690, 1278, 20, 9, '=gPal.Encre2', Visible=V)}]
     fil = F.FIL0 + [('"Qualité des données"', None)]
-    return F.ecran('Scr_EnvQualite', P, tete + regles + ecarts + pied, fil, PREP)
+    return F.ecran('Scr_EnvQualite', P, tete + regles + ecarts + pied, fil, PREP, CALC)
 
 
 ECRANS = {'Scr_EnvQualite': qualite}

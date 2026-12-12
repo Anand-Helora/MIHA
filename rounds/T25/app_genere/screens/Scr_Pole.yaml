@@ -50,7 +50,7 @@ Screens:
           Properties:
             TabIndex: =0
             Items: |-
-              =SortByColumns(AddColumns(colPoles, Ordre, If(Title = "HEL", 99, Value(Mid(Title, 3))), NbSites, With({c: ThisRecord.Title}, CountIf(colSites, Pôle.Value = c && Statut.Value = "Actif")), NbAvec, With({c: ThisRecord.Title}, With({s: Filter(colBU, Pôle = c, !IsBlank(RangEtage(Etage))).Site}, CountRows(Filter(colSites, Pôle.Value = c && Statut.Value = "Actif" && Nom in s))))), "Ordre")
+              =SortByColumns(AddColumns(colPoles, Ordre, If(Title = "HEL", 99, Value(Mid(Title, 3))), NbSites, With({c: ThisRecord.Title}, CountRows(Distinct(Filter(colSites, Pôle.Value = c && Statut.Value = "Actif"), Nom))), NbAvec, With({c: ThisRecord.Title}, With({s: Filter(colBU, Pôle = c, !IsBlank(RangEtage(Etage))).Site}, CountRows(Distinct(Filter(colSites, Pôle.Value = c && Statut.Value = "Actif" && Nom in s), Nom))))), "Ordre")
             X: =88
             Y: =160
             Width: =922
@@ -266,8 +266,7 @@ Screens:
             DisabledColor: =Self.Color
             DisabledFill: =Self.Fill
             FocusedBorderThickness: =2
-            Text: |-
-              =If(gNav.Metier = "environnement", "Circuits de déchets de Melina, en lecture seule. Compteurs : en préparation.", LookUp(MenuMetiers, Cle = gNav.Metier).Desc)
+            Text: =LookUp(MenuMetiers, Cle = gNav.Metier).Desc
             X: =1062
             Y: =110
             Width: =284

@@ -44,6 +44,9 @@ CIRC = ('ClearCollect(colEnvCirc, ForAll(colEnvRout As r, With({e: Filter(colEnv
         '(!IsEmpty(a) && !IsBlank(r.\'Date de début de validité\') && r.\'Date de début de validité\' > Today()), '
         'e4: !IsEmpty(a) && (!act || st <> "Publié"), e5: pa > 1, e7: CountRows(Distinct(e, Ordre)) < CountRows(e), '
         'e6: IsBlank(r.\'Point de départ du circuit\'.Id) || IsBlank(r.\'Zone d\'\'enlèvement\'.Id) || !IsEmpty(Filter(e, IsBlank(LieuId))), '
+        # e9 : lieu du trajet dont l'étage manque dans Helora - Business Units (tests du 12/12, R86 ; ENV08)
+        'l9: Concat(Distinct(Filter(ForAll(Sequence(CountRows(e) + 2) As q, {L: Switch(q.Value, 1, dep, 2, enl, Index(e, q.Value - 2).Lieu)}) As z, '
+        '!IsBlank(z.L) && CountRows(Split(z.L, "/")) >= 3 && !(Concat(FirstN(Split(z.L, "/"), 3), Value, "/") in colEnvBU.Title)), L), Value, ", "), '
         'e8: (it && !ito) || (!it && !IsBlank(s0) && ((!IsBlank(s1) && s1 <> s0) || !IsEmpty(Filter(e, !IsBlank(Site) && Site <> s0)) || '
         '!IsEmpty(Filter(a, !IsBlank(Site) && Site <> s0))))}, '
         '{Id: r.ID, Code: Coalesce(r.\'Code du circuit\', "sans code"), Nom: r.Title, Rev: r.\'Numéro de révision\', Statut: Coalesce(st, "statut non renseigné"), '
@@ -53,8 +56,8 @@ CIRC = ('ClearCollect(colEnvCirc, ForAll(colEnvRout As r, With({e: Filter(colEnv
         'CtrlDet: Trim(PlainText(Coalesce(r.\'Détails du contrôle de conformité\', ""))), Inter: it, InterOk: ito, NbPubAct: pa, NbEt: CountRows(e), '
         'NbRev: CountRows(Filter(colEnvRout As z, z.\'Code du circuit\' = r.\'Code du circuit\')), NbAff: CountRows(a), '
         'NbAutre: CountRows(Filter(a, Autre)), NbAutreB2: CountRows(Filter(a, Rang = 0)), NbBu: CountRows(Distinct(a, BuId)), '
-        'NbPts: CountRows(Distinct(Filter(a, !IsBlank(PointId)), PointId)), E1: e1, E2: e2, E3: e3, E4: e4, E5: e5, E6: e6, E7: e7, E8: e8, '
-        'NbEc: If(e1, 1, 0) + If(e2, 1, 0) + If(e3, 1, 0) + If(e4, 1, 0) + If(e5, 1, 0) + If(e6, 1, 0) + If(e7, 1, 0) + If(e8, 1, 0)})))))')
+        'NbPts: CountRows(Distinct(Filter(a, !IsBlank(PointId)), PointId)), E1: e1, E2: e2, E3: e3, E4: e4, E5: e5, E6: e6, E7: e7, E8: e8, E9: !IsBlank(l9), L9: l9, '
+        'NbEc: If(e1, 1, 0) + If(e2, 1, 0) + If(e3, 1, 0) + If(e4, 1, 0) + If(e5, 1, 0) + If(e6, 1, 0) + If(e7, 1, 0) + If(e8, 1, 0) + If(!IsBlank(l9), 1, 0)})))))')
 FILTRE = ('Switch(gEnvCircFiltre, "ecart", Filter(colEnvCirc, NbEc > 0), "brouillon", Filter(colEnvCirc, Statut = "Brouillon"), '
           '"archive", Filter(colEnvCirc, Statut = "Archivé"), "tous", colEnvCirc, Filter(colEnvCirc, Actif))')
 LISTE = f'SortByColumns({FILTRE}, "Site", SortOrder.Ascending, "Code", SortOrder.Ascending, "Rev", SortOrder.Descending)'
@@ -79,7 +82,8 @@ ECARTS = ('With({c: ' + CI + '}, "Écarts relevés par MIHA (constats sur les co
           '{k: c.E6, t: "Lieu du trajet sans lien HEL-ISE : code historique ou nom de l\'étape affiché."}, '
           '{k: c.E7, t: "Plusieurs étapes au même ordre de passage."}, '
           '{k: c.E8, t: If(c.Inter && !c.InterOk, "Transfert intersites déclaré, non approuvé dans Melina.", '
-          '"Trajet ou BU sur plusieurs sites, transfert intersites non déclaré.")}), k), "• " & t, Char(10))))')
+          '"Trajet ou BU sur plusieurs sites, transfert intersites non déclaré.")}, '
+          '{k: c.E9, t: "Lieu du trajet dont l\'étage manque dans Helora - Business Units : " & c.L9 & "."}), k), "• " & t, Char(10))))')
 
 TRAJET = ('With({c: ' + CI + ', e: SortByColumns(Filter(colEnvEt, CircId = gEnvCirc), "Ordre", SortOrder.Ascending, "Id", SortOrder.Ascending)}, '
           'With({n: CountRows(e) + 2}, ForAll(Sequence(n) As k, With({s: If(k.Value > 1 && k.Value < n, Index(e, k.Value - 1))}, '
@@ -138,7 +142,7 @@ def circuits():
                                  12, 44, 296, 18, 9, '=gPal.Encre2', Wrap='=false')},
         {f'{P}_btnCirc': bouton(0, 0, 320, 62, '=Set(gEnvCirc, ThisItem.Id)',
                                 '="Circuit " & ThisItem.Code & ", révision " & ThisItem.Rev & ", " & ThisItem.Statut & ", contrôle du trajet " & '
-                                'Coalesce(ThisItem.Ctrl, "non renseigné") & ", " & If(ThisItem.NbEc = 0, "aucun écart", ThisItem.NbEc & " écarts")',
+                                'Coalesce(ThisItem.Ctrl, "non renseigné") & ", " & If(ThisItem.NbEc = 0, "aucun écart", ThisItem.NbEc & If(ThisItem.NbEc > 1, " écarts", " écart"))',
                                 BorderThickness='=0')},
     ]
     liste = F.section(P, 'Liste', x, y, w, h, f'="Circuits · " & CountRows({FILTRE}) & " sur " & CountRows(colEnvCirc)', V) + [
@@ -235,7 +239,8 @@ def circuits():
                               HoverFill='=gPal.Survol', PressedFill='=gPal.Actif', Tooltip='="Point de dépôt " & ThisItem.Point')},
     ]
     aff = F.section(P, 'Aff', x, y, w, h, f'=With({{c: {CI}}}, If(c.NbAff = 0, "Desservi (Melina-Flow) · aucune affectation active sur cette révision", '
-                    '"Desservi (Melina-Flow) · " & c.NbAff & " affectations · " & c.NbBu & " BU · " & c.NbPts & " points de dépôt"))', W) + hd + [
+                    '"Desservi (Melina-Flow) · " & c.NbAff & If(c.NbAff > 1, " affectations", " affectation") & " · " & c.NbBu & " BU · " & '
+                    'c.NbPts & If(c.NbPts > 1, " points de dépôt", " point de dépôt")))', W) + hd + [
         B23.gal(f'{P}_galAff', '=SortByColumns(Filter(colEnvCircAff, CircId = gEnvCirc), "Rang", SortOrder.Ascending, "BU", SortOrder.Ascending, '
                 '"TypeNom", SortOrder.Ascending)', x + 16, y + 56, w - 32, 178, 34, atpl,
                 AccessibleLabel=f'="Affectations du circuit " & {CI}.Code', Visible=va),

@@ -498,3 +498,20 @@ Citation : « ok on fait ca. je publierai demain matin. » (plan proposé à 22 
   comme dans les Locaux (miha.SURVOL, miha.APPUI), dans `env_tdb.bouton` et `t23_b.py` ; 43 zones, seules HoverFill et
   PressedFill changent. Dans Studio : code de chaque écran copié depuis Studio, ces deux propriétés remplacées,
   écran remplacé (12 écrans). Vérificateur 0/0/0/9/0, enregistré vers 05 h 45, survol vérifié en aperçu. Pas de publication.
+- 06 h 11 : publication faite par Anand (version avec la correction du survol).
+- 06 h 20 à 08 h 15 : lot de clôture de l'Environnement (accord d'Anand à 06 h 20). Constats R13, R14, R19, R28, R35, R37,
+  R84 à R91 du rapport de tests. Code : `rounds/ENV/CODE/env_*.py` et `tools/miha.py` (App.Formulas : `EnvDonneesTest = true`,
+  entrée « environnement » du menu prête, sans point orange). Relecture indépendante (`rounds/TESTS/RELECTURE_LOT_ENV.md`) :
+  1 bloquant (App.Formulas à coller avant les écrans : fait), 5 probables corrigés (double arrêt de tabulation sur les cases de
+  la coupe, titre de la tuile BU trop long, « (NA, TOUS…) » écrit en dur, accord « 1 types », 0 affirmé quand HEL-ISE n'est pas
+  lu), et des points à surveiller en partie corrigés (accords restants, NbSites en sites distincts, date de décision neutre
+  « Décision du … », « Calcul des contrôles… » dans le voile et dès le clic du tableau de bord, types utilisés sans classe).
+  Générateur « Résultat : OK », verif_studio OK. Dans Studio : App.Formulas remplacé (texte identique au .fr généré, sha vérifié),
+  puis les 12 écrans (11 Environnement et Scr_Pole) : code copié depuis Studio, opérations par propriété appliquées dans le
+  navigateur (toutes appliquées, aucun écart), écran remplacé. Vérificateur 0/0/0/10/0 : un avertissement de performance de
+  plus, « trop de contrôles » sur Scr_EnvCoupe (les deux zones de case ajoutées pour le Narrateur). **Enregistré vers 08 h 10.**
+  Aperçu vérifié : bandeau « données de test », tuile BU (117, 2 BU hors coupe NA, TOUS), ligne B2, coupe (titre, clic, survol
+  translucide), étage vers Locaux (site gardé), menu sans point orange. **Pas de publication.**
+  Restent : décisions R11 (règle « Existe »), R39 (contraste), R30 (impression) ; points pour le propriétaire de Melina ;
+  MAU absent de la Liste des sites ; écart 117/119 entre la tuile et les puces (BU hors coupe) ; phrase « Consommations et
+  relevés de compteurs : en préparation » à confirmer par Anand.

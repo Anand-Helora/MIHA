@@ -69,7 +69,7 @@ def types():
         {f'{P}_lblTyPts': lbl('=Text(ThisItem.NbPts)', 674, 4, 56, 30, 10, '=If(ThisItem.NbPts > 0, gPal.Encre, gPal.Encre2)', **num)},
         {f'{P}_lblTyCirc': lbl('=Text(ThisItem.NbCirc)', 736, 4, 64, 30, 10, '=If(ThisItem.NbCirc > 0, gPal.Encre, gPal.Encre2)', **num)},
         {f'{P}_btnTy': bouton(0, 0, 840, 38, '=Set(gEnvType, ThisItem.Id)',
-                              '="Type " & ThisItem.Nom & ", classe " & Coalesce(ThisItem.Classe, "non renseignée") & ", " & ThisItem.NbAff & " affectations"',
+                              '="Type " & ThisItem.Nom & ", classe " & Coalesce(ThisItem.Classe, "non renseignée") & ", " & ThisItem.NbAff & If(ThisItem.NbAff > 1, " affectations", " affectation")',
                               BorderThickness='=0')},
     ]
     liste = F.section(P, 'Ty', x, y, w, h, f'="Types · " & CountRows({FILTRE}) & " sur " & CountRows(colEnvTypL)', V) + hd + [

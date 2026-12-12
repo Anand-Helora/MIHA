@@ -13,7 +13,7 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 if ICI not in sys.path:
     sys.path.insert(0, ICI)
 import env_fiches as F  # noqa: E402
-from env_tdb import B23, lbl, rect, bouton, txt, PRET, MELINA, LIRE  # noqa: E402
+from env_tdb import B23, lbl, rect, bouton, txt, PRET, MELINA, LIRE, TEST  # noqa: E402
 
 P = 'evr'
 STATUTS = [('En attente', 'En attente'), ('Acceptée', 'Acceptées'), ('Refusée', 'Refusées'), ('Annulée', 'Annulées'), ('tout', 'Toutes')]
@@ -45,7 +45,9 @@ def props():
     cols = [('Saisie', 0, 54), ('BU (fiche)', 60, 104), ('Nature', 170, 118), ('Déchet', 294, 150), ('Local', 450, 118),
             ('Motif ou décision', 574, 204), ('Statut', 786, 66)]
     hd = [{f'{P}_lblH{i}': txt(f'="{t}"', x + 16 + xx, y + 42, ww, 18, 9, '=gPal.Encre2', Visible=V)} for i, (t, xx, ww) in enumerate(cols)]
-    motif = ('Trim(Coalesce(ThisItem.Reason, "") & If(IsBlank(ThisItem.RefusalReason), "", If(IsBlank(ThisItem.Reason), "", " · ") & "Refus : " & '
+    motif = ('Trim(If(ThisItem.PropStatus.Value <> "En attente" && !IsBlank(ThisItem.DecidedOn), "Décision du " & '
+             'Text(ThisItem.DecidedOn, "dd/mm/yyyy") & If(IsBlank(ThisItem.Reason) && IsBlank(ThisItem.RefusalReason), "", " · "), "") & '
+             'Coalesce(ThisItem.Reason, "") & If(IsBlank(ThisItem.RefusalReason), "", If(IsBlank(ThisItem.Reason), "", " · ") & "Refus : " & '
              'ThisItem.RefusalReason) & If(IsBlank(ThisItem.SuggestedLocalCode), "", " · local proposé : " & ThisItem.SuggestedLocalCode))')
     att = 'ThisItem.PropStatus.Value = "En attente"'
     tpl = [
@@ -75,11 +77,12 @@ def props():
     natures = ('Concat(Filter(ForAll(Table(' + ', '.join('{K: "%s"}' % n for n in NATURES) + ') As k, {K: k.K, N: CountRows(Filter(colEnvProp As p, '
                'p.PropStatus.Value = "En attente" && p.PropKind.Value = k.K))}), N > 0), K & " : " & N, Char(10))')
     volet = F.section(P, 'Vol', x, y, w, h, '="En attente"', V) + [
-        {f'{P}_lblVolN': txt('=gEnv.NbAtt & " sur " & gEnv.NbProp & " propositions"', x + 16, y + 40, w - 32, 26, 14, '=gPal.Encre', '=FontWeight.Semibold',
+        {f'{P}_lblVolN': txt('=gEnv.NbAtt & " sur " & gEnv.NbProp & If(gEnv.NbProp > 1, " propositions", " proposition")', x + 16, y + 40, w - 32, 26, 14, '=gPal.Encre', '=FontWeight.Semibold',
                              Visible=V)},
         {f'{P}_lblVolAge': txt('=If(gEnv.NbAtt = 0, "aucune en attente", If(Text(gEnv.AttMin, "dd/mm") = Text(gEnv.AttMax, "dd/mm"), "saisies le " & Text(gEnv.AttMin, "dd/mm"), '
                                '"saisies du " & Text(gEnv.AttMin, "dd/mm") & " au " & Text(gEnv.AttMax, "dd/mm")) & '
-                               '" · la plus ancienne attend depuis " & DateDiff(gEnv.AttMin, Now(), TimeUnit.Days) & " jours")', x + 16, y + 68, w - 32, 40, 9,
+                               'With({j: DateDiff(gEnv.AttMin, Now(), TimeUnit.Days)}, If(j <= 0, " · la plus ancienne date d\'aujourd\'hui", j = 1, " · la plus ancienne attend depuis hier", '
+                               '" · la plus ancienne attend depuis " & j & " jours")))', x + 16, y + 68, w - 32, 40, 9,
                                '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', Visible=V)},
         {f'{P}_lblVolNatT': txt('="Par nature"', x + 16, y + 114, w - 32, 20, 10, '=gPal.Encre', '=FontWeight.Semibold', Visible=V)},
         {f'{P}_lblVolNat': txt(f'={natures}', x + 16, y + 136, w - 32, 100, 10, '=gPal.Encre', VerticalAlign='=VerticalAlign.Top', Visible=V)},
@@ -94,7 +97,7 @@ def props():
                     '="Ouvrir l\'accueil de Melina dans un nouvel onglet"', V)
     volet += F.lien(P, 'Tdb', x + 10, y + h - 44, w - 20, '="Retour à l\'écran précédent"', '=Back(ScreenTransition.None)',
                     '="Retour à l\'écran d\'où cet écran a été ouvert"', V)
-    pied = [{f'{P}_lblPied': txt('="Source : Melina-Propositions (données de test). Colonnes non affichées : nom et courriel du décideur, commentaire libre. '
+    pied = [{f'{P}_lblPied': txt(f'="Source : Melina-Propositions" & If({TEST}, " (données de test)", "") & ". Colonnes non affichées : nom et courriel du décideur, commentaire libre. '
                                  'MIHA n\'écrit rien dans Melina."', 72, 690, 1278, 20, 9, '=gPal.Encre2', Visible=V)}]
     fil = F.FIL0 + [('"Propositions du terrain"', None)]
     return F.ecran('Scr_EnvProps', P, tete + filt + table + volet + pied, fil, PREP)

@@ -61,18 +61,23 @@ def entete(P, fil):
     return ch
 
 
-def etats(P, ouvrir):
+def etats(P, ouvrir, calc=None):
+    """calc = (variable, texte) : l'écran prépare ses données après la lecture (Qualité) ; pendant ce calcul, le message remplace
+    le contenu au lieu d'anciens chiffres (tests du 12/12, R13 ; ENV01)."""
     out = []
     for d in E.etats():
         (nom, c), = d.items()
+        if nom == 'env_lblEtat' and calc:
+            c['Properties']['Visible'] = f'=!({PRET}) || {calc[0]}'
+            c['Properties']['Text'] = f'=If(gEnvEtat = "erreur", gEnvErreur, {PRET}, "{calc[1]}", "Lecture des listes Melina…")'
         if nom == 'env_btnReessayer':
             c['Properties']['OnSelect'] = f'=Set(gCharge, "Lecture des listes Melina…"); {LIRE}; {ouvrir}; Set(gCharge, "")'
         out.append({nom.replace('env_', f'{P}_', 1): c})
     return out
 
 
-def ecran(nom, P, ch, fil, ouvrir):
-    ch = E.bandeau(P, f'Set(gCharge, "Lecture des listes Melina…"); {LIRE}; {ouvrir}; Set(gCharge, "")') + ch + etats(P, ouvrir)
+def ecran(nom, P, ch, fil, ouvrir, calc=None):
+    ch = E.bandeau(P, f'Set(gCharge, "Lecture des listes Melina…"); {LIRE}; {ouvrir}; Set(gCharge, "")') + ch + etats(P, ouvrir, calc)
     ch = [{k.replace('evc_', f'{P}_', 1): v} for d in ch for k, v in d.items()]
     ch = B23.T20.insecables(ch)
     rail = [{k.replace('env_', f'{P}_', 1): v} for d in E.rail() for k, v in d.items()]
@@ -154,7 +159,7 @@ def fiche_bu():
     ]
     # volet
     x, y, w, h = 1084, 152, 266, 526
-    dl = [('Site', f'{BU}.Site & " · " & Coalesce(LookUp(colEnvPoleNom, Title = {BU}.Pole).Description, "pôle " & {BU}.Pole)'), ('Bloc', f'{BU}.Bloc'), ('Étage', f'{BU}.Etage'),
+    dl = [('Site', E.site_long(f'{BU}.Site') + f' & " · " & Coalesce(LookUp(colEnvPoleNom, Title = {BU}.Pole).Description, "pôle " & {BU}.Pole)'), ('Bloc', f'{BU}.Bloc'), ('Étage', f'{BU}.Etage'),
           ('Flux', f'With({{n: CountRows(Distinct({FXB}, TypeId))}}, n & If(n > 1, " types", " type") & " (" & gEnv.NbTypesTot & " au catalogue)")'),
           ('Classe B2', f'If(IsEmpty({b2}), "non", "oui (" & Concat(Distinct({b2}, TypeNom), Value, ", ") & ")")')]
     volet = [{f'{P}_rectVolet': rect(x, y, w, h, '=gPal.Surface', BorderColor='=gPal.Trait', BorderThickness='=1', Visible=V)},
@@ -247,7 +252,7 @@ def fiche_flux():
     for i, (k, v) in enumerate(dl):
         volet += [{f'{P}_lblK{i}': txt(f'="{k}"', x + 16, y + 56 + i * 42, 110, 38, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', Visible=vis)},
                   {f'{P}_lblV{i}': txt(f'={v}', x + 130, y + 56 + i * 42, w - 146, 38, 10, '=gPal.Encre', VerticalAlign='=VerticalAlign.Top', Visible=vis)}]
-    volet += [{f'{P}_lblAlerte': txt('="À vérifier dans Melina par son propriétaire : des affectations de ce flux sont rattachées à un circuit d\'un autre type. Données de test ou à corriger."',
+    volet += [{f'{P}_lblAlerte': txt('="À vérifier dans Melina par son propriétaire : des affectations de ce flux sont rattachées à un circuit d\'un autre type. " & If(' + E.TEST + ', "Données de test ou à corriger.", "Données à corriger.")',
                                      x + 16, y + 316, w - 32, 64, 10, '=gPal.Chaud', VerticalAlign='=VerticalAlign.Top',
                                      BorderColor='=gPal.Chaud', BorderThickness='=1', PaddingLeft='=10', PaddingTop='=6', Visible=f'{vis} && {autre}')},
               {f'{P}_lblIntrouvable': txt('="Type de déchet introuvable : ouvrez-le depuis une fiche de BU."', x + 16, y + 16, w - 32, 40, 10, '=gPal.Encre2',

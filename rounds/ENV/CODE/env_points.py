@@ -92,7 +92,7 @@ def points():
                              '="Fiche du flux " & ThisItem.TypeNom')},
     ]
     detail = F.section(P, 'Det', x, y, w, h, f'="Point " & {PT}.Point', vis) + [
-        {f'{P}_lblDetSous': txt(f'="Site " & {PT}.Site & " · " & {PT}.N & " affectations · " & {PT}.NbBu & If({PT}.NbBu > 1, " BU", " BU") & '
+        {f'{P}_lblDetSous': txt(f'="Site " & {PT}.Site & " · " & {PT}.N & If({PT}.N > 1, " affectations · ", " affectation · ") & {PT}.NbBu & " BU" & '
                                 f'" · " & If({PT}.NbB2 = 0, "aucune affectation B2 dans Melina", {PT}.NbB2 & If({PT}.NbB2 > 1, " affectations B2", " affectation B2"))', x + 16, y + 36, w - 32, 22, 10, '=gPal.Encre2', Visible=vis)},
     ] + hd + [
         B23.gal(f'{P}_galF', f'=SortByColumns({FX}, "TypeNom")', x + 16, y + 82, w - 32, 240, 30, tpl,

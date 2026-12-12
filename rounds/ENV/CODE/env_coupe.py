@@ -18,7 +18,7 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 if ICI not in sys.path:
     sys.path.insert(0, ICI)
 import env_tdb as E  # noqa: E402
-from env_tdb import miha, T, B23, lbl, img, rect, bouton, statut, txt, svg, ico, HX, PRET, MELINA, LIRE, NIV  # noqa: E402
+from env_tdb import miha, T, B23, lbl, img, rect, bouton, statut, txt, svg, ico, HX, PRET, MELINA, LIRE, NIV, site_long  # noqa: E402
 
 ECRAN, P = 'Scr_EnvCoupe', 'evc'
 # préparation de la coupe du site gEnvSite (OnVisible, choix d'un site)
@@ -46,7 +46,7 @@ VU = f'{PRET} && gEnvSel > 0'
 
 def tete():
     return [
-        {f'{P}_lblTitre': lbl('="Coupe de " & gEnvSite & " · vue environnement"', 72, 92, 760, 34, 18, '=gPal.Encre', '=FontWeight.Semibold',
+        {f'{P}_lblTitre': lbl('="Coupe de " & ' + site_long('gEnvSite') + ' & " · vue environnement"', 72, 92, 760, 34, 18, '=gPal.Encre', '=FontWeight.Semibold',
                               Role='=TextRole.Heading1', Wrap='=false')},
         {f'{P}_lblSous': txt('="Coupe sans échelle, blocs par ordre alphabétique (une BU = un étage). Cliquez une case : ses flux s\'ouvrent à droite."',
                              72, 124, 900, 20, 10, '=gPal.Encre2')},
@@ -100,7 +100,7 @@ def coupe():
         code = 'ThisItem.Code & "b"' if suf == 'B' else 'ThisItem.Code'
         bulle = (f'=ThisItem.{titref} & " · " & If(ThisItem.{nbf} = 0, "aucune affectation", ThisItem.{nbf} & If(ThisItem.{nbf} > 1, " affectations", " affectation")) & '
                  f'If(ThisItem.{b2f}, ", dont B2", "")')
-        return {f'{P}_lblCase{suf}': lbl(f'={code}', 3, y, f'{G}.P - 6', h,
+        return ({f'{P}_lblCase{suf}': lbl(f'={code}', 3, y, f'{G}.P - 6', h,
                                         7 if suf == 'B' else 9,
                                         f'=If(!({dans}) || ThisItem.{nbf} = 0, gPal.Encre2, ThisItem.{b2f}, RGBA(26, 18, 6, 1), gPal.Encre)',
                                         f'=If(ThisItem.{nbf} > 0, FontWeight.Semibold, FontWeight.Normal)',
@@ -110,14 +110,15 @@ def coupe():
                                              f'ThisItem.{nbf} > 0, gPal.Selection, gPal.Transparent)',
                                         BorderColor=f'=If({sel}, gPal.Chaud, ({dans}) && (ThisItem.{nbf} > 0 || gEnvFiltre = "sans"), gPal.AccentTexte, gPal.Transparent)',
                                         BorderThickness=f'=If({sel}, 2, 1)',
-                                        OnSelect=f'=Set(gEnvSel, ThisItem.{idf}); Set(gEnvBu, LookUp(colEnvCoupe, Id = ThisItem.{idf}))',
-                                        HoverFill='=gPal.CaseSurvol', PressedFill='=gPal.CaseAppui', TabIndex='=0',
-                                        FocusedBorderColor='=gPal.Focus', FocusedBorderThickness='=2',
-                                        Tooltip=bulle)}
+                                        TabIndex='=-1')},
+                {f'{P}_btnCase{suf}': bouton(3, y, f'{G}.P - 6', h, f'=Set(gEnvSel, ThisItem.{idf}); Set(gEnvBu, LookUp(colEnvCoupe, Id = ThisItem.{idf}))',
+                                            f'=ThisItem.{titref} & ", " & If(ThisItem.{nbf} = 0, "aucune affectation", ThisItem.{nbf} & If(ThisItem.{nbf} > 1, " affectations", " affectation")) & '
+                                            f'If(ThisItem.{b2f}, ", dont B2", "") & If({sel}, ", choisie", "")',
+                                            Tooltip=bulle, Visible=f'=ThisItem.{idf} > 0')})
 
     demi = f'RoundDown({G}.R / 2, 0)'
-    cases = [case('B', 'IdB', 'NbB', 'B2B', 'TitreB', 1, f'{demi} - 2'),
-             case('', 'Id', 'Nb', 'B2', 'Titre', f'If(ThisItem.IdB > 0, {demi}, 0) + 1', f'If(ThisItem.IdB > 0, {G}.R - {demi}, {G}.R) - 2')]
+    cases = [*case('B', 'IdB', 'NbB', 'B2B', 'TitreB', 1, f'{demi} - 2'),
+             *case('', 'Id', 'Nb', 'B2', 'Titre', f'If(ThisItem.IdB > 0, {demi}, 0) + 1', f'If(ThisItem.IdB > 0, {G}.R - {demi}, {G}.R) - 2')]
     niv = (f'=With({{t: ThisItem}}, ForAll(Sequence({G}.H0 - {G}.L0 + 1), With({{c: CodeEtage({G}.H0 - Value + 1)}}, '
            'With({m: LookUp(colEnvCoupe, Bloc = t.Bloc && Etage = c), b: LookUp(colEnvCoupe, Bloc = t.Bloc && Etage = c & "b")}, '
            '{Code: c, Id: Coalesce(m.Id, 0), Titre: m.Title, Nb: Coalesce(m.Nb, 0), B2: Coalesce(m.B2, false), '
