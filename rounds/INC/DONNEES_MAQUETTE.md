@@ -80,3 +80,6 @@ EXTIN03 Poudre disparu, EXTIN04 Poudre Fury Nok expiré, EXTIN05 « À vérifier
   technique », S-1/058 « couloir ». Le Nok sans motif visible est CHJ/A/-2/24/EXTIN06 (Mousse, local S-2/024 « Circulation B »).
 - **Liste des sites, CHJ** : nom complet « CHU HELORA - Hôpital de La Louvière - Site Jolimont » ; Responsable Prévention, Responsable
   Sécurité, Référent Signalisation, Responsables de site (2) et Responsable Maintenance renseignés (noms lus, non recopiés ici).
+- Villes (Liste des sites, colonne ville, lue le 12/12/2026 vers 12 h 45) : CHJ La Louvière, CHN Nivelles, CHT Tubize, CHL Lobbes,
+  CHW Boussu, CON Mons, KEN Mons. Sites du Pôle hospitalier avec des étages dans Helora - Business Units : 8 (CHJ, KEN, CHN, CHL, CHW,
+  CON, CHT, HDN ; même relevé que les totaux de nuit, DONNEES_MAQUETTE en tête et rounds/ENV/DONNEES.md).

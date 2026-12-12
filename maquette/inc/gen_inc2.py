@@ -93,11 +93,11 @@ def panneau(x, y, w, h, corps, label):
             f'border: 1px solid {BORD}; box-sizing: border-box; padding: 16px">{corps}</aside>')
 
 FIL_CHJ = ('CHJ', 'P2_Coupe.dc.html')
-BANDE_EXT = ('Extincteurs : fiches créées le 10/06/2026, date de la visite non encodée', f'294 fiches sur 296 jamais modifiées depuis · {LU_EXT}')
+BANDE_EXT = ('Extincteurs : fiches créées le 10/06/2026, date de la visite non encodée', f'293 fiches sur 296 jamais modifiées depuis · {LU_EXT}')
 
 # ------------------------------------------------------------------ 1. choix du site
 SANS = gris('aucun dossier connu')
-SITES = [('CHJ', 'La Louvière', 4426, True, 'dossier sans plan', True),
+SITES = [('CHJ', 'La Louvière', 4426, True, f'dossier sans plan <span style="color: {SEC}">(constaté hors MIHA)</span>', True),
          ('CHN', 'Nivelles', 1436, False, 'dossier Évacuation connu, non lu par MIHA', False),
          ('CHW', 'Boussu', 719, False, 'dossier Évacuation connu, non lu par MIHA', False),
          ('CHL', 'Lobbes', 1009, False, SANS, False), ('CHT', 'Tubize', 517, False, SANS, False),
@@ -127,8 +127,8 @@ direction = panneau(1074, 140, 276, 586, f'<h2 style="margin: 0 0 10px; font-siz
     + ''.join(f'<div style="padding: 8px 0; border-top: 1px solid {BORD}; font-size: 13px; line-height: 18px">{t}</div>' for t in [
         f'<b style="font-weight: 600">Extincteurs</b> : fiches à CHJ seulement, créées le 10/06/2026 ; date de la visite non encodée.',
         f'CHJ, {TOT} fiches : <b style="font-weight: 600">{DIS} disparus</b>, <b style="font-weight: 600">{NOK} Nok</b> dont {NE} expirés, {OK} Ok.',
-        f'<b style="font-weight: 600">Plans d\'évacuation</b> : dossiers connus à CHN, CHW, Péronnes et Régie. CHJ : dossier sans plan.',
-        f'Hydrants, produits dangereux, RX : <b style="font-weight: 600">aucune donnée réelle</b>. Centrales incendie : aucune source.'])
+        f'<b style="font-weight: 600">Plans d\'évacuation</b> : dossiers connus à CHN et CHW (et au Pôle 5 : Péronnes, Régie). CHJ : dossier sans plan.',
+        f'Hydrants : <b style="font-weight: 600">aucune donnée réelle</b>. Produits dangereux, RX : aucun « Oui » hors fiches de test. Centrales : aucune source.'])
     + f'<p style="position: absolute; left: 16px; right: 16px; bottom: 14px; margin: 0; font-size: 12px; line-height: 16px; color: {SEC}">'
       f'Ok et Nok sont des statuts encodés dans les fiches, pas des verdicts de conformité.</p>', 'Pour la direction')
 p_main = page('Sécurité incendie, choix du site', chrome(fil(('Pôle hospitalier (PO1)', None))) + '\n' + bande(*BANDE_EXT)
@@ -212,15 +212,15 @@ tri = (f'<h2 style="margin: 0 0 2px; font-size: 15px; font-weight: 600">Étages 
        f'<div style="display: flex; flex-direction: column; gap: 8px">{btn("Carte d\'identité du site", "#")}'
        f'<span style="display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; box-sizing: border-box; border: 1px solid {TIRET}; color: {GRIS}; font-size: 13px">{ico(P_IMP, GRIS)}Tournée : choisir un étage</span></div></div>')
 p_coupe = page('Coupe de CHJ, extincteurs', chrome(fil(('PO1', 'P2_Main.dc.html'), ('CHJ', None))) + '\n' + bande(*BANDE_EXT)
-               + h1('Coupe de CHJ · extincteurs', f'{ATR} à traiter sur {TOT} fiches · cliquez une case : l\'étage s\'affiche à droite')
-               + onglets('ext', f'{TOT} fiches', hrefs={'loc': 'P2_Locaux.dc.html', 'plan': 'P2_PlansCHJ.dc.html'})
+               + h1('Coupe de CHJ · extincteurs', f'{ATR} à traiter sur {TOT} fiches · cliquez une case pour ouvrir l\'étage')
+               + onglets('ext', '', hrefs={'loc': 'P2_Locaux.dc.html', 'plan': 'P2_PlansCHJ.dc.html'})
                + filtres + grille() + leg + panneau(1074, 178, 276, 540, tri, 'Étages triés'))
 
 # ------------------------------------------------------------------ 3. coupe, source non lue
 nonlu = (f'<div role="alert" style="position: absolute; left: 72px; top: 222px; width: 990px; height: 200px; box-sizing: border-box; padding: 20px 24px; background: {ALERTE_F}; border: 1px solid {ORA}; '
          f'display: flex; gap: 16px">{ico(P_ALERT, ORA, 28, 2)}<div>'
          f'<div style="font-size: 17px; font-weight: 600; color: #FFFFFF">Extincteurs non lus : la coupe n\'affiche rien</div>'
-         f'<div style="margin-top: 8px; font-size: 13px; line-height: 19px; color: {ORA_T}">La lecture de la liste des extincteurs a échoué (dernière tentative à 13 h 10).<br>'
+         f'<div style="margin-top: 8px; font-size: 13px; line-height: 19px; color: {ORA_T}">La lecture de la liste des extincteurs a échoué.<br>'
          f'Les cases ne sont pas dessinées : une case vide ferait croire à un étage sans fiche.</div>'
          f'<div style="margin-top: 16px">{btn("Réessayer", "#", True)}</div></div></div>')
 pan_nl = panneau(1074, 178, 276, 540,
@@ -229,7 +229,7 @@ pan_nl = panneau(1074, 178, 276, 540,
                  f'<div style="position: absolute; left: 16px; right: 16px; bottom: 16px"><span style="display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; '
                  f'box-sizing: border-box; border: 1px solid {TIRET}; color: {GRIS}; font-size: 13px">{ico(P_IMP, GRIS)}Impression désactivée</span></div>', 'Étages triés')
 p_nonlu = page('Coupe de CHJ, extincteurs non lus', chrome(fil(('PO1', 'P2_Main.dc.html'), ('CHJ', None))) + '\n'
-               + bande('Extincteurs : non lus', 'dernière tentative à 13 h 10 · rien n\'est affiché', alerte=True)
+               + bande('Extincteurs : non lus', 'rien n\'est affiché', alerte=True)
                + h1('Coupe de CHJ · extincteurs', 'liste non lue')
                + onglets('ext', '', hrefs={'loc': 'P2_Locaux.dc.html', 'plan': 'P2_PlansCHJ.dc.html'}) + nonlu + pan_nl)
 
@@ -242,12 +242,14 @@ assert len(S3) == 19 and sum(r['statut'] == 'Disparu' for r in S3) == 2 and sum(
 def motif(r):
     if r['statut'] == 'Disparu': return ('dis', 'Disparu')
     if r['statut'] == 'Ok': return ('ok', 'Ok')
-    if r['expire'] == 'Oui': return ('exp', 'Nok · expiré')
+    if r['expire'] == 'Oui':
+        ex = [x for x, c in [('percuté', r['etat'] == 'Percuté'), ('coup', r['etat'] == 'Coup')] if c]
+        return ('exp', 'Nok · expiré' + (', ' + ', '.join(ex) if ex else ''))
     inc = r['benor'] == 'Inconnu' and r['cartouche'] == 'Inconnu'
     m = [x for x, c in [('Benor et cartouche inconnus', inc), ('Benor illisible', r['benor'] == 'Illisible'), ('Benor inconnu', r['benor'] == 'Inconnu' and not inc),
                          ('cartouche illisible', r['cartouche'] == 'Illisible'), ('cartouche inconnue', r['cartouche'] == 'Inconnu' and not inc),
                          ('percuté', r['etat'] == 'Percuté'), ('coup', r['etat'] == 'Coup')] if c]
-    return ('nok', 'Nok · ' + (', '.join(m) if m else 'motif non renseigné'))
+    return ('nok', 'Nok · ' + (', '.join(m) if m else 'aucun motif visible'))
 def rangee(i, r, sel):
     k, lab = motif(r)
     y = 248 + i * 32
@@ -267,8 +269,9 @@ f3 = (f'<div role="toolbar" aria-label="Filtres" style="position: absolute; left
       + chip('Tous · 19', True) + chip('Disparus · 2') + chip('Nok · 13') + chip('Ok · 4') + '</div>')
 sel = next(r for r in S3 if r['code'] == 'EXTIN03')
 def cadre(x, titre):
-    return (f'<div style="position: absolute; left: {x}px; top: 96px; width: 205px; height: 104px; box-sizing: border-box; border: 1px dashed {TIRET}; background: {HACH}; '
-            f'display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: {GRIS}; font-size: 12px">{ico(P_EXT, GRIS, 20)}<span>{titre}</span></div>')
+    return (f'<div style="position: absolute; left: {x}px; top: 96px; width: 205px; height: 104px; box-sizing: border-box; border: 1px solid {BORD}; background: {FOND}; '
+            f'display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: {GRIS}; font-size: 12px">{ico(P_EXT, GRIS, 20)}<span>{titre}</span>'
+            f'<span style="font-size: 11px">lue à l\'ouverture de la fiche</span></div>')
 fiche = panneau(904, 182, 446, 536,
     f'<h2 style="margin: 0; font-size: 17px; font-weight: 600">{sel["code"]}</h2>'
     f'<p style="margin: 2px 0 8px; font-size: 12px; color: {SEC}">{sel["titre"]} · fiche créée le 10/06/2026, jamais modifiée</p>'
@@ -284,7 +287,7 @@ fiche = panneau(904, 182, 446, 536,
       f'{btn(ico(P_IMP, "#06292D") + "Tournée : étage ou bloc A", "P2_Tournee.dc.html", True)}{btn(ico(P_LIEN, TXT) + "Consulter dans SharePoint (hors MIHA)", "#")}</div>', 'Fiche de l\'extincteur')
 p_etage = page('Étage CHJ/A/S-3, extincteurs', chrome(fil(('PO1', 'P2_Main.dc.html'), FIL_CHJ, ('A/S-3', None))) + '\n' + bande(*BANDE_EXT)
                + h1('Étage CHJ/A/S-3', '33 locaux existants · 19 fiches d\'extincteurs, dont 15 à traiter')
-               + onglets('ext', '19 fiches', hrefs={'loc': 'P2_Locaux.dc.html', 'plan': 'P2_PlansCHJ.dc.html'}) + f3 + ent + liste + fiche)
+               + onglets('ext', '', hrefs={'plan': 'P2_PlansCHJ.dc.html'}) + f3 + ent + liste + fiche)
 
 # ------------------------------------------------------------------ 5. étage A/N00, locaux
 LOCX = [('003', 'asc', '90', ''), ('004', 'sas ascenseur', '120', '2 Nok'), ('005', 'logette', '', ''), ('006', 'ascenceur', '', ''),
@@ -318,12 +321,12 @@ fiche4 = panneau(904, 182, 446, 536,
     + f'<h3 style="margin: 16px 0 6px; font-size: 13px; font-weight: 600">Extincteurs du local · 2 fiches</h3>'
     + cle('EXTIN01', badge('nok', 'Nok · Benor et cartouche inconnus'), 80) + cle('EXTIN02', badge('nok', 'Nok · Benor illisible'), 80)
     + f'<h3 style="margin: 16px 0 6px; font-size: 13px; font-weight: 600">Plan d\'évacuation</h3>'
-    + f'<div style="font-size: 12px; color: {GRIS}">dossier de CHJ sans plan (constaté le 12/12/2026)</div>'
+    + f'<div style="font-size: 12px; color: {GRIS}">dossier de CHJ sans plan (constaté le 12/12/2026 hors MIHA)</div>'
     + f'<div style="position: absolute; left: 16px; bottom: 16px">{btn("Fiche complète (module Locaux)", "#")}</div>', 'Fiche du local')
 p_locaux = page('Étage CHJ/A/N00, locaux', chrome(fil(('PO1', 'P2_Main.dc.html'), FIL_CHJ, ('A/N00', None))) + '\n'
-                + bande('Locaux : lus dans HEL-ISE le 12/12/2026 à 12 h 20', 'degrés RF tels que saisis, sens à confirmer')
-                + h1('Étage CHJ/A/N00', '68 locaux existants, dont 3 fiches de test · 4 fiches d\'extincteurs')
-                + onglets('loc', '4 fiches', hrefs={'ext': 'P2_Etage.dc.html', 'plan': 'P2_PlansCHJ.dc.html'}) + f4 + entl + listel + fiche4)
+                + bande('Locaux : lus dans HEL-ISE le 12/12/2026', 'degrés RF tels que saisis, sens à confirmer')
+                + h1('Étage CHJ/A/N00', '68 locaux existants, dont 3 fiches de test (1 sans ligne d\'étage) · 4 fiches d\'extincteurs')
+                + onglets('loc', '', hrefs={'plan': 'P2_PlansCHJ.dc.html'}) + f4 + entl + listel + fiche4)
 
 # ------------------------------------------------------------------ 6. feuille de tournée A4 (fond blanc)
 NOIR, GR2, LIGNE = '#111111', '#4A4A4A', '#BDBDBD'
@@ -359,7 +362,7 @@ a{{color:#00544F}}a:hover{{color:#111111}}
 </style>
 </helmet>
 <div style="width: 794px; height: 1123px; box-sizing: border-box; padding: 40px 44px; background: #FFFFFF; color: {NOIR}; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 12px; position: relative">
-<div style="display: flex; justify-content: space-between; font-size: 11px; color: {GR2}"><span>MIHA · Sécurité incendie · lecture seule</span><span>Page 1 sur 1</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 11px; color: {GR2}"><span>MIHA · Sécurité incendie · lecture seule</span><span>Page 1</span></div>
 <h1 style="margin: 14px 0 2px; font-size: 22px; font-weight: 600">Tournée extincteurs · CHJ, bloc A</h1>
 <p style="margin: 0; font-size: 13px">{len(AT)} fiches à traiter sur 68 ({n_dis} disparus, {len(AT) - n_dis} Nok) · 12 étages · les 33 Ok ne sont pas imprimés</p>
 <p style="margin: 8px 0 0; font-size: 11px; line-height: 16px; color: {GR2}">Fiches créées le 10/06/2026, date de la visite non encodée · lu le 12/12/2026 à 13 h 10 · imprimé le 12/12/2026.<br>
@@ -369,7 +372,7 @@ Ordre : étage, du haut vers le bas, puis local, puis extincteur. Statuts encod�
 <tbody>{"".join(lt(r) for r in AT[:PAGE1])}</tbody>
 </table>
 <p style="position: absolute; left: 44px; right: 44px; bottom: 36px; margin: 0; padding-top: 8px; border-top: 1px solid {LIGNE}; font-size: 11px; color: {GR2}">
-Étages du bloc A sans fiche : aucun. Constats à reporter dans SharePoint, hors MIHA. Lignes par page à mesurer dans Studio.</p>
+Étages du bloc A sans fiche : aucun.</p>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":794,"height":1123}}}}'>
@@ -384,7 +387,7 @@ renderVals() {{ return {{}}; }}
 # ------------------------------------------------------------------ 7. plans, CHJ (V1) et CHN (V2)
 v1chj = (f'<section aria-label="Dossier Évacuation de CHJ" style="position: absolute; left: 72px; top: 182px; width: 990px; height: 220px; box-sizing: border-box; padding: 24px; border: 1px dashed {TIRET}; background: {HACH}">'
          f'<h2 style="margin: 0; font-size: 17px; font-weight: 600">Aucun plan d\'évacuation dans le dossier du site</h2>'
-         f'<p style="margin: 10px 0 0; font-size: 13px; line-height: 20px; color: {TXT}">Le dossier « 09 - Evacuation » de CHJ contient 39 fichiers, tous des journaux AutoCAD '
+         f'<p style="margin: 10px 0 0; font-size: 13px; line-height: 20px; color: {TXT}">Le dossier « 09 - Evacuation » de CHJ ne contient que des journaux AutoCAD '
          f'(plot.log, debug.log, acad.err), rangés par bloc et par étage. Constaté le 12/12/2026, hors MIHA.</p>'
          f'<p style="margin: 10px 0 0; font-size: 13px; color: {SEC}">MIHA ne lit pas ce dossier : il l\'ouvre dans SharePoint.</p>'
          f'<div style="margin-top: 20px">{btn(ico(P_LIEN, TXT) + "Ouvrir le dossier Évacuation (SharePoint, nouvel onglet)", "#")}</div></section>')
@@ -396,8 +399,8 @@ autres = panneau(1074, 182, 276, 536,
     + cle('Autres', gris('aucun dossier connu'), 80), 'Dossiers connus')
 p_pchj = page('Plans d\'évacuation de CHJ', chrome(fil(('PO1', 'P2_Main.dc.html'), FIL_CHJ, ('Plans d\'évacuation', None))) + '\n'
               + bande('Plans : MIHA ne lit pas ce dossier', 'état constaté le 12/12/2026, hors MIHA')
-              + h1('Plans d\'évacuation · CHJ', 'première version : ouvrir le dossier du site')
-              + onglets('plan', f'{TOT} fiches', hrefs={'ext': 'P2_Coupe.dc.html', 'loc': 'P2_Locaux.dc.html'}) + v1chj + autres)
+              + h1('Plans d\'évacuation · CHJ', 'dossier du site')
+              + onglets('plan', '', hrefs={'ext': 'P2_Coupe.dc.html', 'loc': 'P2_Locaux.dc.html'}) + v1chj + autres)
 
 from collections import Counter
 CNT = Counter(f['bloc'] for f in CHN); ORD = ['A', 'B', 'S', 'D', 'C', 'E']
@@ -418,15 +421,15 @@ gal = (f'<section aria-label="Plans du bloc A" style="position: absolute; left: 
 pan5 = panneau(1074, 182, 276, 536,
     f'<h2 style="margin: 0 0 8px; font-size: 15px; font-weight: 600">Dossier du site</h2>'
     + cle('Emplacement', '… › 00 - Documentation › Pôle 1 › CHN › 09 - Evacuation', 90)
-    + cle('Fichiers', '68 PDF, lus le 12/12/2026 à 12 h 40', 90) + cle('Date des plans', gris('inconnue'), 90)
+    + cle('Fichiers', '68 PDF, lus le 12/12/2026', 90) + cle('Date des plans', gris('inconnue'), 90)
     + f'<div style="margin-top: 14px">{btn(ico(P_LIEN, TXT) + "Ouvrir le dossier", "#")}</div>', 'Dossier du site')
 p_pchn = page('Plans d\'évacuation de CHN', chrome(fil(('PO1', 'P2_Main.dc.html'), ('CHN', None), ('Plans d\'évacuation', None))) + '\n'
-              + bande('Plans : 68 PDF lus le 12/12/2026 à 12 h 40', 'fichiers déposés le 11/12/2024 · date des plans inconnue')
-              + h1('Plans d\'évacuation · CHN', 'deuxième version : la liste des PDF, lue par un flux')
+              + bande('Plans : 68 PDF lus le 12/12/2026', 'fichiers déposés le 11/12/2024 · date des plans inconnue')
+              + h1('Plans d\'évacuation · CHN', 'liste des PDF par bloc')
               + onglets('plan', '', hrefs={}) + dossiers + gal + pan5)
 
 # ------------------------------------------------------------------ 8. modifications de listes proposées (planche de canevas, pas un écran)
-PROP = [('P1', 'Helora - Extincteurs', 'Installation, péremption, dernier contrôle en colonnes Date ; ajouter « Date de la visite »', 'Échéances et fraîcheur calculables ; aujourd\'hui 295 dates vides sur 296'),
+PROP = [('P1', 'Helora - Extincteurs', 'Installation, péremption, dernier contrôle en colonnes Date ; ajouter « Date de la visite »', 'Échéances et fraîcheur calculables ; 295 fiches sur 296 sans aucune date'),
         ('P2', 'Helora - Extincteurs', 'Pas de valeur par défaut pour État physique, Benor, Cartouche ; colonne « Code local »', '22 disparus portent « Valide » par défaut ; jointure au local sans calcul'),
         ('P3', 'HEL-Hydrants', 'Étage (BU), code local, type (dévidoir, borne, hydrant), dates en Date, statut en choix', 'Couche hydrants possible ; aujourd\'hui 2 fiches d\'essai, colonnes en texte'),
         ('P4', 'PRISME', 'Types « Plan d\'évacuation » et « Rapport de prévention », avec étage et date du plan', 'Plans par étage et datés, sans lire la bibliothèque Interne'),
@@ -451,7 +454,7 @@ body{{margin:0}}
 </helmet>
 <div style="width: 1366px; height: 440px; box-sizing: border-box; padding: 40px 48px; background: {FOND}; color: {TXT}; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 13px">
 <h1 style="margin: 0; font-size: 24px; font-weight: 600">Modifications de listes proposées à Anand</h1>
-<p style="margin: 6px 0 20px; color: {SEC}">Aucune n'est faite. Elles rendraient le module utile au-delà de l'état d'aujourd'hui. Chacune demande son accord (G.6, K.8).</p>
+<p style="margin: 6px 0 20px; color: {SEC}">Aucune n'est faite. Elles rendraient le module utile au-delà des données lues le 12/12/2026. Chacune demande son accord (G.6, K.8).</p>
 <table style="width: 100%; border-collapse: collapse; background: {PAN}; border: 1px solid {BORD}">
 <thead><tr>{"".join(f'<th style="text-align: left; padding: 8px 10px; color: {SEC}; font-weight: 600; font-size: 12px">{t}</th>' for t in ["", "Liste", "Changement proposé", "Ce que cela permet"])}</tr></thead>
 <tbody>{lignes}</tbody>
@@ -506,16 +509,18 @@ c['notes'].update({
         "- Coupe : chiffre = fiches à traiter (disparus + Nok) ; total au panneau et au nom accessible ; blocs dans l'ordre Sort(Bloc) de l'Env, noms en pied.\n"
         "- Panneau par défaut : deux listes triées par nombre (disparus, Nok expirés), sans pondération ; chaque ligne est un chemin clavier vers l'étage.\n"
         "- Source non lue (ou lue en partie, garde 2 000) : la grille est remplacée par le bandeau, Imprimer désactivé.\n"
-        "- Focus : anneau blanc 3 px, distinct de la sélection turquoise."},
+        "- Focus : anneau blanc 3 px, distinct de la sélection turquoise.\n- Planche « non lue » : scénario d'exemple (la lecture du 12/12 à 13 h 10 a réussi)."},
     'p2_spec2': {'x': XN - 1446 + 794 + 80, 'y': Y2, 'w': 460, 'size': 's', 'fill': 'teal', 'page': 'p2', 'text':
         "Spécification, rangée 2 :\n- Étage : un seul écran, galerie et panneau partagés par les onglets (environ 60 contrôles, à compter dans Studio).\n"
         "- Ordre de la liste : disparus, Nok expirés, Nok autre motif, Ok ; puis local, puis extincteur.\n"
         "- Jointure extincteur → local par l'étage (BU) et le numéro du local, jamais par le code (« -3 » au lieu de « S-3 »).\n"
         "- Photos lues à l'ouverture de la fiche (non relevées pour la maquette).\n"
         "- Locaux : 68 lignes, défilement ; fiches de test dans un groupe replié en fin de liste ; colonnes produits dangereux et RX toujours présentes (M.2).\n"
-        "- Tournée : écran A4 fond blanc, portée étage ou bloc, un Print() par page ; lignes par page à mesurer (Scr_HistA4 : 9)."},
+        "- Tournée : écran A4 fond blanc, portée étage ou bloc, un Print() par page ; lignes par page et nombre de pages à mesurer dans Studio (Scr_HistA4 : 9).\n"
+        "- Les deux planches d'étage montrent deux étages (A/S-3 pour les extincteurs, A/N00 pour les locaux) : dans l'appli, changer d'onglet garde l'étage."},
     'p2_spec3': {'x': XN, 'y': Y3, 'w': 460, 'size': 's', 'fill': 'teal', 'page': 'p2', 'text':
-        "Spécification, rangée 3 :\n- Plans V1 : bouton qui ouvre le dossier du site (Launch) ; MIHA ne lit rien, aucun nombre affiché.\n"
+        "Spécification, rangée 3 :\n- Plans · CHJ = première version (V1) : bouton qui ouvre le dossier du site (Launch) ; MIHA ne lit rien, aucun nombre affiché.\n"
+        "- Plans · CHN = deuxième version (V2) : la liste des PDF par bloc.\n"
         "- Plans V2 : seulement si Anand accepte un flux de lecture (verbe « lu ») ou un index de nuit (verbe « compté », écriture SharePoint).\n"
         "- Modifications de listes : planche pour Anand, jamais un écran de l'appli."},
     'p2_questions': {'x': XN, 'y': Y2 + 800, 'w': 460, 'size': 's', 'fill': 'orange', 'page': 'p2', 'text':
