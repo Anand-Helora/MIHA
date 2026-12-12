@@ -61,3 +61,18 @@ fiche CHJ/A/00/004/EXTIN01), P3_Tournee (1366 × 768, page 1, bloc A), P3_PlansC
 1. Tablette sur le terrain : une seconde appli, ou jamais (I.6) ?
 2. Qui reporte la feuille de tournée dans SharePoint, et dans quel délai ?
 3. « Aller à » : accepter le code d'un extincteur, dans toute l'appli ?
+
+## Contrôle distinct (CONTROLE_P3.md) : accepté avec corrections, appliquées le 12/12/2026 vers 15 h 20
+- Chiffres, portage de BlocsDe, GeoCoupe, CoupeSvg et SilhouetteSvg, heures par source : vérifiés exacts.
+- **Décision 1 amendée** : l'étage choisi est un cadre Encre de 2 px dans la case. Le contour Chaud de l'appli serait invisible sur une
+  case orange (1,00:1) et sous 3:1 contre la façade ; l'orange reste aux seuls statuts. À signaler pour la coupe Env (même cas avec B2).
+- Fiche d'essai nommée sur la coupe : « Disparus · 22, dont 1 d'essai », « 172 à traiter …, dont 1 aux valeurs d'essai », case A/N08
+  marquée « * » et légendée avec son code.
+- Accueil : titre « État inconnu · 7 sites » ; ligne Plans retirée du panneau (redite) ; non lu sans couleur Alerte (trop proche de Chaud).
+- Échelle C.3 : 13 px au lieu de 12 (11 px pour la bande) ; icônes en 16, 20 et 32 ; « disparu » à 13 px dans les cases (31 × 33, décalées de 1 px).
+- En-tête : indice de recherche de l'appli (« A +1, CHN reva, CHJ/A/N00/013 ») ; séparateurs RGBA(255, 255, 255, 0,35) ; « Vert sombre » en clair.
+- Contour des cases en clair : Picto #044550 (AccentTexte à 2,98:1 contre la façade claire).
+- CHN marqué V2 (liste lue par un flux), PDF triés par numéro de vue ; tournée aux couleurs de Scr_HistA4 ; sous-catégorie dans le panneau
+  du local ; « 2 fiches de test connues » ; photos « présence non relevée » ; date complète des totaux de nuit ; `i_nok` recopiée dans IconesInc.
+- Restent pour Anand : bords `Bouton` du thème clair (#8DA3A6) à 2,44:1 et 2,65:1, sous 3:1 (valeur de PalClair) ; nombre de pages de la
+  tournée et budget en points, à mesurer dans Studio.

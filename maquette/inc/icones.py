@@ -55,7 +55,7 @@ ICONES = {
     # statuts encodés (une couleur, celle du contexte)
     'disparu': ('Disparu', 'Statut encodé : appareil absent', cercle_tirets(12, 12, 8.4, n=4, plein=.6) + 'M8.6 15.4l6.8-6.8', '', 'nouvelle'),
     'expire': ('Nok expiré', 'Statut encodé, date dépassée', 'M7 3h10M7 21h10M8.2 3v2.6c0 2.2 3.8 4.3 3.8 6.4s-3.8 4.2-3.8 6.4V21M15.8 3v2.6c0 2.2-3.8 4.3-3.8 6.4s3.8 4.2 3.8 6.4V21M10 18.6h4', '', 'nouvelle'),
-    'nok': ('Nok', 'Statut encodé, autre motif', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9 9l6 6M15 9l-6 6', '', 'IcoTab « annuler »'),
+    'nok': ('Nok', 'Statut encodé, autre motif', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9 9l6 6M15 9l-6 6', '', 'IcoTab « annuler », recopiée pour l\'épaisseur'),
     'ok': ('Ok', 'Statut encodé', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.3 12.3l2.6 2.6 4.9-5.3', '', 'nouvelle (cercle de « annuler », coche de « valider »)'),
     'sans_fiche': ('Sans fiche', 'Étage ou surface sans donnée', carre_tirets(4, 4, 16), 'M7 13l6-6M7 19l12-12M13 19l6-6', 'nouvelle'),
     # agents
@@ -113,10 +113,10 @@ def fichier_svg(nom, trait='#E4EEEE', accent=ACCENT):
             f'<path d="{d}" stroke="{trait}"/>' + (f'<path d="{a}" stroke="{accent}"/>' if a else '') + '</svg>\n')
 
 def nouvelles():
-    return [k for k, v in ICONES.items() if v[4].startswith('nouvelle') or ' accent' in v[4]]
+    return [k for k, v in ICONES.items() if v[4].startswith('nouvelle') or ' accent' in v[4] or 'recopiée' in v[4]]
 
 # nom dans la maquette : clé dans l'appli, pour les 13 icônes reprises sans changement
-REPRISES = {'extincteur': 'incendie', 'local': 'locaux', 'nok': 'annuler', 'carte_site': 'r_identite', 'cadenas': 'cadenas', 'fichier': 'fichier', 'lien': 'lien', 'imprimer': 'x_imprimer', 'info': 'info', 'alerte': 'alerte', 'actualiser': 'actualiser', 'recherche': 'recherche', 'suivant': 'suivant'}
+REPRISES = {'extincteur': 'incendie', 'local': 'locaux', 'carte_site': 'r_identite', 'cadenas': 'cadenas', 'fichier': 'fichier', 'lien': 'lien', 'imprimer': 'x_imprimer', 'info': 'info', 'alerte': 'alerte', 'actualiser': 'actualiser', 'recherche': 'recherche', 'suivant': 'suivant'}
 
 def pfx():
     """Formules nommées à coller dans App.Formulas (locale FR), au format de Icones2C ; seulement les nouvelles ou complétées.

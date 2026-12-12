@@ -10,10 +10,10 @@ from icones import svg as _svg, ICONES, GROUPES, nouvelles, REPRISES
 
 S = dict(Fond='#0E1B1D', Surface='#15272A', Trait='#26393C', Selection='#12393B', Actif='#173A3C', Encre='#E4EEEE', Encre2='#A3B8BA',
          AccentTexte='#5FD0CA', Picto='#8FD6D1', Chaud='#E39A4B', ChaudFond='#E39A4B', SurChaud='#0E1B1D', Alerte='#E0A84A', Bouton='#5E7C7F',
-         Inactif='#1B2E31', Focus='#5FD0CA', Discret='#4A6166', Barre='#2C8A85', Ligne='#1E3134', SurAccent='#0E1B1D', Accent='#2BB5AF', sombre=True)
+         Inactif='#1B2E31', Focus='#5FD0CA', Discret='#4A6166', Barre='#2C8A85', Ligne='#1E3134', SurAccent='#0E1B1D', Accent='#2BB5AF', Contour='#5FD0CA', sombre=True)
 C = dict(Fond='#F3F6F6', Surface='#FFFFFF', Trait='#D6E0E1', Selection='#E6F4F3', Actif='#E6F4F3', Encre='#0F2A2F', Encre2='#4A6166',
          AccentTexte='#007A75', Picto='#044550', Chaud='#B8610F', ChaudFond='#A4520B', SurChaud='#FFFFFF', Alerte='#9A5B00', Bouton='#8DA3A6',
-         Inactif='#EEF2F2', Focus='#044550', Discret='#8DA3A6', Barre='#009E99', Ligne='#E3EAEB', SurAccent='#FFFFFF', Accent='#009E99', sombre=False)
+         Inactif='#EEF2F2', Focus='#044550', Discret='#8DA3A6', Barre='#009E99', Ligne='#E3EAEB', SurAccent='#FFFFFF', Accent='#009E99', Contour='#044550', sombre=False)
 K = S
 
 # ------------------------------------------------------------------ données
@@ -111,9 +111,10 @@ def nb(n): return f'{n:,}'.replace(',', ' ')
 
 def chrome(fil_html):
     e = re.sub(r'(<nav aria-label="Fil d\'Ariane"[^>]*>)(.*?)(</nav>)', lambda m: m.group(1) + '\n  ' + fil_html + '\n ' + m.group(3), base.entete, flags=re.S)
+    e = e.replace('Aller à : site, étage, local, extincteur', 'Aller à : A +1, CHN reva, CHJ/A/N00/013').replace('#2E5A60', 'rgba(255, 255, 255, 0.35)')
     r = base.rail
     if not K['sombre']:
-        for a, b in (('#073A43', '#044550'), ('#B9CCCD', '#D6E0E1'), ('#DCE6E7', '#FFFFFF'), ('Thème clair', 'Thème sombre')):
+        for a, b in (('#073A43', '#044550'), ('#B9CCCD', '#D6E0E1'), ('#DCE6E7', '#FFFFFF'), ('Thème clair', 'Vert sombre')):
             e = e.replace(a, b)
         for a, b in (('#15272A', '#FFFFFF'), ('#26393C', '#D6E0E1'), ('#A3B8BA', '#4A6166'), ('#12393B', '#E6F4F3'), ('#5FD0CA', '#007A75'), ('#E39A4B', '#B8610F')):
             r = r.replace(a, b)
@@ -152,8 +153,8 @@ renderVals() {{ return {{}}; }}
 
 def bande(fait, tech, icone='date', alerte=False):
     return (f'<div role="{"alert" if alerte else "note"}" style="position: absolute; left: 56px; top: 56px; width: 1310px; height: 30px; box-sizing: border-box; padding: 0 16px; '
-            f'display: flex; align-items: center; gap: 8px; background: {K["Surface"]}; border-bottom: 1px solid {K["Bouton"] if alerte else K["Trait"]}; color: {K["Encre2"]}; font-size: 12px; white-space: nowrap; overflow: hidden">'
-            + (ico('alerte', K['Alerte'], 16) if alerte else ico(icone, K['Encre2'], 16)) +
+            f'display: flex; align-items: center; gap: 8px; background: {K["Surface"]}; border-bottom: 1px solid {K["Bouton"] if alerte else K["Trait"]}; color: {K["Encre2"]}; font-size: 11px; white-space: nowrap; overflow: hidden">'
+            + (ico('alerte', K['Encre'], 16) if alerte else ico(icone, K['Encre2'], 16)) +
             f'<span style="flex: 1; overflow: hidden; text-overflow: ellipsis"><b style="color: {K["Encre"]}; font-weight: 600">{fait}</b> · {tech}</span>'
             f'<a href="#" style="display: inline-flex; align-items: center; gap: 5px; color: {K["Encre2"]}; text-decoration: underline">{ico("sources", K["Encre2"], 16)}Sources et définitions</a>'
             f'<span style="display: inline-flex; align-items: center; gap: 5px; color: {K["Encre"]}; margin-left: 10px">{ico("cadenas", K["Encre"], 16)}Lecture seule : MIHA consulte, n\'écrit rien</span></div>')
@@ -187,19 +188,19 @@ def btn(txt, href='#', prim=False, icone=None, inactif=False, w=None):
 
 def chip(txt, actif=False, icone=None, coul=None, inactif=False):
     if inactif:
-        return f'<span aria-disabled="true" style="height: 28px; padding: 0 11px; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; background: {K["Inactif"]}; color: {K["Encre2"]}">{txt}</span>'
+        return f'<span aria-disabled="true" style="height: 28px; padding: 0 11px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; background: {K["Inactif"]}; color: {K["Encre2"]}">{txt}</span>'
     ic = ico(icone, coul or K['Encre2'], 16, coul or K['Encre2']) if icone else ''
-    return (f'<button type="button" aria-pressed="{"true" if actif else "false"}" style="height: 28px; padding: 0 11px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; '
+    return (f'<button type="button" aria-pressed="{"true" if actif else "false"}" style="height: 28px; padding: 0 11px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; '
             f'border: 1px solid {K["AccentTexte"] if actif else K["Bouton"]}; background: {K["Actif"] if actif else "transparent"}; color: {K["Encre"]}">{ic}{txt}</button>')
 
 def badge(kind, txt):
     if kind == 'dis':
         return (f'<span style="display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; box-sizing: border-box; background: {K["ChaudFond"]}; color: {K["SurChaud"]}; '
-                f'font-weight: 600; font-size: 12px; white-space: nowrap">{ico("disparu", K["SurChaud"], 14, None, 2)}{txt}</span>')
+                f'font-weight: 600; font-size: 13px; white-space: nowrap">{ico("disparu", K["SurChaud"], 16, None, 2)}{txt}</span>')
     nom = {'exp': 'expire', 'nok': 'nok', 'ok': 'ok'}[kind]
     coul = K['Chaud'] if kind in ('exp', 'nok') else K['AccentTexte']
     return (f'<span style="display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; box-sizing: border-box; border: 1px solid {K["Bouton"]}; color: {K["Encre"]}; '
-            f'font-size: 12px; white-space: nowrap">{ico(nom, coul, 14, None, 2)}{txt}</span>')
+            f'font-size: 13px; white-space: nowrap">{ico(nom, coul, 16, None, 2)}{txt}</span>')
 
 def cle(k, v, icone=None, w=150):
     ic = ico(icone, K['Encre2'], 16, K['Encre2']) if icone else '<span style="width: 16px; flex-shrink: 0"></span>'
@@ -213,7 +214,7 @@ def panneau(x, y, w, h, corps, label, pad=16):
 def titre(txt, icone=None, sous=None, t=18):
     return (f'<h2 style="margin: 0 0 {4 if sous else 10}px; display: flex; align-items: center; gap: 8px; font-size: {t}px; line-height: 24px; font-weight: 600">'
             + (ico(icone, K['Encre'], 20) if icone else '') + f'{txt}</h2>'
-            + (f'<p style="margin: 0 0 10px; font-size: 12px; line-height: 16px; color: {K["Encre2"]}">{sous}</p>' if sous else ''))
+            + (f'<p style="margin: 0 0 10px; font-size: 13px; line-height: 16px; color: {K["Encre2"]}">{sous}</p>' if sous else ''))
 
 def ligne_sel(corps, sel=False, h=34, href='#', label=''):
     st = f'background: {K["Actif"]}; box-shadow: inset 3px 0 0 {K["AccentTexte"]}' if sel else ''
@@ -237,44 +238,44 @@ def pastel(c): return f'<span style="width: 10px; height: 10px; background: {c};
 def tuile_chj(nonlu=False):
     entete = (f'<div style="display: flex; align-items: center; gap: 10px">{pastille("site", 32)}<b style="font-size: 18px; font-weight: 600">CHJ</b>'
               f'<span style="font-size: 13px; color: {K["Encre2"]}">La Louvière · 23 blocs, de S-3 à N08</span><span style="flex: 1"></span>{lien("coupe", "Ouvrir la coupe", "P3_Coupe.dc.html")}</div>')
-    sil = f'<div style="margin: 8px 0 0 23px; height: 240px">{silhouette(BLOCS, K["sombre"])}</div>'
+    sil = f'<div style="margin: 8px 0 0 3px; height: 240px">{silhouette(BLOCS, K["sombre"])}</div>'
     if nonlu:
-        ext = (f'<div role="alert" style="display: flex; gap: 12px; padding: 12px 14px; border: 1px solid {K["Bouton"]}; background: {K["Fond"]}">{ico("liste_non_lue", K["Alerte"], 32, K["Alerte"])}'
+        ext = (f'<div role="alert" style="display: flex; gap: 12px; padding: 12px 14px; border: 1px solid {K["Bouton"]}; background: {K["Fond"]}">{ico("liste_non_lue", K["Encre2"], 32, K["Encre2"])}'
                f'<div style="flex: 1"><div style="font-size: 15px; font-weight: 600">Extincteurs non lus</div>'
                f'<div style="margin-top: 4px; font-size: 13px; color: {K["Encre2"]}">La lecture de la liste a échoué. Rien n\'est compté : un site sans chiffre ne veut pas dire « aucune fiche ».</div>'
                f'<div style="margin-top: 10px">{btn("Réessayer", "#", True, "actualiser")}</div></div></div>')
     else:
         ext = (f'<div style="display: flex; align-items: center; gap: 8px; font-size: 13px">{ico("extincteur", K["Encre2"], 16, K["Encre2"])}<span style="color: {K["Encre2"]}">Extincteurs</span>'
                f'<b style="margin-left: auto; font-size: 15px; font-weight: 600">{TOT} fiches</b></div>'
-               f'<div style="margin: 10px 0 8px">{barre(564)}</div>'
+               f'<div style="margin: 10px 0 8px">{barre(524)}</div>'
                f'<div style="display: flex; gap: 18px; font-size: 13px; align-items: center">'
                f'<span style="display: inline-flex; align-items: center; gap: 6px">{pastel(K["ChaudFond"])}<b style="font-weight: 600">{DIS} disparus</b></span>'
                f'<span style="display: inline-flex; align-items: center; gap: 6px">{pastel(K["Encre2"])}{NOK} Nok, dont {NE} expirés</span>'
                f'<span style="display: inline-flex; align-items: center; gap: 6px">{pastel(K["Barre"])}{OK} Ok</span></div>'
-               f'<div style="margin-top: 6px; font-size: 12px; color: {K["Encre2"]}">Dont 1 disparu aux valeurs d\'essai ({ESSAI}). Statuts encodés, pas des verdicts de conformité.</div>')
+               f'<div style="margin-top: 6px; font-size: 13px; color: {K["Encre2"]}">Dont 1 disparu aux valeurs d\'essai ({ESSAI}). Statuts encodés, pas des verdicts de conformité.</div>')
     lignes = (f'<div style="margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; font-size: 13px; line-height: 18px">'
-              f'<div style="display: flex; gap: 8px">{ico("local", K["Encre2"], 16, K["Encre2"])}<span>4 426 locaux existants<span style="color: {K["Encre2"]}">, dont 2 fiches de test · {COMPTE}</span></span></div>'
-              f'<div style="display: flex; gap: 8px">{ico("rf", K["Encre2"], 16, K["Encre2"])}<span>67 locaux RF<span style="color: {K["Encre2"]}">, dont 2 fiches de test · sur 2 étages</span></span></div>'
+              f'<div style="display: flex; gap: 8px">{ico("local", K["Encre2"], 16, K["Encre2"])}<span>4 426 locaux existants<span style="color: {K["Encre2"]}">, dont 2 fiches de test connues · {COMPTE}</span></span></div>'
+              f'<div style="display: flex; gap: 8px">{ico("rf", K["Encre2"], 16, K["Encre2"])}<span>67 locaux RF<span style="color: {K["Encre2"]}">, dont 2 fiches de test connues · sur 2 étages</span></span></div>'
               f'<div style="display: flex; gap: 8px">{ico("dossier_vide", K["Encre2"], 16, K["Encre2"])}<span>Plans : dossier Évacuation sans plan<span style="color: {K["Encre2"]}"> (constaté hors MIHA)</span></span></div>'
               f'<div style="display: flex; gap: 8px">{ico("carte_site", K["Encre2"], 16, K["Encre2"])}<a href="#" style="text-decoration: none">Carte d\'identité du site</a></div></div>')
     return (f'<section aria-label="Site CHJ, La Louvière : {TOT} fiches d\'extincteurs, {DIS} disparus, {NOK} Nok, {OK} Ok" '
-            f'style="position: absolute; left: 72px; top: 140px; width: 640px; height: 578px; box-sizing: border-box; padding: 16px 20px; background: {K["Surface"]}; '
+            f'style="position: absolute; left: 72px; top: 140px; width: 600px; height: 578px; box-sizing: border-box; padding: 16px 20px; background: {K["Surface"]}; '
             f'border: 1px solid {K["Trait"]}; color: {K["Encre"]}">{entete}<a href="P3_Coupe.dc.html" aria-label="Ouvrir la coupe de CHJ" style="display: block">{sil}</a>'
             f'<div style="margin-top: 10px">{ext}</div>{lignes}</section>')
 
 def liste_sites(nonlu=False):
-    t = 'Extincteurs non lus · 8 sites' if nonlu else 'Sans fiche d\'extincteur · 7 sites'
-    s = 'État des extincteurs inconnu partout.' if nonlu else 'État des extincteurs inconnu : aucune fiche n\'est encodée.'
+    t = 'Non lus · 7 autres sites' if nonlu else 'État inconnu · 7 sites'
+    s = 'Extincteurs non lus : comme à CHJ, rien n\'est compté.' if nonlu else 'Aucune fiche d\'extincteur n\'y est encodée : leur état est inconnu.'
     corps = titre(t, None, s, 15)
     for code, ville, loc, plan in SITES:
         locs = f'{nb(loc)} locaux existants' if loc else 'aucun local existant compté'
         corps += (f'<a href="#" style="display: block; padding: 8px 0; border-top: 1px solid {K["Trait"]}; color: {K["Encre"]}; text-decoration: none">'
                   f'<div style="display: flex; align-items: baseline; gap: 8px"><b style="font-size: 13px; font-weight: 600">{code}</b>'
-                  + (f'<span style="font-size: 12px; color: {K["Encre2"]}">{ville}</span>' if ville else '') +
-                  f'<span style="margin-left: auto; font-size: 12px; color: {K["Encre2"]}">{"non lus" if nonlu else "aucune fiche"}</span></div>'
-                  f'<div style="margin-top: 2px; font-size: 12px; color: {K["Encre2"]}">{locs} · {plan or "aucun dossier Évacuation connu"}</div></a>')
-    corps += f'<p style="margin: 6px 0 0; font-size: 12px; color: {K["Encre2"]}">Locaux {COMPTE}.</p>'
-    return panneau(724, 140, 338, 578, corps, t)
+                  + (f'<span style="font-size: 13px; color: {K["Encre2"]}">{ville}</span>' if ville else '') +
+                  f'<span style="margin-left: auto; font-size: 13px; color: {K["Encre2"]}">{"non lus" if nonlu else "aucune fiche"}</span></div>'
+                  f'<div style="margin-top: 2px; font-size: 13px; color: {K["Encre2"]}">{locs} · {plan or "aucun dossier Évacuation connu"}</div></a>')
+    corps += f'<p style="margin: 6px 0 0; font-size: 13px; color: {K["Encre2"]}">Locaux {COMPTE}.</p>'
+    return panneau(684, 140, 378, 578, corps, t)
 
 def hors():
     def l(ic, t, v): return (f'<div style="display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid {K["Trait"]}">{pastille(ic, 32, vide=True)}'
@@ -283,8 +284,7 @@ def hors():
                    + l('hydrant', 'Hydrants', 'aucune donnée réelle : 2 fiches d\'essai')
                    + l('centrale', 'Centrales incendie', 'aucune source')
                    + l('produits', 'Produits dangereux', 'aucun « Oui » hors fiches de test')
-                   + l('rx', 'RX', 'aucun « Oui » hors fiches de test')
-                   + l('plan', 'Plans d\'évacuation', 'dossiers connus : CHN, CHW, Pôle 5 (Péronnes, Régie) ; non lus par MIHA'), 'Autres couches')
+                   + l('rx', 'RX', 'aucun « Oui » hors fiches de test'), 'Autres couches')
 
 def p_main(nonlu=False):
     b = (bande('Extincteurs non lus', 'la lecture de la liste a échoué · locaux ' + COMPTE, alerte=True) if nonlu else bande(*BANDE_COUPE))
@@ -308,8 +308,8 @@ def cases():
         for e in b['Niveaux']:
             r = IDX[(b['Bloc'], e)]; rg = rang(e)
             demi = rg != int(rg)
-            x = CL + X0 + i * P_ + 3; y = CT + T + (H0 - int(rg // 1)) * R + 3
-            w_, h_ = P_ - 6, (R // 2 - 2 if demi else R - 6)
+            x = CL + X0 + i * P_ + 3; y = CT + T + (H0 - int(rg // 1)) * R + 1
+            w_, h_ = P_ - 6, (R // 2 - 2 if demi else R - 2)
             lab = f'CHJ/{b["Bloc"]}/{e}'
             ex = r['extincteurs']; sel = (b['Bloc'], e) == SEL
             if not ex:
@@ -321,15 +321,16 @@ def cases():
             def q(k, sg, pl): return f'aucun {sg}' if k == 0 else (f'1 {sg}' if k == 1 else f'{k} {pl}')
             info = (f'{lab} ({humain(e)}) : {q(at, "à traiter", "à traiter")} sur {q(ex["total"], "fiche", "fiches")} ({q(ex["disparu"], "disparu", "disparus")}, {q(nok, "Nok", "Nok")})'
                     + (', dont 1 disparu aux valeurs d\'essai' if (b['Bloc'], e) == ('A', 'N08') else '') + ('. Étage choisi' if sel else ''))
+            essai = (b['Bloc'], e) == ('A', 'N08')
             if ex['disparu']:
                 st = f'background: {K["ChaudFond"]}; color: {K["SurChaud"]}; border: 1px solid {K["Fond"]}'
-                txt = f'<span style="display: inline-flex; align-items: center; gap: 2px">{ico("disparu", K["SurChaud"], 11, None, 2.6)}{at}</span>'
+                txt = f'<span style="display: inline-flex; align-items: center; gap: 1px">{ico("disparu", K["SurChaud"], 13, None, 2.2)}{at}{"*" if essai else ""}</span>'
             elif at:
-                st = f'background: {K["Selection"]}; color: {K["Encre"]}; border: 1px solid {K["AccentTexte"]}'; txt = str(at)
+                st = f'background: {K["Selection"]}; color: {K["Encre"]}; border: 1px solid {K["Contour"]}'; txt = str(at)
             else:
-                st = f'background: {K["Selection"]}; color: {K["Encre2"]}; border: 1px solid {K["AccentTexte"]}; font-weight: 400'; txt = 'Ok'
+                st = f'background: {K["Selection"]}; color: {K["Encre2"]}; border: 1px solid {K["Contour"]}; font-weight: 400'; txt = 'Ok'
             if sel:
-                st += f'; box-shadow: 0 0 0 2px {K["Chaud"]}'
+                st += f'; border: 2px solid {K["Encre"]}'
             h += (f'<a href="#" aria-label="{info}" title="{info}" style="position: absolute; left: {x}px; top: {y}px; width: {w_}px; height: {h_}px; box-sizing: border-box; {st}; '
                   f'text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600">{txt}</a>')
     return h
@@ -351,42 +352,43 @@ def coupe(sel_txt=True):
     return h + cases()
 
 def ech(st, txt):
-    return f'<span style="min-width: 28px; height: 22px; padding: 0 4px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; {st}">{txt}</span>'
+    return f'<span style="min-width: 28px; height: 22px; padding: 0 4px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; {st}">{txt}</span>'
 def legende():
     e = lambda s, t: f'<span style="display: inline-flex; align-items: center; gap: 6px">{s}{t}</span>'
-    return (f'<div style="position: absolute; left: 72px; top: 676px; width: 990px; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; color: {K["Encre2"]}">'
-            + e(ech(f'background: {K["ChaudFond"]}; color: {K["SurChaud"]}', f'<span style="display: inline-flex; align-items: center; gap: 2px">{ico("disparu", K["SurChaud"], 11, None, 2.6)}9</span>'), 'au moins un disparu')
-            + e(ech(f'background: {K["Selection"]}; color: {K["Encre"]}; border: 1px solid {K["AccentTexte"]}', '6'), 'fiches à traiter (Nok)')
-            + e(ech(f'background: {K["Selection"]}; color: {K["Encre2"]}; border: 1px solid {K["AccentTexte"]}; font-weight: 400', 'Ok'), 'toutes Ok')
+    return (f'<div style="position: absolute; left: 72px; top: 672px; width: 990px; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: {K["Encre2"]}">'
+            + e(ech(f'background: {K["ChaudFond"]}; color: {K["SurChaud"]}', f'<span style="display: inline-flex; align-items: center; gap: 1px">{ico("disparu", K["SurChaud"], 13, None, 2.2)}9</span>'), 'au moins un disparu')
+            + e(ech(f'background: {K["Selection"]}; color: {K["Encre"]}; border: 1px solid {K["Contour"]}', '6'), 'à traiter (Nok)')
+            + e(ech(f'background: {K["Selection"]}; color: {K["Encre2"]}; border: 1px solid {K["Contour"]}; font-weight: 400', 'Ok'), 'toutes Ok')
             + e(ech(f'background: {"#4D6C6E" if K["sombre"] else "#B7C7C9"}', ''), 'façade nue : aucune fiche (pas « aucun extincteur »)')
-            + e(ech(f'background: {K["Selection"]}; box-shadow: 0 0 0 2px {K["Chaud"]}; color: {K["Encre"]}', ''), 'étage choisi')
-            + f'<span style="width: 100%">Chiffre = disparus et Nok. Coupe schématique : blocs par ordre alphabétique, un rang par niveau, sans échelle. {TOT} fiches sur {TOT} placées sur la coupe.</span></div>')
+            + e(ech(f'background: {K["Selection"]}; border: 2px solid {K["Encre"]}', ''), 'étage choisi')
+            + f'<span style="width: 100%">* A/N08 : le disparu est la fiche aux valeurs d\'essai {ESSAI}, comptée. Chiffre = disparus et Nok. Coupe schématique : blocs par ordre alphabétique, '
+              f'sans échelle. {TOT} fiches sur {TOT} placées.</span></div>')
 
 def filtres():
-    return (f'<div role="toolbar" aria-label="Filtres" style="position: absolute; left: 72px; top: 140px; display: flex; gap: 6px; align-items: center; font-size: 12px; color: {K["Encre2"]}">'
-            + ico('filtre', K['Encre2'], 16, K['Encre2']) + chip('Tout', True) + chip(f'Disparus · {DIS}', icone='disparu', coul=K['Chaud'])
+    return (f'<div role="toolbar" aria-label="Filtres" style="position: absolute; left: 72px; top: 140px; display: flex; gap: 6px; align-items: center; font-size: 13px; color: {K["Encre2"]}">'
+            + ico('filtre', K['Encre2'], 16, K['Encre2']) + chip('Tout', True) + chip(f'Disparus · {DIS}, dont 1 d\'essai', icone='disparu', coul=K['Chaud'])
             + chip(f'Nok expirés · {NE}', icone='expire', coul=K['Chaud']) + chip(f'Nok, autre motif · {NA}', icone='nok', coul=K['Chaud']) + '</div>')
 
 def ligne_tri(et, k, v, total, sel=False):
-    return ligne_sel(f'<b style="width: 64px; font-weight: 600">{et}</b>{badge(k, str(v))}<span style="color: {K["Encre2"]}; font-size: 12px">sur {total} fiches</span>',
+    return ligne_sel(f'<b style="width: 56px; font-weight: 600">{et}</b>{badge(k, str(v))}<span style="color: {K["Encre2"]}; font-size: 13px; white-space: nowrap">sur {total} fiches</span>',
                      sel, 26, '#', f'{et}, {v} sur {total} fiches')
 
 def pan_coupe():
     r = IDX[SEL]; e = r['extincteurs']
-    choisi = (f'<div style="font-size: 12px; color: {K["Encre2"]}; margin-bottom: 4px">Étage choisi</div>'
+    choisi = (f'<div style="font-size: 13px; color: {K["Encre2"]}; margin-bottom: 4px">Étage choisi</div>'
               f'<div style="display: flex; align-items: baseline; gap: 8px"><b style="font-size: 18px; font-weight: 600">A/S-3</b><span style="font-size: 13px; color: {K["Encre2"]}">{humain("S-3")}</span></div>'
               f'<div style="margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px">{badge("dis", f"{e["disparu"]} disparus")}{badge("exp", f"{e["nok_expire"]} Nok expirés")}{badge("ok", f"{e["ok"]} Ok")}</div>'
-              f'<div style="margin-top: 4px; font-size: 12px; line-height: 16px; color: {K["Encre2"]}">sur {e["total"]} fiches · 7 locaux sur 33 avec un extincteur</div>'
+              f'<div style="margin-top: 4px; font-size: 13px; line-height: 16px; color: {K["Encre2"]}">sur {e["total"]} fiches · 7 locaux sur 33 avec un extincteur</div>'
               f'<div style="margin-top: 10px">{btn("Ouvrir l\'étage", "P3_Etage.dc.html", True, "etage", w=242)}</div>'
-              f'<div style="margin-top: 8px; display: flex; align-items: center; gap: 6px; font-size: 12px; color: {K["Encre2"]}">{ico("tournee", K["Encre2"], 16, K["Encre2"])}Tournée à imprimer</div>'
+              f'<div style="margin-top: 8px; display: flex; align-items: center; gap: 6px; font-size: 13px; color: {K["Encre2"]}">{ico("tournee", K["Encre2"], 16, K["Encre2"])}Tournée à imprimer</div>'
               f'<div style="margin-top: 4px; display: flex; gap: 6px">{btn("cet étage · 15", "P3_Tournee.dc.html", w=118)}{btn("bloc A · 35", "P3_Tournee.dc.html", w=118)}</div>')
     tri = (f'<div style="margin-top: 10px; padding-top: 8px; border-top: 1px solid {K["Trait"]}">' + titre('Étages triés', 'tri', None, 15)
-           + f'<div style="font-size: 12px; color: {K["Encre2"]}; margin: 0 0 2px">Disparus · {len(DIS_L)} étages</div>'
+           + f'<div style="font-size: 13px; color: {K["Encre2"]}; margin: 0 0 2px">Disparus · {len(DIS_L)} étages</div>'
            + ''.join(ligne_tri(f'{x["bloc"]}/{x["etage"]}', 'dis', x['extincteurs']['disparu'], x['extincteurs']['total'], (x['bloc'], x['etage']) == SEL) for x in DIS_L[:3])
-           + f'<a href="#" style="display: block; padding: 4px 12px; border-top: 1px solid {K["Trait"]}; font-size: 12px; line-height: 16px">et 7 étages avec 1 disparu, dont A/N08 : valeurs d\'essai</a>'
-           + f'<div style="font-size: 12px; color: {K["Encre2"]}; margin: 8px 0 2px">Nok expirés · {len(NE_L)} étages</div>'
+           + f'<a href="#" style="display: block; padding: 4px 12px; border-top: 1px solid {K["Trait"]}; font-size: 13px; line-height: 16px">et 7 étages avec 1 disparu, dont A/N08 : valeurs d\'essai</a>'
+           + f'<div style="font-size: 13px; color: {K["Encre2"]}; margin: 8px 0 2px">Nok expirés · {len(NE_L)} étages</div>'
            + ''.join(ligne_tri(f'{x["bloc"]}/{x["etage"]}', 'exp', x['extincteurs']['nok_expire'], x['extincteurs']['total'], (x['bloc'], x['etage']) == SEL) for x in NE_L[:3])
-           + f'<a href="#" style="display: block; padding: 4px 12px; border-top: 1px solid {K["Trait"]}; font-size: 12px">et 41 autres étages</a></div>')
+           + f'<a href="#" style="display: block; padding: 4px 12px; border-top: 1px solid {K["Trait"]}; font-size: 13px">et 41 autres étages</a></div>')
     return panneau(1074, 140, 276, 578, choisi + tri, 'Étage choisi et étages triés')
 
 def p_coupe(theme):
@@ -394,7 +396,7 @@ def p_coupe(theme):
     K = theme
     out = page('Coupe de CHJ, extincteurs' + ('' if theme['sombre'] else ', thème clair'),
                chrome(fil(FIL_PO1, ('CHJ', None))) + '\n' + bande(*BANDE_COUPE)
-               + h1('Coupe de CHJ · extincteurs', f'{ATR} à traiter sur {TOT} fiches', 'coupe', lien('plan', 'Plans d\'évacuation', 'P3_PlansCHJ.dc.html') + '<span style="width: 16px"></span>' + lien('carte_site', 'Carte d\'identité'))
+               + h1('Coupe de CHJ · extincteurs', f'{ATR} à traiter sur {TOT} fiches, dont 1 aux valeurs d\'essai', 'coupe', lien('plan', 'Plans d\'évacuation', 'P3_PlansCHJ.dc.html') + '<span style="width: 16px"></span>' + lien('carte_site', 'Carte d\'identité'))
                + filtres() + coupe() + legende() + pan_coupe())
     K = S
     return out
@@ -434,9 +436,9 @@ def resume_html(rs):
     return '<span style="display: inline-flex; align-items: center; gap: 10px">' + ''.join(p) + '</span>'
 ORD_S3 = sorted(S3, key=lambda k: (-resume(S3[k])[0], -resume(S3[k])[1], k[0]))
 assert [k[0] for k in ORD_S3] == [8, 19, 20, 1, 18, 27, 15]
-COLS = [(52, 'local', 'Local'), (132, None, 'Nom, tel qu\'encodé'), (196, 'extincteur', 'Extincteurs'), (100, 'rf', 'Degré RF'), (140, 'produits', 'Produits dangereux'), (96, 'rx', 'RX')]
+COLS = [(52, 'local', 'Local'), (124, None, 'Nom, tel qu\'encodé'), (196, 'extincteur', 'Extincteurs'), (100, 'rf', 'Degré RF'), (152, 'produits', 'Produits dangereux'), (96, 'rx', 'RX')]
 def entete_cols():
-    return (f'<div style="position: absolute; left: 72px; top: 182px; width: 820px; height: 22px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; gap: 12px; font-size: 12px; color: {K["Encre2"]}">'
+    return (f'<div style="position: absolute; left: 72px; top: 182px; width: 820px; height: 22px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; gap: 12px; font-size: 13px; color: {K["Encre2"]}">'
             + ''.join(f'<span style="width: {w}px; display: inline-flex; align-items: center; gap: 6px">' + (ico(i, K['Encre2'], 16, K['Encre2']) if i else '') + f'{t}</span>' for w, i, t in COLS) + '</div>')
 def rangee_local(num, nom, ext_html, rf, pd, rx, sel=False):
     cells = [f'<b style="font-weight: 600">{num}</b>', nom, ext_html, rf, pd, rx]
@@ -448,13 +450,13 @@ def fiche_ext_ligne(r, sel=False):
     k, lab = motif(r)
     essai = r['titre'] == ESSAI
     return ligne_sel(f'<b style="width: 64px; font-weight: 600">{r["code"]}</b><span style="flex: 1; min-width: 0">{badge(k, lab)}</span>'
-                     f'<span style="width: 92px; font-size: 12px; color: {K["Encre2"]}; overflow: hidden; white-space: nowrap; text-overflow: ellipsis">{r["type"]}</span>{ico("suivant", K["Encre2"], 16)}',
+                     f'<span style="width: 104px; font-size: 13px; color: {K["Encre2"]}; overflow: hidden; white-space: nowrap; text-overflow: ellipsis">{r["type"]}' + (f' · {r["souscat"]}' if r['souscat'] != 'Standard' else '') + f'</span>{ico("suivant", K["Encre2"], 16)}',
                      sel, 38, '#', f'{r["titre"]}, {lab}' + (', valeurs d\'essai' if essai else ''))
 
 def p_etage():
     rows = ''.join(rangee_local(f'{k[0]:03d}', k[1], resume_html(S3[k]), gris('non renseigné'), gris('non renseigné'), gris('non renseigné'), k[0] == 8) for k in ORD_S3)
     liste = (f'<div role="list" aria-label="Locaux de l\'étage avec un extincteur" style="position: absolute; left: 72px; top: 206px; width: 820px; border-bottom: 1px solid {K["Trait"]}">{rows}</div>'
-             f'<p style="position: absolute; left: 84px; top: {206 + 7 * 36 + 12}px; width: 800px; margin: 0; font-size: 12px; line-height: 18px; color: {K["Encre2"]}">'
+             f'<p style="position: absolute; left: 84px; top: {206 + 7 * 36 + 12}px; width: 800px; margin: 0; font-size: 13px; line-height: 18px; color: {K["Encre2"]}">'
              f'Les 19 fiches de l\'étage sont rattachées à un local existant. Degré RF, produits dangereux, RX : aucun des 33 locaux de l\'étage n\'est renseigné '
              f'(locaux {COMPTE}).</p>')
     f = (f'<div role="toolbar" aria-label="Filtres" style="position: absolute; left: 72px; top: 140px; display: flex; gap: 6px; align-items: center">'
@@ -462,12 +464,12 @@ def p_etage():
          + chip('Avec un disparu · 1', icone='disparu', coul=K['Chaud']) + chip('Avec un degré RF : aucun', inactif=True) + '</div>')
     rs = sorted(S3[(8, 'couloir', 'Oui')], key=lambda r: ({'Disparu': 0, 'Nok': 1, 'Ok': 2}[r['statut']], r['code']))
     pan = (f'<div style="display: flex; align-items: center; gap: 12px">{pastille("local", 40)}<div><h2 style="margin: 0; font-size: 18px; font-weight: 600">008 · couloir</h2>'
-           f'<p style="margin: 2px 0 0; font-size: 12px; color: {K["Encre2"]}">CHJ/A/S-3/008 · local existant</p></div></div>'
+           f'<p style="margin: 2px 0 0; font-size: 13px; color: {K["Encre2"]}">CHJ/A/S-3/008 · local existant</p></div></div>'
            f'<div style="margin-top: 12px">' + cle('Degré RF', gris('non renseigné'), 'rf') + cle('Produits dangereux', gris('non renseigné'), 'produits') + cle('RX', gris('non renseigné'), 'rx') + '</div>'
            + f'<h3 style="margin: 14px 0 6px; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600">{ico("extincteur", K["Encre"], 20)}Extincteurs du local · 6 fiches</h3>'
            + ''.join(fiche_ext_ligne(r) for r in rs)
-           + f'<div style="margin-top: 10px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: {K["Encre2"]}">{ico("dossier_vide", K["Encre2"], 16, K["Encre2"])}Plan d\'évacuation : dossier de CHJ sans plan (constaté hors MIHA)</div>'
-           + f'<div style="position: absolute; left: 16px; right: 16px; bottom: 16px"><div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: {K["Encre2"]}">{ico("tournee", K["Encre2"], 16, K["Encre2"])}Tournée à imprimer</div>'
+           + f'<div style="margin-top: 10px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: {K["Encre2"]}">{ico("dossier_vide", K["Encre2"], 16, K["Encre2"])}Plan d\'évacuation : dossier de CHJ sans plan (constaté hors MIHA)</div>'
+           + f'<div style="position: absolute; left: 16px; right: 16px; bottom: 16px"><div style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: {K["Encre2"]}">{ico("tournee", K["Encre2"], 16, K["Encre2"])}Tournée à imprimer</div>'
              f'<div style="margin-top: 4px; display: flex; gap: 6px">{btn("cet étage · 15", "P3_Tournee.dc.html", w=150)}{btn("bloc A · 35", "P3_Tournee.dc.html", w=150)}</div></div>')
     return page('Étage CHJ/A/S-3', chrome(fil(FIL_PO1, FIL_CHJ, ('A/S-3', None))) + '\n'
                 + bande('Étage : extincteurs et noms des locaux ' + LU_BLOC, f'fiches créées le 10/06/2026 · locaux {COMPTE}', 'liste')
@@ -484,9 +486,9 @@ def p_etage_fiche():
     liste = (f'<div role="list" aria-label="Locaux de l\'étage" style="position: absolute; left: 72px; top: 206px; width: 820px; height: 434px; overflow: hidden; border-bottom: 1px solid {K["Trait"]}">{rows}'
              f'<span style="position: absolute; right: 2px; top: 4px; width: 4px; height: 70px; background: {K["Bouton"]}"></span></div>'
              f'<a href="#" style="position: absolute; left: 72px; top: 646px; width: 820px; height: 32px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; gap: 8px; '
-             f'border-bottom: 1px solid {K["Trait"]}; color: {K["Encre2"]}; text-decoration: none; font-size: 12px">{ico("suivant", K["Encre2"], 16)}'
-             f'Fiches de test · 3 : A/N00/001, 002 et 001.1 (comptées, valeurs non montrées)</a>'
-             f'<p style="position: absolute; left: 84px; top: 688px; margin: 0; font-size: 12px; color: {K["Encre2"]}">Produits dangereux et RX : aucun « Oui » hors fiches de test. '
+             f'border-bottom: 1px solid {K["Trait"]}; color: {K["Encre2"]}; text-decoration: none; font-size: 13px">{ico("suivant", K["Encre2"], 16)}'
+             f'Fiches de test · 3 : A/N00/001, 002 et 001.1 (incluses dans les 68 lues, valeurs non montrées)</a>'
+             f'<p style="position: absolute; left: 84px; top: 688px; margin: 0; font-size: 13px; color: {K["Encre2"]}">Produits dangereux et RX : aucun « Oui » hors fiches de test. '
              f'Les 4 fiches de l\'étage sont rattachées à un local existant.</p>')
     f = (f'<div role="toolbar" aria-label="Filtres" style="position: absolute; left: 72px; top: 140px; display: flex; gap: 6px; align-items: center">'
          + ico('filtre', K['Encre2'], 16, K['Encre2']) + chip('Tous les locaux · 68', True) + chip('Avec un extincteur · 3', icone='extincteur', coul=K['Encre2'])
@@ -496,21 +498,21 @@ def p_etage_fiche():
            f'<span style="display: inline-block; transform: scaleX(-1)">{ico("suivant", K["AccentTexte"], 16)}</span>004 · sas ascenseur · 2 extincteurs</a>'
            f'<div style="margin-top: 12px; display: flex; align-items: center; gap: 12px">{pastille("extincteur", 40)}<div style="min-width: 0">'
            f'<div style="display: flex; align-items: center; gap: 10px"><h2 style="margin: 0; font-size: 18px; font-weight: 600">{r["code"]}</h2>{badge(k, lab)}</div>'
-           f'<p style="margin: 3px 0 0; font-size: 12px; color: {K["Encre2"]}">{r["titre"]} · créée le 10/06/2026, modifiée le {r["modifie"]}</p></div></div>'
+           f'<p style="margin: 3px 0 0; font-size: 13px; color: {K["Encre2"]}">{r["titre"]} · créée le 10/06/2026, modifiée le {r["modifie"]}</p></div></div>'
            f'<div style="margin-top: 12px">'
            + cle('Type', f'{r["type"]} · {r["souscat"]}', AGENT[r['type']]) + cle('Statut encodé', 'Nok', 'nok') + cle('Expiré', 'Non', 'expire')
            + cle('État physique', r['etat'], None) + cle('Benor', r['benor'], 'benor') + cle('Cartouche', r['cartouche'], 'cartouche')
            + cle('Installation, péremption, dernier contrôle', gris('non renseignés'), 'date') + cle('Commentaire', gris('non renseigné'), 'sources') + '</div>'
-           + f'<div style="margin-top: 10px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: {K["Encre2"]}">{ico("photo", K["Encre2"], 16, K["Encre2"])}Photo et photo Benor : lues à l\'ouverture de la fiche</div>'
+           + f'<div style="margin-top: 10px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: {K["Encre2"]}">{ico("photo", K["Encre2"], 16, K["Encre2"])}Photo et photo Benor : présence non relevée ; lues à l\'ouverture de la fiche</div>'
            + f'<div style="position: absolute; left: 16px; right: 16px; bottom: 16px">{btn("Consulter dans SharePoint (hors MIHA)", "#", False, "lien")}</div>')
     return page('Étage CHJ/A/N00, fiche d\'un extincteur', chrome(fil(FIL_PO1, FIL_CHJ, ('A/N00', None))) + '\n'
-                + bande('Étage : locaux lus dans HEL-ISE le 12/12/2026, extincteurs à 13 h 10', 'degrés RF tels que saisis, sens à confirmer · totaux comptés à 00 h', 'liste')
+                + bande('Étage : locaux lus dans HEL-ISE le 12/12/2026, extincteurs à 13 h 10', 'degrés RF tels que saisis, sens à confirmer · totaux ' + COMPTE, 'liste')
                 + h1('Étage CHJ/A/N00', 'rez-de-chaussée · 68 locaux existants, dont 3 fiches de test (1 sans ligne d\'étage) · 4 fiches dans 3 locaux', 'etage')
                 + f + entete_cols() + liste + panneau(904, 140, 446, 578, pan, 'Fiche de l\'extincteur'))
 AGENT = {'Poudre': 'poudre', 'CO2': 'co2', 'Mousse': 'mousse', 'Mousse / CO2': 'mousse', 'À vérifier': 'inconnu', 'Inconnu': 'inconnu'}
 
 # ------------------------------------------------------------------ 4. feuille de tournée (1366 × 768, gabarit Scr_HistA4)
-NOIR, GR2, LIGNE = '#111111', '#4A4A4A', '#BDBDBD'
+NOIR, GR2, LIGNE = '#14272A', '#4F6266', '#C9D3D4'      # couleurs de Scr_HistA4 (l.39, l.57)
 ORDRE_ET = ['N08', 'N07', 'N06', 'N05', 'N04', 'N03', 'N02', 'N01', 'N00', 'S-1', 'S-2', 'S-3']
 assert sorted({r['etage'] for r in BLA}, key=ORDRE_ET.index) == ORDRE_ET
 AT = [r for r in BLA if r['statut'] != 'Ok']
@@ -533,7 +535,7 @@ def p_tournee():
             corps += (f'<tr><td style="{td}; width: 34px"><span style="display: inline-block; width: 12px; height: 12px; border: 1px solid {NOIR}"></span></td>'
                       f'<td style="{td}">{r["local"]:03d} {r["nom_local"]}{hors_}</td><td style="{td}; white-space: nowrap">{r["titre"]}</td>'
                       f'<td style="{td}; white-space: nowrap">{r["type"]}' + (f' · {r["souscat"]}' if r['souscat'] != 'Standard' else '') + '</td>'
-                      f'<td style="{td}; white-space: nowrap"><span style="display: inline-flex; align-items: center; gap: 5px">{_svg(ic, NOIR, NOIR, 14, 1.75)}'
+                      f'<td style="{td}; white-space: nowrap"><span style="display: inline-flex; align-items: center; gap: 5px">{_svg(ic, NOIR, NOIR, 16, 1.75)}'
                       + ('<b>Disparu</b> · valeurs d\'essai : voir sur place si l\'appareil existe' if essai else ('<b>Disparu</b>' if k == 'dis' else lab)) + '</span></td>'
                       f'<td style="{td}; width: 250px; border-bottom: 1px dotted {GR2}"></td></tr>')
             n += 1
@@ -552,22 +554,22 @@ def p_tournee():
 body{{margin:0}}
 </style>
 </helmet>
-<div style="width: 1366px; height: 768px; box-sizing: border-box; padding: 28px 40px; background: #FFFFFF; color: {NOIR}; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 12px; position: relative">
+<div style="width: 1366px; height: 768px; box-sizing: border-box; padding: 28px 40px; background: #FFFFFF; color: {NOIR}; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 13px; position: relative">
 <div style="display: flex; justify-content: space-between; font-size: 11px; color: {GR2}"><span>MIHA · Sécurité incendie · lecture seule</span><span>Page 1</span></div>
 <div style="display: flex; align-items: flex-start; gap: 24px; margin-top: 10px">
-<div style="flex: 1"><div style="display: flex; align-items: center; gap: 10px">{_svg("tournee", NOIR, NOIR, 28, 1.5)}<h1 style="margin: 0; font-size: 22px; font-weight: 600">Tournée extincteurs · CHJ, bloc A · fiches à traiter</h1></div>
+<div style="flex: 1"><div style="display: flex; align-items: center; gap: 10px">{_svg("tournee", NOIR, NOIR, 32, 1.5)}<h1 style="margin: 0; font-size: 24px; font-weight: 600">Tournée extincteurs · CHJ, bloc A · fiches à traiter</h1></div>
 <p style="margin: 4px 0 0; font-size: 13px">35 fiches à traiter sur 68 (4 disparus, dont 1 aux valeurs d'essai ; 31 Nok) · 12 étages, dont N06 et N05 sans fiche à traiter</p>
 <p style="margin: 4px 0 0; font-size: 11px; color: {GR2}">Fiches créées le 10/06/2026, date de la visite non encodée · extincteurs et noms des locaux {LU_BLOC} · imprimé le 12/12/2026 · statuts encodés, pas des verdicts de conformité.</p></div>
-<div style="width: 330px; border: 1px solid {NOIR}; padding: 8px 12px; font-size: 12px; line-height: 26px">Tournée faite le ……………………………<br>par …………………………………………</div></div>
-<table style="margin-top: 10px; width: 100%; border-collapse: collapse; font-size: 12px">
+<div style="width: 330px; border: 1px solid {NOIR}; padding: 8px 12px; font-size: 13px; line-height: 26px">Tournée faite le ……………………………<br>par …………………………………………</div></div>
+<table style="margin-top: 10px; width: 100%; border-collapse: collapse; font-size: 13px">
 <thead><tr>{th}</tr></thead>
 <tbody>{corps}</tbody>
 </table>
 <div style="position: absolute; left: 40px; right: 40px; bottom: 22px; padding-top: 6px; border-top: 1px solid {LIGNE}; font-size: 11px; color: {GR2}; display: flex; align-items: center; gap: 16px">
 <span>Ordre : étage, du haut vers le bas, puis local, puis extincteur. Suite page suivante.</span><span style="flex: 1"></span>
-<span style="display: inline-flex; align-items: center; gap: 4px">{_svg("disparu", GR2, GR2, 13, 1.75)}disparu</span>
-<span style="display: inline-flex; align-items: center; gap: 4px">{_svg("expire", GR2, GR2, 13, 1.75)}Nok expiré</span>
-<span style="display: inline-flex; align-items: center; gap: 4px">{_svg("nok", GR2, GR2, 13, 1.75)}Nok, autre motif</span>
+<span style="display: inline-flex; align-items: center; gap: 4px">{_svg("disparu", GR2, GR2, 16, 1.75)}disparu</span>
+<span style="display: inline-flex; align-items: center; gap: 4px">{_svg("expire", GR2, GR2, 16, 1.75)}Nok expiré</span>
+<span style="display: inline-flex; align-items: center; gap: 4px">{_svg("nok", GR2, GR2, 16, 1.75)}Nok, autre motif</span>
 <span style="display: inline-flex; align-items: center; gap: 4px"><span style="display: inline-block; width: 9px; height: 9px; border: 1px solid {NOIR}"></span>vu sur place</span></div>
 </div>
 </x-dc>
@@ -584,7 +586,7 @@ renderVals() {{ return {{}}; }}
 def p_plans_chj():
     sec = (f'<section aria-label="Dossier Évacuation de CHJ" style="position: absolute; left: 72px; top: 140px; width: 990px; height: 250px; box-sizing: border-box; padding: 28px 28px 28px 136px; '
            f'background: {K["Surface"]}; border: 1px solid {K["Trait"]}">'
-           f'<span style="position: absolute; left: 28px; top: 28px">{ico("dossier_vide", K["Encre2"], 80, K["Encre2"], 1.2)}</span>'
+           f'<span style="position: absolute; left: 40px; top: 30px; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; background: {K["Selection"]}">{ico("dossier_vide", K["Encre2"], 32, K["Encre2"])}</span>'
            f'<h2 style="margin: 0; font-size: 18px; font-weight: 600">Aucun plan d\'évacuation dans le dossier du site</h2>'
            f'<p style="margin: 10px 0 0; font-size: 13px; line-height: 20px">Le dossier « 09 - Evacuation » de CHJ ne contient que 39 journaux AutoCAD, rangés par bloc et par étage '
            f'(noms du type plot.log, debug.log, acad.err). Constaté le 12/12/2026, hors MIHA.</p>'
@@ -619,7 +621,7 @@ def p_plans_chn():
            + f'<div style="display: flex; justify-content: space-between; padding: 8px 14px 0; margin-top: 6px; border-top: 1px solid {K["Trait"]}; font-size: 13px"><span>Tous</span><b style="font-weight: 600">{len(CHN)} PDF</b></div></nav>')
     corps = ''
     for e in ORD_CHN:
-        fs = sorted(GR[e], key=lambda f: f['nom']); ouvert = e == '+4'
+        fs = sorted(GR[e], key=lambda f: (0 if f['nom'].startswith('CHN') else 1, int(re.search(r'vue ?(\d)', f['nom']).group(1)))); ouvert = e == '+4'
         series = len({f['nom'].split('-')[0][:8] for f in fs})
         corps += (f'<a href="#" aria-expanded="{"true" if ouvert else "false"}" style="display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 12px; border-top: 1px solid {K["Trait"]}; '
                   f'color: {K["Encre"]}; text-decoration: none; font-size: 13px; {"background: " + K["Actif"] if ouvert else ""}">'
@@ -628,20 +630,20 @@ def p_plans_chn():
         if ouvert:
             corps += ''.join(f'<a href="#" aria-label="Ouvrir {f["nom"]} dans SharePoint" style="display: flex; align-items: center; gap: 12px; height: 32px; padding: 0 12px 0 40px; border-top: 1px solid {K["Ligne"]}; '
                              f'color: {K["Encre"]}; text-decoration: none; font-size: 13px">{ico("pdf_plan", K["Encre"], 16)}<span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{f["nom"]}</span>'
-                             f'<span style="width: 60px; color: {K["Encre2"]}; font-size: 12px; text-align: right">{f["ko"]} Ko</span>{ico("lien", K["AccentTexte"], 16)}</a>' for f in fs)
+                             f'<span style="width: 60px; color: {K["Encre2"]}; font-size: 13px; text-align: right">{f["ko"]} Ko</span>{ico("lien", K["AccentTexte"], 16)}</a>' for f in fs)
     gal = (f'<section aria-label="Plans du bloc A par étage" style="position: absolute; left: 304px; top: 140px; width: 758px; height: 578px; background: {K["Surface"]}; border: 1px solid {K["Trait"]}; '
            f'box-sizing: border-box; padding-top: 12px; overflow: hidden">'
            f'<div style="padding: 0 12px 6px; display: flex; align-items: baseline; gap: 10px"><b style="font-size: 15px; font-weight: 600">Bloc A · 30 PDF · 7 étages</b>'
-           f'<span style="font-size: 12px; color: {K["Encre2"]}">étage lu dans le nom du fichier · déposés le 11/12/2024 · date des plans inconnue</span></div>'
-           f'<p style="margin: 0 12px 8px; font-size: 12px; color: {K["Encre2"]}">Deux séries de noms pour les mêmes vues (17 « CHN_EVAC_A_… », 13 « Hôpitaux-CHN Nivelles-… ») : doublons possibles. '
+           f'<span style="font-size: 13px; color: {K["Encre2"]}">étage lu dans le nom du fichier · déposés le 11/12/2024 · date des plans inconnue</span></div>'
+           f'<p style="margin: 0 12px 8px; font-size: 13px; color: {K["Encre2"]}">Deux séries de noms pour les mêmes vues (17 « CHN_EVAC_A_… », 13 « Hôpitaux-CHN Nivelles-… ») : doublons possibles. '
            f'Rapprochement avec les étages des BU non vérifié.</p>{corps}</section>')
     pan = panneau(1074, 140, 276, 578, titre('Dossier du site', None, None, 15)
                   + cle('Emplacement', '… › 00 - Documentation › Pôle 1 › CHN › 09 - Evacuation', 'dossier', 120)
                   + cle('Fichiers', '68 PDF, lus le 12/12/2026', 'pdf_plan', 120) + cle('Date des plans', gris('inconnue'), 'date', 120)
                   + f'<div style="margin-top: 14px">{btn("Ouvrir le dossier", "#", False, "lien")}</div>', 'Dossier du site')
     return page('Plans d\'évacuation de CHN', chrome(fil(FIL_PO1, ('CHN', None), ('Plans d\'évacuation', None))) + '\n'
-                + bande('Plans : 68 PDF lus le 12/12/2026', 'fichiers déposés le 11/12/2024 · date des plans inconnue', 'pdf_plan')
-                + h1('Plans d\'évacuation · CHN', 'PDF par bloc et par étage', 'plan') + nav + gal + pan)
+                + bande('Plans, deuxième version (V2) : liste lue par un flux · 68 PDF lus le 12/12/2026', 'fichiers déposés le 11/12/2024 · date des plans inconnue', 'pdf_plan')
+                + h1('Plans d\'évacuation · CHN (V2)', 'PDF par bloc et par étage', 'plan') + nav + gal + pan)
 
 # ------------------------------------------------------------------ 6. jeu d'icônes
 def p_icones():
@@ -651,10 +653,10 @@ def p_icones():
         coul = {'disparu': K['Chaud'], 'expire': K['Chaud'], 'nok': K['Chaud'], 'ok': K['AccentTexte']}.get(k, K['Encre'])
         return (f'<div title="{usage}" style="width: 112px; display: flex; flex-direction: column; align-items: center; gap: 5px">'
                 f'<span style="height: 44px; display: flex; align-items: center; gap: 10px">{_svg(k, coul, K["Picto"], 16, 1.5)}{_svg(k, coul, K["Picto"], 20, 1.5)}{_svg(k, coul, K["Picto"], 32, 1.5)}</span>'
-                f'<span style="font-size: 12px; line-height: 15px; text-align: center">{lab}</span>'
+                f'<span style="font-size: 13px; line-height: 15px; text-align: center">{lab}</span>'
                 f'<span style="font-size: 11px; color: {K["Encre2"]}">{etiq}</span></div>')
     rangs = ''.join(f'<div style="display: flex; gap: 16px; padding: 10px 0; border-top: 1px solid {K["Trait"]}">'
-                    f'<div style="width: 160px; flex-shrink: 0; padding-top: 12px; font-size: 13px; font-weight: 600">{g}<div style="margin-top: 4px; font-size: 12px; font-weight: 400; color: {K["Encre2"]}">{len(ks)} icônes</div></div>'
+                    f'<div style="width: 160px; flex-shrink: 0; padding-top: 12px; font-size: 13px; font-weight: 600">{g}<div style="margin-top: 4px; font-size: 13px; font-weight: 400; color: {K["Encre2"]}">{len(ks)} icônes</div></div>'
                     f'<div style="display: flex; flex-wrap: wrap; gap: 10px 8px">{"".join(item(k) for k in ks)}</div></div>' for g, ks in GROUPES)
     n_n = len(nouvelles())
     regle = lambda t, v: f'<span style="display: inline-flex; gap: 6px"><span style="color: {K["Encre2"]}">{t}</span>{v}</span>'
@@ -675,7 +677,7 @@ body{{margin:0}}
 <div style="width: 1366px; height: 960px; box-sizing: border-box; padding: 36px 48px; background: {K['Fond']}; color: {K['Encre']}; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 13px">
 <div style="display: flex; align-items: center; gap: 14px">{pastille('extincteur', 44)}<h1 style="margin: 0; font-size: 24px; font-weight: 600">Jeu d'icônes · sécurité incendie</h1>
 <span style="color: {K['Encre2']}">{len(ICONES)} icônes : {n_n} nouvelles ou complétées, {len(ICONES) - n_n} reprises de l'appli · chaque icône en 16, 20 et 32 px</span></div>
-<div style="margin: 14px 0 12px; display: flex; flex-wrap: wrap; gap: 6px 28px; font-size: 12px">
+<div style="margin: 14px 0 12px; display: flex; flex-wrap: wrap; gap: 6px 28px; font-size: 13px">
 {regle('Format', 'celui de Ico2C : grille 24, trait 1,5, deux tracés (trait et accent), aucun remplissage')}
 {regle('Accent', 'Picto (#8FD6D1 en sombre, #044550 en clair) dans le corps des écrans ; l\'orange reste au fil d\'Ariane et aux statuts')}
 {regle('Statuts', 'disparu, Nok et Nok expiré en orange ; Ok en turquoise ; « disparu » en 4 tirets épais, lisible à 13 px')}
@@ -707,7 +709,7 @@ B3 = {'P3_Main.dc.html': (0, Y[0], W, 768, 'Choix du site (modèle de Scr_Site)'
       'P3_Etage.dc.html': (0, Y[1], W, 768, 'Étage CHJ/A/S-3 · locaux et leurs extincteurs'), 'P3_EtageFiche.dc.html': (W + GA, Y[1], W, 768, 'Étage CHJ/A/N00 · fiche d\'un extincteur'),
       'P3_Tournee.dc.html': (2 * (W + GA), Y[1], W, 768, 'Feuille de tournée · 1366 × 768 · page 1'),
       'P3_MainNonLu.dc.html': (0, Y[2], W, 768, 'Choix du site · extincteurs non lus'), 'P3_PlansCHJ.dc.html': (W + GA, Y[2], W, 768, 'Plans · CHJ (dossier sans plan)'),
-      'P3_PlansCHN.dc.html': (2 * (W + GA), Y[2], W, 768, 'Plans · CHN par étage'),
+      'P3_PlansCHN.dc.html': (2 * (W + GA), Y[2], W, 768, 'Plans · CHN par étage (V2)'),
       'P3_Icones.dc.html': (0, Y[3], W, 960, 'Jeu d\'icônes · proposition 3')}
 cpath = os.path.join(P, 'canvas.json')
 c = json.load(open(cpath, encoding='utf-8'))
@@ -727,7 +729,7 @@ c['notes'].update({
         "Rangée 1 :\n- Choix du site sur le modèle de Scr_Site : CHJ avec sa silhouette (SilhouetteSvg), les 7 sites sans fiche en liste « état inconnu », "
         "un panneau pour ce que MIHA ne montre pas encore.\n- Coupe : CoupeSvg(gBlocs; geo; \"\"; \"\"; gSombre) comme la coupe Env codée ; cases à plat posées dessus "
         "(galerie à plat, case visible si sa BU existe). Orange plein et ⊘ = disparu ; chiffre encadré AccentTexte = à traiter ; « Ok » ; façade nue = aucune fiche ; "
-        "contour Chaud 2 px = étage choisi.\n- Un clic choisit l'étage ; le panneau le résume, ouvre l'étage et lance une des deux tournées.\n"
+        "cadre Encre 2 px dans la case = étage choisi (Chaud y serait invisible sur une case orange, contrôle P3 n° 2).\n- * : case comptant la fiche aux valeurs d'essai.\n- Un clic choisit l'étage ; le panneau le résume, ouvre l'étage et lance une des deux tournées.\n"
         "- Toutes les couleurs viennent de gPal : la même planche en thème clair à droite.\n- Budget : 300 points (règle mesurée dans Studio), à compter sur le YAML."},
     'p3_spec2': {'x': XN, 'y': Y[1], 'w': 460, 'size': 's', 'fill': 'teal', 'page': 'p3', 'text':
         "Rangée 2 :\n- Étage sans onglets : une galerie des locaux (RF, produits dangereux, RX, résumé des extincteurs) ; filtre par défaut « Avec un extincteur ».\n"
