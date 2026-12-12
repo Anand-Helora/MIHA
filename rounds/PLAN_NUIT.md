@@ -515,3 +515,9 @@ Citation : « ok on fait ca. je publierai demain matin. » (plan proposé à 22 
   Restent : décisions R11 (règle « Existe »), R39 (contraste), R30 (impression) ; points pour le propriétaire de Melina ;
   MAU absent de la Liste des sites ; écart 117/119 entre la tuile et les puces (BU hors coupe) ; phrase « Consommations et
   relevés de compteurs : en préparation » à confirmer par Anand.
+- 08 h 26 à 09 h 30 : tests de l'Environnement demandés par Anand (« tous les tests possibles et imaginables, par des agents
+  métiers »). Parcours réel en aperçu (41 captures, aucune écriture), données relues en lecture seule, huit testeurs métiers
+  (environnement, prévention, logistique, infirmière cheffe, données, technique, direction, Power Apps) : 124 constats bruts,
+  39 après dédoublonnage (1 B, 26 M, 12 m), aucun chiffre faux. Bloquant S01 : en métier Environnement, pôle puis site ouvre
+  la coupe des Locaux, carte « Environnement » en dur « en préparation ». `rounds/TESTS/ENV2/`, rapport dans le document
+  « Tests de l'Environnement MIHA — 12 décembre 2026 ». Rien corrigé, rien publié.
