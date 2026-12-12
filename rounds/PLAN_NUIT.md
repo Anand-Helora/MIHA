@@ -490,3 +490,11 @@ Citation : « ok on fait ca. je publierai demain matin. » (plan proposé à 22 
   (nombres faux écrits dans HEL-ISE ; journal relu par une colonne non indexée), 39 majeurs, 59 mineurs
   (`rounds/TESTS/SYNTHESE.md`). Rapport rédigé dans le document « Rapport de tests MIHA — 12 décembre 2026 ».
   Rien n'est corrigé ni publié : plan en cinq lots et cinq questions pour Anand.
+
+## 12/12 matin
+- 04 h 57 : Anand signale que le texte d'une ligne de Qualité s'efface au survol. Cause : dans les 11 écrans de
+  l'Environnement, la zone cliquable est posée après son texte (au premier plan) avec un survol opaque (gPal.Survol).
+  Même défaut sur les deux croix « Fermer » du tableau de bord des locaux. Correction : survol et appui translucides,
+  comme dans les Locaux (miha.SURVOL, miha.APPUI), dans `env_tdb.bouton` et `t23_b.py` ; 43 zones, seules HoverFill et
+  PressedFill changent. Dans Studio : code de chaque écran copié depuis Studio, ces deux propriétés remplacées,
+  écran remplacé (12 écrans). Vérificateur 0/0/0/9/0, enregistré vers 05 h 50, survol vérifié en aperçu. Pas de publication.

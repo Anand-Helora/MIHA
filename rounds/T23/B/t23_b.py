@@ -546,7 +546,7 @@ def panneau_haut():
                                PaddingLeft='=8', PaddingRight='=8', Visible=f'={haut_vis} && {NIV} <> "groupe"')},
         {f'{P}_btnFermer': bouton(PX + PW - 52, PY + 10, 32, 32, '=' + fermer,
                                   f'=If({NIV} = "bloc", "Revenir au site " & LocSite(gLoc.Site).Nom, "Revenir au groupe")',
-                                  Tooltip=f'=If({NIV} = "bloc", "Revenir au site", "Revenir au groupe")', Visible=f'={haut_vis} && {NIV} <> "groupe"')},
+                                  Tooltip=f'=If({NIV} = "bloc", "Revenir au site", "Revenir au groupe")', Visible=f'={haut_vis} && {NIV} <> "groupe"', HoverFill=miha.SURVOL, PressedFill=miha.APPUI)},
         {f'{P}_rectKpiH': rect(PX, PY + 68, PW, 1, '=gPal.Trait', Visible='=' + haut_vis)},
         gal(f'{P}_galKpi', kpi, PX + 1, PY + 69, PW - 2, KH, 197, tpl_kpi, horiz=True, Visible='=' + haut_vis,
             AccessibleLabel='="Chiffres de la portée affichée"'),
@@ -1004,7 +1004,7 @@ def panneaux():
         {f'{P}_imgOvFermer': img('=IcoSvg("fermer", gPal.HxEncre, false)', PX + PW - 52, PY + 10, 32, 32, PaddingTop='=8', PaddingBottom='=8',
                                  PaddingLeft='=8', PaddingRight='=8', Visible=f'={ouvert}')},
         {f'{P}_btnOvFermer': bouton(PX + PW - 52, PY + 10, 32, 32, fermer, f'=If({ver}, "Fermer les données à vérifier", {met}, "Fermer la méthode", '
-                                    '"Fermer la liste des étages, revenir aux risques")', Tooltip='="Fermer"', Visible=f'={ouvert}')},
+                                    '"Fermer la liste des étages, revenir aux risques")', Tooltip='="Fermer"', Visible=f'={ouvert}', HoverFill=miha.SURVOL, PressedFill=miha.APPUI)},
         {f'{P}_rectOvSep': rect(PX, PY + 68, PW, 1, '=gPal.Trait', Visible=f'={ouvert}')},
         gal(f'{P}_galVer', f'=Sort({VERIF}, Ordre)', PX + 1, PY + 69, L, PH - 70, 110, tpl, Visible=f'={ver} && {LU}',
             AccessibleLabel='="Données à vérifier"'),

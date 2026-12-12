@@ -18,7 +18,17 @@ for _p in ('/home/claude/norah/tools', '/home/claude/norah/rounds/T13/C', '/home
         sys.path.insert(0, _p)
 import miha  # noqa: E402
 import miha_t12 as T  # noqa: E402
-from miha import C, lbl, img, rect, bouton, statut  # noqa: E402
+from miha import C, lbl, img, rect, statut  # noqa: E402
+from miha import bouton as _bouton_miha  # noqa: E402
+
+
+def bouton(x, y, w, h, onselect, label, **kw):
+    """Zone cliquable de l'Environnement. Elle est posée après son texte, donc au premier plan : un survol opaque
+    (gPal.Survol) couvrait le texte (signalé par Anand le 12/12/2026 à 04 h 57, écran Qualité). Survol et appui
+    translucides, comme dans les Locaux (miha.SURVOL, miha.APPUI)."""
+    kw.setdefault('HoverFill', miha.SURVOL)
+    kw.setdefault('PressedFill', miha.APPUI)
+    return _bouton_miha(x, y, w, h, onselect, label, **kw)
 import t23_b as B23  # noqa: E402   (helpers _prop, _insere_apres, gal, T20)
 
 ECRAN, P = 'Scr_EnvTdb', 'env'
