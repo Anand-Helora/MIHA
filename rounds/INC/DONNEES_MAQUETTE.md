@@ -70,3 +70,13 @@ EXTIN03 Poudre disparu, EXTIN04 Poudre Fury Nok expiré, EXTIN05 « À vérifier
   vide : le sens de la colonne reste inconnu.)
 
 ## Hydrants (HEL-Hydrants) : 2 fiches d'essai à CHJ/D/N01 (locaux 03 et 14). Centrales incendie : aucune source.
+
+## Relevé complémentaire 2 (12/12/2026, 13 h 10, pour la proposition 2)
+- **Dates des fiches d'extincteurs** : les 296 ont été **créées le même jour, le 10/06/2026** (import en une fois). La date de la
+  visite sur le terrain n'est encodée nulle part : « relevé de juin 2026 » était une inférence ; écrire « fiches créées le 10/06/2026 ».
+  Modifiées depuis : 293 le 10/06, 1 le 11/06, 1 le 20/10 (CHJ/A/08/09/EXTIN03, valeurs d'essai), 1 le 09/12 (CHJ/A/00/004/EXTIN01).
+- **Bloc A de CHJ complet** : `maquette/chj_blocA_extincteurs.json` (68 extincteurs, 12 étages : 4 disparus, 31 Nok, 33 Ok ; noms des
+  locaux lus dans HEL-ISE). 3 extincteurs sont dans un local marqué « Existe = Non » : N04/039 « couloir 2 », N07/086 « gaine
+  technique », S-1/058 « couloir ». Le Nok sans motif visible est CHJ/A/-2/24/EXTIN06 (Mousse, local S-2/024 « Circulation B »).
+- **Liste des sites, CHJ** : nom complet « CHU HELORA - Hôpital de La Louvière - Site Jolimont » ; Responsable Prévention, Responsable
+  Sécurité, Référent Signalisation, Responsables de site (2) et Responsable Maintenance renseignés (noms lus, non recopiés ici).
