@@ -497,4 +497,4 @@ Citation : « ok on fait ca. je publierai demain matin. » (plan proposé à 22 
   Même défaut sur les deux croix « Fermer » du tableau de bord des locaux. Correction : survol et appui translucides,
   comme dans les Locaux (miha.SURVOL, miha.APPUI), dans `env_tdb.bouton` et `t23_b.py` ; 43 zones, seules HoverFill et
   PressedFill changent. Dans Studio : code de chaque écran copié depuis Studio, ces deux propriétés remplacées,
-  écran remplacé (12 écrans). Vérificateur 0/0/0/9/0, enregistré vers 05 h 50, survol vérifié en aperçu. Pas de publication.
+  écran remplacé (12 écrans). Vérificateur 0/0/0/9/0, enregistré vers 05 h 45, survol vérifié en aperçu. Pas de publication.
