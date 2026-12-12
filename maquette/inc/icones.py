@@ -53,7 +53,7 @@ ICONES = {
     'etage': ('Étage', 'Écran de l\'étage', 'M12 3.5l8.5 4.2L12 12 3.5 7.7zM3.5 16.3L12 20.5l8.5-4.2', 'M3.5 12L12 16.3l8.5-4.3', 'nouvelle'),
     'tournee': ('Tournée', 'Feuille A4 à imprimer', 'M6.5 4.5h11A1.5 1.5 0 0 1 19 6v14a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20V6a1.5 1.5 0 0 1 1.5-1.5zM9 4.5V3h6v1.5M13.4 10.5h3M13.4 15.9h3', 'M8 10.2l1.3 1.3 2.4-2.6M8 15.6l1.3 1.3 2.4-2.6', 'nouvelle'),
     # statuts encodés (une couleur, celle du contexte)
-    'disparu': ('Disparu', 'Statut encodé : appareil absent', cercle_tirets(12, 12, 8.6) + 'M8.4 15.6l7.2-7.2', '', 'nouvelle'),
+    'disparu': ('Disparu', 'Statut encodé : appareil absent', cercle_tirets(12, 12, 8.4, n=4, plein=.6) + 'M8.6 15.4l6.8-6.8', '', 'nouvelle'),
     'expire': ('Nok expiré', 'Statut encodé, date dépassée', 'M7 3h10M7 21h10M8.2 3v2.6c0 2.2 3.8 4.3 3.8 6.4s-3.8 4.2-3.8 6.4V21M15.8 3v2.6c0 2.2-3.8 4.3-3.8 6.4s3.8 4.2 3.8 6.4V21M10 18.6h4', '', 'nouvelle'),
     'nok': ('Nok', 'Statut encodé, autre motif', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9 9l6 6M15 9l-6 6', '', 'IcoTab « annuler »'),
     'ok': ('Ok', 'Statut encodé', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.3 12.3l2.6 2.6 4.9-5.3', '', 'nouvelle (cercle de « annuler », coche de « valider »)'),
@@ -115,14 +115,21 @@ def fichier_svg(nom, trait='#E4EEEE', accent=ACCENT):
 def nouvelles():
     return [k for k, v in ICONES.items() if v[4].startswith('nouvelle') or ' accent' in v[4]]
 
+# nom dans la maquette : clé dans l'appli, pour les 13 icônes reprises sans changement
+REPRISES = {'extincteur': 'incendie', 'local': 'locaux', 'nok': 'annuler', 'carte_site': 'r_identite', 'cadenas': 'cadenas', 'fichier': 'fichier', 'lien': 'lien', 'imprimer': 'x_imprimer', 'info': 'info', 'alerte': 'alerte', 'actualiser': 'actualiser', 'recherche': 'recherche', 'suivant': 'suivant'}
+
 def pfx():
-    """Formules nommées à coller dans App.Formulas (locale FR), au format de Icones2C ; seulement les nouvelles."""
+    """Formules nommées à coller dans App.Formulas (locale FR), au format de Icones2C ; seulement les nouvelles ou complétées.
+    IcoInc prend l'épaisseur du trait, omet un accent vide et se replie sur les icônes de l'appli (Ico2C, puis IcoMetier)."""
     lignes = [f'  {{k: "i_{k}"; d: "{ICONES[k][2]}"; a: "{ICONES[k][3]}"}}' for k in nouvelles()]
     return ('//=========== Sécurité incendie : icônes bicolores (même format que Icones2C), proposition du 12/12/2026, non collée ===========\n'
+            '// Reprises sans changement, appelées par leur nom dans l\'appli : ' + ', '.join(f'{k} = « {v} »' for k, v in REPRISES.items()) + '\n'
             'IconesInc = Table(\n' + ';\n'.join(lignes) + '\n);;\n'
-            'IcoInc(cle: Text; trait: Text; accent: Text): Text = With({e: LookUp(IconesInc; k = cle)}; "data:image/svg+xml;utf8," & EncodeUrl('
-            '"<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke-width=\'1.5\' stroke-linecap=\'round\' stroke-linejoin=\'round\'>" & '
-            '"<path d=\'" & e.d & "\' stroke=\'" & trait & "\'/><path d=\'" & e.a & "\' stroke=\'" & accent & "\'/></svg>"));;\n')
+            'IcoInc(cle: Text; trait: Text; accent: Text; ep: Number): Text = With({e: LookUp(IconesInc; k = cle)}; If(IsBlank(e); '
+            'If(IsBlank(LookUp(Icones2C; k = cle)); IcoMetier(cle; cle; trait; accent); Ico2C(cle; trait; accent)); '
+            '"data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke-width=\'" & Nb(ep) & "\' '
+            'stroke-linecap=\'round\' stroke-linejoin=\'round\'>" & "<path d=\'" & e.d & "\' stroke=\'" & trait & "\'/>" & '
+            'If(IsBlank(e.a); ""; "<path d=\'" & e.a & "\' stroke=\'" & accent & "\'/>") & "</svg>")));;\n')
 
 if __name__ == '__main__':
     dest = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'icones')
