@@ -69,14 +69,18 @@ def cases():
                 continue
             nok = ex['nok_expire'] + ex['nok_autre']; n = h.nature(ex); essai = (b['Bloc'], e) == ('A', 'N08')
             q = lambda v, s1, s2: f'1 {s1}' if v == 1 else f'{v} {s2}'
-            info = (f'{lab} ({g.humain(e)}) : {q(ex["total"], "fiche", "fiches")}, {nok + ex["disparu"]} à vérifier · {q(ex["disparu"], "disparu", "disparus")} · '
-                    f'{nok} en défaut, dont {ex["nok_expire"]} expiré{"s" if ex["nok_expire"] > 1 else ""} · {ex["ok"]} Ok'
+            parts = ([q(ex['disparu'], 'disparu', 'disparus')] if ex['disparu'] else []) + (
+                [f'{nok} en défaut' + (f', dont {ex["nok_expire"]} expiré{"s" if ex["nok_expire"] > 1 else ""}' if ex['nok_expire'] else '')] if nok else []) + (
+                [f'{ex["ok"]} Ok'] if ex['ok'] else [])
+            av = nok + ex['disparu']
+            info = (f'{lab} ({g.humain(e)}) : {q(ex["total"], "fiche", "fiches")}, ' + ('toutes Ok' if not av else f'{av} à vérifier : ' + ' · '.join(parts))
                     + (' · dont 1 disparu aux valeurs d\'essai' if essai else '') + ('. Étage choisi' if sel else ''))
+            assert ' 0 ' not in info
             st, coul = h.style_case(n)
             if sel: st = st.split('; border')[0] + f'; border: 2px solid {k_["Encre"]}'
             if n == '?':
                 assert ex['disparu'] <= 9
-                corps = (f'<span style="display: inline-flex; align-items: center; gap: 1px">{sym("?", coul, 15)}'
+                corps = (f'<span style="display: inline-flex; align-items: center; gap: 1px">{sym("?", coul, 16)}'
                          f'<b style="font-size: 13px; line-height: 13px; font-weight: 600; color: {coul}">{ex["disparu"]}</b></span>')
             else:
                 corps = sym(n, coul, 16)
@@ -107,7 +111,7 @@ def legende():
     e = lambda s, t: f'<span style="display: inline-flex; align-items: center; gap: 7px">{s}{t}</span>'
     st, coul = h.style_case('X'); choisi = st.split('; border')[0] + f'; border: 2px solid {k_["Encre"]}'
     return (f'<div style="position: absolute; left: 72px; top: 672px; width: 990px; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: {k_["Encre2"]}">'
-            + e(ech('?').replace(sym('?', h.style_case('?')[1], 16), f'<span style="display: inline-flex; align-items: center; gap: 1px">{sym("?", h.style_case("?")[1], 15)}<b style="font-size: 13px; color: {h.style_case("?")[1]}">2</b></span>'), 'au moins un disparu, et combien')
+            + e(ech('?').replace(sym('?', h.style_case('?')[1], 16), f'<span style="display: inline-flex; align-items: center; gap: 1px">{sym("?", h.style_case("?")[1], 16)}<b style="font-size: 13px; color: {h.style_case("?")[1]}">2</b></span>'), 'au moins un disparu, et combien')
             + e(ech('X'), 'en défaut : expiré ou autre motif') + e(ech('V'), 'tout est Ok')
             + e(f'<span style="width: 28px; height: 24px; background: {"#4D6C6E" if k_["sombre"] else "#B7C7C9"}"></span>', 'façade nue : état inconnu, aucune fiche')
             + e(f'<span style="width: 28px; height: 24px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; {choisi}">{sym("X", coul, 16)}</span>', 'étage choisi, nommé en gras sur les axes')
@@ -116,11 +120,10 @@ def legende():
 
 def filtres():
     k_ = K()
-    return (f'<div role="toolbar" aria-label="Filtres" style="position: absolute; left: 72px; top: 140px; display: flex; gap: 6px; align-items: center">'
+    return (f'<div role="toolbar" aria-label="Filtres" style="position: absolute; left: 72px; top: 140px; display: flex; gap: 4px; align-items: center">'
             + g.ico('filtre', k_['Encre2'], 16, k_['Encre2']) + h.chip_s(None, 'Tout', True) + h.chip_s('?', f'Disparus · {g.DIS}, dont 1 d\'essai')
             + h.chip_s('X', f'Expirés · {g.NE}') + h.chip_s('X', f'Autre motif · {g.NA}') + h.chip_s('V', f'Ok · {g.OK}')
-            + f'<span style="width: 1px; height: 22px; margin: 0 4px; background: {k_["Trait"]}"></span>'
-            + g.chip('Modifiées après le relevé de juin · 2', icone='date', coul=k_['Encre2']) + '</div>')
+            + g.chip('Modifiées après le 10/06 · 3, dont 1 d\'essai', icone='date', coul=k_['Encre2']) + '</div>')
 
 def pan_coupe():
     k_ = K(); r = g.IDX[g.SEL]; e = r['extincteurs']; nk = e['nok_expire'] + e['nok_autre']
@@ -196,7 +199,8 @@ def p_pole(mode='ext'):
     elif mode == 'nonlu':
         titre += (f'<div role="alert" style="position: absolute; right: 356px; top: 98px; display: flex; align-items: center; gap: 12px; font-size: 13px; color: {k_["Encre2"]}">'
                   f'Un pôle sans chiffre n\'est pas un pôle sans fiche.{g.btn("Réessayer", "#", True, "actualiser")}</div>')
-    desc = ('Les dossiers « 09 - Evacuation » de la Documentation, par pôle puis par site. MIHA les liste et les ouvre ; il ne les modifie pas.' if plans else
+    desc = ('Les dossiers Évacuation de la Documentation, par pôle puis par site. MIHA les liste et les ouvre ; il ne les modifie pas.' if plans else
+            'Les fiches d\'extincteurs, par pôle puis par site, sur la coupe des bâtiments. La liste n\'est pas lue : MIHA ne montre aucun chiffre tant qu\'elle ne l\'est pas.' if mode == 'nonlu' else
             'Les fiches d\'extincteurs, par pôle puis par site, sur la coupe des bâtiments. Seul CHJ a des fiches ; ailleurs, l\'état est inconnu : aucune fiche n\'est encodée.')
     aside = (f'<aside aria-label="Métier" style="position: absolute; left: 1042px; top: 86px; width: 324px; height: 682px; box-sizing: border-box; padding: 22px 20px; '
              f'background: {k_["Surface"]}; border-left: 1px solid {k_["Trait"]}">'
@@ -231,15 +235,16 @@ def tuile_site(i, s, mode):
                f'<span style="color: {k_["Encre"] if n else k_["Encre2"]}">{t}</span></span>')
         href = 'P5_PlansCHN.dc.html' if c == 'CHN' else ('P5_PlansCHJ.dc.html' if c == 'CHJ' else '#')
     elif mode == 'nonlu':
-        bas = f'<span style="color: {k_["Encre2"]}">extincteurs non lus</span>'; href = 'P5_Coupe.dc.html'
+        bas = f'<span style="color: {k_["Encre2"]}">extincteurs non lus</span>'; href = 'P5_Coupe.dc.html' if c == 'CHJ' else '#'
     elif c == 'CHJ':
         bas = (f'<span style="display: inline-flex; align-items: center; gap: 12px">' + ''.join(
             f'<span style="display: inline-flex; align-items: center; gap: 5px">{mini(n)}<b style="font-weight: 600">{v}</b></span>'
             for n, v in (('?', g.DIS), ('X', g.NOK), ('V', g.OK))) + f'<span style="color: {k_["Encre2"]}">sur {g.TOT}</span></span>')
         href = 'P5_Coupe.dc.html'
     else:
-        bas = inconnu(k_); href = 'P5_Coupe.dc.html'
-    return (f'<a href="{href}" aria-label="{nom}, {ville}, {c}, {l2}" style="position: absolute; left: {x}px; top: {y}px; width: 300px; height: 256px; box-sizing: border-box; '
+        bas = inconnu(k_); href = '#'
+    etat = re.sub(' +', ' ', re.sub('<[^>]+>', ' ', bas)).strip()
+    return (f'<a href="{href}" aria-label="{nom}, {ville}, {c}, {l2} : {etat}" style="position: absolute; left: {x}px; top: {y}px; width: 300px; height: 256px; box-sizing: border-box; '
             f'padding: 16px; background: {k_["Surface"]}; border: 1px solid {k_["Trait"]}; color: {k_["Encre"]}; text-decoration: none; display: flex; flex-direction: column">'
             f'<span style="height: 120px; display: block">{g.silhouette(blocs, k_["sombre"], 267, 120)}</span>'
             f'<span style="margin-top: 12px; font-size: 18px; line-height: 24px; font-weight: 600">{nom}</span>'
@@ -249,8 +254,8 @@ def tuile_site(i, s, mode):
 
 def p_site(mode='ext'):
     k_ = K(); couche = PLANS if mode == 'plans' else EXT
-    sous = {'ext': '8 sites · fiches d\'extincteurs à CHJ seulement ; sur les 7 autres sites, l\'état est inconnu',
-            'nonlu': '8 sites · extincteurs non lus : rien n\'est compté',
+    sous = {'ext': '8 sites · fiches d\'extincteurs à CHJ seulement, dont 1 disparu aux valeurs d\'essai ; sur les 7 autres sites, l\'état est inconnu',
+            'nonlu': '8 sites · extincteurs non lus : aucun chiffre d\'extincteur',
             'plans': '8 sites · dossiers Évacuation : CHN, CHW ; CHJ sans plan'}[mode]
     titre = (f'<h1 style="position: absolute; left: 88px; top: 96px; margin: 0; font-size: 28px; line-height: 36px; font-weight: 600">Pôle hospitalier</h1>'
              f'<p style="position: absolute; left: 88px; top: 132px; margin: 0; font-size: 13px; color: {k_["Encre2"]}">{sous}</p>')
@@ -271,11 +276,14 @@ def p_site(mode='ext'):
     return p5(out)
 
 # ------------------------------------------------------------------ accueil : décisions 1, 12, 13
-def p_accueil():
+def p_accueil(nonlu=False):
     g.K = S
     m = lambda n, v, t: f'<span style="display: inline-flex; align-items: center; gap: 5px; white-space: nowrap">{mini(n)}{v} {t}</span>'
     lsym = f'<span style="display: flex; flex-wrap: wrap; gap: 6px 12px">{m("?", g.DIS, "disparus, dont 1 d&#39;essai")}{m("X", g.NOK, "en défaut")}{m("V", g.OK, "Ok")}</span>'
-    tu = (g.tuile_couche(0, 'extincteur', [f'{g.TOT} fiches, à CHJ seulement ; ailleurs, état inconnu', lsym, 'Par pôle, puis par site'], 'Choisir un pôle', 'P5_Pole.dc.html')
+    ext = (g.tuile_couche(0, 'extincteur', ['La liste des extincteurs n\'a pas pu être lue.', 'Un chiffre absent n\'est pas « aucune fiche ».', 'Par pôle, puis par site'],
+                          'Réessayer', '#', 'non lus') if nonlu else
+           g.tuile_couche(0, 'extincteur', [f'{g.TOT} fiches, à CHJ seulement ; ailleurs, état inconnu', lsym, 'Par pôle, puis par site'], 'Choisir un pôle', 'P5_Pole.dc.html'))
+    tu = (ext
           + g.tuile_couche(1, 'plan', ['Dossiers connus : CHN, CHW, Pôle 5 (Péronnes, Régie)', 'CHJ : dossier sans plan (constaté hors MIHA)',
                                         'Par pôle, puis par site ; dossiers à ouvrir dans SharePoint pour télécharger'], 'Choisir un pôle', 'P5_PolePlans.dc.html')
           + g.tuile_couche(2, 'hydrant', ['HEL-Hydrants : 2 fiches d\'essai', 'Dévidoirs et lances : emplacement et type à ajouter à HEL-Hydrants (proposé)'],
@@ -289,10 +297,11 @@ def p_accueil():
            f'CHJ : 67 locaux RF sur 2 étages, dont 2 fiches de test connues ; produits dangereux et RX : aucun « Oui » hors fiches de test.</p></div>'
            f'{g.lien("coupe", "Choisir un pôle", "P5_Pole.dc.html")}</section>')
     note = (f'<p style="position: absolute; left: 72px; top: 664px; width: 1276px; margin: 0; font-size: 13px; line-height: 18px; color: {S["Encre2"]}">'
-            f'Les icônes se dessinent à l\'ouverture, bougent environ 5 secondes, puis restent sur le dessin complet ; « réduire les animations » du poste les fige d\'emblée.</p>')
+            f'Les icônes se dessinent à l\'ouverture, bougent pendant 5 secondes au plus, puis restent sur le dessin complet ; « réduire les animations » du poste les fige d\'emblée.</p>')
     h.COUCHE[:] = [None, None]
-    return p5(g.page('Sécurité incendie, accueil', g.chrome(h.fil()) + '\n'
-                     + g.bande('Sécurité incendie : en lecture seule', f'extincteurs {g.LU_COUPE} · plans constatés le 12/12/2026, hors MIHA', 'liste')
+    b = (g.bande('Extincteurs non lus', 'la lecture de la liste a échoué · plans constatés le 12/12/2026, hors MIHA', alerte=True) if nonlu else
+         g.bande('Sécurité incendie : en lecture seule', f'extincteurs {g.LU_COUPE} · plans constatés le 12/12/2026, hors MIHA', 'liste'))
+    return p5(g.page('Sécurité incendie, accueil' + (', extincteurs non lus' if nonlu else ''), g.chrome(h.fil()) + '\n' + b
                      + g.h1('Sécurité incendie', 'choisissez ce que vous voulez consulter ; le pôle et le site se choisissent ensuite', 'flamme') + tu + loc + note))
 
 # ------------------------------------------------------------------ plans de CHN : décision 10, rien que ce qui est documenté
@@ -345,16 +354,16 @@ def p_plans_chn():
 NOIR, GR2, LIGNE = g.NOIR, g.GR2, g.LIGNE
 IDENT = 'TOUR-CHJ-A-VERIF-20261212-1310'
 DEF = ['Expiré', 'Percuté', 'Coup', 'Benor illisible', 'Cartouche illisible']
-COLS = [30, 196, 168, 90, 170, 56, 56, 64, 46, 50, 42, 56, 64]
+COLS = [30, 196, 168, 90, 170, 56, 56, 72, 46, 50, 46, 56, 64]
 RH, FH, HMAX = 34, 26, 392
 def statut_mots(r):
     k, lab = _motif(r)
     return 'Disparu · valeurs d\'essai' if r['titre'] == g.ESSAI else lab
 
-def pages_tournee():
+def pages_tournee(etages=None, toutes=False):
     pages = [[]]; haut = 0; n = 0
-    for e in g.ORDRE_ET:
-        tous = [r for r in g.BLA if r['etage'] == e]; at = sorted([r for r in tous if r['statut'] != 'Ok'], key=lambda r: (r['local'], r['code']))
+    for e in (etages or g.ORDRE_ET):
+        tous = [r for r in g.BLA if r['etage'] == e]; at = sorted([r for r in tous if toutes or r['statut'] != 'Ok'], key=lambda r: (r['local'], r['code']))
         nok = len(tous) - len(at)
         head = (e, len(tous), len(at), nok)
         if haut + FH + (RH if at else 0) > HMAX: pages.append([]); haut = 0
@@ -363,7 +372,7 @@ def pages_tournee():
             if haut + RH > HMAX:
                 pages.append([('h', head, True)]); haut = FH
             n += 1; pages[-1].append(('r', r, n)); haut += RH
-    assert n == 35
+    assert n == (68 if toutes else 15 if etages == ['S-3'] else 35)
     return pages
 
 def case(t=22, c=NOIR): return f'<span style="display: inline-block; width: {t}px; height: {t}px; box-sizing: border-box; border: 2px solid {c}; vertical-align: middle"></span>'
@@ -375,14 +384,14 @@ def p_tournee():
         out = ''
         for i in range(5, 13):
             vide = trouve and i == 7
-            out += f'<td style="{td}; width: {COLS[i]}px; padding: 0; text-align: center; {grp(i)}">{"" if vide else case(22 if i < 8 else 20)}</td>'
+            out += f'<td style="{td}; width: {COLS[i]}px; padding: 0; text-align: center; {grp(i)}">{"" if vide else case(22)}</td>'
         return out
     corps = ''
     for kind, x, y in pages[0]:
         if kind == 'h':
             e, nt, na, nok = x
-            reste = (f'{nt} fiche{"s" if nt > 1 else ""} : ' + (f'{na} à vérifier' if na else 'aucune à vérifier')
-                     + (f' ; {nok} Ok à l\'encodage, non imprimée{"s" if nok > 1 else ""}' if nok else ''))
+            reste = (f'{nt} fiches, toutes Ok à l\'encodage, non imprimées (portée : à vérifier)' if not na else
+                     f'{nt} fiche{"s" if nt > 1 else ""} : {na} à vérifier' + (f' ; {nok} Ok à l\'encodage, non imprimée{"s" if nok > 1 else ""}' if nok else ''))
             corps += (f'<tr><td colspan="14" style="padding: 6px 6px 2px; height: {FH}px; box-sizing: border-box; border-bottom: 2px solid {NOIR}"><b style="font-weight: 600">{e} · {g.humain(e)}</b>'
                       f'{" (suite)" if y else ""} · <span>{reste}</span></td></tr>')
         else:
@@ -437,7 +446,7 @@ body{{margin:0}}
 <p style="margin: 2px 0 0; color: {GR2}">Erreur : noircir la case entièrement, puis cocher la bonne. Statuts encodés, pas des verdicts.</p></div>
 <div style="width: 404px; flex-shrink: 0; border: 2px solid {NOIR}; padding: 6px 12px">
 <div style="display: flex; align-items: baseline; justify-content: space-between"><span style="font-size: 11px; color: {GR2}">Feuille</span><b style="font-size: 15px; font-weight: 700">page 1 sur {N}</b></div>
-<div style="font-size: 17px; font-weight: 700; letter-spacing: .03em">{IDENT}</div>
+<div style="font-size: 18px; font-weight: 700; letter-spacing: .02em">{IDENT}</div>
 <div style="margin-top: 4px; line-height: 22px">Faite le ____ / ____ / ________ · Visa ____________<br>Par (majuscules) ______________________________</div></div></div>
 <div style="margin-top: 8px; padding: 6px 12px; border: 1px solid {NOIR}; line-height: 18px">
 <b style="font-weight: 600">Par ligne, une marque dans une seule case :</b> {i("V")} présent, sans défaut · {i("X")} présent, avec un défaut : cocher aussi le défaut constaté · {i("?")} introuvable.</div>
@@ -467,13 +476,14 @@ def main():
             ('P5_Site.dc.html', p_site('ext')), ('P5_Coupe.dc.html', p5(p_coupe(S))), ('P5_CoupeClair.dc.html', p5(p_coupe(C))),
             ('P5_Etage.dc.html', p5(p_etage())), ('P5_EtageFiche.dc.html', p5(p_etage_fiche())), ('P5_Tournee.dc.html', p_tournee()),
             ('P5_PolePlans.dc.html', p_pole('plans')), ('P5_SitePlans.dc.html', p_site('plans')), ('P5_PlansCHN.dc.html', p_plans_chn()),
-            ('P5_PlansCHJ.dc.html', p5(h.avec(PLANS, g.p_plans_chj)).replace('href="P5_Site.dc.html"', 'href="P5_SitePlans.dc.html"')), ('P5_SiteNonLu.dc.html', p_site('nonlu'))]
+            ('P5_PlansCHJ.dc.html', p5(h.avec(PLANS, g.p_plans_chj)).replace('href="P5_Site.dc.html"', 'href="P5_SitePlans.dc.html"')), ('P5_SiteNonLu.dc.html', p_site('nonlu')),
+            ('P5_AccueilNonLu.dc.html', p_accueil(True))]
     for n, html in FICH:
         assert 'P3_' not in html and 'P4_' not in html, n
         for mot in ('à traiter', 'conforme', 'à jour', 'état actuel', 'rien à vérifier'):
             assert mot not in html, (n, mot)
         ecrire(n, html)
-    print('proposition 5 :', len(FICH), 'planches · feuille :', len(pages_tournee()), 'pages')
+    print('proposition 5 :', len(FICH), 'planches · feuille :', len(pages_tournee()), 'pages ; étage S-3 :', len(pages_tournee(['S-3'])), '; bloc A, toutes :', len(pages_tournee(toutes=True)))
     # icônes animées de l'appli : boucle de 5 s (décision 13)
     open(os.path.join(D, 'icones', 'PictosInc.fr.pfx'), 'w', encoding='utf-8').write(g.pictos_pfx())
     for n in anime.ORDRE:
@@ -481,13 +491,13 @@ def main():
             anime.svg(n, S['Encre2'], S['AccentTexte'], 48, .15, 'x').replace(' aria-hidden="true"', ' xmlns="http://www.w3.org/2000/svg"', 1) + '\n')
     W, GA = 1366, 80
     pos = [['P5_Accueil', 'P5_Pole', 'P5_PoleNonLu'], ['P5_Site', 'P5_Coupe', 'P5_CoupeClair'], ['P5_Etage', 'P5_EtageFiche', 'P5_Tournee'],
-           ['P5_PolePlans', 'P5_SitePlans', 'P5_PlansCHN'], ['P5_PlansCHJ', 'P5_SiteNonLu']]
+           ['P5_PolePlans', 'P5_SitePlans', 'P5_PlansCHN'], ['P5_PlansCHJ', 'P5_SiteNonLu', 'P5_AccueilNonLu']]
     TIT = {'P5_Accueil': 'Accueil · mots et nombres alignés, boucle de 5 s', 'P5_Pole': 'Extincteurs · choisir un pôle, état inconnu en clair',
            'P5_PoleNonLu': 'Extincteurs · choisir un pôle, non lus', 'P5_Site': 'Extincteurs · choisir un site, état inconnu et locaux',
            'P5_Coupe': 'Coupe de CHJ · ?, X, V et nombre de disparus', 'P5_CoupeClair': 'Coupe de CHJ · thème clair', 'P5_Etage': 'Étage CHJ/A/S-3 · mêmes signes que la coupe',
            'P5_EtageFiche': 'Étage CHJ/A/N00 · fiche d\'un extincteur', 'P5_Tournee': 'Tournée · feuille à cases, prête pour un essai de scan',
            'P5_PolePlans': 'Plans · choisir un pôle', 'P5_SitePlans': 'Plans · choisir un site', 'P5_PlansCHN': 'Plans · CHN, dossiers à ouvrir pour télécharger',
-           'P5_PlansCHJ': 'Plans · CHJ (dossier sans plan)', 'P5_SiteNonLu': 'Extincteurs · choisir un site, non lus'}
+           'P5_PlansCHJ': 'Plans · CHJ (dossier sans plan)', 'P5_SiteNonLu': 'Extincteurs · choisir un site, non lus', 'P5_AccueilNonLu': 'Accueil · extincteurs non lus'}
     cpath = os.path.join(P, 'canvas.json')
     c = json.load(open(cpath, encoding='utf-8'))
     if not any(p['id'] == 'p5' for p in c['pages']):
@@ -509,14 +519,14 @@ def main():
             "Mots et nombres :\n- Un seul code dans tout le module : ? disparu, X en défaut (expiré ou autre motif), V Ok. « Nok » ne reste que comme valeur encodée.\n"
             "- « À vérifier » = disparus et en défaut : 172 sur la coupe, 15 à A/S-3, 35 au bloc A.\n"
             "- Pas de faux calme : « État inconnu · aucune fiche lue » sur chaque pôle et chaque site sans fiche ; « 1 site sur 103 ».\n"
-            "- Une panne n'est jamais lue comme un fait : « non lus » sur l'accueil, le pôle et le site.\n- Icônes : la boucle s'arrête après 5 s environ."},
+            "- Une panne n'est jamais lue comme un fait : « non lus » sur l'accueil, le pôle et le site.\n- Écrans Pôle et Site : ceux de l'appli, avec une variable gCouche posée par la tuile de l'accueil ; l'alerte « Code … commun à n sites » reste (aucun code partagé au pôle 1).\n- Icônes : tout le mouvement tient en 5 s, puis le dessin reste complet."},
         'p5_spec1': {'x': XN, 'y': 1008, 'w': 460, 'size': 's', 'fill': 'teal', 'page': 'p5', 'text':
             "Coupe :\n- Case ? : symbole et nombre de disparus (1 à 9). X et V : symbole seul ; le détail est dans l'infobulle et le panneau.\n"
             "- Étage choisi : cadre Encre 2 px, bloc et niveau en gras sur les axes.\n"
             "- Filtre « Modifiées après le relevé de juin · 2 » : MIHA relit la date de modification des fiches ; c'est ainsi qu'une tournée reportée se verra."},
         'p5_spec2': {'x': XN, 'y': 2016, 'w': 460, 'size': 's', 'fill': 'teal', 'page': 'p5', 'text':
             "Feuille de tournée (à essayer : impression puis scan) :\n- V, X, ? seulement comme cases ; statut encodé en mots.\n- Si X, le défaut se coche : Expiré, Percuté, Coup, Benor illisible, Cartouche illisible.\n"
-            "- Deux lignes « trouvé sur place, absent de la liste » par page.\n- Identifiant avec portée et heure de lecture, page n sur N, visa, « Scan à remettre à » vide.\n"
+            "- Deux lignes « trouvé sur place, absent de la liste » par page.\n- Identifiant avec portée et heure de lecture, page n sur N, visa, « Scan à remettre à » vide.\n- Trois portées : bloc A, à vérifier (35 lignes, 5 pages, TOUR-CHJ-A-VERIF-…) ; étage S-3, à vérifier (15 lignes, 2 pages, TOUR-CHJ-A-S-3-VERIF-…) ; bloc A, toutes (68 lignes, 8 pages, TOUR-CHJ-A-TOUTES-…).\n"
             "- Le scan est lu hors MIHA (personne, ou AI Builder dans un flux : écriture hors MIHA, accord d'Anand)."},
         'p5_spec3': {'x': XN, 'y': 3024, 'w': 460, 'size': 's', 'fill': 'teal', 'page': 'p5', 'text':
             "Plans :\n- « Ouvrir le dossier du bloc » et « Ouvrir le dossier du site » ; le téléchargement se fait dans SharePoint, qui fait le zip, sans écriture (support.microsoft.com, « Download files and folders from OneDrive or SharePoint »).\n"

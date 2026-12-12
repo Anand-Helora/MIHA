@@ -53,9 +53,11 @@ def _finies(css_txt, p):
     if BOUCLE is None:
         return css_txt
     def rep(m):
-        n = max(1, int(BOUCLE // float(m.group(1))))
-        return f'{m.group(1)}s {m.group(2)} {m.group(3)}s {n} backwards'
-    css_txt = re.sub(r'(\d*\.?\d+)s ((?:cubic-bezier\([^)]*\)|steps\([^)]*\)|[a-z-]+)) (\d*\.?\d+)s infinite both', rep, css_txt)
+        # tout le mouvement compte (WCAG 2.2.2) : début de la boucle, décalage le plus long d'une variante (+0,5 s), durée la plus longue du groupe (jets : 0,7 s)
+        dur = max(float(m.group(2)), .7 if m.group(1).endswith('J') else 0)
+        n = max(1, int((BOUCLE - float(m.group(4)) - .5) // dur))
+        return f'{m.group(1)} {m.group(2)}s {m.group(3)} {m.group(4)}s {n} backwards'
+    css_txt = re.sub(r'(\w+) (\d*\.?\d+)s ((?:cubic-bezier\([^)]*\)|steps\([^)]*\)|[a-z-]+)) (\d*\.?\d+)s infinite both', rep, css_txt)
     assert 'infinite' not in css_txt
     return css_txt + f'.{p} .p,.{p} .o2,.{p} .f2,.{p} .d1{{opacity:0}}'
 

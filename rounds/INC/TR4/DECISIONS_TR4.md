@@ -34,7 +34,7 @@ les mots, les états de panne et ce que les boutons promettent.
    EC/N00 (9 disparus) ne ressemble plus à A/N08 (1, l'essai).
 7. **Étage choisi visible sur toute case (C).** Cadre Encre 2 px dans la case, et le bloc et le niveau choisis en Encre gras sur les axes ; la légende montre
    le cadre sur une case X. Le lien du panneau devient le filtre « Disparus », sous les trois nombres.
-8. **Retour de tournée lisible sans écriture (A).** Filtre « Modifiées après le relevé de juin · 2 » sur la coupe : MIHA relit la date « modifiée le » des
+8. **Retour de tournée lisible sans écriture (A).** Filtre « Modifiées après le 10/06 · 3, dont 1 d'essai » sur la coupe (libellé corrigé au contrôle) : MIHA relit la date « modifiée le » des
    fiches ; c'est ainsi qu'une tournée reportée se verra.
 9. **Feuille de tournée (Q1, A, B, C).**
    - Statut encodé en mots seuls ; V, X, ? n'apparaissent que comme cases à cocher, avec leur mot en tête de colonne.
@@ -76,3 +76,18 @@ les mots, les états de panne et ce que les boutons promettent.
 3. Échelle de texte (C.3 : 24, 18, 15, 13, 11) : en Size de Power Apps ou en pixels de maquette ? L'appli compte Size × 4/3 px (App.Formulas l.235) ;
    lue en Size, le corps de 13 px des maquettes serait trop petit. Valable pour tous les modules, pas seulement l'incendie.
 4. Les icônes animées : boucle de 5 s (choix de P5), ou boucle sans fin avec un bouton pause ?
+
+## Contrôle distinct (CONTROLE_P5.md) : accepté avec corrections, appliquées le 12/12/2026 vers 18 h 50 ; publiée (version 1797097525-5b54)
+Tous les chiffres recalculés sont exacts ; 10 décisions appliquées, 4 en partie (4, 5, 9, 14). Corrections :
+- Panne lue comme un fait : le panneau de P5_PoleNonLu n'affirme plus rien des fiches ; planche P5_AccueilNonLu ajoutée (tuile Extincteurs « non lus », Réessayer).
+- Infobulles de la coupe sans « 0 » : seules les parties non vides (« 4 fiches, toutes Ok »).
+- Filtre « Modifiées après le 10/06 · 3, dont 1 d'essai » : « relevé de juin » était l'inférence remplacée par DONNEES_MAQUETTE l.76 ; 3 fiches modifiées après
+  le jour de création (11/06, 20/10 : CHJ/A/08/09/EXTIN03 d'essai, 09/12).
+- Feuille : « 3 fiches, toutes Ok à l'encodage, non imprimées (portée : à vérifier) » au lieu de « aucune à vérifier » ; cases de défaut en 22 px ; identifiant en 18 px ;
+  colonne « introuvable » élargie. Les mots des cases (présent, défaut, introuvable) décrivent ce que le technicien constate, pas le statut encodé : gardés.
+- Trois portées de feuille décrites (note du canevas) : bloc A à vérifier 35 lignes, 5 pages ; étage S-3 15 lignes, 2 pages ; bloc A, toutes 68 lignes, 8 pages.
+- Glyphe ? en 16 px dans les cases et la légende. Tuile CHJ : la fiche d'essai est nommée dans le sous-titre de l'écran ; nom accessible des tuiles avec la ligne d'état ;
+  tuiles sans fiche sans lien vers la coupe de CHJ ; « aucun chiffre d'extincteur » au lieu de « rien n'est compté ».
+- Animations : tout le mouvement tient en 5 s (début de boucle, décalages et durée la plus longue comptés) ; note « 5 secondes au plus ».
+- « Les dossiers Évacuation » (celui de CHW s'appelle « 06 - Evacuation ») ; décision 5 décrite dans la note du canevas (gCouche, alerte « Code … commun »).
+- Non vérifié, comme au contrôle : rendu Studio, budget en points, impression et scan.
