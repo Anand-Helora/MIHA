@@ -8,6 +8,20 @@ Complète `DONNEES.md`. Fichier de données : `maquette/chj_etages.json` (119 é
 - Tous les autres sites (KEN 892 locaux, CHN 1 436, CON 1 420, CHL 1 009, CHW 719, CHT 517, et les 17 sites sans locaux
   encodés) : RF 0, produits dangereux 0 renseigné, RX 0 renseigné.
 
+## Relevé complémentaire (12/12/2026, 13 h 05, après le contrôle)
+- **CHJ/PKG/S-2/011 « Compacteur 1 »** (ID 59006, Existe = Oui, BU texte CHJ/PKG/S-2 sans ligne dans Helora - Business Units,
+  modifié le 08/12/2026) : RF 30, produits dangereux Non, RX Non. C'est la 3e réponse produits dangereux de DONNEES.md et la 69e fiche
+  RF. Même trio « Non / Non / 30 » que 001.1 « TEST » et que les 382 fiches de CON vidées le 10/12 (origine inconnue, J.2) :
+  **à confirmer**. Hors coupe (étage absent des BU).
+- Noms exacts lus dans HEL-ISE pour CHJ/A/N00 (tels qu'encodés, fautes comprises) : 005 logette ; 006, 007, 008 « ascenceur » ;
+  009 gaine technique ; 010 palier escalier ; 011 escalier ; 012 gaine technique ; 013 couloir ; 014 gaine technique ; 015 salle
+  d'attente USI ; 016 gaine technique ; 017 lits ; 018 « gainte technique » ; 019 sanitaire ; 020, 021 « gainte technique » ; 022 sas
+  accès USI ; 023 douche 8 - débarras ; 024 toilette ; 025 sanitaire ; 026 gaine technique ; 027 utility propre ; 028 couloir ;
+  029 utility sale ; 030 déchocage ; 031 gaine technique ; 032 lits ; 033 gaine technique ; 034 chambre assistant ; 035 escalier.
+- Commentaire des extincteurs : 295 fiches vides ; seule CHJ/A/08/09/EXTIN03 en a un (« test de commentaires »). Photos (Picture,
+  Photo_Benor) : non relevées.
+- Villes des sites : Liste des sites (relevé du 12/12, colonne ville) ; HDN : 4 étages, 0 local existant dans les totaux.
+
 ## Attention : produits dangereux et RX
 Le seul « Oui » produits dangereux et le seul « Oui » RX de tout le groupe sont sur **CHJ/A/N00/001, nom « test »**, une fiche
 de test (DECISIONS J.3). Les deux « Non » sont sur CHJ/A/N00/001.1 « TEST » (sans ligne BU). **Aucune donnée réelle de produits

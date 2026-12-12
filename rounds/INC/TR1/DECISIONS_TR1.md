@@ -52,3 +52,14 @@ manquent sur le site de démonstration : la maquette montre un module dont la mo
 5. 103 sites actifs (Liste des sites) ou 97 (L.2) ?
 6. Un seul signe « non renseigné » pour l'Environnement et l'Incendie (tirets #5E7C7F, au-dessus de 3:1) ?
 7. Export des listes : nécessaire ?
+
+## Contrôle distinct (CONTROLE.md) : accepté avec corrections, corrections appliquées le 12/12 à 12 h 41
+- Toutes les cases de la coupe et tous les totaux recalculés justes.
+- Corrigé : locaux de CHJ 4 424 (2 fiches de test retirées) ; « aucun plan dans la Documentation » (un plan de CHJ existe dans un dossier
+  de projet) ; infobulles sans « 0 locaux » ; onglet Locaux = locaux RF (65 sur la coupe, 34 à l'étage) ; « lu » pour MIHA, « relevé »
+  pour le terrain ; légende « aucune ligne d'étage (BU) » ; photos « non relevées pour la maquette » ; pluriels et « aucun ».
+- « ascenceur » (006 à 008) : orthographe vérifiée dans HEL-ISE, gardée telle qu'encodée (DONNEES_MAQUETTE, relevé complémentaire).
+- Écart de sources résolu par un relevé à 13 h 05 : la 3e réponse produits dangereux et la 69e fiche RF sont CHJ/PKG/S-2/011
+  « Compacteur 1 » (Non / Non / RF 30, étage sans ligne BU), même trio que les fiches de CON vidées : à confirmer. Produits dangereux et RX
+  s'écrivent donc « aucun « Oui » réel » et non « aucune donnée réelle ».
+- Maquette publiée : https://claude.ai/artifact/LS2pz88dWBLdAJ7H1Tugd6 (artefact Design, 5 planches ; générateur maquette/inc/gen_inc.py).

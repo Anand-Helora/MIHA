@@ -101,11 +101,11 @@ FRAICH_LOC = (f'<b style="color: {TXT}; font-weight: 600">Locaux : degrés RF te
               f'comptés le 12/12/2026 à 00 h · fiches de test exclues · sens du degré à confirmer')
 
 # ------------------------------------------------------------------ 1. choix du site (PO1)
-SANS_PLAN = ('aucun plan trouvé', 'gris', '')
+SANS_PLAN = ('aucun plan dans la Documentation', 'gris', '')
 SITES = [  # code, ville (Liste des sites), locaux existants (totaux BU), extincteurs, plans, RF
-    ('CHJ', 'La Louvière', 4426, 'rel', ('dossier sans plan (journaux AutoCAD)', 'gris', ''), RF_REEL),
-    ('CHN', 'Nivelles', 1436, None, ('68 PDF au relevé du 12/12', 'ok', ''), None),
-    ('CHW', 'Boussu', 719, None, ('37 PDF au relevé du 12/12', 'ok', ''), None),
+    ('CHJ', 'La Louvière', LOC - 2, 'rel', ('dossier sans plan (journaux AutoCAD)', 'gris', ''), RF_REEL),
+    ('CHN', 'Nivelles', 1436, None, ('68 PDF le 12/12/2026', 'ok', ''), None),
+    ('CHW', 'Boussu', 719, None, ('37 PDF le 12/12/2026', 'ok', ''), None),
     ('CHL', 'Lobbes', 1009, None, SANS_PLAN, None),
     ('CHT', 'Tubize', 517, None, SANS_PLAN, None),
     ('CON', 'Mons', 1420, None, SANS_PLAN, None),
@@ -118,7 +118,7 @@ def tuile_site(i, s_):
     x = 72 + (i % 3) * 332; y = 150 + (i // 3) * 156
     sel = code == 'CHJ'
     titre = f'<b style="font-size: 17px; font-weight: 600">{code}</b>' + (f'<span style="font-size: 13px; color: {SEC}">{ville}</span>' if ville else '')
-    loc_t = f'{loc:,} locaux existants'.replace(',', ' ') if loc else 'aucun local encodé'
+    loc_t = (f'{loc:,} locaux existants'.replace(',', ' ') if loc else 'aucun local encodé') + (' *' if code == 'CHJ' else '')
     if ext:
         l1 = f'{badge("dis", f"{DIS} disparus")} {badge("nok", f"{NOK} Nok")} {badge("ok", f"{OK} Ok")}'
         l1b = f'<span style="color: {SEC}">au relevé de juin 2026</span>'
@@ -139,19 +139,19 @@ def tuile_site(i, s_):
 tuiles = ''.join(tuile_site(i, s_) for i, s_ in enumerate(SITES))
 direction = (f'<aside aria-label="Pour la direction" style="position: absolute; left: 1074px; top: 150px; width: 276px; height: 456px; background: {PAN}; border: 1px solid {BORD}; box-sizing: border-box; padding: 16px">'
              f'<h2 style="margin: 0 0 4px; font-size: 15px; font-weight: 600">En 10 secondes</h2>'
-             f'<p style="margin: 0 0 10px; font-size: 12px; color: {SEC}">Pôle hospitalier, relevé du 12/12/2026</p>'
+             f'<p style="margin: 0 0 10px; font-size: 12px; color: {SEC}">Pôle hospitalier, lu le 12/12/2026</p>'
              + ''.join(f'<div style="padding: 8px 0; border-top: 1px solid {BORD}; font-size: 13px; line-height: 18px">{t}</div>' for t in [
                  f'<b style="font-weight: 600">Extincteurs</b> : 1 CHU relevé sur 7 (CHJ, juin 2026), 1 site sur 103 actifs.',
                  f'CHJ, {TOT} fiches : <b style="font-weight: 600">{DIS} disparus</b>, <b style="font-weight: 600">{NOK} Nok</b> dont {NE} expirés, {OK} Ok au relevé.',
-                 f'<b style="font-weight: 600">Plans d\'évacuation</b> trouvés : CHN, CHW, Péronnes, Régie. <span style="color: {SEC}">CHJ : aucun plan.</span>',
-                 f'Hydrants, produits dangereux, RX : <b style="font-weight: 600">aucune donnée réelle</b>. Centrales : aucune source.'])
+                 f'<b style="font-weight: 600">Plans d\'évacuation</b> dans la Documentation : CHN, CHW, Péronnes, Régie. <span style="color: {SEC}">CHJ : aucun.</span>',
+                 f'Hydrants : <b style="font-weight: 600">aucune donnée réelle</b>. Produits dangereux, RX : aucun « Oui » réel. Centrales : aucune source.'])
              + f'<p style="position: absolute; left: 16px; right: 16px; bottom: 14px; margin: 0; font-size: 12px; line-height: 16px; color: {SEC}">'
                f'« Ok » et « Nok » sont les statuts encodés au relevé : ce ne sont pas des verdicts de conformité.</p></aside>')
 tete1 = (f'<h1 style="position: absolute; left: 72px; top: 98px; margin: 0; font-size: 24px; line-height: 30px; font-weight: 600">Sécurité incendie · choisir un site</h1>'
          f'<p style="position: absolute; left: 72px; top: 126px; margin: 0; font-size: 12px; color: {SEC}">Pôle hospitalier (PO1) · 8 sites avec des étages dans Helora - Business Units</p>')
 pied1 = (f'<p style="position: absolute; left: 72px; top: 626px; width: 990px; margin: 0; font-size: 12px; line-height: 17px; color: {SEC}">'
          f'Sources : Helora - Extincteurs, Helora - Business Units (totaux du 12/12/2026 à 00 h), bibliothèque Interne (dossiers Évacuation de la Documentation), Liste des sites. '
-         f'« Locaux RF » : locaux existants avec un degré de protection incendie, fiches de test retirées. Un clic sur CHJ ouvre sa coupe.</p>'
+         f'« Locaux RF » : locaux existants avec un degré de protection incendie. * Fiches de test retirées (A/N00/001 et 002). Un clic sur CHJ ouvre sa coupe.</p>'
          f'<p style="position: absolute; left: 72px; top: 672px; width: 990px; margin: 0; font-size: 12px; line-height: 17px; color: {SEC}">'
          f'Plans cherchés dans les dossiers Évacuation de 00 - Documentation (des plans existent aussi dans des dossiers de projets). Autres pôles : plans trouvés seulement au Pôle 5 (Péronnes 4 PDF, Régie 6 PDF) ; aucun extincteur relevé.</p>')
 p_sites = page('Sécurité incendie, choix du site', chrome(fil(('Pôle hospitalier (PO1)', None))) + '\n' + bande(FRAICH_EXT) + tete1 + tuiles + direction + pied1)
@@ -168,7 +168,8 @@ def case(b, n):
     e = r['extincteurs']
     lab = f'CHJ/{b}/{n}'
     if not e:
-        return (f'<span title="{lab} : aucune fiche d\'extincteur ({r["locaux"]} locaux)" style="position: absolute; left: {x}px; top: {y}px; width: {CW}px; height: {CH_}px; box-sizing: border-box; '
+        nl = r['locaux']; nl_t = 'aucun local encodé' if not nl else ('1 local' if nl == 1 else f'{nl} locaux')
+        return (f'<span title="{lab} : aucune fiche d\'extincteur ({nl_t})" style="position: absolute; left: {x}px; top: {y}px; width: {CW}px; height: {CH_}px; box-sizing: border-box; '
                 f'border: 1px dashed {TIRET}; background: {HACH}"></span>')
     sel = (b, n) == SEL
     nok = e['nok_expire'] + e['nok_autre']
@@ -181,7 +182,9 @@ def case(b, n):
         fond, coul, bord, bw = PAN, GRIS, OKB, 1
     txt = f'{at}/{e["total"]}' if at else f'Ok/{e["total"]}'
     sel_ring = f'outline: 2px solid {ACC}; outline-offset: 2px; ' if sel else ''
-    aria = f'{lab}, {e["total"]} extincteurs relevés : {e["disparu"]} disparus, {e["nok_expire"]} Nok expirés, {e["nok_autre"]} Nok autre motif, {e["ok"]} Ok'
+    def q(n, sg, pl): return 'aucun ' + sg if n == 0 else (f'1 {sg}' if n == 1 else f'{n} {pl}')
+    aria = (f'{lab}, {q(e["total"], "extincteur relevé", "extincteurs relevés")} : {q(e["disparu"], "disparu", "disparus")}, '
+            f'{q(e["nok_expire"], "Nok expiré", "Nok expirés")}, {q(e["nok_autre"], "Nok autre motif", "Nok autre motif")}, {q(e["ok"], "Ok", "Ok")}')
     return (f'<a href="Etage.dc.html" aria-label="{aria}" title="{aria}" style="position: absolute; left: {x}px; top: {y}px; width: {CW}px; height: {CH_}px; box-sizing: border-box; {sel_ring}'
             f'border: {bw}px solid {bord}; background: {fond}; color: {coul}; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; letter-spacing: -0.2px">{txt}</a>')
 
@@ -233,7 +236,7 @@ leg2 = (f'<div style="position: absolute; left: 72px; top: 638px; width: 990px; 
         f'<span style="display: flex; align-items: center; gap: 6px">{ech(HACH, TIRET, 1, "", GRIS, "dashed")}aucune fiche ({N_SANS})</span>'
         f'<span>chiffre = à traiter (disparus + Nok) / relevés</span></div>'
         f'<p style="position: absolute; left: 72px; top: 692px; width: 990px; margin: 0; font-size: 12px; line-height: 17px; color: {SEC}">'
-        f'Non relevé = aucune fiche, pas « aucun extincteur ». Un nombre relevé ne dit pas que l\'étage est complet. Case absente = niveau inexistant dans le bloc ; bloc en gris = aucune fiche. '
+        f'Non relevé = aucune fiche, pas « aucun extincteur ». Un nombre relevé ne dit pas que l\'étage est complet. Case absente = aucune ligne d\'étage (BU) pour ce niveau ; bloc en gris = aucune fiche. '
         f'« Ok » et « Nok » sont les statuts encodés au relevé, pas des verdicts de conformité ; aucune échéance : aucune date réelle n\'est encodée.</p>')
 tete2 = f'<h1 style="position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; margin: 0">Coupe de CHJ, vue incendie</h1>'
 p_coupe = page('Coupe de CHJ, vue incendie', chrome(fil(('PO1', 'Main.dc.html'), ('CHJ', None))) + '\n' + bande(FRAICH_EXT)
@@ -267,16 +270,16 @@ liste3 = entete_liste + ''.join(rangee(i, e, e[0].endswith('EXTIN01')) for i, e 
 ordre = (f'<p style="position: absolute; left: 72px; top: 400px; width: 820px; margin: 0; font-size: 12px; color: {SEC}">'
          f'Ordre de la liste : disparus, puis Nok expirés, puis Nok pour un autre motif, puis Ok. Aucun disparu ni Ok sur cet étage.</p>')
 sans_donnee = (f'<div style="position: absolute; left: 72px; top: 440px; width: 820px; box-sizing: border-box; padding: 12px 14px; border: 1px dashed {TIRET}; background: {HACH}; color: {GRIS}; font-size: 12px; line-height: 18px">'
-               f'<b style="color: {TXT}; font-weight: 600; font-size: 13px">Pas encore de donnée réelle pour cet étage</b><br>'
-               f'Plans d\'évacuation : dossier Évacuation de CHJ présent, sans plan (39 fichiers, tous des journaux AutoCAD ; relevé du 12/12/2026).<br>'
+               f'<b style="color: {TXT}; font-weight: 600; font-size: 13px">Plans, hydrants, centrales</b><br>'
+               f'Plans d\'évacuation : dossier Évacuation de CHJ présent, sans plan (39 fichiers, tous des journaux AutoCAD ; lu le 12/12/2026).<br>'
                f'Hydrants : aucune fiche réelle d\'hydrant ni de dévidoir. Centrales incendie : aucune liste.</div>')
 filtres3 = (f'<div role="toolbar" aria-label="Filtres" style="position: absolute; left: 72px; top: 178px; display: flex; gap: 6px">'
-            + chip('Tous · 4', True) + chip('Disparus · 0') + chip('Nok · 4') + chip('Ok · 0') + '</div>')
+            + chip('Tous · 4', True) + chip('Disparus · aucun') + chip('Nok · 4') + chip('Ok · aucun') + '</div>')
 
 def cadre_photo(x, y, titre):
     return (f'<div style="position: absolute; left: {x}px; top: {y}px; width: 205px; height: 120px; box-sizing: border-box; border: 1px dashed {TIRET}; background: {HACH}; '
             f'display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: {GRIS}; font-size: 12px; text-align: center">'
-            f'{ico(P_EXT, GRIS, 22)}<span>{titre}</span><span style="font-size: 11px">lue à l\'ouverture de la fiche</span></div>')
+            f'{ico(P_EXT, GRIS, 22)}<span>{titre}</span><span style="font-size: 11px">non relevée pour la maquette ;<br>lue à l\'ouverture de la fiche</span></div>')
 
 fiche3 = (f'<aside aria-label="Fiche de l\'extincteur" style="position: absolute; left: 904px; top: 178px; width: 446px; height: 540px; background: {PAN}; border: 1px solid {BORD}; box-sizing: border-box; padding: 16px">'
           f'<h2 style="margin: 0; font-size: 17px; font-weight: 600">EXTIN01</h2>'
@@ -298,7 +301,7 @@ pied3 = (f'<p style="position: absolute; left: 72px; top: 690px; width: 820px; m
          f'Le lien entre un extincteur et son local passe par l\'étage (BU) et le numéro du local, pas par le code (« 00 » au lieu de « N00 »).</p>'
          f'<div style="position: absolute; left: 72px; top: 722px; display: flex; gap: 10px">{btn("Retour à la coupe", "Coupe.dc.html")}{btn(ico(P_IMP, TXT) + "Imprimer la liste", "#")}</div>')
 p_etage = page('Étage CHJ/A/N00, extincteurs', chrome(fil(('PO1', 'Main.dc.html'), ('CHJ', 'Coupe.dc.html'), ('A/N00', None))) + '\n' + bande(FRAICH_EXT)
-               + TETE_ETAGE + onglets('ext', {'ext': 4, 'loc': 65}, y=130) + filtres3 + liste3 + ordre + sans_donnee + fiche3 + pied3)
+               + TETE_ETAGE + onglets('ext', {'ext': 4, 'loc': 34}, y=130) + filtres3 + liste3 + ordre + sans_donnee + fiche3 + pied3)
 
 # ------------------------------------------------------------------ 4. étage CHJ/A/N00, locaux (RF, produits dangereux, RX)
 LOCAUX = [  # numéro, nom, RF, extincteurs (texte)
@@ -326,9 +329,9 @@ essais = (f'<div style="position: absolute; left: 72px; top: 614px; width: 820px
 liste4 = entete_loc + essais + ''.join(rangee_loc(i, l) for i, l in enumerate(LOCAUX))
 filtres4 = (f'<div role="toolbar" aria-label="Filtres des locaux" style="position: absolute; left: 72px; top: 178px; display: flex; gap: 6px">'
             + chip('Tous · 65', True) + chip('Avec un degré RF · 34') + chip('Avec un extincteur · 3')
-            + f'<span style="margin-left: 12px; font-size: 12px; color: {GRIS}">Produits dangereux et RX : aucune donnée réelle dans le groupe</span></div>')
+            + f'<span style="margin-left: 12px; font-size: 12px; color: {GRIS}">Produits dangereux et RX : aucun « Oui » réel dans le groupe</span></div>')
 note4 = (f'<div style="position: absolute; left: 72px; top: 650px; width: 820px; font-size: 12px; line-height: 17px; color: {SEC}">'
-         f'Produits dangereux et RX : colonnes toujours présentes ; aucune donnée réelle dans le groupe, seules des fiches de test en portent. Rien n\'est déduit du nom d\'un local. '
+         f'Produits dangereux et RX : colonnes toujours présentes. Dans le groupe, aucun « Oui » hors fiches de test, et une seule réponse « Non » (CHJ/PKG/S-2/011, à confirmer). Rien n\'est déduit du nom d\'un local. '
          f'Degré RF (30, 60, 90 ou 120) : sens à confirmer (paroi, porte ou compartiment). Liste complète : 65 lignes, défilement.</div>')
 fiche4 = (f'<aside aria-label="Fiche du local" style="position: absolute; left: 904px; top: 178px; width: 446px; height: 540px; background: {PAN}; border: 1px solid {BORD}; box-sizing: border-box; padding: 16px">'
           f'<h2 style="margin: 0; font-size: 17px; font-weight: 600">004 · sas ascenseur</h2>'
@@ -344,7 +347,7 @@ fiche4 = (f'<aside aria-label="Fiche du local" style="position: absolute; left: 
           + f'<div style="position: absolute; left: 16px; bottom: 16px; display: flex; gap: 8px">{btn("Fiche complète (module Locaux)", "#")}</div></aside>')
 pied4 = f'<div style="position: absolute; left: 72px; top: 722px; display: flex; gap: 10px">{btn("Retour à la coupe", "Coupe.dc.html")}{btn(ico(P_IMP, TXT) + "Imprimer la liste", "#")}</div>'
 p_locaux = page('Étage CHJ/A/N00, locaux', chrome(fil(('PO1', 'Main.dc.html'), ('CHJ', 'Coupe.dc.html'), ('A/N00', None))) + '\n' + bande(FRAICH_LOC)
-                + TETE_ETAGE + onglets('loc', {'ext': 4, 'loc': 65}, y=130) + filtres4 + liste4 + note4 + fiche4 + pied4)
+                + TETE_ETAGE + onglets('loc', {'ext': 4, 'loc': 34}, y=130) + filtres4 + liste4 + note4 + fiche4 + pied4)
 
 # ------------------------------------------------------------------ 5. plans d'évacuation de CHN (V1 bouton, V2 liste)
 from collections import Counter
@@ -357,7 +360,7 @@ v1 = (f'<section aria-label="Première version" style="position: absolute; left:
       f'<div style="margin-top: 12px; display: flex; align-items: center; gap: 16px">'
       f'{btn(ico(P_LIEN, "#06292D") + "Ouvrir le dossier Évacuation (SharePoint, nouvel onglet)", "#", True)}'
       f'<div style="font-size: 12px; line-height: 17px; color: {SEC}">… › 00 - Documentation › Pôle 1 › CHN › 09 - Evacuation<br>'
-      f'MIHA ne lit pas ce dossier. Au relevé du 12/12/2026 : <span style="color: {TXT}">68 PDF</span> (bloc A 30, B 12, S 9, D 8, C 7, E 2).</div></div></section>')
+      f'MIHA ne lit pas ce dossier. Le 12/12/2026, il contenait <span style="color: {TXT}">68 PDF</span> (bloc A 30, B 12, S 9, D 8, C 7, E 2).</div></div></section>')
 dossiers = (f'<nav aria-label="Dossiers" style="position: absolute; left: 88px; top: 318px; width: 200px; height: 352px; box-sizing: border-box; padding: 0; border-right: 1px solid {BORD}">'
             + ''.join(f'<a href="#" style="display: flex; justify-content: space-between; height: 34px; align-items: center; padding: 0 14px; color: {TXT}; text-decoration: none; font-size: 13px; '
                       f'{"background: " + SEL_F + "; box-shadow: inset 3px 0 0 " + ACC if b == "A" else ""}"><span>{"Bloc " + b}</span><span style="color: {SEC}">{CNT[b]}</span></a>' for b in ORD)
@@ -371,7 +374,7 @@ fichiers = ''.join(
     f'<a href="#" style="font-size: 12px">Ouvrir</a></div>' for f in A[:8])
 v2 = (f'<section aria-label="Proposition V2" style="position: absolute; left: 72px; top: 270px; width: 990px; height: 408px; box-sizing: border-box; border: 1px dashed {TIRET}; padding: 12px 16px">'
       f'<div style="display: flex; align-items: center; gap: 10px"><span style="padding: 0 8px; border: 1px dashed {TIRET}; color: {GRIS}; font-size: 12px; font-weight: 600">V2</span>'
-      f'<h2 style="margin: 0; font-size: 15px; font-weight: 600">Si Anand accepte un flux de lecture ou un index de nuit : la liste des PDF</h2></div>'
+      f'<h2 style="margin: 0; font-size: 15px; font-weight: 600">Si Anand accepte un flux de lecture, ou un index de nuit (écriture dans SharePoint) : la liste des PDF</h2></div>'
       f'<div style="position: absolute; left: 232px; top: 48px; width: 742px">'
       f'<div style="padding: 0 12px 6px; display: flex; justify-content: space-between; font-size: 13px"><b style="font-weight: 600">Bloc A · 30 PDF</b>'
       f'<span style="font-size: 12px; color: {SEC}">noms tels que déposés · déposés le 11/12/2024 · date des plans inconnue</span></div>'
@@ -380,7 +383,7 @@ v2 = (f'<section aria-label="Proposition V2" style="position: absolute; left: 72
       f'{fichiers}<div style="padding: 6px 12px; font-size: 12px; color: {SEC}; border-top: 1px solid {BORD}">… 22 autres fichiers (défilement)</div></div></section>')
 aside5 = (f'<aside aria-label="Autres sites" style="position: absolute; left: 1074px; top: 146px; width: 276px; height: 532px; background: {PAN}; border: 1px solid {BORD}; box-sizing: border-box; padding: 16px">'
           f'<h2 style="margin: 0 0 8px; font-size: 15px; font-weight: 600">Plans, site par site</h2>'
-          f'<p style="margin: 0 0 8px; font-size: 12px; color: {SEC}">Dossiers Évacuation de 00 - Documentation, relevé du 12/12/2026</p>'
+          f'<p style="margin: 0 0 8px; font-size: 12px; color: {SEC}">Dossiers Évacuation de 00 - Documentation, lus le 12/12/2026</p>'
           + ligne_cle('CHN', '68 PDF, par bloc et par étage')
           + ligne_cle('CHW', '37 PDF, nommés par zone')
           + ligne_cle('Péronnes', '4 PDF · chemin à relever')
@@ -388,11 +391,11 @@ aside5 = (f'<aside aria-label="Autres sites" style="position: absolute; left: 10
           + ligne_cle('CHJ', f'<span style="color: {GRIS}">dossier présent, sans plan : 39 fichiers, tous des journaux AutoCAD</span>')
           + ligne_cle('CHL, CHT, CON, KEN, HDN', nr('aucun plan dans 00 - Documentation'))
           + f'<p style="position: absolute; left: 16px; right: 16px; bottom: 14px; margin: 0; font-size: 12px; line-height: 17px; color: {SEC}">'
-            f'Des plans existent aussi dans des dossiers de projets ; ils ne sont pas repris ici. La date d\'un plan n\'est connue nulle part : seule la date de dépôt est lue.</p></aside>')
+            f'Des plans existent aussi dans des dossiers de projets (dont un à CHJ) ; ils ne sont pas repris ici. La date des plans n\'est pas connue : seule la date de dépôt est lue.</p></aside>')
 tete5 = (f'<h1 style="position: absolute; left: 72px; top: 98px; margin: 0; font-size: 22px; line-height: 28px; font-weight: 600">Plans d\'évacuation · CHN</h1>'
-         f'<p style="position: absolute; left: 400px; top: 104px; margin: 0; font-size: 12px; color: {SEC}">Exemple de Nivelles : le site de démonstration (CHJ) n\'a aucun plan PDF.</p>')
+         f'<p style="position: absolute; left: 400px; top: 104px; margin: 0; font-size: 12px; color: {SEC}">Exemple de Nivelles : le dossier Évacuation du site de démonstration (CHJ) ne contient aucun plan.</p>')
 pied5 = f'<div style="position: absolute; left: 72px; top: 712px">{btn("Retour à la coupe", "Coupe.dc.html")}</div>'
-FRAICH_PLAN = (f'<b style="color: {TXT}; font-weight: 600">Plans : relevé du 12/12/2026</b> · fichiers déposés dans SharePoint le 11/12/2024 · date des plans inconnue')
+FRAICH_PLAN = (f'<b style="color: {TXT}; font-weight: 600">Plans : dossiers lus le 12/12/2026</b> · fichiers déposés dans SharePoint le 11/12/2024 · date des plans inconnue')
 p_plans = page('Plans d\'évacuation de CHN', chrome(fil(('PO1', 'Main.dc.html'), ('CHN', None), ('Plans d\'évacuation', None))) + '\n' + bande(FRAICH_PLAN)
                + tete5 + v1 + v2 + dossiers + aside5 + pied5)
 
