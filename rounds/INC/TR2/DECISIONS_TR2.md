@@ -55,3 +55,13 @@ positions croisées), relevés complémentaires de `DONNEES_MAQUETTE.md` (13 h 0
   lignes par page passées en notes ; « Page 1 » ; « Constats à reporter » retiré ; planche des listes reformulée ; onglets sans nombre ;
   scénario « non lu » sans heure ; villes et « 8 sites » sourcés (DONNEES_MAQUETTE).
 - Décision 9 précisée (non changée) : une surface sans donnée = hachures avec contour en tirets #5E7C7F (au-dessus de 3:1, table C).
+
+## Icônes (demande d'Anand du 12/12 à 13 h 18 : « ça manque d'icônes »)
+- Jeu de 46 icônes au format de l'appli (Ico2C : grille 24, trait 1,5, deux tracés trait et accent, aucun remplissage).
+  13 reprises sans changement (Emblemes incendie et locaux ; IcoTab ; Icones2C x_imprimer, r_identite, cadenas), 33 nouvelles ou complétées.
+- Accent orange de l'appli sur le seul détail qui compte (chemin d'évacuation, sorties de l'hydrant, voyants, flamme RF, étage choisi).
+  Statuts en une couleur ; sans donnée en gris dans un contour en tirets (décision Env 8 inchangée).
+- Choix du site : CHJ, seul site avec des fiches, en carte large avec une barre des statuts (mêmes signes que la coupe).
+- Coupe : repère « disparu » dans les cases en plus de la couleur ; ligne de sol marquée.
+- Planche « Jeu d'icônes » ajoutée sur la page Proposition 2. Fichier prêt à coller : maquette/inc/icones/IconesInc.fr.pfx (non collé dans Studio).
+- Aucun chiffre ni libellé validé n'a changé, sauf le bandeau : « 293 sur 296 jamais modifiées depuis » (place).
