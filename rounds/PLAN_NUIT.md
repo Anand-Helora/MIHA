@@ -486,3 +486,7 @@ Citation : « ok on fait ca. je publierai demain matin. » (plan proposé à 22 
 - 01 h 14 à 01 h 33 : parcours de toute l'appli en aperçu (aucune écriture, aucune publication), 71 captures, 32 constats
   (`rounds/TESTS/PARCOURS_CLAUDE.md`). 01 h 40 : huit testeurs lancés (cinq métiers, trois naïfs), consigne
   `rounds/TESTS/CONSIGNE.md`, résultats attendus dans `rounds/TESTS/agents/`. Rapport en cours : document « Rapport de tests MIHA ».
+- 02 h 05 : les huit testeurs ont rendu leur rapport (139 constats bruts). Synthèse : 100 constats distincts, 2 bloquants
+  (nombres faux écrits dans HEL-ISE ; journal relu par une colonne non indexée), 39 majeurs, 59 mineurs
+  (`rounds/TESTS/SYNTHESE.md`). Rapport rédigé dans le document « Rapport de tests MIHA — 12 décembre 2026 ».
+  Rien n'est corrigé ni publié : plan en cinq lots et cinq questions pour Anand.
