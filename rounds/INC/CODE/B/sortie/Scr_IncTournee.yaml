@@ -1,0 +1,637 @@
+Screens:
+  Scr_IncTournee:
+    Properties:
+      Fill: |-
+        =ColorValue("#FFFFFF")
+      OnVisible: |-
+        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); UpdateContext({locImpr: false, locErrNoms: ""}); If(gInc.Etat <> "lu", IncCharger()); If(!IsBlank(gInc.Bloc), If(IsBlank(gInc.Portee) || (gInc.Portee = "etage" && IsBlank(gInc.Etage)), Set(gInc, Patch(gInc, {Portee: "bloc"}))); Set(gInc, Patch(gInc, {Page: 1})); IfError(Set(gIncCleB, gNav.Site & "/" & gInc.Bloc & "/"); ClearCollect(colTmp, Ungroup(Filter(ForAll(Distinct(Filter(colIncExt, StartsWith(Bu, gIncCleB)), Bu) As b, {T: Filter('HEL-ISE', StartsWith(Title, b.Value & "/"))}), !IsEmpty(T)), T)); With({num: ForAll(colTmp As l, {Cle: Left(l.Title, Len(l.Title) - Len(Last(Split(l.Title, "/")).Value)), N: IfError(Value(Last(Split(l.Title, "/")).Value, "en-US"), -1), Nom: Coalesce(l.'Nom local', ""), Existe: Coalesce(l.'Existe?', "")})}, ClearCollect(colIncTour, Ungroup(Filter(ForAll(Filter(Table({Por: "bloc"}, {Por: "toutes"}, {Por: "etage"}), Por <> "etage" || !IsBlank(gInc.Etage)) As po, {L: With({src: Filter(colIncExt, StartsWith(Bu, gIncCleB) && (po.Por <> "etage" || Bu = gIncCleB & gInc.Etage))}, With({ets: ForAll(Distinct(src, Etage) As d, With({f: Filter(src, Etage = d.Value)}, {Etage: d.Value, R: Coalesce(RangEtage(d.Value), -99), NT: CountRows(f), NA: CountRows(Filter(f, Nature <> "V")), NP: CountRows(Filter(f, (po.Por = "toutes" || Nature <> "V")))}))}, With({it0: Ungroup(Filter(Table({X: ForAll(ets As e, {G: (100 - e.R) * 1000000, Kind: "h", Etage: e.Etage, HasRows: e.NP > 0, Head: e.Etage & " · " & EtageHumain(e.Etage), HeadT: If(po.Por = "toutes", e.NT & If(e.NT > 1, " fiches", " fiche") & If(e.NA > 0, " : " & e.NA & " à vérifier", "") & If(e.NT - e.NA > 0, If(e.NA > 0, ", ", " : ") & (e.NT - e.NA) & " Ok à l'encodage", ""), e.NA = 0, If(e.NT > 1, e.NT & " fiches, toutes Ok à l'encodage, non imprimées (portée : à vérifier)", "1 fiche, Ok à l'encodage, non imprimée (portée : à vérifier)"), e.NT & If(e.NT > 1, " fiches", " fiche") & " : " & e.NA & " à vérifier" & If(e.NT - e.NA > 0, " ; " & (e.NT - e.NA) & " Ok à l'encodage, non imprimée" & If(e.NT - e.NA > 1, "s", ""), "")), Code: "", LocalT: "", TypeT: "", Statut: ""})}, {X: ForAll(Filter(src, (po.Por = "toutes" || Nature <> "V")) As r, With({e: LookUp(ets, Etage = r.Etage), x1: LookUp(num, Cle = r.Bu & "/" && N = r.Local && Existe = "Oui")}, With({x: If(IsBlank(x1.Cle), LookUp(num, Cle = r.Bu & "/" && N = r.Local), x1)}, {G: (100 - e.R) * 1000000 + 1 + Coalesce(r.Local, 0) * 100 + IfError(Value(Mid(Last(Split(r.Code, "/")).Value, 6), "en-US"), 0) + r.Id / 100000, Kind: "r", Etage: r.Etage, HasRows: true, Head: "", HeadT: "", Code: r.Code, LocalT: Text(r.Local, "000") & If(IsBlank(x.Nom), "", " " & x.Nom) & If(IsBlank(x.Cle), " (local absent de HEL-ISE)", x.Existe <> "Oui", " (local « Existe = " & Coalesce(x.Existe, "vide") & " »)", ""), TypeT: r.Type & If(IsBlank(r.Souscat) || r.Souscat = "Standard", "", " · " & r.Souscat), Statut: r.MotifEncode & If(r.Essai, " · valeurs d'essai", "")})))}), !IsEmpty(X)), X)}, With({it: ForAll(it0 As a, Patch(a, {I: CountRows(Filter(it0, G < a.G)) + 1}))}, With({M: CountRows(it)}, With({p1: 1}, With({p2: If(p1 > M, p1, With({j: Min(M, p1 + 10 - If(LookUp(it, I = p1).Kind = "r", 1, 0))}, With({h: LookUp(it, I = j)}, If(j < M && h.Kind = "h" && h.HasRows, j, j + 1))))}, With({p3: If(p2 > M, p2, With({j: Min(M, p2 + 10 - If(LookUp(it, I = p2).Kind = "r", 1, 0))}, With({h: LookUp(it, I = j)}, If(j < M && h.Kind = "h" && h.HasRows, j, j + 1))))}, With({p4: If(p3 > M, p3, With({j: Min(M, p3 + 10 - If(LookUp(it, I = p3).Kind = "r", 1, 0))}, With({h: LookUp(it, I = j)}, If(j < M && h.Kind = "h" && h.HasRows, j, j + 1))))}, With({p5: If(p4 > M, p4, With({j: Min(M, p4 + 10 - If(LookUp(it, I = p4).Kind = "r", 1, 0))}, With({h: LookUp(it, I = j)}, If(j < M && h.Kind = "h" && h.HasRows, j, j + 1))))}, With({p6: If(p5 > M, p5, With({j: Min(M, p5 + 10 - If(LookUp(it, I = p5).Kind = "r", 1, 0))}, With({h: LookUp(it, I = j)}, If(j < M && h.Kind = "h" && h.HasRows, j, j + 1))))}, With({p7: If(p6 > M, p6, With({j: Min(M, p6 + 10 - If(LookUp(it, I = p6).Kind = "r", 1, 0))}, With({h: LookUp(it, I = j)}, If(j < M && h.Kind = "h" && h.HasRows, j, j + 1))))}, With({p8: If(p7 > M, p7, With({j: Min(M, p7 + 10 - If(LookUp(it, I = p7).Kind = "r", 1, 0))}, With({h: LookUp(it, I = j)}, If(j < M && h.Kind = "h" && h.HasRows, j, j + 1))))}, With({p9: If(p8 > M, p8, With({j: Min(M, p8 + 10 - If(LookUp(it, I = p8).Kind = "r", 1, 0))}, With({h: LookUp(it, I = j)}, If(j < M && h.Kind = "h" && h.HasRows, j, j + 1))))}, With({p10: If(p9 > M, p9, With({j: Min(M, p9 + 10 - If(LookUp(it, I = p9).Kind = "r", 1, 0))}, With({h: LookUp(it, I = j)}, If(j < M && h.Kind = "h" && h.HasRows, j, j + 1))))}, With({p11: If(p10 > M, p10, With({j: Min(M, p10 + 10 - If(LookUp(it, I = p10).Kind = "r", 1, 0))}, With({h: LookUp(it, I = j)}, If(j < M && h.Kind = "h" && h.HasRows, j, j + 1))))}, With({p12: If(p11 > M, p11, With({j: Min(M, p11 + 10 - If(LookUp(it, I = p11).Kind = "r", 1, 0))}, With({h: LookUp(it, I = j)}, If(j < M && h.Kind = "h" && h.HasRows, j, j + 1))))}, With({p13: If(p12 > M, p12, With({j: Min(M, p12 + 10 - If(LookUp(it, I = p12).Kind = "r", 1, 0))}, With({h: LookUp(it, I = j)}, If(j < M && h.Kind = "h" && h.HasRows, j, j + 1))))}, Ungroup(Filter(Table({X: ForAll(it As a, Patch(a, {Por: po.Por, Page: If(a.I >= p13 && p13 <= M, 99, a.I >= p12, 12, a.I >= p11, 11, a.I >= p10, 10, a.I >= p9, 9, a.I >= p8, 8, a.I >= p7, 7, a.I >= p6, 6, a.I >= p5, 5, a.I >= p4, 4, a.I >= p3, 3, a.I >= p2, 2, 1), Num: If(a.Kind = "r", CountRows(Filter(it, Kind = "r" && G <= a.G)), 0), Suite: false}))}, {X: ForAll(Filter(Table({P: 2, S: p2}, {P: 3, S: p3}, {P: 4, S: p4}, {P: 5, S: p5}, {P: 6, S: p6}, {P: 7, S: p7}, {P: 8, S: p8}, {P: 9, S: p9}, {P: 10, S: p10}, {P: 11, S: p11}, {P: 12, S: p12}) As q, q.S <= M && LookUp(it, I = q.S).Kind = "r") As st, With({r1: LookUp(it, I = st.S)}, Patch(LookUp(it, Kind = "h" && Etage = r1.Etage), {G: r1.G - 0.5, Por: po.Por, Page: st.P, Num: 0, Suite: true})))}), !IsEmpty(X)), X)))))))))))))))))))}), !IsEmpty(L)), L))); Clear(colTmp), Clear(colTmp); Clear(colIncTour); UpdateContext({locErrNoms: "Les noms des locaux n'ont pas pu être lus dans HEL-ISE. Détail : " & FirstError.Message})))
+    Children:
+      - int_imgFond:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              ="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1366' height='768' viewBox='0 0 1366 768' font-family='Segoe UI, sans-serif'%3E%3Cpath d='M14 34V14H34' fill='none' stroke='%2314272A' stroke-width='4'/%3E%3Cpath d='M1352 34V14H1332' fill='none' stroke='%2314272A' stroke-width='4'/%3E%3Cpath d='M14 734V754H34' fill='none' stroke='%2314272A' stroke-width='4'/%3E%3Cpath d='M1352 734V754H1332' fill='none' stroke='%2314272A' stroke-width='4'/%3E%3Ctext x='40' y='38' font-size='11' fill='%234F6266'%3EMIHA %C2%B7 S%C3%A9curit%C3%A9 incendie %C2%B7 Extincteurs %C2%B7 lecture seule%3C/text%3E%3Cg transform='translate%2840 44%29 scale%281.3333%29' fill='none' stroke='%2314272A' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 4.5h11A1.5 1.5 0 0 1 19 6v14a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20V6a1.5 1.5 0 0 1 1.5-1.5zM9 4.5V3h6v1.5M13.4 10.5h3M13.4 15.9h3'/%3E%3Cpath d='M8 10.2l1.3 1.3 2.4-2.6M8 15.6l1.3 1.3 2.4-2.6'/%3E%3C/g%3E%3Ctext x='40' y='126' font-size='13' fill='%234F6266'%3EErreur : noircir la case enti%C3%A8rement, puis cocher la bonne. Statuts encod%C3%A9s, pas des verdicts.%3C/text%3E%3Crect x='897' y='27' width='428' height='104' fill='none' stroke='%2314272A' stroke-width='2'/%3E%3Ctext x='909' y='46' font-size='11' fill='%234F6266'%3EFeuille%3C/text%3E%3Ctext x='909' y='99' font-size='13' fill='%2314272A'%3EFaite le ____ / ____ / ________ %C2%B7 Visa ____________%3C/text%3E%3Ctext x='909' y='121' font-size='13' fill='%2314272A'%3EPar %28majuscules%29 ______________________________%3C/text%3E%3Crect x='40.5' y='138.5' width='1285' height='31' fill='none' stroke='%2314272A'/%3E%3Ctext x='52' y='159' font-size='13' fill='%2314272A'%3E%3Ctspan font-weight='600'%3EPar ligne, une marque dans une seule case :%3C/tspan%3E %3Ctspan font-weight='700'%3E%E2%9C%93%3C/tspan%3E pr%C3%A9sent, sans d%C3%A9faut %C2%B7 %3Ctspan font-weight='700'%3E%E2%9C%95%3C/tspan%3E pr%C3%A9sent, avec un d%C3%A9faut : cocher aussi le d%C3%A9faut constat%C3%A9 %C2%B7 %3Ctspan font-weight='700'%3E%3F%3C/tspan%3E introuvable.%3C/text%3E%3Crect x='695' y='177' width='182' height='59' fill='none' stroke='%2314272A' stroke-width='2'/%3E%3Ctext x='786' y='190' font-size='11' fill='%2314272A' font-weight='600' text-anchor='middle'%3EUne seule case%3C/text%3E%3Ctext x='1009' y='190' font-size='11' fill='%2314272A' font-weight='600' text-anchor='middle'%3ESi X : d%C3%A9faut constat%C3%A9%3C/text%3E%3Ctext x='46' y='228' font-size='13' fill='%2314272A' font-weight='600'%3EN%C2%B0%3C/text%3E%3Ctext x='76' y='228' font-size='13' fill='%2314272A' font-weight='600'%3EExtincteur%3C/text%3E%3Ctext x='272' y='228' font-size='13' fill='%2314272A' font-weight='600'%3ELocal%3C/text%3E%3Ctext x='440' y='228' font-size='13' fill='%2314272A' font-weight='600'%3EType%3C/text%3E%3Ctext x='530' y='228' font-size='13' fill='%2314272A' font-weight='600'%3EStatut encod%C3%A9%3C/text%3E%3Ctext x='1146' y='228' font-size='13' fill='%2314272A' font-weight='600'%3ERemarque %28majuscules%29%3C/text%3E%3Cpath transform='translate%28712 198%29 scale%280.8333%29' d='M5.5 12.6l4.2 4.2L18.5 7.5' fill='none' stroke='%2314272A' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ctext x='722' y='230' font-size='11' fill='%2314272A' font-weight='600' text-anchor='middle'%3Epr%C3%A9sent%3C/text%3E%3Cpath transform='translate%28768 198%29 scale%280.8333%29' d='M7 7l10 10M17 7L7 17' fill='none' stroke='%2314272A' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ctext x='778' y='230' font-size='11' fill='%2314272A' font-weight='600' text-anchor='middle'%3Ed%C3%A9faut%3C/text%3E%3Cpath transform='translate%28832 198%29 scale%280.8333%29' d='M8.8 8.4a3.3 3.3 0 0 1 6.4 1.1c0 2.3-3.2 2.6-3.2 4.9M12 18.4v.2' fill='none' stroke='%2314272A' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ctext x='842' y='230' font-size='11' fill='%2314272A' font-weight='600' text-anchor='middle'%3Eintrouvable%3C/text%3E%3Ctext x='901' y='230' font-size='11' fill='%2314272A' font-weight='600' text-anchor='middle'%3EExpir%C3%A9%3C/text%3E%3Ctext x='949' y='230' font-size='11' fill='%2314272A' font-weight='600' text-anchor='middle'%3EPercut%C3%A9%3C/text%3E%3Ctext x='997' y='230' font-size='11' fill='%2314272A' font-weight='600' text-anchor='middle'%3ECoup%3C/text%3E%3Ctext x='1048' y='217' font-size='11' fill='%2314272A' font-weight='600' text-anchor='middle'%3EBenor%3C/text%3E%3Ctext x='1048' y='230' font-size='11' fill='%2314272A' font-weight='600' text-anchor='middle'%3Eillisible%3C/text%3E%3Ctext x='1108' y='217' font-size='11' fill='%2314272A' font-weight='600' text-anchor='middle'%3ECartouche%3C/text%3E%3Ctext x='1108' y='230' font-size='11' fill='%2314272A' font-weight='600' text-anchor='middle'%3Eillisible%3C/text%3E%3Cpath d='M40 235H1326' stroke='%2314272A' stroke-width='2'/%3E%3Cpath d='M40 726.5H1326' stroke='%23C9D3D4'/%3E%3Ctext x='40' y='744' font-size='11' fill='%234F6266'%3EOrdre : %C3%A9tage, du haut vers le bas, puis local.%3C/text%3E%3Ctext x='310' y='744' font-size='11' fill='%234F6266'%3EScan %C3%A0 remettre %C3%A0 : ______________________________%3C/text%3E%3C/svg%3E"
+            X: =0
+            Y: =0
+            Width: =1366
+            Height: =768
+            ImagePosition: =ImagePosition.Fit
+            AccessibleLabel: |-
+              ="Feuille de tournée : une marque par ligne dans une seule case (présent, défaut, introuvable) ; si défaut, cocher Expiré, Percuté, Coup, Benor illisible ou Cartouche illisible ; remarque en majuscules"
+      - int_lblTitre:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Tournée extincteurs · " & gNav.Site & ", bloc " & gInc.Bloc & If(Coalesce(gInc.Portee, "bloc") = "etage", ", étage " & gInc.Etage, "")
+            X: =84
+            Y: =42
+            Width: =800
+            Height: =34
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =18
+            Color: |-
+              =ColorValue("#14272A")
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Role: =TextRole.Heading1
+            Wrap: =false
+            TabIndex: =-1
+      - int_lblPortee:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Portée : " & With({n: CountRows(Filter(colIncExt, StartsWith(Bu, gNav.Site & "/" & gInc.Bloc & "/") && (Coalesce(gInc.Portee, "bloc") <> "etage" || Bu = gNav.Site & "/" & gInc.Bloc & "/" & gInc.Etage))), v: CountRows(Filter(Filter(colIncExt, StartsWith(Bu, gNav.Site & "/" & gInc.Bloc & "/") && (Coalesce(gInc.Portee, "bloc") <> "etage" || Bu = gNav.Site & "/" & gInc.Bloc & "/" & gInc.Etage)), Nature = "V"))}, If(Coalesce(gInc.Portee, "bloc") = "toutes", "toutes les fiches du bloc, " & n & ", Ok compris", If(Coalesce(gInc.Portee, "bloc") = "etage", "étage " & gInc.Etage & ", ", "") & If(n - v = 0, "à vérifier · " & If(n = 1, "la fiche est Ok", "les " & n & " fiches sont Ok") & " à l'encodage : aucune ligne imprimée", "à vérifier, " & (n - v) & If(n - v > 1, " fiches", " fiche") & " sur " & n & " ; les Ok à l'encodage ne sont pas imprimés"))) & " · fiches lues le " & Text(gInc.Lu, "dd/mm/yyyy") & " à " & Text(gInc.Lu, "hh") & " h " & Text(gInc.Lu, "mm") & "."
+            X: =40
+            Y: =75
+            Width: =840
+            Height: =18
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =ColorValue("#14272A")
+            PaddingLeft: =0
+            Wrap: =false
+            TabIndex: =-1
+            Visible: |-
+              =(gInc.Etat = "lu" && !IsBlank(gInc.Bloc) && IsBlank(locErrNoms))
+      - int_lblEncode:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Encodé : " & With({f: Filter(colIncExt, StartsWith(Bu, gNav.Site & "/" & gInc.Bloc & "/") && (Coalesce(gInc.Portee, "bloc") <> "etage" || Bu = gNav.Site & "/" & gInc.Bloc & "/" & gInc.Etage))}, With({d: CountRows(Filter(f, Nature = "?")), de: CountRows(Filter(f, Nature = "?" && Essai)), x: CountRows(Filter(f, Nature = "X")), v: CountRows(Filter(f, Nature = "V"))}, With({t: Filter(Table({x: If(d = 0, "", d & If(d > 1, " disparus", " disparu") & If(de > 0, ", dont " & de & " aux valeurs d'essai", ""))}, {x: If(x = 0, "", x & " en défaut")}, {x: If(Coalesce(gInc.Portee, "bloc") <> "toutes" || v = 0, "", v & " Ok")}), !IsBlank(x))}, If(IsEmpty(t), "aucune fiche dans la portée", If(CountRows(t) = 1, First(t).x, Concat(FirstN(t, CountRows(t) - 1), x, ", ") & " et " & Last(t).x)))) & With({a: Min(f, Cree), b: Max(f, Cree)}, If(IsBlank(a), "", " ; fiches créées " & If(Text(a, "dd/mm/yyyy") = Text(b, "dd/mm/yyyy"), "le " & Text(a, "dd/mm/yyyy"), "du " & Text(a, "dd/mm/yyyy") & " au " & Text(b, "dd/mm/yyyy"))))) & ", date de la visite non encodée."
+            X: =40
+            Y: =93
+            Width: =840
+            Height: =18
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =ColorValue("#4F6266")
+            PaddingLeft: =0
+            Wrap: =false
+            TabIndex: =-1
+            Visible: |-
+              =(gInc.Etat = "lu" && !IsBlank(gInc.Bloc) && IsBlank(locErrNoms))
+      - int_lblPage:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="page " & gInc.Page & " sur " & Max(1, Max(Filter(colIncTour, Por = Coalesce(gInc.Portee, "bloc") && Page < 99), Page))
+            X: =1110
+            Y: =30
+            Width: =204
+            Height: =24
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: |-
+              =ColorValue("#14272A")
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Bold
+            Align: =Align.Right
+            TabIndex: =-1
+            Visible: |-
+              =(gInc.Etat = "lu" && !IsBlank(gInc.Bloc) && IsBlank(locErrNoms))
+      - int_lblIdent:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="TOUR-" & gNav.Site & "-" & gInc.Bloc & "-" & Switch(Coalesce(gInc.Portee, "bloc"), "etage", gInc.Etage & "-VERIF", "toutes", "TOUTES", "VERIF") & "-" & Text(gInc.Lu, "yyyymmdd-hhmm")
+            X: =909
+            Y: =50
+            Width: =410
+            Height: =28
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =13
+            Color: |-
+              =ColorValue("#14272A")
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Bold
+            Wrap: =false
+            TabIndex: =-1
+            Visible: |-
+              =(gInc.Etat = "lu" && !IsBlank(gInc.Bloc) && IsBlank(locErrNoms))
+      - int_galLignes:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: |-
+              =SortByColumns(Filter(colIncTour, Por = Coalesce(gInc.Portee, "bloc") && Page = gInc.Page), "G")
+            X: =40
+            Y: =236
+            Width: =1286
+            Height: =374
+            TemplateSize: =34
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            Fill: |-
+              =ColorValue("#FFFFFF")
+            BorderThickness: =0
+            AccessibleLabel: |-
+              ="Lignes de la feuille de tournée, page " & gInc.Page
+            Visible: |-
+              =(gInc.Etat = "lu" && !IsBlank(gInc.Bloc) && IsBlank(locErrNoms))
+          Children:
+            - int_rectSep:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: |-
+                    =If(ThisItem.Kind = "h", 32, 33)
+                  Width: =1286
+                  Height: |-
+                    =If(ThisItem.Kind = "h", 2, 1)
+                  Fill: |-
+                    =If(ThisItem.Kind = "h", ColorValue("#14272A"), ColorValue("#C9D3D4"))
+            - int_lblHeadB:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =ThisItem.Head & If(ThisItem.Suite, " (suite)", "")
+                  X: =6
+                  Y: =8
+                  Width: =LargeurTexte(Self.Text, 10, true) + 8
+                  Height: =24
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: |-
+                    =ColorValue("#14272A")
+                  PaddingLeft: =0
+                  FontWeight: =FontWeight.Semibold
+                  Wrap: =false
+                  Visible: |-
+                    =ThisItem.Kind = "h"
+            - int_lblHeadT:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="· " & ThisItem.HeadT
+                  X: =int_lblHeadB.X + int_lblHeadB.Width + 4
+                  Y: =8
+                  Width: =1100
+                  Height: =24
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: |-
+                    =ColorValue("#14272A")
+                  PaddingLeft: =0
+                  Wrap: =false
+                  Visible: |-
+                    =ThisItem.Kind = "h"
+            - int_lblN:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =Text(ThisItem.Num, "00")
+                  X: =6
+                  Y: =0
+                  Width: =24
+                  Height: =34
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: |-
+                    =ColorValue("#14272A")
+                  PaddingLeft: =0
+                  FontWeight: =FontWeight.Semibold
+                  Wrap: =false
+                  Visible: |-
+                    =!(ThisItem.Kind = "h")
+            - int_lblCode:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Code
+                  X: =36
+                  Y: =0
+                  Width: =188
+                  Height: =34
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Color: |-
+                    =ColorValue("#14272A")
+                  PaddingLeft: =0
+                  FontWeight: =FontWeight.Semibold
+                  Wrap: =false
+                  Visible: |-
+                    =!(ThisItem.Kind = "h")
+            - int_lblLocal:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.LocalT
+                  X: =232
+                  Y: =0
+                  Width: =158
+                  Height: =34
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: |-
+                    =ColorValue("#14272A")
+                  PaddingLeft: =0
+                  VerticalAlign: =VerticalAlign.Middle
+                  Visible: |-
+                    =!(ThisItem.Kind = "h")
+            - int_lblType:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.TypeT
+                  X: =400
+                  Y: =0
+                  Width: =80
+                  Height: =34
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: |-
+                    =ColorValue("#14272A")
+                  PaddingLeft: =0
+                  Visible: |-
+                    =!(ThisItem.Kind = "h")
+            - int_lblStatut:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Statut
+                  X: =490
+                  Y: =0
+                  Width: =160
+                  Height: =34
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: |-
+                    =ColorValue("#4F6266")
+                  PaddingLeft: =0
+                  Visible: |-
+                    =!(ThisItem.Kind = "h")
+            - int_imgCases:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    ="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='632' height='34' viewBox='0 0 632 34'%3E%3Cpath d='M1 0V34M183 0V34' stroke='%2314272A' stroke-width='2'/%3E%3Crect x='18' y='7' width='20' height='20' fill='none' stroke='%2314272A' stroke-width='2'/%3E%3Crect x='74' y='7' width='20' height='20' fill='none' stroke='%2314272A' stroke-width='2'/%3E%3Crect x='138' y='7' width='20' height='20' fill='none' stroke='%2314272A' stroke-width='2'/%3E%3Crect x='197' y='7' width='20' height='20' fill='none' stroke='%2314272A' stroke-width='2'/%3E%3Crect x='245' y='7' width='20' height='20' fill='none' stroke='%2314272A' stroke-width='2'/%3E%3Crect x='293' y='7' width='20' height='20' fill='none' stroke='%2314272A' stroke-width='2'/%3E%3Crect x='344' y='7' width='20' height='20' fill='none' stroke='%2314272A' stroke-width='2'/%3E%3Crect x='404' y='7' width='20' height='20' fill='none' stroke='%2314272A' stroke-width='2'/%3E%3Crect x='452.5' y='3.5' width='179' height='27' fill='none' stroke='%234F6266'/%3E%3C/svg%3E"
+                  X: =654
+                  Y: =0
+                  Width: =632
+                  Height: =34
+                  ImagePosition: =ImagePosition.Fit
+                  Visible: |-
+                    =!(ThisItem.Kind = "h")
+      - int_imgTrouve:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              ="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1286' height='94' viewBox='0 0 1286 94' font-family='Segoe UI, sans-serif'%3E%3Ctext x='6' y='19' font-size='13' fill='%2314272A'%3E%3Ctspan font-weight='600'%3ETrouv%C3%A9 sur place, absent de la liste%3C/tspan%3E %C2%B7 %C3%A9crire le code lu sur l'appareil, le local et le type%3C/text%3E%3Cpath d='M0 25H1286' stroke='%2314272A' stroke-width='2'/%3E%3Ctext x='6' y='48' font-size='13' fill='%2314272A' font-weight='600'%3E%2B1%3C/text%3E%3Crect x='36.5' y='30.5' width='184' height='25' fill='none' stroke='%234F6266'/%3E%3Crect x='232.5' y='30.5' width='156' height='25' fill='none' stroke='%234F6266'/%3E%3Crect x='400.5' y='30.5' width='78' height='25' fill='none' stroke='%234F6266'/%3E%3Ctext x='490' y='48' font-size='13' fill='%234F6266'%3Enon list%C3%A9%3C/text%3E%3Cpath d='M655 26V60M837 26V60' stroke='%2314272A' stroke-width='2'/%3E%3Crect x='672' y='33' width='20' height='20' fill='none' stroke='%2314272A' stroke-width='2'/%3E%3Crect x='728' y='33' width='20' height='20' fill='none' stroke='%2314272A' stroke-width='2'/%3E%3Crect x='851' y='33' width='20' height='20' fill='none' stroke='%2314272A' stroke-width='2'/%3E%3Crect x='899' y='33' width='20' height='20' fill='none' stroke='%2314272A' stroke-width='2'/%3E%3Crect x='947' y='33' width='20' height='20' fill='none' stroke='%2314272A' stroke-width='2'/%3E%3Crect x='998' y='33' width='20' height='20' fill='none' stroke='%2314272A' stroke-width='2'/%3E%3Crect x='1058' y='33' width='20' height='20' fill='none' stroke='%2314272A' stroke-width='2'/%3E%3Crect x='1106.5' y='29.5' width='179' height='27' fill='none' stroke='%234F6266'/%3E%3Cpath d='M0 59.5H1286' stroke='%23C9D3D4'/%3E%3Ctext x='6' y='82' font-size='13' fill='%2314272A' font-weight='600'%3E%2B2%3C/text%3E%3Crect x='36.5' y='64.5' width='184' height='25' fill='none' stroke='%234F6266'/%3E%3Crect x='232.5' y='64.5' width='156' height='25' fill='none' stroke='%234F6266'/%3E%3Crect x='400.5' y='64.5' width='78' height='25' fill='none' stroke='%234F6266'/%3E%3Ctext x='490' y='82' font-size='13' fill='%234F6266'%3Enon list%C3%A9%3C/text%3E%3Cpath d='M655 60V94M837 60V94' stroke='%2314272A' stroke-width='2'/%3E%3Crect x='672' y='67' width='20' height='20' fill='none' stroke='%2314272A' stroke-width='2'/%3E%3Crect x='728' y='67' width='20' height='20' fill='none' stroke='%2314272A' stroke-width='2'/%3E%3Crect x='851' y='67' width='20' height='20' fill='none' stroke='%2314272A' stroke-width='2'/%3E%3Crect x='899' y='67' width='20' height='20' fill='none' stroke='%2314272A' stroke-width='2'/%3E%3Crect x='947' y='67' width='20' height='20' fill='none' stroke='%2314272A' stroke-width='2'/%3E%3Crect x='998' y='67' width='20' height='20' fill='none' stroke='%2314272A' stroke-width='2'/%3E%3Crect x='1058' y='67' width='20' height='20' fill='none' stroke='%2314272A' stroke-width='2'/%3E%3Crect x='1106.5' y='63.5' width='179' height='27' fill='none' stroke='%234F6266'/%3E%3Cpath d='M0 93.5H1286' stroke='%23C9D3D4'/%3E%3C/svg%3E"
+            X: =40
+            Y: |-
+              =236 + CountRows(Filter(colIncTour, Por = Coalesce(gInc.Portee, "bloc") && Page = gInc.Page)) * 34
+            Width: =1286
+            Height: =94
+            ImagePosition: =ImagePosition.Fit
+            Visible: |-
+              =(gInc.Etat = "lu" && !IsBlank(gInc.Bloc) && IsBlank(locErrNoms))
+            AccessibleLabel: |-
+              ="Trouvé sur place, absent de la liste : deux lignes à remplir (code lu sur l'appareil, local, type, cases, remarque)"
+      - int_lblPied:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="TOUR-" & gNav.Site & "-" & gInc.Bloc & "-" & Switch(Coalesce(gInc.Portee, "bloc"), "etage", gInc.Etage & "-VERIF", "toutes", "TOUTES", "VERIF") & "-" & Text(gInc.Lu, "yyyymmdd-hhmm") & " · " & "page " & gInc.Page & " sur " & Max(1, Max(Filter(colIncTour, Por = Coalesce(gInc.Portee, "bloc") && Page < 99), Page))
+            X: =900
+            Y: =732
+            Width: =426
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: |-
+              =ColorValue("#14272A")
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Bold
+            Align: =Align.Right
+            Wrap: =false
+            TabIndex: =-1
+            Visible: |-
+              =(gInc.Etat = "lu" && !IsBlank(gInc.Bloc) && IsBlank(locErrNoms))
+      - int_lblEtat:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(IsBlank(gInc.Bloc), "Aucun bloc choisi : ouvrez la feuille depuis la coupe ou un étage.", gInc.Etat = "erreur", "Extincteurs non lus : la lecture de la liste a échoué ; aucune feuille n'est préparée.", !IsBlank(locErrNoms), locErrNoms, "Préparation de la feuille…")
+            X: =40
+            Y: =250
+            Width: =900
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: |-
+              =ColorValue("#14272A")
+            PaddingLeft: =0
+            Visible: |-
+              =!((gInc.Etat = "lu" && !IsBlank(gInc.Bloc) && IsBlank(locErrNoms)))
+            Live: =Live.Polite
+            TabIndex: =-1
+      - int_lblTrop:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Feuille plus longue que 12 pages : les lignes suivantes ne sont pas imprimées ; choisir une portée plus étroite."
+            X: =40
+            Y: =712
+            Width: =860
+            Height: =14
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: |-
+              =ColorValue("#14272A")
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Visible: |-
+              =(gInc.Etat = "lu" && !IsBlank(gInc.Bloc) && IsBlank(locErrNoms)) && !IsEmpty(Filter(colIncTour, Por = Coalesce(gInc.Portee, "bloc") && Page = 99))
+            TabIndex: =-1
+      - int_rectOutils:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =0
+            Width: =1366
+            Height: =26
+            Fill: =gPal.Marque
+            Visible: =!locImpr
+      - int_lblRetour:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="‹  Retour"
+            X: =8
+            Y: =0
+            Width: =84
+            Height: =26
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =If(false, gPal.Marque, gPal.Blanc)
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            PaddingRight: =0
+            Fill: =If(false, gPal.Blanc, gPal.Transparent)
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            TabIndex: =0
+            OnSelect: =Back(ScreenTransition.None)
+            Tooltip: |-
+              ="Revenir à l'écran précédent"
+            Visible: =!locImpr
+            Wrap: =false
+            FocusedBorderColor: =gPal.Chaud
+            FocusedBorderThickness: =2
+      - int_lblConseil:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="A4 paysage, « Ajuster à la page », marges minimales · une page par impression"
+            X: =100
+            Y: =0
+            Width: =470
+            Height: =26
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: =gPal.Blanc
+            PaddingLeft: =0
+            Wrap: =false
+            Visible: =!locImpr
+            TabIndex: =-1
+      - int_lblPorE:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="étage " & gInc.Etage & With({n: CountRows(Filter(colIncExt, Bu = gNav.Site & "/" & gInc.Bloc & "/" & gInc.Etage && Nature <> "V"))}, If(n = 0, " : toutes Ok ou aucune fiche", " · " & n))
+            X: =580
+            Y: =0
+            Width: =130
+            Height: =26
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =If(Coalesce(gInc.Portee, "bloc") = "etage", gPal.Marque, gPal.Blanc)
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            PaddingRight: =0
+            Fill: |-
+              =If(Coalesce(gInc.Portee, "bloc") = "etage", gPal.Blanc, gPal.Transparent)
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            TabIndex: =0
+            OnSelect: |-
+              =Set(gInc, Patch(gInc, {Portee: "etage", Page: 1}))
+            Tooltip: |-
+              ="Portée : cet étage, fiches à vérifier"
+            Visible: |-
+              =!locImpr && !IsBlank(gInc.Etage)
+            Wrap: =false
+            FocusedBorderColor: =gPal.Chaud
+            FocusedBorderThickness: =2
+      - int_lblPorB:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="bloc " & gInc.Bloc & With({n: CountRows(Filter(colIncExt, StartsWith(Bu, gNav.Site & "/" & gInc.Bloc & "/") && Nature <> "V"))}, If(n = 0, " : toutes Ok ou aucune fiche", " à vérifier · " & n))
+            X: =714
+            Y: =0
+            Width: =170
+            Height: =26
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =If(Coalesce(gInc.Portee, "bloc") = "bloc", gPal.Marque, gPal.Blanc)
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            PaddingRight: =0
+            Fill: |-
+              =If(Coalesce(gInc.Portee, "bloc") = "bloc", gPal.Blanc, gPal.Transparent)
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            TabIndex: =0
+            OnSelect: |-
+              =Set(gInc, Patch(gInc, {Portee: "bloc", Page: 1}))
+            Tooltip: |-
+              ="Portée : bloc, fiches à vérifier"
+            Visible: =!locImpr
+            Wrap: =false
+            FocusedBorderColor: =gPal.Chaud
+            FocusedBorderThickness: =2
+      - int_lblPorT:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="bloc " & gInc.Bloc & With({n: CountRows(Filter(colIncExt, StartsWith(Bu, gNav.Site & "/" & gInc.Bloc & "/")))}, If(n = 0, " : aucune fiche", ", toutes · " & n))
+            X: =888
+            Y: =0
+            Width: =150
+            Height: =26
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =If(Coalesce(gInc.Portee, "bloc") = "toutes", gPal.Marque, gPal.Blanc)
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            PaddingRight: =0
+            Fill: |-
+              =If(Coalesce(gInc.Portee, "bloc") = "toutes", gPal.Blanc, gPal.Transparent)
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            TabIndex: =0
+            OnSelect: |-
+              =Set(gInc, Patch(gInc, {Portee: "toutes", Page: 1}))
+            Tooltip: |-
+              ="Portée : bloc, toutes les fiches"
+            Visible: =!locImpr
+            Wrap: =false
+            FocusedBorderColor: =gPal.Chaud
+            FocusedBorderThickness: =2
+      - int_lblPrec:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="‹"
+            X: =1050
+            Y: =0
+            Width: =30
+            Height: =26
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =If(false, gPal.Marque, gPal.Blanc)
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            PaddingRight: =0
+            Fill: =If(false, gPal.Blanc, gPal.Transparent)
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            TabIndex: =0
+            OnSelect: |-
+              =Set(gInc, Patch(gInc, {Page: Max(1, gInc.Page - 1)}))
+            Tooltip: |-
+              ="Page précédente"
+            Visible: |-
+              =!locImpr && gInc.Page > 1
+            Wrap: =false
+            FocusedBorderColor: =gPal.Chaud
+            FocusedBorderThickness: =2
+      - int_lblPages:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="page " & gInc.Page & " / " & Max(1, Max(Filter(colIncTour, Por = Coalesce(gInc.Portee, "bloc") && Page < 99), Page))
+            X: =1080
+            Y: =0
+            Width: =80
+            Height: =26
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Blanc
+            PaddingLeft: =0
+            Align: =Align.Center
+            Visible: =!locImpr
+            TabIndex: =-1
+      - int_lblSuiv:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="›"
+            X: =1160
+            Y: =0
+            Width: =30
+            Height: =26
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =If(false, gPal.Marque, gPal.Blanc)
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            PaddingRight: =0
+            Fill: =If(false, gPal.Blanc, gPal.Transparent)
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            TabIndex: =0
+            OnSelect: |-
+              =Set(gInc, Patch(gInc, {Page: Min(Max(1, Max(Filter(colIncTour, Por = Coalesce(gInc.Portee, "bloc") && Page < 99), Page)), gInc.Page + 1)}))
+            Tooltip: |-
+              ="Page suivante"
+            Visible: |-
+              =!locImpr && gInc.Page < Max(1, Max(Filter(colIncTour, Por = Coalesce(gInc.Portee, "bloc") && Page < 99), Page))
+            Wrap: =false
+            FocusedBorderColor: =gPal.Chaud
+            FocusedBorderThickness: =2
+      - int_lblImprimer:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Imprimer"
+            X: =1220
+            Y: =0
+            Width: =140
+            Height: =26
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Marque
+            PaddingLeft: =30
+            FontWeight: =FontWeight.Semibold
+            Fill: =gPal.Blanc
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            TabIndex: =0
+            OnSelect: |-
+              =UpdateContext({locImpr: true}); Print()
+            Tooltip: |-
+              ="Imprimer cette page de la feuille"
+            Visible: |-
+              =!locImpr && (gInc.Etat = "lu" && !IsBlank(gInc.Bloc) && IsBlank(locErrNoms))
+            FocusedBorderColor: =gPal.Chaud
+            Wrap: =false
+            FocusedBorderThickness: =2
+      - int_imgImprimer:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =Ico2C("x_imprimer", gPal.HxMarque, gPal.HxChaud)
+            X: =1232
+            Y: =5
+            Width: =16
+            Height: =16
+            ImagePosition: =ImagePosition.Fit
+            Visible: |-
+              =!locImpr && (gInc.Etat = "lu" && !IsBlank(gInc.Bloc) && IsBlank(locErrNoms))
+      - int_tmrImpr:
+          Control: Timer@2.1.0
+          Properties:
+            Duration: =4000
+            Start: =locImpr
+            AutoStart: =false
+            Repeat: =false
+            OnTimerEnd: |-
+              =UpdateContext({locImpr: false})
+            Visible: =false
+            X: =0
+            Y: =0
+            Width: =1
+            Height: =1
