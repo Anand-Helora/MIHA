@@ -1,3 +1,4 @@
+import re
 # Emblème « flamme » du menu et quatre icônes animées de l'accueil Sécurité incendie (12/12/2026).
 # Format des pictogrammes animés de l'appli (Pictos PO1 à PO7, App.Formulas l.203-210) : viewBox 48, trait 1,5 arrondi,
 # deux couleurs (trait, accent), tracé qui se dessine (pathLength = 1), accent dessiné 0,45 s après, et respect de
@@ -44,7 +45,24 @@ ICONES = {
 }
 ORDRE = ['extincteur', 'plan', 'hydrant', 'detecteur']
 
+# Durée des boucles, en secondes (décision 13 de TR4 : WCAG 2.2.2, C.5) ; None = boucle sans fin (proposition 3 et 4).
+BOUCLE = 5.0
+
+def _finies(css_txt, p):
+    """Chaque boucle tourne environ BOUCLE secondes, puis l'icône reste sur l'état de « réduire les animations »."""
+    if BOUCLE is None:
+        return css_txt
+    def rep(m):
+        n = max(1, int(BOUCLE // float(m.group(1))))
+        return f'{m.group(1)}s {m.group(2)} {m.group(3)}s {n} backwards'
+    css_txt = re.sub(r'(\d*\.?\d+)s ((?:cubic-bezier\([^)]*\)|steps\([^)]*\)|[a-z-]+)) (\d*\.?\d+)s infinite both', rep, css_txt)
+    assert 'infinite' not in css_txt
+    return css_txt + f'.{p} .p,.{p} .o2,.{p} .f2,.{p} .d1{{opacity:0}}'
+
 def css(p, delai=0.0):
+    return _finies(_css(p, delai), p)
+
+def _css(p, delai=0.0):
     """Feuille de style propre à une icône (préfixe p : plusieurs icônes cohabitent dans une page)."""
     d0, d1, B = delai, delai + .45, delai + 1.15
     return (f'.{p} .t{{stroke-dasharray:1;stroke-dashoffset:1;animation:{p}T .7s cubic-bezier(.3,0,.2,1) {d0:.2f}s 1 forwards}}'
