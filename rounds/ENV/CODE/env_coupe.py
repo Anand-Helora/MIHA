@@ -34,7 +34,10 @@ COUPE = ('ClearCollect(colEnvCoupe, ForAll(Filter(colEnvBU, Site = gEnvSite && I
          'Set(gEnvC, {Tot: CountRows(colEnvCoupe), B2: CountRows(Filter(colEnvCoupe, B2)), SansB2: CountRows(Filter(colEnvCoupe, Nb > 0 && !B2)), '
          'Sans: CountRows(Filter(colEnvCoupe, Nb = 0)), Hors: CountRows(Filter(colEnvBU, Site = gEnvSite)) - CountRows(colEnvCoupe), '
          'HorsNoms: Concat(Distinct(Filter(colEnvBU, Site = gEnvSite && !IsMatch(Etage, "' + NIV + '", MatchOptions.Complete)), Etage), Value, ", ")}); '
-         'Set(gEnvBu, LookUp(colEnvCoupe, Id = gEnvSel)); If(IsBlank(gEnvBu.Id), Set(gEnvSel, 0))')
+         'Set(gEnvBu, LookUp(colEnvCoupe, Id = gEnvSel)); If(IsBlank(gEnvBu.Id), Set(gEnvSel, 0)); '
+         # le site de la coupe devient le site choisi (décision H.2 : le site reste choisi d'un métier à l'autre ; relecture n° 3)
+         'With({sx: LookUp(colSites, Nom = gEnvSite && Statut.Value = "Actif")}, If(!IsBlank(sx.ID) && sx.Nom <> gNav.Site, '
+         'Set(gNav, Patch(gNav, {Pole: sx.Pôle.Value, Site: sx.Nom, SiteId: sx.ID, Bloc: "", Etage: "", Local: ""}))))')
 SITE_DEF = 'First(SortByColumns(colEnvSites, "Avec", SortOrder.Descending, "N", SortOrder.Descending)).Site'
 OUVRIR = f'If(IsBlank(gEnvSite), Set(gEnvSite, {SITE_DEF})); {COUPE}'
 # la case répond-elle au filtre ?
@@ -211,7 +214,7 @@ def entete():
     for nom, c in B23.T20._tous(ch):
         if nom == f'{P}_imgMetier':
             c['Properties']['Image'] = '=IcoMetier("environnement", "environnement", "#FFFFFF", gPal.HxChaudSurMarque)'
-    return ch
+    return E.aller_env(ch, P, coupe=COUPE)
 
 
 def etats():

@@ -53,12 +53,12 @@ def puce_classe(nom, x, y, vis='=true'):
                      DisabledBorderColor='=Self.BorderColor')}
 
 
-def entete(P, fil):
+def entete(P, fil, coupe=None, etage=None):
     ch = T.entete(P, fil)
     for nom, c in B23.T20._tous(ch):
         if nom == f'{P}_imgMetier':
             c['Properties']['Image'] = '=IcoMetier("environnement", "environnement", "#FFFFFF", gPal.HxChaudSurMarque)'
-    return ch
+    return E.aller_env(ch, P, coupe, etage)
 
 
 def etats(P, ouvrir, calc=None):
@@ -83,10 +83,14 @@ def ecran(nom, P, ch, fil, ouvrir, calc=None):
     rail = [{k.replace('env_', f'{P}_', 1): v} for d in E.rail() for k, v in d.items()]
     import json
     rail = json.loads(json.dumps(rail).replace('env_', f'{P}_'))
-    ch += statut(P, 32, 92) + entete(P, fil) + rail
+    ch += statut(P, 32, 92) + entete(P, fil, etage=ouvrir if nom == 'Scr_EnvEtage' else None) + rail
     vis = T.ecran_vis('Set(gRail, false)', 'Set(gNav, Patch(gNav, {Metier: "environnement"}))',
                       f'Set(gCharge, "Lecture des listes Melina…"); ' + (E.NOMS + '; ' if nom == 'Scr_EnvFicheBU' else '') + f'{ouvrir}; Set(gCharge, "")')
-    e = B23.T20._voile(nom, P, {'Properties': {'Fill': '=gPal.Fond', 'OnVisible': vis}, 'Children': ch})
+    props = {'Fill': '=gPal.Fond', 'OnVisible': vis}
+    if nom == 'Scr_EnvEtage':
+        # une demande d'étage ou de local non servie (lecture en échec, redirection) ne doit pas resservir plus tard (relecture bis, B1, B2)
+        props['OnHidden'] = '=Set(gEnvBuVoulu, ""); Set(gEnvLocVouluCode, "")'
+    e = B23.T20._voile(nom, P, {'Properties': props, 'Children': ch})
     return miha.emit_screen(nom, e)
 
 

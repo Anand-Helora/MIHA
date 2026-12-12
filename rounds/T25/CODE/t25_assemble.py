@@ -157,6 +157,10 @@ def assemble(racine: Path) -> Path:
         (app / 'screens' / f'{nom}.yaml').write_text(mf.E.bloc(f()), encoding='utf-8')
     pole = app / 'screens' / 'Scr_Pole.yaml'
     pole.write_text(m.pole(pole.read_text(encoding='utf-8'))[0], encoding='utf-8')
+    # lot 1 navigation (tests du 12/12/2026, S01) : choix du site et coupe des Locaux mènent à l'Environnement en métier Environnement
+    for nom, fn in (('Scr_Site', m.site), ('Scr_Coupe', m.coupe_locaux), ('Scr_Pole', lambda y: m.aller_texte(y, 'pol'))):
+        f = app / 'screens' / f'{nom}.yaml'
+        f.write_text(fn(f.read_text(encoding='utf-8')), encoding='utf-8')
     return app
 
 

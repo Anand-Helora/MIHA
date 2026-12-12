@@ -213,7 +213,7 @@ def circuits():
                                BorderThickness='=1', Visible=W)},
         {f'{P}_lblQual': lbl('="Affectations d\'un autre type que leur circuit : qualité des données  ›"', x + 16, y + 210, w - 32, 22, 10,
                              '=gPal.AccentTexte', Wrap='=false', Underline='=true', TabIndex='=0',
-                             OnSelect='=Set(gEnvQual, "autre"); Navigate(Scr_EnvQualite, ScreenTransition.None)',
+                             OnSelect='=Set(gEnvQual, "autre"); Set(gEnvQualCalc, true); Navigate(Scr_EnvQualite, ScreenTransition.None)',
                              HoverFill='=gPal.Survol', PressedFill='=gPal.Actif', Visible=f'{W} && {CI}.E1')},
     ]
 

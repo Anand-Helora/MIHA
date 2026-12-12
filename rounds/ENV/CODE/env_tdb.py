@@ -368,6 +368,102 @@ def etats():
     ]
 
 
+# ====================================================================== lot 1 navigation (tests du 12/12/2026, S01 et S02)
+# En métier Environnement : un site ouvre la coupe environnement, un étage ou un local ouvre l'étage environnement.
+# L'étage environnement attend l'ID de sa BU (gEnvSel) ; venant des Locaux ou de la recherche, on ne connaît que son code :
+# gEnvBuVoulu (SITE/BLOC/ETAGE) et gEnvLocVouluCode (code HEL-ISE du local) sont résolus par l'étage après la lecture des listes.
+# Navigate vers l'écran affiché ne relance pas son OnVisible (relecture du lot 1, n° 1) : sur l'écran même, on rejoue sa préparation
+# (ici = formule de préparation de l'écran courant, comme Select(<p>_btnVoir) dans les Locaux).
+def vers_coupe(site, ici=None):
+    return f'Set(gEnvSite, {site}); Set(gEnvFiltre, "tout"); ' + (ici or 'Navigate(Scr_EnvCoupe, ScreenTransition.None)')
+
+
+def vers_etage(bu, loc='""', ici=None):
+    return f'Set(gEnvBuVoulu, {bu}); Set(gEnvLocVouluCode, {loc}); ' + (ici or 'Navigate(Scr_EnvEtage, ScreenTransition.None)')
+
+
+ALLER_FIN = ('If(IsBlank(c.Bloc) || gNav.Metier <> "locaux", Navigate(Scr_Coupe, ScreenTransition.None), IsBlank(c.Local), '
+             'Navigate(Scr_Etage, ScreenTransition.None), Navigate(Scr_Local, ScreenTransition.None))')
+ETG = 'c.Site & "/" & c.Bloc & "/" & c.Etage'
+
+
+def aller_env(ch, p, coupe=None, etage=None):
+    """En-tête d'un écran Env : la recherche reste dans l'Environnement (S02, décision H.6). Deux contrôles changent :
+    {p}_txtAller (code tapé) et {p}_btnRes (résultat de l'index : service ou nom de local)."""
+    n = 0
+    for nom, c in B23.T20._tous(ch):
+        pr = c['Properties']
+        if nom == f'{p}_txtAller':
+            v = pr['OnChange']
+            assert v.count(ALLER_FIN) == 1, nom
+            pr['OnChange'] = v.replace(ALLER_FIN, aller_neuf(coupe, etage))
+            n += 1
+        elif nom == f'{p}_btnRes':
+            v = pr['OnSelect']
+            assert v.startswith('=With({r: ThisItem, sx: LookUp(colSites, Nom = ThisItem.Site') and 'Navigate(Scr_Etage' in v, nom
+            pr['OnSelect'] = '=' + res_neuf(p, v[1:], coupe, etage)
+            n += 1
+    assert n == 2, (p, n)
+    return ch
+
+
+def aller_neuf(coupe=None, etage=None):
+    return ('If(gNav.Metier = "environnement" && IsBlank(c.Bloc), ' + vers_coupe('c.Site', coupe) + ', '
+            'gNav.Metier = "environnement", ' + vers_etage(ETG, f'If(IsBlank(c.Local), "", {ETG} & "/" & c.Local)', etage) + ', ' + ALLER_FIN[3:])
+
+
+def res_neuf(p, ancien, coupe=None, etage=None):
+    """Résultat de l'index : r pris AVANT Clear(colRech) (relecture n° 2)."""
+    # rr : LIRE, rejouée sur l'étage, emploie déjà le nom r (relecture bis, B6) ; voile pendant la reprise sur place (B5)
+    voile = ('Set(gCharge, "Lecture de l\'étage…"); ', '; Set(gCharge, "")') if (coupe or etage) else ('', '')
+    env = ('With({rr: ThisItem}, Set(gMsg, ""); Clear(colRech); Reset(' + p + '_txtAller); ' + voile[0] + 'If(IsBlank(rr.Bloc), ' + vers_coupe('rr.Site', coupe) + ', '
+           + vers_etage('rr.Site & "/" & rr.Bloc & "/" & rr.Etage', '""', etage) + ')' + voile[1] + ')')
+    return 'If(gNav.Metier = "environnement", ' + env + ', ' + ancien + ')'
+
+
+def aller_texte(y, p):
+    """Scr_Pole et Scr_Site, premiers écrans du chemin Environnement (H.2) : même recherche, sur le YAML (relecture n° 9)."""
+    assert y.count(ALLER_FIN) == 1, (p, y.count(ALLER_FIN))
+    y = y.replace(ALLER_FIN, aller_neuf())
+    deb = '=With({r: ThisItem, sx: LookUp(colSites, Nom = ThisItem.Site && Statut.Value = "Actif")}, Set(gNav, Patch(gNav, {Metier: "locaux"'
+    lignes = y.split('\n')
+    k = [i for i, l in enumerate(lignes) if l.strip().startswith(deb)]
+    assert len(k) == 1, (p, len(k))
+    l = lignes[k[0]]
+    ind = l[:len(l) - len(l.lstrip())]
+    lignes[k[0]] = ind + '=' + res_neuf(p, l.strip()[1:])
+    return '\n'.join(lignes)
+
+
+SITE_AV = 'Set(gMsg, ""); Navigate(Scr_Coupe, ScreenTransition.None)'
+SITE_CLE = '{Site: ThisItem.Nom, SiteId: ThisItem.ID, Bloc: "", Etage: "", Local: ""})); '
+
+
+def site(y):
+    """Scr_Site (choix du site) : en métier Environnement, la carte d'un site ouvre la coupe environnement (S01, décision H.2)."""
+    a = SITE_CLE + SITE_AV
+    assert y.count(a) == 2, y.count(a)
+    i = y.index(a)
+    assert y.rfind('- sit_btnTuile:', 0, i) > y.rfind('- sit_btnSans:', 0, i), 'la 1re occurrence doit être sit_btnTuile'
+    y = y[:i] + SITE_CLE + 'Set(gMsg, ""); If(gNav.Metier = "environnement", ' + vers_coupe('ThisItem.Nom') + ', Navigate(Scr_Coupe, ScreenTransition.None))' + y[i + len(a):]
+    return aller_texte(y, 'sit')
+
+
+def coupe_locaux(y):
+    """Scr_Coupe (coupe des Locaux) : la carte « Environnement » du panneau d'étage n'est plus « en préparation » ; elle ouvre
+    l'étage environnement de la BU (S01, S03 ; avant : texte en dur)."""
+    rep = [('sub: "en préparation", pret: false}',
+            'sub: If(gNav.Metier = "environnement", "points de dépôt", "en préparation"), pret: gNav.Metier = "environnement"}'),
+           ('=If(ThisItem.pret, Set(gEtageMode, ThisItem.k); Navigate(Scr_Etage, ScreenTransition.None), ',
+            '=If(ThisItem.k = "metier" && gNav.Metier = "environnement", Set(gMsg, ""); '
+            + vers_etage('gNav.Site & "/" & gNav.Bloc & "/" & gNav.Etage')
+            + ', ThisItem.pret, Set(gEtageMode, ThisItem.k); Navigate(Scr_Etage, ScreenTransition.None), ')]
+    for a, b in rep:
+        assert y.count(a) == 1, (a, y.count(a))
+        y = y.replace(a, b)
+    return y
+
+
 def entete():
     fil = [('"Environnement"', '=Set(gNav, Patch(gNav, {Metier: "environnement"})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None)'),
            ('"Tableau de bord"', None)]
@@ -375,7 +471,7 @@ def entete():
     for nom, c in B23.T20._tous(ch):
         if nom == f'{P}_imgMetier':
             c['Properties']['Image'] = '=IcoMetier("environnement", "environnement", "#FFFFFF", gPal.HxChaudSurMarque)'
-    return ch
+    return aller_env(ch, P)
 
 
 def rail():
