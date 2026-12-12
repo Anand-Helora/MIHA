@@ -521,3 +521,10 @@ Citation : « ok on fait ca. je publierai demain matin. » (plan proposé à 22 
   39 après dédoublonnage (1 B, 26 M, 12 m), aucun chiffre faux. Bloquant S01 : en métier Environnement, pôle puis site ouvre
   la coupe des Locaux, carte « Environnement » en dur « en préparation ». `rounds/TESTS/ENV2/`, rapport dans le document
   « Tests de l'Environnement MIHA — 12 décembre 2026 ». Rien corrigé, rien publié.
+- 09 h 11 à 09 h 25 : questionnaire ; réponses d'Anand dans `rounds/DECISIONS.md` (section L) : lot 1 seul, maintenant.
+- 09 h 30 à 11 h 25 : lot 1 de l'Environnement (navigation : S01 bloquant, S02, S28, carte de S03). Deux relectures
+  (`rounds/TESTS/ENV2/RELECTURE_LOT1.md`, `RELECTURE_LOT1_BIS.md`). Collage des 14 écrans par opérations (11 Environnement,
+  Scr_Site, Scr_Coupe, Scr_Pole). Écart au collage : Studio refuse `Navigate` dans le OnVisible de Scr_EnvEtage ; l'étage
+  absent de Business Units reste sur l'écran vidé, avec message, la coupe par le fil d'Ariane. Vérificateur 0 erreur,
+  Performances (10). **Enregistré vers 11 h 15.** 12 essais en aperçu réussis (`rounds/TESTS/ENV2/LOT1_ESSAIS.md`,
+  captures L1_01 à L1_12). **Pas de publication.** Reportés : fil d'Ariane de S03, S04, n° 10, B3, B4.

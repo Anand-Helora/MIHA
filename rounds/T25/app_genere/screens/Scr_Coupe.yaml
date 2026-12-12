@@ -553,7 +553,7 @@ Screens:
           Properties:
             TabIndex: =0
             Items: |-
-              =If(gNav.Metier = "locaux", Table({k: "locaux", t: "Locaux", sub: With({e: LookUp(colEtagesLus, Cle = gNav.Site & "/" & gNav.Bloc & "/" & gNav.Etage & "/")}, If(IsBlank(e), "liste de l'étage", e.N & If(e.N > 1, " locaux", " local"))), pret: true}, {k: "services", t: "Services", sub: "m² et locaux", pret: true}), Table({k: "metier", t: If(gNav.Metier = "incendie", "Incendie", LookUp(MenuMetiers, Cle = gNav.Metier).Titre), sub: "en préparation", pret: false}, {k: "locaux", t: "Locaux", sub: With({e: LookUp(colEtagesLus, Cle = gNav.Site & "/" & gNav.Bloc & "/" & gNav.Etage & "/")}, If(IsBlank(e), "liste de l'étage", e.N & If(e.N > 1, " locaux", " local"))), pret: true}))
+              =If(gNav.Metier = "locaux", Table({k: "locaux", t: "Locaux", sub: With({e: LookUp(colEtagesLus, Cle = gNav.Site & "/" & gNav.Bloc & "/" & gNav.Etage & "/")}, If(IsBlank(e), "liste de l'étage", e.N & If(e.N > 1, " locaux", " local"))), pret: true}, {k: "services", t: "Services", sub: "m² et locaux", pret: true}), Table({k: "metier", t: If(gNav.Metier = "incendie", "Incendie", LookUp(MenuMetiers, Cle = gNav.Metier).Titre), sub: If(gNav.Metier = "environnement", "points de dépôt", "en préparation"), pret: gNav.Metier = "environnement"}, {k: "locaux", t: "Locaux", sub: With({e: LookUp(colEtagesLus, Cle = gNav.Site & "/" & gNav.Bloc & "/" & gNav.Etage & "/")}, If(IsBlank(e), "liste de l'étage", e.N & If(e.N > 1, " locaux", " local"))), pret: true}))
             X: =1062
             Y: =122
             Width: =294
@@ -650,7 +650,7 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =If(ThisItem.pret, Set(gEtageMode, ThisItem.k); Navigate(Scr_Etage, ScreenTransition.None), Set(gMsg, ThisItem.t & " à l'étage " & gNav.Etage & " du bloc " & gNav.Bloc & " : en préparation."))
+                    =If(ThisItem.k = "metier" && gNav.Metier = "environnement", Set(gMsg, ""); Set(gEnvBuVoulu, gNav.Site & "/" & gNav.Bloc & "/" & gNav.Etage); Set(gEnvLocVouluCode, ""); Navigate(Scr_EnvEtage, ScreenTransition.None), ThisItem.pret, Set(gEtageMode, ThisItem.k); Navigate(Scr_Etage, ScreenTransition.None), Set(gMsg, ThisItem.t & " à l'étage " & gNav.Etage & " du bloc " & gNav.Bloc & " : en préparation."))
                   AccessibleLabel: |-
                     =ThisItem.t & " de l'étage " & gNav.Etage & " du bloc " & gNav.Bloc & ", " & ThisItem.sub
                   TabIndex: =0
