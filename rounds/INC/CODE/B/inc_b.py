@@ -866,7 +866,7 @@ def tournee():
     prep = (f'=If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); '
             f'UpdateContext({{locImpr: false, locErrNoms: ""}}); {CHARGER}; '
             'If(!IsBlank(gInc.Bloc), If(IsBlank(gInc.Portee) || (gInc.Portee = "etage" && IsBlank(gInc.Etage)), Set(gInc, Patch(gInc, {Portee: "bloc"}))); '
-            f'Set(gInc, Patch(gInc, {{Page: 1}})); IfError({LIRE_BLOC}; {CALC_TOUR}; Clear(colTmp), Clear(colTmp); Clear(colIncTour); '
+            f'Set(gInc, Patch(gInc, {{Page: 1}})); IfError({LIRE_BLOC}; {CALC_TOUR}; Clear(colTmp); UpdateContext({{locErrNoms: ""}}), Clear(colTmp); Clear(colIncTour); '
             'UpdateContext({locErrNoms: "Les noms des locaux n\'ont pas pu être lus dans HEL-ISE. Détail : " & FirstError.Message})))')
     e = {'Properties': {'Fill': CV('#FFFFFF'), 'OnVisible': prep}, 'Children': B23.T20.insecables(sheet + outils)}
     return miha.emit_screen('Scr_IncTournee', e)

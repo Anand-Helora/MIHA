@@ -591,11 +591,11 @@ def coupe():
                            PaddingBottom='=0', Visible=f'=ThisItem.Dans && {lu_case} && ThisItem.Nat = "?"')},
         {f'{P}_btnCase': bouton(0, 0, f'{G}.P', f'{G}.R', clic, f'={bulle}', Tooltip=f'={bulle}', Visible='=ThisItem.Dans')},
     ]
-    niv = [{f'{P}_lblNiv': txt('=ThisItem.Code', 0, 0, 40, f'{G}.R', f'=If({CHOISI} && (ThisItem.Code = gInc.Etage || ThisItem.Code & "b" = gInc.Etage), 10, 9)',
+    niv = [{f'{P}_lblNiv': txt('=ThisItem.Code', 0, 0, 40, f'{G}.R', f'If({CHOISI} && (ThisItem.Code = gInc.Etage || ThisItem.Code & "b" = gInc.Etage), 10, 9)',
                                f'=If({CHOISI} && (ThisItem.Code = gInc.Etage || ThisItem.Code & "b" = gInc.Etage), gPal.Encre, gPal.Encre2)',
                                f'=If({CHOISI} && (ThisItem.Code = gInc.Etage || ThisItem.Code & "b" = gInc.Etage), FontWeight.Bold, FontWeight.Normal)',
                                Align='=Align.Right', Wrap='=false', PaddingRight='=0')}]
-    blo = [{f'{P}_lblBloc': txt('=ThisItem.Bloc', 0, 0, f'{G}.P', 20, f'=If({CHOISI} && ThisItem.Bloc = gInc.Bloc, 10, 9)',
+    blo = [{f'{P}_lblBloc': txt('=ThisItem.Bloc', 0, 0, f'{G}.P', 20, f'If({CHOISI} && ThisItem.Bloc = gInc.Bloc, 10, 9)',
                                 f'=If(ThisItem.Tot > 0 || !({LU}), gPal.Encre, gPal.Encre2)',
                                 f'=If({CHOISI} && ThisItem.Bloc = gInc.Bloc, FontWeight.Bold, FontWeight.Semibold)', Align='=Align.Center',
                                 Wrap='=false', PaddingRight='=0', Underline=f'={CHOISI} && ThisItem.Bloc = gInc.Bloc',
