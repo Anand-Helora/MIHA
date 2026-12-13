@@ -236,3 +236,16 @@ Retour arrière : supprimer les 13 colonnes MIHA_* de la liste BU (aucune autre 
   art. 1, 6°), 14:13:01Z. Les 10 autres types restent vides (« non classé », table à valider par Anand).
 - Retour arrière : supprimer la colonne ClasseReg de Melina-Type (aucune autre donnée touchée).
 - Non fait : « type de BU » sur « Helora - Business Units » (liste commune, 402 lignes, une BU = un étage) : en attente.
+
+## 13/12/2026 21 h 35 — Melina-Roles devient « Helora - Accès applis » (accord d'Anand, 21 h 32 : « tu peux y aller, change les listes »)
+- Avant : liste ID 91beef32-b0bb-4818-8602-48bedc2ddb09, titre « Melina-Roles », adresse /Lists/HELWasteRoles, description « WAMA · rôles
+  des utilisateurs (Title = e-mail en minuscules). Lecture pour tous, modification par les administrateurs. » ; Role obligatoire, défaut
+  « User » ; 4 lignes (ID 1 et 2 Anand @helora.be / @jolimont.be BIM Support ; ID 3 et 4 Thibaut Fraiteur Environment Manager ; Sites *).
+- Fait : titre « Helora - Accès applis » (adresse inchangée) et nouvelle description ; Role rendu facultatif, sans défaut ; colonnes
+  ajoutées : Application (choix multiple Melina / MIHA / Appli mobile maintenance, obligatoire, défaut Melina), Module (texte),
+  Droit (choix Consultation / Écriture), ajoutées à l'affichage par défaut ; ID 1 à 4 : Application = Melina ; ID 1 et 2 :
+  Application = Melina + MIHA, Module « Extincteurs », Droit « Écriture ».
+- Constat : Title est unique (une ligne par adresse) ; d'où Application en choix multiple plutôt qu'une ligne par appli (deux
+  ajouts refusés, rien n'a été créé).
+- Melina : rôles inchangés. Avant d'ajouter une adresse pour MIHA seulement, Melina doit filtrer sur Application contient « Melina ».
+- Retour arrière : titre et description d'avant ; Role obligatoire, défaut User ; supprimer Application, Module, Droit.
