@@ -239,7 +239,7 @@ def accueil():
     case = lambda nom, k, coul_fond, coul_trait, coul_sym, x, y, vis: [
         {nom.replace('_img', '_rect'): rect(x, y, 22, 20, coul_fond, BorderColor=coul_trait, BorderThickness='=1', Visible=vis)},
         {nom: img(f'=IncSym("{k}", {coul_sym}, 16)', x, y, 22, 20, PaddingTop='=2', PaddingBottom='=2', PaddingLeft='=3', PaddingRight='=3', Visible=vis)}]
-    aller = ('=If(' + ERR + ', Set(gCharge, "Lecture de la liste des extincteurs…"); IncOuvrir(); Set(gCharge, ""), '
+    aller = ('=If(' + ERR + ', IncOuvrir(), '
              'Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None))')
     t0 = tuile(P, 0, 'extincteur', 'Extincteurs', (f'=If({ERR}, "non lus", "lecture en cours")', f'=!({LU})')) + [
         {f'{P}_lblE1': txt(l1, x0 + 18, f'If({LU}, 372, 404)', 274, f'If({LU}, 40, 22)', 10, f'=If({LU}, gPal.Encre, gPal.Encre2)', VerticalAlign='=VerticalAlign.Top')},
@@ -255,7 +255,8 @@ def accueil():
         {f'{P}_lblCta0': txt(f'=If({ERR}, "Réessayer", "Choisir un pôle")', x0 + 18, 506, 'LargeurTexte(Self.Text, 10, true) + 8', 26, 10, '=gPal.AccentTexte',
                              '=FontWeight.Semibold', Visible=f'={LU} || {ERR}', Wrap='=false', PaddingRight='=0')},
         {f'{P}_imgCta0': img('=' + ico('suivant', 'gPal.HxAccentTexte'), f'{P}_lblCta0.X + {P}_lblCta0.Width + 2', 511, 16, 16, Visible=f'={LU} || {ERR}')},
-        {f'{P}_btnCta0': bouton(x0 + 10, 502, 200, 34, aller,
+        # 13/12 (Anand) : toute la vignette est cliquable, pas seulement « Choisir un pôle » ; posée en dernier, au premier plan, survol translucide
+        {f'{P}_btnCta0': bouton(x0, 140, 310, 404, aller,
                                 f'=If({ERR}, "Extincteurs non lus : la lecture de la liste a échoué. Réessayer la lecture", "Extincteurs, " & {l1[1:]} & ". '
                                 'Choisir un pôle, puis un site")', Visible=f'={LU} || {ERR}')},
     ]
@@ -315,8 +316,7 @@ def accueil():
     corps = (bande(P, fait, tech, ERR) + titre(P, '="Sécurité incendie"', '="choisissez ce que vous voulez consulter ; le pôle et le site se choisissent ensuite"',
                                                  '=IcoMetier("incendie", "extincteur", gPal.HxEncre, gPal.HxChaud)')
              + t0 + t1 + t2 + t3 + loc + note)
-    prep = ('Set(gCharge, "Lecture de la liste des extincteurs…"); IncOuvrir(); '
-            'Set(gCharge, "")')
+    prep = 'IncOuvrir()'   # 13/12 (Anand, lenteur) : pas de voile plein écran, l'accueil et ses icônes restent visibles pendant la lecture
     return ecran('Scr_IncAccueil', P, corps, [('"Sécurité incendie"', None)], prep, 'Navigate(Scr_IncEtage, ScreenTransition.None)')
 
 

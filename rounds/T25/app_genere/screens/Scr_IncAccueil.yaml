@@ -3,7 +3,7 @@ Screens:
     Properties:
       Fill: =gPal.Fond
       OnVisible: |-
-        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gCharge, "Lecture de la liste des extincteurs…"); IncOuvrir(); Set(gCharge, "")
+        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); Set(gNav, Patch(gNav, {Metier: "incendie"})); IncOuvrir()
     Children:
       - ina_rectBande:
           Control: Rectangle@2.3.0
@@ -544,25 +544,6 @@ Screens:
             ImagePosition: =ImagePosition.Fit
             Visible: |-
               =gInc.Etat = "lu" || gInc.Etat = "erreur"
-      - ina_btnCta0:
-          Control: Rectangle@2.3.0
-          Properties:
-            X: =82
-            Y: =502
-            Width: =200
-            Height: =34
-            Fill: =gPal.Transparent
-            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-            FocusedBorderColor: =gPal.Focus
-            FocusedBorderThickness: =2
-            OnSelect: |-
-              =If(gInc.Etat = "erreur", Set(gCharge, "Lecture de la liste des extincteurs…"); IncOuvrir(); Set(gCharge, ""), Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None))
-            AccessibleLabel: |-
-              =If(gInc.Etat = "erreur", "Extincteurs non lus : la lecture de la liste a échoué. Réessayer la lecture", "Extincteurs, " & If(gInc.Etat = "lu", If(IsEmpty(colIncExt), "Aucune fiche dans la liste lue", CountRows(colIncExt) & If(CountRows(colIncExt) > 1, " fiches", " fiche") & ", " & With({s: Distinct(colIncExt, First(Split(Bu, "/")).Value)}, If(CountRows(s) = 1, "à " & First(s).Value & " seulement", "dans " & CountRows(s) & " sites"))) & " ; ailleurs, état inconnu", gInc.Etat = "erreur", "La liste des extincteurs n'a pas pu être lue.", "Lecture de la liste des extincteurs…") & ". Choisir un pôle, puis un site")
-            TabIndex: =0
-            Visible: |-
-              =gInc.Etat = "lu" || gInc.Etat = "erreur"
       - ina_galTuiles:
           Control: Gallery@2.15.0
           Variant: Horizontal
@@ -711,6 +692,26 @@ Screens:
                   Color: =gPal.Encre2
                   PaddingLeft: =0
                   TabIndex: =0
+      - ina_btnCta0:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =72
+            Y: =140
+            Width: =310
+            Height: =404
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =If(gInc.Etat = "erreur", IncOuvrir(), Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None))
+            AccessibleLabel: |-
+              =If(gInc.Etat = "erreur", "Extincteurs non lus : la lecture de la liste a échoué. Réessayer la lecture", "Extincteurs, " & If(gInc.Etat = "lu", If(IsEmpty(colIncExt), "Aucune fiche dans la liste lue", CountRows(colIncExt) & If(CountRows(colIncExt) > 1, " fiches", " fiche") & ", " & With({s: Distinct(colIncExt, First(Split(Bu, "/")).Value)}, If(CountRows(s) = 1, "à " & First(s).Value & " seulement", "dans " & CountRows(s) & " sites"))) & " ; ailleurs, état inconnu", gInc.Etat = "erreur", "La liste des extincteurs n'a pas pu être lue.", "Lecture de la liste des extincteurs…") & ". Choisir un pôle, puis un site")
+            TabIndex: =0
+            Visible: |-
+              =gInc.Etat = "lu" || gInc.Etat = "erreur"
+            BorderThickness: =0
       - ina_rectLoc:
           Control: Rectangle@2.3.0
           Properties:

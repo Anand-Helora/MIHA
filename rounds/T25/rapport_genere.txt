@@ -1,5 +1,5 @@
 Contrôle statique complet de MIHA (rounds/T25/CODE/controle_complet.py)
-Appli lue : /tmp/t25_assemble/rounds/T25/app_genere ; 36 écrans, 4520 contrôles, 280 définitions dans App.Formulas, 63573 propriétés et définitions analysées.
+Appli lue : /tmp/t25_assemble/rounds/T25/app_genere ; 36 écrans, 4520 contrôles, 280 définitions dans App.Formulas, 63574 propriétés et définitions analysées.
 Sources réelles : 29 listes (colonnes_sources.txt).
 Règles « S » et « P » : définitions DÉDUITES du relevé de Studio (voir CONSTATS.md) ; colonne Studio : son chiffre.
 Studio « 0 err. » : 0 erreur de formule au relevé ; « méd. » : médias inutilisés (non visibles dans le YAML).
@@ -22,7 +22,7 @@ R10   majeur          0           Variable de contexte lue sur un écran où ell
 R11   mineur          0           Variable de contexte posée mais jamais lue
 R12   bloquant        0           Collection lue mais jamais remplie
 R13   mineur          0        7  Collection remplie mais jamais lue nulle part (Studio : « initialisée mais jamais utilisée »)
-R13b  info           30           Collection de travail : lue seulement dans des formules de comportement (info)
+R13b  info           29           Collection de travail : lue seulement dans des formules de comportement (info)
 R14   mineur          3           Formule nommée, UDF ou type jamais utilisés
 R15   majeur          0           Référence à un contrôle d'un autre écran (ou depuis App.Formulas)
 R16   bloquant        0           Navigate vers un nom qui n'est pas un écran ; Select/Reset/SetFocus hors de l'écran
@@ -50,7 +50,7 @@ P01   mineur          0       16  CountRows(galerie.AllItems) : utiliser AllItem
 P02   mineur          0        6  Entrée de texte inefficace : DelayOutput faux et .Text cité >= 20 fois (seuil déduit)
 P03   info           15        9  Trop de contrôles sur un écran (contrôles de 1er niveau >= 84, seuil déduit)
 P04   info            0       24  Liste entière copiée dans une collection depuis un écran (Studio : « Les lignes récupérées… »)
-P04a  info            3           Liste entière copiée dans une collection depuis une UDF de App.Formulas (hors compte Studio)
+P04a  info            2           Liste entière copiée dans une collection depuis une UDF de App.Formulas (hors compte Studio)
 P05   info            2       65  Délégation SharePoint : appel probablement non délégable sur une liste (approximation)
 P09   info            6       65  Studio « délégation » (règle déduite, calée sur les 65 et l'historique T20-T23)
 P05b  info          117           Requête Filter/LookUp sur une liste de plus de 2 000 éléments : colonnes du filtre et index
@@ -66,7 +66,7 @@ F01   majeur          0           App.Formulas.fr.pfx différent de la conversio
 2. Tableau par écran (constats par règle ; « . » = 0)
 ----------------------------------------------------------------------------------------------------------------------
 Écran              R06 R13b  R14  R22  R23  R28  S02  S03  P03 P04a  P05  P09 P05b  P06  P08
-App                  .   10    3    1    1    .    .    .    .    3    .    .    1    .    .
+App                  .    9    3    1    1    .    .    .    .    2    .    .    1    .    .
 Scr_Coupe            .    3    .    1    .    1    .    .    1    .    .    .    3    1    2
 Scr_Elements         .    .    .    .    .    .    .    .    .    .    2    .    3    1    2
 Scr_EnvCircuits      1    3    .    8    .    .    1    1    1    .    .    .    3    1    .
@@ -116,7 +116,7 @@ Contrôles de 1er niveau par écran (hors modèles de galerie) : Scr_Projets 238
   - screens/Scr_EnvQualite.yaml:684 evq_btnMelina.OnSelect : LaunchTarget : identifiant inconnu
   - screens/Scr_EnvTdb.yaml:126 env_lblMelina.OnSelect : LaunchTarget : identifiant inconnu
 
-[R13b] Collection de travail : lue seulement dans des formules de comportement (info) — 30 constat(s) ; gravité info
+[R13b] Collection de travail : lue seulement dans des formules de comportement (info) — 29 constat(s) ; gravité info
   - screens/Scr_EnvCircuits.yaml:6 Scr_EnvCircuits.OnVisible : colEnvBUSrc remplie dans Scr_EnvCircuits, Scr_EnvCoupe, Scr_EnvEtage, Scr_EnvFicheBU… ; lue 106 fois, seulement dans des formules de comportement
   - screens/Scr_EnvCircuits.yaml:6 Scr_EnvCircuits.OnVisible : colEnvFluxSrc remplie dans Scr_EnvCircuits, Scr_EnvCoupe, Scr_EnvEtage, Scr_EnvFicheBU… ; lue 109 fois, seulement dans des formules de comportement
   - screens/Scr_EnvHisto.yaml:6 Scr_EnvHisto.OnVisible : colEnvHist0 remplie dans Scr_EnvHisto, evh_btnReessayer, evh_lblBandeau ; lue 6 fois, seulement dans des formules de comportement
@@ -132,9 +132,8 @@ Contrôles de 1er niveau par écran (hors modèles de galerie) : Scr_Projets 238
   - screens/Scr_Relire.yaml:433 rel_btnEcrire.OnSelect : colIdxEt remplie dans rel_btnEcrire, uti_btnGo ; lue 9 fois, seulement dans des formules de comportement
   - screens/Scr_Coupe.yaml:1394 cou_txtAller.OnChange : colIdxLus remplie dans atl_txtAller, cou_txtAller, ele_txtAller, env_txtAller… ; lue 62 fois, seulement dans des formules de comportement
   - screens/Scr_Coupe.yaml:1394 cou_txtAller.OnChange : colIdxServ remplie dans atl_txtAller, cou_txtAller, ele_txtAller, env_txtAller… ; lue 31 fois, seulement dans des formules de comportement
-  - App.Formulas.en.pfx:692 IncCharger : colIncBUSrc remplie dans IncCharger ; lue 2 fois, seulement dans des formules de comportement
-  - App.Formulas.en.pfx:692 IncCharger : colIncEtages remplie dans IncCharger ; lue 2 fois, seulement dans des formules de comportement
-  - App.Formulas.en.pfx:692 IncCharger : colIncSrc remplie dans IncCharger ; lue 3 fois, seulement dans des formules de comportement
+  - App.Formulas.en.pfx:693 IncCharger : colIncEtages remplie dans IncCharger ; lue 2 fois, seulement dans des formules de comportement
+  - App.Formulas.en.pfx:693 IncCharger : colIncSrc remplie dans IncCharger ; lue 4 fois, seulement dans des formules de comportement
   - screens/Scr_Influences.yaml:6 Scr_Influences.OnVisible : colInfl remplie dans Scr_Influences, Scr_Local, loc_btnExtra, loc_btnVoir ; lue 5 fois, seulement dans des formules de comportement
   - screens/Scr_Local.yaml:6 Scr_Local.OnVisible : colJournal remplie dans Scr_Local, loc_btnExtra, loc_btnVoir ; lue 3 fois, seulement dans des formules de comportement
   - App.Formulas.en.pfx:636 LocServicesCharger : colLocIdxSrc remplie dans LocServicesCharger ; lue 7 fois, seulement dans des formules de comportement
@@ -281,10 +280,9 @@ Contrôles de 1er niveau par écran (hors modèles de galerie) : Scr_Projets 238
   - screens/Scr_EnvCircuits.yaml : 90 contrôles de 1er niveau (Studio : seuil entre 84 et 90)
   - screens/Scr_EnvTypes.yaml : 84 contrôles de 1er niveau (Studio : seuil entre 84 et 90)
 
-[P04a] Liste entière copiée dans une collection depuis une UDF de App.Formulas (hors compte Studio) — 3 constat(s) ; gravité info
+[P04a] Liste entière copiée dans une collection depuis une UDF de App.Formulas (hors compte Studio) — 2 constat(s) ; gravité info
   - App.Formulas.en.pfx:635 LocCharger : ClearCollect(colLocSrc, 'Helora - Business Units') : liste entière (402 éléments)
-  - App.Formulas.en.pfx:692 IncCharger : ClearCollect(colIncBUSrc, 'Helora - Business Units') : liste entière (402 éléments)
-  - App.Formulas.en.pfx:692 IncCharger : ClearCollect(colIncSrc, 'Helora - Extincteurs') : liste entière (296 éléments)
+  - App.Formulas.en.pfx:693 IncCharger : ClearCollect(colIncSrc, 'Helora - Extincteurs') : liste entière (296 éléments)
 
 [P05] Délégation SharePoint : appel probablement non délégable sur une liste (approximation) — 2 constat(s) ; gravité info ; Studio : 65
   - screens/Scr_Elements.yaml:6 Scr_Elements.OnVisible : ForAll('HEL-Element', …) jamais délégué à SharePoint ; 128 éléments, sous la limite de 2 000
@@ -359,9 +357,9 @@ Contrôles de 1er niveau par écran (hors modèles de galerie) : Scr_Projets 238
   - screens/Scr_Historique.yaml:1599 his_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
   - screens/Scr_Historique.yaml:1599 his_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
   - screens/Scr_Historique.yaml:1599 his_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
-  - screens/Scr_IncAccueil.yaml:1039 ina_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
-  - screens/Scr_IncAccueil.yaml:1039 ina_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
-  - screens/Scr_IncAccueil.yaml:1039 ina_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
+  - screens/Scr_IncAccueil.yaml:1040 ina_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_IncAccueil.yaml:1040 ina_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
+  - screens/Scr_IncAccueil.yaml:1040 ina_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée
   - screens/Scr_IncCoupe.yaml:1813 icp_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
   - screens/Scr_IncCoupe.yaml:1813 icp_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Lot, Site : au moins une colonne indexée
   - screens/Scr_IncCoupe.yaml:1813 icp_txtAller.OnChange : Filter('MIHA - Index de recherche' 6051 éléments) sur Nature : au moins une colonne indexée

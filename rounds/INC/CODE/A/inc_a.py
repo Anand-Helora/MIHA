@@ -187,20 +187,22 @@ FORMULES = [
     'IncHeure(d: DateTime): Text = Text(d, "dd/mm/yyyy") & " à " & Substitute(Text(d, "hh:mm"), ":", " h ");',
     'IncLocauxTexte(site: Text): Text = If(gIncBuEtat <> "lu", "", With({l: LookUp(colIncSiteLoc, Site = site)}, If(Coalesce(l.K, 0) = 0, " · locaux non comptés", '
     'l.N = 0, " · aucun local", " · " & LocPluriel(l.N, "local", "locaux"))));',
-    '// Lecture : « Helora - Business Units » (locaux comptés, date du calcul) puis « Helora - Extincteurs » (296 < 2 000 : liste entière) ;',
+    '// Lecture : « Helora - Extincteurs » seule (296 < 2 000 : liste entière) ; les Business Units (locaux comptés, totaux de la nuit) viennent de',
+    '// colBU, lue à l\'ouverture de MIHA par la page de garde (même liste, même nuit) : relue ici seulement si colBU est vide (13/12, lenteur) ;',
     '// une panne n\'est jamais lue comme un fait (décision 4 de TR4) : Etat « erreur », collections vidées, aucun chiffre affiché.',
     '// colIncBU : une ligne par BU, locaux et totaux de la nuit (N, Calc = date des totaux, RF, PdO, PdR, RxO, RxR), état dans gIncBuEtat',
-    '// (« lecture », « lu », « partiel », « erreur ») ; colIncSrc et colIncBUSrc vidées à la fin (arbitrage 12).',
+    '// (« lecture », « lu », « partiel », « erreur ») ; colIncSrc vidée à la fin (arbitrage 12) ; gIncMs : durées en ms (BU, Lecture, Calcul), trace « MIHA mesure ».',
     'IncCharger(): Void = {If(IsBlank(gInc.Filtre), Set(gInc, IncVide())); Set(gInc, Patch(gInc, {Etat: "lecture"})); Set(gIncErreur, ""); '
-    'Set(gIncBuEtat, "lecture"); '
-    "IfError(ClearCollect(colIncBUSrc, 'Helora - Business Units'); ClearCollect(colIncBU, ForAll(colIncBUSrc As b, {Id: b.ID, Title: Trim(b.Title), "
+    'Set(gIncBuEtat, "lecture"); Set(gIncT0, Now()); '
+    "IfError(If(IsEmpty(colBU), ClearCollect(colBU, Filter('Helora - Business Units', StartsWith(Title, \"\")))); "
+    "ClearCollect(colIncBU, ForAll(colBU As b, {Id: b.ID, Title: Trim(b.Title), "
     "Pole: Trim(b.Pôle), Site: Trim(b.Site), Bloc: Trim(b.Bloc), Etage: Trim(b.Etage), N: b.'Locaux existants', Calc: b.'Totaux calculés le', "
     "RF: b.'Locaux RF', PdO: b.'Produits dangereux Oui', PdR: b.'Produits dangereux renseigné', RxO: b.'RX Oui', RxR: b.'RX renseigné'})); "
-    'Set(gIncBuEtat, If(CountRows(colIncBUSrc) >= ProjLimiteLignes, "partiel", "lu")), Clear(colIncBU); Set(gIncBuEtat, "erreur")); '
+    'Set(gIncBuEtat, If(CountRows(colBU) >= ProjLimiteLignes, "partiel", "lu")), Clear(colIncBU); Set(gIncBuEtat, "erreur")); Set(gIncT1, Now()); '
     "IfError(ClearCollect(colIncSrc, 'Helora - Extincteurs'); If(CountRows(colIncSrc) >= ProjLimiteLignes, Set(gIncErreur, "
     '"La liste « Helora - Extincteurs » a renvoyé " & CountRows(colIncSrc) & " lignes, la limite de lecture de l\'appli : la lecture est peut-être '
     'incomplète, aucun chiffre n\'est montré.")), Clear(colIncSrc); Set(gIncErreur, "La liste « Helora - Extincteurs » n\'a pas pu être lue. Détail : " & '
-    'FirstError.Message)); '
+    'FirstError.Message)); Set(gIncT2, Now()); '
     f'If(IsBlank(gIncErreur), IfError(ClearCollect(colIncExt, {EXT}); ClearCollect(colIncEtages, {ETAGES}); ClearCollect(colIncSites, {SITES}); '
     f'ClearCollect(colIncSiteLoc, {LOCX}); ClearCollect(colIncPoles, {POLES}); '
     'Set(gIncSyn, {SitesTot: Sum(colIncPoles, NbSites), SitesAvec: Sum(colIncPoles, Avec), Tot: CountRows(colIncExt), '
@@ -208,7 +210,10 @@ FORMULES = [
     'Set(gInc, Patch(gInc, {Etat: "lu", Lu: Now()})), '
     'Set(gIncErreur, "Les fiches d\'extincteurs n\'ont pas pu être préparées. Détail : " & FirstError.Message))); '
     'If(!IsBlank(gIncErreur), Clear(colIncExt); Clear(colIncEtages); Clear(colIncSites); Clear(colIncSiteLoc); Clear(colIncPoles); '
-    'Set(gInc, Patch(gInc, {Etat: "erreur"}))); Clear(colIncSrc); Clear(colIncBUSrc)};',
+    'Set(gInc, Patch(gInc, {Etat: "erreur"}))); '
+    'Set(gIncMs, {BU: DateDiff(gIncT0, gIncT1, TimeUnit.Milliseconds), Lecture: DateDiff(gIncT1, gIncT2, TimeUnit.Milliseconds), '
+    'Calcul: DateDiff(gIncT2, Now(), TimeUnit.Milliseconds), Lignes: CountRows(colIncSrc), Le: Now()}); '
+    'Trace("MIHA mesure : lecture des extincteurs", TraceSeverity.Information, gIncMs); Clear(colIncSrc)};',
     '// Une lecture par visite du module : relue si elle n\'a pas réussi ou si elle a plus de LocRelireMinutes (règle T14 de l\'appli)',
     'IncOuvrir(): Void = {If(gInc.Etat <> "lu" || IsBlank(gInc.Lu) || DateDiff(gInc.Lu, Now(), TimeUnit.Minutes) >= LocRelireMinutes, IncCharger())};',
     '// Coupe d\'un site (écran Scr_IncCoupe) : blocs et étages de colBU (BlocsDe, GeoCoupe, comme les Locaux et l\'Environnement),',
