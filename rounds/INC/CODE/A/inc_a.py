@@ -163,13 +163,16 @@ FORMULES = [
     'IncSym(k: Text, coul: Text, t: Number): Text = "data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'" & t & '
     '"\' height=\'" & t & "\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'" & coul & "\' stroke-width=\'2.4\' stroke-linecap=\'round\' '
     'stroke-linejoin=\'round\'><path d=\'" & IncSymD(k) & "\'/></svg>");',
-    '// Case w x h : fond, bord d\'épaisseur ep, glyphe de 16 px à gx du bord gauche, astérisque d\'essai en haut à gauche',
-    'IncBoite(k: Text, w: Number, h: Number, gx: Number, fond: Text, bord: Text, ep: Number, coul: Text, etoile: Boolean): Text = '
+    '// Case w x h : fond, bord d\'épaisseur ep, glyphe de 16 px à gx du bord gauche, nombre n à sa droite si n > 0 (disparus),',
+    '// astérisque d\'essai en haut à gauche',
+    'IncBoite(k: Text, w: Number, h: Number, gx: Number, fond: Text, bord: Text, ep: Number, coul: Text, etoile: Boolean, n: Number): Text = '
     '"data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'" & Nb(w) & "\' height=\'" & Nb(h) & '
     '"\' viewBox=\'0 0 " & Nb(w) & " " & Nb(h) & "\'><rect x=\'" & Nb(ep / 2) & "\' y=\'" & Nb(ep / 2) & "\' width=\'" & Nb(w - ep) & '
     '"\' height=\'" & Nb(h - ep) & "\' fill=\'" & fond & "\' stroke=\'" & bord & "\' stroke-width=\'" & Nb(ep) & "\'/>" & '
     'If(IsBlank(IncSymD(k)), "", "<g transform=\'translate(" & Nb(gx) & " " & Nb((h - 16) / 2) & ") scale(0.6667)\' fill=\'none\' stroke=\'" & coul & '
     '"\' stroke-width=\'2.4\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><path d=\'" & IncSymD(k) & "\'/></g>") & '
+    'If(n > 0, "<text x=\'" & Nb(gx + 17) & "\' y=\'" & Nb(h / 2 + 4.5) & "\' font-family=\'Segoe UI, sans-serif\' font-size=\'13\' font-weight=\'600\' '
+    'fill=\'" & coul & "\'>" & n & "</text>", "") & '
     'If(etoile, "<path d=\'M5 2.5v4M3.2 3.5l3.6 2M6.8 3.5l-3.6 2\' stroke=\'" & coul & "\' stroke-width=\'1.2\' stroke-linecap=\'round\'/>", "") & "</svg>");',
     '// Fond d\'un filtre de la coupe (w x 30) : cadre, puis petite case ?, X, V (22 x 20) ou calendrier, à gauche',
     'IncPuce(k: Text, w: Number, fond: Text, bord: Text, cfond: Text, cbord: Text, coul: Text): Text = "data:image/svg+xml;utf8," & '
@@ -183,7 +186,7 @@ FORMULES = [
     'IncPicto(cle: Text, sombre: Boolean): Text = With({p: LookUp(PictosInc, c = cle)}, If(sombre, p.Sombre, p.Clair));',
     'IncHeure(d: DateTime): Text = Text(d, "dd/mm/yyyy") & " à " & Substitute(Text(d, "hh:mm"), ":", " h ");',
     'IncLocauxTexte(site: Text): Text = If(gIncBuEtat <> "lu", "", With({l: LookUp(colIncSiteLoc, Site = site)}, If(Coalesce(l.K, 0) = 0, " · locaux non comptés", '
-    'l.N = 0, " · aucun local compté", " · " & LocPluriel(l.N, "local", "locaux"))));',
+    'l.N = 0, " · aucun local", " · " & LocPluriel(l.N, "local", "locaux"))));',
     '// Lecture : « Helora - Business Units » (locaux comptés, date du calcul) puis « Helora - Extincteurs » (296 < 2 000 : liste entière) ;',
     '// une panne n\'est jamais lue comme un fait (décision 4 de TR4) : Etat « erreur », collections vidées, aucun chiffre affiché.',
     '// colIncBU : une ligne par BU, locaux et totaux de la nuit (N, Calc = date des totaux, RF, PdO, PdR, RxO, RxR), état dans gIncBuEtat',
@@ -273,14 +276,13 @@ def emis(items, ind=6):
 
 # ====================================================================== Scr_Pole
 POLE_INC = 'LookUp(colIncPoles, Pole = ThisItem.Title)'
-# ligne d'état d'un pôle, en trois morceaux (normal, gras, normal) : décision 3 (« État inconnu » en Encre semi-gras, sans orange ni ?)
-POLE_A = (f'With({{p: {POLE_INC}}}, If(gInc.Etat = "erreur", "extincteurs non lus", !({LU}), "lecture des extincteurs…", Coalesce(p.Tot, 0) = 0, "", '
-          'LocPluriel(p.Tot, "fiche d\'extincteur", "fiches d\'extincteurs") & ", " & If(p.Avec = 1, If(p.Tot = 1, "à ", "toutes à "), "à ") & p.Noms & '
-          'If(p.NbSites > p.Avec, " ·", "")))')
-POLE_B = f'With({{p: {POLE_INC}}}, If(!({LU}), "", Coalesce(p.Tot, 0) = 0 || p.NbSites > p.Avec, "État inconnu", ""))'
-POLE_C = (f'With({{p: {POLE_INC}}}, If(!({LU}), "", Coalesce(p.Tot, 0) = 0, "· aucune fiche lue", p.NbSites > p.Avec, '
-          '"sur " & LocPluriel(p.NbSites - p.Avec, "site", "sites"), ""))')
-
+# ligne d'état d'un pôle, en UNE étiquette (collage du 13/12 : trois morceaux placés par LargeurTexte se décalaient et se chevauchaient) ;
+# décision 3 : « État inconnu · aucune fiche lue » en Encre semi-gras, sans orange ni ? ; ligne d'un pôle avec fiches en poids normal
+POLE_L = (f'With({{p: {POLE_INC}}}, If(gInc.Etat = "erreur", "extincteurs non lus", !({LU}), "lecture des extincteurs…", Coalesce(p.Tot, 0) = 0, '
+          '"État inconnu · aucune fiche lue", LocPluriel(p.Tot, "fiche d\'extincteur", "fiches d\'extincteurs") & ", " & '
+          'If(p.Avec = 1, If(p.Tot = 1, "à ", "toutes à "), "à ") & p.Noms & If(p.NbSites > p.Avec, " · État inconnu sur " & '
+          'LocPluriel(p.NbSites - p.Avec, "site", "sites"), "")))')
+POLE_GRAS = f'{LU} && Coalesce({POLE_INC}.Tot, 0) = 0' 
 
 def pole(y):
     """Scr_Pole (choix du pôle) pour le métier « incendie ». Rien ne change pour les autres métiers (chaque ajout est Visible en incendie
@@ -301,20 +303,14 @@ def pole(y):
     y = y.replace('=' + avec, f'=If({INC}, "· ", "") & ' + avec)
     y = pr(y, 'pol_lblAvec', 'X', f'=If({INC}, 416 + LargeurTexte({sites}, 11, false) + 6, 416)')
     y = pr(y, 'pol_lblAvec', 'Y', f'=If({INC}, 15, 38)')
-    xa = f'LargeurTexte({POLE_A}, 10, false)'
     lignes = [
-        {'pol_lblIncA': txt(f'={POLE_A}', 416, 38, f'Min(460, {xa} + 4)', 20, 10, f'=If({LU}, gPal.Encre, gPal.Encre2)', Wrap='=false',
-                            PaddingRight='=0', Visible=f'={INC}')},
-        {'pol_lblIncB': txt(f'={POLE_B}', f'pol_lblIncA.X + If(pol_lblIncA.Text = "", 0, pol_lblIncA.Width)', 38,
-                            f'LargeurTexte({POLE_B}, 10, true) + 6', 20, 10, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false',
-                            PaddingRight='=0', Visible=f'={INC}')},
-        {'pol_lblIncC': txt(f'={POLE_C}', 'pol_lblIncB.X + If(pol_lblIncB.Text = "", 0, pol_lblIncB.Width)', 38, 200, 20, 10, '=gPal.Encre',
-                            Wrap='=false', PaddingRight='=0', Visible=f'={INC}')},
+        {'pol_lblInc': txt(f'={POLE_L}', 416, 38, 460, 20, 10, f'=If({LU}, gPal.Encre, gPal.Encre2)',
+                           f'=If({POLE_GRAS}, FontWeight.Semibold, FontWeight.Normal)', Wrap='=false', PaddingRight='=0', Visible=f'={INC}')},
     ]
     y = B23._insere_apres(y, 'pol_imgChevron', lignes)
     lab = ('=ThisItem.Description & ", " & NomPole(ThisItem.Title) & ", " & ThisItem.NbSites & " sites, " & ThisItem.NbAvec & " avec blocs encodés"')
     assert y.count(lab) == 1
-    y = y.replace(lab, lab + f' & If({INC}, " : " & pol_lblIncA.Text & " " & pol_lblIncB.Text & " " & pol_lblIncC.Text, "")')
+    y = y.replace(lab, lab + f' & If({INC}, " : " & pol_lblInc.Text, "")')
     # fil d'Ariane : « Sécurité incendie » (lien vers l'accueil du module) ⟞ « Extincteurs » (écran actuel)
     y = pr(y, 'pol_lblFil0', 'Color', f'=If({INC}, gPal.SurMarque, gPal.Blanc)')
     y = pr(y, 'pol_lblFil0', 'FontWeight', f'=If({INC}, FontWeight.Normal, FontWeight.Semibold)')
@@ -425,25 +421,24 @@ def site(y):
             'LocPluriel(p.Ess, "fiche", "fiches")) & " aux valeurs d\'essai", "") & If(n > p.Avec, If(n - p.Avec = 1, " ; sur l\'autre site, l\'état est inconnu", '
             '" ; sur les " & (n - p.Avec) & " autres sites, l\'état est inconnu"), ""))), ' + sous0 + ')')
     y = y.replace('=' + sous0, '=' + sous)
-    # tuile : locaux comptés sur la ligne de l'étendue ; ligne d'état (?, X, V et nombres, ou « État inconnu · aucune fiche lue »)
-    y = pr(y, 'sit_lblL2', 'Text', f'=EtenduTexte(ThisItem.Blocs) & If({INC}, IncLocauxTexte(ThisItem.Nom), "")')
+    # tuile : locaux comptés sur la ligne de l'étendue ; ligne d'état (?, X, V et nombres, ou « État inconnu · aucune fiche lue » en UNE
+    # étiquette, comme la ligne des pôles : deux étiquettes placées par LargeurTexte se décalent, collage du 13/12)
+    y = pr(y, 'sit_lblL2', 'Text', f'=If({INC}, CoupeTexte(EtenduTexte(ThisItem.Blocs) & IncLocauxTexte(ThisItem.Nom), 11, Parent.TemplateWidth - 48), '
+                                    'EtenduTexte(ThisItem.Blocs))')
     bas0 = f'If({PARTAGE}, "Code " & ThisItem.Nom & " commun à " & CountIf(locSites, Nom = ThisItem.Nom) & " sites", "Ouvrir la coupe")'
     assert y.count('=' + bas0) == 1
     bas = (f'If({PARTAGE}, "Code " & ThisItem.Nom & " commun à " & CountIf(locSites, Nom = ThisItem.Nom) & " sites", !({INC}), "Ouvrir la coupe", '
-           f'gInc.Etat = "erreur", "extincteurs non lus", !({LU}), "lecture des extincteurs…", {SITE_AVEC}, "", "État inconnu")')
+           f'gInc.Etat = "erreur", "extincteurs non lus", !({LU}), "lecture des extincteurs…", {SITE_AVEC}, "", "État inconnu · aucune fiche lue")')
     y = y.replace('=' + bas0, '=' + bas)
     coul0 = f'=If({PARTAGE}, gPal.Alerte, gPal.AccentTexte)'
     y = pr(y, 'sit_lblBas', 'Color', f'=If({PARTAGE}, gPal.Alerte, !({INC}), gPal.AccentTexte, {LU}, gPal.Encre, gPal.Encre2)')
     y = pr(y, 'sit_lblBas', 'FontWeight', f'=If({INC} && {LU} && !({PARTAGE}), FontWeight.Semibold, FontWeight.Normal)')
-    y = pr(y, 'sit_lblBas', 'Width', f'=If({INC} && {LU} && !({PARTAGE}), LargeurTexte(Self.Text, 11, true) + 6, Parent.TemplateWidth - 48)')
     del coul0
     s = SITE_INC
-    cases = ('IncBoite("?", 22, 20, 3, gPal.HxChaudTexte, gPal.HxFond, 1, gPal.HxSurAccent, false)', 'IncBoite("X", 22, 20, 3, gPal.HxSelection, gPal.HxFocus, 1, gPal.HxEncre, false)',
-             'IncBoite("V", 22, 20, 3, gPal.HxSelection, gPal.HxFocus, 1, gPal.HxEncre2, false)')
+    cases = ('IncBoite("?", 22, 20, 3, gPal.HxChaudTexte, gPal.HxFond, 1, gPal.HxSurAccent, false, 0)', 'IncBoite("X", 22, 20, 3, gPal.HxSelection, gPal.HxFocus, 1, gPal.HxEncre, false, 0)',
+             'IncBoite("V", 22, 20, 3, gPal.HxSelection, gPal.HxFocus, 1, gPal.HxEncre2, false, 0)')
     vis = f'={INC} && {SITE_AVEC} && !({PARTAGE})'
     tuile = [
-        {'sit_lblIncSuite': txt('="· aucune fiche lue"', 'sit_lblBas.X + sit_lblBas.Width', 222, 200, 22, 11, '=gPal.Encre2', Wrap='=false',
-                                Visible=f'={INC} && {LU} && !{SITE_AVEC} && !({PARTAGE})')},
         {'sit_imgIncDis': img(f'={cases[0]}', 16, 223, 22, 20, Visible=f'{vis} && {s}.Dis > 0')},
         {'sit_lblIncDis': txt(f'={s}.Dis', 44, 222, 40, 22, 10, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false', Visible=f'{vis} && {s}.Dis > 0')},
         {'sit_imgIncNok': img(f'={cases[1]}', 88, 223, 22, 20, Visible=f'{vis} && {s}.Expi + {s}.Aut > 0')},
@@ -574,7 +569,6 @@ def filtres():
 
 def coupe():
     vis = 'CountRows(gIncBlocs) > 0'
-    lu_case = f'{LU} && ThisItem.Tot > 0'
     nat = 'ThisItem.Nat'
     fond = f'If(!({DANS}), "none", {coul("ThisItem.Nat", 0)})'
     bord = f'If({SEL}, gPal.HxEncre, !({DANS}), gPal.HxTraitFort, {coul("ThisItem.Nat", 1)})'
@@ -583,36 +577,38 @@ def coupe():
     clic = (f'=Set(gIncCase, ThisItem); Set(gInc, Patch(gInc, {{Bloc: ThisItem.Bloc, Etage: ThisItem.Etage, Local: 0, Fiche: 0}})); '
             f'Set(gNav, Patch(gNav, {{Bloc: ThisItem.Bloc, Etage: ThisItem.Etage, Local: ""}})); Set(gMsg, "")')
     bulle = f'If({LU}, ThisItem.Bulle, ThisItem.Lieu & " : extincteurs non lus") & If({SEL}, ". Étage choisi", "")'
+    # Une case = UNE image cliquable (pas de chevauchement, leçon 3 sans objet ; comme les cases de l'Environnement, REVUE_P2 « Suite donnée ») :
+    # case lue avec fiches : boîte ?, X, V (nombre de disparus dans l'image) ; sinon cadre seul si l'étage est choisi, rien d'autre (façade).
+    boite = (f'If(ThisItem.Tot > 0 && {LU}, IncBoite({nat}, {G}.P - 6, {G}.R - 2, {gx}, {fond}, {bord}, If({SEL}, 2, 1), {glyphe}, ThisItem.Ess > 0, '
+             f'If(ThisItem.Nat = "?", ThisItem.Dis, 0)), IncBoite("", {G}.P - 6, {G}.R - 2, 0, "none", If({SEL}, gPal.HxEncre, "none"), 2, "none", false, 0))')
     tpl = [
-        {f'{P}_imgCase': img(f'=IncBoite({nat}, {G}.P - 6, {G}.R - 2, {gx}, {fond}, {bord}, If({SEL}, 2, 1), {glyphe}, ThisItem.Ess > 0)',
-                             3, 1, f'{G}.P - 6', f'{G}.R - 2', ImagePosition='=ImagePosition.Fill', Visible=f'=ThisItem.Dans && {lu_case}')},
-        {f'{P}_lblNb': txt('=ThisItem.Dis', f'3 + {gx} + 17', 1, f'{G}.P - 6 - ({gx} + 17)', f'{G}.R - 2', 10,
-                           f'=If({DANS}, gPal.SurAccent, gPal.Discret)', '=FontWeight.Semibold', Wrap='=false', PaddingRight='=0', PaddingTop='=0',
-                           PaddingBottom='=0', Visible=f'=ThisItem.Dans && {lu_case} && ThisItem.Nat = "?"')},
-        {f'{P}_btnCase': bouton(0, 0, f'{G}.P', f'{G}.R', clic, f'={bulle}', Tooltip=f'={bulle}', Visible='=ThisItem.Dans')},
+        {f'{P}_imgCase': img(f'={boite}', 3, 1, f'{G}.P - 6', f'{G}.R - 2', ImagePosition='=ImagePosition.Fill', Fill='=gPal.Transparent',
+                             HoverFill=miha.SURVOL, PressedFill=miha.APPUI, OnSelect=clic, TabIndex='=0', AccessibleLabel=f'={bulle}',
+                             Tooltip=f'={bulle}', Visible='=ThisItem.Dans')},
     ]
     niv = [{f'{P}_lblNiv': txt('=ThisItem.Code', 0, 0, 40, f'{G}.R', f'If({CHOISI} && (ThisItem.Code = gInc.Etage || ThisItem.Code & "b" = gInc.Etage), 10, 9)',
                                f'=If({CHOISI} && (ThisItem.Code = gInc.Etage || ThisItem.Code & "b" = gInc.Etage), gPal.Encre, gPal.Encre2)',
                                f'=If({CHOISI} && (ThisItem.Code = gInc.Etage || ThisItem.Code & "b" = gInc.Etage), FontWeight.Bold, FontWeight.Normal)',
                                Align='=Align.Right', Wrap='=false', PaddingRight='=0')}]
-    blo = [{f'{P}_lblBloc': txt('=ThisItem.Bloc', 0, 0, f'{G}.P', 20, f'If({CHOISI} && ThisItem.Bloc = gInc.Bloc, 10, 9)',
+    blo = [{f'{P}_lblBloc': txt('=ThisItem.Bloc', 0, f'{G}.YN - 6', f'{G}.P', 20, f'If({CHOISI} && ThisItem.Bloc = gInc.Bloc, 10, 9)',
                                 f'=If(ThisItem.Tot > 0 || !({LU}), gPal.Encre, gPal.Encre2)',
                                 f'=If({CHOISI} && ThisItem.Bloc = gInc.Bloc, FontWeight.Bold, FontWeight.Semibold)', Align='=Align.Center',
                                 Wrap='=false', PaddingRight='=0', Underline=f'={CHOISI} && ThisItem.Bloc = gInc.Bloc',
                                 Tooltip=f'="Bloc " & ThisItem.Bloc & If({LU}, If(ThisItem.Tot = 0, " : état inconnu, aucune fiche", " : " & '
-                                        f'{pl("ThisItem.Tot", "fiche", "fiches")} & ", " & ThisItem.Verif & " à vérifier"), "")')}]
+                                        f'{pl("ThisItem.Tot", "fiche", "fiches")} & ", " & ThisItem.Verif & " à vérifier"), "")')},
+           B23.gal(f'{P}_galCases', '=Filter(colIncCases, Bloc = ThisItem.Bloc)', 0, f'{G}.T0', f'{G}.P', f'CountRows(colIncNiv) * {G}.R', f'{G}.R', tpl,
+                   ShowScrollbar='=false', AccessibleLabel='="Bloc " & ThisItem.Bloc & ", niveaux du plus haut au plus bas"')]
     return [
         {f'{P}_imgCoupe': img(f'=CoupeSvg(gIncBlocs, {G}, "", "", gSombre)', CX, CY, 986, 460, ImagePosition='=ImagePosition.Fill',
                               AccessibleLabel='="Coupe schématique de " & gNav.Site & ", sans échelle"', Visible=f'={vis}')},
         B23.gal(f'{P}_galNiv', '=colIncNiv', f'{CX} + {G}.X0 - 50', f'{CY} + {G}.T0', 40, f'CountRows(colIncNiv) * {G}.R', f'{G}.R', niv,
                 ShowScrollbar='=false', AccessibleLabel='="Niveaux, du plus haut au plus bas"', Visible=f'={vis}'),
-        B23.gal(f'{P}_galBlocs', '=colIncBlocs', f'{CX} + {G}.X0', f'{CY} + {G}.YN - 6', f'Max(1, CountRows(colIncBlocs)) * {G}.P', 20, f'{G}.P', blo,
-                horiz=True, ShowScrollbar='=false', AccessibleLabel='="Blocs, par ordre alphabétique"', Visible=f'={vis}'),
+        # blocs (galerie horizontale) et, dans chacun, la galerie de ses niveaux (imbriquée, comme cou_galTours / cou_galNiv des Locaux) :
+        # pas de galerie à renvoi, WrapCount plafonne à 10 dans Studio (rounds/ENV/CODE/REVUE_P2.md, « Suite donnée » ; collage du 13/12)
+        B23.gal(f'{P}_galBlocs', '=colIncBlocs', f'{CX} + {G}.X0', CY, f'Max(1, CountRows(colIncBlocs)) * {G}.P', f'{G}.YN + 14', f'{G}.P', blo,
+                horiz=True, ShowScrollbar='=false', AccessibleLabel='="Coupe : blocs par ordre alphabétique, puis leurs niveaux"', Visible=f'={vis}'),
         {f'{P}_lblSol': txt('="sol"', f'{CX} + {G}.X0 + CountRows(gIncBlocs) * {G}.P + 26', f'{CY} + {G}.T0 + ({G}.H0 + 1) * {G}.R - 18', 40, 18, 9,
                             '=gPal.Encre2', Visible=f'={vis}')},
-        B23.gal(f'{P}_galCases', '=colIncCases', f'{CX} + {G}.X0', f'{CY} + {G}.T0', f'Max(1, CountRows(gIncBlocs)) * {G}.P',
-                f'CountRows(colIncNiv) * {G}.R', f'{G}.R', tpl, ShowScrollbar='=false', WrapCount='=Max(1, CountRows(gIncBlocs))',
-                AccessibleLabel='="Cases de la coupe : un bloc et un niveau par case"', Visible=f'={vis}'),
         {f'{P}_lblVide': txt('="Aucun bloc encodé pour ce site dans les Business Units : pas de coupe."', CX + 16, CY + 40, 700, 24, 11, '=gPal.Encre2',
                              Visible='=CountRows(gIncBlocs) = 0')},
         {f'{P}_lblHors': txt(f'=If({LU} && {S}.Hors > 0, {pl(S + ".Hors", "fiche", "fiches")} & " de ce site hors de la coupe (étage hors des codes de '
@@ -675,7 +671,7 @@ def panneau():
     for i, (k, n, t, v) in enumerate(rows):
         yy = y + 74 + i * 39
         ch += [{f'{P}_rectPan{k}': rect(xi, yy, w - 32, 1, '=gPal.Trait', Visible=f'={vu}')},
-               {f'{P}_imgPan{k}': img(f'=IncBoite("{n}", 28, 24, 6, {CASE_COUL[n][0]}, {CASE_COUL[n][1]}, 1, {CASE_COUL[n][2]}, false)', xi, yy + 8, 28, 24,
+               {f'{P}_imgPan{k}': img(f'=IncBoite("{n}", 28, 24, 6, {CASE_COUL[n][0]}, {CASE_COUL[n][1]}, 1, {CASE_COUL[n][2]}, false, 0)', xi, yy + 8, 28, 24,
                                       Visible=f'={vu}')},
                {f'{P}_lblPan{k}N': txt(f'=If({v} = 0, "", {v})', xi + 36, yy + 4, 30, 32, 13, '=gPal.Encre', '=FontWeight.Semibold', Align='=Align.Right',
                                        Wrap='=false', PaddingRight='=0', Visible=f'={vu}')},

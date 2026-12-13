@@ -126,6 +126,19 @@ def main():
     print('5. verif_studio sur la sortie de A :', (r.stdout + r.stderr).strip().splitlines()[-1], f'(code {r.returncode})')
     for l in (r.stdout + r.stderr).strip().splitlines()[:-1][:20]:
         print('   ', l)
+    # « ==If » passé inaperçu de verif_studio et du contrôleur, relevé par Studio au collage du 13/12 : toute valeur qui commence par « == »
+    import yaml as _y
+
+    def _vals(ch):
+        for it in ch or []:
+            for k, c in it.items():
+                for pp, v in (c.get('Properties') or {}).items():
+                    yield k, pp, str(v)
+                yield from _vals(c.get('Children'))
+    dbl = [f'{e}.{k}.{pp}' for e in ('Scr_IncCoupe', 'Scr_Pole', 'Scr_Site')
+           for s in _y.safe_load((racine / 'rounds/INC/CODE/A/sortie' / f'{e}.yaml').read_text(encoding='utf-8'))['Screens'].values()
+           for k, pp, v in _vals(s.get('Children')) if v.lstrip().startswith('==')]
+    print('5b. valeurs commençant par « == » :', len(dbl), ', '.join(dbl[:6]))
     cmd = [sys.executable, '-B', 'rounds/T25/CODE/t25_assemble.py', '--depot'] + (['--sans-essais'] if a.sans_essais else [])
     r = subprocess.run(cmd, cwd=racine, capture_output=True, text=True, timeout=1500)
     journal = ICI / 'essai_assemblage.txt'

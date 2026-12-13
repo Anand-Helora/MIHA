@@ -186,7 +186,7 @@ Screens:
                   Width: =16
                   Height: =16
                   ImagePosition: =ImagePosition.Fit
-            - pol_lblIncA:
+            - pol_lblInc:
                 Control: Label@2.5.1
                 Properties:
                   DisplayMode: =DisplayMode.Disabled
@@ -194,11 +194,10 @@ Screens:
                   DisabledFill: =Self.Fill
                   FocusedBorderThickness: =2
                   Text: |-
-                    =With({p: LookUp(colIncPoles, Pole = ThisItem.Title)}, If(gInc.Etat = "erreur", "extincteurs non lus", !(gInc.Etat = "lu"), "lecture des extincteurs…", Coalesce(p.Tot, 0) = 0, "", LocPluriel(p.Tot, "fiche d'extincteur", "fiches d'extincteurs") & ", " & If(p.Avec = 1, If(p.Tot = 1, "à ", "toutes à "), "à ") & p.Noms & If(p.NbSites > p.Avec, " ·", "")))
+                    =With({p: LookUp(colIncPoles, Pole = ThisItem.Title)}, If(gInc.Etat = "erreur", "extincteurs non lus", !(gInc.Etat = "lu"), "lecture des extincteurs…", Coalesce(p.Tot, 0) = 0, "État inconnu · aucune fiche lue", LocPluriel(p.Tot, "fiche d'extincteur", "fiches d'extincteurs") & ", " & If(p.Avec = 1, If(p.Tot = 1, "à ", "toutes à "), "à ") & p.Noms & If(p.NbSites > p.Avec, " · État inconnu sur " & LocPluriel(p.NbSites - p.Avec, "site", "sites"), "")))
                   X: =416
                   Y: =38
-                  Width: |-
-                    =Min(460, LargeurTexte(With({p: LookUp(colIncPoles, Pole = ThisItem.Title)}, If(gInc.Etat = "erreur", "extincteurs non lus", !(gInc.Etat = "lu"), "lecture des extincteurs…", Coalesce(p.Tot, 0) = 0, "", LocPluriel(p.Tot, "fiche d'extincteur", "fiches d'extincteurs") & ", " & If(p.Avec = 1, If(p.Tot = 1, "à ", "toutes à "), "à ") & p.Noms & If(p.NbSites > p.Avec, " ·", ""))), 10, false) + 4)
+                  Width: =460
                   Height: =20
                   Font: |-
                     =Font.'Segoe UI'
@@ -206,56 +205,8 @@ Screens:
                   Color: |-
                     =If(gInc.Etat = "lu", gPal.Encre, gPal.Encre2)
                   PaddingLeft: =0
-                  TabIndex: =0
-                  Wrap: =false
-                  PaddingRight: =0
-                  Visible: |-
-                    =gNav.Metier = "incendie"
-            - pol_lblIncB:
-                Control: Label@2.5.1
-                Properties:
-                  DisplayMode: =DisplayMode.Disabled
-                  DisabledColor: =Self.Color
-                  DisabledFill: =Self.Fill
-                  FocusedBorderThickness: =2
-                  Text: |-
-                    =With({p: LookUp(colIncPoles, Pole = ThisItem.Title)}, If(!(gInc.Etat = "lu"), "", Coalesce(p.Tot, 0) = 0 || p.NbSites > p.Avec, "État inconnu", ""))
-                  X: |-
-                    =pol_lblIncA.X + If(pol_lblIncA.Text = "", 0, pol_lblIncA.Width)
-                  Y: =38
-                  Width: |-
-                    =LargeurTexte(With({p: LookUp(colIncPoles, Pole = ThisItem.Title)}, If(!(gInc.Etat = "lu"), "", Coalesce(p.Tot, 0) = 0 || p.NbSites > p.Avec, "État inconnu", "")), 10, true) + 6
-                  Height: =20
-                  Font: |-
-                    =Font.'Segoe UI'
-                  Size: =10
-                  Color: =gPal.Encre
-                  PaddingLeft: =0
-                  FontWeight: =FontWeight.Semibold
-                  TabIndex: =0
-                  Wrap: =false
-                  PaddingRight: =0
-                  Visible: |-
-                    =gNav.Metier = "incendie"
-            - pol_lblIncC:
-                Control: Label@2.5.1
-                Properties:
-                  DisplayMode: =DisplayMode.Disabled
-                  DisabledColor: =Self.Color
-                  DisabledFill: =Self.Fill
-                  FocusedBorderThickness: =2
-                  Text: |-
-                    =With({p: LookUp(colIncPoles, Pole = ThisItem.Title)}, If(!(gInc.Etat = "lu"), "", Coalesce(p.Tot, 0) = 0, "· aucune fiche lue", p.NbSites > p.Avec, "sur " & LocPluriel(p.NbSites - p.Avec, "site", "sites"), ""))
-                  X: |-
-                    =pol_lblIncB.X + If(pol_lblIncB.Text = "", 0, pol_lblIncB.Width)
-                  Y: =38
-                  Width: =200
-                  Height: =20
-                  Font: |-
-                    =Font.'Segoe UI'
-                  Size: =10
-                  Color: =gPal.Encre
-                  PaddingLeft: =0
+                  FontWeight: |-
+                    =If(gInc.Etat = "lu" && Coalesce(LookUp(colIncPoles, Pole = ThisItem.Title).Tot, 0) = 0, FontWeight.Semibold, FontWeight.Normal)
                   TabIndex: =0
                   Wrap: =false
                   PaddingRight: =0
@@ -276,7 +227,7 @@ Screens:
                   OnSelect: |-
                     =Set(gNav, Patch(gNav, {Pole: ThisItem.Title, Site: "", SiteId: 0, Bloc: "", Etage: "", Local: ""})); Set(gMsg, ""); Navigate(Scr_Site, ScreenTransition.None)
                   AccessibleLabel: |-
-                    =ThisItem.Description & ", " & NomPole(ThisItem.Title) & ", " & ThisItem.NbSites & " sites, " & ThisItem.NbAvec & " avec blocs encodés" & If(gNav.Metier = "incendie", " : " & pol_lblIncA.Text & " " & pol_lblIncB.Text & " " & pol_lblIncC.Text, "")
+                    =ThisItem.Description & ", " & NomPole(ThisItem.Title) & ", " & ThisItem.NbSites & " sites, " & ThisItem.NbAvec & " avec blocs encodés" & If(gNav.Metier = "incendie", " : " & pol_lblInc.Text, "")
                   TabIndex: =0
                   BorderThickness: =0
       - pol_rectFinListe:

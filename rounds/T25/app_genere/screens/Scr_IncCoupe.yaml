@@ -567,16 +567,16 @@ Screens:
             TabIndex: =0
             Items: =colIncBlocs
             X: =72 + gIncGeo.X0
-            Y: =180 + gIncGeo.YN - 6
+            Y: =180
             Width: =Max(1, CountRows(colIncBlocs)) * gIncGeo.P
-            Height: =20
+            Height: =gIncGeo.YN + 14
             TemplateSize: =gIncGeo.P
             TemplatePadding: =0
             ShowScrollbar: =false
             Fill: =gPal.Transparent
             BorderThickness: =0
             AccessibleLabel: |-
-              ="Blocs, par ordre alphabétique"
+              ="Coupe : blocs par ordre alphabétique, puis leurs niveaux"
             Visible: =CountRows(gIncBlocs) > 0
           Children:
             - icp_lblBloc:
@@ -586,7 +586,7 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   Text: =ThisItem.Bloc
                   X: =0
-                  Y: =0
+                  Y: =gIncGeo.YN - 6
                   Width: =gIncGeo.P
                   Height: =20
                   Font: |-
@@ -606,6 +606,47 @@ Screens:
                     =!IsBlank(gIncCase.Bloc) && ThisItem.Bloc = gInc.Bloc
                   Tooltip: |-
                     ="Bloc " & ThisItem.Bloc & If(gInc.Etat = "lu", If(ThisItem.Tot = 0, " : état inconnu, aucune fiche", " : " & LocPluriel(ThisItem.Tot, "fiche", "fiches") & ", " & ThisItem.Verif & " à vérifier"), "")
+            - icp_galCases:
+                Control: Gallery@2.15.0
+                Variant: Vertical
+                Properties:
+                  TabIndex: =0
+                  Items: =Filter(colIncCases, Bloc = ThisItem.Bloc)
+                  X: =0
+                  Y: =gIncGeo.T0
+                  Width: =gIncGeo.P
+                  Height: =CountRows(colIncNiv) * gIncGeo.R
+                  TemplateSize: =gIncGeo.R
+                  TemplatePadding: =0
+                  ShowScrollbar: =false
+                  Fill: =gPal.Transparent
+                  BorderThickness: =0
+                  AccessibleLabel: |-
+                    ="Bloc " & ThisItem.Bloc & ", niveaux du plus haut au plus bas"
+                Children:
+                  - icp_imgCase:
+                      Control: Image@2.2.3
+                      Properties:
+                        Image: |-
+                          =If(ThisItem.Tot > 0 && gInc.Etat = "lu", IncBoite(ThisItem.Nat, gIncGeo.P - 6, gIncGeo.R - 2, If(ThisItem.Nat = "?", Max(1, RoundDown((gIncGeo.P - 6 - 25) / 2, 0)), RoundDown((gIncGeo.P - 6 - 16) / 2, 0)), If(!(Switch(gInc.Filtre, "dis", ThisItem.Dis > 0, "exp", ThisItem.Expi > 0, "autre", ThisItem.Aut > 0, "ok", ThisItem.Ok > 0, "modif", ThisItem.Modif > 0, true)), "none", Switch(ThisItem.Nat, "?", gPal.HxChaudTexte, "X", gPal.HxSelection, "V", gPal.HxSelection, "S", gPal.HxSurface, gPal.HxTraitFort)), If(ThisItem.Bloc = gInc.Bloc && (ThisItem.Code = gInc.Etage || ThisItem.Code & "b" = gInc.Etage), gPal.HxEncre, !(Switch(gInc.Filtre, "dis", ThisItem.Dis > 0, "exp", ThisItem.Expi > 0, "autre", ThisItem.Aut > 0, "ok", ThisItem.Ok > 0, "modif", ThisItem.Modif > 0, true)), gPal.HxTraitFort, Switch(ThisItem.Nat, "?", gPal.HxFond, "X", gPal.HxFocus, "V", gPal.HxFocus, "S", gPal.HxTraitFort, gPal.HxTraitFort)), If(ThisItem.Bloc = gInc.Bloc && (ThisItem.Code = gInc.Etage || ThisItem.Code & "b" = gInc.Etage), 2, 1), If(!(Switch(gInc.Filtre, "dis", ThisItem.Dis > 0, "exp", ThisItem.Expi > 0, "autre", ThisItem.Aut > 0, "ok", ThisItem.Ok > 0, "modif", ThisItem.Modif > 0, true)), gPal.HxDiscret, Switch(ThisItem.Nat, "?", gPal.HxSurAccent, "X", gPal.HxEncre, "V", gPal.HxEncre2, "S", gPal.HxEncre2, gPal.HxTraitFort)), ThisItem.Ess > 0, If(ThisItem.Nat = "?", ThisItem.Dis, 0)), IncBoite("", gIncGeo.P - 6, gIncGeo.R - 2, 0, "none", If(ThisItem.Bloc = gInc.Bloc && (ThisItem.Code = gInc.Etage || ThisItem.Code & "b" = gInc.Etage), gPal.HxEncre, "none"), 2, "none", false, 0))
+                        X: =3
+                        Y: =1
+                        Width: =gIncGeo.P - 6
+                        Height: =gIncGeo.R - 2
+                        ImagePosition: =ImagePosition.Fill
+                        Fill: =gPal.Transparent
+                        HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                        PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                        OnSelect: |-
+                          =Set(gIncCase, ThisItem); Set(gInc, Patch(gInc, {Bloc: ThisItem.Bloc, Etage: ThisItem.Etage, Local: 0, Fiche: 0})); Set(gNav, Patch(gNav, {Bloc: ThisItem.Bloc, Etage: ThisItem.Etage, Local: ""})); Set(gMsg, "")
+                        TabIndex: =0
+                        AccessibleLabel: |-
+                          =If(gInc.Etat = "lu", ThisItem.Bulle, ThisItem.Lieu & " : extincteurs non lus") & If(ThisItem.Bloc = gInc.Bloc && (ThisItem.Code = gInc.Etage || ThisItem.Code & "b" = gInc.Etage), ". Étage choisi", "")
+                        Tooltip: |-
+                          =If(gInc.Etat = "lu", ThisItem.Bulle, ThisItem.Lieu & " : extincteurs non lus") & If(ThisItem.Bloc = gInc.Bloc && (ThisItem.Code = gInc.Etage || ThisItem.Code & "b" = gInc.Etage), ". Étage choisi", "")
+                        Visible: =ThisItem.Dans
+                        FocusedBorderThickness: =2
+                        FocusedBorderColor: =gPal.Focus
       - icp_lblSol:
           Control: Label@2.5.1
           Properties:
@@ -626,91 +667,6 @@ Screens:
             PaddingLeft: =0
             TabIndex: =0
             Visible: =CountRows(gIncBlocs) > 0
-      - icp_galCases:
-          Control: Gallery@2.15.0
-          Variant: Vertical
-          Properties:
-            TabIndex: =0
-            Items: =colIncCases
-            X: =72 + gIncGeo.X0
-            Y: =180 + gIncGeo.T0
-            Width: =Max(1, CountRows(gIncBlocs)) * gIncGeo.P
-            Height: =CountRows(colIncNiv) * gIncGeo.R
-            TemplateSize: =gIncGeo.R
-            TemplatePadding: =0
-            ShowScrollbar: =false
-            Fill: =gPal.Transparent
-            BorderThickness: =0
-            WrapCount: =Max(1, CountRows(gIncBlocs))
-            AccessibleLabel: |-
-              ="Cases de la coupe : un bloc et un niveau par case"
-            Visible: =CountRows(gIncBlocs) > 0
-          Children:
-            - icp_imgCase:
-                Control: Image@2.2.3
-                Properties:
-                  TabIndex: =0
-                  DisplayMode: =DisplayMode.Disabled
-                  DisabledFill: =Self.Fill
-                  FocusedBorderThickness: =2
-                  AccessibleLabel: =" "
-                  Image: |-
-                    =IncBoite(ThisItem.Nat, gIncGeo.P - 6, gIncGeo.R - 2, If(ThisItem.Nat = "?", Max(1, RoundDown((gIncGeo.P - 6 - 25) / 2, 0)), RoundDown((gIncGeo.P - 6 - 16) / 2, 0)), If(!(Switch(gInc.Filtre, "dis", ThisItem.Dis > 0, "exp", ThisItem.Expi > 0, "autre", ThisItem.Aut > 0, "ok", ThisItem.Ok > 0, "modif", ThisItem.Modif > 0, true)), "none", Switch(ThisItem.Nat, "?", gPal.HxChaudTexte, "X", gPal.HxSelection, "V", gPal.HxSelection, "S", gPal.HxSurface, gPal.HxTraitFort)), If(ThisItem.Bloc = gInc.Bloc && (ThisItem.Code = gInc.Etage || ThisItem.Code & "b" = gInc.Etage), gPal.HxEncre, !(Switch(gInc.Filtre, "dis", ThisItem.Dis > 0, "exp", ThisItem.Expi > 0, "autre", ThisItem.Aut > 0, "ok", ThisItem.Ok > 0, "modif", ThisItem.Modif > 0, true)), gPal.HxTraitFort, Switch(ThisItem.Nat, "?", gPal.HxFond, "X", gPal.HxFocus, "V", gPal.HxFocus, "S", gPal.HxTraitFort, gPal.HxTraitFort)), If(ThisItem.Bloc = gInc.Bloc && (ThisItem.Code = gInc.Etage || ThisItem.Code & "b" = gInc.Etage), 2, 1), If(!(Switch(gInc.Filtre, "dis", ThisItem.Dis > 0, "exp", ThisItem.Expi > 0, "autre", ThisItem.Aut > 0, "ok", ThisItem.Ok > 0, "modif", ThisItem.Modif > 0, true)), gPal.HxDiscret, Switch(ThisItem.Nat, "?", gPal.HxSurAccent, "X", gPal.HxEncre, "V", gPal.HxEncre2, "S", gPal.HxEncre2, gPal.HxTraitFort)), ThisItem.Ess > 0)
-                  X: =3
-                  Y: =1
-                  Width: =gIncGeo.P - 6
-                  Height: =gIncGeo.R - 2
-                  ImagePosition: =ImagePosition.Fill
-                  Visible: |-
-                    =ThisItem.Dans && gInc.Etat = "lu" && ThisItem.Tot > 0
-            - icp_lblNb:
-                Control: Label@2.5.1
-                Properties:
-                  DisplayMode: =DisplayMode.Disabled
-                  DisabledColor: =Self.Color
-                  DisabledFill: =Self.Fill
-                  FocusedBorderThickness: =2
-                  Text: =ThisItem.Dis
-                  X: |-
-                    =3 + If(ThisItem.Nat = "?", Max(1, RoundDown((gIncGeo.P - 6 - 25) / 2, 0)), RoundDown((gIncGeo.P - 6 - 16) / 2, 0)) + 17
-                  Y: =1
-                  Width: |-
-                    =gIncGeo.P - 6 - (If(ThisItem.Nat = "?", Max(1, RoundDown((gIncGeo.P - 6 - 25) / 2, 0)), RoundDown((gIncGeo.P - 6 - 16) / 2, 0)) + 17)
-                  Height: =gIncGeo.R - 2
-                  Font: |-
-                    =Font.'Segoe UI'
-                  Size: =10
-                  Color: |-
-                    =If(Switch(gInc.Filtre, "dis", ThisItem.Dis > 0, "exp", ThisItem.Expi > 0, "autre", ThisItem.Aut > 0, "ok", ThisItem.Ok > 0, "modif", ThisItem.Modif > 0, true), gPal.SurAccent, gPal.Discret)
-                  PaddingLeft: =0
-                  FontWeight: =FontWeight.Semibold
-                  TabIndex: =0
-                  Wrap: =false
-                  PaddingRight: =0
-                  PaddingTop: =0
-                  PaddingBottom: =0
-                  Visible: |-
-                    =ThisItem.Dans && gInc.Etat = "lu" && ThisItem.Tot > 0 && ThisItem.Nat = "?"
-            - icp_btnCase:
-                Control: Rectangle@2.3.0
-                Properties:
-                  X: =0
-                  Y: =0
-                  Width: =gIncGeo.P
-                  Height: =gIncGeo.R
-                  Fill: =gPal.Transparent
-                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-                  FocusedBorderColor: =gPal.Focus
-                  FocusedBorderThickness: =2
-                  OnSelect: |-
-                    =Set(gIncCase, ThisItem); Set(gInc, Patch(gInc, {Bloc: ThisItem.Bloc, Etage: ThisItem.Etage, Local: 0, Fiche: 0})); Set(gNav, Patch(gNav, {Bloc: ThisItem.Bloc, Etage: ThisItem.Etage, Local: ""})); Set(gMsg, "")
-                  AccessibleLabel: |-
-                    =If(gInc.Etat = "lu", ThisItem.Bulle, ThisItem.Lieu & " : extincteurs non lus") & If(ThisItem.Bloc = gInc.Bloc && (ThisItem.Code = gInc.Etage || ThisItem.Code & "b" = gInc.Etage), ". Étage choisi", "")
-                  TabIndex: =0
-                  Tooltip: |-
-                    =If(gInc.Etat = "lu", ThisItem.Bulle, ThisItem.Lieu & " : extincteurs non lus") & If(ThisItem.Bloc = gInc.Bloc && (ThisItem.Code = gInc.Etage || ThisItem.Code & "b" = gInc.Etage), ". Étage choisi", "")
-                  Visible: =ThisItem.Dans
       - icp_lblVide:
           Control: Label@2.5.1
           Properties:
@@ -1051,7 +1007,7 @@ Screens:
             FocusedBorderThickness: =2
             AccessibleLabel: =" "
             Image: |-
-              =IncBoite("?", 28, 24, 6, gPal.HxChaudTexte, gPal.HxFond, 1, gPal.HxSurAccent, false)
+              =IncBoite("?", 28, 24, 6, gPal.HxChaudTexte, gPal.HxFond, 1, gPal.HxSurAccent, false, 0)
             X: =1090
             Y: =222
             Width: =28
@@ -1130,7 +1086,7 @@ Screens:
             FocusedBorderThickness: =2
             AccessibleLabel: =" "
             Image: |-
-              =IncBoite("X", 28, 24, 6, gPal.HxSelection, gPal.HxFocus, 1, gPal.HxEncre, false)
+              =IncBoite("X", 28, 24, 6, gPal.HxSelection, gPal.HxFocus, 1, gPal.HxEncre, false, 0)
             X: =1090
             Y: =261
             Width: =28
@@ -1209,7 +1165,7 @@ Screens:
             FocusedBorderThickness: =2
             AccessibleLabel: =" "
             Image: |-
-              =IncBoite("V", 28, 24, 6, gPal.HxSelection, gPal.HxFocus, 1, gPal.HxEncre2, false)
+              =IncBoite("V", 28, 24, 6, gPal.HxSelection, gPal.HxFocus, 1, gPal.HxEncre2, false, 0)
             X: =1090
             Y: =300
             Width: =28

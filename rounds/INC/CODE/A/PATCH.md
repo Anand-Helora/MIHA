@@ -5,6 +5,7 @@ Rien n'a été écrit hors de ce dossier. Les trois changements de fichiers ci-d
 Syntaxe : générateurs en-US ; `t25_assemble` produit App.Formulas.fr.pfx par `to_fr` (règle F01 du contrôleur).
 Après arbitrage (13/12, 01 h) : §1 à §3 inchangés ; le bloc de A se place avant le §2 de B (rail -> Scr_IncAccueil, « juste avant `return app` ») ; §6 mis à jour. Essai croisé A + B sur copie /tmp/inc_ab : chaîne, barrière (0 bloquant), verif_studio, 7 essais : OK.
 Après relecture (13/12, 01 h 45) : §1 à §3 déjà appliqués par le coordinateur ; constats 3, 4, 7, 8, 9 dans inc_a.py seul, rien d'autre à changer hors de A/. Essai sur copie /tmp/inc_a_essai : 326 constats, 0 bloquant, verif_studio et 7 essais OK.
+Après collage Studio (13/12, 02 h 34) : coupe en galeries imbriquées (WrapCount plafonne à 10), IncBoite prend un 10e paramètre n, lignes d'état en une étiquette ; dans inc_a.py seul, rien à changer hors de A/. Essai sur copie : 326 constats, 0 bloquant, verif_studio et 7 essais OK.
 
 ## 1. rounds/T25/CODE/t25_assemble.py, fonction assemble(), fin (l.161-164)
 Le module A est branché comme l'Environnement : avant la passe finale (TabIndex, DisplayMode, ChaudTexte posés par elle).
@@ -98,11 +99,11 @@ tools/miha_t12.py (EMBLEMES) : la chaîne v4-v10 et ses 7 essais restent identiq
   RF, PdO, PdR, RxO, RxR ; gIncBuEtat « lecture », « lu », « partiel » (limite de lignes) ou « erreur » (colIncBU vidée). Lire colIncBU,
   jamais colBU ; sans « lu » : « Totaux de la nuit non lus ».
 - IncOuvrir() (relit après LocRelireMinutes = 10, arbitrage 8), IncHeure(x) (« 12/12/2026 à 13 h 10 », arbitrage 3), IncMotif(statut,
-  expire, etat, benor, cart), IncBoite(k, w, h, gx, fond, bord, ep, coul, etoile) ; colIncEtages (Site, Bloc, Etage, Tot, Dis, Expi, Aut,
+  expire, etat, benor, cart), IncBoite(k, w, h, gx, fond, bord, ep, coul, etoile, n) (n > 0 : nombre dessiné après le glyphe ; 0 sinon) ; colIncEtages (Site, Bloc, Etage, Tot, Dis, Expi, Aut,
   Ok, Sans, Modif, Ess, EssDis, Locaux), colIncSites, colIncPoles, colIncSiteLoc ; gIncErreur. colIncSrc et colIncBUSrc sont vidées.
 - « À vérifier » (arbitrage 9) : toute fiche dont la nature n'est pas V, sans statut comprise (Verif des cases de la coupe).
 - Avant Navigate(Scr_IncEtage), A pose gNav.Bloc, gNav.Etage, gInc.Bloc, gInc.Etage (niveau exact, « N01b » si la case n'a que lui,
   arbitrage 13), gInc.Local (0 = aucun ; le local tapé dans « Aller à »), gInc.Fiche = 0 ; avant Navigate(Scr_IncTournee), gInc.Portee
-  (« etage », « bloc », « toutes ») et gInc.Page = 1 ; avant Navigate(Scr_IncCoupe) d'un autre site : Bloc "", Etage "", Local 0, Fiche 0.
+  (« etage », « bloc », « toutes ») et gInc.Page = 1 ; avant Navigate(Scr_IncCoupe) d'un autre site : Filtre "tout", Bloc "", Etage "", Local 0, Fiche 0.
 - Rail de Scr_IncCoupe : « Sécurité incendie » -> Scr_IncAccueil, autres métiers -> Scr_Coupe du même site (arbitrage 7). Le PATCH §3
   de B s'applique après le bloc de A (il ne touche pas aux lignes qui mènent déjà à Scr_IncAccueil).

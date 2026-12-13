@@ -108,7 +108,7 @@ Screens:
                 Control: Label@2.5.1
                 Properties:
                   Text: |-
-                    =EtenduTexte(ThisItem.Blocs) & If(gNav.Metier = "incendie", IncLocauxTexte(ThisItem.Nom), "")
+                    =If(gNav.Metier = "incendie", CoupeTexte(EtenduTexte(ThisItem.Blocs) & IncLocauxTexte(ThisItem.Nom), 11, Parent.TemplateWidth - 48), EtenduTexte(ThisItem.Blocs))
                   X: =16
                   Y: =196
                   Width: =Parent.TemplateWidth - 48
@@ -122,11 +122,10 @@ Screens:
                 Control: Label@2.5.1
                 Properties:
                   Text: |-
-                    =If(CountIf(locSites, Nom = ThisItem.Nom) > 1, "Code " & ThisItem.Nom & " commun à " & CountIf(locSites, Nom = ThisItem.Nom) & " sites", !(gNav.Metier = "incendie"), "Ouvrir la coupe", gInc.Etat = "erreur", "extincteurs non lus", !(gInc.Etat = "lu"), "lecture des extincteurs…", (gInc.Etat = "lu" && Coalesce(LookUp(colIncSites, Site = ThisItem.Nom).Tot, 0) > 0), "", "État inconnu")
+                    =If(CountIf(locSites, Nom = ThisItem.Nom) > 1, "Code " & ThisItem.Nom & " commun à " & CountIf(locSites, Nom = ThisItem.Nom) & " sites", !(gNav.Metier = "incendie"), "Ouvrir la coupe", gInc.Etat = "erreur", "extincteurs non lus", !(gInc.Etat = "lu"), "lecture des extincteurs…", (gInc.Etat = "lu" && Coalesce(LookUp(colIncSites, Site = ThisItem.Nom).Tot, 0) > 0), "", "État inconnu · aucune fiche lue")
                   X: =16
                   Y: =222
-                  Width: |-
-                    =If(gNav.Metier = "incendie" && gInc.Etat = "lu" && !(CountIf(locSites, Nom = ThisItem.Nom) > 1), LargeurTexte(Self.Text, 11, true) + 6, Parent.TemplateWidth - 48)
+                  Width: =Parent.TemplateWidth - 48
                   Height: =22
                   Font: |-
                     =Font.'Segoe UI'
@@ -137,29 +136,11 @@ Screens:
                   Wrap: =false
                   FontWeight: |-
                     =If(gNav.Metier = "incendie" && gInc.Etat = "lu" && !(CountIf(locSites, Nom = ThisItem.Nom) > 1), FontWeight.Semibold, FontWeight.Normal)
-            - sit_lblIncSuite:
-                Control: Label@2.5.1
-                Properties:
-                  Text: |-
-                    ="· aucune fiche lue"
-                  X: =sit_lblBas.X + sit_lblBas.Width
-                  Y: =222
-                  Width: =200
-                  Height: =22
-                  Font: |-
-                    =Font.'Segoe UI'
-                  Size: =11
-                  Color: =gPal.Encre2
-                  PaddingLeft: =0
-                  TabIndex: =-1
-                  Wrap: =false
-                  Visible: |-
-                    =gNav.Metier = "incendie" && gInc.Etat = "lu" && !(gInc.Etat = "lu" && Coalesce(LookUp(colIncSites, Site = ThisItem.Nom).Tot, 0) > 0) && !(CountIf(locSites, Nom = ThisItem.Nom) > 1)
             - sit_imgIncDis:
                 Control: Image@2.2.3
                 Properties:
                   Image: |-
-                    =IncBoite("?", 22, 20, 3, gPal.HxChaudTexte, gPal.HxFond, 1, gPal.HxSurAccent, false)
+                    =IncBoite("?", 22, 20, 3, gPal.HxChaudTexte, gPal.HxFond, 1, gPal.HxSurAccent, false, 0)
                   X: =16
                   Y: =223
                   Width: =22
@@ -189,7 +170,7 @@ Screens:
                 Control: Image@2.2.3
                 Properties:
                   Image: |-
-                    =IncBoite("X", 22, 20, 3, gPal.HxSelection, gPal.HxFocus, 1, gPal.HxEncre, false)
+                    =IncBoite("X", 22, 20, 3, gPal.HxSelection, gPal.HxFocus, 1, gPal.HxEncre, false, 0)
                   X: =88
                   Y: =223
                   Width: =22
@@ -219,7 +200,7 @@ Screens:
                 Control: Image@2.2.3
                 Properties:
                   Image: |-
-                    =IncBoite("V", 22, 20, 3, gPal.HxSelection, gPal.HxFocus, 1, gPal.HxEncre2, false)
+                    =IncBoite("V", 22, 20, 3, gPal.HxSelection, gPal.HxFocus, 1, gPal.HxEncre2, false, 0)
                   X: =160
                   Y: =223
                   Width: =22
