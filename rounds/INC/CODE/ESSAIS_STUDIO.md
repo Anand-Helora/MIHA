@@ -64,3 +64,18 @@
 - Aperçu après correction : garde -> accueil incendie (4 icônes) en moins de 10 s ; « 150 en défaut » et « n'écrit rien » entiers ; volet
   du pôle lisible ; « non renseigné » entier ; pastille « × expiré » à côté d'EXTIN02 ; barre de la tournée ; Locaux garde -> coupe juste.
 - **Enregistré à 07 h 50:56.** Pas de publication. Non essayés : « Imprimer », « Consulter dans SharePoint ».
+
+## Lenteur de l'accueil et vignette cliquable (13/12, demande d'Anand à 08 h 07 ; collé à 19 h 17)
+- Demande : chargement des extincteurs trop long à l'ouverture de « Sécurité incendie » ; vignette Extincteurs cliquable partout.
+- Cause relevée dans le code : IncCharger relisait les 402 BU (déjà lues par la garde dans colBU) avant les 296 fiches, sous le voile
+  plein écran « merci de patienter » qui masquait aussi les 4 icônes.
+- Changé (commit d376310) : BU prises dans colBU (relues seulement si colBU est vide) ; accueil sans voile, la vignette dit « lecture en
+  cours » ; durées dans gIncMs et trace « MIHA mesure : lecture des extincteurs » ; ina_btnCta0 couvre toute la vignette (310 × 404).
+- Collé dans Studio (session rouverte après redémarrage, connexion faite par Anand) : App.Formulas.fr d430e133f3209753,
+  Scr_IncAccueil dd3d10273f1c0e5f. Vérificateur : 2 avertissements (inchangés), Performances 13. **Enregistré à 19 h 17:12**, non publié.
+- Mesures en aperçu, garde -> « Sécurité incendie », lecture à froid (dernière lecture de plus de 10 min) :
+  - avant (version de 07 h 50, premier aperçu après ouverture de Studio, donc chauffe de Studio comprise) : écran gris, onglet bloqué,
+    accueil rempli vers 20 s ;
+  - après : accueil et icônes visibles à 1,7 s, chiffres à 3,1 s ; gIncMs = BU 75 ms, Lecture 1 116 ms, Calcul 317 ms, 296 lignes.
+  - totaux de la nuit toujours lus via colBU (CHJ : 67 locaux RF sur 2 étages, comme avant).
+- Clic sur l'image de l'extincteur (hors du lien « Choisir un pôle ») : ouvre le choix du pôle.
