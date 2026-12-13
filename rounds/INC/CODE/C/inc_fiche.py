@@ -24,8 +24,8 @@ SRC = "'Helora - Extincteurs'"
 ACCES = "'Helora - Accès applis'"
 X1, X2, CW = 72, 480, 392
 Y0, RH = 140, 72
-AJOUT = 'gIncF.Mode = "ajout"'
-SAISIE = 'gIncF.Etape = "saisie"'
+AJOUT = '(gIncF.Mode = "ajout")'
+SAISIE = '(gIncF.Etape = "saisie")'
 DM = f'=If({SAISIE}, DisplayMode.Edit, DisplayMode.Disabled)'
 
 # droit d'écrire : calculé une fois par session (Scr_IncEtage, à l'ouverture), faux si la liste ne répond pas
