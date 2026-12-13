@@ -86,3 +86,12 @@ Bloquent le code : 1, 2, 3. Bloque les essais : 9. (L'ancienne question 11, nom 
 - Question 1, suite (20 h 48) : la liste des accès sera une liste SharePoint commune avec Melina (à faire ensemble, pas encore créée) ;
   les personnes désignées doivent avoir le droit d'écrire dans Helora - Extincteurs. La plupart des fiches seront encodées par l'agent de
   maintenance depuis une appli mobile : MIHA n'est pas le seul à écrire, d'où la relecture avant écriture (décision 9) qui reste nécessaire.
+
+## Melina-Roles, relevé du 13/12/2026 vers 20 h 55 (lecture seule, API REST)
+- Liste ID 91beef32-b0bb-4818-8602-48bedc2ddb09, adresse /Lists/HELWasteRoles, 4 lignes.
+- Colonnes : Titre (adresse, obligatoire) ; Role (choix obligatoire : User, Environment Manager, BIM Support, Logistics) ; Sites (texte, « * »
+  = tous) ; Active (oui/non) ; Note.
+- Lignes : Anand (BIM Support) sous deux adresses, @helora.be et @jolimont.be (alias de connexion Power Apps) ; Thibaut Fraiteur
+  (Environment Manager) de même. Conséquence pour MIHA : User().Email peut rendre l'adresse @jolimont.be ; la liste doit porter les deux.
+- Décision d'Anand (20 h 50) : renommer cette liste pour la rendre commune, ajouter une colonne Application et une colonne des droits.
+  Rien n'est encore modifié.
