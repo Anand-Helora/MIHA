@@ -83,3 +83,6 @@ Bloquent le code : 1, 2, 3. Bloque les essais : 9. (L'ancienne question 11, nom 
 - Question 2 : numéro suivant du local.
 - Question 3 : dates au jour près, jj/mm/aaaa (« Faite le » : encore ouvert).
 - Question 13 : tranchée par la question 2 (en changeant de local, code proposé = suivant du nouveau local).
+- Question 1, suite (20 h 48) : la liste des accès sera une liste SharePoint commune avec Melina (à faire ensemble, pas encore créée) ;
+  les personnes désignées doivent avoir le droit d'écrire dans Helora - Extincteurs. La plupart des fiches seront encodées par l'agent de
+  maintenance depuis une appli mobile : MIHA n'est pas le seul à écrire, d'où la relecture avant écriture (décision 9) qui reste nécessaire.
