@@ -295,6 +295,9 @@ def pole(y):
     # titre et sous-titre descendent sous la bande (la liste reste à y 160)
     y = pr(y, 'pol_lblTitre', 'Y', f'=If({INC}, 90, 76)')
     y = pr(y, 'pol_lblSous', 'Y', f'=If({INC}, 128, 114)')
+    # audit INC-1 (13/12) : le volet de droite aussi (titre du métier sous la bande en incendie, vu en aperçu)
+    y = pr(y, 'pol_lblMetier', 'Y', f'=If({INC}, 100, 78)')
+    y = pr(y, 'pol_lblMetierDesc', 'Y', f'=If({INC}, 132, 110)')
     # ligne 1 : « 8 sites · tous avec blocs encodés » sur une seule ligne ; ligne 2 : état des extincteurs
     sites = 'ThisItem.NbSites & " site" & If(ThisItem.NbSites > 1, "s", "")'
     avec = ('If(ThisItem.NbAvec = 0, "aucun bloc encodé : pas de coupe", ThisItem.NbAvec = ThisItem.NbSites, "tous avec blocs encodés", '
@@ -346,10 +349,10 @@ def pole(y):
                                     Fill='=gPal.AccentTexte', HoverFill='=gPal.Accent', PressedFill='=gPal.Accent', OnSelect=reess, TabIndex='=0',
                                     FocusedBorderColor='=If(gPal.Sombre, gPal.SurAccent, gPal.Blanc)',
                                     Visible=f'={INC} && gInc.Etat = "erreur"')},
-        {'pol_imgIncCouche': img('=IncPicto("extincteur", gSombre)', 1062, 186, 48, 48, Visible=f'={INC}')},
-        {'pol_lblIncCouche': txt('="Extincteurs"', 1122, 196, 220, 28, 11, '=gPal.Encre', '=FontWeight.Semibold', Visible=f'={INC}')},
-        {'pol_lblIncCoucheDesc': txt(f'={desc}', 1062, 246, 284, 92, 10, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', Visible=f'={INC}')},
-        {'pol_lblIncLecture': txt('="Lecture seule : MIHA consulte, n\'écrit rien."', 1062, 342, 284, 22, 10, '=gPal.Encre2', Visible=f'={INC}')},
+        {'pol_imgIncCouche': img('=IncPicto("extincteur", gSombre)', 1062, 208, 48, 48, Visible=f'={INC}')},
+        {'pol_lblIncCouche': txt('="Extincteurs"', 1122, 218, 220, 28, 11, '=gPal.Encre', '=FontWeight.Semibold', Visible=f'={INC}')},
+        {'pol_lblIncCoucheDesc': txt(f'={desc}', 1062, 268, 284, 92, 10, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', Visible=f'={INC}')},
+        {'pol_lblIncLecture': txt('="Lecture seule : MIHA consulte, n\'écrit rien."', 1062, 364, 284, 22, 10, '=gPal.Encre2', Visible=f'={INC}')},
         {'pol_lblIncCouches': lbl('="‹  Changer de couche"', 1062, 620, 200, 30, 11, '=gPal.AccentTexte', Underline='=false',
                                   OnSelect='=Set(gMsg, ""); Navigate(Scr_IncAccueil, ScreenTransition.None)', TabIndex='=0',
                                   HoverFill='=gPal.Survol', PressedFill='=gPal.Actif', Visible=f'={INC}')},
@@ -368,7 +371,7 @@ def pole(y):
 # gInc.Bloc, Etage, Local), et remise à zéro avant un autre site (Bloc "", Etage "", Local 0, Fiche 0). Rangé avant la branche des Locaux.
 INC_ALLER = (f'{INC} && IsBlank(c.Bloc), Set(gInc, Patch(gInc, {{Filtre: "tout", Bloc: "", Etage: "", Local: 0, Fiche: 0}})); Set(gMsg, ""); '
              'Navigate(Scr_IncCoupe, ScreenTransition.None), '
-             f'{INC}, Set(gInc, Patch(gInc, {{Bloc: c.Bloc, Etage: c.Etage, Local: If(IsBlank(c.Local), 0, IfError(Value(c.Local, "en-US"), 0)), Fiche: 0}})); '
+             f'{INC}, Set(gInc, Patch(gInc, {{Filtre: "tout", Bloc: c.Bloc, Etage: c.Etage, Local: If(IsBlank(c.Local), 0, IfError(Value(c.Local, "en-US"), 0)), Fiche: 0}})); '
              'Set(gMsg, ""); Navigate(Scr_IncEtage, ScreenTransition.None), ')
 
 
@@ -400,6 +403,20 @@ def aller_inc(y, p):
 SITE_INC = 'LookUp(colIncSites, Site = ThisItem.Nom)'
 PARTAGE = 'CountIf(locSites, Nom = ThisItem.Nom) > 1'
 SITE_AVEC = f'({LU} && Coalesce({SITE_INC}.Tot, 0) > 0)'
+
+
+def garde(y):
+    """Scr_Garde (audit INC-1, 13/12) : le métier « incendie » ouvre Scr_IncAccueil (demande d'Anand : un clic sur l'icône du menu montre
+    les 4 icônes animées ; arbitrage 7), au clic comme à la fin du chargement. Rien ne change pour les autres métiers."""
+    pole = 'Navigate(Scr_Pole, ScreenTransition.Fade)'
+    inc = 'Navigate(Scr_IncAccueil, ScreenTransition.Fade)'
+    av = f'If(gGardeProjets, Navigate(Scr_Projets, ScreenTransition.Fade), {pole})'
+    ap = f'If(gGardeProjets, Navigate(Scr_Projets, ScreenTransition.Fade), gNav.Metier = "incendie", {inc}, {pole})'
+    assert y.count(av) >= 2, y.count(av)   # OnVisible, « Réessayer », minuterie : toutes les fins de chargement
+    y = y.replace(av, ap)
+    bouton = 'Set(gNav, Patch(gNav, {Metier: "incendie"})); If((If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) = 3, Set(gGardeAuto, true); '
+    assert y.count(bouton + pole + ')') == 1
+    return y.replace(bouton + pole + ')', bouton + inc + ')')
 
 
 def site(y):
@@ -743,7 +760,7 @@ def entete():
             assert pr['OnChange'].count(ALLER_FIN) == 1
             pr['DelayOutput'] = '=true'     # arbitrage 12 (contrôleur P06), comme miha.entete
             pr['OnChange'] = pr['OnChange'].replace(ALLER_FIN, 'If(IsBlank(c.Bloc), Set(gInc, Patch(gInc, {Filtre: "tout", Bloc: "", Etage: "", Local: 0, Fiche: 0})); ' + PREPARE + ', '
-                                                    'Set(gInc, Patch(gInc, {Bloc: c.Bloc, Etage: c.Etage, Local: If(IsBlank(c.Local), 0, IfError(Value(c.Local), 0)), '
+                                                    'Set(gInc, Patch(gInc, {Filtre: "tout", Bloc: c.Bloc, Etage: c.Etage, Local: If(IsBlank(c.Local), 0, IfError(Value(c.Local, "en-US"), 0)), '
                                                     'Fiche: 0})); Navigate(Scr_IncEtage, ScreenTransition.None))')
             n += 1
         elif nom == f'{P}_btnRes':

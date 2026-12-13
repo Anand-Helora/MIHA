@@ -279,7 +279,8 @@ Screens:
             FocusedBorderThickness: =2
             Text: =LookUp(MenuMetiers, Cle = gNav.Metier).Titre
             X: =1062
-            Y: =78
+            Y: |-
+              =If(gNav.Metier = "incendie", 100, 78)
             Width: =284
             Height: =26
             Font: |-
@@ -299,7 +300,8 @@ Screens:
             FocusedBorderThickness: =2
             Text: =LookUp(MenuMetiers, Cle = gNav.Metier).Desc
             X: =1062
-            Y: =110
+            Y: |-
+              =If(gNav.Metier = "incendie", 132, 110)
             Width: =284
             Height: =66
             Font: |-
@@ -524,7 +526,7 @@ Screens:
             Image: |-
               =IncPicto("extincteur", gSombre)
             X: =1062
-            Y: =186
+            Y: =208
             Width: =48
             Height: =48
             ImagePosition: =ImagePosition.Fit
@@ -540,7 +542,7 @@ Screens:
             Text: |-
               ="Extincteurs"
             X: =1122
-            Y: =196
+            Y: =218
             Width: =220
             Height: =28
             Font: |-
@@ -562,7 +564,7 @@ Screens:
             Text: |-
               =If(gInc.Etat = "erreur", "Les fiches d'extincteurs, par pôle puis par site, sur la coupe des bâtiments. La liste n'est pas lue : MIHA ne montre aucun chiffre tant qu'elle ne l'est pas.", !(gInc.Etat = "lu"), "Les fiches d'extincteurs, par pôle puis par site, sur la coupe des bâtiments.", "Les fiches d'extincteurs, par pôle puis par site, sur la coupe des bâtiments. " & If(IsBlank(gIncSyn.Noms), "Aucun site n'a de fiche : l'état est inconnu partout.", If(gIncSyn.SitesAvec = 1, "Seul " & gIncSyn.Noms & " a des fiches", "Fiches à " & gIncSyn.Noms) & If(gIncSyn.SitesAvec < gIncSyn.SitesTot, " ; ailleurs, l'état est inconnu : aucune fiche n'est encodée.", ".")))
             X: =1062
-            Y: =246
+            Y: =268
             Width: =284
             Height: =92
             Font: |-
@@ -584,7 +586,7 @@ Screens:
             Text: |-
               ="Lecture seule : MIHA consulte, n'écrit rien."
             X: =1062
-            Y: =342
+            Y: =364
             Width: =284
             Height: =22
             Font: |-
@@ -1009,7 +1011,7 @@ Screens:
             AccessibleLabel: |-
               ="Aller à un site, un étage ou un local, ou chercher un service ou un nom de local. Exemples : A +1, A/01/12, CHN reva, CHJ/A/N00/013"
             OnChange: |-
-              =Set(gCharge, "Recherche dans l'index…"); If(IsBlank(Trim(Self.Text)), false, With({c: Cible(Self.Text, gNav)}, If(!c.Ok, With({k: RechCle(Self.Text, gNav)}, If(Len(k.Q) < 2, Set(gMsg, c.Msg), If(!IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = k.SiteR)), IfError(With({ks: k.SiteR}, Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 1)); Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 2))); Collect(colIdxLus, {Value: k.SiteR}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); If(IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = "*")), IfError(ClearCollect(colIdxServ, Filter('MIHA - Index de recherche', Nature = "Service")); Collect(colIdxLus, {Value: "*"}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); Set(gRech, k); ClearCollect(colRech, FirstN(Sort(With({w: Filter(Split(k.Q, " "), !IsBlank(Value))}, Filter(If(IsBlank(k.SiteR), colIdxServ, Filter(colIdx, Site = k.SiteR)), CountRows(Filter(w, !(Value in SansAccent(Valeur)))) = 0)), If(Nature = "Service", 0, 1000000) - N), 40)); If(IsEmpty(colRech), Set(gMsg, "Rien trouvé pour « " & k.Q & " »" & If(IsBlank(k.SiteR), " dans les services. Pour chercher aussi dans les noms de locaux, commencez par le site : CHN chambre.", " à " & k.SiteR & ". Essayez un autre mot, ou A +1, CHJ/A/N00/013.")), Set(gMsg, "")))), Clear(colRech); Set(gNav, Patch(gNav, {Pole: c.Pole, Site: c.Site, SiteId: c.SiteId, Bloc: c.Bloc, Etage: c.Etage, Local: c.Local})); Set(gMsg, ""); Reset(pol_txtAller); If(gNav.Metier = "environnement" && IsBlank(c.Bloc), Set(gEnvSite, c.Site); Set(gEnvFiltre, "tout"); Navigate(Scr_EnvCoupe, ScreenTransition.None), gNav.Metier = "environnement", Set(gEnvBuVoulu, c.Site & "/" & c.Bloc & "/" & c.Etage); Set(gEnvLocVouluCode, If(IsBlank(c.Local), "", c.Site & "/" & c.Bloc & "/" & c.Etage & "/" & c.Local)); Navigate(Scr_EnvEtage, ScreenTransition.None), gNav.Metier = "incendie" && IsBlank(c.Bloc), Set(gInc, Patch(gInc, {Filtre: "tout", Bloc: "", Etage: "", Local: 0, Fiche: 0})); Set(gMsg, ""); Navigate(Scr_IncCoupe, ScreenTransition.None), gNav.Metier = "incendie", Set(gInc, Patch(gInc, {Bloc: c.Bloc, Etage: c.Etage, Local: If(IsBlank(c.Local), 0, IfError(Value(c.Local, "en-US"), 0)), Fiche: 0})); Set(gMsg, ""); Navigate(Scr_IncEtage, ScreenTransition.None), IsBlank(c.Bloc) || gNav.Metier <> "locaux", Navigate(Scr_Coupe, ScreenTransition.None), IsBlank(c.Local), Navigate(Scr_Etage, ScreenTransition.None), Navigate(Scr_Local, ScreenTransition.None))))); Set(gCharge, "")
+              =Set(gCharge, "Recherche dans l'index…"); If(IsBlank(Trim(Self.Text)), false, With({c: Cible(Self.Text, gNav)}, If(!c.Ok, With({k: RechCle(Self.Text, gNav)}, If(Len(k.Q) < 2, Set(gMsg, c.Msg), If(!IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = k.SiteR)), IfError(With({ks: k.SiteR}, Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 1)); Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 2))); Collect(colIdxLus, {Value: k.SiteR}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); If(IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = "*")), IfError(ClearCollect(colIdxServ, Filter('MIHA - Index de recherche', Nature = "Service")); Collect(colIdxLus, {Value: "*"}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); Set(gRech, k); ClearCollect(colRech, FirstN(Sort(With({w: Filter(Split(k.Q, " "), !IsBlank(Value))}, Filter(If(IsBlank(k.SiteR), colIdxServ, Filter(colIdx, Site = k.SiteR)), CountRows(Filter(w, !(Value in SansAccent(Valeur)))) = 0)), If(Nature = "Service", 0, 1000000) - N), 40)); If(IsEmpty(colRech), Set(gMsg, "Rien trouvé pour « " & k.Q & " »" & If(IsBlank(k.SiteR), " dans les services. Pour chercher aussi dans les noms de locaux, commencez par le site : CHN chambre.", " à " & k.SiteR & ". Essayez un autre mot, ou A +1, CHJ/A/N00/013.")), Set(gMsg, "")))), Clear(colRech); Set(gNav, Patch(gNav, {Pole: c.Pole, Site: c.Site, SiteId: c.SiteId, Bloc: c.Bloc, Etage: c.Etage, Local: c.Local})); Set(gMsg, ""); Reset(pol_txtAller); If(gNav.Metier = "environnement" && IsBlank(c.Bloc), Set(gEnvSite, c.Site); Set(gEnvFiltre, "tout"); Navigate(Scr_EnvCoupe, ScreenTransition.None), gNav.Metier = "environnement", Set(gEnvBuVoulu, c.Site & "/" & c.Bloc & "/" & c.Etage); Set(gEnvLocVouluCode, If(IsBlank(c.Local), "", c.Site & "/" & c.Bloc & "/" & c.Etage & "/" & c.Local)); Navigate(Scr_EnvEtage, ScreenTransition.None), gNav.Metier = "incendie" && IsBlank(c.Bloc), Set(gInc, Patch(gInc, {Filtre: "tout", Bloc: "", Etage: "", Local: 0, Fiche: 0})); Set(gMsg, ""); Navigate(Scr_IncCoupe, ScreenTransition.None), gNav.Metier = "incendie", Set(gInc, Patch(gInc, {Filtre: "tout", Bloc: c.Bloc, Etage: c.Etage, Local: If(IsBlank(c.Local), 0, IfError(Value(c.Local, "en-US"), 0)), Fiche: 0})); Set(gMsg, ""); Navigate(Scr_IncEtage, ScreenTransition.None), IsBlank(c.Bloc) || gNav.Metier <> "locaux", Navigate(Scr_Coupe, ScreenTransition.None), IsBlank(c.Local), Navigate(Scr_Etage, ScreenTransition.None), Navigate(Scr_Local, ScreenTransition.None))))); Set(gCharge, "")
       - pol_imgLoupe:
           Control: Image@2.2.3
           Properties:

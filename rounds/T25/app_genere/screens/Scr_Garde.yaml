@@ -146,7 +146,7 @@ Screens:
                   IfError(ClearCollect(colBU, Filter('Helora - Business Units', StartsWith(Title, ""))); Set(gC3, true), Set(gE3, true))
               );
               Set(gMsCharge, DateDiff(gT0, Now(), TimeUnit.Milliseconds)); Trace("MIHA mesure : chargement de la garde", TraceSeverity.Information, {ms: gMsCharge});
-              If(gC1 && gC2 && gC3 && gGardeMin && !gGardeAuto, Set(gGardeAuto, true); If(gGardeProjets, Navigate(Scr_Projets, ScreenTransition.Fade), Navigate(Scr_Pole, ScreenTransition.Fade)))
+              If(gC1 && gC2 && gC3 && gGardeMin && !gGardeAuto, Set(gGardeAuto, true); If(gGardeProjets, Navigate(Scr_Projets, ScreenTransition.Fade), gNav.Metier = "incendie", Navigate(Scr_IncAccueil, ScreenTransition.Fade), Navigate(Scr_Pole, ScreenTransition.Fade)))
             TabIndex: =0
             FocusedBorderColor: |-
               =ColorValue("#5FD0CA")
@@ -181,7 +181,7 @@ Screens:
               =(If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) < 3 && !(gE1 || gE2 || gE3)
             Visible: =false
             OnTimerEnd: |-
-              =Set(gGardeMin, true); If((If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) = 3 && !gGardeAuto, Set(gGardeAuto, true); If(gGardeProjets, Navigate(Scr_Projets, ScreenTransition.Fade), Navigate(Scr_Pole, ScreenTransition.Fade)))
+              =Set(gGardeMin, true); If((If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) = 3 && !gGardeAuto, Set(gGardeAuto, true); If(gGardeProjets, Navigate(Scr_Projets, ScreenTransition.Fade), gNav.Metier = "incendie", Navigate(Scr_IncAccueil, ScreenTransition.Fade), Navigate(Scr_Pole, ScreenTransition.Fade)))
       - gar_btnM_locaux:
           Control: Rectangle@2.3.0
           Properties:
@@ -216,7 +216,7 @@ Screens:
               =ColorValue("#5FD0CA")
             FocusedBorderThickness: =2
             OnSelect: |-
-              =Set(gGardeProjets, false); Set(gNav, Patch(gNav, {Metier: "incendie"})); If((If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) = 3, Set(gGardeAuto, true); Navigate(Scr_Pole, ScreenTransition.Fade))
+              =Set(gGardeProjets, false); Set(gNav, Patch(gNav, {Metier: "incendie"})); If((If(gC1, 1, 0) + If(gC2, 1, 0) + If(gC3, 1, 0)) = 3, Set(gGardeAuto, true); Navigate(Scr_IncAccueil, ScreenTransition.Fade))
             AccessibleLabel: |-
               ="Sécurité incendie : ouvrir MIHA sur ce métier"
             TabIndex: =0

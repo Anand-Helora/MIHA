@@ -509,10 +509,10 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              ="étage " & gInc.Etage & With({n: CountRows(Filter(colIncExt, Bu = gNav.Site & "/" & gInc.Bloc & "/" & gInc.Etage && Nature <> "V"))}, If(n = 0, " : toutes Ok ou aucune fiche", " · " & n))
-            X: =580
+              ="étage " & gInc.Etage & With({n: CountRows(Filter(colIncExt, Bu = gNav.Site & "/" & gInc.Bloc & "/" & gInc.Etage && Nature <> "V")), t: CountRows(Filter(colIncExt, Bu = gNav.Site & "/" & gInc.Bloc & "/" & gInc.Etage))}, If(t = 0, " : aucune fiche", n = 0, " : toutes Ok", " · " & n))
+            X: =576
             Y: =0
-            Width: =130
+            Width: =154
             Height: =26
             Font: |-
               =Font.'Segoe UI'
@@ -541,8 +541,8 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              ="bloc " & gInc.Bloc & With({n: CountRows(Filter(colIncExt, StartsWith(Bu, gNav.Site & "/" & gInc.Bloc & "/") && Nature <> "V"))}, If(n = 0, " : toutes Ok ou aucune fiche", " à vérifier · " & n))
-            X: =714
+              ="bloc " & gInc.Bloc & With({n: CountRows(Filter(colIncExt, StartsWith(Bu, gNav.Site & "/" & gInc.Bloc & "/") && Nature <> "V")), t: CountRows(Filter(colIncExt, StartsWith(Bu, gNav.Site & "/" & gInc.Bloc & "/")))}, If(t = 0, " : aucune fiche", n = 0, " : toutes Ok", " à vérifier · " & n))
+            X: =734
             Y: =0
             Width: =170
             Height: =26
@@ -574,7 +574,7 @@ Screens:
           Properties:
             Text: |-
               ="bloc " & gInc.Bloc & With({n: CountRows(Filter(colIncExt, StartsWith(Bu, gNav.Site & "/" & gInc.Bloc & "/")))}, If(n = 0, " : aucune fiche", ", toutes · " & n))
-            X: =888
+            X: =908
             Y: =0
             Width: =150
             Height: =26
@@ -606,7 +606,7 @@ Screens:
           Properties:
             Text: |-
               ="‹"
-            X: =1050
+            X: =1062
             Y: =0
             Width: =30
             Height: =26
@@ -640,7 +640,7 @@ Screens:
             FocusedBorderThickness: =2
             Text: |-
               ="page " & gInc.Page & " / " & Max(1, Max(Filter(colIncTour, Por = Coalesce(gInc.Portee, "bloc") && Page < 99), Page))
-            X: =1080
+            X: =1092
             Y: =0
             Width: =80
             Height: =26
@@ -657,7 +657,7 @@ Screens:
           Properties:
             Text: |-
               ="›"
-            X: =1160
+            X: =1172
             Y: =0
             Width: =30
             Height: =26

@@ -104,13 +104,14 @@ def bande(P, fait, tech, alerte='false'):
     return [
         {f'{P}_rectBande': rect(56, 56, 1310, 30, '=gPal.Surface', BorderColor=f'=If({alerte}, gPal.Bouton, gPal.Trait)', BorderThickness='=1')},
         {f'{P}_imgBande': img(f'=If({alerte}, {ico("alerte", "gPal.HxEncre")}, {ico("liste", "gPal.HxEncre2")})', 72, 63, 16, 16)},
-        {f'{P}_lblBandeF': txt(fait, 96, 56, 'Min(700, LargeurTexte(Self.Text, 9, true) + 4)', 30, 9, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false')},
-        {f'{P}_lblBandeT': txt(tech, f'{P}_lblBandeF.X + {P}_lblBandeF.Width', 56, f'1116 - {P}_lblBandeF.X - {P}_lblBandeF.Width', 30, 9, '=gPal.Encre2', Wrap='=false')},
-        {f'{P}_imgLecture': img('="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'230\' height=\'16\' viewBox=\'0 0 230 16\' '
-                                'font-family=\'Segoe UI, sans-serif\' font-size=\'12\'><g transform=\'scale(.6667)\' fill=\'none\' stroke-width=\'1.5\' stroke-linecap=\'round\' '
-                                f'stroke-linejoin=\'round\'><path d=\'{ICO["cadenas"][0]}\' stroke=\'" & gPal.HxEncre & "\'/><path d=\'{ICO["cadenas"][1]}\' stroke=\'" & '
-                                'gPal.HxChaud & "\'/></g><text x=\'22\' y=\'12\' fill=\'" & gPal.HxEncre & "\'>Lecture seule : MIHA consulte, n\'écrit rien</text></svg>")',
-                                1126, 63, 230, 16, ImagePosition='=ImagePosition.Fit', AccessibleLabel='="Lecture seule : MIHA consulte, n\'écrit rien"')},
+        {f'{P}_lblBandeF': txt(fait, 96, 56, 'Min(700, LargeurTexte(Self.Text, 9, true) + 8)', 30, 9, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false',
+                              PaddingRight='=0')},
+        {f'{P}_lblBandeT': txt(tech, f'{P}_lblBandeF.X + {P}_lblBandeF.Width', 56, f'1078 - {P}_lblBandeF.X - {P}_lblBandeF.Width', 30, 9, '=gPal.Encre2', Wrap='=false',
+                              PaddingRight='=0')},
+        # audit INC-1 (13/12) : comme la bande de la table A (inc_a.bande) ; l'image SVG de 230 px coupait « n'écrit rien »
+        {f'{P}_imgLecture': img('=Ico2C("cadenas", gPal.HxEncre2, gPal.HxEncre2)', 1086, 63, 16, 16)},
+        {f'{P}_lblLecture': txt('="Lecture seule : MIHA consulte, n\'écrit rien"', 1106, 56, 244, 30, 9, '=gPal.Encre', Wrap='=false',
+                                Align='=Align.Right', PaddingRight='=0')},
     ]
 
 
@@ -130,7 +131,7 @@ def titre(P, texte, sous, icone_fx, droite=None):
 
 ALLER_INC = ('If(gNav.Metier = "incendie" && IsBlank(c.Bloc), Set(gInc, Patch(gInc, {Filtre: "tout", Bloc: "", Etage: "", Local: 0, Fiche: 0})); Set(gMsg, ""); '
              'Navigate(Scr_IncCoupe, ScreenTransition.None), gNav.Metier = "incendie", '
-             'Set(gInc, Patch(gInc, {Bloc: c.Bloc, Etage: c.Etage, Local: If(IsBlank(c.Local), 0, IfError(Value(c.Local, "en-US"), 0)), Fiche: 0})); '
+             'Set(gInc, Patch(gInc, {Filtre: "tout", Bloc: c.Bloc, Etage: c.Etage, Local: If(IsBlank(c.Local), 0, IfError(Value(c.Local, "en-US"), 0)), Fiche: 0})); '
              '{ICI}, ' + E.ALLER_FIN[3:])
 
 
@@ -245,13 +246,14 @@ def accueil():
         *case(f'{P}_imgED', '?', f'=If({nd} > 0, gPal.ChaudTexte, gPal.Transparent)', '=gPal.Fond', 'gPal.HxSurAccent', x0 + 18, 418, f'={LU} && {nd} > 0'),
         {f'{P}_lblED': txt(ldis, x0 + 45, 418, 245, 20, 10, '=gPal.Encre', Visible=vis_lu, Wrap='=false')},
         *case(f'{P}_imgEX', 'X', '=gPal.Selection', '=gPal.Focus', 'gPal.HxEncre', x0 + 18, 444, f'={LU} && {nx} > 0'),
-        {f'{P}_lblEX': txt(lx, x0 + 45, 444, f'LargeurTexte(Self.Text, 10, false) + 4', 20, 10, '=gPal.Encre', Visible=vis_lu, Wrap='=false')},
+        {f'{P}_lblEX': txt(lx, x0 + 45, 444, f'LargeurTexte(Self.Text, 10, false) + 10', 20, 10, '=gPal.Encre', Visible=vis_lu, Wrap='=false',
+                           PaddingRight='=0')},
         *case(f'{P}_imgEV', 'V', '=gPal.Selection', '=gPal.Focus', 'gPal.HxEncre2', f'{P}_lblEX.X + {P}_lblEX.Width + 12', 444, f'={LU} && {nv} > 0'),
         {f'{P}_lblEV': txt(lv, f'{P}_imgEV.X + 27', 444, 120, 20, 10, '=gPal.Encre2', Visible=vis_lu, Wrap='=false')},
         {f'{P}_lblE3': txt(f'=If({LU}, "Par pôle, puis par site", {ERR}, "Un chiffre absent n\'est pas « aucune fiche ».", "")', x0 + 18, f'If({LU}, 472, 430)', 274, 40, 10,
                            '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top')},
-        {f'{P}_lblCta0': txt(f'=If({ERR}, "Réessayer", "Choisir un pôle")', x0 + 18, 506, 'LargeurTexte(Self.Text, 10, true) + 4', 26, 10, '=gPal.AccentTexte',
-                             '=FontWeight.Semibold', Visible=f'={LU} || {ERR}', Wrap='=false')},
+        {f'{P}_lblCta0': txt(f'=If({ERR}, "Réessayer", "Choisir un pôle")', x0 + 18, 506, 'LargeurTexte(Self.Text, 10, true) + 8', 26, 10, '=gPal.AccentTexte',
+                             '=FontWeight.Semibold', Visible=f'={LU} || {ERR}', Wrap='=false', PaddingRight='=0')},
         {f'{P}_imgCta0': img('=' + ico('suivant', 'gPal.HxAccentTexte'), f'{P}_lblCta0.X + {P}_lblCta0.Width + 2', 511, 16, 16, Visible=f'={LU} || {ERR}')},
         {f'{P}_btnCta0': bouton(x0 + 10, 502, 200, 34, aller,
                                 f'=If({ERR}, "Extincteurs non lus : la lecture de la liste a échoué. Réessayer la lecture", "Extincteurs, " & {l1[1:]} & ". '
@@ -300,7 +302,7 @@ def accueil():
         {f'{P}_rectLoc': rect(72, 556, 1276, 92, '=gPal.Surface', BorderColor='=gPal.Trait', BorderThickness='=1')},
         {f'{P}_imgLoc': img('=' + pastilles, 92, 582, 136, 40)},
         {f'{P}_lblLocT': txt('="Locaux : degré RF, produits dangereux, RX"', 247, 566, 800, 22, 11, '=gPal.Encre', '=FontWeight.Semibold', Role='=TextRole.Heading2')},
-        {f'{P}_lblLocTx': txt('=' + rf, 247, 588, 920, 54, 10, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top')},
+        {f'{P}_lblLocTx': txt('=' + rf, 247, 588, 920, 58, 10, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', PaddingTop='=0', PaddingBottom='=0')},
         {f'{P}_imgLocL': img('=' + ico('etage', 'gPal.HxAccentTexte'), 1196, 594, 16, 16)},
         {f'{P}_lblLocL': txt('="Choisir un pôle"', 1218, 588, 120, 28, 10, '=gPal.AccentTexte', '=FontWeight.Semibold', Wrap='=false')},
         {f'{P}_btnLocL': bouton(1188, 586, 152, 32, '=Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None)',
@@ -480,7 +482,7 @@ def etage():
         {f'{P}_lblNum': lbl('=ThisItem.Num', 12, 0, 52, 36, 10, '=gPal.Encre', '=FontWeight.Semibold', Wrap='=false')},
         {f'{P}_lblNom': lbl('=ThisItem.Nom', 76, 0, 124, 36, 10, '=If(ThisItem.Hors, gPal.ChaudTexte, gPal.Encre)', Wrap='=false')},
         {f'{P}_imgExt': img('=If(gSombre, ThisItem.SvgS, ThisItem.SvgC)', 212, 0, 210, 36, ImagePosition='=ImagePosition.Fit')},
-        {f'{P}_lblRF': lbl('=If(IsBlank(ThisItem.RF), "non renseigné", "RF " & ThisItem.RF)', 432, 0, 88, 36, 10, gris('ThisItem.RF'), Wrap='=false')},
+        {f'{P}_lblRF': lbl('=If(IsBlank(ThisItem.RF), "non renseigné", "RF " & ThisItem.RF)', 420, 0, 110, 36, 10, gris('ThisItem.RF'), Wrap='=false')},
         {f'{P}_lblPD': lbl('=Coalesce(ThisItem.PD, "non renseigné")', 532, 0, 152, 36, 10, gris('ThisItem.PD'), Wrap='=false')},
         {f'{P}_lblRX': lbl('=Coalesce(ThisItem.RX, "non renseigné")', 696, 0, 112, 36, 10, gris('ThisItem.RX'), Wrap='=false')},
         {f'{P}_btnLoc': bouton(0, 0, 820, 36, '=Set(gInc, Patch(gInc, {Local: ThisItem.N, Fiche: 0}))',
@@ -567,9 +569,10 @@ def etage():
                             f'If({MODEF}, {py + 44}, {py + 16})', 40, 40, Fill='=gPal.Selection', PaddingTop='=4', PaddingBottom='=4', PaddingLeft='=4',
                             PaddingRight='=4', Visible=vl)},
         {f'{P}_lblPanT': lbl(f'=If({MODEF}, Last(Split({FICHE}.Code, "/")).Value, {LOC}.Num & " · " & Coalesce({LOC}.Nom, "nom non renseigné"))', px + 68,
-                             f'If({MODEF}, {py + 40}, {py + 14})', f'If({MODEF}, LargeurTexte(Self.Text, 13, true) + 6, 360)', 26, 13, '=gPal.Encre', '=FontWeight.Semibold',
-                             Role='=TextRole.Heading2', Wrap='=false', TabIndex='=-1', Visible=vl)},
-        {f'{P}_imgPanB': img('=' + badge(f'{FICHE}.Nature', f'{FICHE}.Motif'), f'{P}_lblPanT.X + {P}_lblPanT.Width + 8', py + 42,
+                             f'If({MODEF}, {py + 40}, {py + 14})', f'If({MODEF}, LargeurTexte(Last(Split({FICHE}.Code, "/")).Value, 13, true) + 8, 360)', 26, 13, '=gPal.Encre',
+                             '=FontWeight.Semibold', Role='=TextRole.Heading2', Wrap='=false', TabIndex='=-1', Visible=vl, PaddingRight='=0')},
+        {f'{P}_imgPanB': img('=' + badge(f'{FICHE}.Nature', f'{FICHE}.Motif'),
+                             f'{px + 68 + 16} + LargeurTexte(Last(Split({FICHE}.Code, "/")).Value, 13, true)', py + 42,
                              f'37 + LargeurTexte({FICHE}.Motif, 10, {FICHE}.Nature = "?")', 22, ImagePosition='=ImagePosition.Fit', Visible=vfic)},
         {f'{P}_lblPanS': txt(f'=If({MODEF}, With({{f: {FICHE}}}, f.Code & " · créée le " & Text(f.Cree, "dd/mm/yyyy") & If(Text(f.Modifie, "dd/mm/yyyy") <> Text(f.Cree, "dd/mm/yyyy"), '
                              '", modifiée le " & Text(f.Modifie, "dd/mm/yyyy"), "") & If(f.Essai, " · valeurs d\'essai", "")), '
@@ -842,18 +845,19 @@ def tournee():
     n_et = f'CountRows(Filter(colIncExt, Bu = {CLE} && Nature <> "V"))'
     n_bv = f'CountRows(Filter(colIncExt, StartsWith(Bu, {CLEB}) && Nature <> "V"))'
     n_bt = f'CountRows(Filter(colIncExt, StartsWith(Bu, {CLEB})))'
+    n_et_t = f'CountRows(Filter(colIncExt, Bu = {CLE}))'
     outils = [
         {f'{P}_rectOutils': rect(0, 0, 1366, 26, '=gPal.Marque', Visible='=!locImpr')},
         bt(f'{P}_lblRetour', '="‹  Retour"', 8, 84, '=Back(ScreenTransition.None)', '="Revenir à l\'écran précédent"'),
         {f'{P}_lblConseil': lbl('="A4 paysage, « Ajuster à la page », marges minimales · une page par impression"', 100, 0, 470, 26, 9, '=gPal.Blanc', Wrap='=false',
                                 Visible='=!locImpr', TabIndex='=-1')},
-        bt(f'{P}_lblPorE', f'="étage " & gInc.Etage & With({{n: {n_et}}}, If(n = 0, " : toutes Ok ou aucune fiche", " · " & n))', 580, 130, choix('etage'), '="Portée : cet étage, fiches à vérifier"',
+        bt(f'{P}_lblPorE', f'="étage " & gInc.Etage & With({{n: {n_et}, t: {n_et_t}}}, If(t = 0, " : aucune fiche", n = 0, " : toutes Ok", " · " & n))', 576, 154, choix('etage'), '="Portée : cet étage, fiches à vérifier"',
            f'=!locImpr && {LU} && !IsBlank(gInc.Etage)', f'{PORTEE} = "etage"'),
-        bt(f'{P}_lblPorB', f'="bloc " & gInc.Bloc & With({{n: {n_bv}}}, If(n = 0, " : toutes Ok ou aucune fiche", " à vérifier · " & n))', 714, 170, choix('bloc'), '="Portée : bloc, fiches à vérifier"', f'=!locImpr && {LU}', f'{PORTEE} = "bloc"'),
-        bt(f'{P}_lblPorT', f'="bloc " & gInc.Bloc & With({{n: {n_bt}}}, If(n = 0, " : aucune fiche", ", toutes · " & n))', 888, 150, choix('toutes'), '="Portée : bloc, toutes les fiches"', f'=!locImpr && {LU}', f'{PORTEE} = "toutes"'),
-        bt(f'{P}_lblPrec', '="‹"', 1050, 30, '=Set(gInc, Patch(gInc, {Page: Max(1, gInc.Page - 1)}))', '="Page précédente"', '=!locImpr && gInc.Page > 1'),
-        {f'{P}_lblPages': lbl(f'="page " & gInc.Page & " / " & {NPAGES}', 1080, 0, 80, 26, 10, '=gPal.Blanc', Align='=Align.Center', Visible='=!locImpr', TabIndex='=-1')},
-        bt(f'{P}_lblSuiv', '="›"', 1160, 30, f'=Set(gInc, Patch(gInc, {{Page: Min({NPAGES}, gInc.Page + 1)}}))', '="Page suivante"', f'=!locImpr && gInc.Page < {NPAGES}'),
+        bt(f'{P}_lblPorB', f'="bloc " & gInc.Bloc & With({{n: {n_bv}, t: {n_bt}}}, If(t = 0, " : aucune fiche", n = 0, " : toutes Ok", " à vérifier · " & n))', 734, 170, choix('bloc'), '="Portée : bloc, fiches à vérifier"', f'=!locImpr && {LU}', f'{PORTEE} = "bloc"'),
+        bt(f'{P}_lblPorT', f'="bloc " & gInc.Bloc & With({{n: {n_bt}}}, If(n = 0, " : aucune fiche", ", toutes · " & n))', 908, 150, choix('toutes'), '="Portée : bloc, toutes les fiches"', f'=!locImpr && {LU}', f'{PORTEE} = "toutes"'),
+        bt(f'{P}_lblPrec', '="‹"', 1062, 30, '=Set(gInc, Patch(gInc, {Page: Max(1, gInc.Page - 1)}))', '="Page précédente"', '=!locImpr && gInc.Page > 1'),
+        {f'{P}_lblPages': lbl(f'="page " & gInc.Page & " / " & {NPAGES}', 1092, 0, 80, 26, 10, '=gPal.Blanc', Align='=Align.Center', Visible='=!locImpr', TabIndex='=-1')},
+        bt(f'{P}_lblSuiv', '="›"', 1172, 30, f'=Set(gInc, Patch(gInc, {{Page: Min({NPAGES}, gInc.Page + 1)}}))', '="Page suivante"', f'=!locImpr && gInc.Page < {NPAGES}'),
         # arbitrage 11 (leçon 3) : l'image, posée avant l'étiquette, porte le fond blanc et le signe (marges) ; l'étiquette cliquable est transparente
         {f'{P}_imgImprimer': img('=Ico2C("x_imprimer", gPal.HxMarque, gPal.HxChaud)', 1220, 0, 140, 26, Fill='=gPal.Blanc', PaddingLeft='=12', PaddingTop='=5',
                                  PaddingBottom='=5', PaddingRight='=112', Visible=f'=!locImpr && {pret}')},

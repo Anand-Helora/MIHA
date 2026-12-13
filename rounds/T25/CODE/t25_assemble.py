@@ -173,7 +173,7 @@ def assemble(racine: Path) -> Path:
     mi = importlib.util.module_from_spec(s)
     s.loader.exec_module(mi)
     (app / 'screens' / f'{mi.ECRAN}.yaml').write_text(mi.scr(), encoding='utf-8')
-    for nom, fn in (('Scr_Pole', mi.pole), ('Scr_Site', mi.site)):
+    for nom, fn in (('Scr_Pole', mi.pole), ('Scr_Site', mi.site), ('Scr_Garde', mi.garde)):
         f = app / 'screens' / f'{nom}.yaml'
         f.write_text(fn(f.read_text(encoding='utf-8')), encoding='utf-8')
     en = (app / 'App.Formulas.en.pfx').read_text(encoding='utf-8')
