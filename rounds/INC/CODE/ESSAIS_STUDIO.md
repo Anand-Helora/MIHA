@@ -39,3 +39,28 @@
   A/S-3 « ?2 », EBT/N00 « ?4 », EC/N00 « ?9 », EBT/S-3 V…), A/S-3 choisi en gras sur l'axe, panneau 2 + 13 + 4 = 19, 15 à vérifier,
   « 19 fiches, dans 7 locaux. Locaux existants à l'étage : 33 ».
 - Reste : « 150 en défaut » coupé dans la tuile de l'accueil (B) ; impression non essayée ; thème clair non essayé en aperçu.
+
+## Audit et corrections (13/12, 07 h 03 à 07 h 58), demande d'Anand : « analyse ce que tu as fais et corrige »
+- Audit indépendant du code (`AUDIT_INC1.md`) : rien de cassé hors incendie (Scr_Pole 13 formules, Scr_Site 16, rail 56, App.Formulas).
+- Aperçu avant correction (Studio, Chrome d'Anand) : Locaux et Environnement juste de la garde à la coupe, rail vers l'accueil incendie,
+  thème clair, coupe et filtre « Expirés », étage, fiche, filtre « Tous les locaux ». Défauts vus :
+  1. garde « Sécurité incendie » -> choix du pôle (pas les 4 icônes animées demandées), après 20 s d'écran gris ;
+  2. « 150 en défa… » (accueil) ; « n'écrit ri… » (bande des écrans de la table B : image SVG de 230 px) ;
+  3. titre « Sécurité incendie » du volet droit de Scr_Pole mangé par la bande ;
+  4. « non renseig… » dans la colonne Degré RF de l'étage ;
+  5. pastille d'état de la fiche hors du volet : Studio avait figé `ine_imgPanB.X` à 1329 (formule `ine_lblPanT.X + Width + 8` remplacée
+     par une constante dans Studio, cause inconnue ; les filtres de l'étage avaient gardé la leur).
+  Plus, de l'audit : « toutes Ok ou aucune fiche » (tournée), « Aller à » vers un étage gardait le filtre de la coupe, `Value` sans "en-US".
+- Corrigé à la source (inc_a.py : garde(), volet de Scr_Pole, Aller à ; inc_b.py : bande comme la table A, marges droites 0, fiche, RF,
+  portées) ; chaîne `t25_assemble.py` (garde branchée) : barrière OK, verif_studio OK, 7 essais OK ; commit bf8e171.
+- Recollés (empreintes vérifiées) : Scr_IncEtage 22c0abb4899f9773, Scr_IncAccueil 909719b964342cd4, Scr_IncTournee 3ff4b95f3da6135a,
+  Scr_Pole 6bbaea30a6e97bca, Scr_Site fedbf894245f7df4, Scr_IncCoupe 1cdde94877adaa49. Scr_Garde (écran de démarrage, non recollé) par
+  « Remplacer » : 2 fins de chargement (gar_tmrMin, gar_lblReessayer) et le seul bouton gar_btnM_incendie (4 autres boutons décochés).
+  `ine_imgPanB.X` vérifié dans Studio après collage : formule gardée.
+- Vérificateur : 2 avertissements de formule (inchangés), Accessibilité 0, Performances 13 = 10 « trop de contrôles » sur des écrans
+  d'avant (Scr_Etage, Scr_Coupe, Scr_Projets, Scr_Historique, Scr_ProjParam, Scr_ProjFile, Scr_ProjAtlas, Scr_ProjPlanning, Scr_LocauxTB,
+  Scr_EnvCoupe) + 3 « collection initialisée mais jamais mise à jour » dans App.IncCoupe (colIncBlocs, colIncNiv, colIncCases) : laissé
+  (passer en formules nommées = refaire la coupe ; à décider).
+- Aperçu après correction : garde -> accueil incendie (4 icônes) en moins de 10 s ; « 150 en défaut » et « n'écrit rien » entiers ; volet
+  du pôle lisible ; « non renseigné » entier ; pastille « × expiré » à côté d'EXTIN02 ; barre de la tournée ; Locaux garde -> coupe juste.
+- **Enregistré à 07 h 50:56.** Pas de publication. Non essayés : « Imprimer », « Consulter dans SharePoint ».
