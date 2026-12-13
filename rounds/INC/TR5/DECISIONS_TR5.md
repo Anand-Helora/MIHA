@@ -26,9 +26,10 @@ d'Anand et ses réponses aux questions (fin du fichier). Les trois tables sont d
    codes existants du même bloc (Ad.G, Ch, Cu, Ec), sinon comme la BU, avec « graphie à confirmer » ; étage N0x -> 0x, S-x -> -x ; local
    au nombre de chiffres des codes de l'étage (3 à A/N00, sinon 2) ; **numéro = plus grand numéro de l'étage + 1** (pratique de 56
    étages sur 64 ; « suivant du local » donnerait des numéros déjà portés : question 2) ; « Numéros pris à l'étage » affiché.
-   Bloquant : forme du code fausse, code déjà pris (relu dans la liste juste avant d'écrire).
+   Bloquant : forme du code fausse, code déjà pris (relu dans la liste juste avant d'écrire) ; date impossible, selon le format retenu (question 3).
 7. **Changer d'étage ou de local** : la BU suit l'étage (jamais saisie) ; le code n'est pas réécrit en silence : avertissement « le code
-   ne dit plus l'étage ou le local » et « Reprendre le code proposé » (un clic). Les 2 fiches Ch codées -1 à BU N03 : avertissement à
+   ne dit plus l'étage ou le local » et « Reprendre le code proposé » (un clic) ; dans le même étage, le code proposé garde le numéro et ne change
+   que le local (CHJ/A/08/11/EXTIN01, question 13). Les 2 fiches Ch codées -1 à BU N03 : avertissement à
    l'ouverture, rien n'est corrigé (question 7).
 8. **Avertir sans corriger**, sous « À relire » (jamais « à vérifier ») : Ok avec expiré, coup, percuté ou illisible ; Nok sans motif
    visible ; code qui ne dit plus l'étage ou le local ; local absent de HEL-ISE. Erreurs : triangle et texte Encre semi-gras, pas
@@ -41,25 +42,29 @@ d'Anand et ses réponses aux questions (fin du fichier). Les trois tables sont d
 10. **Après l'écriture** : retour à l'étage, fiche ouverte, message « CHJ/A/08/09/EXTIN02 modifiée dans MIHA : 3 changements écrits le
     13/12/2026 à 21 h 05 » ; chiffres de l'étage, de la coupe, du pôle et de l'accueil refaits en mémoire, **sans relire HEL-ISE**
     (15 s par retour, A) ; « modifiée dans MIHA » seulement dans ce message (la liste ne garde pas par où l'on écrit) ; sur la fiche :
-    « créée le …, modifiée le … par … » (colonne Modifié par ajoutée à la lecture).
+    « créée le …, modifiée le … par … » (colonne Modifié par ajoutée à la lecture ; non relevée fiche par fiche, montrée ‹ Modifié par › en P6).
 11. **Personnes désignées** : comparaison de `Lower(User().Email)` (UPN, documentation Microsoft) à une liste. `DataSourceInfo` n'est pas
     employé : il répond « vrai » quand il ne sait pas, et ne vérifie les droits qu'avec Dataverse (A, B). Le vrai verrou reste le droit
     d'écrire dans la liste SharePoint : un désigné sans droit est refusé à l'écriture (décision 9). Liste tenue dans une formule nommée
     `IncDesignes` (aucune modification SharePoint) sauf choix contraire d'Anand (question 1).
-12. **Bandeaux** (Size 9, 244 px) : désigné « Extincteurs modifiables par ce compte » ; autres « Lecture seule : modification réservée ».
+12. **Bandeaux** (Size 9, 244 px) : désigné « Compte désigné : modification et ajout » (contrôle P6, défaut 11) ; autres « Lecture seule : modification réservée ».
     Menu : « Extincteurs : consultation, modification par les personnes désignées ». Feuille de tournée : « lecture seule » retiré.
     Plans, hydrants, détection : inchangés.
-13. **Pas de « fiche suivante »** tant qu'Anand ne la demande pas (C) ; à montrer comme question (A).
+13. **Pas de « fiche suivante »** tant qu'Anand ne la demande pas (C) ; posée en question 11 (A).
 14. **Essais** : aucune écriture sans l'accord d'Anand. Seulement la fiche d'essai CHJ/A/08/09/EXTIN03 (ID 560), valeurs sauvegardées puis
     restaurées, et une fiche ajoutée dont le code est d'abord inscrit dans `IncFichesEssai`, retirée par Anand dans SharePoint.
+15. **Avant d'ajouter** : le volet rappelle les fiches du local et les disparus de l'étage ; « Si c'est l'un d'eux, sa fiche existe déjà :
+    « Modifier la fiche » » (risque de doublon relevé par A ; aucune pratique imposée au SIPP). Ajout relu avant écriture (P6_FicheAjoutRelire).
+
+Après le contrôle P6 (CONTROLE_P6.md) : 27 défauts, tous traités dans gen_inc6.py ; 12 planches.
 
 ## Questions pour Anand
 1. Qui sont les personnes désignées (noms et adresses Helora) ? Liste dans l'appli (changer = modifier l'appli) ou dans « MIHA - Paramètres »
    (changer sans republier) ? Faut-il aussi réserver à ces personnes le droit d'écrire dans la liste SharePoint ?
-2. Numéro EXTIN : suivant de **l'étage** (pratique relevée) ou du local ?
+2. Numéro EXTIN : vous avez répondu « suivant du local » (19 h 55) ; les fiches sont numérotées par **étage** (56 étages sur 64). Lequel ?
 3. Format des dates : jour complet (jj/mm/aaaa), mois et année, ou année seule ? « Faite le » de la feuille de tournée va-t-il dans « Date
    dernier contrôle » ?
-4. Statut obligatoire à l'ajout ?
+4. Type et statut obligatoires à l'ajout ?
 5. Un extincteur retiré passé « Disparu » reste « à vérifier » pour toujours : comment le distinguer ? Un appareil remplacé : même fiche
    modifiée, ou nouvelle fiche et l'ancienne « Disparu » ?
 6. Le code est-il écrit sur l'appareil (alors un extincteur déplacé garde son code) ?
@@ -67,4 +72,8 @@ d'Anand et ses réponses aux questions (fin du fichier). Les trois tables sont d
 8. L'historique des versions est-il actif sur la liste (pour revenir en arrière dans SharePoint) ?
 9. Accord pour les essais (ID 560, fiche d'essai d'ajout que tu supprimeras) ; l'ID 560 est-il un vrai appareil disparu ?
 10. Ajout à CHJ seulement, ou sur tout site ?
-11. Afficher le nom de la personne qui a modifié la fiche ?
+11. Pour reporter une tournée : un bouton « Écrire et passer à la fiche suivante » ? (décision 13)
+12. Code des étages N01b et N02b du bloc N (26 et 33 locaux, aucune fiche) ?
+13. Changer de local dans le même étage : garder le numéro (CHJ/A/08/11/EXTIN01) ?
+
+Bloquent le code : 1, 2, 3. Bloque les essais : 9. (L'ancienne question 11, nom de qui a modifié, est tranchée par la décision 10.)

@@ -83,3 +83,5 @@ EXTIN03 Poudre disparu, EXTIN04 Poudre Fury Nok expiré, EXTIN05 « À vérifier
 - Villes (Liste des sites, colonne ville, lue le 12/12/2026 vers 12 h 45) : CHJ La Louvière, CHN Nivelles, CHT Tubize, CHL Lobbes,
   CHW Boussu, CON Mons, KEN Mons. Sites du Pôle hospitalier avec des étages dans Helora - Business Units : 8 (CHJ, KEN, CHN, CHL, CHW,
   CON, CHT, HDN ; même relevé que les totaux de nuit, DONNEES_MAQUETTE en tête et rounds/ENV/DONNEES.md).
+
+- **Locaux 001 à 012 de CHJ/A/N08** (P6), noms tels que l'étage les affiche dans Studio le 13/12/2026 (liste des locaux HEL-ISE, « existe » = oui) : 001 plateforme techni… (coupé à l'affichage), 002 sas, 003 local HVAC, 004 machinerie ascens… (coupé), 005 sas escalier, 006 NA, 007 gainte technique, 008 hvac, 009 couloir, 010 Local ascenseur, 011 couloir vestiaire, 012 local parents. 86 locaux existants à cet étage.
