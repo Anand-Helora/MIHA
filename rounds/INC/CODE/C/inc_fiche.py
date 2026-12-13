@@ -241,7 +241,7 @@ def colonne():
     ]
     pts = (f'Ungroup(Table({{L: ForAll({ERREURS} As e, {{T: "À corriger : " & e.T, G: true}})}}, {{L: ForAll({AVERT} As a, {{T: "À relire : " & a.T, G: false}})}}, '
            f'{{L: If({AJOUT} && !IsBlank({VIDES}), Table({{T: "Écrits vides (non renseigné) : " & Lower({VIDES}) & ".", G: false}}), {NCHG} = 0 && !{AJOUT}, '
-           'Table({T: "Aucun changement : modifiez un champ à gauche.", G: false}), Filter(Table({T: "", G: false}), false))}), L)')
+           'Table({T: "Aucun changement : modifiez un champ à gauche.", G: false}), FirstN(Table({T: "", G: false}), 0))}), L)')
     pt_tpl = [
         {f'{P}_lblPt': lbl('=ThisItem.T', 0, 0, 414, 52, 10, '=gPal.Encre', '=If(ThisItem.G, FontWeight.Semibold, FontWeight.Normal)', VerticalAlign='=VerticalAlign.Top',
                            PaddingTop='=4')},
