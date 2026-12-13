@@ -528,3 +528,13 @@ Citation : « ok on fait ca. je publierai demain matin. » (plan proposé à 22 
   absent de Business Units reste sur l'écran vidé, avec message, la coupe par le fil d'Ariane. Vérificateur 0 erreur,
   Performances (10). **Enregistré vers 11 h 15.** 12 essais en aperçu réussis (`rounds/TESTS/ENV2/LOT1_ESSAIS.md`,
   captures L1_01 à L1_12). **Pas de publication.** Reportés : fil d'Ariane de S03, S04, n° 10, B3, B4.
+
+## 12 au 13/12 nuit : Sécurité incendie, lot INC-1 (couche Extincteurs), codé et collé
+- 23 h 28 : réponses d'Anand (DECISIONS N : scan hors MIHA, défauts confirmés, tailles lisibles, animation une fois, « tu peux coder »).
+- 23 h 45 à 01 h 35 : cahier `rounds/INC/CODE/SPEC_INC1.md` ; tables A (formules, pôle, site, coupe) et B (accueil, étage, tournée) en
+  parallèle ; revue croisée ; arbitrage (15 décisions) ; relecture indépendante (prêt avec corrections) ; corrections ; chaîne
+  `t25_assemble.py` branchée (barrière, verif_studio, 7 essais OK). Lien `/home/claude/norah` -> miha recréé (absent du conteneur).
+- 01 h 05 à 02 h 55 : Studio (Chrome d'Anand) : source Helora - Extincteurs ajoutée ; App.Formulas et 6 écrans collés (fichiers bruts
+  copiés depuis GitHub, empreintes vérifiées) ; rail des 28 écrans par « Remplacer » (56 formules) ; 2 erreurs puis la coupe corrigées à
+  la source et recollées ; vérificateur 0 erreur ; **enregistré à 02 h 50**, essais en aperçu réussis (`rounds/INC/CODE/ESSAIS_STUDIO.md`).
+  **Pas de publication.**

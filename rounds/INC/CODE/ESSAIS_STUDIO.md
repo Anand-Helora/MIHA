@@ -28,3 +28,14 @@
   15 s environ (voile gris pendant la lecture).
 - Feuille : étage N08 (2 lignes, TOUR-CHJ-A-N08-VERIF-20261213-0221, page 1 sur 1) ; bloc A à vérifier : 35 sur 68, page 1 sur 5, 4 disparus
   dont 1 d'essai, 31 en défaut, en 5 s. « Imprimer » non essayé (la fenêtre d'impression bloquerait le navigateur).
+
+## Second collage (02 h 35 à 02 h 55) : coupe refaite
+- Cause des cases mal placées (table A) : Studio plafonne WrapCount à 10 (déjà relevé, ENV/CODE/REVUE_P2.md l.208) ; la coupe en avait 23.
+  Coupe refaite comme Scr_Coupe des Locaux : galerie horizontale des blocs, galerie des niveaux imbriquée ; une image cliquable par case
+  (IncBoite à 10 paramètres). Lignes d'état de Scr_Pole et Scr_Site en une seule étiquette ; tuile HDN « aucun local ».
+- Recollés : App.Formulas (373ac7848387738b), Scr_IncCoupe (c9fde3446a561984), Scr_Pole (3ea521aca22b2891), Scr_Site (6d67db8bcc6bb4c6).
+- Vérificateur : **0 erreur**, 2 avertissements (délégation, tournée). **Enregistré à 02 h 50:44.** Pas de publication.
+- Aperçu : pôle (lignes « État inconnu · aucune fiche lue » propres), coupe de CHJ juste (63 cases à leur place : A/N08 « ?1 * »,
+  A/S-3 « ?2 », EBT/N00 « ?4 », EC/N00 « ?9 », EBT/S-3 V…), A/S-3 choisi en gras sur l'axe, panneau 2 + 13 + 4 = 19, 15 à vérifier,
+  « 19 fiches, dans 7 locaux. Locaux existants à l'étage : 33 ».
+- Reste : « 150 en défaut » coupé dans la tuile de l'accueil (B) ; impression non essayée ; thème clair non essayé en aperçu.
