@@ -3,7 +3,7 @@ Screens:
     Properties:
       Fill: =gPal.Fond
       OnVisible: |-
-        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gCharge, "Lecture de la liste des extincteurs…"); IncOuvrir(); Set(gCharge, "")
+        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); Set(gNav, Patch(gNav, {Metier: "incendie"})); If(IsBlank(gIncEcrit), Set(gIncEcrit, IfError(With({a: LookUp('Helora - Accès applis', Title = Lower(User().Email))}, !IsBlank(a.ID) && a.Active && "MIHA" in a.Application.Value && a.Droit.Value = "Écriture" && "extincteurs" in Lower(Coalesce(a.Module, ""))), false))); IncOuvrir()
     Children:
       - ina_rectBande:
           Control: Rectangle@2.3.0
@@ -30,10 +30,10 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =If(gInc.Etat = "lu", "Sécurité incendie : en lecture seule", gInc.Etat = "erreur", "Extincteurs non lus", "Lecture de la liste des extincteurs…")
+              =If(gInc.Etat = "lu", If(gIncEcrit, "Sécurité incendie : extincteurs modifiables par ce compte", "Sécurité incendie : en consultation"), gInc.Etat = "erreur", "Extincteurs non lus", "Lecture de la liste des extincteurs…")
             X: =96
             Y: =56
-            Width: =Min(700, LargeurTexte(Self.Text, 9, true) + 4)
+            Width: =Min(700, LargeurTexte(Self.Text, 9, true) + 8)
             Height: =30
             Font: |-
               =Font.'Segoe UI'
@@ -43,6 +43,7 @@ Screens:
             FontWeight: =FontWeight.Semibold
             TabIndex: =-1
             Wrap: =false
+            PaddingRight: =0
       - ina_lblBandeT:
           Control: Label@2.5.1
           Properties:
@@ -50,7 +51,7 @@ Screens:
               =If(gInc.Etat = "lu", " · extincteurs lus le " & IncHeure(gInc.Lu), gInc.Etat = "erreur", " · la lecture de la liste a échoué", "") & " · plans constatés le 12/12/2026, hors MIHA"
             X: =ina_lblBandeF.X + ina_lblBandeF.Width
             Y: =56
-            Width: =1116 - ina_lblBandeF.X - ina_lblBandeF.Width
+            Width: =1078 - ina_lblBandeF.X - ina_lblBandeF.Width
             Height: =30
             Font: |-
               =Font.'Segoe UI'
@@ -59,18 +60,35 @@ Screens:
             PaddingLeft: =0
             TabIndex: =-1
             Wrap: =false
+            PaddingRight: =0
       - ina_imgLecture:
           Control: Image@2.2.3
           Properties:
             Image: |-
-              ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='230' height='16' viewBox='0 0 230 16' font-family='Segoe UI, sans-serif' font-size='12'><g transform='scale(.6667)' fill='none' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M7.5 11V8.5a4.5 4.5 0 0 1 9 0V11M5.5 11h13v9.5h-13z' stroke='" & gPal.HxEncre & "'/><path d='M12 14.5V17' stroke='" & gPal.HxChaud & "'/></g><text x='22' y='12' fill='" & gPal.HxEncre & "'>Lecture seule : MIHA consulte, n'écrit rien</text></svg>")
-            X: =1126
+              =Ico2C("cadenas", gPal.HxEncre2, gPal.HxEncre2)
+            X: =1086
             Y: =63
-            Width: =230
+            Width: =16
             Height: =16
             ImagePosition: =ImagePosition.Fit
-            AccessibleLabel: |-
-              ="Lecture seule : MIHA consulte, n'écrit rien"
+      - ina_lblLecture:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="" & If(gIncEcrit, "Compte désigné : modification et ajout", "Lecture seule : modification réservée")
+            X: =1106
+            Y: =56
+            Width: =244
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            TabIndex: =-1
+            Wrap: =false
+            Align: =Align.Right
+            PaddingRight: =0
       - ina_imgPastille:
           Control: Image@2.2.3
           Properties:
@@ -296,7 +314,7 @@ Screens:
               =With({n: CountRows(Filter(colIncExt, Nature = "X"))}, If(n = 0, "aucun en défaut", n & " en défaut"))
             X: =117
             Y: =444
-            Width: =LargeurTexte(Self.Text, 10, false) + 4
+            Width: =LargeurTexte(Self.Text, 10, false) + 10
             Height: =20
             Font: |-
               =Font.'Segoe UI'
@@ -307,6 +325,7 @@ Screens:
             Visible: |-
               =gInc.Etat = "lu" && !IsEmpty(colIncExt)
             Wrap: =false
+            PaddingRight: =0
       - ina_rectEV:
           Control: Rectangle@2.3.0
           Properties:
@@ -377,7 +396,7 @@ Screens:
               =If(gInc.Etat = "erreur", "Réessayer", "Choisir un pôle")
             X: =90
             Y: =506
-            Width: =LargeurTexte(Self.Text, 10, true) + 4
+            Width: =LargeurTexte(Self.Text, 10, true) + 8
             Height: =26
             Font: |-
               =Font.'Segoe UI'
@@ -389,6 +408,7 @@ Screens:
             Visible: |-
               =gInc.Etat = "lu" || gInc.Etat = "erreur"
             Wrap: =false
+            PaddingRight: =0
       - ina_imgCta0:
           Control: Image@2.2.3
           Properties:
@@ -399,25 +419,6 @@ Screens:
             Width: =16
             Height: =16
             ImagePosition: =ImagePosition.Fit
-            Visible: |-
-              =gInc.Etat = "lu" || gInc.Etat = "erreur"
-      - ina_btnCta0:
-          Control: Rectangle@2.3.0
-          Properties:
-            X: =82
-            Y: =502
-            Width: =200
-            Height: =34
-            Fill: =gPal.Transparent
-            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-            FocusedBorderColor: =gPal.Focus
-            FocusedBorderThickness: =2
-            OnSelect: |-
-              =If(gInc.Etat = "erreur", Set(gCharge, "Lecture de la liste des extincteurs…"); IncOuvrir(); Set(gCharge, ""), Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None))
-            AccessibleLabel: |-
-              =If(gInc.Etat = "erreur", "Extincteurs non lus : la lecture de la liste a échoué. Réessayer la lecture", "Extincteurs, " & If(gInc.Etat = "lu", If(IsEmpty(colIncExt), "Aucune fiche dans la liste lue", CountRows(colIncExt) & If(CountRows(colIncExt) > 1, " fiches", " fiche") & ", " & With({s: Distinct(colIncExt, First(Split(Bu, "/")).Value)}, If(CountRows(s) = 1, "à " & First(s).Value & " seulement", "dans " & CountRows(s) & " sites"))) & " ; ailleurs, état inconnu", gInc.Etat = "erreur", "La liste des extincteurs n'a pas pu être lue.", "Lecture de la liste des extincteurs…") & ". Choisir un pôle, puis un site")
-            TabIndex: =0
             Visible: |-
               =gInc.Etat = "lu" || gInc.Etat = "erreur"
       - ina_galTuiles:
@@ -535,6 +536,26 @@ Screens:
                   Color: =gPal.Encre2
                   PaddingLeft: =0
                   TabIndex: =-1
+      - ina_btnCta0:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =72
+            Y: =140
+            Width: =310
+            Height: =404
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =If(gInc.Etat = "erreur", IncOuvrir(), Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None))
+            AccessibleLabel: |-
+              =If(gInc.Etat = "erreur", "Extincteurs non lus : la lecture de la liste a échoué. Réessayer la lecture", "Extincteurs, " & If(gInc.Etat = "lu", If(IsEmpty(colIncExt), "Aucune fiche dans la liste lue", CountRows(colIncExt) & If(CountRows(colIncExt) > 1, " fiches", " fiche") & ", " & With({s: Distinct(colIncExt, First(Split(Bu, "/")).Value)}, If(CountRows(s) = 1, "à " & First(s).Value & " seulement", "dans " & CountRows(s) & " sites"))) & " ; ailleurs, état inconnu", gInc.Etat = "erreur", "La liste des extincteurs n'a pas pu être lue.", "Lecture de la liste des extincteurs…") & ". Choisir un pôle, puis un site")
+            TabIndex: =0
+            Visible: |-
+              =gInc.Etat = "lu" || gInc.Etat = "erreur"
+            BorderThickness: =0
       - ina_rectLoc:
           Control: Rectangle@2.3.0
           Properties:
@@ -580,7 +601,7 @@ Screens:
             X: =247
             Y: =588
             Width: =920
-            Height: =54
+            Height: =58
             Font: |-
               =Font.'Segoe UI'
             Size: =10
@@ -588,6 +609,8 @@ Screens:
             PaddingLeft: =0
             TabIndex: =-1
             VerticalAlign: =VerticalAlign.Top
+            PaddingTop: =0
+            PaddingBottom: =0
       - ina_imgLocL:
           Control: Image@2.2.3
           Properties:
@@ -791,7 +814,7 @@ Screens:
             AccessibleLabel: |-
               ="Aller à un site, un étage ou un local, ou chercher un service ou un nom de local. Exemples : A +1, A/01/12, CHN reva, CHJ/A/N00/013"
             OnChange: |-
-              =Set(gCharge, "Recherche dans l'index…"); If(IsBlank(Trim(Self.Text)), false, With({c: Cible(Self.Text, gNav)}, If(!c.Ok, With({k: RechCle(Self.Text, gNav)}, If(Len(k.Q) < 2, Set(gMsg, c.Msg), If(!IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = k.SiteR)), IfError(With({ks: k.SiteR}, Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 1)); Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 2))); Collect(colIdxLus, {Value: k.SiteR}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); If(IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = "*")), IfError(ClearCollect(colIdxServ, Filter('MIHA - Index de recherche', Nature = "Service")); Collect(colIdxLus, {Value: "*"}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); Set(gRech, k); ClearCollect(colRech, FirstN(Sort(With({w: Filter(Split(k.Q, " "), !IsBlank(Value))}, Filter(If(IsBlank(k.SiteR), colIdxServ, Filter(colIdx, Site = k.SiteR)), CountRows(Filter(w, !(Value in SansAccent(Valeur)))) = 0)), If(Nature = "Service", 0, 1000000) - N), 40)); If(IsEmpty(colRech), Set(gMsg, "Rien trouvé pour « " & k.Q & " »" & If(IsBlank(k.SiteR), " dans les services. Pour chercher aussi dans les noms de locaux, commencez par le site : CHN chambre.", " à " & k.SiteR & ". Essayez un autre mot, ou A +1, CHJ/A/N00/013.")), Set(gMsg, "")))), Clear(colRech); Set(gNav, Patch(gNav, {Pole: c.Pole, Site: c.Site, SiteId: c.SiteId, Bloc: c.Bloc, Etage: c.Etage, Local: c.Local})); Set(gMsg, ""); Reset(ina_txtAller); If(gNav.Metier = "incendie" && IsBlank(c.Bloc), Set(gInc, Patch(gInc, {Filtre: "tout", Bloc: "", Etage: "", Local: 0, Fiche: 0})); Set(gMsg, ""); Navigate(Scr_IncCoupe, ScreenTransition.None), gNav.Metier = "incendie", Set(gInc, Patch(gInc, {Bloc: c.Bloc, Etage: c.Etage, Local: If(IsBlank(c.Local), 0, IfError(Value(c.Local, "en-US"), 0)), Fiche: 0})); Navigate(Scr_IncEtage, ScreenTransition.None), IsBlank(c.Bloc) || gNav.Metier <> "locaux", Navigate(Scr_Coupe, ScreenTransition.None), IsBlank(c.Local), Navigate(Scr_Etage, ScreenTransition.None), Navigate(Scr_Local, ScreenTransition.None))))); Set(gCharge, "")
+              =Set(gCharge, "Recherche dans l'index…"); If(IsBlank(Trim(Self.Text)), false, With({c: Cible(Self.Text, gNav)}, If(!c.Ok, With({k: RechCle(Self.Text, gNav)}, If(Len(k.Q) < 2, Set(gMsg, c.Msg), If(!IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = k.SiteR)), IfError(With({ks: k.SiteR}, Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 1)); Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 2))); Collect(colIdxLus, {Value: k.SiteR}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); If(IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = "*")), IfError(ClearCollect(colIdxServ, Filter('MIHA - Index de recherche', Nature = "Service")); Collect(colIdxLus, {Value: "*"}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); Set(gRech, k); ClearCollect(colRech, FirstN(Sort(With({w: Filter(Split(k.Q, " "), !IsBlank(Value))}, Filter(If(IsBlank(k.SiteR), colIdxServ, Filter(colIdx, Site = k.SiteR)), CountRows(Filter(w, !(Value in SansAccent(Valeur)))) = 0)), If(Nature = "Service", 0, 1000000) - N), 40)); If(IsEmpty(colRech), Set(gMsg, "Rien trouvé pour « " & k.Q & " »" & If(IsBlank(k.SiteR), " dans les services. Pour chercher aussi dans les noms de locaux, commencez par le site : CHN chambre.", " à " & k.SiteR & ". Essayez un autre mot, ou A +1, CHJ/A/N00/013.")), Set(gMsg, "")))), Clear(colRech); Set(gNav, Patch(gNav, {Pole: c.Pole, Site: c.Site, SiteId: c.SiteId, Bloc: c.Bloc, Etage: c.Etage, Local: c.Local})); Set(gMsg, ""); Reset(ina_txtAller); If(gNav.Metier = "incendie" && IsBlank(c.Bloc), Set(gInc, Patch(gInc, {Filtre: "tout", Bloc: "", Etage: "", Local: 0, Fiche: 0})); Set(gMsg, ""); Navigate(Scr_IncCoupe, ScreenTransition.None), gNav.Metier = "incendie", Set(gInc, Patch(gInc, {Filtre: "tout", Bloc: c.Bloc, Etage: c.Etage, Local: If(IsBlank(c.Local), 0, IfError(Value(c.Local, "en-US"), 0)), Fiche: 0})); Navigate(Scr_IncEtage, ScreenTransition.None), IsBlank(c.Bloc) || gNav.Metier <> "locaux", Navigate(Scr_Coupe, ScreenTransition.None), IsBlank(c.Local), Navigate(Scr_Etage, ScreenTransition.None), Navigate(Scr_Local, ScreenTransition.None))))); Set(gCharge, "")
             DelayOutput: =true
       - ina_imgLoupe:
           Control: Image@2.2.3

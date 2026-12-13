@@ -1,0 +1,2379 @@
+Screens:
+  Scr_IncFiche:
+    Properties:
+      Fill: =gPal.Fond
+      OnVisible: |-
+        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); Set(gNav, Patch(gNav, {Metier: "incendie"})); If(IsBlank(gIncEcrit), Set(gIncEcrit, IfError(With({a: LookUp('Helora - Accès applis', Title = Lower(User().Email))}, !IsBlank(a.ID) && a.Active && "MIHA" in a.Application.Value && a.Droit.Value = "Écriture" && "extincteurs" in Lower(Coalesce(a.Module, ""))), false))); Reset(inf_txtCode); Reset(inf_txtControle); Reset(inf_txtInstallation); Reset(inf_txtPeremption); Reset(inf_txtCommentaire); Reset(inf_ddLoc)
+    Children:
+      - inf_rectBande:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =56
+            Y: =56
+            Width: =1310
+            Height: =30
+            Fill: =gPal.Surface
+            BorderColor: =If(!IsBlank(gIncF.Err), gPal.Bouton, gPal.Trait)
+            BorderThickness: =1
+      - inf_imgBande:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =If(!IsBlank(gIncF.Err), "data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M12 4 3 20h18zM12 10v4M12 17v.5' stroke='" & gPal.HxEncre & "'/></svg>"), "data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M8.5 6h11.5M8.5 12h11.5M8.5 18h11.5' stroke='" & gPal.HxEncre2 & "'/><path d='M3.8 6a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0M3.8 12a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0M3.8 18a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0' stroke='" & gPal.HxEncre2 & "'/></svg>"))
+            X: =72
+            Y: =63
+            Width: =16
+            Height: =16
+            ImagePosition: =ImagePosition.Fit
+      - inf_lblBandeF:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(gIncF.Mode = "ajout", "Nouvelle fiche dans Helora - Extincteurs", "Fiche " & gIncS0.Code & " lue le " & IncHeure(gIncF.Lu))
+            X: =96
+            Y: =56
+            Width: =Min(700, LargeurTexte(Self.Text, 9, true) + 8)
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            TabIndex: =-1
+            Wrap: =false
+            PaddingRight: =0
+      - inf_lblBandeT:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(gIncF.Mode = "ajout", "rien n'est choisi à votre place", "MIHA la relit juste avant d'écrire · photos à changer dans SharePoint")
+            X: =inf_lblBandeF.X + inf_lblBandeF.Width
+            Y: =56
+            Width: =1078 - inf_lblBandeF.X - inf_lblBandeF.Width
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            TabIndex: =-1
+            Wrap: =false
+            PaddingRight: =0
+      - inf_imgLecture:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M9 21V11a3 3 0 0 1 6 0v10zM12 8V5M10 5h6l1.5 1.5M10 5a3.5 3.5 0 0 0-3.5 3.5V14' stroke='" & gPal.HxEncre & "'/><path d='M9 15h6' stroke='" & gPal.HxEncre & "'/></svg>")
+            X: =1086
+            Y: =63
+            Width: =16
+            Height: =16
+            ImagePosition: =ImagePosition.Fit
+      - inf_lblLecture:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Compte désigné : modification et ajout"
+            X: =1106
+            Y: =56
+            Width: =244
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            TabIndex: =-1
+            Wrap: =false
+            Align: =Align.Right
+            PaddingRight: =0
+      - inf_imgPastille:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoSvg("extincteur", gPal.HxEncre, false)
+            X: =72
+            Y: =94
+            Width: =32
+            Height: =32
+            ImagePosition: =ImagePosition.Fit
+            Fill: =gPal.Selection
+            PaddingTop: =6
+            PaddingBottom: =6
+            PaddingLeft: =6
+            PaddingRight: =6
+      - inf_lblTitre:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(gIncF.Mode = "ajout", "Ajouter un extincteur", "Modifier " & gIncS0.Code)
+            X: =116
+            Y: =92
+            Width: =LargeurTexte(Self.Text, 18, true) + 8
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =18
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Role: =TextRole.Heading1
+            Wrap: =false
+            TabIndex: =-1
+      - inf_lblSous:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(gIncF.Mode = "ajout", gIncF.BuT & " · local " & Text(Coalesce(gIncS.Local, 0), "000"), gIncS0.Type & " · local " & Text(gIncS0.Local, "000") & " · étage " & gIncF.BuT)
+            X: =inf_lblTitre.X + inf_lblTitre.Width + 6
+            Y: =98
+            Width: =1350 - inf_lblTitre.X - inf_lblTitre.Width
+            Height: =28
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            TabIndex: =-1
+            Wrap: =false
+      - inf_lblGarde:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Ce compte n'est pas désigné pour modifier les extincteurs. Revenez à l'étage."
+            X: =72
+            Y: =150
+            Width: =1000
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Visible: =!gIncEcrit
+            OnSelect: =Navigate(Scr_IncEtage, ScreenTransition.None)
+            TabIndex: =0
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
+      - inf_lblEEtage:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Étage"
+            X: =72
+            Y: =140
+            Width: =392
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Visible: =gIncEcrit
+      - inf_lblEtage:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =gIncF.BuT & " · l'étage ne se change pas dans MIHA"
+            X: =72
+            Y: =162
+            Width: =392
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre
+            PaddingLeft: =10
+            Fill: =gPal.Inactif
+            BorderColor: =gPal.Trait
+            BorderThickness: =1
+            Wrap: =false
+            Visible: =gIncEcrit
+      - inf_lblELocal:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Local" & " · obligatoire" & If(!gIncF.Mode = "ajout" && If(Coalesce(gIncS0.Local, 0) = 0, "", Text(gIncS0.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS0.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom))) <> If(Coalesce(gIncS.Local, 0) = 0, "", Text(gIncS.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom))), "   ■ modifié", "")
+            X: =480
+            Y: =140
+            Width: =392
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Wrap: =false
+            Visible: =gIncEcrit
+      - inf_ddLoc:
+          Control: Classic/DropDown@2.3.1
+          Properties:
+            Items: |-
+              =SortByColumns(ForAll(Filter(colIncLoc, !Hors) As l, {N: l.N, T: l.Num & " · " & Coalesce(l.Nom, "sans nom")}), "N", SortOrder.Ascending)
+            Default: |-
+              =LookUp(SortByColumns(ForAll(Filter(colIncLoc, !Hors) As l, {N: l.N, T: l.Num & " · " & Coalesce(l.Nom, "sans nom")}), "N", SortOrder.Ascending), N = gIncS0.Local).T
+            X: =480
+            Y: =162
+            Width: =392
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Fill: =gPal.Fond
+            Color: =gPal.Encre
+            BorderColor: =gPal.Bouton
+            BorderThickness: =1
+            ChevronBackground: =gPal.Fond
+            ChevronFill: =gPal.Encre2
+            SelectionFill: =gPal.Actif
+            SelectionColor: =gPal.Encre
+            HoverFill: =gPal.Survol
+            PressedFill: =gPal.Actif
+            DisplayMode: |-
+              =If(gIncF.Etape = "saisie", DisplayMode.Edit, DisplayMode.Disabled)
+            DisabledFill: =gPal.Inactif
+            DisabledColor: =gPal.Encre
+            OnChange: |-
+              =Set(gIncS, Patch(gIncS, {Local: Self.Selected.N}))
+            AccessibleLabel: |-
+              ="Local"
+            Visible: =gIncEcrit
+      - inf_lblECode:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Code · obligatoire" & If(!gIncF.Mode = "ajout" && gIncS0.Code <> gIncS.Code, "   ■ modifié", "")
+            X: =72
+            Y: =212
+            Width: =392
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Wrap: =false
+            Visible: =gIncEcrit
+      - inf_txtCode:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            X: =72
+            Y: =234
+            Width: =392
+            Height: =40
+            Default: =gIncS.Code
+            HintText: |-
+              ="non renseigné"
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Fill: =gPal.Fond
+            Color: =gPal.Encre
+            BorderColor: =gPal.Bouton
+            BorderThickness: =1
+            HoverBorderColor: =gPal.Encre2
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            PaddingLeft: =10
+            DisplayMode: |-
+              =If(gIncF.Etape = "saisie", DisplayMode.Edit, DisplayMode.Disabled)
+            DisabledFill: =gPal.Inactif
+            DisabledColor: =gPal.Encre
+            DisabledBorderColor: =gPal.Trait
+            OnChange: |-
+              =Set(gIncS, Patch(gIncS, {Code: Trim(Self.Text)}))
+            AccessibleLabel: |-
+              ="Code"
+            Visible: =gIncEcrit
+      - inf_lblNoteCode:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(gIncF.Mode = "ajout", "Proposé : " & IncCodePropose(gNav.Site, gInc.Bloc, gInc.Etage, gIncS.Local) & If(IncCodePropose(gNav.Site, gInc.Bloc, gInc.Etage, gIncS.Local) = gIncS.Code, " (numéro suivant du local).", "."), gIncS.Code = gIncS0.Code, "Code de la fiche ; il ne change que si vous le changez.", "Code changé (avant : " & gIncS0.Code & ").")
+            X: =480
+            Y: =234
+            Width: =242
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            TabIndex: =-1
+            Visible: =gIncEcrit
+      - inf_lblReprendre:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Reprendre le code proposé"
+            X: =726
+            Y: =236
+            Width: =146
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =If(true, gPal.Encre, gPal.Encre2)
+            PaddingLeft: =0
+            Align: =Align.Center
+            PaddingRight: =0
+            Fill: =If(true, gPal.Transparent, gPal.Inactif)
+            BorderColor: =If(true, gPal.Bouton, gPal.Inactif)
+            BorderThickness: =1
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            TabIndex: =0
+            OnSelect: |-
+              =Set(gIncS, Patch(gIncS, {Code: IncCodePropose(gNav.Site, gInc.Bloc, gInc.Etage, gIncS.Local)})); Reset(inf_txtCode)
+            Tooltip: |-
+              ="Remplacer le code par " & IncCodePropose(gNav.Site, gInc.Bloc, gInc.Etage, gIncS.Local)
+            Visible: |-
+              =gIncEcrit && (gIncF.Etape = "saisie" && IncCodePropose(gNav.Site, gInc.Bloc, gInc.Etage, gIncS.Local) <> gIncS.Code && !IsBlank(IncCodePropose(gNav.Site, gInc.Bloc, gInc.Etage, gIncS.Local)))
+            DisplayMode: =If(true, DisplayMode.Edit, DisplayMode.Disabled)
+            DisabledColor: =gPal.Encre2
+            DisabledFill: =gPal.Inactif
+            Wrap: =false
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
+      - inf_lblEType:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Type" & " · obligatoire" & If(!gIncF.Mode = "ajout" && gIncS0.Type <> gIncS.Type, "   ■ modifié", "")
+            X: =72
+            Y: =284
+            Width: =392
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Wrap: =false
+            Visible: =gIncEcrit
+      - inf_galType:
+          Control: Gallery@2.15.0
+          Variant: Horizontal
+          Properties:
+            Items: |-
+              =Table({V: "Inconnu"}, {V: "À vérifier"}, {V: "Mousse"}, {V: "CO2"}, {V: "Poudre"})
+            X: =72
+            Y: =306
+            Width: =392
+            Height: =40
+            TemplateSize: =79
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            AccessibleLabel: |-
+              ="Type"
+            Visible: =gIncEcrit
+          Children:
+            - inf_lblCType:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.V
+                  X: =0
+                  Y: =0
+                  Width: =75
+                  Height: =40
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre
+                  PaddingLeft: =2
+                  FontWeight: =If(gIncS.Type = ThisItem.V, FontWeight.Semibold, FontWeight.Normal)
+                  Align: =Align.Center
+                  Fill: =If(gIncS.Type = ThisItem.V, gPal.Actif, gPal.Transparent)
+                  BorderColor: =If(gIncS.Type = ThisItem.V, gPal.AccentTexte, gPal.Bouton)
+                  BorderThickness: =If(gIncS.Type = ThisItem.V, 2, 1)
+                  OnSelect: |-
+                    =Set(gIncS, Patch(gIncS, {Type: If(gIncS.Type = ThisItem.V && false, "", ThisItem.V)}))
+                  TabIndex: =0
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  DisplayMode: |-
+                    =If(gIncF.Etape = "saisie", DisplayMode.Edit, DisplayMode.Disabled)
+                  DisabledColor: =gPal.Encre
+                  DisabledFill: =If(gIncS.Type = ThisItem.V, gPal.Actif, gPal.Inactif)
+                  DisabledBorderColor: =gPal.Trait
+                  Wrap: =true
+                  PaddingRight: =2
+                  Tooltip: |-
+                    ="Type : " & ThisItem.V & If(gIncS.Type = ThisItem.V, If(false, " (choisi ; cliquer de nouveau pour effacer)", " (choisi)"), "")
+                  FocusedBorderThickness: =2
+                  FocusedBorderColor: =gPal.Focus
+      - inf_lblESouscat:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Sous-catégorie" & "" & If(!gIncF.Mode = "ajout" && gIncS0.Souscat <> gIncS.Souscat, "   ■ modifié", "")
+            X: =480
+            Y: =284
+            Width: =282
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Wrap: =false
+            Visible: =gIncEcrit
+      - inf_lblVSouscat:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="non renseigné"
+            X: =762
+            Y: =284
+            Width: =110
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Align: =Align.Right
+            Visible: |-
+              =gIncEcrit && (IsBlank(gIncS.Souscat))
+      - inf_galSouscat:
+          Control: Gallery@2.15.0
+          Variant: Horizontal
+          Properties:
+            Items: |-
+              =Table({V: "Standard"}, {V: "50 Kg"}, {V: "Anti-Magnétique"}, {V: "Fury"})
+            X: =480
+            Y: =306
+            Width: =392
+            Height: =40
+            TemplateSize: =99
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            AccessibleLabel: |-
+              ="Sous-catégorie"
+            Visible: =gIncEcrit
+          Children:
+            - inf_lblCSouscat:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.V
+                  X: =0
+                  Y: =0
+                  Width: =95
+                  Height: =40
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre
+                  PaddingLeft: =2
+                  FontWeight: =If(gIncS.Souscat = ThisItem.V, FontWeight.Semibold, FontWeight.Normal)
+                  Align: =Align.Center
+                  Fill: =If(gIncS.Souscat = ThisItem.V, gPal.Actif, gPal.Transparent)
+                  BorderColor: =If(gIncS.Souscat = ThisItem.V, gPal.AccentTexte, gPal.Bouton)
+                  BorderThickness: =If(gIncS.Souscat = ThisItem.V, 2, 1)
+                  OnSelect: |-
+                    =Set(gIncS, Patch(gIncS, {Souscat: If(gIncS.Souscat = ThisItem.V && true, "", ThisItem.V)}))
+                  TabIndex: =0
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  DisplayMode: |-
+                    =If(gIncF.Etape = "saisie", DisplayMode.Edit, DisplayMode.Disabled)
+                  DisabledColor: =gPal.Encre
+                  DisabledFill: =If(gIncS.Souscat = ThisItem.V, gPal.Actif, gPal.Inactif)
+                  DisabledBorderColor: =gPal.Trait
+                  Wrap: =true
+                  PaddingRight: =2
+                  Tooltip: |-
+                    ="Sous-catégorie : " & ThisItem.V & If(gIncS.Souscat = ThisItem.V, If(true, " (choisi ; cliquer de nouveau pour effacer)", " (choisi)"), "")
+                  FocusedBorderThickness: =2
+                  FocusedBorderColor: =gPal.Focus
+      - inf_lblEStatut:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Statut encodé" & " · obligatoire" & If(!gIncF.Mode = "ajout" && gIncS0.Statut <> gIncS.Statut, "   ■ modifié", "")
+            X: =72
+            Y: =356
+            Width: =392
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Wrap: =false
+            Visible: =gIncEcrit
+      - inf_galStatut:
+          Control: Gallery@2.15.0
+          Variant: Horizontal
+          Properties:
+            Items: |-
+              =Table({V: "Ok"}, {V: "Nok"}, {V: "Disparu"})
+            X: =72
+            Y: =378
+            Width: =392
+            Height: =40
+            TemplateSize: =132
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            AccessibleLabel: |-
+              ="Statut encodé"
+            Visible: =gIncEcrit
+          Children:
+            - inf_lblCStatut:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.V
+                  X: =0
+                  Y: =0
+                  Width: =128
+                  Height: =40
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre
+                  PaddingLeft: =2
+                  FontWeight: =If(gIncS.Statut = ThisItem.V, FontWeight.Semibold, FontWeight.Normal)
+                  Align: =Align.Center
+                  Fill: =If(gIncS.Statut = ThisItem.V, gPal.Actif, gPal.Transparent)
+                  BorderColor: =If(gIncS.Statut = ThisItem.V, gPal.AccentTexte, gPal.Bouton)
+                  BorderThickness: =If(gIncS.Statut = ThisItem.V, 2, 1)
+                  OnSelect: |-
+                    =Set(gIncS, Patch(gIncS, {Statut: If(gIncS.Statut = ThisItem.V && false, "", ThisItem.V)}))
+                  TabIndex: =0
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  DisplayMode: |-
+                    =If(gIncF.Etape = "saisie", DisplayMode.Edit, DisplayMode.Disabled)
+                  DisabledColor: =gPal.Encre
+                  DisabledFill: =If(gIncS.Statut = ThisItem.V, gPal.Actif, gPal.Inactif)
+                  DisabledBorderColor: =gPal.Trait
+                  Wrap: =true
+                  PaddingRight: =2
+                  Tooltip: |-
+                    ="Statut encodé : " & ThisItem.V & If(gIncS.Statut = ThisItem.V, If(false, " (choisi ; cliquer de nouveau pour effacer)", " (choisi)"), "")
+                  FocusedBorderThickness: =2
+                  FocusedBorderColor: =gPal.Focus
+      - inf_lblEExpire:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Expiré" & "" & If(!gIncF.Mode = "ajout" && gIncS0.Expire <> gIncS.Expire, "   ■ modifié", "")
+            X: =480
+            Y: =356
+            Width: =282
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Wrap: =false
+            Visible: =gIncEcrit
+      - inf_lblVExpire:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="non renseigné"
+            X: =762
+            Y: =356
+            Width: =110
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Align: =Align.Right
+            Visible: |-
+              =gIncEcrit && (IsBlank(gIncS.Expire))
+      - inf_galExpire:
+          Control: Gallery@2.15.0
+          Variant: Horizontal
+          Properties:
+            Items: |-
+              =Table({V: "Non"}, {V: "Oui"})
+            X: =480
+            Y: =378
+            Width: =392
+            Height: =40
+            TemplateSize: =198
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            AccessibleLabel: |-
+              ="Expiré"
+            Visible: =gIncEcrit
+          Children:
+            - inf_lblCExpire:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.V
+                  X: =0
+                  Y: =0
+                  Width: =194
+                  Height: =40
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre
+                  PaddingLeft: =2
+                  FontWeight: =If(gIncS.Expire = ThisItem.V, FontWeight.Semibold, FontWeight.Normal)
+                  Align: =Align.Center
+                  Fill: =If(gIncS.Expire = ThisItem.V, gPal.Actif, gPal.Transparent)
+                  BorderColor: =If(gIncS.Expire = ThisItem.V, gPal.AccentTexte, gPal.Bouton)
+                  BorderThickness: =If(gIncS.Expire = ThisItem.V, 2, 1)
+                  OnSelect: |-
+                    =Set(gIncS, Patch(gIncS, {Expire: If(gIncS.Expire = ThisItem.V && true, "", ThisItem.V)}))
+                  TabIndex: =0
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  DisplayMode: |-
+                    =If(gIncF.Etape = "saisie", DisplayMode.Edit, DisplayMode.Disabled)
+                  DisabledColor: =gPal.Encre
+                  DisabledFill: =If(gIncS.Expire = ThisItem.V, gPal.Actif, gPal.Inactif)
+                  DisabledBorderColor: =gPal.Trait
+                  Wrap: =true
+                  PaddingRight: =2
+                  Tooltip: |-
+                    ="Expiré : " & ThisItem.V & If(gIncS.Expire = ThisItem.V, If(true, " (choisi ; cliquer de nouveau pour effacer)", " (choisi)"), "")
+                  FocusedBorderThickness: =2
+                  FocusedBorderColor: =gPal.Focus
+      - inf_lblEEtat:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="État physique" & "" & If(!gIncF.Mode = "ajout" && gIncS0.Etat <> gIncS.Etat, "   ■ modifié", "")
+            X: =72
+            Y: =428
+            Width: =282
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Wrap: =false
+            Visible: =gIncEcrit
+      - inf_lblVEtat:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="non renseigné"
+            X: =354
+            Y: =428
+            Width: =110
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Align: =Align.Right
+            Visible: |-
+              =gIncEcrit && (IsBlank(gIncS.Etat))
+      - inf_galEtat:
+          Control: Gallery@2.15.0
+          Variant: Horizontal
+          Properties:
+            Items: |-
+              =Table({V: "Valide"}, {V: "Coup"}, {V: "Percuté"})
+            X: =72
+            Y: =450
+            Width: =392
+            Height: =40
+            TemplateSize: =132
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            AccessibleLabel: |-
+              ="État physique"
+            Visible: =gIncEcrit
+          Children:
+            - inf_lblCEtat:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.V
+                  X: =0
+                  Y: =0
+                  Width: =128
+                  Height: =40
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre
+                  PaddingLeft: =2
+                  FontWeight: =If(gIncS.Etat = ThisItem.V, FontWeight.Semibold, FontWeight.Normal)
+                  Align: =Align.Center
+                  Fill: =If(gIncS.Etat = ThisItem.V, gPal.Actif, gPal.Transparent)
+                  BorderColor: =If(gIncS.Etat = ThisItem.V, gPal.AccentTexte, gPal.Bouton)
+                  BorderThickness: =If(gIncS.Etat = ThisItem.V, 2, 1)
+                  OnSelect: |-
+                    =Set(gIncS, Patch(gIncS, {Etat: If(gIncS.Etat = ThisItem.V && true, "", ThisItem.V)}))
+                  TabIndex: =0
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  DisplayMode: |-
+                    =If(gIncF.Etape = "saisie", DisplayMode.Edit, DisplayMode.Disabled)
+                  DisabledColor: =gPal.Encre
+                  DisabledFill: =If(gIncS.Etat = ThisItem.V, gPal.Actif, gPal.Inactif)
+                  DisabledBorderColor: =gPal.Trait
+                  Wrap: =true
+                  PaddingRight: =2
+                  Tooltip: |-
+                    ="État physique : " & ThisItem.V & If(gIncS.Etat = ThisItem.V, If(true, " (choisi ; cliquer de nouveau pour effacer)", " (choisi)"), "")
+                  FocusedBorderThickness: =2
+                  FocusedBorderColor: =gPal.Focus
+      - inf_lblEBenor:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Benor" & "" & If(!gIncF.Mode = "ajout" && gIncS0.Benor <> gIncS.Benor, "   ■ modifié", "")
+            X: =480
+            Y: =428
+            Width: =282
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Wrap: =false
+            Visible: =gIncEcrit
+      - inf_lblVBenor:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="non renseigné"
+            X: =762
+            Y: =428
+            Width: =110
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Align: =Align.Right
+            Visible: |-
+              =gIncEcrit && (IsBlank(gIncS.Benor))
+      - inf_galBenor:
+          Control: Gallery@2.15.0
+          Variant: Horizontal
+          Properties:
+            Items: |-
+              =Table({V: "Lisible"}, {V: "Illisible"}, {V: "Inconnu"})
+            X: =480
+            Y: =450
+            Width: =392
+            Height: =40
+            TemplateSize: =132
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            AccessibleLabel: |-
+              ="Benor"
+            Visible: =gIncEcrit
+          Children:
+            - inf_lblCBenor:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.V
+                  X: =0
+                  Y: =0
+                  Width: =128
+                  Height: =40
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre
+                  PaddingLeft: =2
+                  FontWeight: =If(gIncS.Benor = ThisItem.V, FontWeight.Semibold, FontWeight.Normal)
+                  Align: =Align.Center
+                  Fill: =If(gIncS.Benor = ThisItem.V, gPal.Actif, gPal.Transparent)
+                  BorderColor: =If(gIncS.Benor = ThisItem.V, gPal.AccentTexte, gPal.Bouton)
+                  BorderThickness: =If(gIncS.Benor = ThisItem.V, 2, 1)
+                  OnSelect: |-
+                    =Set(gIncS, Patch(gIncS, {Benor: If(gIncS.Benor = ThisItem.V && true, "", ThisItem.V)}))
+                  TabIndex: =0
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  DisplayMode: |-
+                    =If(gIncF.Etape = "saisie", DisplayMode.Edit, DisplayMode.Disabled)
+                  DisabledColor: =gPal.Encre
+                  DisabledFill: =If(gIncS.Benor = ThisItem.V, gPal.Actif, gPal.Inactif)
+                  DisabledBorderColor: =gPal.Trait
+                  Wrap: =true
+                  PaddingRight: =2
+                  Tooltip: |-
+                    ="Benor : " & ThisItem.V & If(gIncS.Benor = ThisItem.V, If(true, " (choisi ; cliquer de nouveau pour effacer)", " (choisi)"), "")
+                  FocusedBorderThickness: =2
+                  FocusedBorderColor: =gPal.Focus
+      - inf_lblECartouche:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Cartouche" & "" & If(!gIncF.Mode = "ajout" && gIncS0.Cartouche <> gIncS.Cartouche, "   ■ modifié", "")
+            X: =72
+            Y: =500
+            Width: =282
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Wrap: =false
+            Visible: =gIncEcrit
+      - inf_lblVCartouche:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="non renseigné"
+            X: =354
+            Y: =500
+            Width: =110
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Align: =Align.Right
+            Visible: |-
+              =gIncEcrit && (IsBlank(gIncS.Cartouche))
+      - inf_galCartouche:
+          Control: Gallery@2.15.0
+          Variant: Horizontal
+          Properties:
+            Items: |-
+              =Table({V: "Lisible"}, {V: "Illisible"}, {V: "Inconnu"})
+            X: =72
+            Y: =522
+            Width: =392
+            Height: =40
+            TemplateSize: =132
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            AccessibleLabel: |-
+              ="Cartouche"
+            Visible: =gIncEcrit
+          Children:
+            - inf_lblCCartouche:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.V
+                  X: =0
+                  Y: =0
+                  Width: =128
+                  Height: =40
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre
+                  PaddingLeft: =2
+                  FontWeight: =If(gIncS.Cartouche = ThisItem.V, FontWeight.Semibold, FontWeight.Normal)
+                  Align: =Align.Center
+                  Fill: =If(gIncS.Cartouche = ThisItem.V, gPal.Actif, gPal.Transparent)
+                  BorderColor: =If(gIncS.Cartouche = ThisItem.V, gPal.AccentTexte, gPal.Bouton)
+                  BorderThickness: =If(gIncS.Cartouche = ThisItem.V, 2, 1)
+                  OnSelect: |-
+                    =Set(gIncS, Patch(gIncS, {Cartouche: If(gIncS.Cartouche = ThisItem.V && true, "", ThisItem.V)}))
+                  TabIndex: =0
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  DisplayMode: |-
+                    =If(gIncF.Etape = "saisie", DisplayMode.Edit, DisplayMode.Disabled)
+                  DisabledColor: =gPal.Encre
+                  DisabledFill: =If(gIncS.Cartouche = ThisItem.V, gPal.Actif, gPal.Inactif)
+                  DisabledBorderColor: =gPal.Trait
+                  Wrap: =true
+                  PaddingRight: =2
+                  Tooltip: |-
+                    ="Cartouche : " & ThisItem.V & If(gIncS.Cartouche = ThisItem.V, If(true, " (choisi ; cliquer de nouveau pour effacer)", " (choisi)"), "")
+                  FocusedBorderThickness: =2
+                  FocusedBorderColor: =gPal.Focus
+      - inf_lblEControle:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Date du dernier contrôle · jj/mm/aaaa" & "" & If(!gIncF.Mode = "ajout" && gIncS0.Controle <> gIncS.Controle, "   ■ modifié", "")
+            X: =480
+            Y: =500
+            Width: =392
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Wrap: =false
+            Visible: =gIncEcrit
+      - inf_txtControle:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            X: =480
+            Y: =522
+            Width: =392
+            Height: =40
+            Default: =gIncS0.Controle
+            HintText: |-
+              ="non renseigné"
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Fill: =gPal.Fond
+            Color: =gPal.Encre
+            BorderColor: =gPal.Bouton
+            BorderThickness: =1
+            HoverBorderColor: =gPal.Encre2
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            PaddingLeft: =10
+            DisplayMode: |-
+              =If(gIncF.Etape = "saisie", DisplayMode.Edit, DisplayMode.Disabled)
+            DisabledFill: =gPal.Inactif
+            DisabledColor: =gPal.Encre
+            DisabledBorderColor: =gPal.Trait
+            OnChange: |-
+              =Set(gIncS, Patch(gIncS, {Controle: Trim(Self.Text)}))
+            AccessibleLabel: |-
+              ="Date du dernier contrôle · jj/mm/aaaa"
+            Visible: =gIncEcrit
+      - inf_lblEInstallation:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Date d'installation · jj/mm/aaaa" & "" & If(!gIncF.Mode = "ajout" && gIncS0.Installation <> gIncS.Installation, "   ■ modifié", "")
+            X: =72
+            Y: =572
+            Width: =392
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Wrap: =false
+            Visible: =gIncEcrit
+      - inf_txtInstallation:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            X: =72
+            Y: =594
+            Width: =392
+            Height: =40
+            Default: =gIncS0.Installation
+            HintText: |-
+              ="non renseigné"
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Fill: =gPal.Fond
+            Color: =gPal.Encre
+            BorderColor: =gPal.Bouton
+            BorderThickness: =1
+            HoverBorderColor: =gPal.Encre2
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            PaddingLeft: =10
+            DisplayMode: |-
+              =If(gIncF.Etape = "saisie", DisplayMode.Edit, DisplayMode.Disabled)
+            DisabledFill: =gPal.Inactif
+            DisabledColor: =gPal.Encre
+            DisabledBorderColor: =gPal.Trait
+            OnChange: |-
+              =Set(gIncS, Patch(gIncS, {Installation: Trim(Self.Text)}))
+            AccessibleLabel: |-
+              ="Date d'installation · jj/mm/aaaa"
+            Visible: =gIncEcrit
+      - inf_lblEPeremption:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Date de péremption · jj/mm/aaaa" & "" & If(!gIncF.Mode = "ajout" && gIncS0.Peremption <> gIncS.Peremption, "   ■ modifié", "")
+            X: =480
+            Y: =572
+            Width: =392
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Wrap: =false
+            Visible: =gIncEcrit
+      - inf_txtPeremption:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            X: =480
+            Y: =594
+            Width: =392
+            Height: =40
+            Default: =gIncS0.Peremption
+            HintText: |-
+              ="non renseigné"
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Fill: =gPal.Fond
+            Color: =gPal.Encre
+            BorderColor: =gPal.Bouton
+            BorderThickness: =1
+            HoverBorderColor: =gPal.Encre2
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            PaddingLeft: =10
+            DisplayMode: |-
+              =If(gIncF.Etape = "saisie", DisplayMode.Edit, DisplayMode.Disabled)
+            DisabledFill: =gPal.Inactif
+            DisabledColor: =gPal.Encre
+            DisabledBorderColor: =gPal.Trait
+            OnChange: |-
+              =Set(gIncS, Patch(gIncS, {Peremption: Trim(Self.Text)}))
+            AccessibleLabel: |-
+              ="Date de péremption · jj/mm/aaaa"
+            Visible: =gIncEcrit
+      - inf_lblECommentaire:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Commentaire" & "" & If(!gIncF.Mode = "ajout" && gIncS0.Commentaire <> gIncS.Commentaire, "   ■ modifié", "")
+            X: =72
+            Y: =644
+            Width: =800
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Wrap: =false
+            Visible: =gIncEcrit
+      - inf_txtCommentaire:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            X: =72
+            Y: =666
+            Width: =800
+            Height: =60
+            Default: =gIncS0.Commentaire
+            HintText: |-
+              ="non renseigné"
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Fill: =gPal.Fond
+            Color: =gPal.Encre
+            BorderColor: =gPal.Bouton
+            BorderThickness: =1
+            HoverBorderColor: =gPal.Encre2
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            PaddingLeft: =10
+            DisplayMode: |-
+              =If(gIncF.Etape = "saisie", DisplayMode.Edit, DisplayMode.Disabled)
+            DisabledFill: =gPal.Inactif
+            DisabledColor: =gPal.Encre
+            DisabledBorderColor: =gPal.Trait
+            OnChange: |-
+              =Set(gIncS, Patch(gIncS, {Commentaire: Trim(Self.Text)}))
+            AccessibleLabel: |-
+              ="Commentaire"
+            Mode: =TextMode.MultiLine
+            Visible: =gIncEcrit
+      - inf_rectCol:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =904
+            Y: =140
+            Width: =446
+            Height: =578
+            Fill: =gPal.Surface
+            BorderColor: =gPal.Trait
+            BorderThickness: =1
+            Visible: =gIncEcrit
+      - inf_imgCol:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M8.5 6h11.5M8.5 12h11.5M8.5 18h11.5' stroke='" & gPal.HxEncre & "'/><path d='M3.8 6a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0M3.8 12a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0M3.8 18a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0' stroke='" & gPal.HxEncre & "'/></svg>")
+            X: =920
+            Y: =158
+            Width: =20
+            Height: =20
+            ImagePosition: =ImagePosition.Fit
+            Visible: =gIncEcrit
+      - inf_lblColT:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(gIncF.Etape = "ecriture", "Écriture…", gIncF.Mode = "ajout" && gIncF.Etape = "relire", "Relire avant d'ajouter", gIncF.Mode = "ajout", "Ce qui sera écrit", gIncF.Etape = "relire", "Relire avant d'écrire", "Ce qui changera · " & CountRows(Filter(Table({K: "Code", A: gIncS0.Code, B: gIncS.Code}, {K: "Local", A: If(Coalesce(gIncS0.Local, 0) = 0, "", Text(gIncS0.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS0.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom))), B: If(Coalesce(gIncS.Local, 0) = 0, "", Text(gIncS.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom)))}, {K: "Type", A: gIncS0.Type, B: gIncS.Type}, {K: "Sous-catégorie", A: gIncS0.Souscat, B: gIncS.Souscat}, {K: "Statut encodé", A: gIncS0.Statut, B: gIncS.Statut}, {K: "Expiré", A: gIncS0.Expire, B: gIncS.Expire}, {K: "État physique", A: gIncS0.Etat, B: gIncS.Etat}, {K: "Benor", A: gIncS0.Benor, B: gIncS.Benor}, {K: "Cartouche", A: gIncS0.Cartouche, B: gIncS.Cartouche}, {K: "Dernier contrôle", A: gIncS0.Controle, B: gIncS.Controle}, {K: "Installation", A: gIncS0.Installation, B: gIncS.Installation}, {K: "Péremption", A: gIncS0.Peremption, B: gIncS.Peremption}, {K: "Commentaire", A: gIncS0.Commentaire, B: gIncS.Commentaire}), A <> B)))
+            X: =948
+            Y: =152
+            Width: =390
+            Height: =32
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =13
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Role: =TextRole.Heading2
+            Wrap: =false
+            Live: =Live.Polite
+            Visible: =gIncEcrit
+      - inf_lblColS:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(gIncF.Etape = "saisie", If(gIncF.Mode = "ajout", "Étage " & gIncF.BuT & " · rien n'est choisi à votre place.", "Rien n'est encore écrit."), "La saisie est figée. " & If(gIncF.Mode = "ajout", "« Ajouter » relit d'abord les codes dans la liste : si ce code a été pris, rien n'est écrit.", "« Écrire » relit d'abord la fiche : si elle a été modifiée, rien n'est écrit et votre saisie est gardée."))
+            X: =920
+            Y: =184
+            Width: =414
+            Height: =34
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            TabIndex: =-1
+            VerticalAlign: =VerticalAlign.Top
+            Visible: =gIncEcrit
+      - inf_lblErr:
+          Control: Label@2.5.1
+          Properties:
+            Text: =gIncF.Err
+            X: =920
+            Y: =220
+            Width: =414
+            Height: =64
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =10
+            FontWeight: =FontWeight.Semibold
+            BorderColor: =gPal.Encre
+            BorderThickness: =2
+            PaddingRight: =10
+            VerticalAlign: =VerticalAlign.Middle
+            Visible: |-
+              =gIncEcrit && (!IsBlank(gIncF.Err))
+            Live: =Live.Assertive
+            Role: =TextRole.Default
+      - inf_galL:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: |-
+              =If(gIncF.Mode = "ajout", Filter(Table({K: "Code", A: "", B: gIncS.Code}, {K: "Local", A: "", B: If(Coalesce(gIncS.Local, 0) = 0, "", Text(gIncS.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom)))}, {K: "Type", A: "", B: gIncS.Type}, {K: "Sous-catégorie", A: "", B: gIncS.Souscat}, {K: "Statut encodé", A: "", B: gIncS.Statut}, {K: "Expiré", A: "", B: gIncS.Expire}, {K: "État physique", A: "", B: gIncS.Etat}, {K: "Benor", A: "", B: gIncS.Benor}, {K: "Cartouche", A: "", B: gIncS.Cartouche}, {K: "Dernier contrôle", A: "", B: gIncS.Controle}, {K: "Installation", A: "", B: gIncS.Installation}, {K: "Péremption", A: "", B: gIncS.Peremption}, {K: "Commentaire", A: "", B: gIncS.Commentaire}), !IsBlank(B)), Filter(Table({K: "Code", A: gIncS0.Code, B: gIncS.Code}, {K: "Local", A: If(Coalesce(gIncS0.Local, 0) = 0, "", Text(gIncS0.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS0.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom))), B: If(Coalesce(gIncS.Local, 0) = 0, "", Text(gIncS.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom)))}, {K: "Type", A: gIncS0.Type, B: gIncS.Type}, {K: "Sous-catégorie", A: gIncS0.Souscat, B: gIncS.Souscat}, {K: "Statut encodé", A: gIncS0.Statut, B: gIncS.Statut}, {K: "Expiré", A: gIncS0.Expire, B: gIncS.Expire}, {K: "État physique", A: gIncS0.Etat, B: gIncS.Etat}, {K: "Benor", A: gIncS0.Benor, B: gIncS.Benor}, {K: "Cartouche", A: gIncS0.Cartouche, B: gIncS.Cartouche}, {K: "Dernier contrôle", A: gIncS0.Controle, B: gIncS.Controle}, {K: "Installation", A: gIncS0.Installation, B: gIncS.Installation}, {K: "Péremption", A: gIncS0.Peremption, B: gIncS.Peremption}, {K: "Commentaire", A: gIncS0.Commentaire, B: gIncS.Commentaire}), A <> B))
+            X: =920
+            Y: =If(IsBlank(gIncF.Err), 218, 290)
+            Width: =414
+            Height: |-
+              =Min(30 * CountRows(If(gIncF.Mode = "ajout", Filter(Table({K: "Code", A: "", B: gIncS.Code}, {K: "Local", A: "", B: If(Coalesce(gIncS.Local, 0) = 0, "", Text(gIncS.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom)))}, {K: "Type", A: "", B: gIncS.Type}, {K: "Sous-catégorie", A: "", B: gIncS.Souscat}, {K: "Statut encodé", A: "", B: gIncS.Statut}, {K: "Expiré", A: "", B: gIncS.Expire}, {K: "État physique", A: "", B: gIncS.Etat}, {K: "Benor", A: "", B: gIncS.Benor}, {K: "Cartouche", A: "", B: gIncS.Cartouche}, {K: "Dernier contrôle", A: "", B: gIncS.Controle}, {K: "Installation", A: "", B: gIncS.Installation}, {K: "Péremption", A: "", B: gIncS.Peremption}, {K: "Commentaire", A: "", B: gIncS.Commentaire}), !IsBlank(B)), Filter(Table({K: "Code", A: gIncS0.Code, B: gIncS.Code}, {K: "Local", A: If(Coalesce(gIncS0.Local, 0) = 0, "", Text(gIncS0.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS0.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom))), B: If(Coalesce(gIncS.Local, 0) = 0, "", Text(gIncS.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom)))}, {K: "Type", A: gIncS0.Type, B: gIncS.Type}, {K: "Sous-catégorie", A: gIncS0.Souscat, B: gIncS.Souscat}, {K: "Statut encodé", A: gIncS0.Statut, B: gIncS.Statut}, {K: "Expiré", A: gIncS0.Expire, B: gIncS.Expire}, {K: "État physique", A: gIncS0.Etat, B: gIncS.Etat}, {K: "Benor", A: gIncS0.Benor, B: gIncS.Benor}, {K: "Cartouche", A: gIncS0.Cartouche, B: gIncS.Cartouche}, {K: "Dernier contrôle", A: gIncS0.Controle, B: gIncS.Controle}, {K: "Installation", A: gIncS0.Installation, B: gIncS.Installation}, {K: "Péremption", A: gIncS0.Peremption, B: gIncS.Peremption}, {K: "Commentaire", A: gIncS0.Commentaire, B: gIncS.Commentaire}), A <> B))), 240)
+            TemplateSize: =30
+            TemplatePadding: =0
+            ShowScrollbar: =true
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            AccessibleLabel: |-
+              =If(gIncF.Mode = "ajout", "Ce qui sera écrit", "Ce qui changera")
+            Visible: =gIncEcrit
+          Children:
+            - inf_rectL:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =414
+                  Height: =1
+                  Fill: =gPal.Trait
+            - inf_lblLK:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.K
+                  X: =0
+                  Y: =0
+                  Width: =120
+                  Height: =30
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre2
+                  PaddingLeft: =0
+                  Wrap: =false
+            - inf_lblLA:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =Coalesce(ThisItem.A, "non renseigné")
+                  X: =124
+                  Y: =0
+                  Width: =120
+                  Height: =30
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =If(IsBlank(ThisItem.A), gPal.Encre2, gPal.Encre)
+                  PaddingLeft: =0
+                  Wrap: =false
+                  Visible: |-
+                    =!gIncF.Mode = "ajout"
+            - inf_lblLB:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =If(gIncF.Mode = "ajout", "", "→  ") & Coalesce(ThisItem.B, "non renseigné")
+                  X: |-
+                    ==If(gIncF.Mode = "ajout", 124, 248)
+                  Y: =0
+                  Width: |-
+                    ==If(gIncF.Mode = "ajout", 290, 166)
+                  Height: =30
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre
+                  PaddingLeft: =0
+                  FontWeight: =FontWeight.Semibold
+                  Wrap: =false
+      - inf_lblVides:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(gIncF.Mode = "ajout" && !IsBlank(Concat(Filter(Table({K: "Code", B: gIncS.Code}, {K: "Local", B: If(Coalesce(gIncS.Local, 0) = 0, "", Text(gIncS.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom)))}, {K: "Type", B: gIncS.Type}, {K: "Sous-catégorie", B: gIncS.Souscat}, {K: "Statut encodé", B: gIncS.Statut}, {K: "Expiré", B: gIncS.Expire}, {K: "État physique", B: gIncS.Etat}, {K: "Benor", B: gIncS.Benor}, {K: "Cartouche", B: gIncS.Cartouche}, {K: "Dernier contrôle", B: gIncS.Controle}, {K: "Installation", B: gIncS.Installation}, {K: "Péremption", B: gIncS.Peremption}, {K: "Commentaire", B: gIncS.Commentaire}), IsBlank(B)), K, ", ")), "Écrits vides (non renseigné) : " & Lower(Concat(Filter(Table({K: "Code", B: gIncS.Code}, {K: "Local", B: If(Coalesce(gIncS.Local, 0) = 0, "", Text(gIncS.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom)))}, {K: "Type", B: gIncS.Type}, {K: "Sous-catégorie", B: gIncS.Souscat}, {K: "Statut encodé", B: gIncS.Statut}, {K: "Expiré", B: gIncS.Expire}, {K: "État physique", B: gIncS.Etat}, {K: "Benor", B: gIncS.Benor}, {K: "Cartouche", B: gIncS.Cartouche}, {K: "Dernier contrôle", B: gIncS.Controle}, {K: "Installation", B: gIncS.Installation}, {K: "Péremption", B: gIncS.Peremption}, {K: "Commentaire", B: gIncS.Commentaire}), IsBlank(B)), K, ", ")) & ".", CountRows(Filter(Table({K: "Code", A: gIncS0.Code, B: gIncS.Code}, {K: "Local", A: If(Coalesce(gIncS0.Local, 0) = 0, "", Text(gIncS0.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS0.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom))), B: If(Coalesce(gIncS.Local, 0) = 0, "", Text(gIncS.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom)))}, {K: "Type", A: gIncS0.Type, B: gIncS.Type}, {K: "Sous-catégorie", A: gIncS0.Souscat, B: gIncS.Souscat}, {K: "Statut encodé", A: gIncS0.Statut, B: gIncS.Statut}, {K: "Expiré", A: gIncS0.Expire, B: gIncS.Expire}, {K: "État physique", A: gIncS0.Etat, B: gIncS.Etat}, {K: "Benor", A: gIncS0.Benor, B: gIncS.Benor}, {K: "Cartouche", A: gIncS0.Cartouche, B: gIncS.Cartouche}, {K: "Dernier contrôle", A: gIncS0.Controle, B: gIncS.Controle}, {K: "Installation", A: gIncS0.Installation, B: gIncS.Installation}, {K: "Péremption", A: gIncS0.Peremption, B: gIncS.Peremption}, {K: "Commentaire", A: gIncS0.Commentaire, B: gIncS.Commentaire}), A <> B)) = 0 && !gIncF.Mode = "ajout", "Aucun changement : modifiez un champ à gauche.", "")
+            X: =920
+            Y: =inf_galL.Y + inf_galL.Height + 4
+            Width: =414
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            TabIndex: =-1
+            VerticalAlign: =VerticalAlign.Top
+            Visible: =gIncEcrit
+      - inf_galPt:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: |-
+              =Ungroup(Table({L: ForAll(Filter(Table({T: "Code : forme attendue SITE/BLOC/ÉTAGE/LOCAL/EXTINnn", C: !IncCodeOk(gIncS.Code)}, {T: "Code déjà pris par la fiche " & LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Code & " (" & LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Type & ", " & LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Motif & ")", C: !IsBlank(LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Id)}, {T: "Local à choisir", C: Coalesce(gIncS.Local, 0) = 0}, {T: "Type à choisir", C: IsBlank(gIncS.Type)}, {T: "Statut encodé à choisir", C: IsBlank(gIncS.Statut)}, {T: "Dernier contrôle : jj/mm/aaaa, date réelle", C: !IncDateOk(gIncS.Controle)}, {T: "Installation : jj/mm/aaaa, date réelle", C: !IncDateOk(gIncS.Installation)}, {T: "Péremption : jj/mm/aaaa, date réelle", C: !IncDateOk(gIncS.Peremption)}), C) As e, {T: e.T, G: true})}, {L: ForAll(Filter(Table({T: "Ok avec " & Concat(Filter(Table({t: "expiré", c: gIncS.Expire = "Oui"}, {t: "coup", c: gIncS.Etat = "Coup"}, {t: "percuté", c: gIncS.Etat = "Percuté"}, {t: "Benor illisible", c: gIncS.Benor = "Illisible"}, {t: "cartouche illisible", c: gIncS.Cartouche = "Illisible"}), c), t, ", ") & " : statut et défaut se contredisent ; MIHA ne corrige rien.", C: gIncS.Statut = "Ok" && (gIncS.Expire = "Oui" || gIncS.Etat in ["Coup", "Percuté"] || gIncS.Benor = "Illisible" || gIncS.Cartouche = "Illisible")}, {T: "Le code porte « " & IfError(Index(Split(gIncS.Code, "/"), 4).Value, "") & " », le local choisi est " & Text(Coalesce(gIncS.Local, 0), "000") & ". MIHA ne réécrit pas le code : gardez-le s'il est écrit sur l'appareil, ou reprenez le code proposé.", C: Coalesce(gIncS.Local, 0) > 0 && IncCodeOk(gIncS.Code) && IfError(Value(IfError(Index(Split(gIncS.Code, "/"), 4).Value, ""), "en-US"), -1) <> gIncS.Local}), C) As a, {T: a.T, G: false})}), L)
+            X: =920
+            Y: =inf_lblVides.Y + inf_lblVides.Height + 4
+            Width: =414
+            Height: |-
+              =Min(52 * CountRows(Ungroup(Table({L: ForAll(Filter(Table({T: "Code : forme attendue SITE/BLOC/ÉTAGE/LOCAL/EXTINnn", C: !IncCodeOk(gIncS.Code)}, {T: "Code déjà pris par la fiche " & LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Code & " (" & LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Type & ", " & LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Motif & ")", C: !IsBlank(LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Id)}, {T: "Local à choisir", C: Coalesce(gIncS.Local, 0) = 0}, {T: "Type à choisir", C: IsBlank(gIncS.Type)}, {T: "Statut encodé à choisir", C: IsBlank(gIncS.Statut)}, {T: "Dernier contrôle : jj/mm/aaaa, date réelle", C: !IncDateOk(gIncS.Controle)}, {T: "Installation : jj/mm/aaaa, date réelle", C: !IncDateOk(gIncS.Installation)}, {T: "Péremption : jj/mm/aaaa, date réelle", C: !IncDateOk(gIncS.Peremption)}), C) As e, {T: e.T, G: true})}, {L: ForAll(Filter(Table({T: "Ok avec " & Concat(Filter(Table({t: "expiré", c: gIncS.Expire = "Oui"}, {t: "coup", c: gIncS.Etat = "Coup"}, {t: "percuté", c: gIncS.Etat = "Percuté"}, {t: "Benor illisible", c: gIncS.Benor = "Illisible"}, {t: "cartouche illisible", c: gIncS.Cartouche = "Illisible"}), c), t, ", ") & " : statut et défaut se contredisent ; MIHA ne corrige rien.", C: gIncS.Statut = "Ok" && (gIncS.Expire = "Oui" || gIncS.Etat in ["Coup", "Percuté"] || gIncS.Benor = "Illisible" || gIncS.Cartouche = "Illisible")}, {T: "Le code porte « " & IfError(Index(Split(gIncS.Code, "/"), 4).Value, "") & " », le local choisi est " & Text(Coalesce(gIncS.Local, 0), "000") & ". MIHA ne réécrit pas le code : gardez-le s'il est écrit sur l'appareil, ou reprenez le code proposé.", C: Coalesce(gIncS.Local, 0) > 0 && IncCodeOk(gIncS.Code) && IfError(Value(IfError(Index(Split(gIncS.Code, "/"), 4).Value, ""), "en-US"), -1) <> gIncS.Local}), C) As a, {T: a.T, G: false})}), L)), 140 + 500 - inf_lblVides.Y - inf_lblVides.Height)
+            TemplateSize: =52
+            TemplatePadding: =0
+            ShowScrollbar: =true
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            AccessibleLabel: |-
+              ="À corriger et à relire"
+            Visible: =gIncEcrit
+          Children:
+            - inf_imgPt:
+                Control: Image@2.2.3
+                Properties:
+                  Image: |-
+                    =If(ThisItem.G, "data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M12 4 3 20h18zM12 10v4M12 17v.5' stroke='" & gPal.HxEncre & "'/></svg>"), "data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8v.5' stroke='" & gPal.HxEncre & "'/></svg>"))
+                  X: =0
+                  Y: =6
+                  Width: =16
+                  Height: =16
+                  ImagePosition: =ImagePosition.Fit
+            - inf_lblPt:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.T
+                  X: =24
+                  Y: =0
+                  Width: =390
+                  Height: =52
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre
+                  PaddingLeft: =0
+                  FontWeight: =If(ThisItem.G, FontWeight.Semibold, FontWeight.Normal)
+                  VerticalAlign: =VerticalAlign.Top
+                  PaddingTop: =4
+      - inf_lblPrim:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(gIncF.Etape = "ecriture", "Écriture…", gIncF.Etape = "relire", If(gIncF.Mode = "ajout", "Ajouter " & gIncS.Code, "Écrire " & CountRows(Filter(Table({K: "Code", A: gIncS0.Code, B: gIncS.Code}, {K: "Local", A: If(Coalesce(gIncS0.Local, 0) = 0, "", Text(gIncS0.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS0.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom))), B: If(Coalesce(gIncS.Local, 0) = 0, "", Text(gIncS.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom)))}, {K: "Type", A: gIncS0.Type, B: gIncS.Type}, {K: "Sous-catégorie", A: gIncS0.Souscat, B: gIncS.Souscat}, {K: "Statut encodé", A: gIncS0.Statut, B: gIncS.Statut}, {K: "Expiré", A: gIncS0.Expire, B: gIncS.Expire}, {K: "État physique", A: gIncS0.Etat, B: gIncS.Etat}, {K: "Benor", A: gIncS0.Benor, B: gIncS.Benor}, {K: "Cartouche", A: gIncS0.Cartouche, B: gIncS.Cartouche}, {K: "Dernier contrôle", A: gIncS0.Controle, B: gIncS.Controle}, {K: "Installation", A: gIncS0.Installation, B: gIncS.Installation}, {K: "Péremption", A: gIncS0.Peremption, B: gIncS.Peremption}, {K: "Commentaire", A: gIncS0.Commentaire, B: gIncS.Commentaire}), A <> B)) & If(CountRows(Filter(Table({K: "Code", A: gIncS0.Code, B: gIncS.Code}, {K: "Local", A: If(Coalesce(gIncS0.Local, 0) = 0, "", Text(gIncS0.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS0.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom))), B: If(Coalesce(gIncS.Local, 0) = 0, "", Text(gIncS.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom)))}, {K: "Type", A: gIncS0.Type, B: gIncS.Type}, {K: "Sous-catégorie", A: gIncS0.Souscat, B: gIncS.Souscat}, {K: "Statut encodé", A: gIncS0.Statut, B: gIncS.Statut}, {K: "Expiré", A: gIncS0.Expire, B: gIncS.Expire}, {K: "État physique", A: gIncS0.Etat, B: gIncS.Etat}, {K: "Benor", A: gIncS0.Benor, B: gIncS.Benor}, {K: "Cartouche", A: gIncS0.Cartouche, B: gIncS.Cartouche}, {K: "Dernier contrôle", A: gIncS0.Controle, B: gIncS.Controle}, {K: "Installation", A: gIncS0.Installation, B: gIncS.Installation}, {K: "Péremption", A: gIncS0.Peremption, B: gIncS.Peremption}, {K: "Commentaire", A: gIncS0.Commentaire, B: gIncS.Commentaire}), A <> B)) > 1, " changements", " changement")), CountRows(Filter(Table({T: "Code : forme attendue SITE/BLOC/ÉTAGE/LOCAL/EXTINnn", C: !IncCodeOk(gIncS.Code)}, {T: "Code déjà pris par la fiche " & LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Code & " (" & LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Type & ", " & LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Motif & ")", C: !IsBlank(LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Id)}, {T: "Local à choisir", C: Coalesce(gIncS.Local, 0) = 0}, {T: "Type à choisir", C: IsBlank(gIncS.Type)}, {T: "Statut encodé à choisir", C: IsBlank(gIncS.Statut)}, {T: "Dernier contrôle : jj/mm/aaaa, date réelle", C: !IncDateOk(gIncS.Controle)}, {T: "Installation : jj/mm/aaaa, date réelle", C: !IncDateOk(gIncS.Installation)}, {T: "Péremption : jj/mm/aaaa, date réelle", C: !IncDateOk(gIncS.Peremption)}), C)) > 0, CountRows(Filter(Table({T: "Code : forme attendue SITE/BLOC/ÉTAGE/LOCAL/EXTINnn", C: !IncCodeOk(gIncS.Code)}, {T: "Code déjà pris par la fiche " & LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Code & " (" & LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Type & ", " & LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Motif & ")", C: !IsBlank(LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Id)}, {T: "Local à choisir", C: Coalesce(gIncS.Local, 0) = 0}, {T: "Type à choisir", C: IsBlank(gIncS.Type)}, {T: "Statut encodé à choisir", C: IsBlank(gIncS.Statut)}, {T: "Dernier contrôle : jj/mm/aaaa, date réelle", C: !IncDateOk(gIncS.Controle)}, {T: "Installation : jj/mm/aaaa, date réelle", C: !IncDateOk(gIncS.Installation)}, {T: "Péremption : jj/mm/aaaa, date réelle", C: !IncDateOk(gIncS.Peremption)}), C)) & If(CountRows(Filter(Table({T: "Code : forme attendue SITE/BLOC/ÉTAGE/LOCAL/EXTINnn", C: !IncCodeOk(gIncS.Code)}, {T: "Code déjà pris par la fiche " & LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Code & " (" & LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Type & ", " & LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Motif & ")", C: !IsBlank(LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Id)}, {T: "Local à choisir", C: Coalesce(gIncS.Local, 0) = 0}, {T: "Type à choisir", C: IsBlank(gIncS.Type)}, {T: "Statut encodé à choisir", C: IsBlank(gIncS.Statut)}, {T: "Dernier contrôle : jj/mm/aaaa, date réelle", C: !IncDateOk(gIncS.Controle)}, {T: "Installation : jj/mm/aaaa, date réelle", C: !IncDateOk(gIncS.Installation)}, {T: "Péremption : jj/mm/aaaa, date réelle", C: !IncDateOk(gIncS.Peremption)}), C)) > 1, " points à corriger", " point à corriger"), gIncF.Mode = "ajout", "Relire l'ajout", CountRows(Filter(Table({K: "Code", A: gIncS0.Code, B: gIncS.Code}, {K: "Local", A: If(Coalesce(gIncS0.Local, 0) = 0, "", Text(gIncS0.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS0.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom))), B: If(Coalesce(gIncS.Local, 0) = 0, "", Text(gIncS.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom)))}, {K: "Type", A: gIncS0.Type, B: gIncS.Type}, {K: "Sous-catégorie", A: gIncS0.Souscat, B: gIncS.Souscat}, {K: "Statut encodé", A: gIncS0.Statut, B: gIncS.Statut}, {K: "Expiré", A: gIncS0.Expire, B: gIncS.Expire}, {K: "État physique", A: gIncS0.Etat, B: gIncS.Etat}, {K: "Benor", A: gIncS0.Benor, B: gIncS.Benor}, {K: "Cartouche", A: gIncS0.Cartouche, B: gIncS.Cartouche}, {K: "Dernier contrôle", A: gIncS0.Controle, B: gIncS.Controle}, {K: "Installation", A: gIncS0.Installation, B: gIncS.Installation}, {K: "Péremption", A: gIncS0.Peremption, B: gIncS.Peremption}, {K: "Commentaire", A: gIncS0.Commentaire, B: gIncS.Commentaire}), A <> B)) = 0, "Aucun changement", "Relire · " & CountRows(Filter(Table({K: "Code", A: gIncS0.Code, B: gIncS.Code}, {K: "Local", A: If(Coalesce(gIncS0.Local, 0) = 0, "", Text(gIncS0.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS0.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom))), B: If(Coalesce(gIncS.Local, 0) = 0, "", Text(gIncS.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom)))}, {K: "Type", A: gIncS0.Type, B: gIncS.Type}, {K: "Sous-catégorie", A: gIncS0.Souscat, B: gIncS.Souscat}, {K: "Statut encodé", A: gIncS0.Statut, B: gIncS.Statut}, {K: "Expiré", A: gIncS0.Expire, B: gIncS.Expire}, {K: "État physique", A: gIncS0.Etat, B: gIncS.Etat}, {K: "Benor", A: gIncS0.Benor, B: gIncS.Benor}, {K: "Cartouche", A: gIncS0.Cartouche, B: gIncS.Cartouche}, {K: "Dernier contrôle", A: gIncS0.Controle, B: gIncS.Controle}, {K: "Installation", A: gIncS0.Installation, B: gIncS.Installation}, {K: "Péremption", A: gIncS0.Peremption, B: gIncS.Peremption}, {K: "Commentaire", A: gIncS0.Commentaire, B: gIncS.Commentaire}), A <> B)) & If(CountRows(Filter(Table({K: "Code", A: gIncS0.Code, B: gIncS.Code}, {K: "Local", A: If(Coalesce(gIncS0.Local, 0) = 0, "", Text(gIncS0.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS0.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom))), B: If(Coalesce(gIncS.Local, 0) = 0, "", Text(gIncS.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom)))}, {K: "Type", A: gIncS0.Type, B: gIncS.Type}, {K: "Sous-catégorie", A: gIncS0.Souscat, B: gIncS.Souscat}, {K: "Statut encodé", A: gIncS0.Statut, B: gIncS.Statut}, {K: "Expiré", A: gIncS0.Expire, B: gIncS.Expire}, {K: "État physique", A: gIncS0.Etat, B: gIncS.Etat}, {K: "Benor", A: gIncS0.Benor, B: gIncS.Benor}, {K: "Cartouche", A: gIncS0.Cartouche, B: gIncS.Cartouche}, {K: "Dernier contrôle", A: gIncS0.Controle, B: gIncS.Controle}, {K: "Installation", A: gIncS0.Installation, B: gIncS.Installation}, {K: "Péremption", A: gIncS0.Peremption, B: gIncS.Peremption}, {K: "Commentaire", A: gIncS0.Commentaire, B: gIncS.Commentaire}), A <> B)) > 1, " changements", " changement"))
+            X: =920
+            Y: =666
+            Width: =250
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =If((gIncF.Etape = "relire" || (gIncF.Etape = "saisie" && CountRows(Filter(Table({T: "Code : forme attendue SITE/BLOC/ÉTAGE/LOCAL/EXTINnn", C: !IncCodeOk(gIncS.Code)}, {T: "Code déjà pris par la fiche " & LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Code & " (" & LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Type & ", " & LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Motif & ")", C: !IsBlank(LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Id)}, {T: "Local à choisir", C: Coalesce(gIncS.Local, 0) = 0}, {T: "Type à choisir", C: IsBlank(gIncS.Type)}, {T: "Statut encodé à choisir", C: IsBlank(gIncS.Statut)}, {T: "Dernier contrôle : jj/mm/aaaa, date réelle", C: !IncDateOk(gIncS.Controle)}, {T: "Installation : jj/mm/aaaa, date réelle", C: !IncDateOk(gIncS.Installation)}, {T: "Péremption : jj/mm/aaaa, date réelle", C: !IncDateOk(gIncS.Peremption)}), C)) = 0 && (gIncF.Mode = "ajout" || CountRows(Filter(Table({K: "Code", A: gIncS0.Code, B: gIncS.Code}, {K: "Local", A: If(Coalesce(gIncS0.Local, 0) = 0, "", Text(gIncS0.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS0.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom))), B: If(Coalesce(gIncS.Local, 0) = 0, "", Text(gIncS.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom)))}, {K: "Type", A: gIncS0.Type, B: gIncS.Type}, {K: "Sous-catégorie", A: gIncS0.Souscat, B: gIncS.Souscat}, {K: "Statut encodé", A: gIncS0.Statut, B: gIncS.Statut}, {K: "Expiré", A: gIncS0.Expire, B: gIncS.Expire}, {K: "État physique", A: gIncS0.Etat, B: gIncS.Etat}, {K: "Benor", A: gIncS0.Benor, B: gIncS.Benor}, {K: "Cartouche", A: gIncS0.Cartouche, B: gIncS.Cartouche}, {K: "Dernier contrôle", A: gIncS0.Controle, B: gIncS.Controle}, {K: "Installation", A: gIncS0.Installation, B: gIncS.Installation}, {K: "Péremption", A: gIncS0.Peremption, B: gIncS.Peremption}, {K: "Commentaire", A: gIncS0.Commentaire, B: gIncS.Commentaire}), A <> B)) > 0))), gPal.SurAccent, gPal.Encre2)
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Align: =Align.Center
+            PaddingRight: =0
+            Fill: |-
+              =If((gIncF.Etape = "relire" || (gIncF.Etape = "saisie" && CountRows(Filter(Table({T: "Code : forme attendue SITE/BLOC/ÉTAGE/LOCAL/EXTINnn", C: !IncCodeOk(gIncS.Code)}, {T: "Code déjà pris par la fiche " & LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Code & " (" & LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Type & ", " & LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Motif & ")", C: !IsBlank(LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Id)}, {T: "Local à choisir", C: Coalesce(gIncS.Local, 0) = 0}, {T: "Type à choisir", C: IsBlank(gIncS.Type)}, {T: "Statut encodé à choisir", C: IsBlank(gIncS.Statut)}, {T: "Dernier contrôle : jj/mm/aaaa, date réelle", C: !IncDateOk(gIncS.Controle)}, {T: "Installation : jj/mm/aaaa, date réelle", C: !IncDateOk(gIncS.Installation)}, {T: "Péremption : jj/mm/aaaa, date réelle", C: !IncDateOk(gIncS.Peremption)}), C)) = 0 && (gIncF.Mode = "ajout" || CountRows(Filter(Table({K: "Code", A: gIncS0.Code, B: gIncS.Code}, {K: "Local", A: If(Coalesce(gIncS0.Local, 0) = 0, "", Text(gIncS0.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS0.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom))), B: If(Coalesce(gIncS.Local, 0) = 0, "", Text(gIncS.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom)))}, {K: "Type", A: gIncS0.Type, B: gIncS.Type}, {K: "Sous-catégorie", A: gIncS0.Souscat, B: gIncS.Souscat}, {K: "Statut encodé", A: gIncS0.Statut, B: gIncS.Statut}, {K: "Expiré", A: gIncS0.Expire, B: gIncS.Expire}, {K: "État physique", A: gIncS0.Etat, B: gIncS.Etat}, {K: "Benor", A: gIncS0.Benor, B: gIncS.Benor}, {K: "Cartouche", A: gIncS0.Cartouche, B: gIncS.Cartouche}, {K: "Dernier contrôle", A: gIncS0.Controle, B: gIncS.Controle}, {K: "Installation", A: gIncS0.Installation, B: gIncS.Installation}, {K: "Péremption", A: gIncS0.Peremption, B: gIncS.Peremption}, {K: "Commentaire", A: gIncS0.Commentaire, B: gIncS.Commentaire}), A <> B)) > 0))), gPal.AccentTexte, gPal.Inactif)
+            BorderColor: |-
+              =If((gIncF.Etape = "relire" || (gIncF.Etape = "saisie" && CountRows(Filter(Table({T: "Code : forme attendue SITE/BLOC/ÉTAGE/LOCAL/EXTINnn", C: !IncCodeOk(gIncS.Code)}, {T: "Code déjà pris par la fiche " & LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Code & " (" & LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Type & ", " & LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Motif & ")", C: !IsBlank(LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Id)}, {T: "Local à choisir", C: Coalesce(gIncS.Local, 0) = 0}, {T: "Type à choisir", C: IsBlank(gIncS.Type)}, {T: "Statut encodé à choisir", C: IsBlank(gIncS.Statut)}, {T: "Dernier contrôle : jj/mm/aaaa, date réelle", C: !IncDateOk(gIncS.Controle)}, {T: "Installation : jj/mm/aaaa, date réelle", C: !IncDateOk(gIncS.Installation)}, {T: "Péremption : jj/mm/aaaa, date réelle", C: !IncDateOk(gIncS.Peremption)}), C)) = 0 && (gIncF.Mode = "ajout" || CountRows(Filter(Table({K: "Code", A: gIncS0.Code, B: gIncS.Code}, {K: "Local", A: If(Coalesce(gIncS0.Local, 0) = 0, "", Text(gIncS0.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS0.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom))), B: If(Coalesce(gIncS.Local, 0) = 0, "", Text(gIncS.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom)))}, {K: "Type", A: gIncS0.Type, B: gIncS.Type}, {K: "Sous-catégorie", A: gIncS0.Souscat, B: gIncS.Souscat}, {K: "Statut encodé", A: gIncS0.Statut, B: gIncS.Statut}, {K: "Expiré", A: gIncS0.Expire, B: gIncS.Expire}, {K: "État physique", A: gIncS0.Etat, B: gIncS.Etat}, {K: "Benor", A: gIncS0.Benor, B: gIncS.Benor}, {K: "Cartouche", A: gIncS0.Cartouche, B: gIncS.Cartouche}, {K: "Dernier contrôle", A: gIncS0.Controle, B: gIncS.Controle}, {K: "Installation", A: gIncS0.Installation, B: gIncS.Installation}, {K: "Péremption", A: gIncS0.Peremption, B: gIncS.Peremption}, {K: "Commentaire", A: gIncS0.Commentaire, B: gIncS.Commentaire}), A <> B)) > 0))), gPal.AccentTexte, gPal.Inactif)
+            BorderThickness: =1
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            TabIndex: =0
+            OnSelect: |-
+              =If(gIncF.Etape = "relire", If(gIncF.Mode = "ajout", Select(inf_btnAjouter), Select(inf_btnEcrire)), Set(gIncS, Patch(gIncS, {Code: Trim(inf_txtCode.Text), Controle: Trim(inf_txtControle.Text), Installation: Trim(inf_txtInstallation.Text), Peremption: Trim(inf_txtPeremption.Text), Commentaire: Trim(inf_txtCommentaire.Text)})); Set(gIncF, Patch(gIncF, {Etape: "relire", Err: ""})))
+            Tooltip: =Self.Text
+            Visible: |-
+              =gIncEcrit && (true)
+            DisplayMode: |-
+              =If((gIncF.Etape = "relire" || (gIncF.Etape = "saisie" && CountRows(Filter(Table({T: "Code : forme attendue SITE/BLOC/ÉTAGE/LOCAL/EXTINnn", C: !IncCodeOk(gIncS.Code)}, {T: "Code déjà pris par la fiche " & LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Code & " (" & LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Type & ", " & LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Motif & ")", C: !IsBlank(LookUp(colIncExt, Code = gIncS.Code && Id <> gIncF.Id).Id)}, {T: "Local à choisir", C: Coalesce(gIncS.Local, 0) = 0}, {T: "Type à choisir", C: IsBlank(gIncS.Type)}, {T: "Statut encodé à choisir", C: IsBlank(gIncS.Statut)}, {T: "Dernier contrôle : jj/mm/aaaa, date réelle", C: !IncDateOk(gIncS.Controle)}, {T: "Installation : jj/mm/aaaa, date réelle", C: !IncDateOk(gIncS.Installation)}, {T: "Péremption : jj/mm/aaaa, date réelle", C: !IncDateOk(gIncS.Peremption)}), C)) = 0 && (gIncF.Mode = "ajout" || CountRows(Filter(Table({K: "Code", A: gIncS0.Code, B: gIncS.Code}, {K: "Local", A: If(Coalesce(gIncS0.Local, 0) = 0, "", Text(gIncS0.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS0.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom))), B: If(Coalesce(gIncS.Local, 0) = 0, "", Text(gIncS.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom)))}, {K: "Type", A: gIncS0.Type, B: gIncS.Type}, {K: "Sous-catégorie", A: gIncS0.Souscat, B: gIncS.Souscat}, {K: "Statut encodé", A: gIncS0.Statut, B: gIncS.Statut}, {K: "Expiré", A: gIncS0.Expire, B: gIncS.Expire}, {K: "État physique", A: gIncS0.Etat, B: gIncS.Etat}, {K: "Benor", A: gIncS0.Benor, B: gIncS.Benor}, {K: "Cartouche", A: gIncS0.Cartouche, B: gIncS.Cartouche}, {K: "Dernier contrôle", A: gIncS0.Controle, B: gIncS.Controle}, {K: "Installation", A: gIncS0.Installation, B: gIncS.Installation}, {K: "Péremption", A: gIncS0.Peremption, B: gIncS.Peremption}, {K: "Commentaire", A: gIncS0.Commentaire, B: gIncS.Commentaire}), A <> B)) > 0))), DisplayMode.Edit, DisplayMode.Disabled)
+            DisabledColor: =gPal.Encre2
+            DisabledFill: =gPal.Inactif
+            Wrap: =false
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
+      - inf_lblSec:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(gIncF.Etape = "relire", "Revenir à la saisie", "Annuler")
+            X: =1178
+            Y: =666
+            Width: =156
+            Height: =36
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =If(true, gPal.Encre, gPal.Encre2)
+            PaddingLeft: =0
+            Align: =Align.Center
+            PaddingRight: =0
+            Fill: =If(true, gPal.Transparent, gPal.Inactif)
+            BorderColor: =If(true, gPal.Bouton, gPal.Inactif)
+            BorderThickness: =1
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            TabIndex: =0
+            OnSelect: |-
+              =If(gIncF.Etape = "relire", Set(gIncF, Patch(gIncF, {Etape: "saisie"})), Set(gIncF, Patch(gIncF, {Etape: "saisie", Err: ""})); Navigate(Scr_IncEtage, ScreenTransition.None))
+            Tooltip: =Self.Text
+            Visible: |-
+              =gIncEcrit && (gIncF.Etape <> "ecriture")
+            DisplayMode: =If(true, DisplayMode.Edit, DisplayMode.Disabled)
+            DisabledColor: =gPal.Encre2
+            DisabledFill: =gPal.Inactif
+            Wrap: =false
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
+      - inf_btnEcrire:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =904
+            Y: =140
+            Width: =1
+            Height: =1
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gCharge, "Écriture dans SharePoint…"); Set(gIncF, Patch(gIncF, {Etape: "ecriture", Err: ""})); IfError(With({src: LookUp('Helora - Extincteurs', ID = gIncF.Id)}, If(IsBlank(src.ID), Set(gIncF, Patch(gIncF, {Etape: "saisie", Err: "Rien n'a été écrit : la fiche n'existe plus dans la liste."})), src.'Modifié' <> gIncF.Lu, Set(gIncF, Patch(gIncF, {Etape: "saisie", Lu: src.'Modifié', Err: "Rien n'a été écrit : la fiche a été modifiée dans la liste pendant votre saisie, le " & IncHeure(src.'Modifié') & " par " & src.'Modifié par'.DisplayName & ". La colonne Avant montre la fiche relue ; vos saisies sont gardées."})); Set(gIncS0, {Code: Trim(src.Title), Local: src.Local, Type: Coalesce(src.'Type d''extincteur'.Value, ""), Souscat: Coalesce(src.'Sous catégorie'.Value, ""), Statut: Coalesce(src.Statut.Value, ""), Expire: Coalesce(src.'Expiré?'.Value, ""), Etat: Coalesce(src.'Etat Physique'.Value, ""), Benor: Coalesce(src.Benor.Value, ""), Cartouche: Coalesce(src.Cartouche.Value, ""), Installation: Coalesce(src.'Date installation', ""), Peremption: Coalesce(src.'Date de péremption', ""), Controle: Coalesce(src.'Date dernier contrôle', ""), Commentaire: Coalesce(src.Commentaire, "")}), With({n: CountRows(Filter(Table({K: "Code", A: gIncS0.Code, B: gIncS.Code}, {K: "Local", A: If(Coalesce(gIncS0.Local, 0) = 0, "", Text(gIncS0.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS0.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom))), B: If(Coalesce(gIncS.Local, 0) = 0, "", Text(gIncS.Local, "000") & With({l: LookUp(colIncLoc, N = gIncS.Local)}, If(IsBlank(l.Nom), "", " · " & l.Nom)))}, {K: "Type", A: gIncS0.Type, B: gIncS.Type}, {K: "Sous-catégorie", A: gIncS0.Souscat, B: gIncS.Souscat}, {K: "Statut encodé", A: gIncS0.Statut, B: gIncS.Statut}, {K: "Expiré", A: gIncS0.Expire, B: gIncS.Expire}, {K: "État physique", A: gIncS0.Etat, B: gIncS.Etat}, {K: "Benor", A: gIncS0.Benor, B: gIncS.Benor}, {K: "Cartouche", A: gIncS0.Cartouche, B: gIncS.Cartouche}, {K: "Dernier contrôle", A: gIncS0.Controle, B: gIncS.Controle}, {K: "Installation", A: gIncS0.Installation, B: gIncS.Installation}, {K: "Péremption", A: gIncS0.Peremption, B: gIncS.Peremption}, {K: "Commentaire", A: gIncS0.Commentaire, B: gIncS.Commentaire}), A <> B))}, Patch('Helora - Extincteurs', src, {Title: gIncS.Code, Local: gIncS.Local, 'Type d''extincteur': If(IsBlank(gIncS.Type), Blank(), {Value: gIncS.Type}), 'Sous catégorie': If(IsBlank(gIncS.Souscat), Blank(), {Value: gIncS.Souscat}), Statut: If(IsBlank(gIncS.Statut), Blank(), {Value: gIncS.Statut}), 'Expiré?': If(IsBlank(gIncS.Expire), Blank(), {Value: gIncS.Expire}), 'Etat Physique': If(IsBlank(gIncS.Etat), Blank(), {Value: gIncS.Etat}), Benor: If(IsBlank(gIncS.Benor), Blank(), {Value: gIncS.Benor}), Cartouche: If(IsBlank(gIncS.Cartouche), Blank(), {Value: gIncS.Cartouche}), 'Date installation': gIncS.Installation, 'Date de péremption': gIncS.Peremption, 'Date dernier contrôle': gIncS.Controle, Commentaire: gIncS.Commentaire}); Set(gMsg, gIncS.Code & " modifiée dans MIHA : " & n & If(n > 1, " changements", " changement") & ", le " & IncHeure(Now()) & ". Chiffres de l'étage, de la coupe, du pôle et de l'accueil recalculés."); IncCharger(); Set(gInc, Patch(gInc, {Fiche: gIncF.Id, Local: gIncS.Local})); Set(gIncRetour, true); Navigate(Scr_IncEtage, ScreenTransition.None)))), Set(gIncF, Patch(gIncF, {Etape: "saisie", Err: "Rien n'a été écrit : SharePoint a refusé l'écriture (" & FirstError.Message & "). Vos saisies sont gardées. Un compte désigné dans MIHA doit aussi avoir le droit de modifier la liste Helora - Extincteurs."}))); Set(gCharge, "")
+            AccessibleLabel: |-
+              ="Écrire"
+            TabIndex: =0
+            Visible: =false
+      - inf_btnAjouter:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =904
+            Y: =140
+            Width: =1
+            Height: =1
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gIncF, Patch(gIncF, {Etape: "ecriture", Err: ""})); IfError(If(!IsBlank(LookUp('Helora - Extincteurs', Title = gIncS.Code).ID), Set(gIncF, Patch(gIncF, {Etape: "saisie", Err: "Rien n'a été écrit : le code " & gIncS.Code & " vient d'être pris dans la liste. Vos saisies sont gardées."})), With({r: Patch('Helora - Extincteurs', Defaults('Helora - Extincteurs'), {Title: gIncS.Code, Local: gIncS.Local, 'Type d''extincteur': If(IsBlank(gIncS.Type), Blank(), {Value: gIncS.Type}), 'Sous catégorie': If(IsBlank(gIncS.Souscat), Blank(), {Value: gIncS.Souscat}), Statut: If(IsBlank(gIncS.Statut), Blank(), {Value: gIncS.Statut}), 'Expiré?': If(IsBlank(gIncS.Expire), Blank(), {Value: gIncS.Expire}), 'Etat Physique': If(IsBlank(gIncS.Etat), Blank(), {Value: gIncS.Etat}), Benor: If(IsBlank(gIncS.Benor), Blank(), {Value: gIncS.Benor}), Cartouche: If(IsBlank(gIncS.Cartouche), Blank(), {Value: gIncS.Cartouche}), 'Date installation': gIncS.Installation, 'Date de péremption': gIncS.Peremption, 'Date dernier contrôle': gIncS.Controle, Commentaire: gIncS.Commentaire}, {BU: {Id: gIncF.Bu, Value: gIncF.BuT}})}, Set(gIncF, Patch(gIncF, {Id: r.ID})); Set(gMsg, gIncS.Code & " ajoutée dans MIHA le " & IncHeure(Now()) & ". Chiffres de l'étage, de la coupe, du pôle et de l'accueil recalculés."); IncCharger(); Set(gInc, Patch(gInc, {Fiche: gIncF.Id, Local: gIncS.Local})); Set(gIncRetour, true); Navigate(Scr_IncEtage, ScreenTransition.None))), Set(gIncF, Patch(gIncF, {Etape: "saisie", Err: "Rien n'a été écrit : SharePoint a refusé l'écriture (" & FirstError.Message & "). Vos saisies sont gardées. Un compte désigné dans MIHA doit aussi avoir le droit de modifier la liste Helora - Extincteurs."})))
+            AccessibleLabel: |-
+              ="Ajouter"
+            TabIndex: =0
+            Visible: =false
+      - inf_rectMsg:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1366 - 32 - 520
+            Y: =92
+            Width: =520
+            Height: =56
+            Fill: =gPal.Surface
+            BorderColor: =gPal.TraitFort
+            BorderThickness: =1
+            Visible: =!IsBlank(gMsg)
+      - inf_lblMsg:
+          Control: Label@2.5.1
+          Properties:
+            Text: =gMsg
+            X: =1366 - 32 - 506
+            Y: =98
+            Width: =420
+            Height: =44
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            Visible: =!IsBlank(gMsg)
+            Live: =Live.Polite
+            VerticalAlign: =VerticalAlign.Middle
+      - inf_lblMsgFermer:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Fermer"
+            X: =1366 - 32 - 74
+            Y: =98
+            Width: =60
+            Height: =44
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            Visible: =!IsBlank(gMsg)
+            Underline: =true
+            OnSelect: |-
+              =Set(gMsg, "")
+            TabIndex: =0
+            Align: =Align.Right
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
+      - inf_rectEntete:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =0
+            Width: =1366
+            Height: =56
+            Fill: =gPal.Marque
+      - inf_imgSigle:
+          Control: Image@2.2.3
+          Properties:
+            Image: =SigleImg
+            X: =20
+            Y: =16
+            Width: =30
+            Height: =24
+            ImagePosition: =ImagePosition.Fit
+            DisplayMode: =DisplayMode.View
+      - inf_lblApp:
+          Control: Label@2.5.1
+          Properties:
+            Text: =Appli.Nom
+            X: =58
+            Y: =0
+            Width: =66
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =15
+            Color: =gPal.Blanc
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+      - inf_rectMarqueSep:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =132
+            Y: =16
+            Width: =1
+            Height: =24
+            Fill: =RGBA(255, 255, 255, 0.25)
+      - inf_imgMetier:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoMetier("incendie", "extincteur", "#FFFFFF", gPal.HxChaudSurMarque)
+            X: =146
+            Y: =14
+            Width: =28
+            Height: =28
+            ImagePosition: =ImagePosition.Fit
+            AccessibleLabel: |-
+              =""
+            DisplayMode: =DisplayMode.View
+      - inf_lblFil0:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Sécurité incendie"
+            X: =184
+            Y: =0
+            Width: |-
+              =Min(280, LargeurTexte("Sécurité incendie", 11, false) + 8)
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.SurMarque
+            PaddingLeft: =0
+            Wrap: =false
+            PaddingRight: =0
+      - inf_btnMarque:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =8
+            Y: =8
+            Width: =118
+            Height: =40
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            OnSelect: =Navigate(Scr_Garde, ScreenTransition.Fade)
+            AccessibleLabel: |-
+              =Appli.Nom & ", page de garde"
+            TabIndex: =0
+            BorderThickness: =0
+      - inf_imgCote1:
+          Control: Image@2.2.3
+          Properties:
+            Image: =CoteImg
+            X: =inf_lblFil0.X + inf_lblFil0.Width + 2
+            Y: =23
+            Width: =22
+            Height: =10
+            ImagePosition: =ImagePosition.Fit
+            DisplayMode: =DisplayMode.View
+      - inf_btnFil0:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =inf_lblFil0.X - 4
+            Y: =10
+            Width: =inf_lblFil0.Width + 8
+            Height: =36
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gMsg, ""); Navigate(Scr_IncAccueil, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="Revenir à : " & "Sécurité incendie"
+            TabIndex: =0
+            BorderThickness: =0
+      - inf_lblFil1:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Extincteurs"
+            X: =inf_imgCote1.X + 30
+            Y: =0
+            Width: |-
+              =Min(280, LargeurTexte("Extincteurs", 11, false) + 8)
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.SurMarque
+            PaddingLeft: =0
+            Wrap: =false
+            PaddingRight: =0
+      - inf_imgCote2:
+          Control: Image@2.2.3
+          Properties:
+            Image: =CoteImg
+            X: =inf_lblFil1.X + inf_lblFil1.Width + 2
+            Y: =23
+            Width: =22
+            Height: =10
+            ImagePosition: =ImagePosition.Fit
+            DisplayMode: =DisplayMode.View
+      - inf_btnFil1:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =inf_lblFil1.X - 4
+            Y: =10
+            Width: =inf_lblFil1.Width + 8
+            Height: =36
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="Revenir à : " & "Extincteurs"
+            TabIndex: =0
+            BorderThickness: =0
+      - inf_lblFil2:
+          Control: Label@2.5.1
+          Properties:
+            Text: =LookUp(colPoles, Title = gNav.Pole, Description)
+            X: =inf_imgCote2.X + 30
+            Y: =0
+            Width: =Min(280, LargeurTexte(LookUp(colPoles, Title = gNav.Pole, Description), 11, false) + 8)
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.SurMarque
+            PaddingLeft: =0
+            Wrap: =false
+            PaddingRight: =0
+      - inf_imgCote3:
+          Control: Image@2.2.3
+          Properties:
+            Image: =CoteImg
+            X: =inf_lblFil2.X + inf_lblFil2.Width + 2
+            Y: =23
+            Width: =22
+            Height: =10
+            ImagePosition: =ImagePosition.Fit
+            DisplayMode: =DisplayMode.View
+      - inf_btnFil2:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =inf_lblFil2.X - 4
+            Y: =10
+            Width: =inf_lblFil2.Width + 8
+            Height: =36
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gMsg, ""); Navigate(Scr_Site, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="Revenir à : " & LookUp(colPoles, Title = gNav.Pole, Description)
+            TabIndex: =0
+            BorderThickness: =0
+      - inf_lblFil3:
+          Control: Label@2.5.1
+          Properties:
+            Text: =gNav.Site
+            X: =inf_imgCote3.X + 30
+            Y: =0
+            Width: =Min(280, LargeurTexte(gNav.Site, 11, false) + 8)
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.SurMarque
+            PaddingLeft: =0
+            Wrap: =false
+            PaddingRight: =0
+      - inf_imgCote4:
+          Control: Image@2.2.3
+          Properties:
+            Image: =CoteImg
+            X: =inf_lblFil3.X + inf_lblFil3.Width + 2
+            Y: =23
+            Width: =22
+            Height: =10
+            ImagePosition: =ImagePosition.Fit
+            DisplayMode: =DisplayMode.View
+      - inf_btnFil3:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =inf_lblFil3.X - 4
+            Y: =10
+            Width: =inf_lblFil3.Width + 8
+            Height: =36
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gMsg, ""); Navigate(Scr_IncCoupe, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="Revenir à : " & gNav.Site
+            TabIndex: =0
+            BorderThickness: =0
+      - inf_lblFil4:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =gInc.Bloc & "/" & gInc.Etage
+            X: =inf_imgCote4.X + 30
+            Y: =0
+            Width: |-
+              =Min(280, LargeurTexte(gInc.Bloc & "/" & gInc.Etage, 11, false) + 8)
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.SurMarque
+            PaddingLeft: =0
+            Wrap: =false
+            PaddingRight: =0
+      - inf_imgCote5:
+          Control: Image@2.2.3
+          Properties:
+            Image: =CoteImg
+            X: =inf_lblFil4.X + inf_lblFil4.Width + 2
+            Y: =23
+            Width: =22
+            Height: =10
+            ImagePosition: =ImagePosition.Fit
+            DisplayMode: =DisplayMode.View
+      - inf_btnFil4:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =inf_lblFil4.X - 4
+            Y: =10
+            Width: =inf_lblFil4.Width + 8
+            Height: =36
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gIncF, Patch(gIncF, {Etape: "saisie", Err: ""})); Navigate(Scr_IncEtage, ScreenTransition.None)
+            AccessibleLabel: |-
+              ="Revenir à : " & gInc.Bloc & "/" & gInc.Etage
+            TabIndex: =0
+            BorderThickness: =0
+      - inf_lblFil5:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(gIncF.Mode = "ajout", "Ajout", Last(Split(gIncS0.Code, "/")).Value)
+            X: =inf_imgCote5.X + 30
+            Y: =0
+            Width: |-
+              =Min(280, LargeurTexte(If(gIncF.Mode = "ajout", "Ajout", Last(Split(gIncS0.Code, "/")).Value), 11, true) + 8)
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Blanc
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Wrap: =false
+            PaddingRight: =0
+      - inf_txtAller:
+          Control: Classic/TextInput@2.3.2
+          Properties:
+            X: =918
+            Y: =10
+            Width: =300
+            Height: =36
+            Default: |-
+              =""
+            HintText: |-
+              ="Aller à : A +1, CHN reva, CHJ/A/N00/013"
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Fill: =gPal.Champ
+            Color: =gPal.ChampTexte
+            BorderColor: =gPal.Champ
+            BorderThickness: =0
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            PaddingLeft: =36
+            AccessibleLabel: |-
+              ="Aller à un site, un étage ou un local, ou chercher un service ou un nom de local. Exemples : A +1, A/01/12, CHN reva, CHJ/A/N00/013"
+            OnChange: |-
+              =Set(gCharge, "Recherche dans l'index…"); If(IsBlank(Trim(Self.Text)), false, With({c: Cible(Self.Text, gNav)}, If(!c.Ok, With({k: RechCle(Self.Text, gNav)}, If(Len(k.Q) < 2, Set(gMsg, c.Msg), If(!IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = k.SiteR)), IfError(With({ks: k.SiteR}, Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 1)); Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 2))); Collect(colIdxLus, {Value: k.SiteR}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); If(IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = "*")), IfError(ClearCollect(colIdxServ, Filter('MIHA - Index de recherche', Nature = "Service")); Collect(colIdxLus, {Value: "*"}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); Set(gRech, k); ClearCollect(colRech, FirstN(Sort(With({w: Filter(Split(k.Q, " "), !IsBlank(Value))}, Filter(If(IsBlank(k.SiteR), colIdxServ, Filter(colIdx, Site = k.SiteR)), CountRows(Filter(w, !(Value in SansAccent(Valeur)))) = 0)), If(Nature = "Service", 0, 1000000) - N), 40)); If(IsEmpty(colRech), Set(gMsg, "Rien trouvé pour « " & k.Q & " »" & If(IsBlank(k.SiteR), " dans les services. Pour chercher aussi dans les noms de locaux, commencez par le site : CHN chambre.", " à " & k.SiteR & ". Essayez un autre mot, ou A +1, CHJ/A/N00/013.")), Set(gMsg, "")))), Clear(colRech); Set(gNav, Patch(gNav, {Pole: c.Pole, Site: c.Site, SiteId: c.SiteId, Bloc: c.Bloc, Etage: c.Etage, Local: c.Local})); Set(gMsg, ""); Reset(inf_txtAller); If(gNav.Metier = "incendie" && IsBlank(c.Bloc), Set(gInc, Patch(gInc, {Filtre: "tout", Bloc: "", Etage: "", Local: 0, Fiche: 0})); Set(gMsg, ""); Navigate(Scr_IncCoupe, ScreenTransition.None), gNav.Metier = "incendie", Set(gInc, Patch(gInc, {Filtre: "tout", Bloc: c.Bloc, Etage: c.Etage, Local: If(IsBlank(c.Local), 0, IfError(Value(c.Local, "en-US"), 0)), Fiche: 0})); true, IsBlank(c.Bloc) || gNav.Metier <> "locaux", Navigate(Scr_Coupe, ScreenTransition.None), IsBlank(c.Local), Navigate(Scr_Etage, ScreenTransition.None), Navigate(Scr_Local, ScreenTransition.None))))); Set(gCharge, "")
+            DelayOutput: =true
+      - inf_imgLoupe:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoSvg("recherche", gPal.HxDiscret, false)
+            X: =928
+            Y: =19
+            Width: =18
+            Height: =18
+            ImagePosition: =ImagePosition.Fit
+      - inf_fondTheme:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1230
+            Y: =8
+            Width: =128
+            Height: =40
+            Fill: =gPal.Transparent
+            BorderColor: =RGBA(255, 255, 255, 0.35)
+            BorderThickness: =1
+      - inf_imgTheme:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoSvg(If(gSombre, "soleil", "theme"), "#FFFFFF", false)
+            X: =1242
+            Y: =19
+            Width: =18
+            Height: =18
+            ImagePosition: =ImagePosition.Fit
+            DisplayMode: =DisplayMode.View
+      - inf_lblTheme:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =If(gSombre, "Thème clair", "Vert sombre")
+            X: =1268
+            Y: =8
+            Width: =86
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Blanc
+            PaddingLeft: =0
+      - inf_btnTheme:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =1230
+            Y: =8
+            Width: =128
+            Height: =40
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Blanc
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =Set(gSombre, !gSombre); Set(gPal, If(gSombre, PalSombre, PalClair))
+            AccessibleLabel: |-
+              =If(gSombre, "Thème vert sombre actif. Passer au thème clair", "Thème clair actif. Passer au thème vert sombre")
+            TabIndex: =0
+            BorderThickness: =0
+      - inf_rectIndice:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =918
+            Y: =52
+            Width: =300
+            Height: =34
+            Fill: =gPal.Surface
+            BorderColor: =gPal.TraitFort
+            BorderThickness: =1
+            Visible: |-
+              =!IsBlank(Trim(inf_txtAller.Text)) && IsEmpty(colRech)
+      - inf_lblIndice:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =With({c: Cible(inf_txtAller.Text, gNav), k: RechCle(inf_txtAller.Text, gNav)}, If(c.Ok, "Entrée : " & NomCourt(LookUp(colSites, ID = c.SiteId, 'nom complèt')) & If(IsBlank(c.Bloc), ", coupe du site", " · Bloc " & c.Bloc & " · " & c.Etage & If(IsBlank(c.Local), "", " · local " & c.Local)), Len(k.Q) >= 2, "Entrée : chercher « " & k.Q & " » " & If(IsBlank(k.SiteR), "dans les services de tous les sites", "à " & k.SiteR & ", services et noms de locaux"), c.Msg))
+            X: =930
+            Y: =52
+            Width: =284
+            Height: =34
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =If(Cible(inf_txtAller.Text, gNav).Ok || Len(RechCle(inf_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.Chaud)
+            PaddingLeft: =0
+            Visible: |-
+              =!IsBlank(Trim(inf_txtAller.Text)) && IsEmpty(colRech)
+            Live: =Live.Polite
+      - inf_rectRes:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =838
+            Y: =52
+            Width: =520
+            Height: =Min(8, CountRows(colRech)) * 46 + 44
+            Fill: =gPal.Surface
+            BorderColor: =gPal.TraitFort
+            BorderThickness: =1
+            Visible: =!IsEmpty(colRech)
+      - inf_lblResTitre:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =CountRows(colRech) & If(CountRows(colRech) >= 40, " premiers", "") & If(CountRows(colRech) > 1, " résultats", " résultat") & " pour « " & gRech.Q & " »" & If(IsBlank(gRech.SiteR), " · services de tous les sites", " · " & gRech.SiteR)
+            X: =854
+            Y: =52
+            Width: =410
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            Visible: =!IsEmpty(colRech)
+            Wrap: =false
+            Live: =Live.Polite
+      - inf_lblResFermer:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Fermer"
+            X: =1272
+            Y: =52
+            Width: =70
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            Underline: =true
+            Align: =Align.Right
+            Visible: =!IsEmpty(colRech)
+            OnSelect: =Clear(colRech)
+            TabIndex: =0
+            FocusedBorderThickness: =2
+            FocusedBorderColor: =gPal.Focus
+      - inf_galRes:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: =colRech
+            X: =838
+            Y: =94
+            Width: =520
+            Height: =Min(8, CountRows(colRech)) * 46
+            TemplateSize: =46
+            TemplatePadding: =0
+            ShowScrollbar: =true
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            Visible: =!IsEmpty(colRech)
+            AccessibleLabel: |-
+              ="Résultats de la recherche"
+          Children:
+            - inf_rectResSep:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =12
+                  Y: =0
+                  Width: =Parent.TemplateWidth - 24
+                  Height: =1
+                  Fill: =gPal.Trait
+            - inf_lblResV:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Valeur
+                  X: =16
+                  Y: =4
+                  Width: =Parent.TemplateWidth - 140
+                  Height: =22
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =12
+                  Color: =gPal.Encre
+                  PaddingLeft: =0
+                  FontWeight: =FontWeight.Semibold
+                  Wrap: =false
+            - inf_lblResT:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =If(ThisItem.Nature = "Service", "Service", "Nom de local")
+                  X: =Parent.TemplateWidth - 120
+                  Y: =4
+                  Width: =104
+                  Height: =22
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: |-
+                    =If(ThisItem.Nature = "Service", gPal.AccentTexte, gPal.Encre2)
+                  PaddingLeft: =0
+                  Align: =Align.Right
+            - inf_lblResL:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =ThisItem.Site & " · Bloc " & ThisItem.Bloc & " · " & ThisItem.Etage & " (" & EtageHumain(ThisItem.Etage) & ") · " & ThisItem.N & If(ThisItem.N > 1, " locaux", " local") & If(Coalesce(ThisItem.M2, 0) > 0, " · " & NbFr(Round(ThisItem.M2, 0)) & " m²", "")
+                  X: =16
+                  Y: =24
+                  Width: =Parent.TemplateWidth - 32
+                  Height: =20
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =gPal.Encre2
+                  PaddingLeft: =0
+                  Wrap: =false
+            - inf_btnRes:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =Parent.TemplateWidth
+                  Height: =46
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =If(gNav.Metier = "incendie", With({rr: ThisItem, sx: LookUp(colSites, Nom = ThisItem.Site && Statut.Value = "Actif")}, Set(gMsg, ""); Clear(colRech); Reset(inf_txtAller); Set(gNav, Patch(gNav, {Pole: sx.Pôle.Value, Site: rr.Site, SiteId: sx.ID, Bloc: rr.Bloc, Etage: rr.Etage, Local: ""})); If(IsBlank(rr.Bloc), Set(gInc, Patch(gInc, {Filtre: "tout", Bloc: "", Etage: "", Local: 0, Fiche: 0})); Navigate(Scr_IncCoupe, ScreenTransition.None), Set(gInc, Patch(gInc, {Bloc: rr.Bloc, Etage: rr.Etage, Local: 0, Fiche: 0})); true)), With({r: ThisItem, sx: LookUp(colSites, Nom = ThisItem.Site && Statut.Value = "Actif")}, Set(gNav, Patch(gNav, {Metier: "locaux", Pole: sx.Pôle.Value, Site: r.Site, SiteId: sx.ID, Bloc: r.Bloc, Etage: r.Etage, Local: ""})); Set(gFiltre, {Nature: r.Nature, Valeur: r.Valeur}); Set(gMsg, ""); Clear(colRech); Reset(inf_txtAller); Navigate(Scr_Etage, ScreenTransition.None)))
+                  AccessibleLabel: |-
+                    =ThisItem.Valeur & ", " & If(ThisItem.Nature = "Service", "service", "nom de local") & ", " & ThisItem.Site & " bloc " & ThisItem.Bloc & " " & EtageHumain(ThisItem.Etage) & ", " & ThisItem.N & If(ThisItem.N > 1, " locaux", " local") & ". Ouvrir l'étage filtré"
+                  TabIndex: =0
+                  BorderThickness: =0
+      - inf_rectRailFond:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =56
+            Width: =56
+            Height: =712
+            Fill: =gPal.Surface
+      - inf_rectRailBord:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =55
+            Y: =56
+            Width: =1
+            Height: =712
+            Fill: =gPal.Trait
+      - inf_imgRail:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoSvg("menu", gPal.HxEncre2, false)
+            X: =17
+            Y: =77
+            Width: =22
+            Height: =22
+            ImagePosition: =ImagePosition.Fit
+      - inf_rectRailSep1:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =14
+            Y: =116
+            Width: =28
+            Height: =1
+            Fill: =gPal.Trait
+      - inf_btnRail:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =64
+            Width: =56
+            Height: =48
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: =Set(gRail, true)
+            AccessibleLabel: |-
+              ="Ouvrir le menu"
+            TabIndex: =0
+            Tooltip: |-
+              ="Ouvrir le menu"
+            BorderThickness: =0
+      - inf_galRail:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: =Sort(MenuMetiers, Ordre)
+            X: =0
+            Y: =120
+            Width: =56
+            Height: =384
+            TemplateSize: =48
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            AccessibleLabel: |-
+              ="Menu des métiers"
+          Children:
+            - inf_rectRailSepG:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =12
+                  Y: =0
+                  Width: =32
+                  Height: =1
+                  Fill: =gPal.Trait
+                  Visible: =ThisItem.Ordre = 7
+            - inf_fondRailM:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =56
+                  Height: =48
+                  Fill: =If(ThisItem.Cle = gNav.Metier, gPal.Actif, gPal.Transparent)
+            - inf_rectRailBarreM:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =3
+                  Height: =48
+                  Fill: =If(ThisItem.Cle = gNav.Metier, gPal.AccentTexte, gPal.Transparent)
+            - inf_imgRailM:
+                Control: Image@2.2.3
+                Properties:
+                  Image: =IcoMetier(ThisItem.Cle, ThisItem.Ico, If(ThisItem.Cle = gNav.Metier, gPal.HxAccentTexte, gPal.HxEncre2), gPal.HxChaud)
+                  X: =17
+                  Y: =13
+                  Width: =22
+                  Height: =22
+                  ImagePosition: =ImagePosition.Fit
+            - inf_btnRailM:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =56
+                  Height: =48
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =Set(gRail, false); If(ThisItem.Cle = "projets", Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None), ThisItem.Cle = gNav.Metier, Set(gMsg, ""); Navigate(Scr_IncAccueil, ScreenTransition.None), !ThisItem.Site, Set(gMsg, ThisItem.Titre & " s'ouvrira directement, sans choix de pôle ni de site. En préparation."), IsBlank(gNav.Site), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""); Navigate(Scr_Coupe, ScreenTransition.None))
+                  AccessibleLabel: |-
+                    =ThisItem.Titre & If(ThisItem.Cle = gNav.Metier, ", métier actuel", If(ThisItem.Pret, "", ", en préparation"))
+                  TabIndex: =0
+                  Tooltip: =ThisItem.Titre
+                  BorderThickness: =0
+      - inf_fondRailVoile:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =232
+            Y: =56
+            Width: =1134
+            Height: =712
+            Fill: =gPal.Scrim
+            Visible: =gRail
+      - inf_rectRailPanneau:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =56
+            Width: =232
+            Height: =712
+            Fill: =gPal.Surface
+            Visible: =gRail
+      - inf_rectRailPanneauBord:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =231
+            Y: =56
+            Width: =1
+            Height: =712
+            Fill: =gPal.TraitFort
+            Visible: =gRail
+      - inf_rectRailVoile:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =232
+            Y: =56
+            Width: =1134
+            Height: =712
+            Fill: =gPal.Transparent
+            Visible: =gRail
+            OnSelect: =Set(gRail, false)
+            TabIndex: =-1
+            AccessibleLabel: |-
+              ="Fermer le menu"
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            BorderThickness: =0
+      - inf_imgRailFermer:
+          Control: Image@2.2.3
+          Properties:
+            Image: |-
+              =IcoSvg("reduire", gPal.HxEncre2, false)
+            X: =17
+            Y: =77
+            Width: =22
+            Height: =22
+            ImagePosition: =ImagePosition.Fit
+            Visible: =gRail
+      - inf_lblRailFermer:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="Réduire le menu"
+            X: =53
+            Y: =64
+            Width: =170
+            Height: =48
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            Visible: =gRail
+      - inf_rectRailSep2:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =14
+            Y: =116
+            Width: =204
+            Height: =1
+            Fill: =gPal.Trait
+            Visible: =gRail
+      - inf_btnRailFermer:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =64
+            Width: =232
+            Height: =48
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: =Set(gRail, false)
+            AccessibleLabel: |-
+              ="Réduire le menu"
+            TabIndex: =0
+            Visible: =gRail
+            BorderThickness: =0
+      - inf_galRailOuvert:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: =Sort(MenuMetiers, Ordre)
+            X: =0
+            Y: =120
+            Width: =232
+            Height: =384
+            TemplateSize: =48
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            Fill: =gPal.Transparent
+            BorderThickness: =0
+            AccessibleLabel: |-
+              ="Menu des métiers"
+            Visible: =gRail
+          Children:
+            - inf_rectRailSepO:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =14
+                  Y: =0
+                  Width: =204
+                  Height: =1
+                  Fill: =gPal.Trait
+                  Visible: =ThisItem.Ordre = 7
+            - inf_fondRailO:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =232
+                  Height: =48
+                  Fill: =If(ThisItem.Cle = gNav.Metier, gPal.Actif, gPal.Transparent)
+            - inf_rectRailBarreO:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =3
+                  Height: =48
+                  Fill: =If(ThisItem.Cle = gNav.Metier, gPal.AccentTexte, gPal.Transparent)
+            - inf_imgRailO:
+                Control: Image@2.2.3
+                Properties:
+                  Image: =IcoMetier(ThisItem.Cle, ThisItem.Ico, If(ThisItem.Cle = gNav.Metier, gPal.HxAccentTexte, gPal.HxEncre2), gPal.HxChaud)
+                  X: =17
+                  Y: =13
+                  Width: =22
+                  Height: =22
+                  ImagePosition: =ImagePosition.Fit
+            - inf_lblRailO:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =ThisItem.Titre
+                  X: =53
+                  Y: =0
+                  Width: =150
+                  Height: =48
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Color: =If(ThisItem.Cle = gNav.Metier, gPal.Encre, gPal.Encre)
+                  PaddingLeft: =0
+                  FontWeight: =If(ThisItem.Cle = gNav.Metier, FontWeight.Semibold, FontWeight.Normal)
+                  Wrap: =false
+            - inf_rectRailPrep:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =208
+                  Y: =21
+                  Width: =6
+                  Height: =6
+                  Fill: =gPal.Chaud
+                  Visible: =!ThisItem.Pret
+            - inf_btnRailO:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =0
+                  Y: =0
+                  Width: =232
+                  Height: =48
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: |-
+                    =Set(gRail, false); If(ThisItem.Cle = "projets", Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None), ThisItem.Cle = gNav.Metier, Set(gMsg, ""); Navigate(Scr_IncAccueil, ScreenTransition.None), !ThisItem.Site, Set(gMsg, ThisItem.Titre & " s'ouvrira directement, sans choix de pôle ni de site. En préparation."), IsBlank(gNav.Site), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""); Navigate(Scr_Coupe, ScreenTransition.None))
+                  AccessibleLabel: |-
+                    =ThisItem.Titre & If(ThisItem.Cle = gNav.Metier, ", métier actuel", If(ThisItem.Pret, "", ", en préparation"))
+                  TabIndex: =0
+                  BorderThickness: =0
+      - inf_imgCharge:
+          Control: Image@2.2.3
+          Properties:
+            Image: =ChargeSvg(gCharge, gPal.HxFond, gPal.HxSurface, gPal.HxLigne, gPal.HxAccentTexte, gPal.HxChaud, gPal.HxEncre, gPal.HxEncre2)
+            X: =0
+            Y: =0
+            Width: =1366
+            Height: =768
+            ImagePosition: =ImagePosition.Fill
+            Visible: =!IsBlank(gCharge)
+            OnSelect: =false
+            AccessibleLabel: |-
+              =gCharge & ", merci de patienter"
+      - inf_tmrCharge:
+          Control: Timer@2.1.0
+          Properties:
+            Duration: =60000
+            Start: =!IsBlank(gCharge)
+            AutoStart: =false
+            Repeat: =false
+            OnTimerEnd: |-
+              =Set(gCharge, "")
+            Visible: =false
+            X: =0
+            Y: =0
+            Width: =1
+            Height: =1

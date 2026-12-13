@@ -3,7 +3,7 @@ Screens:
     Properties:
       Fill: =gPal.Fond
       OnVisible: |-
-        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); Set(gNav, Patch(gNav, {Metier: "incendie"})); IncOuvrir()
+        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); Set(gNav, Patch(gNav, {Metier: "incendie"})); If(IsBlank(gIncEcrit), Set(gIncEcrit, IfError(With({a: LookUp('Helora - Accès applis', Title = Lower(User().Email))}, !IsBlank(a.ID) && a.Active && "MIHA" in a.Application.Value && a.Droit.Value = "Écriture" && "extincteurs" in Lower(Coalesce(a.Module, ""))), false))); IncOuvrir()
     Children:
       - ina_rectBande:
           Control: Rectangle@2.3.0
@@ -44,7 +44,7 @@ Screens:
             DisabledFill: =Self.Fill
             FocusedBorderThickness: =2
             Text: |-
-              =If(gInc.Etat = "lu", "Sécurité incendie : en lecture seule", gInc.Etat = "erreur", "Extincteurs non lus", "Lecture de la liste des extincteurs…")
+              =If(gInc.Etat = "lu", If(gIncEcrit, "Sécurité incendie : extincteurs modifiables par ce compte", "Sécurité incendie : en consultation"), gInc.Etat = "erreur", "Extincteurs non lus", "Lecture de la liste des extincteurs…")
             X: =96
             Y: =56
             Width: =Min(700, LargeurTexte(Self.Text, 9, true) + 8)
@@ -102,7 +102,7 @@ Screens:
             DisabledFill: =Self.Fill
             FocusedBorderThickness: =2
             Text: |-
-              ="Lecture seule : MIHA consulte, n'écrit rien"
+              ="" & If(gIncEcrit, "Compte désigné : modification et ajout", "Lecture seule : modification réservée")
             X: =1106
             Y: =56
             Width: =244

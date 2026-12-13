@@ -179,6 +179,11 @@ def assemble(racine: Path) -> Path:
     en = (app / 'App.Formulas.en.pfx').read_text(encoding='utf-8')
     assert mi.to_fr(en) == (app / 'App.Formulas.fr.pfx').read_text(encoding='utf-8'), 'App.Formulas.fr.pfx ne suit plus .en.pfx'
     en = mi.formules(en)
+    # Sécurité incendie, lot INC-2 (rounds/INC/CODE/C/inc_fiche.py) : code proposé, contrôle du code et des dates
+    s = importlib.util.spec_from_file_location('inc_fiche', racine / 'rounds/INC/CODE/C/inc_fiche.py')
+    mfi = importlib.util.module_from_spec(s)
+    s.loader.exec_module(mfi)
+    en = mfi.formules(en)
     (app / 'App.Formulas.en.pfx').write_text(en, encoding='utf-8')
     (app / 'App.Formulas.fr.pfx').write_text(mi.to_fr(en), encoding='utf-8')
     # Sécurité incendie, table B (rounds/INC/CODE/B/PATCH.md §2, arbitrage 7) : « Sécurité incendie » du rail ouvre Scr_IncAccueil

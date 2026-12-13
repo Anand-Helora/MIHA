@@ -70,7 +70,7 @@ LIEN_FICHE = 'https://helorabe.sharepoint.com/sites/masterplan/Lists/Helora%20%2
 # ====================================================================== App.Formulas : lignes remplacées
 MENU_AV = ('{Cle: "incendie", Titre: "Sécurité incendie", Ico: "extincteur", Desc: "Extincteurs ; plans d\'évacuation, hydrants et centraux '
            'à venir. En préparation.", Site: true, Pret: false, Groupe: 1, Ordre: 2}')
-MENU_AP = ('{Cle: "incendie", Titre: "Sécurité incendie", Ico: "flamme", Desc: "Extincteurs, en lecture seule. Plans d\'évacuation, '
+MENU_AP = ('{Cle: "incendie", Titre: "Sécurité incendie", Ico: "flamme", Desc: "Extincteurs : consultation, modification par les personnes désignées. Plans d\'évacuation, '
            'hydrants et détection : lot suivant.", Site: true, Pret: true, Groupe: 1, Ordre: 2}')
 EMB_AV = '{k: "incendie", d: "M9 21V11a3 3 0 0 1 6 0v10zM12 8V5M10 5h6l1.5 1.5M10 5a3.5 3.5 0 0 0-3.5 3.5V14", a: "M9 15h6"}'
 EMB_AP = '{k: "incendie", d: "' + FLAMME_D + '", a: "' + FLAMME_A + '"}'
@@ -265,7 +265,7 @@ def bande(p, a_lu, b_lu, b_err):
         {f'{p}_lblBandeB': txt(f'={b}', f'{p}_lblBandeA.X + {p}_lblBandeA.Width', 56, f'990 - {p}_lblBandeA.Width', 30, 9, '=gPal.Encre2',
                                Wrap='=false', PaddingRight='=0')},
         {f'{p}_imgLecture': img('=Ico2C("cadenas", gPal.HxEncre2, gPal.HxEncre2)', 1086, 63, 16, 16)},
-        {f'{p}_lblLecture': txt('="Lecture seule : MIHA consulte, n\'écrit rien"', 1106, 56, 244, 30, 9, '=gPal.Encre', Wrap='=false',
+        {f'{p}_lblLecture': txt('="" & If(gIncEcrit, "Compte désigné : modification et ajout", "Lecture seule : modification réservée")', 1106, 56, 244, 30, 9, '=gPal.Encre', Wrap='=false',
                                 Align='=Align.Right', PaddingRight='=0')},
     ]
 
@@ -357,7 +357,7 @@ def pole(y):
         {'pol_imgIncCouche': img('=IncPicto("extincteur", gSombre)', 1062, 208, 48, 48, Visible=f'={INC}')},
         {'pol_lblIncCouche': txt('="Extincteurs"', 1122, 218, 220, 28, 11, '=gPal.Encre', '=FontWeight.Semibold', Visible=f'={INC}')},
         {'pol_lblIncCoucheDesc': txt(f'={desc}', 1062, 268, 284, 92, 10, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', Visible=f'={INC}')},
-        {'pol_lblIncLecture': txt('="Lecture seule : MIHA consulte, n\'écrit rien."', 1062, 364, 284, 22, 10, '=gPal.Encre2', Visible=f'={INC}')},
+        {'pol_lblIncLecture': txt('="" & If(gIncEcrit, "Compte désigné : modification et ajout", "Lecture seule : modification réservée")', 1062, 364, 284, 22, 10, '=gPal.Encre2', Visible=f'={INC}')},
         {'pol_lblIncCouches': lbl('="‹  Changer de couche"', 1062, 620, 200, 30, 11, '=gPal.AccentTexte', Underline='=false',
                                   OnSelect='=Set(gMsg, ""); Navigate(Scr_IncAccueil, ScreenTransition.None)', TabIndex='=0',
                                   HoverFill='=gPal.Survol', PressedFill='=gPal.Actif', Visible=f'={INC}')},

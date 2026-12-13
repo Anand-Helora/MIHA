@@ -110,7 +110,7 @@ def bande(P, fait, tech, alerte='false'):
                               PaddingRight='=0')},
         # audit INC-1 (13/12) : comme la bande de la table A (inc_a.bande) ; l'image SVG de 230 px coupait « n'écrit rien »
         {f'{P}_imgLecture': img('=Ico2C("cadenas", gPal.HxEncre2, gPal.HxEncre2)', 1086, 63, 16, 16)},
-        {f'{P}_lblLecture': txt('="Lecture seule : MIHA consulte, n\'écrit rien"', 1106, 56, 244, 30, 9, '=gPal.Encre', Wrap='=false',
+        {f'{P}_lblLecture': txt('="" & If(gIncEcrit, "Compte désigné : modification et ajout", "Lecture seule : modification réservée")', 1106, 56, 244, 30, 9, '=gPal.Encre', Wrap='=false',
                                 Align='=Align.Right', PaddingRight='=0')},
     ]
 
@@ -184,7 +184,14 @@ def rail(P, ici_accueil=False):
     return r
 
 
+ACCES = "'Helora - Accès applis'"
+# droit d'écrire (lot INC-2) : une fois par session ; liste « Helora - Accès applis », Application MIHA, Droit Écriture, Module Extincteurs
+DROIT = (f'If(IsBlank(gIncEcrit), Set(gIncEcrit, IfError(With({{a: LookUp({ACCES}, Title = Lower(User().Email))}}, '
+         '!IsBlank(a.ID) && a.Active && "MIHA" in a.Application.Value && a.Droit.Value = "Écriture" && "extincteurs" in Lower(Coalesce(a.Module, ""))), false)))')
+
+
 def ecran(nom, P, corps, fil, prep, ici=None):
+    prep = DROIT + '; ' + prep
     ch = B23.T20.insecables(corps)
     ch += statut(P, 32, 92) + entete(P, fil, ici or 'Navigate(Scr_IncEtage, ScreenTransition.None)') + rail(P, nom == 'Scr_IncAccueil')
     vis = T.ecran_vis('Set(gRail, false)', 'Set(gNav, Patch(gNav, {Metier: "incendie"}))', prep)
@@ -311,7 +318,7 @@ def accueil():
     ]
     note = [{f'{P}_lblNote': txt('="Les icônes se dessinent à l\'ouverture, font un seul tour de leur mouvement, puis restent sur le dessin complet ; '
                                  '« réduire les animations » du poste les fige d\'emblée."', 72, 662, 1276, 22, 10, '=gPal.Encre2')}]
-    fait = f'=If({LU}, "Sécurité incendie : en lecture seule", {ERR}, "Extincteurs non lus", "Lecture de la liste des extincteurs…")'
+    fait = f'=If({LU}, If(gIncEcrit, "Sécurité incendie : extincteurs modifiables par ce compte", "Sécurité incendie : en consultation"), {ERR}, "Extincteurs non lus", "Lecture de la liste des extincteurs…")'
     tech = (f'=If({LU}, " · extincteurs lus le " & {LECT}, {ERR}, " · la lecture de la liste a échoué", "") & " · plans constatés le 12/12/2026, hors MIHA"')
     corps = (bande(P, fait, tech, ERR) + titre(P, '="Sécurité incendie"', '="choisissez ce que vous voulez consulter ; le pôle et le site se choisissent ensuite"',
                                                  '=IcoMetier("incendie", "extincteur", gPal.HxEncre, gPal.HxChaud)')
@@ -391,8 +398,9 @@ CHOIX = (f'With({{liste: {LISTE}}}, If(Coalesce(gInc.Local, 0) = 0 || !(gInc.Loc
 # local choisi : gInc.Local posé par l'appelant (contrat ; 0 = aucun, première ligne choisie) : arbitrage 5
 PREP_E = (f'{CHARGER}; UpdateContext({{locErrLoc: ""}}); '
           'If(!IsBlank(gInc.Etage), Set(gNav, Patch(gNav, {Bloc: gInc.Bloc, Etage: gInc.Etage, Local: ""})); '
-          f'IfError({LIRE_ETAGE}; {CALC_LOC}; Clear(colTmp); UpdateContext({{locLuLoc: Now()}}), Clear(colTmp); Clear(colIncLoc); '
-          'UpdateContext({locErrLoc: "Les locaux de l\'étage n\'ont pas pu être lus dans HEL-ISE. Détail : " & FirstError.Message}))); '
+          f'If(gIncRetour && !IsEmpty(colTmp), Set(gIncRetour, false); {CALC_LOC}, '
+          f'Set(gIncRetour, false); IfError({LIRE_ETAGE}; {CALC_LOC}; UpdateContext({{locLuLoc: Now()}}), Clear(colTmp); Clear(colIncLoc); '
+          'UpdateContext({locErrLoc: "Les locaux de l\'étage n\'ont pas pu être lus dans HEL-ISE. Détail : " & FirstError.Message})))); '
           'UpdateContext({locFiltre: If(gInc.Filtre = "dis" && !IsEmpty(Filter(colIncLoc, D > 0)), "dis", IsEmpty(Filter(colIncLoc, NF > 0)), "tous", "ext")}); '
           + CHOIX)
 
@@ -443,6 +451,21 @@ def entete_cols():
         parts.append(f'"<text x=\'{x + (22 if i else 0)}\' y=\'15.5\' fill=\'" & gPal.HxEncre2 & "\'>{t}</text>"')
     return ('="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'820\' height=\'22\' viewBox=\'0 0 820 22\' '
             'font-family=\'Segoe UI, sans-serif\' font-size=\'13.3\'>" & ' + ' & '.join(parts) + ' & "</svg>")')
+
+
+class _FicheC:
+    @property
+    def OUVRIR_MODIF(self):
+        import inc_fiche
+        return inc_fiche.OUVRIR_MODIF
+
+    @property
+    def OUVRIR_AJOUT(self):
+        import inc_fiche
+        return inc_fiche.OUVRIR_AJOUT
+
+
+FICHE_C = _FicheC()
 
 
 def etage():
@@ -581,7 +604,7 @@ def etage():
         B23.gal(f'{P}_galKv', f'=If({MODEF}, {kv_fiche}, {kv_local})', px + 16, f'If({MODEF}, {py + 108}, {py + 70})', 414, f'If({MODEF}, 306, 102)', 34, kv_tpl,
                 AccessibleLabel=f'=If({MODEF}, "Fiche de l\'extincteur", "Degré RF, produits dangereux et RX du local")', Visible=vl, ShowScrollbar='=false'),
         {f'{P}_lblExtT': txt(f'=If(IsEmpty({fe}), "Extincteurs : état inconnu, aucune fiche lue à cet étage", {n_l} = 0, "Extincteurs du local : aucune fiche", '
-                             f'"Extincteurs du local · " & {pl(n_l, "fiche")})', px + 16, py + 182, 414, 28, 11, '=gPal.Encre', '=FontWeight.Semibold',
+                             f'"Extincteurs du local · " & {pl(n_l, "fiche")})', px + 16, py + 182, 'If(gIncEcrit, 240, 414)', 28, 11, '=gPal.Encre', '=FontWeight.Semibold',
                              Role='=TextRole.Heading3', Wrap='=false', Visible=vloc)},
         B23.gal(f'{P}_galExt', '=' + tri, px + 16, py + 214, 414, f'Min(266, {n_l} * 38)', 38, ext_tpl, AccessibleLabel='="Extincteurs du local"', Visible=vloc,
                 ShowScrollbar='=true'),
@@ -592,9 +615,13 @@ def etage():
              f'{tour("bloc")}', '="Feuille de tournée du bloc, fiches à vérifier"', vloc, actif=f'{bloc_n} > 0'),
         lien(f'{P}_lblTourT', f'="bloc " & gInc.Bloc & With({{n: {bloc_t}}}, If(n = 0, " : aucune fiche", ", toutes · " & n))', px + 284, py + 518, 146, f'{tour("toutes")}',
              '="Feuille de tournée du bloc, toutes les fiches, Ok comprises"', vloc, actif=f'{bloc_t} > 0'),
-        lien(f'{P}_lblSP', f'=If(IsBlank({FICHE}.Lien), "Lien SharePoint non lu", "Consulter dans SharePoint (hors MIHA)")', px + 16, py + 518, 300,
-             f'=Launch({FICHE}.Lien)', '="Ouvrir la fiche dans SharePoint, dans un nouvel onglet ; MIHA n\'écrit rien"', vfic,
+        lien(f'{P}_lblModif', '="Modifier la fiche"', px + 16, py + 518, 150, f'=With({{f: {FICHE}}}, ' + FICHE_C.OUVRIR_MODIF + ')',
+             '="Modifier la fiche de cet extincteur (écran à part, relire avant d\'écrire)"', f'{vfic} && gIncEcrit', prim=True),
+        lien(f'{P}_lblSP', f'=If(IsBlank({FICHE}.Lien), "Lien SharePoint non lu", "Consulter dans SharePoint (hors MIHA)")', f'If(gIncEcrit, {px + 174}, {px + 16})', py + 518, 256,
+             f'=Launch({FICHE}.Lien)', '="Ouvrir la fiche dans SharePoint, dans un nouvel onglet"', vfic,
              actif=f'!IsBlank({FICHE}.Lien)'),
+        lien(f'{P}_lblAjout', '="Ajouter un extincteur"', px + 262, py + 178, 168, '=' + FICHE_C.OUVRIR_AJOUT,
+             '="Ajouter un extincteur dans ce local (code proposé, rien d\'autre n\'est choisi à votre place)"', f'{vloc} && gIncEcrit && !{LOC}.Hors && !IsBlank(LookUp(colIncBU, Title = {CLE}).Id)'),
     ]
     # état : lecture, panne de la liste ou de HEL-ISE ; l'étiquette relance la lecture (un contrôle, budget de premier niveau)
     panne = f'(!IsBlank(gInc.Etage) && ({ERR} || !IsBlank(locErrLoc)))'
@@ -645,7 +672,7 @@ def fond_svg():
     s = [f"<svg xmlns='http://www.w3.org/2000/svg' width='1366' height='768' viewBox='0 0 1366 768' font-family='Segoe UI, sans-serif'>"]
     for x, y, dx, dy in ((14, 14, 1, 1), (1352, 14, -1, 1), (14, 754, 1, -1), (1352, 754, -1, -1)):
         s.append(f"<path d='M{x} {y + 20 * dy}V{y}H{x + 20 * dx}' fill='none' stroke='{NOIR}' stroke-width='4'/>")
-    s.append(_t(40, 38, 'MIHA · Sécurité incendie · Extincteurs · lecture seule', 12, coul=GR2))
+    s.append(_t(40, 38, 'MIHA · Sécurité incendie · Extincteurs', 12, coul=GR2))
     d, a = ICO['tournee']
     s.append(f"<g transform='translate(40 44) scale(1.3333)' fill='none' stroke='{NOIR}' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'>"
              f"<path d='{d}'/><path d='{a}'/></g>")
@@ -877,6 +904,9 @@ def tournee():
 
 
 ECRANS = {'Scr_IncAccueil': accueil, 'Scr_IncEtage': etage, 'Scr_IncTournee': tournee}
+# lot INC-2 : écran de la fiche (rounds/INC/CODE/C/inc_fiche.py), importé ici pour que l'assemblage le reprenne avec les autres
+sys.path.insert(0, os.path.join(ICI, '..', 'C'))
+ECRANS['Scr_IncFiche'] = lambda: __import__('inc_fiche').fiche()
 
 
 # ================================================================ entrée du module depuis le rail des autres écrans (PATCH.md §2)
