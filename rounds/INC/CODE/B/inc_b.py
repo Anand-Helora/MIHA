@@ -2,7 +2,7 @@
 
 Lecture seule (DECISIONS M.1) : aucun Patch vers une source, aucun Remove, aucun SubmitForm. Les seules lectures sont celles de
 HEL-ISE (locaux d'un étage ou des étages d'une tournée, même requête que Scr_Etage : Title commence par SITE/BLOC/ETAGE/) ;
-les extincteurs viennent de colIncExt, remplie par IncCharger() (table A, contrat SPEC_INC1 §3).
+les extincteurs viennent de colIncExt, remplie par IncOuvrir() (table A, contrat SPEC_INC1 §3).
 Cible : maquette/inc/project/P5_Accueil, P5_AccueilNonLu, P5_Etage, P5_EtageFiche, P5_Tournee (captures rounds/INC/TR4/captures_P5).
 Syntaxe des formules : en-US (séparateur « , »), comme les écrans YAML de l'appli. Tailles : N.3 (13 px -> 10, 15 -> 11, 18 -> 13,
 24 -> 18, 11 -> 9). Icônes 16, 20, 32, 48 (128 pour les illustrations des tuiles).
@@ -83,11 +83,6 @@ def ico(nom, trait='gPal.HxEncre2', accent=None):
             f'stroke-width=\'1.5\' stroke-linecap=\'round\' stroke-linejoin=\'round\'>{corps}</svg>")')
 
 
-def dt(x):
-    """12/12/2026 à 13 h 10"""
-    return f'Text({x}, "dd/mm/yyyy") & " à " & Text({x}, "hh") & " h " & Text({x}, "mm")'
-
-
 def pl(n, un, plusieurs=None):
     return f'{n} & If({n} > 1, " {plusieurs or un + "s"}", " {un}")'
 
@@ -132,9 +127,9 @@ def titre(P, texte, sous, icone_fx, droite=None):
     return ch
 
 
-ALLER_INC = ('If(gNav.Metier = "incendie" && IsBlank(c.Bloc), Set(gMsg, ""); Navigate(Scr_IncCoupe, ScreenTransition.None), gNav.Metier = "incendie", '
-             'Set(gInc, Patch(gInc, {Bloc: c.Bloc, Etage: c.Etage, Fiche: Blank()})); '
-             'Set(gIncLocVoulu, If(IsBlank(c.Local), Blank(), IfError(Value(c.Local, "en-US"), Blank()))); '
+ALLER_INC = ('If(gNav.Metier = "incendie" && IsBlank(c.Bloc), Set(gInc, Patch(gInc, {Bloc: "", Etage: "", Local: 0, Fiche: 0})); Set(gMsg, ""); '
+             'Navigate(Scr_IncCoupe, ScreenTransition.None), gNav.Metier = "incendie", '
+             'Set(gInc, Patch(gInc, {Bloc: c.Bloc, Etage: c.Etage, Local: If(IsBlank(c.Local), 0, IfError(Value(c.Local, "en-US"), 0)), Fiche: 0})); '
              '{ICI}, ' + E.ALLER_FIN[3:])
 
 
@@ -159,8 +154,8 @@ def entete(P, fil, ici='Navigate(Scr_IncEtage, ScreenTransition.None)'):
             assert v.startswith('=With({r: ThisItem, sx: LookUp(colSites, Nom = ThisItem.Site'), nom
             inc = ('With({rr: ThisItem, sx: LookUp(colSites, Nom = ThisItem.Site && Statut.Value = "Actif")}, Set(gMsg, ""); Clear(colRech); '
                    f'Reset({P}_txtAller); Set(gNav, Patch(gNav, {{Pole: sx.Pôle.Value, Site: rr.Site, SiteId: sx.ID, Bloc: rr.Bloc, Etage: rr.Etage, Local: ""}})); '
-                   'If(IsBlank(rr.Bloc), Navigate(Scr_IncCoupe, ScreenTransition.None), '
-                   f'Set(gInc, Patch(gInc, {{Bloc: rr.Bloc, Etage: rr.Etage, Local: Blank(), Fiche: Blank()}})); {ici}))')
+                   'If(IsBlank(rr.Bloc), Set(gInc, Patch(gInc, {Bloc: "", Etage: "", Local: 0, Fiche: 0})); Navigate(Scr_IncCoupe, ScreenTransition.None), '
+                   f'Set(gInc, Patch(gInc, {{Bloc: rr.Bloc, Etage: rr.Etage, Local: 0, Fiche: 0}})); {ici}))')
             pr['OnSelect'] = f'=If(gNav.Metier = "incendie", {inc}, {v[1:]})'
             n += 1
     assert n == 3, (P, n)
@@ -168,18 +163,22 @@ def entete(P, fil, ici='Navigate(Scr_IncEtage, ScreenTransition.None)'):
 
 
 def rail(P, ici_accueil=False):
-    """Rail commun de l'Environnement (env_tdb.rail : un autre métier ouvre le choix du pôle) ; sur les écrans du module,
-    l'entrée « Sécurité incendie » (métier actuel) ramène à l'accueil du module."""
-    r = json.loads(json.dumps([{k.replace('env_', f'{P}_', 1): v} for d in E.rail() for k, v in d.items()]).replace('env_', f'{P}_'))
+    """Rail commun en mode « coupe » (miha_t12, comme Scr_IncCoupe de A, arbitrage 7) : un autre métier ouvre la coupe du même site,
+    ou le choix du pôle quand aucun site n'est choisi (accueil ouvert depuis le rail) ; « Sécurité incendie », métier actuel, ramène
+    à l'accueil du module (sur l'accueil : rien)."""
+    r = T.rail(P, 'true', 'coupe')
+    rem = [('IsBlank(gNav.Site), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""), ',
+            'IsBlank(gNav.Site), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None), ')]
     if not ici_accueil:
-        a, b = 'ThisItem.Cle = gNav.Metier, false, ', 'ThisItem.Cle = gNav.Metier, Set(gMsg, ""); Navigate(Scr_IncAccueil, ScreenTransition.None), '
+        rem.append(('ThisItem.Cle = gNav.Metier, false, ', 'ThisItem.Cle = gNav.Metier, Set(gMsg, ""); Navigate(Scr_IncAccueil, ScreenTransition.None), '))
+    for a, b in rem:
         n = 0
         for nom, c in B23.T20._tous(r):
             v = c['Properties'].get('OnSelect', '')
             if a in v:
                 c['Properties']['OnSelect'] = v.replace(a, b)
                 n += 1
-        assert n == 2, n
+        assert n == 2, (a, n)
     return r
 
 
@@ -194,11 +193,11 @@ def ecran(nom, P, corps, fil, prep, ici=None):
 FIL_INC = ('"Sécurité incendie"', '=Set(gMsg, ""); Navigate(Scr_IncAccueil, ScreenTransition.None)')
 FIL_EXT = ('"Extincteurs"', '=Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None)')
 FIL_POLE = (miha.POLE_NOM, '=Set(gMsg, ""); Navigate(Scr_Site, ScreenTransition.None)')
-FIL_SITE = (miha.SITE_NOM, '=Set(gMsg, ""); Navigate(Scr_IncCoupe, ScreenTransition.None)')
-CHARGER = 'If(gInc.Etat <> "lu", IncCharger())'
+FIL_SITE = ('gNav.Site', '=Set(gMsg, ""); Navigate(Scr_IncCoupe, ScreenTransition.None)')
+CHARGER = 'IncOuvrir()'      # arbitrage 8 : lecture de A, relue après LocRelireMinutes
 
 # ================================================================ Scr_IncAccueil
-LECT = 'Text(gInc.Lu, "dd/mm/yyyy") & " à " & Text(gInc.Lu, "hh") & " h " & Text(gInc.Lu, "mm")'
+LECT = 'IncHeure(gInc.Lu)'      # arbitrage 3 : « 12/12/2026 à 13 h 10 » par IncHeure de A, jamais Text(x, "mm") seul
 SITES_EXT = 'Distinct(colIncExt, First(Split(Bu, "/")).Value)'
 
 
@@ -236,7 +235,7 @@ def accueil():
     case = lambda nom, k, coul_fond, coul_trait, coul_sym, x, y, vis: {nom: img(f'=IncSym("{k}", {coul_sym}, 16)', x, y, 22, 20, Fill=coul_fond, BorderColor=coul_trait,
                                                                             BorderThickness='=1', PaddingTop='=2', PaddingBottom='=2', PaddingLeft='=3',
                                                                             PaddingRight='=3', Visible=vis)}
-    aller = ('=If(' + ERR + ', Set(gCharge, "Lecture de la liste des extincteurs…"); IncCharger(); Set(gCharge, ""), '
+    aller = ('=If(' + ERR + ', Set(gCharge, "Lecture de la liste des extincteurs…"); IncOuvrir(); Set(gCharge, ""), '
              'Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None))')
     t0 = tuile(P, 0, 'extincteur', 'Extincteurs', (f'=If({ERR}, "non lus", "lecture en cours")', f'=!({LU})')) + [
         {f'{P}_lblE1': txt(l1, x0 + 18, f'If({LU}, 372, 404)', 274, f'If({LU}, 40, 22)', 10, f'=If({LU}, gPal.Encre, gPal.Encre2)', VerticalAlign='=VerticalAlign.Top')},
@@ -277,15 +276,18 @@ def accueil():
     t1 = [B23.gal(f'{P}_galTuiles', statiques, 394, 140, 966, 404, 322, tpl, horiz=True,
                   AccessibleLabel='="Plans d\'évacuation, hydrants, détection incendie : pas encore consultables dans MIHA"')]
     t2 = t3 = []
-    # bande Locaux : totaux de la nuit lus à l'ouverture (colBU, Scr_Garde) ; constat daté pour les fiches de test (DONNEES_MAQUETTE)
-    rf = ('With({rf: Filter(colBU, Coalesce(\'Locaux RF\', 0) > 0), le: Max(colBU, \'Totaux calculés le\'), '
-          'pd: Sum(colBU, Coalesce(\'Produits dangereux Oui\', 0)), rx: Sum(colBU, Coalesce(\'RX Oui\', 0))}, '
-          '"Toujours consultables, étage par étage, depuis la coupe d\'un site. " & If(IsEmpty(colBU) || IsBlank(le), "Totaux de la nuit non lus.", '
-          '"Totaux de la nuit du " & Text(le, "dd/mm/yyyy") & " : " & If(IsEmpty(rf), "aucun local RF encodé", '
-          'Concat(ForAll(Distinct(rf, Site) As s, {t: s.Value & " : " & Sum(Filter(rf, Site = s.Value), \'Locaux RF\') & " locaux RF sur " & '
+    # bande Locaux : totaux de la nuit lus par IncCharger de A (colIncBU, gIncBuEtat ; arbitrage 2, jamais colBU) ; constat daté des fiches de test
+    rf = ('With({rf: Filter(colIncBU, Coalesce(RF, 0) > 0), le: Max(colIncBU, Calc), '
+          'pd: Sum(colIncBU, Coalesce(PdO, 0)), pdr: Sum(colIncBU, Coalesce(PdR, 0)), rx: Sum(colIncBU, Coalesce(RxO, 0)), rxr: Sum(colIncBU, Coalesce(RxR, 0))}, '
+          '"Toujours consultables, étage par étage, depuis la coupe d\'un site. " & '
+          'If(gIncBuEtat = "lecture", "Lecture des totaux de la nuit…", gIncBuEtat = "partiel", "Totaux de la nuit lus en partie : non montrés.", '
+          'gIncBuEtat <> "lu" || IsEmpty(colIncBU) || IsBlank(le) || Year(le) < 2000, "Totaux de la nuit non lus.", '
+          '"Totaux de la nuit, calculés le " & IncHeure(le) & " : " & If(IsEmpty(rf), "aucun local RF encodé", '
+          'Concat(ForAll(Distinct(rf, Site) As s, {t: s.Value & " : " & Sum(Filter(rf, Site = s.Value), RF) & " locaux RF sur " & '
           + pl('CountRows(Filter(rf, Site = s.Value))', 'étage') + '}), t, " ; ")) & '
-          '" ; produits dangereux : " & If(pd = 0, "aucun « Oui »", pd & " « Oui »") & " ; RX : " & If(rx = 0, "aucun « Oui »", rx & " « Oui »") & ". ") & '
-          '"Constat du 12/12/2026, non recalculé : les « Oui » produits dangereux et RX, et 2 locaux RF, sont des fiches de test (CHJ/A/N00/001 et 002).")')
+          '" ; produits dangereux : " & If(pd = 0, "aucun « Oui »", pd & " « Oui »") & If(pdr = 0, ", aucun renseigné", " sur " & ' + pl('pdr', 'renseigné') + ') & '
+          '" ; RX : " & If(rx = 0, "aucun « Oui »", rx & " « Oui »") & If(rxr = 0, ", aucun renseigné", " sur " & ' + pl('rxr', 'renseigné') + ') & ". " & '
+          '"Constat du 12/12/2026, non recalculé : les « Oui » produits dangereux et RX, et 2 locaux RF, sont des fiches de test (CHJ/A/N00/001 et 002)."))')
     pastilles = ('"data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'136\' height=\'40\' viewBox=\'0 0 136 40\' fill=\'none\' '
                  'stroke-width=\'1.5\' stroke-linecap=\'round\' stroke-linejoin=\'round\'>" & '
                  + ' & '.join(f'"<rect x=\'{48 * k}\' width=\'40\' height=\'40\' fill=\'" & gPal.HxSelection & "\'/><g transform=\'translate({48 * k + 4} 4) scale(1.3333)\'>'
@@ -308,7 +310,7 @@ def accueil():
     corps = (bande(P, fait, tech, ERR) + titre(P, '="Sécurité incendie"', '="choisissez ce que vous voulez consulter ; le pôle et le site se choisissent ensuite"',
                                                  '=IcoMetier("incendie", "extincteur", gPal.HxEncre, gPal.HxChaud)')
              + t0 + t1 + t2 + t3 + loc + note)
-    prep = ('Set(gCharge, "Lecture de la liste des extincteurs…"); If(gInc.Etat <> "lu" || DateDiff(gInc.Lu, Now(), TimeUnit.Minutes) >= 15, IncCharger()); '
+    prep = ('Set(gCharge, "Lecture de la liste des extincteurs…"); IncOuvrir(); '
             'Set(gCharge, "")')
     return ecran('Scr_IncAccueil', P, corps, [('"Sécurité incendie"', None)], prep, 'Navigate(Scr_IncEtage, ScreenTransition.None)')
 
@@ -377,14 +379,12 @@ LISTE = lignes('locFiltre')
 LOC = 'LookUp(colIncLoc, N = gInc.Local)'
 FICHES = f'Filter(colIncExt, Bu = {CLE} && Local = gInc.Local)'
 FICHE = 'LookUp(colIncExt, Id = gInc.Fiche)'
-MODEF = f'(!IsBlank(gInc.Fiche) && !IsBlank({FICHE}.Id))'
+MODEF = f'(gInc.Fiche > 0 && !IsBlank({FICHE}.Id))'
 OK_E = '(gInc.Etat = "lu" && IsBlank(locErrLoc) && !IsBlank(gInc.Etage))'
-CHOIX = (f'With({{liste: {LISTE}}}, If(IsBlank(gInc.Local) || !(gInc.Local in liste.N), Set(gInc, Patch(gInc, {{Local: First(liste).N, Fiche: Blank()}})))); '
-         f'If(!IsBlank(gInc.Fiche) && IsBlank(LookUp({FICHES}, Id = gInc.Fiche).Id), Set(gInc, Patch(gInc, {{Fiche: Blank()}})))')
-# local choisi : vidé quand l'étage change (venue de la coupe), sauf local demandé par la recherche (gIncLocVoulu)
+CHOIX = (f'With({{liste: {LISTE}}}, If(Coalesce(gInc.Local, 0) = 0 || !(gInc.Local in liste.N), Set(gInc, Patch(gInc, {{Local: Coalesce(First(liste).N, 0), Fiche: 0}})))); '
+         f'If(gInc.Fiche > 0 && IsBlank(LookUp({FICHES}, Id = gInc.Fiche).Id), Set(gInc, Patch(gInc, {{Fiche: 0}})))')
+# local choisi : gInc.Local posé par l'appelant (contrat ; 0 = aucun, première ligne choisie) : arbitrage 5
 PREP_E = (f'{CHARGER}; UpdateContext({{locErrLoc: ""}}); '
-          f'If(gIncVu <> {CLE} || !IsBlank(gIncLocVoulu), Set(gInc, Patch(gInc, {{Local: gIncLocVoulu, Fiche: Blank()}}))); Set(gIncVu, {CLE}); '
-          'Set(gIncLocVoulu, Blank()); '
           'If(!IsBlank(gInc.Etage), Set(gNav, Patch(gNav, {Bloc: gInc.Bloc, Etage: gInc.Etage, Local: ""})); '
           f'IfError({LIRE_ETAGE}; {CALC_LOC}; Clear(colTmp); UpdateContext({{locLuLoc: Now()}}), Clear(colTmp); Clear(colIncLoc); '
           'UpdateContext({locErrLoc: "Les locaux de l\'étage n\'ont pas pu être lus dans HEL-ISE. Détail : " & FirstError.Message}))); '
@@ -408,15 +408,20 @@ def chip(P, nom, i, texte, cle, actif, icone=None):
     prec = f'{P}_lblF{i - 1}' if i else None
     x = f'{prec}.X + {prec}.Width + 6' if prec else '72'
     on = f'locFiltre = "{cle}"'
-    ch = [{f'{P}_lblF{i}': lbl(texte, x, 140, f'LargeurTexte(Self.Text, 10, false) + {48 if icone else 26}', 28, 10, f'=If({actif}, gPal.Encre, gPal.Encre2)',
-                               PaddingLeft=f'={34 if icone else 12}', PaddingRight='=0', Fill=f'=If(!({actif}), gPal.Inactif, {on}, gPal.Actif, gPal.Transparent)',
-                               BorderColor=f'=If(!({actif}), gPal.Inactif, {on}, gPal.AccentTexte, gPal.Bouton)', BorderThickness='=1', HoverFill=SV, PressedFill=AP,
-                               TabIndex='=0', Wrap='=false', OnSelect=f'=UpdateContext({{locFiltre: "{cle}"}}); With({{liste: {lignes(fx(cle))}}}, '
-                               'If(!(gInc.Local in liste.N), Set(gInc, Patch(gInc, {Local: First(liste).N, Fiche: Blank()}))))',
-                               DisplayMode=f'=If({actif}, DisplayMode.Edit, DisplayMode.Disabled)', DisabledColor='=gPal.Encre2', DisabledFill='=gPal.Inactif',
-                               Visible=f'={OK_E}', Tooltip=f'=If({on}, "Filtre actif", "Filtrer la liste")')}]
+    fond = f'=If(!({actif}), gPal.Inactif, {on}, gPal.Actif, gPal.Transparent)'
+    ch = []
     if icone:
-        ch.append({f'{P}_imgF{i}': img(icone if icone.startswith('=') else '=' + icone, f'{P}_lblF{i}.X + 12', 146, 16, 16, Visible=f'={OK_E}')})
+        # arbitrage 11 (leçon 3) : l'image, posée avant l'étiquette, porte le fond du filtre et le signe (marges) ; l'étiquette est transparente
+        ch.append({f'{P}_imgF{i}': img(icone if icone.startswith('=') else '=' + icone, f'{P}_lblF{i}.X', 140, f'{P}_lblF{i}.Width', 28, Fill=fond,
+                                       PaddingLeft='=12', PaddingTop='=6', PaddingBottom='=6', PaddingRight='=Max(Self.Width - 28, 0)', Visible=f'={OK_E}')})
+    ch.append({f'{P}_lblF{i}': lbl(texte, x, 140, f'LargeurTexte(Self.Text, 10, false) + {48 if icone else 26}', 28, 10, f'=If({actif}, gPal.Encre, gPal.Encre2)',
+                                   PaddingLeft=f'={34 if icone else 12}', PaddingRight='=0', Fill='=gPal.Transparent' if icone else fond,
+                                   BorderColor=f'=If(!({actif}), gPal.Inactif, {on}, gPal.AccentTexte, gPal.Bouton)', BorderThickness='=1', HoverFill=SV, PressedFill=AP,
+                                   TabIndex='=0', Wrap='=false', OnSelect=f'=UpdateContext({{locFiltre: "{cle}"}}); With({{liste: {lignes(fx(cle))}}}, '
+                                   'If(!(gInc.Local in liste.N), Set(gInc, Patch(gInc, {Local: Coalesce(First(liste).N, 0), Fiche: 0}))))',
+                                   DisplayMode=f'=If({actif}, DisplayMode.Edit, DisplayMode.Disabled)', DisabledColor='=gPal.Encre2',
+                                   DisabledFill='=gPal.Transparent' if icone else '=gPal.Inactif',
+                                   Visible=f'={OK_E}', Tooltip=f'=If({on}, "Filtre actif", "Filtrer la liste")')})
     return ch
 
 
@@ -447,8 +452,7 @@ def etage():
             f'With({{f: {fe}}}, If(IsEmpty(f), "aucune fiche d\'extincteur : état inconnu", {pl("CountRows(f)", "fiche")} & " dans " & '
             f'{pl("CountRows(Filter(colIncLoc, NF > 0))", "local", "locaux")} & With({{a: CountRows(Filter(f, Nature <> "V"))}}, '
             'If(a = 0, ", toutes Ok", a = CountRows(f), ", toutes à vérifier", ", dont " & a & " à vérifier")))))')
-    fait = (f'="Étage : extincteurs lus le " & {LECT} & If(IsBlank(locLuLoc), "", ", locaux lus dans HEL-ISE à " & '
-            'Text(locLuLoc, "hh") & " h " & Text(locLuLoc, "mm"))')
+    fait = f'="Étage : extincteurs lus le " & {LECT} & If(IsBlank(locLuLoc), "", ", locaux lus dans HEL-ISE le " & IncHeure(locLuLoc))'
     tech = (f'=With({{f: {fe}}}, If(IsEmpty(f), "", With({{a: Min(f, Cree), b: Max(f, Cree)}}, " · fiches créées " & If(Text(a, "dd/mm/yyyy") = Text(b, "dd/mm/yyyy"), '
             '"le " & Text(a, "dd/mm/yyyy"), "du " & Text(a, "dd/mm/yyyy") & " au " & Text(b, "dd/mm/yyyy"))))) & " · degrés RF tels que saisis, sens à confirmer"')
     tete = (bande(P, fait, tech) +
@@ -473,7 +477,7 @@ def etage():
         {f'{P}_lblRF': lbl('=If(IsBlank(ThisItem.RF), "non renseigné", "RF " & ThisItem.RF)', 432, 0, 88, 36, 10, gris('ThisItem.RF'), Wrap='=false')},
         {f'{P}_lblPD': lbl('=Coalesce(ThisItem.PD, "non renseigné")', 532, 0, 152, 36, 10, gris('ThisItem.PD'), Wrap='=false')},
         {f'{P}_lblRX': lbl('=Coalesce(ThisItem.RX, "non renseigné")', 696, 0, 112, 36, 10, gris('ThisItem.RX'), Wrap='=false')},
-        {f'{P}_btnLoc': bouton(0, 0, 820, 36, '=Set(gInc, Patch(gInc, {Local: ThisItem.N, Fiche: Blank()}))',
+        {f'{P}_btnLoc': bouton(0, 0, 820, 36, '=Set(gInc, Patch(gInc, {Local: ThisItem.N, Fiche: 0}))',
                                '="Local " & ThisItem.Num & " " & ThisItem.Nom & ", " & If(ThisItem.NF = 0, "aucun extincteur", '
                                + pl('ThisItem.NF', 'extincteur') + ' & If(ThisItem.D > 0, ", " & ' + pl('ThisItem.D', 'disparu') + ', "") & '
                                'If(ThisItem.NE + ThisItem.NA > 0, ", " & ThisItem.Resume, "") & If(ThisItem.OK > 0, ", " & ThisItem.OK & " Ok", "")) & '
@@ -551,7 +555,7 @@ def etage():
     pan = [
         {f'{P}_rectPan': rect(px, py, pw, 578, '=gPal.Surface', BorderColor='=gPal.Trait', BorderThickness='=1', Visible=V)},
         {f'{P}_lblRetLoc': lbl(f'="‹  " & {LOC}.Num & " · " & {LOC}.Nom & " · " & ' + pl(n_l, 'extincteur'), px + 16, py + 12, 414, 24, 10, '=gPal.AccentTexte',
-                               Wrap='=false', OnSelect='=Set(gInc, Patch(gInc, {Fiche: Blank()}))', TabIndex='=0', HoverFill=SV, PressedFill=AP,
+                               Wrap='=false', OnSelect='=Set(gInc, Patch(gInc, {Fiche: 0}))', TabIndex='=0', HoverFill=SV, PressedFill=AP,
                                Visible=vfic, Tooltip='="Revenir au local et à ses extincteurs"')},
         {f'{P}_imgPan': img(f'=If({MODEF}, IcoSvg("extincteur", gPal.HxEncre, false), {ico("local", "gPal.HxEncre", "gPal.HxChaud")})', px + 16,
                             f'If({MODEF}, {py + 44}, {py + 16})', 40, 40, Fill='=gPal.Selection', PaddingTop='=4', PaddingBottom='=4', PaddingLeft='=4',
@@ -590,7 +594,7 @@ def etage():
                              '"Extincteurs non lus : la lecture de la liste a échoué. Un chiffre absent n\'est pas « aucune fiche ».", '
                              '!IsBlank(locErrLoc), locErrLoc, "Lecture de l\'étage…") & If(' + panne + ', "  ·  Réessayer ›", "")', 72, 150, 1000, 40, 11,
                              '=gPal.Encre', Visible=f'=!({OK_E})', Live='=Live.Polite', TabIndex='=0', HoverFill=SV, PressedFill=AP,
-                             OnSelect=f'=If({panne}, Set(gCharge, "Lecture de l\'étage…"); IncCharger(); {PREP_E.replace(CHARGER + "; ", "", 1)}; Set(gCharge, ""))')},
+                             OnSelect=f'=If({panne}, Set(gCharge, "Lecture de l\'étage…"); {PREP_E}; Set(gCharge, ""))')},
     ]
     corps = tete + filt + liste + pan + etat
     fil = [FIL_INC, FIL_EXT, FIL_POLE, FIL_SITE, ('gInc.Bloc & "/" & gInc.Etage', None)]
@@ -632,13 +636,13 @@ def fond_svg():
     s = [f"<svg xmlns='http://www.w3.org/2000/svg' width='1366' height='768' viewBox='0 0 1366 768' font-family='Segoe UI, sans-serif'>"]
     for x, y, dx, dy in ((14, 14, 1, 1), (1352, 14, -1, 1), (14, 754, 1, -1), (1352, 754, -1, -1)):
         s.append(f"<path d='M{x} {y + 20 * dy}V{y}H{x + 20 * dx}' fill='none' stroke='{NOIR}' stroke-width='4'/>")
-    s.append(_t(40, 38, 'MIHA · Sécurité incendie · Extincteurs · lecture seule', 11, coul=GR2))
+    s.append(_t(40, 38, 'MIHA · Sécurité incendie · Extincteurs · lecture seule', 12, coul=GR2))
     d, a = ICO['tournee']
     s.append(f"<g transform='translate(40 44) scale(1.3333)' fill='none' stroke='{NOIR}' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'>"
              f"<path d='{d}'/><path d='{a}'/></g>")
     s.append(_t(40, 126, 'Erreur : noircir la case entièrement, puis cocher la bonne. Statuts encodés, pas des verdicts.', 13, coul=GR2))
     s.append(f"<rect x='897' y='27' width='428' height='104' fill='none' stroke='{NOIR}' stroke-width='2'/>")
-    s.append(_t(909, 46, 'Feuille', 11, coul=GR2))
+    s.append(_t(909, 46, 'Feuille', 12, coul=GR2))
     s.append(_t(909, 99, 'Faite le ____ / ____ / ________ · Visa ____________', 13))
     s.append(_t(909, 121, 'Par (majuscules) ______________________________', 13))
     # consigne, avec les trois signes
@@ -650,28 +654,28 @@ def fond_svg():
     # en-têtes de colonnes (deux rangées), traits épais du groupe « une seule case »
     y0, y1 = 176, 236
     s.append(f"<rect x='{XC[5] + 1}' y='{y0 + 1}' width='{XC[8] - XC[5] - 2}' height='{y1 - y0 - 1}' fill='none' stroke='{NOIR}' stroke-width='2'/>")
-    s.append(_t((XC[5] + XC[8]) / 2, y0 + 14, 'Une seule case', 11, True, ancre='middle'))
-    s.append(_t((XC[8] + XC[13]) / 2, y0 + 14, 'Si X : défaut constaté', 11, True, ancre='middle'))
+    s.append(_t((XC[5] + XC[8]) / 2, y0 + 14, 'Une seule case', 12, True, ancre='middle'))
+    s.append(_t((XC[8] + XC[13]) / 2, y0 + 14, 'Si X : défaut constaté', 12, True, ancre='middle'))
     for t, i in (('N°', 0), ('Extincteur', 1), ('Local', 2), ('Type', 3), ('Statut encodé', 4)):
         s.append(_t(XC[i] + 6, y1 - 8, t, 13, True))
     s.append(_t(XC[13] + 6, y1 - 8, 'Remarque (majuscules)', 13, True))
     for i, (k, mot) in enumerate((('V', 'présent'), ('X', 'défaut'), ('?', 'introuvable'))):
         cx = (XC[5 + i] + XC[6 + i]) / 2
         s.append(_sym(k, cx - 10, y1 - 38, 20))
-        s.append(_t(cx, y1 - 6, mot, 11, True, ancre='middle'))
+        s.append(_t(cx, y1 - 6, mot, 12, True, ancre='middle'))
     for i, mot in enumerate(DEF):
         cx = (XC[8 + i] + XC[9 + i]) / 2
         ls = mot.split(' ')
         if len(ls) == 1:
-            s.append(_t(cx, y1 - 6, mot, 11, True, ancre='middle'))
+            s.append(_t(cx, y1 - 6, mot, 12, True, ancre='middle'))
         else:
-            s.append(_t(cx, y1 - 19, ls[0], 11, True, ancre='middle'))
-            s.append(_t(cx, y1 - 6, ls[1], 11, True, ancre='middle'))
+            s.append(_t(cx, y1 - 19, ls[0], 12, True, ancre='middle'))
+            s.append(_t(cx, y1 - 6, ls[1], 12, True, ancre='middle'))
     s.append(f"<path d='M40 {y1 - 1}H1326' stroke='{NOIR}' stroke-width='2'/>")
     # pied
     s.append(f"<path d='M40 726.5H1326' stroke='{LIGNE}'/>")
-    s.append(_t(40, 744, 'Ordre : étage, du haut vers le bas, puis local.', 11, coul=GR2))
-    s.append(_t(310, 744, 'Scan à remettre à : ______________________________', 11, coul=GR2))
+    s.append(_t(40, 744, 'Ordre : étage, du haut vers le bas, puis local.', 12, coul=GR2))
+    s.append(_t(310, 744, 'Scan à remettre à : ______________________________', 12, coul=GR2))
     s.append('</svg>')
     return ''.join(s)
 
@@ -843,10 +847,12 @@ def tournee():
         bt(f'{P}_lblPrec', '="‹"', 1050, 30, '=Set(gInc, Patch(gInc, {Page: Max(1, gInc.Page - 1)}))', '="Page précédente"', '=!locImpr && gInc.Page > 1'),
         {f'{P}_lblPages': lbl(f'="page " & gInc.Page & " / " & {NPAGES}', 1080, 0, 80, 26, 10, '=gPal.Blanc', Align='=Align.Center', Visible='=!locImpr', TabIndex='=-1')},
         bt(f'{P}_lblSuiv', '="›"', 1160, 30, f'=Set(gInc, Patch(gInc, {{Page: Min({NPAGES}, gInc.Page + 1)}}))', '="Page suivante"', f'=!locImpr && gInc.Page < {NPAGES}'),
-        {f'{P}_lblImprimer': lbl('="Imprimer"', 1220, 0, 140, 26, 10, '=gPal.Marque', '=FontWeight.Semibold', PaddingLeft='=30', Fill='=gPal.Blanc', HoverFill=SV,
+        # arbitrage 11 (leçon 3) : l'image, posée avant l'étiquette, porte le fond blanc et le signe (marges) ; l'étiquette cliquable est transparente
+        {f'{P}_imgImprimer': img('=Ico2C("x_imprimer", gPal.HxMarque, gPal.HxChaud)', 1220, 0, 140, 26, Fill='=gPal.Blanc', PaddingLeft='=12', PaddingTop='=5',
+                                 PaddingBottom='=5', PaddingRight='=112', Visible=f'=!locImpr && {pret}')},
+        {f'{P}_lblImprimer': lbl('="Imprimer"', 1220, 0, 140, 26, 10, '=gPal.Marque', '=FontWeight.Semibold', PaddingLeft='=30', Fill='=gPal.Transparent', HoverFill=SV,
                                  PressedFill=AP, TabIndex='=0', OnSelect='=UpdateContext({locImpr: true}); Print()', Tooltip='="Imprimer cette page de la feuille"',
                                  Visible=f'=!locImpr && {pret}', FocusedBorderColor='=gPal.Chaud', Wrap='=false')},
-        {f'{P}_imgImprimer': img('=Ico2C("x_imprimer", gPal.HxMarque, gPal.HxChaud)', 1232, 5, 16, 16, Visible=f'=!locImpr && {pret}')},
         {f'{P}_tmrImpr': miha.C('Timer@2.1.0', {'Duration': '=4000', 'Start': '=locImpr', 'AutoStart': '=false', 'Repeat': '=false',
                                                  'OnTimerEnd': '=UpdateContext({locImpr: false})', 'Visible': '=false', 'X': '=0', 'Y': '=0', 'Width': '=1', 'Height': '=1'})},
     ]

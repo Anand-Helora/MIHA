@@ -51,10 +51,12 @@ def etape1():
 # ------------------------------------------------------------------------------------------------ 2. contrôleur complet
 BOUCHON_EN = '''//=========== BOUCHON DE LA TABLE B, ESSAI SEULEMENT, À NE PAS COLLER : contrat SPEC_INC1 §3 (table A) ===========
 TInc := Type({Etat: Text, Lu: DateTime, Filtre: Text, Bloc: Text, Etage: Text, Local: Number, Fiche: Number, Portee: Text, Page: Number});
-IncVide(): TInc = {Etat: "lecture", Lu: Now(), Filtre: "tout", Bloc: "", Etage: "", Local: Blank(), Fiche: Blank(), Portee: "bloc", Page: 1};
+IncVide(): TInc = {Etat: "", Lu: Blank(), Filtre: "tout", Bloc: "", Etage: "", Local: 0, Fiche: 0, Portee: "etage", Page: 1};
 IncSym(k: Text, coul: Text, t: Number): Text = "data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='" & t & "' height='" & t & "' viewBox='0 0 24 24' fill='none' stroke='" & coul & "' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='" & Switch(k, "?", "M8.8 8.4a3.3 3.3 0 0 1 6.4 1.1c0 2.3-3.2 2.6-3.2 4.9M12 18.4v.2", "X", "M7 7l10 10M17 7L7 17", "M5.5 12.6l4.2 4.2L18.5 7.5") & "'/></svg>");
 IncPicto(cle: Text, sombre: Boolean): Text = IcoSvg("extincteur", If(sombre, "#A3B8BA", "#4A6166"), false);
-IncCharger(): Void = {If(IsBlank(gInc.Etat), Set(gInc, IncVide()), Set(gInc, Patch(gInc, {Etat: "lecture"}))); ClearCollect(colIncExt, Table({Id: 1, Code: "", BuId: 1, Bu: "", Bloc: "", Etage: "", Local: 1, Type: "", Souscat: "", Statut: "", Expire: "", Etat: "", Benor: "", Cartouche: "", Commentaire: "", Cree: Now(), Modifie: Now(), Nature: "", Motif: "", MotifEncode: "", Essai: false, Installation: "", Peremption: "", Controle: "", Lien: ""})); Set(gInc, Patch(gInc, {Etat: "lu", Lu: Now()}))};'''
+IncHeure(d: DateTime): Text = Text(d, "dd/mm/yyyy") & " à " & Substitute(Text(d, "hh:mm"), ":", " h ");
+IncCharger(): Void = {If(IsBlank(gInc.Filtre), Set(gInc, IncVide())); Set(gInc, Patch(gInc, {Etat: "lecture"})); Set(gIncBuEtat, "lecture"); ClearCollect(colIncBU, Table({Id: 1, Title: "", Pole: "", Site: "", Bloc: "", Etage: "", N: 1, Calc: Now(), RF: 1, PdO: 1, PdR: 1, RxO: 1, RxR: 1})); Set(gIncBuEtat, "lu"); ClearCollect(colIncExt, Table({Id: 1, Code: "", BuId: 1, Bu: "", Site: "", Bloc: "", Etage: "", Local: 1, Type: "", Souscat: "", Statut: "", Expire: "", Etat: "", Benor: "", Cartouche: "", Commentaire: "", Cree: Now(), Modifie: Now(), Nature: "", Motif: "", MotifEncode: "", Essai: false, Installation: "", Peremption: "", Controle: "", Modif: false, Lien: ""})); Set(gInc, Patch(gInc, {Etat: "lu", Lu: Now()}))};
+IncOuvrir(): Void = {If(gInc.Etat <> "lu" || IsBlank(gInc.Lu) || DateDiff(gInc.Lu, Now(), TimeUnit.Minutes) >= 10, IncCharger())};'''
 BOUCHON_COUPE = '''Screens:
   Scr_IncCoupe:
     Properties:

@@ -1,0 +1,106 @@
+1. copie de /home/claude/miha dans /tmp/t25_assemble ; chemins réécrits dans 110 fichiers
+2. aucun correctif
+3. régénération de la chaîne
+   ok  tools/miha_t20.py              1.5 s  App.Formulas changé 52000
+   ok  tools/miha_t21.py              2.4 s  App.Formulas changé 111497
+   ok  rounds/T23/C/t23_c.py          5.3 s  écrit dans /tmp/t25_assemble/rounds/T23/C/sortie
+   ok  tools/t23_phase1.py            0.0 s  rail ramené à 384 sur Scr_Pole, Scr_Coupe, Scr_LocauxTB
+4. appli assemblée : /tmp/t25_assemble/rounds/T25/app_genere (36 écrans)
+5. comparaison à /home/claude/miha/rounds/T25/app : 38 fichier(s) différent(s)
+    App.Formulas.en.pfx : différent
+    App.Formulas.fr.pfx : différent
+    screens/Scr_Bordereau.yaml : différent
+    screens/Scr_Coupe.yaml : différent
+    screens/Scr_Elements.yaml : différent
+    screens/Scr_EnvCircuits.yaml : présent d'un seul côté
+    screens/Scr_EnvCoupe.yaml : présent d'un seul côté
+    screens/Scr_EnvEtage.yaml : présent d'un seul côté
+    screens/Scr_EnvFicheBU.yaml : présent d'un seul côté
+    screens/Scr_EnvFicheFlux.yaml : présent d'un seul côté
+    screens/Scr_EnvHisto.yaml : présent d'un seul côté
+    screens/Scr_EnvPoints.yaml : présent d'un seul côté
+    screens/Scr_EnvProps.yaml : présent d'un seul côté
+    screens/Scr_EnvQualite.yaml : présent d'un seul côté
+    screens/Scr_EnvTdb.yaml : présent d'un seul côté
+    screens/Scr_EnvTypes.yaml : présent d'un seul côté
+    screens/Scr_Etage.yaml : différent
+    screens/Scr_FicheInfl.yaml : différent
+    screens/Scr_Garde.yaml : différent
+    screens/Scr_HistA4.yaml : différent
+    screens/Scr_Historique.yaml : différent
+    screens/Scr_IncAccueil.yaml : présent d'un seul côté
+    screens/Scr_IncCoupe.yaml : présent d'un seul côté
+    screens/Scr_IncEtage.yaml : présent d'un seul côté
+    screens/Scr_IncTournee.yaml : présent d'un seul côté
+    screens/Scr_Influences.yaml : différent
+    screens/Scr_Local.yaml : différent
+    screens/Scr_LocauxTB.yaml : différent
+    screens/Scr_Pole.yaml : différent
+    screens/Scr_ProjAtlas.yaml : différent
+    screens/Scr_ProjFile.yaml : différent
+    screens/Scr_ProjMaj.yaml : différent
+    screens/Scr_ProjParam.yaml : différent
+    screens/Scr_ProjPlanning.yaml : différent
+    screens/Scr_Projets.yaml : différent
+    screens/Scr_Relire.yaml : différent
+    screens/Scr_Site.yaml : différent
+    screens/Scr_Utilisation.yaml : différent
+5a. lectures entières (SP) : 9 formes remplacées
+     ClearCollect(colPoles, 'Liste des pôles') -> Filter(…, StartsWith(Title, "")) : 3
+     ClearCollect(colSites, 'Liste des sites') -> Filter(…, StartsWith(Title, "")) : 3
+     ClearCollect(colBU, 'Helora - Business Units') -> Filter(…, StartsWith(Title, "")) : 3
+     ClearCollect(colGar, 'BIM-Garanties') -> Filter(…, StartsWith(Title, "")) : 2
+     ClearCollect(colEnt, 'BIM-Entretien') -> Filter(…, StartsWith(Title, "")) : 2
+     ClearCollect(colElSheet, 'BIM-DataSheet') -> Filter(…, StartsWith(Title, "")) : 2
+     ClearCollect(colElTypes, 'HEL-Element-Type') -> Filter(…, StartsWith(Title, "")) : 2
+     ClearCollect(colElFich, 'HEL-ELEMENT-FILES') -> Filter(…, StartsWith(Title, "")) : 2
+     ClearCollect(colRefInfl, 'REF_Influences_Externes_RGIE_COMPLETE') -> Filter(…, StartsWith(Title, "")) : 5
+5b. passe finale (recette T25) : 4054 actions (un contrôle peut en compter deux)
+        3  Image actif : TabIndex 0
+        3  Image actif : cadre de focus 2
+      569  Image statique : désactivé, couleurs inchangées
+        2  Image statique avec info-bulle : reste actif (arrêt de tabulation)
+       62  Label : texte orange en ChaudTexte (AP-4)
+      113  Label actif : TabIndex 0
+      117  Label actif : cadre de focus 2
+        3  Label caché : TabIndex 0, cadre de focus 2
+     1632  Label statique : désactivé, couleurs inchangées
+      109  Label statique avec info-bulle : reste actif (arrêt de tabulation)
+       34  Rectangle actif : TabIndex 0
+       34  Rectangle actif : cadre de focus 2
+     1103  Rectangle statique : désactivé, couleurs inchangées
+        3  Rectangle statique avec info-bulle : reste actif (arrêt de tabulation)
+        7  déclencheur caché appelé par Select : Visible = false
+        3  déclencheur caché jamais appelé : retiré
+      174  galerie : TabIndex 0
+       44  rien : DisplayMode déjà posé
+       37  rien : Visible = false en dur
+        2  saisie : étiquette vide possible, corrigée
+    détail (103 lignes) : /tmp/t25_assemble/rounds/T25/journaux_assemble/passe_finale.txt
+6. barrière (controle_complet) : OK ; rapport /tmp/t25_assemble/rounds/T25/rapport_genere.txt
+   326 constats, dont 0 sur des règles bloquantes ; rapport : /tmp/t25_assemble/rounds/T25/rapport_genere.txt
+     R06    10  Identifiant inconnu (ni fonction, contrôle, écran, formule, UDF, variable, collection, sou
+     R13b    30  Collection de travail : lue seulement dans des formules de comportement (info)
+     R14     3  Formule nommée, UDF ou type jamais utilisés
+     R22    64  ForAll(Sequence(CountRows(t)), … Index(t, …)) (leçon 7, lenteur)
+     R23    13  Ungroup sans filtre !IsEmpty préalable (leçon 12, ligne vide possible)
+     R28     7  Déclencheur caché appelé par Select() : remplaçable par une UDF de comportement
+     S02     8  Studio « Taquet de tabulation manquant » (règle déduite)
+     S03     7  Studio « Le focus n'est pas visible » (règle déduite)
+     P03    15  Trop de contrôles sur un écran (contrôles de 1er niveau >= 84, seuil déduit)
+     P04a     3  Liste entière copiée dans une collection depuis une UDF de App.Formulas (hors compte Studi
+     P05     2  Délégation SharePoint : appel probablement non délégable sur une liste (approximation)
+     P09     6  Studio « délégation » (règle déduite, calée sur les 65 et l'historique T20-T23)
+     P05b   117  Requête Filter/LookUp sur une liste de plus de 2 000 éléments : colonnes du filtre et inde
+     P06    29  Entrée de texte avec OnChange sans DelayOutput
+     P08    12  CountRows(Self.AllItems) (non compté par Studio)
+6b. verif_studio sur l'appli assemblée : OK    3.2 s  verif_studio : OK
+7. essais existants
+   ok  tools/verif_studio.py v10                  0.0 s  verif_studio : OK
+   ok  rounds/T21/A/essai_a.py                   59.7 s  Résultat : OK
+   ok  rounds/T21/B/essai_b.py --avec-a          14.2 s  Résultat : OK
+   ok  rounds/T23/A/essai_t23a.py                 8.1 s  Résultat : OK
+   ok  rounds/T23/B/controle_t23b.py              8.3 s  Résultat : OK
+   ok  rounds/T23/C/essai_t23.py --autotest     173.9 s  Résultat : OK
+   ok  rounds/T26/essai_t26.py                    1.4 s  Résultat : OK
+Résultat : OK

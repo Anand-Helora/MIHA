@@ -1,59 +1,56 @@
-# INC-1, table A : compte rendu (13/12/2026, vers 00 h 10)
+# INC-1, table A : compte rendu (13/12/2026, 00 h 10 ; « Après arbitrage » : 01 h 05)
 
 ## Fait (rounds/INC/CODE/A/)
-- `inc_a.py` : générateur. `formules(en)` (App.Formulas), `pole(y)`, `site(y)` (retouches de Scr_Pole, Scr_Site), `scr()` (Scr_IncCoupe,
-  préfixe icp_). Sorties dans `sortie/` (YAML des trois écrans, App.Formulas en et fr complets, bloc INC seul en fr).
-- App.Formulas : « Sécurité incendie » prête (Pret: true, Ico « flamme », Desc « Extincteurs, en lecture seule. Plans d'évacuation,
-  hydrants et détection : lot suivant. ») ; emblème du rail et de l'en-tête = flamme de la maquette ; « flamme » dans IcoTab ;
-  TInc, IncVide, IncCharger, IncOuvrir, IncSym, IncBoite, IncPuce, PictosInc et IncPicto (4 icônes, animées une fois), IncNature,
-  IncMotif, IncHeure, IncLocauxTexte ; résumés colIncEtages, colIncSites, colIncPoles, colIncSiteLoc ; IncCoupe (cases de la coupe).
-- Lecture seule : listes lues entières dans IncCharger (BU 402, extincteurs 296 < 2 000), une fois par visite (relue après 10 min) ;
-  panne = « non lus », collections vidées, jamais « aucune fiche » ; aucun Patch de source, Remove ni SubmitForm.
-- Scr_Pole (incendie) : bande « Extincteurs : lus le … », fil « Sécurité incendie › Extincteurs », « Fiches d'extincteurs : 1 site sur
-  103 ; ailleurs, l'état est inconnu », ligne d'état de chaque pôle, non lus + Réessayer, couche Extincteurs (icône 48) et
-  « Changer de couche » ; le rail lit les extincteurs quand on passe au métier incendie sur l'écran.
-- Scr_Site (incendie) : bande, fil à trois niveaux, sous-titre (« … à CHJ seulement, dont 1 disparu aux valeurs d'essai ; sur les
-  7 autres sites, l'état est inconnu »), locaux comptés, ?, X, V et nombres ou « État inconnu · aucune fiche lue », non lus +
-  Réessayer ; tout site avec blocs ouvre Scr_IncCoupe (coupe sans fiche pour les 7 autres) ; alerte « Code … commun » gardée.
-- Scr_IncCoupe : bande, titre et sous-titre, filtres (dont « Modifiées après le 10/06 · 3, dont 1 d'essai », libellé calculé),
-  coupe CoupeSvg + une galerie de cases à plat (?, X, V, nombre de disparus, astérisque d'essai, hors filtre en retrait), façades
-  nues avec infobulle « état inconnu », axes avec l'étage choisi en gras, légende et note, panneau de l'étage, tournées (étage,
-  bloc, toutes), fil complet, recherche qui reste dans le module, sombre et clair par gPal.
-- Essais : `essai_inc_a.py` (copie /tmp, PATCH appliqué), `chiffres_inc_a.py` (41 chiffres, 0 écart), `correctifs_inc_a.py`.
+- `inc_a.py` : `formules(en)` (App.Formulas), `pole(y)`, `site(y)` (Scr_Pole, Scr_Site), `scr()` (Scr_IncCoupe, préfixe icp_) ; sorties dans
+  `sortie/` (3 écrans, App.Formulas en et fr, bloc INC seul en fr). Essais : `essai_inc_a.py`, `chiffres_inc_a.py`, `correctifs_inc_a.py`.
+- App.Formulas : « Sécurité incendie » prête (Pret: true, Ico « flamme », Desc « Extincteurs, en lecture seule. Plans d'évacuation, hydrants
+  et détection : lot suivant. »), emblème flamme, « flamme » dans IcoTab ; TInc, IncVide, IncCharger, IncOuvrir, IncSym, IncBoite, IncPuce,
+  PictosInc et IncPicto (animées une fois), IncNature, IncMotif, IncHeure, IncLocauxTexte, IncCoupe ; colIncExt, colIncBU, colIncEtages,
+  colIncSites, colIncPoles, colIncSiteLoc.
+- Lecture seule : listes lues entières dans IncCharger (BU 402, extincteurs 296 < 2 000), une fois par visite (relue après 10 min) ; panne =
+  « non lus », collections vidées, jamais « aucune fiche » ; aucun Patch de source, Remove ni SubmitForm.
+- Scr_Pole (incendie) : bande, fil « Sécurité incendie › Extincteurs », « 1 site sur 103 ; ailleurs, l'état est inconnu », ligne d'état de
+  chaque pôle, non lus + Réessayer, couche Extincteurs (icône 48), « Changer de couche ».
+- Scr_Site (incendie) : bande, fil, sous-titre (« … à CHJ seulement, dont 1 disparu aux valeurs d'essai ; sur les 7 autres sites, l'état est
+  inconnu »), locaux comptés, ?, X, V ou « État inconnu · aucune fiche lue », non lus + Réessayer ; site -> Scr_IncCoupe ; alerte « Code … commun » gardée.
+- Scr_IncCoupe : bande, titre, filtres (dont « Modifiées après le 10/06 · 3, dont 1 d'essai »), coupe + galerie de cases à plat (?, X, V,
+  nombre de disparus, astérisque d'essai), façades nues « état inconnu », axes avec l'étage choisi en gras, légende, panneau, tournées, fil,
+  recherche dans le module, thèmes sombre et clair.
 
-## Budget (règle mesurée : 1 par contrôle, 6 par galerie, x5 dans une galerie)
-- Scr_IncCoupe 253 points (135 contrôles) ; Scr_Pole 200 -> 233 ; Scr_Site 213 -> 260. Tous sous 300 ; non mesuré dans Studio.
+## Après arbitrage (rounds/INC/CODE/ARBITRAGE.md ; décisions de A)
+- 1 : colIncExt.Lien = adresse DispForm.aspx?ID= de la liste (« Helora%20%20Extincteurs »), construite depuis l'ID.
+- 2 : colIncBU gagne RF, PdO, PdR, RxO, RxR (Calc = date des totaux) ; gIncBuEtat « lecture », « lu », « partiel », « erreur ».
+- 6 : « Aller à » et résultats de l'index de Scr_Pole et Scr_Site en métier incendie : site -> Scr_IncCoupe (Bloc "", Etage "", Local 0,
+  Fiche 0), étage ou local -> Scr_IncEtage (Bloc, Etage, Local) ; mêmes cibles que inc_b.ALLER_INC (INC_ALLER, inc_res). Recherche de la
+  coupe : Local 0 et Fiche 0 aussi avant un autre site.
+- 7 : `_rail_lit` retiré (PATCH §2 de B retenu) ; rail de Scr_IncCoupe : « Sécurité incendie » -> Scr_IncAccueil, autres métiers en mode « coupe ».
+- 9 : Verif = disparus + en défaut + sans statut (titre, infobulles, panneau, tournées). 12 : Clear(colIncSrc), Clear(colIncBUSrc) en fin de
+  IncCharger ; DelayOutput = true sur icp_txtAller (P06 disparu). 13 : déjà le cas (Etage = If(d, c, cb) : niveau exact si la case n'en a qu'un).
 
-## Contrôleurs
-- `tools/verif_studio.py` sur sortie/ (3 écrans + App.Formulas.en) : OK.
-- `controle_complet.py` sur la copie assemblée (avec PATCH, écrans de B remplacés par des écrans minimaux) : barrière OK, 0 bloquant ;
-  307 -> 319 constats, 16 nouveaux, tous info ou mineurs : P03 x1 (113 contrôles de 1er niveau : « règle ancienne », Studio n'a pas
-  compté EnvTdb à 112, ENV/CODE/SURVEILLANCE_VERIF.md l.12), P04a x2 (listes entières dans IncCharger, voulu), P05b x3 et P06 x1
-  (recherche de l'en-tête, comme chaque écran), R13b x5 (collections lues dans des UDF), R14 x1 (IncSym, pour la table B).
-- verif_studio sur l'appli assemblée : OK ; les 7 essais existants : OK.
+## Budget (règle mesurée : 1 par contrôle, 6 par galerie, x5 dans une galerie), inchangé après arbitrage
+- Scr_IncCoupe 253 points (113 contrôles de 1er niveau) ; Scr_Pole 200 -> 233 ; Scr_Site 213 -> 260. B : Accueil 212, Étage 287, Tournée 73.
 
-## Écarts à la maquette (voulus, à arbitrer)
-- Niveaux N01b et N02b (bloc N, aucune fiche) comptés dans la case de leur rang : 52 façades nues au lieu de 54 ; l'infobulle
-  nomme les deux niveaux.
-- Panneau : « 19 fiches, dans 7 locaux. Locaux existants à l'étage : 33. » au lieu de « dans 7 des 33 locaux » (un local
-  d'extincteur peut être « Existe = Non » : N04/039, N07/086, S-1/058).
-- Absents faute de cible : « Sources et définitions », « Carte d'identité » (carte = variable de contexte de Scr_Coupe) ;
-  « Plans d'évacuation · lot suivant » en texte. Gras partiels simplifiés (« 1 site sur 103 », « 124 sur 296 »).
-- Clic sur une case = choisir l'étage (décision 8 de TR3) ; « Ouvrir l'étage » mène à Scr_IncEtage.
-- Pas de gCouche (décision 5) : une seule couche dans ce lot.
+## Contrôleurs (après arbitrage)
+- `verif_studio` sur sortie/ : OK. A seul (copie /tmp/inc_a_essai, écrans de B remplacés) : barrière OK, 0 bloquant, 307 -> 318 constats,
+  15 nouveaux, info ou mineurs : P03 x1 (113 contrôles de 1er niveau, alerte attendue au collage, arbitrage 14), P04a x2 (voulu),
+  P05b x3 (recherche commune), R13b x5, R14 x1 (IncSym, employée par B).
+- Essai croisé A + B à jour (copie /tmp/inc_ab, PATCH de A, PATCH §1 et §2 de B, sans bouchon) : chaîne OK, barrière OK, 0 bloquant,
+  326 constats (A seul 318 ; +11 P05b des lectures HEL-ISE et de la recherche de B ; R14 IncSym disparu) ; verif_studio OK ; 7 essais
+  existants OK. Plus aucun `Text(x, "mm")` seul, ni colBU, dans les écrans de B ; colIncExt.Lien lue 6 fois par ine_lblSP.
+- Chiffres (`chiffres_inc_a.py`) : 41, 0 écart (296 = 22 + 121 + 29 + 124, 172, 63 cases dont 10 ?, A/S-3 = 2 + 13 + 4, 35, 68, 11 blocs sur 23).
+
+## Écarts à la maquette (acceptés, arbitrage 15)
+- 52 façades nues (N01b, N02b réunis à N01, N02) ; panneau « 19 fiches, dans 7 locaux. Locaux existants à l'étage : 33. » ; pas de
+  « Sources et définitions » ni de « Carte d'identité » ; « Plans d'évacuation · lot suivant » en texte ; clic sur une case = choisir l'étage.
 
 ## Reste
-- Écrans de B (navigation vers Scr_IncAccueil, Scr_IncEtage, Scr_IncTournee) ; source `Helora - Extincteurs` à ajouter dans Studio
-  avant App.Formulas. Noms lus dans la sortie de B (00 h 15) : gInc (champs du contrat), colIncExt (dont Site), IncCharger, IncSym, IncPicto ;
-  colIncLoc existe chez B : la collection de A s'appelle colIncSiteLoc. Écrans de B non assemblés avec A (écrans minimaux à l'essai).
-- Scr_Coupe (Locaux) : la carte du métier dit encore « Incendie · en préparation » ; avec Pret: true, sa phrase cou_lblRien1 devient
-  celle des métiers prêts. Recherche de Scr_Pole et Scr_Site : mène encore aux écrans Locaux. Page de garde : nœud extincteur.
+- Coordinateur : PATCH de A (t25_assemble, colonnes_sources, controle_complet), PATCH de B, collage (source déjà ajoutée le 13/12, 01 h 05).
+- Hors lot : carte « Incendie · en préparation » de Scr_Coupe (Locaux) ; nœud extincteur de la page de garde.
 
-## Non vérifié
-- Rendu et compilation dans Studio (UDF de comportement avec GroupBy et With imbriqués, champ « Type », Blank() de IncVide),
-  noms affichés des colonnes (`'Expiré?'`, `'Type d''extincteur'`, BU.Id), ordre des blocs (A, Add, AdG), largeurs de texte (estimées
-  par LargeurTexte), durée de IncCoupe (276 cases) et de IncCharger.
-- La 3e fiche « modifiée après le 10/06 » (11/06, hors bloc A) : chiffre de DONNEES_MAQUETTE l.77, non recalculé ; jour de création et
-  de modification comptés à l'heure locale de l'appareil.
-- Incident : un premier lancement dans le dépôt réel a créé /home/claude/norah/v3 et v4 (dossiers vides, import de tools/miha.py) ;
-  supprimés aussitôt ; depuis, tout tourne dans une copie /tmp. tools/__pycache__/fx_fr.cpython-313.pyc (23 h 51) : pas écrit par A (lancements en -B), laissé en place.
+## Non vérifié (à mesurer au collage, arbitrage 14)
+- Compilation et rendu dans Studio (UDF de comportement avec GroupBy et With imbriqués, champ « Type », Blank() de IncVide), noms affichés
+  des colonnes ('Expiré?', 'Type d''extincteur', BU.Id), adresse DispForm de la fiche (relevée par l'API, non ouverte), ordre des blocs,
+  largeurs de texte (estimées), alerte « trop de contrôles », 276 images IncBoite, durées de IncCoupe et IncCharger.
+- La 3e fiche « modifiée après le 10/06 » (11/06, hors bloc A) : DONNEES_MAQUETTE l.77, non recalculée ; jours comptés à l'heure locale.
+- Incident (12/12, 23 h 49) : un lancement dans le dépôt réel a créé /home/claude/norah/v3 et v4 (vides), supprimés ; inc_a.py refuse
+  désormais de tourner hors d'une copie quand /home/claude/norah manque.

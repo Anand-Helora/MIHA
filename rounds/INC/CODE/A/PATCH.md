@@ -3,6 +3,7 @@
 Rien n'a été écrit hors de ce dossier. Les trois changements de fichiers ci-dessous ont été appliqués et essayés sur une copie
 (`/tmp/inc_a_essai`) par `correctifs_inc_a.py` (mêmes textes, remplacements exacts, une occurrence) et `essai_inc_a.py`.
 Syntaxe : générateurs en-US ; `t25_assemble` produit App.Formulas.fr.pfx par `to_fr` (règle F01 du contrôleur).
+Après arbitrage (13/12, 01 h) : §1 à §3 inchangés ; le bloc de A se place avant le §2 de B (rail -> Scr_IncAccueil, « juste avant `return app` ») ; §6 mis à jour. Essai croisé A + B sur copie /tmp/inc_ab : chaîne, barrière (0 bloquant), verif_studio, 7 essais : OK.
 
 ## 1. rounds/T25/CODE/t25_assemble.py, fonction assemble(), fin (l.161-164)
 Le module A est branché comme l'Environnement : avant la passe finale (TabIndex, DisplayMode, ChaudTexte posés par elle).
@@ -89,13 +90,18 @@ tools/miha_t12.py (EMBLEMES) : la chaîne v4-v10 et ses 7 essais restent identiq
    (Scr_IncAccueil, Scr_IncEtage, Scr_IncTournee : Scr_Pole, Scr_Site et Scr_IncCoupe y naviguent).
 3. Relever le vérificateur (départ 0/0/0/9/0) et la complexité de Scr_IncCoupe, Scr_Pole, Scr_Site.
 
-## 6. Pour la table B (ce que A fournit, au-delà du contrat §3)
-- colIncExt : colonnes du contrat, plus Site, Modif (modifiée après le jour de sa création), Installation, Peremption, Controle
-  (textes de la liste). Expire garde la valeur encodée (Oui, Non).
-- IncMotif(statut, expire, etat, benor, cart) ; IncBoite(k, w, h, gx, fond, bord, ep, coul, etoile) : case ?, X, V avec fond et bord ;
-  IncOuvrir() (lit si besoin, une fois par visite) ; colIncEtages (Site, Bloc, Etage, Tot, Dis, Expi, Aut, Ok, Sans, Modif, Ess, EssDis,
-  Locaux) ; colIncSites, colIncPoles, colIncSiteLoc (locaux comptés par site ; nom choisi pour ne pas heurter colIncLoc de B) ; gIncErreur, gIncBuEtat.
-- Avant Navigate(Scr_IncEtage), A pose gNav.Bloc, gNav.Etage, gInc.Bloc, gInc.Etage (« N01 » ou « N01b »), gInc.Local = 0,
-  gInc.Fiche = 0 ; avant Navigate(Scr_IncTournee), gInc.Portee (« etage », « bloc », « toutes ») et gInc.Page = 1.
-- Fil d'Ariane attendu de B vers A : « Extincteurs » -> Scr_Pole ; pôle -> Scr_Site ; site -> Scr_IncCoupe (qui relit gInc.Bloc,
-  gInc.Etage pour garder l'étage choisi).
+## 6. Pour la table B (ce que A fournit, au-delà du contrat §3 ; état après l'arbitrage du 13/12)
+- colIncExt : colonnes du contrat, plus Site, Modif (modifiée après le jour de sa création), Installation, Peremption, Controle (textes de
+  la liste) et Lien (arbitrage 1 : `"https://helorabe.sharepoint.com/sites/masterplan/Lists/Helora%20%20Extincteurs/DispForm.aspx?ID=" & s.ID`).
+- colIncBU (arbitrage 2) : une ligne par BU, Id, Title, Pole, Site, Bloc, Etage, N (locaux existants), Calc (date des totaux de la nuit),
+  RF, PdO, PdR, RxO, RxR ; gIncBuEtat « lecture », « lu », « partiel » (limite de lignes) ou « erreur » (colIncBU vidée). Lire colIncBU,
+  jamais colBU ; sans « lu » : « Totaux de la nuit non lus ».
+- IncOuvrir() (relit après LocRelireMinutes = 10, arbitrage 8), IncHeure(x) (« 12/12/2026 à 13 h 10 », arbitrage 3), IncMotif(statut,
+  expire, etat, benor, cart), IncBoite(k, w, h, gx, fond, bord, ep, coul, etoile) ; colIncEtages (Site, Bloc, Etage, Tot, Dis, Expi, Aut,
+  Ok, Sans, Modif, Ess, EssDis, Locaux), colIncSites, colIncPoles, colIncSiteLoc ; gIncErreur. colIncSrc et colIncBUSrc sont vidées.
+- « À vérifier » (arbitrage 9) : toute fiche dont la nature n'est pas V, sans statut comprise (Verif des cases de la coupe).
+- Avant Navigate(Scr_IncEtage), A pose gNav.Bloc, gNav.Etage, gInc.Bloc, gInc.Etage (niveau exact, « N01b » si la case n'a que lui,
+  arbitrage 13), gInc.Local (0 = aucun ; le local tapé dans « Aller à »), gInc.Fiche = 0 ; avant Navigate(Scr_IncTournee), gInc.Portee
+  (« etage », « bloc », « toutes ») et gInc.Page = 1 ; avant Navigate(Scr_IncCoupe) d'un autre site : Bloc "", Etage "", Local 0, Fiche 0.
+- Rail de Scr_IncCoupe : « Sécurité incendie » -> Scr_IncAccueil, autres métiers -> Scr_Coupe du même site (arbitrage 7). Le PATCH §3
+  de B s'applique après le bloc de A (il ne touche pas aux lignes qui mènent déjà à Scr_IncAccueil).

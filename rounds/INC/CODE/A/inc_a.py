@@ -63,6 +63,9 @@ FLAMME_D = ('M12 21.5c-3.9 0-6.8-2.7-6.8-6.4 0-2.6 1.3-4.4 2.7-6.1.3 1.5 1 2.6 2
             '1.4 1.7 2.6 3.5 2.6 6.1 0 3.7-3 6.4-7.8 6.4z')
 FLAMME_A = 'M12 21.5c-1.9 0-3.2-1.3-3.2-3 0-1.9 1.5-3 2.2-4.8 1 .8 1.6 1.6 1.8 2.6.5-.6.8-1.3.9-2.1 1.2 1 2.2 2.3 2.2 4.2 0 1.8-1.5 3.1-3.9 3.1z'
 PICTOS = RACINE / 'maquette/inc/icones/PictosInc.fr.pfx'   # 4 icônes animées, une fois (anime.TOURS = 1, N.4)
+# Fiche dans SharePoint (arbitrage 1 : adresse relevée par l'API REST, liste « Helora  Extincteurs » avec deux espaces ; aucune colonne
+# « Lien vers l'élément » sur cette liste)
+LIEN_FICHE = 'https://helorabe.sharepoint.com/sites/masterplan/Lists/Helora%20%20Extincteurs/DispForm.aspx?ID='
 
 # ====================================================================== App.Formulas : lignes remplacées
 MENU_AV = ('{Cle: "incendie", Titre: "Sécurité incendie", Ico: "extincteur", Desc: "Extincteurs ; plans d\'évacuation, hydrants et centraux '
@@ -98,7 +101,8 @@ EXT = ('ForAll(colIncSrc As s, With({bu: LookUp(colIncBU, Id = s.BU.Id), p: Spli
        "Commentaire: s.Commentaire, Cree: s.'Créé', Modifie: s.'Modifié', Nature: IncNature(st), Motif: IncMotif(st, xp, et, be, ca), "
        'MotifEncode: Switch(st, "Disparu", "Disparu", "Ok", "Ok", "Nok", "Nok · " & IncMotif(st, xp, et, be, ca), "statut non renseigné"), '
        "Essai: cd in IncFichesEssai, Installation: s.'Date installation', Peremption: s.'Date de péremption', "
-       "Controle: s.'Date dernier contrôle', Modif: ProjJourDe(s.'Modifié') > ProjJourDe(s.'Créé')}))")
+       "Controle: s.'Date dernier contrôle', Modif: ProjJourDe(s.'Modifié') > ProjJourDe(s.'Créé'), "
+       f'Lien: "{LIEN_FICHE}" & s.ID}}))')
 CPT = ('Tot: CountRows(g.L), Dis: CountIf(g.L, Nature = "?"), Expi: CountIf(g.L, Nature = "X" && Expire = "Oui"), '
        'Aut: CountIf(g.L, Nature = "X" && Expire <> "Oui"), Ok: CountIf(g.L, Nature = "V"), Sans: CountIf(g.L, Nature = ""), '
        'Modif: CountIf(g.L, Modif), Ess: CountIf(g.L, Essai), EssDis: CountIf(g.L, Essai && Nature = "?")')
@@ -122,10 +126,10 @@ CASE = ('With({c: v.Code, cb: v.Code & "b", nv: "|" & k.Niveaux & "|"}, '
         'nl: Coalesce(e.Locaux, 0) + Coalesce(f.Locaux, 0), nn: If(IsBlank(u.N) && IsBlank(ub.N), Blank(), Coalesce(u.N, 0) + Coalesce(ub.N, 0)), '
         'lieu: site & "/" & k.Bloc & "/" & If(d, c, cb) & If(d && mi, " et " & cb, "")}, '
         '{Bloc: k.Bloc, Code: c, Etage: If(d, c, cb), Dans: d || mi, Tot: nt, Dis: nd, Expi: nx, Aut: na, Ok: nk, Sans: ns, Modif: nm, Ess: ne, '
-        'Verif: nd + nx + na, Locaux: nl, N: nn, Nat: If(nd > 0, "?", nx + na > 0, "X", ns > 0, "S", nk > 0, "V", ""), Lieu: lieu, '
+        'Verif: nd + nx + na + ns, Locaux: nl, N: nn, Nat: If(nd > 0, "?", nx + na > 0, "X", ns > 0, "S", nk > 0, "V", ""), Lieu: lieu, '
         'Bulle: lieu & " (" & Lower(EtageHumain(If(d, c, cb))) & ") : " & If(nt = 0, "état inconnu, aucune fiche d\'extincteur · " & '
         'If(IsBlank(nn), "locaux non comptés", nn = 0, "aucun local existant compté", LocPluriel(nn, "local existant", "locaux existants")), '
-        'LocPluriel(nt, "fiche", "fiches") & ", " & If(nd + nx + na + ns = 0, If(nt = 1, "Ok", "toutes Ok"), If(nd + nx + na > 0, (nd + nx + na) & " à vérifier : ", "") & '
+        'LocPluriel(nt, "fiche", "fiches") & ", " & If(nd + nx + na + ns = 0, If(nt = 1, "Ok", "toutes Ok"), (nd + nx + na + ns) & " à vérifier : " & '
         'Concat(Filter(Table({t: If(nd > 0, LocPluriel(nd, "disparu", "disparus"), "")}, '
         '{t: If(nx + na > 0, (nx + na) & " en défaut" & If(nx > 0, ", dont " & LocPluriel(nx, "expiré", "expirés"), ""), "")}, '
         '{t: If(nk > 0, nk & " Ok", "")}, {t: If(ns > 0, LocPluriel(ns, "fiche sans statut", "fiches sans statut"), "")}), !IsBlank(t)), t, " · ")) & '
@@ -182,9 +186,13 @@ FORMULES = [
     'l.N = 0, " · aucun local compté", " · " & LocPluriel(l.N, "local", "locaux"))));',
     '// Lecture : « Helora - Business Units » (locaux comptés, date du calcul) puis « Helora - Extincteurs » (296 < 2 000 : liste entière) ;',
     '// une panne n\'est jamais lue comme un fait (décision 4 de TR4) : Etat « erreur », collections vidées, aucun chiffre affiché.',
+    '// colIncBU : une ligne par BU, locaux et totaux de la nuit (N, Calc = date des totaux, RF, PdO, PdR, RxO, RxR), état dans gIncBuEtat',
+    '// (« lecture », « lu », « partiel », « erreur ») ; colIncSrc et colIncBUSrc vidées à la fin (arbitrage 12).',
     'IncCharger(): Void = {If(IsBlank(gInc.Filtre), Set(gInc, IncVide())); Set(gInc, Patch(gInc, {Etat: "lecture"})); Set(gIncErreur, ""); '
+    'Set(gIncBuEtat, "lecture"); '
     "IfError(ClearCollect(colIncBUSrc, 'Helora - Business Units'); ClearCollect(colIncBU, ForAll(colIncBUSrc As b, {Id: b.ID, Title: Trim(b.Title), "
-    "Pole: Trim(b.Pôle), Site: Trim(b.Site), Bloc: Trim(b.Bloc), Etage: Trim(b.Etage), N: b.'Locaux existants', Calc: b.'Totaux calculés le'})); "
+    "Pole: Trim(b.Pôle), Site: Trim(b.Site), Bloc: Trim(b.Bloc), Etage: Trim(b.Etage), N: b.'Locaux existants', Calc: b.'Totaux calculés le', "
+    "RF: b.'Locaux RF', PdO: b.'Produits dangereux Oui', PdR: b.'Produits dangereux renseigné', RxO: b.'RX Oui', RxR: b.'RX renseigné'})); "
     'Set(gIncBuEtat, If(CountRows(colIncBUSrc) >= ProjLimiteLignes, "partiel", "lu")), Clear(colIncBU); Set(gIncBuEtat, "erreur")); '
     "IfError(ClearCollect(colIncSrc, 'Helora - Extincteurs'); If(CountRows(colIncSrc) >= ProjLimiteLignes, Set(gIncErreur, "
     '"La liste « Helora - Extincteurs » a renvoyé " & CountRows(colIncSrc) & " lignes, la limite de lecture de l\'appli : la lecture est peut-être '
@@ -197,7 +205,7 @@ FORMULES = [
     'Set(gInc, Patch(gInc, {Etat: "lu", Lu: Now()})), '
     'Set(gIncErreur, "Les fiches d\'extincteurs n\'ont pas pu être préparées. Détail : " & FirstError.Message))); '
     'If(!IsBlank(gIncErreur), Clear(colIncExt); Clear(colIncEtages); Clear(colIncSites); Clear(colIncSiteLoc); Clear(colIncPoles); '
-    'Set(gInc, Patch(gInc, {Etat: "erreur"})))};',
+    'Set(gInc, Patch(gInc, {Etat: "erreur"}))); Clear(colIncSrc); Clear(colIncBUSrc)};',
     '// Une lecture par visite du module : relue si elle n\'a pas réussi ou si elle a plus de LocRelireMinutes (règle T14 de l\'appli)',
     'IncOuvrir(): Void = {If(gInc.Etat <> "lu" || IsBlank(gInc.Lu) || DateDiff(gInc.Lu, Now(), TimeUnit.Minutes) >= LocRelireMinutes, IncCharger())};',
     '// Coupe d\'un site (écran Scr_IncCoupe) : blocs et étages de colBU (BlocsDe, GeoCoupe, comme les Locaux et l\'Environnement),',
@@ -354,28 +362,41 @@ def pole(y):
         (n, s), = c.items()
         s['Properties']['Visible'] = vis
     y = B23._insere_apres(y, 'pol_lblMetierDesc', corps)
-    # rail : passer au métier « incendie » sur cet écran (OnVisible ne se rejoue pas) lit les extincteurs
-    y = _rail_lit(y, 'pol')
+    # « Aller à » et résultats de l'index : en métier incendie, cibles du module (arbitrage 6)
+    y = aller_inc(y, 'pol')
     return y
 
 
-def _rail_lit(y, p):
-    """Choix d'un métier dans le rail (deux galeries) : la formule existante est gardée telle quelle ; quand le métier devient
-    « incendie » sur cet écran (son OnVisible ne se rejoue pas), les extincteurs sont lus."""
-    n = 0
-    for nom in (f'{p}_btnRailM', f'{p}_btnRailO'):
-        L = y.split('\n')
-        d, f, ind = B23._bloc(L, nom)
-        k = [i for i in range(d, f) if L[i].strip() == 'OnSelect: |-']
-        assert len(k) == 1, nom
-        i = k[0] + 1
-        v = L[i].strip()
-        assert v.startswith('=Set(gRail, false); If(') and v.endswith(')') and 'Set(gNav, Patch(gNav, {Metier: ThisItem.Cle}))' in v, (nom, v[:80])
-        L[i] = L[i] + f'; If({INC}, Set(gCharge, "Lecture des extincteurs…"); IncOuvrir(); Set(gCharge, ""))'
-        y = '\n'.join(L)
-        n += 1
-    assert n == 2
-    return y
+# « Aller à » en métier incendie (arbitrage 6) : mêmes cibles que inc_b.ALLER_INC (site -> Scr_IncCoupe, étage ou local -> Scr_IncEtage avec
+# gInc.Bloc, Etage, Local), et remise à zéro avant un autre site (Bloc "", Etage "", Local 0, Fiche 0). Rangé avant la branche des Locaux.
+INC_ALLER = (f'{INC} && IsBlank(c.Bloc), Set(gInc, Patch(gInc, {{Bloc: "", Etage: "", Local: 0, Fiche: 0}})); Set(gMsg, ""); '
+             'Navigate(Scr_IncCoupe, ScreenTransition.None), '
+             f'{INC}, Set(gInc, Patch(gInc, {{Bloc: c.Bloc, Etage: c.Etage, Local: If(IsBlank(c.Local), 0, IfError(Value(c.Local, "en-US"), 0)), Fiche: 0}})); '
+             'Set(gMsg, ""); Navigate(Scr_IncEtage, ScreenTransition.None), ')
+
+
+def inc_res(p, rr='rr'):
+    """Résultat de l'index (service ou nom de local) en métier incendie : l'étage incendie, ou la coupe si le résultat n'a pas de bloc."""
+    return (f'With({{{rr}: ThisItem, sx: LookUp(colSites, Nom = ThisItem.Site && Statut.Value = "Actif")}}, Set(gMsg, ""); Clear(colRech); Reset({p}_txtAller); '
+            f'Set(gNav, Patch(gNav, {{Pole: sx.Pôle.Value, Site: {rr}.Site, SiteId: sx.ID, Bloc: {rr}.Bloc, Etage: {rr}.Etage, Local: ""}})); '
+            f'If(IsBlank({rr}.Bloc), Set(gInc, Patch(gInc, {{Bloc: "", Etage: "", Local: 0, Fiche: 0}})); Navigate(Scr_IncCoupe, ScreenTransition.None), '
+            f'Set(gInc, Patch(gInc, {{Bloc: {rr}.Bloc, Etage: {rr}.Etage, Local: 0, Fiche: 0}})); Navigate(Scr_IncEtage, ScreenTransition.None)))')
+
+
+def aller_inc(y, p):
+    """Scr_Pole, Scr_Site : la recherche de l'en-tête (champ « Aller à » et liste des résultats de l'index) reste dans le module en métier
+    incendie. Les branches existantes (Environnement, Locaux) sont gardées telles quelles, après celle de l'incendie."""
+    fin = ALLER_FIN[3:]
+    assert y.count(fin) == 1, (p, y.count(fin))
+    y = y.replace(fin, INC_ALLER + fin)
+    L = y.split('\n')
+    d, f, ind = B23._bloc(L, f'{p}_btnRes')
+    k = [i for i in range(d, f) if L[i].strip() == 'OnSelect: |-']
+    assert len(k) == 1, p
+    v = L[k[0] + 1].strip()
+    assert v.startswith('=If(gNav.Metier = "environnement", ') and 'Navigate(Scr_Etage' in v, (p, v[:80])
+    L[k[0] + 1] = L[k[0] + 1].replace(v, f'=If({INC}, {inc_res(p)}, {v[1:]})')
+    return '\n'.join(L)
 
 
 # ====================================================================== Scr_Site
@@ -477,7 +498,7 @@ def site(y):
         (n, s2), = c.items()
         s2['Properties']['Visible'] = '=' + INC
     y = B23._insere_apres(y, 'sit_lblVide', corps)
-    y = _rail_lit(y, 'sit')
+    y = aller_inc(y, 'sit')
     return y
 
 
@@ -503,7 +524,7 @@ def tete():
     titre = '"Coupe de " & gNav.Site & " · extincteurs"'
     sous = (f'If(gInc.Etat = "erreur", "extincteurs non lus : aucun chiffre d\'extincteur", !({LU}), "lecture des extincteurs…", {S}.Tot = 0, '
             f'"aucune fiche d\'extincteur pour " & gNav.Site & " : état inconnu sur " & If({S}.Blocs = 1, "le seul bloc", "les " & {S}.Blocs & " blocs"), '
-            f'If({S}.Dis + {S}.Expi + {S}.Aut = 0, {pl(S + ".Tot", "fiche", "fiches")} & ", toutes Ok", ({S}.Dis + {S}.Expi + {S}.Aut) & " à vérifier sur " & '
+            f'If({S}.Dis + {S}.Expi + {S}.Aut + {S}.Sans = 0, {pl(S + ".Tot", "fiche", "fiches")} & ", toutes Ok", ({S}.Dis + {S}.Expi + {S}.Aut + {S}.Sans) & " à vérifier sur " & '
             f'{pl(S + ".Tot", "fiche", "fiches")}) & If({S}.Ess > 0, ", dont " & {S}.Ess & " aux valeurs d\'essai", "") & " · fiches dans " & '
             f'{S}.BlocsAvec & If({S}.BlocsAvec > 1, " blocs", " bloc") & " sur " & {S}.Blocs)')
     return [
@@ -722,7 +743,8 @@ def entete():
         elif nom == f'{P}_txtAller':
             # la recherche reste dans le module : un site rouvre sa coupe ici, un étage ou un local ouvre l'étage incendie
             assert pr['OnChange'].count(ALLER_FIN) == 1
-            pr['OnChange'] = pr['OnChange'].replace(ALLER_FIN, 'If(IsBlank(c.Bloc), Set(gInc, Patch(gInc, {Bloc: "", Etage: ""})); ' + PREPARE + ', '
+            pr['DelayOutput'] = '=true'     # arbitrage 12 (contrôleur P06), comme miha.entete
+            pr['OnChange'] = pr['OnChange'].replace(ALLER_FIN, 'If(IsBlank(c.Bloc), Set(gInc, Patch(gInc, {Bloc: "", Etage: "", Local: 0, Fiche: 0})); ' + PREPARE + ', '
                                                     'Set(gInc, Patch(gInc, {Bloc: c.Bloc, Etage: c.Etage, Local: If(IsBlank(c.Local), 0, IfError(Value(c.Local), 0)), '
                                                     'Fiche: 0})); Navigate(Scr_IncEtage, ScreenTransition.None))')
             n += 1
@@ -738,6 +760,21 @@ def entete():
     return ch
 
 
+def rail():
+    """Rail commun en mode « coupe » (miha_t12 : un autre métier ouvre la coupe du même site, H.2) ; « Sécurité incendie », métier
+    actuel, ramène à l'accueil du module (arbitrage 7, comme les écrans de la table B)."""
+    ch = T.rail(P, 'true', 'coupe')
+    a, b = 'ThisItem.Cle = gNav.Metier, false, ', 'ThisItem.Cle = gNav.Metier, Set(gMsg, ""); Navigate(Scr_IncAccueil, ScreenTransition.None), '
+    n = 0
+    for nom, c in B23.T20._tous(ch):
+        v = c['Properties'].get('OnSelect', '')
+        if a in v:
+            c['Properties']['OnSelect'] = v.replace(a, b)
+            n += 1
+    assert n == 2, n
+    return ch
+
+
 def scr():
     vis = T.ecran_vis('Set(gRail, false); Set(gDlgMetier, Blank())', 'Set(gNav, Patch(gNav, {Metier: "incendie"}))',
                       f'Set(gCharge, "Lecture des extincteurs…"); IncOuvrir(); {PREPARE}; Set(gCharge, "")')
@@ -749,7 +786,7 @@ def scr():
                    '"locaux comptés le " & IncHeure(' + S + '.Calc))', '" · la lecture de la liste a échoué"')
              + tete() + filtres() + coupe() + legende() + panneau() + etats())
     corps = B23.T20.insecables(corps)
-    ch = corps + statut(P, 32, 92) + entete() + T.rail(P, 'true', 'coupe')
+    ch = corps + statut(P, 32, 92) + entete() + rail()
     e = B23.T20._voile(ECRAN, P, {'Properties': {'Fill': '=gPal.Fond', 'OnVisible': vis}, 'Children': ch})
     return E.bloc(miha.emit_screen(ECRAN, e))
 

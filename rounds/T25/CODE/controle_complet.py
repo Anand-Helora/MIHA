@@ -84,7 +84,7 @@ OPS_COLLECTION_ECRITURE = {'ClearCollect', 'Collect', 'Clear', 'Patch', 'Remove'
 INUTILISES_STUDIO = ["Utilisateursd'Office365", 'Office365Users', 'Office365Outlook', 'GroupesOffice365', 'Office365Groups',
                      'Interne', 'Helora_BU', 'T_Import_PwApps', 'Remarques Entretien', 'HEL-BioTech', 'HEL-ISE3', 'TETRIS',
                      'Helora - Disciplines et Techniques', 'Helora - Phases', 'Helora - Types de documents',
-                     'Helora - Document Management System', 'Helora - Documents Indice Management', 'Helora - Extincteurs',
+                     'Helora - Document Management System', 'Helora - Documents Indice Management',
                      'ATLAS', 'BIM-Entretien_1', 'Send2sharepoint', 'testNorah', 'essai', 'arez', 'EssaieFME',
                      'Récupérationpdf', 'HeloraDownloadFile']
 SEUIL_P02 = 20     # citations de .Text : les 6 entrées signalées par Studio en ont 25 à 27, la suivante 10 (déduit)

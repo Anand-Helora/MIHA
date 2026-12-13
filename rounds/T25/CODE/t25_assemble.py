@@ -155,12 +155,36 @@ def assemble(racine: Path) -> Path:
     s.loader.exec_module(mq)
     for nom, f in mq.ECRANS.items():
         (app / 'screens' / f'{nom}.yaml').write_text(mf.E.bloc(f()), encoding='utf-8')
+    # Sécurité incendie, lot INC-1, table B : Scr_IncAccueil, Scr_IncEtage, Scr_IncTournee (avant la passe finale)
+    s = importlib.util.spec_from_file_location('inc_b', racine / 'rounds/INC/CODE/B/inc_b.py')
+    mb = importlib.util.module_from_spec(s)
+    s.loader.exec_module(mb)
+    for nom, f in mb.ECRANS.items():
+        (app / 'screens' / f'{nom}.yaml').write_text(mb.E.bloc(f()), encoding='utf-8')
     pole = app / 'screens' / 'Scr_Pole.yaml'
     pole.write_text(m.pole(pole.read_text(encoding='utf-8'))[0], encoding='utf-8')
     # lot 1 navigation (tests du 12/12/2026, S01) : choix du site et coupe des Locaux mènent à l'Environnement en métier Environnement
     for nom, fn in (('Scr_Site', m.site), ('Scr_Coupe', m.coupe_locaux), ('Scr_Pole', lambda y: m.aller_texte(y, 'pol'))):
         f = app / 'screens' / f'{nom}.yaml'
         f.write_text(fn(f.read_text(encoding='utf-8')), encoding='utf-8')
+    # Sécurité incendie, lot INC-1, table A (rounds/INC/CODE/A/inc_a.py) : App.Formulas (MenuMetiers, emblème et icône flamme, bloc INC),
+    # Scr_Pole et Scr_Site en métier « incendie », écran Scr_IncCoupe ; avant la passe finale, comme l'Environnement
+    s = importlib.util.spec_from_file_location('inc_a', racine / 'rounds/INC/CODE/A/inc_a.py')
+    mi = importlib.util.module_from_spec(s)
+    s.loader.exec_module(mi)
+    (app / 'screens' / f'{mi.ECRAN}.yaml').write_text(mi.scr(), encoding='utf-8')
+    for nom, fn in (('Scr_Pole', mi.pole), ('Scr_Site', mi.site)):
+        f = app / 'screens' / f'{nom}.yaml'
+        f.write_text(fn(f.read_text(encoding='utf-8')), encoding='utf-8')
+    en = (app / 'App.Formulas.en.pfx').read_text(encoding='utf-8')
+    assert mi.to_fr(en) == (app / 'App.Formulas.fr.pfx').read_text(encoding='utf-8'), 'App.Formulas.fr.pfx ne suit plus .en.pfx'
+    en = mi.formules(en)
+    (app / 'App.Formulas.en.pfx').write_text(en, encoding='utf-8')
+    (app / 'App.Formulas.fr.pfx').write_text(mi.to_fr(en), encoding='utf-8')
+    # Sécurité incendie, table B (rounds/INC/CODE/B/PATCH.md §2, arbitrage 7) : « Sécurité incendie » du rail ouvre Scr_IncAccueil
+    for p in sorted((app / 'screens').glob('*.yaml')):
+        if p.stem not in mb.ECRANS:
+            p.write_text(mb.rail_vers_accueil(p.read_text(encoding='utf-8'))[0], encoding='utf-8')
     return app
 
 
