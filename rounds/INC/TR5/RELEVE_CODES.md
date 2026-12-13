@@ -15,3 +15,11 @@ BONILLA-CRUZ Juan (1).
 ## Dates (colonnes Texte)
 - Date installation, Date de péremption, Date dernier contrôle : 885 cases vides sur 888 ; 3 remplies, formats `999` et `9999`
   (valeurs d'essai de la fiche CHJ/A/08/09/EXTIN03 : « 123 », « 2028 », « 1950 »).
+
+## Numéro EXTIN : suit l'étage, pas le local (vérifié sur les 296 fiches, 13/12 vers 20 h 40)
+- 64 étages (site/bloc/étage) : 56 numérotés de 01 à n sans doublon ni trou ; 6 avec un numéro porté deux fois (dans deux locaux
+  différents) : CHJ/A/01 (02), CHJ/A/03 (06), CHJ/C/00 (05), CHJ/C/01 (01), CHJ/EBT/00 (01), CHJ/Ec/00 (04, 05, 06) ; 3 avec un trou :
+  CHJ/A/04 (03), CHJ/C/00 (06), CHJ/EBT/-3 (01 à 08).
+- 234 locaux : 65 seulement commencent à EXTIN01 ; aucun numéro porté deux fois dans un même local (les codes complets sont uniques).
+- Conséquence : « numéro suivant du local » donnerait des numéros déjà portés sur l'étage ; « numéro suivant de l'étage » (plus grand + 1)
+  suit la pratique de 56 étages sur 64. Question pour Anand.
