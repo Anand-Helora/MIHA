@@ -56,6 +56,15 @@ STUBS_AP = ("    (app / 'App.Formulas.fr.pfx').write_text(mi.to_fr(en), encoding
             "            f.write_text(" + repr(STUB) + ".format(nom=nom, p=p), encoding='utf-8')\n"
             "    return app\n")
 
+# capture, dans la copie seulement, de Scr_Pole, Scr_Site et App.Formulas.en.pfx tels que la chaîne les donne à la table A
+CAPTE_AV = "    s.loader.exec_module(mi)\n    (app / 'screens' / f'{mi.ECRAN}.yaml')"
+CAPTE_AP = ("    s.loader.exec_module(mi)\n"
+            "    _b = racine / 'tmp_inc_a_base'  # ESSAI A SEULEMENT (essai_inc_a.py)\n"
+            "    (_b / 'screens').mkdir(parents=True, exist_ok=True)\n"
+            "    for _n in ('screens/Scr_Pole.yaml', 'screens/Scr_Site.yaml', 'App.Formulas.en.pfx'):\n"
+            "        (_b / _n).write_text((app / _n).read_text(encoding='utf-8'), encoding='utf-8')\n"
+            "    (app / 'screens' / f'{mi.ECRAN}.yaml')")
+
 
 def constats(rapport: Path):
     """Constats du rapport détaillé : (règle, texte sans numéro de ligne)."""
@@ -80,16 +89,30 @@ def main():
     ta = charge('t25_assemble_reel', REEL / 'rounds/T25/CODE/t25_assemble.py')
     n = ta.copie_depot(REEL, racine)
     print(f'1. copie de {REEL} dans {racine} ({n} fichiers aux chemins réécrits)')
-    cor = charge('correctifs_inc_a', ICI / 'correctifs_inc_a.py')
-    for l in cor.applique(racine):
-        print('2.', l)
     f = racine / 'rounds/T25/CODE/t25_assemble.py'
     t = f.read_text(encoding='utf-8')
-    assert t.count(STUBS_AV) == 1
-    f.write_text(t.replace(STUBS_AV, STUBS_AP), encoding='utf-8')
-    b = sorted(p.name for p in (REEL / 'rounds/INC/CODE/B/sortie').glob('*.yaml'))
-    print('3. écrans de la table B : remplacés par des écrans minimaux pour l\'essai (sortie de B lue : ' + (', '.join(b) or 'vide') + ')')
-    r = subprocess.run([sys.executable, '-B', str(racine / 'rounds/INC/CODE/A/inc_a.py')], cwd=racine, capture_output=True, text=True)
+    base = None
+    if 'rounds/INC/CODE/A/inc_a.py' in t:
+        # depuis l'intégration par le coordinateur, la chaîne réelle importe déjà inc_a.py et inc_b.py : ni correctif ni écran minimal ;
+        # app_genere contenant déjà INC-1, la base du générateur A est captée dans la COPIE juste avant l'étape de la table A
+        print('2. correctifs de PATCH.md : déjà dans la chaîne réelle (t25_assemble importe inc_a.py), rien à appliquer')
+        print('3. écrans de la table B : les vrais (la chaîne importe inc_b.py : ' + ('oui' if 'rounds/INC/CODE/B/inc_b.py' in t else 'non') + ')')
+        assert t.count(CAPTE_AV) == 1
+        f.write_text(t.replace(CAPTE_AV, CAPTE_AP), encoding='utf-8')
+        base = racine / 'tmp_inc_a_base'
+        r = subprocess.run([sys.executable, '-B', 'rounds/T25/CODE/t25_assemble.py', '--sans-essais', '--depot'], cwd=racine, capture_output=True, text=True, timeout=1500)
+        print('   base du générateur A captée dans la copie :', 'ok' if (base / 'App.Formulas.en.pfx').exists() else f'ÉCHEC (code {r.returncode})')
+        f.write_text(t, encoding='utf-8')
+    else:
+        cor = charge('correctifs_inc_a', ICI / 'correctifs_inc_a.py')
+        for l in cor.applique(racine):
+            print('2.', l)
+        t = f.read_text(encoding='utf-8')
+        assert t.count(STUBS_AV) == 1
+        f.write_text(t.replace(STUBS_AV, STUBS_AP), encoding='utf-8')
+        b = sorted(p.name for p in (REEL / 'rounds/INC/CODE/B/sortie').glob('*.yaml'))
+        print('3. écrans de la table B : remplacés par des écrans minimaux pour l\'essai (sortie de B lue : ' + (', '.join(b) or 'vide') + ')')
+    r = subprocess.run([sys.executable, '-B', str(racine / 'rounds/INC/CODE/A/inc_a.py')] + ([str(base)] if base else []), cwd=racine, capture_output=True, text=True)
     print('4. générateur A :', 'ok' if r.returncode == 0 else 'ÉCHEC')
     print('   ' + '\n   '.join((r.stdout + r.stderr).strip().splitlines()[-8:]))
     if r.returncode:

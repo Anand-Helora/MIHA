@@ -4,7 +4,7 @@ Les trois écrans sont produits par `rounds/INC/CODE/B/inc_b.py` (`ECRANS = {nom
 `B/sortie/*.yaml` = sortie du générateur AVANT la passe finale T25 ; l'appli collée doit passer par `t25_assemble.py` (§1).
 Essai de ce PATCH dans la chaîne réelle, sur copie : `python3 -B rounds/INC/CODE/B/essai_assemblage.py` (enveloppe `assemble()`
 comme décrit ici, plus un bouchon du contrat A) : chaîne OK, barrière OK, verif_studio OK, 7 essais existants OK (13/12, 00 h 50,
-après arbitrage). §1 et §2 déjà intégrés par le coordinateur (01 h 02) : chaîne réelle sur copie OK. Ancien §2 (colonne `Lien` demandée à A) retiré : arbitrage 1, A construit `Lien` lui-même.
+après arbitrage). §1 et §2 déjà intégrés par le coordinateur (01 h 02) ; avec les corrections de la relecture, chaîne réelle sur copie OK (01 h 40). Ancien §2 (colonne `Lien` demandée à A) retiré : arbitrage 1, A construit `Lien` lui-même.
 
 ## 1. `rounds/T25/CODE/t25_assemble.py`, fonction `assemble()` (obligatoire)
 Avant (fin du bloc `env_qualite`) :
@@ -36,11 +36,15 @@ de A et de B), juste avant `return app` :
         if p.stem not in mb.ECRANS:
             p.write_text(mb.rail_vers_accueil(p.read_text(encoding='utf-8'))[0], encoding='utf-8')
 ```
-Effet (`inc_b.rail_vers_accueil`) : dans 28 écrans (56 formules, rails `choix_metier` et `choix_module`), la branche
-`ThisItem.Cle = "incendie" && ThisItem.Pret, Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); Navigate(Scr_IncAccueil, ScreenTransition.None), `
-est posée juste avant `!ThisItem.Site, Set(gMsg, ThisItem.Titre & ` (lignes qui ne mènent pas déjà à Scr_IncAccueil, donc ni
-Scr_IncCoupe de A ni Scr_IncEtage de B). Tant que `MenuMetiers` garde `Pret: false` pour « incendie », rien ne change. Sur un
-écran déjà en métier « incendie », la branche `ThisItem.Cle = gNav.Metier, …` passe avant : sans effet.
+Effet (`inc_b.rail_vers_accueil`, 56 formules dans 28 écrans ; lignes qui ne mènent pas déjà à Scr_IncAccueil) :
+- 26 écrans, 52 formules (inchangé, identiques à l'appli assemblée de 01 h 07) : avant `, !ThisItem.Site, Set(gMsg, ThisItem.Titre & `,
+  après `, ThisItem.Cle = "incendie" && ThisItem.Pret, Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); Navigate(Scr_IncAccueil, ScreenTransition.None), !ThisItem.Site, Set(gMsg, ThisItem.Titre & `.
+- Scr_Pole et Scr_Site, 2 formules chacun (relecture, constat 6 ; écrans collés en entier) : avant
+  `, ThisItem.Cle = gNav.Metier, false, !ThisItem.Site, Set(gMsg, ThisItem.Titre & `, après
+  `, ThisItem.Cle = "incendie" && ThisItem.Pret, Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); Navigate(Scr_IncAccueil, ScreenTransition.None), ThisItem.Cle = gNav.Metier, false, !ThisItem.Site, Set(gMsg, ThisItem.Titre & `
+  (la branche passe avant le test du métier : en métier incendie, « Sécurité incendie » y ouvre l'accueil). L'écran est lu dans le YAML
+  («   Scr_xxx: ») : l'appel de `t25_assemble.py` ne change pas.
+Tant que `MenuMetiers` garde `Pret: false` pour « incendie », rien ne change.
 Rail des écrans de B (dans `inc_b.py`, rien à faire ici) : mode « coupe » de `miha_t12.rail`, comme Scr_IncCoupe ; « Sécurité
 incendie » mène à l'accueil (sur l'accueil : rien) ; un autre métier sans site choisi ouvre Scr_Pole.
 

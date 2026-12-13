@@ -332,6 +332,7 @@ def pole(y):
     corps = bande('pol', a_lu, '" · pôles et sites lus à l\'ouverture de MIHA"',
                   '" · la lecture de la liste a échoué · pôles et sites lus à l\'ouverture de MIHA"')
     haut = ('If(gInc.Etat = "erreur", "Un pôle sans chiffre n\'est pas un pôle sans fiche.", !(' + LU + '), "", '
+            'gIncSyn.SitesAvec = 0, "Aucun site n\'a de fiche d\'extincteur", '
             '"Fiches d\'extincteurs : " & gIncSyn.SitesAvec & " site" & If(gIncSyn.SitesAvec > 1, "s", "") & " sur " & gIncSyn.SitesTot & '
             'If(gIncSyn.SitesAvec < gIncSyn.SitesTot, " ; ailleurs, l\'état est inconnu", "") & '
             'If(gIncSyn.Hors > 0, " · " & LocPluriel(gIncSyn.Hors, "fiche", "fiches") & " hors des sites actifs", ""))')
@@ -369,7 +370,7 @@ def pole(y):
 
 # « Aller à » en métier incendie (arbitrage 6) : mêmes cibles que inc_b.ALLER_INC (site -> Scr_IncCoupe, étage ou local -> Scr_IncEtage avec
 # gInc.Bloc, Etage, Local), et remise à zéro avant un autre site (Bloc "", Etage "", Local 0, Fiche 0). Rangé avant la branche des Locaux.
-INC_ALLER = (f'{INC} && IsBlank(c.Bloc), Set(gInc, Patch(gInc, {{Bloc: "", Etage: "", Local: 0, Fiche: 0}})); Set(gMsg, ""); '
+INC_ALLER = (f'{INC} && IsBlank(c.Bloc), Set(gInc, Patch(gInc, {{Filtre: "tout", Bloc: "", Etage: "", Local: 0, Fiche: 0}})); Set(gMsg, ""); '
              'Navigate(Scr_IncCoupe, ScreenTransition.None), '
              f'{INC}, Set(gInc, Patch(gInc, {{Bloc: c.Bloc, Etage: c.Etage, Local: If(IsBlank(c.Local), 0, IfError(Value(c.Local, "en-US"), 0)), Fiche: 0}})); '
              'Set(gMsg, ""); Navigate(Scr_IncEtage, ScreenTransition.None), ')
@@ -379,7 +380,7 @@ def inc_res(p, rr='rr'):
     """Résultat de l'index (service ou nom de local) en métier incendie : l'étage incendie, ou la coupe si le résultat n'a pas de bloc."""
     return (f'With({{{rr}: ThisItem, sx: LookUp(colSites, Nom = ThisItem.Site && Statut.Value = "Actif")}}, Set(gMsg, ""); Clear(colRech); Reset({p}_txtAller); '
             f'Set(gNav, Patch(gNav, {{Pole: sx.Pôle.Value, Site: {rr}.Site, SiteId: sx.ID, Bloc: {rr}.Bloc, Etage: {rr}.Etage, Local: ""}})); '
-            f'If(IsBlank({rr}.Bloc), Set(gInc, Patch(gInc, {{Bloc: "", Etage: "", Local: 0, Fiche: 0}})); Navigate(Scr_IncCoupe, ScreenTransition.None), '
+            f'If(IsBlank({rr}.Bloc), Set(gInc, Patch(gInc, {{Filtre: "tout", Bloc: "", Etage: "", Local: 0, Fiche: 0}})); Navigate(Scr_IncCoupe, ScreenTransition.None), '
             f'Set(gInc, Patch(gInc, {{Bloc: {rr}.Bloc, Etage: {rr}.Etage, Local: 0, Fiche: 0}})); Navigate(Scr_IncEtage, ScreenTransition.None)))')
 
 
@@ -643,9 +644,10 @@ def legende():
                                Visible=f'={vis}')}]
     for nom, t, x, dy, w in L:
         ch.append({f'{P}_lbl{nom}': txt(f'="{t}"', 72 + x, y0 + dy, w, 24, 10, '=gPal.Encre2', Wrap='=false', Visible=f'={vis}')})
-    note = (f'={S}.Essais & "Fiches dans " & {S}.BlocsAvec & If({S}.BlocsAvec > 1, " blocs", " bloc") & " sur " & {S}.Blocs & '
-            f'If({S}.Blocs > {S}.BlocsAvec, " ; " & If({S}.Blocs - {S}.BlocsAvec = 1, "l\'autre", "les " & ({S}.Blocs - {S}.BlocsAvec) & " autres") & " : état inconnu", "") & '
-            '". Coupe schématique, sans échelle ; le détail d\'une case est dans son infobulle."')
+    blocs = (f'If({S}.BlocsAvec = 0, "Aucune fiche d\'extincteur sur " & If({S}.Blocs = 1, "le seul bloc", "les " & {S}.Blocs & " blocs") & " : état inconnu", '
+             f'"Fiches dans " & {S}.BlocsAvec & If({S}.BlocsAvec > 1, " blocs", " bloc") & " sur " & {S}.Blocs & If({S}.Blocs > {S}.BlocsAvec, " ; " & '
+             f'If({S}.Blocs - {S}.BlocsAvec = 1, "l\'autre", "les " & ({S}.Blocs - {S}.BlocsAvec) & " autres") & " : état inconnu", ""))')
+    note = f'={S}.Essais & {blocs} & ". Coupe schématique, sans échelle ; le détail d\'une case est dans son infobulle."'
     ch.append({f'{P}_lblNote': txt(note, 72, 730, 990, 36, 9, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', Visible=f'={vis}')})
     return ch
 
@@ -662,7 +664,7 @@ def panneau():
     ch = [
         {f'{P}_rectPan': rect(x, y, w, h, '=gPal.Surface', BorderColor='=gPal.Trait', BorderThickness='=1')},
         {f'{P}_lblPanVide': txt('="Choisissez un étage sur la coupe : son résumé s\'affiche ici, avec l\'accès à ses locaux et aux feuilles de tournée."',
-                                xi, y + 16, w - 32, 80, 10, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', Visible=f'=!{CHOISI}')},
+                                xi, y + 16, w - 32, 80, 10, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', Visible='=IsBlank(gIncCase.Bloc)')},
         {f'{P}_lblPanT': txt('="Étage choisi"', xi, y + 14, w - 32, 20, 10, '=gPal.Encre2', Visible=f'={CHOISI}')},
         {f'{P}_lblPanE': lbl(f'={c}.Bloc & "/" & {c}.Etage', xi, y + 34, f'LargeurTexte({c}.Bloc & "/" & {c}.Etage, 18, true) + 8', 34, 18, '=gPal.Encre',
                              '=FontWeight.Semibold', Role='=TextRole.Heading2', Wrap='=false', PaddingRight='=0', Visible=f'={CHOISI}')},
@@ -744,7 +746,7 @@ def entete():
             # la recherche reste dans le module : un site rouvre sa coupe ici, un étage ou un local ouvre l'étage incendie
             assert pr['OnChange'].count(ALLER_FIN) == 1
             pr['DelayOutput'] = '=true'     # arbitrage 12 (contrôleur P06), comme miha.entete
-            pr['OnChange'] = pr['OnChange'].replace(ALLER_FIN, 'If(IsBlank(c.Bloc), Set(gInc, Patch(gInc, {Bloc: "", Etage: "", Local: 0, Fiche: 0})); ' + PREPARE + ', '
+            pr['OnChange'] = pr['OnChange'].replace(ALLER_FIN, 'If(IsBlank(c.Bloc), Set(gInc, Patch(gInc, {Filtre: "tout", Bloc: "", Etage: "", Local: 0, Fiche: 0})); ' + PREPARE + ', '
                                                     'Set(gInc, Patch(gInc, {Bloc: c.Bloc, Etage: c.Etage, Local: If(IsBlank(c.Local), 0, IfError(Value(c.Local), 0)), '
                                                     'Fiche: 0})); Navigate(Scr_IncEtage, ScreenTransition.None))')
             n += 1
@@ -764,14 +766,18 @@ def rail():
     """Rail commun en mode « coupe » (miha_t12 : un autre métier ouvre la coupe du même site, H.2) ; « Sécurité incendie », métier
     actuel, ramène à l'accueil du module (arbitrage 7, comme les écrans de la table B)."""
     ch = T.rail(P, 'true', 'coupe')
-    a, b = 'ThisItem.Cle = gNav.Metier, false, ', 'ThisItem.Cle = gNav.Metier, Set(gMsg, ""); Navigate(Scr_IncAccueil, ScreenTransition.None), '
-    n = 0
-    for nom, c in B23.T20._tous(ch):
-        v = c['Properties'].get('OnSelect', '')
-        if a in v:
-            c['Properties']['OnSelect'] = v.replace(a, b)
-            n += 1
-    assert n == 2, n
+    rem = [('ThisItem.Cle = gNav.Metier, false, ', 'ThisItem.Cle = gNav.Metier, Set(gMsg, ""); Navigate(Scr_IncAccueil, ScreenTransition.None), '),
+           # sans site choisi : le choix du pôle du nouveau métier, comme Scr_IncEtage de la table B (relecture, constat 7)
+           ('IsBlank(gNav.Site), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""), ',
+            'IsBlank(gNav.Site), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None), ')]
+    for a, b in rem:
+        n = 0
+        for nom, c in B23.T20._tous(ch):
+            v = c['Properties'].get('OnSelect', '')
+            if a in v:
+                c['Properties']['OnSelect'] = v.replace(a, b)
+                n += 1
+        assert n == 2, (a, n)
     return ch
 
 
@@ -817,7 +823,9 @@ if __name__ == '__main__':
     y = scr()
     yaml.safe_load(y)
     (OUT / f'{ECRAN}.yaml').write_text(y, encoding='utf-8')
-    app = RACINE / 'rounds/T25/app_genere'
+    # base : l'appli d'avant la table A ; depuis l'intégration, app_genere contient déjà INC-1, d'où l'argument facultatif
+    # (essai_inc_a.py passe l'état intermédiaire de la chaîne, capté dans sa copie /tmp juste avant l'étape de la table A)
+    app = Path(sys.argv[1]) if len(sys.argv) > 1 else RACINE / 'rounds/T25/app_genere'
     en = formules((app / 'App.Formulas.en.pfx').read_text(encoding='utf-8'))
     (OUT / 'App.Formulas.en.pfx').write_text(en, encoding='utf-8')
     (OUT / 'App.Formulas.fr.pfx').write_text(to_fr(en), encoding='utf-8')

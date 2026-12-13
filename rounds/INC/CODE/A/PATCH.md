@@ -4,6 +4,7 @@ Rien n'a été écrit hors de ce dossier. Les trois changements de fichiers ci-d
 (`/tmp/inc_a_essai`) par `correctifs_inc_a.py` (mêmes textes, remplacements exacts, une occurrence) et `essai_inc_a.py`.
 Syntaxe : générateurs en-US ; `t25_assemble` produit App.Formulas.fr.pfx par `to_fr` (règle F01 du contrôleur).
 Après arbitrage (13/12, 01 h) : §1 à §3 inchangés ; le bloc de A se place avant le §2 de B (rail -> Scr_IncAccueil, « juste avant `return app` ») ; §6 mis à jour. Essai croisé A + B sur copie /tmp/inc_ab : chaîne, barrière (0 bloquant), verif_studio, 7 essais : OK.
+Après relecture (13/12, 01 h 45) : §1 à §3 déjà appliqués par le coordinateur ; constats 3, 4, 7, 8, 9 dans inc_a.py seul, rien d'autre à changer hors de A/. Essai sur copie /tmp/inc_a_essai : 326 constats, 0 bloquant, verif_studio et 7 essais OK.
 
 ## 1. rounds/T25/CODE/t25_assemble.py, fonction assemble(), fin (l.161-164)
 Le module A est branché comme l'Environnement : avant la passe finale (TabIndex, DisplayMode, ChaudTexte posés par elle).

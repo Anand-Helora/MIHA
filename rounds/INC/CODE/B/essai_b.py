@@ -108,12 +108,17 @@ def etape2():
         neuf = A.passe_ecran(f.read_text(encoding='utf-8'), selects, journal, detail, f.name)
         yaml.safe_load(neuf)
         (app / 'screens' / f.name).write_text(neuf, encoding='utf-8')
-    (app / 'screens' / 'Scr_IncCoupe.yaml').write_text(BOUCHON_COUPE, encoding='utf-8')
-    sys.path.insert(0, str(REEL / 'tools'))
-    from fx_fr import to_fr
-    for nom, b in (('App.Formulas.en.pfx', BOUCHON_EN), ('App.Formulas.fr.pfx', to_fr(BOUCHON_EN))):
-        p = app / nom
-        p.write_text(p.read_text(encoding='utf-8').rstrip('\n') + '\n' + b + '\n', encoding='utf-8')
+    # depuis l'intégration (13/12, 01 h 02), app_genere porte déjà le contrat réel de A (App.Formulas, Scr_IncCoupe) : pas de bouchon,
+    # l'essai mesure alors l'écart entre les écrans de B déjà assemblés et ceux de sortie/
+    integre = 'IncOuvrir(): Void' in (app / 'App.Formulas.en.pfx').read_text(encoding='utf-8')
+    if not integre:
+        (app / 'screens' / 'Scr_IncCoupe.yaml').write_text(BOUCHON_COUPE, encoding='utf-8')
+        sys.path.insert(0, str(REEL / 'tools'))
+        from fx_fr import to_fr
+        for nom, b in (('App.Formulas.en.pfx', BOUCHON_EN), ('App.Formulas.fr.pfx', to_fr(BOUCHON_EN))):
+            p = app / nom
+            p.write_text(p.read_text(encoding='utf-8').rstrip('\n') + '\n' + b + '\n', encoding='utf-8')
+    print('   base : ' + ('appli intégrée (contrat réel de A, sans bouchon)' if integre else 'appli sans A, bouchon du contrat A'))
     print(f'2. copie augmentée : {app} (passe finale sur les 3 écrans B : {sum(journal.values())} actions)')
     rap0, rap1 = TMP / 'rapport_origine.txt', TMP / 'rapport_augmente.txt'
     codes = []
@@ -343,6 +348,7 @@ def etape5():
     for f in sorted(SORTIE.glob('*.yaml')):
         (app / 'screens' / f.name).write_text(A.passe_ecran(f.read_text(encoding='utf-8'), selects, collections.Counter(), [], f.name), encoding='utf-8')
     avant, apres = RAIL
+    m_avant, m_apres = RAIL_METIER
     n = 0
     for p in sorted((app / 'screens').glob('*.yaml')):
         if p.stem in ('Scr_IncAccueil', 'Scr_IncEtage', 'Scr_IncTournee'):
@@ -350,8 +356,12 @@ def etape5():
         lignes = p.read_text(encoding='utf-8').split('\n')
         for i, l in enumerate(lignes):
             if avant in l and 'Scr_IncAccueil' not in l:
-                n += l.count(avant)
-                lignes[i] = l.replace(avant, apres)
+                if p.stem in ('Scr_Pole', 'Scr_Site') and m_avant in l:
+                    n += l.count(m_avant)
+                    lignes[i] = l.replace(m_avant, m_apres)
+                else:
+                    n += l.count(avant)
+                    lignes[i] = l.replace(avant, apres)
         p.write_text('\n'.join(lignes), encoding='utf-8')
     rap = TMP / 'rapport_ab.txt'
     r = subprocess.run([sys.executable, '-B', str(CTRL), '--app', str(app), '--sources', str(SOURCES), '--sortie', str(rap)], capture_output=True, text=True)
@@ -380,10 +390,14 @@ def etape5():
     return autres == 0 and v.returncode == 0
 
 
-# même motif que inc_b.RAIL_AVANT / RAIL_APRES (PATCH §3), recopié pour ne pas importer le générateur hors de sa copie
+# même motif que inc_b.RAIL_AVANT / RAIL_APRES (PATCH §2), recopié pour ne pas importer le générateur hors de sa copie
 RAIL = (', !ThisItem.Site, Set(gMsg, ThisItem.Titre & ',
         ', ThisItem.Cle = "incendie" && ThisItem.Pret, Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); '
         'Navigate(Scr_IncAccueil, ScreenTransition.None), !ThisItem.Site, Set(gMsg, ThisItem.Titre & ')
+# Scr_Pole et Scr_Site (relecture INC-1, constat 6) : branche AVANT « ThisItem.Cle = gNav.Metier, false » (inc_b.METIER_AVANT / METIER_APRES)
+RAIL_METIER = (', ThisItem.Cle = gNav.Metier, false' + RAIL[0],
+               ', ThisItem.Cle = "incendie" && ThisItem.Pret, Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); '
+               'Navigate(Scr_IncAccueil, ScreenTransition.None), ThisItem.Cle = gNav.Metier, false' + RAIL[0])
 
 
 if __name__ == '__main__':

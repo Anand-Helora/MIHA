@@ -9,6 +9,7 @@ Syntaxe des formules : en-US (séparateur « , »), comme les écrans YAML de l'
 Usage : python3 -B rounds/INC/CODE/B/inc_b.py  -> rounds/INC/CODE/B/sortie/*.yaml, nombre de contrôles et points par écran.
 Importé par rounds/T25/CODE/t25_assemble.py (voir PATCH.md) : ECRANS = {nom: fonction}, chaque fonction rend le YAML de l'écran."""
 import json
+import re
 import os
 import sys
 
@@ -127,7 +128,7 @@ def titre(P, texte, sous, icone_fx, droite=None):
     return ch
 
 
-ALLER_INC = ('If(gNav.Metier = "incendie" && IsBlank(c.Bloc), Set(gInc, Patch(gInc, {Bloc: "", Etage: "", Local: 0, Fiche: 0})); Set(gMsg, ""); '
+ALLER_INC = ('If(gNav.Metier = "incendie" && IsBlank(c.Bloc), Set(gInc, Patch(gInc, {Filtre: "tout", Bloc: "", Etage: "", Local: 0, Fiche: 0})); Set(gMsg, ""); '
              'Navigate(Scr_IncCoupe, ScreenTransition.None), gNav.Metier = "incendie", '
              'Set(gInc, Patch(gInc, {Bloc: c.Bloc, Etage: c.Etage, Local: If(IsBlank(c.Local), 0, IfError(Value(c.Local, "en-US"), 0)), Fiche: 0})); '
              '{ICI}, ' + E.ALLER_FIN[3:])
@@ -154,7 +155,7 @@ def entete(P, fil, ici='Navigate(Scr_IncEtage, ScreenTransition.None)'):
             assert v.startswith('=With({r: ThisItem, sx: LookUp(colSites, Nom = ThisItem.Site'), nom
             inc = ('With({rr: ThisItem, sx: LookUp(colSites, Nom = ThisItem.Site && Statut.Value = "Actif")}, Set(gMsg, ""); Clear(colRech); '
                    f'Reset({P}_txtAller); Set(gNav, Patch(gNav, {{Pole: sx.Pôle.Value, Site: rr.Site, SiteId: sx.ID, Bloc: rr.Bloc, Etage: rr.Etage, Local: ""}})); '
-                   'If(IsBlank(rr.Bloc), Set(gInc, Patch(gInc, {Bloc: "", Etage: "", Local: 0, Fiche: 0})); Navigate(Scr_IncCoupe, ScreenTransition.None), '
+                   'If(IsBlank(rr.Bloc), Set(gInc, Patch(gInc, {Filtre: "tout", Bloc: "", Etage: "", Local: 0, Fiche: 0})); Navigate(Scr_IncCoupe, ScreenTransition.None), '
                    f'Set(gInc, Patch(gInc, {{Bloc: rr.Bloc, Etage: rr.Etage, Local: 0, Fiche: 0}})); {ici}))')
             pr['OnSelect'] = f'=If(gNav.Metier = "incendie", {inc}, {v[1:]})'
             n += 1
@@ -232,18 +233,20 @@ def accueil():
     ldis = (f'=With({{d: {nd}, e: {ne}}}, If(d = 0, "aucun disparu", {pl("d", "disparu")} & If(e > 0, ", dont " & e & " d\'essai", "")))')
     lx = f'=With({{n: {nx}}}, If(n = 0, "aucun en défaut", n & " en défaut"))'
     lv = f'=With({{n: {nv}}}, If(n = 0, "aucune fiche Ok", n & " Ok"))'
-    case = lambda nom, k, coul_fond, coul_trait, coul_sym, x, y, vis: {nom: img(f'=IncSym("{k}", {coul_sym}, 16)', x, y, 22, 20, Fill=coul_fond, BorderColor=coul_trait,
-                                                                            BorderThickness='=1', PaddingTop='=2', PaddingBottom='=2', PaddingLeft='=3',
-                                                                            PaddingRight='=3', Visible=vis)}
+    # relecture INC-1, constat 10 : fond et bord sur un rectangle posé avant l'image ; l'image n'a plus de bordure (pas de DisabledBorderColor
+    # ajouté par la passe finale, propriété jamais employée sur une Image dans l'appli)
+    case = lambda nom, k, coul_fond, coul_trait, coul_sym, x, y, vis: [
+        {nom.replace('_img', '_rect'): rect(x, y, 22, 20, coul_fond, BorderColor=coul_trait, BorderThickness='=1', Visible=vis)},
+        {nom: img(f'=IncSym("{k}", {coul_sym}, 16)', x, y, 22, 20, PaddingTop='=2', PaddingBottom='=2', PaddingLeft='=3', PaddingRight='=3', Visible=vis)}]
     aller = ('=If(' + ERR + ', Set(gCharge, "Lecture de la liste des extincteurs…"); IncOuvrir(); Set(gCharge, ""), '
              'Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None))')
     t0 = tuile(P, 0, 'extincteur', 'Extincteurs', (f'=If({ERR}, "non lus", "lecture en cours")', f'=!({LU})')) + [
         {f'{P}_lblE1': txt(l1, x0 + 18, f'If({LU}, 372, 404)', 274, f'If({LU}, 40, 22)', 10, f'=If({LU}, gPal.Encre, gPal.Encre2)', VerticalAlign='=VerticalAlign.Top')},
-        case(f'{P}_imgED', '?', f'=If({nd} > 0, gPal.ChaudTexte, gPal.Transparent)', '=gPal.Fond', 'gPal.HxSurAccent', x0 + 18, 418, f'={LU} && {nd} > 0'),
+        *case(f'{P}_imgED', '?', f'=If({nd} > 0, gPal.ChaudTexte, gPal.Transparent)', '=gPal.Fond', 'gPal.HxSurAccent', x0 + 18, 418, f'={LU} && {nd} > 0'),
         {f'{P}_lblED': txt(ldis, x0 + 45, 418, 245, 20, 10, '=gPal.Encre', Visible=vis_lu, Wrap='=false')},
-        case(f'{P}_imgEX', 'X', '=gPal.Selection', '=gPal.Focus', 'gPal.HxEncre', x0 + 18, 444, f'={LU} && {nx} > 0'),
+        *case(f'{P}_imgEX', 'X', '=gPal.Selection', '=gPal.Focus', 'gPal.HxEncre', x0 + 18, 444, f'={LU} && {nx} > 0'),
         {f'{P}_lblEX': txt(lx, x0 + 45, 444, f'LargeurTexte(Self.Text, 10, false) + 4', 20, 10, '=gPal.Encre', Visible=vis_lu, Wrap='=false')},
-        case(f'{P}_imgEV', 'V', '=gPal.Selection', '=gPal.Focus', 'gPal.HxEncre2', f'{P}_lblEX.X + {P}_lblEX.Width + 12', 444, f'={LU} && {nv} > 0'),
+        *case(f'{P}_imgEV', 'V', '=gPal.Selection', '=gPal.Focus', 'gPal.HxEncre2', f'{P}_lblEX.X + {P}_lblEX.Width + 12', 444, f'={LU} && {nv} > 0'),
         {f'{P}_lblEV': txt(lv, f'{P}_imgEV.X + 27', 444, 120, 20, 10, '=gPal.Encre2', Visible=vis_lu, Wrap='=false')},
         {f'{P}_lblE3': txt(f'=If({LU}, "Par pôle, puis par site", {ERR}, "Un chiffre absent n\'est pas « aucune fiche ».", "")', x0 + 18, f'If({LU}, 472, 430)', 274, 40, 10,
                            '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top')},
@@ -447,15 +450,18 @@ def etage():
     nt = 'CountRows(Filter(colIncLoc, Test))'
     fe = f'Filter(colIncExt, Bu = {CLE})'
     nav = f'CountRows(Filter({fe}, Nature <> "V"))'
-    sous = (f'=If(IsBlank(gInc.Etage), "", Lower(EtageHumain(gInc.Etage)) & " · " & If({nl} = 0, "aucun local existant lu", {pl(nl, "local existant", "locaux existants")}) & '
-            f'If({nt} > 0, ", dont " & {pl(nt, "fiche de test", "fiches de test")} & With({{s: CountRows(Filter(colIncLoc, Test && SansBu))}}, If(s > 0, " (" & s & " sans ligne d\'étage)", "")), "") & " · " & '
-            f'With({{f: {fe}}}, If(IsEmpty(f), "aucune fiche d\'extincteur : état inconnu", {pl("CountRows(f)", "fiche")} & " dans " & '
-            f'{pl("CountRows(Filter(colIncLoc, NF > 0))", "local", "locaux")} & With({{a: CountRows(Filter(f, Nature <> "V"))}}, '
-            'If(a = 0, ", toutes Ok", a = CountRows(f), ", toutes à vérifier", ", dont " & a & " à vérifier")))))')
-    fait = f'="Étage : extincteurs lus le " & {LECT} & If(IsBlank(locLuLoc), "", ", locaux lus dans HEL-ISE le " & IncHeure(locLuLoc))'
+    # relecture INC-1, constat 1 : une panne n'est jamais lue comme un fait (fiches si gInc.Etat = "lu", locaux si HEL-ISE a répondu)
+    sous = (f'=If(IsBlank(gInc.Etage), "", Lower(EtageHumain(gInc.Etage)) & " · " & If(!IsBlank(locErrLoc), "locaux non lus", {nl} = 0, "aucun local existant lu", '
+            f'{pl(nl, "local existant", "locaux existants")} & '
+            f'If({nt} > 0, ", dont " & {pl(nt, "fiche de test", "fiches de test")} & With({{s: CountRows(Filter(colIncLoc, Test && SansBu))}}, If(s > 0, " (" & s & " sans ligne d\'étage)", "")), "")) & '
+            f'If({LU}, " · " & With({{f: {fe}}}, If(IsEmpty(f), "aucune fiche d\'extincteur : état inconnu", {pl("CountRows(f)", "fiche")} & '
+            f'If(IsBlank(locErrLoc), " dans " & {pl("CountRows(Filter(colIncLoc, NF > 0))", "local", "locaux")}, "") & With({{a: CountRows(Filter(f, Nature <> "V"))}}, '
+            'If(a = 0, ", toutes Ok", a = CountRows(f), ", toutes à vérifier", ", dont " & a & " à vérifier")))), ""))')
+    fait = (f'=If({LU}, "Étage : extincteurs lus le " & {LECT} & If(!IsBlank(locErrLoc), ", locaux non lus", IsBlank(locLuLoc), "", '
+            f'", locaux lus dans HEL-ISE le " & IncHeure(locLuLoc)), {ERR}, "Étage : extincteurs non lus", "Étage : lecture…")')
     tech = (f'=With({{f: {fe}}}, If(IsEmpty(f), "", With({{a: Min(f, Cree), b: Max(f, Cree)}}, " · fiches créées " & If(Text(a, "dd/mm/yyyy") = Text(b, "dd/mm/yyyy"), '
             '"le " & Text(a, "dd/mm/yyyy"), "du " & Text(a, "dd/mm/yyyy") & " au " & Text(b, "dd/mm/yyyy"))))) & " · degrés RF tels que saisis, sens à confirmer"')
-    tete = (bande(P, fait, tech) +
+    tete = (bande(P, fait, tech, f'{ERR} || !IsBlank(locErrLoc)') +
             titre(P, f'="Étage " & {CLE}', sous, '=' + ico('etage', 'gPal.HxEncre', 'gPal.HxChaud')))
     actif = lambda c: f'!IsEmpty(Filter(colIncLoc, {c}))'
     filt = (chip(P, 'ext', 0, '=With({n: CountRows(Filter(colIncLoc, NF > 0))}, If(n = 0, "Avec un extincteur : aucun", "Avec un extincteur · " & n))', 'ext',
@@ -788,7 +794,8 @@ def tournee():
               f'{{x: If(x = 0, "", x & " en défaut")}}, {{x: If({PORTEE} <> "toutes" || v = 0, "", v & " Ok")}}), !IsBlank(x))}}, '
               'If(IsEmpty(t), "aucune fiche dans la portée", If(CountRows(t) = 1, First(t).x, Concat(FirstN(t, CountRows(t) - 1), x, ", ") & " et " & Last(t).x)))) & '
               'With({a: Min(f, Cree), b: Max(f, Cree)}, If(IsBlank(a), "", " ; fiches créées " & If(Text(a, "dd/mm/yyyy") = Text(b, "dd/mm/yyyy"), "le " & '
-              'Text(a, "dd/mm/yyyy"), "du " & Text(a, "dd/mm/yyyy") & " au " & Text(b, "dd/mm/yyyy"))))) & ", date de la visite non encodée."')
+              'Text(a, "dd/mm/yyyy"), "du " & Text(a, "dd/mm/yyyy") & " au " & Text(b, "dd/mm/yyyy")))) & With({c: CountRows(Filter(f, !Essai && !IsBlank(Trim(Controle))))}, If(c = 0, ", date de la visite non encodée.", '
+              '", date de contrôle encodée sur " & ' + pl('c', 'fiche') + ' & ".")))')
     vis = f'={pret}'
     items = f'=SortByColumns(Filter(colIncTour, Por = {PORTEE} && Page = gInc.Page), "G")'
     head = 'ThisItem.Kind = "h"'
@@ -841,9 +848,9 @@ def tournee():
         {f'{P}_lblConseil': lbl('="A4 paysage, « Ajuster à la page », marges minimales · une page par impression"', 100, 0, 470, 26, 9, '=gPal.Blanc', Wrap='=false',
                                 Visible='=!locImpr', TabIndex='=-1')},
         bt(f'{P}_lblPorE', f'="étage " & gInc.Etage & With({{n: {n_et}}}, If(n = 0, " : toutes Ok ou aucune fiche", " · " & n))', 580, 130, choix('etage'), '="Portée : cet étage, fiches à vérifier"',
-           f'=!locImpr && !IsBlank(gInc.Etage)', f'{PORTEE} = "etage"'),
-        bt(f'{P}_lblPorB', f'="bloc " & gInc.Bloc & With({{n: {n_bv}}}, If(n = 0, " : toutes Ok ou aucune fiche", " à vérifier · " & n))', 714, 170, choix('bloc'), '="Portée : bloc, fiches à vérifier"', sel=f'{PORTEE} = "bloc"'),
-        bt(f'{P}_lblPorT', f'="bloc " & gInc.Bloc & With({{n: {n_bt}}}, If(n = 0, " : aucune fiche", ", toutes · " & n))', 888, 150, choix('toutes'), '="Portée : bloc, toutes les fiches"', sel=f'{PORTEE} = "toutes"'),
+           f'=!locImpr && {LU} && !IsBlank(gInc.Etage)', f'{PORTEE} = "etage"'),
+        bt(f'{P}_lblPorB', f'="bloc " & gInc.Bloc & With({{n: {n_bv}}}, If(n = 0, " : toutes Ok ou aucune fiche", " à vérifier · " & n))', 714, 170, choix('bloc'), '="Portée : bloc, fiches à vérifier"', f'=!locImpr && {LU}', f'{PORTEE} = "bloc"'),
+        bt(f'{P}_lblPorT', f'="bloc " & gInc.Bloc & With({{n: {n_bt}}}, If(n = 0, " : aucune fiche", ", toutes · " & n))', 888, 150, choix('toutes'), '="Portée : bloc, toutes les fiches"', f'=!locImpr && {LU}', f'{PORTEE} = "toutes"'),
         bt(f'{P}_lblPrec', '="‹"', 1050, 30, '=Set(gInc, Patch(gInc, {Page: Max(1, gInc.Page - 1)}))', '="Page précédente"', '=!locImpr && gInc.Page > 1'),
         {f'{P}_lblPages': lbl(f'="page " & gInc.Page & " / " & {NPAGES}', 1080, 0, 80, 26, 10, '=gPal.Blanc', Align='=Align.Center', Visible='=!locImpr', TabIndex='=-1')},
         bt(f'{P}_lblSuiv', '="›"', 1160, 30, f'=Set(gInc, Patch(gInc, {{Page: Min({NPAGES}, gInc.Page + 1)}}))', '="Page suivante"', f'=!locImpr && gInc.Page < {NPAGES}'),
@@ -868,23 +875,38 @@ def tournee():
 ECRANS = {'Scr_IncAccueil': accueil, 'Scr_IncEtage': etage, 'Scr_IncTournee': tournee}
 
 
-# ================================================================ entrée du module depuis le rail des autres écrans (PATCH.md §3)
+# ================================================================ entrée du module depuis le rail des autres écrans (PATCH.md §2)
+BRANCHE_INC = ('ThisItem.Cle = "incendie" && ThisItem.Pret, Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); '
+               'Navigate(Scr_IncAccueil, ScreenTransition.None), ')
 RAIL_AVANT = ', !ThisItem.Site, Set(gMsg, ThisItem.Titre & '
-RAIL_APRES = (', ThisItem.Cle = "incendie" && ThisItem.Pret, Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); '
-              'Navigate(Scr_IncAccueil, ScreenTransition.None), !ThisItem.Site, Set(gMsg, ThisItem.Titre & ')
+RAIL_APRES = ', ' + BRANCHE_INC + RAIL_AVANT[2:]
+# Scr_Pole et Scr_Site (relecture INC-1, constat 6) : seuls écrans partagés où gNav.Metier vaut « incendie » ; la branche passe AVANT
+# « ThisItem.Cle = gNav.Metier, false », sinon « Sécurité incendie » n'y ferait rien. Ces deux écrans sont collés en entier.
+METIER_AVANT = ', ThisItem.Cle = gNav.Metier, false' + RAIL_AVANT
+METIER_APRES = ', ' + BRANCHE_INC + METIER_AVANT[2:]
+ECRANS_METIER = ('Scr_Pole', 'Scr_Site')
 
 
-def rail_vers_accueil(y):
+def rail_vers_accueil(y, nom=None):
     """YAML d'un écran de l'appli assemblée : dans le rail (choix_metier de tools/miha_t12.py, choix_module de rounds/T20/F/t20.py),
-    « Sécurité incendie », quand elle est prête (MenuMetiers.Pret), ouvre Scr_IncAccueil. La branche est posée juste avant
-    « !ThisItem.Site » (après « ThisItem.Cle = gNav.Metier, false » ou la branche « projets »), seulement sur les lignes qui ne mènent
-    pas déjà à Scr_IncAccueil. Appliqué au YAML assemblé (comme env_tdb.site) et non au générateur : les essais des chaînes v9/v10
-    (T21 B, T23 C) refusent un Navigate vers un écran qu'elles n'ont pas. Rend (yaml, nombre de formules modifiées)."""
+    « Sécurité incendie », quand elle est prête (MenuMetiers.Pret), ouvre Scr_IncAccueil, seulement sur les lignes qui ne mènent pas
+    déjà à Scr_IncAccueil. Sur Scr_Pole et Scr_Site, la branche est posée avant « ThisItem.Cle = gNav.Metier, false » (METIER_AVANT) ;
+    ailleurs, juste avant « !ThisItem.Site » (RAIL_AVANT, après « ThisItem.Cle = gNav.Metier, false » ou la branche « projets »),
+    inchangé. L'écran est lu dans la 2e ligne du YAML (« Screens: » puis «   Scr_xxx: ») si nom n'est pas donné. Appliqué au YAML
+    assemblé (comme env_tdb.site) et non au générateur : les essais des chaînes v9/v10 (T21 B, T23 C) refusent un Navigate vers un
+    écran qu'elles n'ont pas. Rend (yaml, nombre de formules modifiées)."""
+    if nom is None:
+        m = re.search(r'^  (Scr_\w+):', y, re.M)
+        nom = m.group(1) if m else ''
     n, out = 0, []
     for ligne in y.split('\n'):
         if RAIL_AVANT in ligne and 'Scr_IncAccueil' not in ligne:
-            n += ligne.count(RAIL_AVANT)
-            ligne = ligne.replace(RAIL_AVANT, RAIL_APRES)
+            if nom in ECRANS_METIER and METIER_AVANT in ligne:
+                n += ligne.count(METIER_AVANT)
+                ligne = ligne.replace(METIER_AVANT, METIER_APRES)
+            else:
+                n += ligne.count(RAIL_AVANT)
+                ligne = ligne.replace(RAIL_AVANT, RAIL_APRES)
         out.append(ligne)
     return '\n'.join(out), n
 

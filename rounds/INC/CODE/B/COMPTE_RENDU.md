@@ -1,4 +1,4 @@
-# INC-1, table B : compte rendu (13/12/2026, 00 h 40 ; « Après arbitrage » : 01 h 00)
+# INC-1, table B : compte rendu (13/12/2026, 00 h 40 ; « Après arbitrage » : 01 h 00 ; « Après relecture » : 01 h 40)
 
 ## Fait
 - `inc_b.py` : Scr_IncAccueil, Scr_IncEtage, Scr_IncTournee, sur les briques de l'Environnement (en-tête, rail, message, voile). Lecture seule
@@ -11,8 +11,8 @@
 - Tournée : gabarit Scr_HistA4, identifiant (portée, heure de lecture), page n sur N, cases V, X, ? et 5 défauts, 2 lignes « trouvé sur
   place », Faite le, Visa, Par ; trois portées calculées une fois à l'ouverture.
 
-## Budget (règle REVUE_P2 §2, après passe finale) : inchangé après arbitrage
-Scr_IncAccueil 96 contrôles, 72 de 1er niveau, 212 points ; Scr_IncEtage 117, 82, 287 ; Scr_IncTournee 32, 23, 73 (1er niveau < 84, seuil P03).
+## Budget (règle REVUE_P2 §2, après passe finale ; accueil +3 rectangles après relecture)
+Scr_IncAccueil 99 contrôles, 75 de 1er niveau, 215 points ; Scr_IncEtage 117, 82, 287 ; Scr_IncTournee 32, 23, 73 (1er niveau < 84, seuil P03).
 
 ## Chiffres recalculés (`essai_b.py`, JSON et DONNEES ; P5 entre crochets) : tous égaux, avant et après arbitrage
 - Accueil : 296 fiches [296] ; 22 disparus, dont 1 d'essai [22, 1] ; 150 en défaut [150] ; 124 Ok [124] ; CHJ 67 locaux RF sur 2 étages [67].
@@ -25,36 +25,34 @@ Scr_IncAccueil 96 contrôles, 72 de 1er niveau, 212 points ; Scr_IncEtage 117, 8
 - Feuille : titres d'étage à 34 px (même nombre de lignes et de pages, autre répartition après la page 1).
 - Bande Locaux : constat daté « non recalculé » pour les fiches de test (CHJ/A/N00/001 et 002).
 
-## Après arbitrage
-Décisions appliquées dans `inc_b.py` (rien écrit dans A/) :
-- 1 : ancien PATCH §2 retiré ; `ine_lblSP` lance `colIncExt.Lien` de A (adresse construite, présente dans la sortie de A).
-- 2 : bande Locaux sur `colIncBU` (RF, PdO, PdR, RxO, RxR, Calc) et `gIncBuEtat`, plus de `colBU` ; « Lecture des totaux de la nuit… »,
-  « Totaux de la nuit lus en partie : non montrés. », « Totaux de la nuit non lus. » (vide, date absente ou avant 2000) ; date par IncHeure ;
-  ajout « sur n renseignés » (PdR, RxR).
-- 3 : `IncHeure` partout (bandes accueil, étage, feuille) ; plus aucun `Text(x, "mm")` dans la sortie ; identifiant `yyyymmdd-hhmm` gardé.
-- 4 : feuille : tous les textes du fond en 12 ou 13 px (10 passés de 11 à 12) ; « Cartouche » 58 px estimés dans 64, « introuvable » 63 dans 72,
-  pied 275 px avant 310 : pas de chevauchement estimé ; libellés de la feuille en Size 9 ou plus.
-- 5 : `gIncVu`, `gIncLocVoulu` retirés ; local choisi = `gInc.Local` de l'appelant, sinon première ligne (`Coalesce(First(liste).N, 0)`) ;
-  vidage par 0 ; tests `gInc.Fiche > 0`.
-- 6 (part B) : ALLER_INC et résultat de recherche : `Bloc: "", Etage: "", Local: 0, Fiche: 0` avant Scr_IncCoupe ; même texte que INC_ALLER de A.
-- 7 : rail de mes écrans en mode « coupe » (comme A) ; « Sécurité incendie » → Scr_IncAccueil (sur l'accueil : rien) ; autre métier sans site
-  → Scr_Pole. PATCH §2 (ex-§3) retenu, inchangé (56 formules).
-- 8 : `IncOuvrir()` partout (ouvertures, Réessayer, feuille) ; règle des 15 min et appels directs à IncCharger retirés.
-- 10 : fil d'Ariane : site par `gNav.Site`. 11 : `ine_imgF2` (filtre « ? ») et `int_imgImprimer` posés avant leur étiquette, portent le fond
-  et le signe (marges) ; étiquettes transparentes.
-Essais après arbitrage (bouchon d'essai remis au contrat réel de A : IncVide à 0, IncOuvrir, IncHeure, colIncBU, gIncBuEtat, Lien) :
-- verif_studio : OK (sortie, copie augmentée, assemblage). controle_complet sur copie augmentée : code 0, 11 constats nouveaux, tous P05b info.
-- Chaîne réelle, PATCH de A et de B déjà intégrés par le coordinateur (01 h 02), sur copie /tmp/inc_b/integre : 36 écrans, barrière OK
-  (D01 et D04 à 0), verif_studio OK, 7 essais existants OK ; écrans de B : P05b info seulement (3, 7, 1). `essai_assemblage.py` (00 h 50,
-  avant intégration) : même résultat ; ne plus le lancer, il appliquerait les PATCH une seconde fois.
-- Essai croisé A + B à jour (A fini, 01 h 05 ; sortie de A sans bouchon, copie /tmp/inc_b/app_ab) : verif_studio OK ; sur les écrans de B,
-  11 P05b info seulement ; reste hors B un D04 (« Helora - Extincteurs » nommée dans IncCharger), traité par le PATCH controle_complet de A.
+## Après arbitrage (décisions de B, appliquées dans `inc_b.py`, rien écrit dans A/)
+- 1 : ancien PATCH §2 retiré ; `ine_lblSP` lance `colIncExt.Lien` de A. 2 : bande Locaux sur `colIncBU` (RF, PdO, PdR, RxO, RxR, Calc) et
+  `gIncBuEtat`, plus de `colBU` ; « Lecture des totaux… », « lus en partie : non montrés », « Totaux de la nuit non lus. » ; « sur n renseignés ».
+- 3 : `IncHeure` partout, plus aucun `Text(x, "mm")`. 4 : fond de la feuille en 12 ou 13 px (10 textes de 11 à 12), largeurs estimées sans
+  chevauchement. 5 : `gIncVu`, `gIncLocVoulu` retirés ; `gInc.Local` de l'appelant, sinon première ligne ; vidage par 0 ; `gInc.Fiche > 0`.
+- 6 : `Bloc: "", Etage: "", Local: 0, Fiche: 0` avant Scr_IncCoupe (comme INC_ALLER de A). 7 : rail en mode « coupe » ; « Sécurité
+  incendie » → accueil ; autre métier sans site → Scr_Pole. 8 : `IncOuvrir()` partout. 10 : fil par `gNav.Site`. 11 : `ine_imgF2`,
+  `int_imgImprimer` avant leur étiquette (fond et signe), étiquettes transparentes.
+Essais : verif_studio OK ; controle_complet : écrans de B, P05b info seulement ; essai croisé A + B (A fini à 01 h 05) OK.
+
+## Après relecture (RELECTURE_INC1.md ; constats de B)
+- 1 : étage sur panne : bande « Étage : extincteurs non lus » / « lecture… », « locaux non lus » si HEL-ISE échoue, icône d'alerte
+  (`gInc.Etat = "erreur" || !IsBlank(locErrLoc)`) ; sous-titre : fiches seulement si lues, « dans n locaux » seulement si locaux lus.
+- 2 : `int_lblPorE`, `int_lblPorB`, `int_lblPorT` : Visible avec `gInc.Etat = "lu"`. 5 : `int_lblEncode` : « date de la visite non
+  encodée » ou « date de contrôle encodée sur n fiches », calculé sur la portée (`!Essai && !IsBlank(Trim(Controle))`, comme Ctrl de A).
+- 6 : `rail_vers_accueil` : sur Scr_Pole et Scr_Site seulement, branche avant `ThisItem.Cle = gNav.Metier, false` (4 formules) ; 26 autres
+  écrans : ancrage `!ThisItem.Site` gardé (52 formules), identiques à l'appli assemblée. Écran lu dans le YAML (appel inchangé).
+- 8 : `Filtre: "tout"` dans les deux `Patch(gInc, {Bloc: "", …})` vers un autre site. 10 : cases ?, X, V de l'accueil : fond et bord sur
+  `ina_rectED`, `ina_rectEX`, `ina_rectEV` posés avant l'image ; les 3 Image n'ont plus de bordure, donc plus de DisabledBorderColor.
+- `essai_b.py` : sur l'appli intégrée, plus de bouchon (contrat réel de A) : 0 constat nouveau, verif_studio OK, chiffres égaux,
+  essai croisé 0 constat nouveau. Chaîne réelle sur copie /tmp/inc_b/integre : barrière OK, verif_studio OK, 7 essais existants OK ;
+  seuls Scr_IncAccueil, IncEtage, IncTournee, Pole, Site (et IncCoupe, corrigé par A) diffèrent de `rounds/T25/app_genere`.
+  `essai_assemblage.py` : à ne plus lancer (PATCH déjà intégrés).
 
 ## Reste
-- Collage ; mesures Studio : points, alertes, temps d'ouverture (étage 1 requête, tournée bloc A 12).
-## Non vérifié
+- Collage ; mesures Studio (points, alertes, temps d'ouverture). Non vérifié :
 - Compilation et rendu Studio ; SVG à texte (positions par LargeurTexte, estimation) ; Image avec Fill et marges (propriétés relevées dans
   les YAML du dépôt, rendu non vu) ; `Patch(enregistrement, {champs nouveaux})` de la feuille ; délégation du StartsWith HEL-ISE dans ForAll.
 - Nombres « renseignés » (PdR, RxR) : absents des données de la maquette, non recalculés. 33 locaux de A/S-3 = totaux BU (HEL-ISE non relu).
 - Impression A4, lecture d'un scan ; animation unique des icônes (de A).
-- Hors dossier : `tools/__pycache__/fx_fr.cpython-313.pyc` (12/12, 23 h 51, essai lancé sans -B) retiré à 00 h 40. Rien d'autre hors de B/ et /tmp.
+- `tools/__pycache__/fx_fr.cpython-313.pyc` (12/12, 23 h 51, essai sans -B) retiré à 00 h 40. Rien d'autre écrit hors de B/ et /tmp.

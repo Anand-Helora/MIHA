@@ -76,7 +76,7 @@ Screens:
             DisabledFill: =Self.Fill
             FocusedBorderThickness: =2
             Text: |-
-              ="Encodé : " & With({f: Filter(colIncExt, StartsWith(Bu, gNav.Site & "/" & gInc.Bloc & "/") && (Coalesce(gInc.Portee, "bloc") <> "etage" || Bu = gNav.Site & "/" & gInc.Bloc & "/" & gInc.Etage))}, With({d: CountRows(Filter(f, Nature = "?")), de: CountRows(Filter(f, Nature = "?" && Essai)), x: CountRows(Filter(f, Nature = "X")), v: CountRows(Filter(f, Nature = "V"))}, With({t: Filter(Table({x: If(d = 0, "", d & If(d > 1, " disparus", " disparu") & If(de > 0, ", dont " & de & " aux valeurs d'essai", ""))}, {x: If(x = 0, "", x & " en défaut")}, {x: If(Coalesce(gInc.Portee, "bloc") <> "toutes" || v = 0, "", v & " Ok")}), !IsBlank(x))}, If(IsEmpty(t), "aucune fiche dans la portée", If(CountRows(t) = 1, First(t).x, Concat(FirstN(t, CountRows(t) - 1), x, ", ") & " et " & Last(t).x)))) & With({a: Min(f, Cree), b: Max(f, Cree)}, If(IsBlank(a), "", " ; fiches créées " & If(Text(a, "dd/mm/yyyy") = Text(b, "dd/mm/yyyy"), "le " & Text(a, "dd/mm/yyyy"), "du " & Text(a, "dd/mm/yyyy") & " au " & Text(b, "dd/mm/yyyy"))))) & ", date de la visite non encodée."
+              ="Encodé : " & With({f: Filter(colIncExt, StartsWith(Bu, gNav.Site & "/" & gInc.Bloc & "/") && (Coalesce(gInc.Portee, "bloc") <> "etage" || Bu = gNav.Site & "/" & gInc.Bloc & "/" & gInc.Etage))}, With({d: CountRows(Filter(f, Nature = "?")), de: CountRows(Filter(f, Nature = "?" && Essai)), x: CountRows(Filter(f, Nature = "X")), v: CountRows(Filter(f, Nature = "V"))}, With({t: Filter(Table({x: If(d = 0, "", d & If(d > 1, " disparus", " disparu") & If(de > 0, ", dont " & de & " aux valeurs d'essai", ""))}, {x: If(x = 0, "", x & " en défaut")}, {x: If(Coalesce(gInc.Portee, "bloc") <> "toutes" || v = 0, "", v & " Ok")}), !IsBlank(x))}, If(IsEmpty(t), "aucune fiche dans la portée", If(CountRows(t) = 1, First(t).x, Concat(FirstN(t, CountRows(t) - 1), x, ", ") & " et " & Last(t).x)))) & With({a: Min(f, Cree), b: Max(f, Cree)}, If(IsBlank(a), "", " ; fiches créées " & If(Text(a, "dd/mm/yyyy") = Text(b, "dd/mm/yyyy"), "le " & Text(a, "dd/mm/yyyy"), "du " & Text(a, "dd/mm/yyyy") & " au " & Text(b, "dd/mm/yyyy")))) & With({c: CountRows(Filter(f, !Essai && !IsBlank(Trim(Controle))))}, If(c = 0, ", date de la visite non encodée.", ", date de contrôle encodée sur " & c & If(c > 1, " fiches", " fiche") & ".")))
             X: =40
             Y: =93
             Width: =840
@@ -533,7 +533,7 @@ Screens:
             Tooltip: |-
               ="Portée : cet étage, fiches à vérifier"
             Visible: |-
-              =!locImpr && !IsBlank(gInc.Etage)
+              =!locImpr && gInc.Etat = "lu" && !IsBlank(gInc.Etage)
             Wrap: =false
             FocusedBorderColor: =gPal.Chaud
             FocusedBorderThickness: =2
@@ -564,7 +564,8 @@ Screens:
               =Set(gInc, Patch(gInc, {Portee: "bloc", Page: 1}))
             Tooltip: |-
               ="Portée : bloc, fiches à vérifier"
-            Visible: =!locImpr
+            Visible: |-
+              =!locImpr && gInc.Etat = "lu"
             Wrap: =false
             FocusedBorderColor: =gPal.Chaud
             FocusedBorderThickness: =2
@@ -595,7 +596,8 @@ Screens:
               =Set(gInc, Patch(gInc, {Portee: "toutes", Page: 1}))
             Tooltip: |-
               ="Portée : bloc, toutes les fiches"
-            Visible: =!locImpr
+            Visible: |-
+              =!locImpr && gInc.Etat = "lu"
             Wrap: =false
             FocusedBorderColor: =gPal.Chaud
             FocusedBorderThickness: =2

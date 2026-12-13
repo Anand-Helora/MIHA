@@ -8,11 +8,6 @@ Screens:
       - pol_lblTitre:
           Control: Label@2.5.1
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledColor: =Self.Color
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
             Text: |-
               ="Choisissez un pôle"
             X: =88
@@ -30,11 +25,6 @@ Screens:
       - pol_lblSous:
           Control: Label@2.5.1
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledColor: =Self.Color
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
             Text: |-
               ="Le site se choisit à l'écran suivant ; il reste choisi quand vous changez de métier."
             X: =88
@@ -51,7 +41,6 @@ Screens:
           Control: Gallery@2.15.0
           Variant: Vertical
           Properties:
-            TabIndex: =0
             Items: |-
               =SortByColumns(AddColumns(colPoles, Ordre, If(Title = "HEL", 99, Value(Mid(Title, 3))), NbSites, With({c: ThisRecord.Title}, CountRows(Distinct(Filter(colSites, Pôle.Value = c && Statut.Value = "Actif"), Nom))), NbAvec, With({c: ThisRecord.Title}, With({s: Filter(colBU, Pôle = c, !IsBlank(RangEtage(Etage))).Site}, CountRows(Distinct(Filter(colSites, Pôle.Value = c && Statut.Value = "Actif" && Nom in s), Nom))))), "Ordre")
             X: =88
@@ -69,11 +58,6 @@ Screens:
             - pol_rectLigne:
                 Control: Rectangle@2.3.0
                 Properties:
-                  TabIndex: =0
-                  DisplayMode: =DisplayMode.Disabled
-                  DisabledFill: =Self.Fill
-                  FocusedBorderThickness: =2
-                  AccessibleLabel: =" "
                   X: =0
                   Y: =0
                   Width: =922
@@ -82,11 +66,6 @@ Screens:
             - pol_imgPicto:
                 Control: Image@2.2.3
                 Properties:
-                  TabIndex: =0
-                  DisplayMode: =DisplayMode.Disabled
-                  DisabledFill: =Self.Fill
-                  FocusedBorderThickness: =2
-                  AccessibleLabel: =" "
                   Image: |-
                     =With({i: LookUp(PolesImg, c = ThisItem.Title, Img)}, If(gSombre, i, Substitute(Substitute(i, "%23A3B8BA", "%234A6166"), "%235FD0CA", "%23007A75")))
                   X: =16
@@ -97,11 +76,6 @@ Screens:
             - pol_lblNom:
                 Control: Label@2.5.1
                 Properties:
-                  TabIndex: =0
-                  DisplayMode: =DisplayMode.Disabled
-                  DisabledColor: =Self.Color
-                  DisabledFill: =Self.Fill
-                  FocusedBorderThickness: =2
                   Text: =ThisItem.Description
                   X: =80
                   Y: =12
@@ -116,11 +90,6 @@ Screens:
             - pol_lblNum:
                 Control: Label@2.5.1
                 Properties:
-                  TabIndex: =0
-                  DisplayMode: =DisplayMode.Disabled
-                  DisabledColor: =Self.Color
-                  DisabledFill: =Self.Fill
-                  FocusedBorderThickness: =2
                   Text: =NomPole(ThisItem.Title)
                   X: =80
                   Y: =40
@@ -134,11 +103,6 @@ Screens:
             - pol_lblSites:
                 Control: Label@2.5.1
                 Properties:
-                  TabIndex: =0
-                  DisplayMode: =DisplayMode.Disabled
-                  DisabledColor: =Self.Color
-                  DisabledFill: =Self.Fill
-                  FocusedBorderThickness: =2
                   Text: |-
                     =ThisItem.NbSites & " site" & If(ThisItem.NbSites > 1, "s", "")
                   X: =416
@@ -153,11 +117,6 @@ Screens:
             - pol_lblAvec:
                 Control: Label@2.5.1
                 Properties:
-                  TabIndex: =0
-                  DisplayMode: =DisplayMode.Disabled
-                  DisabledColor: =Self.Color
-                  DisabledFill: =Self.Fill
-                  FocusedBorderThickness: =2
                   Text: |-
                     =If(gNav.Metier = "incendie", "· ", "") & If(ThisItem.NbAvec = 0, "aucun bloc encodé : pas de coupe", ThisItem.NbAvec = ThisItem.NbSites, "tous avec blocs encodés", ThisItem.NbAvec & " avec blocs encodés")
                   X: |-
@@ -174,11 +133,6 @@ Screens:
             - pol_imgChevron:
                 Control: Image@2.2.3
                 Properties:
-                  TabIndex: =0
-                  DisplayMode: =DisplayMode.Disabled
-                  DisabledFill: =Self.Fill
-                  FocusedBorderThickness: =2
-                  AccessibleLabel: =" "
                   Image: |-
                     =IcoSvg("suivant", If(ThisItem.NbAvec > 0, gPal.HxAccentTexte, gPal.HxDiscret), false)
                   X: =886
@@ -270,11 +224,6 @@ Screens:
       - pol_rectFinListe:
           Control: Rectangle@2.3.0
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            AccessibleLabel: =" "
             X: =88
             Y: =160 + pol_galPoles.AllItemsCount * 72
             Width: =922
@@ -283,11 +232,6 @@ Screens:
       - pol_rectAside:
           Control: Rectangle@2.3.0
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            AccessibleLabel: =" "
             X: =1042
             Y: =56
             Width: =324
@@ -296,11 +240,6 @@ Screens:
       - pol_rectAsideBord:
           Control: Rectangle@2.3.0
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            AccessibleLabel: =" "
             X: =1042
             Y: =56
             Width: =1
@@ -309,11 +248,6 @@ Screens:
       - pol_lblMetier:
           Control: Label@2.5.1
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledColor: =Self.Color
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
             Text: =LookUp(MenuMetiers, Cle = gNav.Metier).Titre
             X: =1062
             Y: =78
@@ -329,11 +263,6 @@ Screens:
       - pol_lblMetierDesc:
           Control: Label@2.5.1
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledColor: =Self.Color
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
             Text: =LookUp(MenuMetiers, Cle = gNav.Metier).Desc
             X: =1062
             Y: =110
@@ -466,7 +395,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              =If(gInc.Etat = "erreur", "Un pôle sans chiffre n'est pas un pôle sans fiche.", !(gInc.Etat = "lu"), "", "Fiches d'extincteurs : " & gIncSyn.SitesAvec & " site" & If(gIncSyn.SitesAvec > 1, "s", "") & " sur " & gIncSyn.SitesTot & If(gIncSyn.SitesAvec < gIncSyn.SitesTot, " ; ailleurs, l'état est inconnu", "") & If(gIncSyn.Hors > 0, " · " & LocPluriel(gIncSyn.Hors, "fiche", "fiches") & " hors des sites actifs", ""))
+              =If(gInc.Etat = "erreur", "Un pôle sans chiffre n'est pas un pôle sans fiche.", !(gInc.Etat = "lu"), "", gIncSyn.SitesAvec = 0, "Aucun site n'a de fiche d'extincteur", "Fiches d'extincteurs : " & gIncSyn.SitesAvec & " site" & If(gIncSyn.SitesAvec > 1, "s", "") & " sur " & gIncSyn.SitesTot & If(gIncSyn.SitesAvec < gIncSyn.SitesTot, " ; ailleurs, l'état est inconnu", "") & If(gIncSyn.Hors > 0, " · " & LocPluriel(gIncSyn.Hors, "fiche", "fiches") & " hors des sites actifs", ""))
             X: =624
             Y: =92
             Width: |-
@@ -601,11 +530,6 @@ Screens:
       - pol_rectTdbSep:
           Control: Rectangle@2.3.0
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            AccessibleLabel: =" "
             X: =1062
             Y: =664
             Width: =284
@@ -614,10 +538,6 @@ Screens:
       - pol_rectTdb:
           Control: Rectangle@2.3.0
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
             X: =1062
             Y: =680
             Width: =284
@@ -629,15 +549,11 @@ Screens:
             BorderThickness: =1
             BorderStyle: |-
               =If((gNav.Metier = "locaux" || gNav.Metier = "environnement"), BorderStyle.Solid, BorderStyle.Dashed)
-            AccessibleLabel: =Coalesce(If((gNav.Metier = "locaux" || gNav.Metier = "environnement"), "", "Tableau de bord, en préparation"), " ")
+            AccessibleLabel: |-
+              =If((gNav.Metier = "locaux" || gNav.Metier = "environnement"), "", "Tableau de bord, en préparation")
       - pol_imgTdb:
           Control: Image@2.2.3
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            AccessibleLabel: =" "
             Image: |-
               =IcoSvg("pilotage", If((gNav.Metier = "locaux" || gNav.Metier = "environnement"), gPal.HxAccentTexte, gPal.HxEncre2), false)
             X: =1076
@@ -649,11 +565,6 @@ Screens:
       - pol_lblTdb:
           Control: Label@2.5.1
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledColor: =Self.Color
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
             Text: |-
               =If(gNav.Metier = "locaux", "Tableau de bord des locaux", gNav.Metier = "environnement", "Tableau de bord environnement", "Tableau de bord")
             X: =1110
@@ -670,11 +581,6 @@ Screens:
       - pol_rectTdbPrep:
           Control: Rectangle@2.3.0
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            AccessibleLabel: =" "
             X: =1110
             Y: =721
             Width: =8
@@ -685,11 +591,6 @@ Screens:
       - pol_lblTdbPrep:
           Control: Label@2.5.1
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledColor: =Self.Color
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
             Text: |-
               =If(gNav.Metier = "locaux", If(IsBlank(LocTuile()), "Surfaces, remplissage, risques · tout le groupe", LocTuile()), gNav.Metier = "environnement", "Circuits de déchets de Melina · lecture seule", "En préparation")
             X: |-
@@ -715,11 +616,6 @@ Screens:
       - pol_imgTdbSuite:
           Control: Image@2.2.3
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            AccessibleLabel: =" "
             Image: |-
               =IcoSvg("suivant", gPal.HxAccentTexte, false)
             X: =1318
@@ -751,11 +647,6 @@ Screens:
       - pol_rectMsg:
           Control: Rectangle@2.3.0
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            AccessibleLabel: =" "
             X: =1366 - 32 - 520
             Y: =76
             Width: =520
@@ -767,11 +658,6 @@ Screens:
       - pol_lblMsg:
           Control: Label@2.5.1
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledColor: =Self.Color
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
             Text: =gMsg
             X: =1366 - 32 - 506
             Y: =82
@@ -810,11 +696,6 @@ Screens:
       - pol_rectEntete:
           Control: Rectangle@2.3.0
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            AccessibleLabel: =" "
             X: =0
             Y: =0
             Width: =1366
@@ -823,25 +704,16 @@ Screens:
       - pol_imgSigle:
           Control: Image@2.2.3
           Properties:
-            TabIndex: =0
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            AccessibleLabel: =" "
             Image: =SigleImg
             X: =20
             Y: =16
             Width: =30
             Height: =24
             ImagePosition: =ImagePosition.Fit
-            DisplayMode: =DisplayMode.Disabled
+            DisplayMode: =DisplayMode.View
       - pol_lblApp:
           Control: Label@2.5.1
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledColor: =Self.Color
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
             Text: =Appli.Nom
             X: =58
             Y: =0
@@ -856,11 +728,6 @@ Screens:
       - pol_rectMarqueSep:
           Control: Rectangle@2.3.0
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            AccessibleLabel: =" "
             X: =132
             Y: =16
             Width: =1
@@ -869,9 +736,6 @@ Screens:
       - pol_imgMetier:
           Control: Image@2.2.3
           Properties:
-            TabIndex: =0
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
             Image: |-
               =IcoMetier(gNav.Metier, LookUp(MenuMetiers, Cle = gNav.Metier).Ico, "#FFFFFF", gPal.HxChaudSurMarque)
             X: =146
@@ -879,16 +743,12 @@ Screens:
             Width: =28
             Height: =28
             ImagePosition: =ImagePosition.Fit
-            AccessibleLabel: =" "
-            DisplayMode: =DisplayMode.Disabled
+            AccessibleLabel: |-
+              =""
+            DisplayMode: =DisplayMode.View
       - pol_lblFil0:
           Control: Label@2.5.1
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledColor: =Self.Color
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
             Text: =LookUp(MenuMetiers, Cle = gNav.Metier).Titre
             X: =184
             Y: =0
@@ -979,15 +839,10 @@ Screens:
             AccessibleLabel: |-
               ="Aller à un site, un étage ou un local, ou chercher un service ou un nom de local. Exemples : A +1, A/01/12, CHN reva, CHJ/A/N00/013"
             OnChange: |-
-              =Set(gCharge, "Recherche dans l'index…"); If(IsBlank(Trim(Self.Text)), false, With({c: Cible(Self.Text, gNav)}, If(!c.Ok, With({k: RechCle(Self.Text, gNav)}, If(Len(k.Q) < 2, Set(gMsg, c.Msg), If(!IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = k.SiteR)), IfError(With({ks: k.SiteR}, Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 1)); Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 2))); Collect(colIdxLus, {Value: k.SiteR}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); If(IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = "*")), IfError(ClearCollect(colIdxServ, Filter('MIHA - Index de recherche', Nature = "Service")); Collect(colIdxLus, {Value: "*"}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); Set(gRech, k); ClearCollect(colRech, FirstN(Sort(With({w: Filter(Split(k.Q, " "), !IsBlank(Value))}, Filter(If(IsBlank(k.SiteR), colIdxServ, Filter(colIdx, Site = k.SiteR)), CountRows(Filter(w, !(Value in SansAccent(Valeur)))) = 0)), If(Nature = "Service", 0, 1000000) - N), 40)); If(IsEmpty(colRech), Set(gMsg, "Rien trouvé pour « " & k.Q & " »" & If(IsBlank(k.SiteR), " dans les services. Pour chercher aussi dans les noms de locaux, commencez par le site : CHN chambre.", " à " & k.SiteR & ". Essayez un autre mot, ou A +1, CHJ/A/N00/013.")), Set(gMsg, "")))), Clear(colRech); Set(gNav, Patch(gNav, {Pole: c.Pole, Site: c.Site, SiteId: c.SiteId, Bloc: c.Bloc, Etage: c.Etage, Local: c.Local})); Set(gMsg, ""); Reset(pol_txtAller); If(gNav.Metier = "environnement" && IsBlank(c.Bloc), Set(gEnvSite, c.Site); Set(gEnvFiltre, "tout"); Navigate(Scr_EnvCoupe, ScreenTransition.None), gNav.Metier = "environnement", Set(gEnvBuVoulu, c.Site & "/" & c.Bloc & "/" & c.Etage); Set(gEnvLocVouluCode, If(IsBlank(c.Local), "", c.Site & "/" & c.Bloc & "/" & c.Etage & "/" & c.Local)); Navigate(Scr_EnvEtage, ScreenTransition.None), gNav.Metier = "incendie" && IsBlank(c.Bloc), Set(gInc, Patch(gInc, {Bloc: "", Etage: "", Local: 0, Fiche: 0})); Set(gMsg, ""); Navigate(Scr_IncCoupe, ScreenTransition.None), gNav.Metier = "incendie", Set(gInc, Patch(gInc, {Bloc: c.Bloc, Etage: c.Etage, Local: If(IsBlank(c.Local), 0, IfError(Value(c.Local, "en-US"), 0)), Fiche: 0})); Set(gMsg, ""); Navigate(Scr_IncEtage, ScreenTransition.None), IsBlank(c.Bloc) || gNav.Metier <> "locaux", Navigate(Scr_Coupe, ScreenTransition.None), IsBlank(c.Local), Navigate(Scr_Etage, ScreenTransition.None), Navigate(Scr_Local, ScreenTransition.None))))); Set(gCharge, "")
+              =Set(gCharge, "Recherche dans l'index…"); If(IsBlank(Trim(Self.Text)), false, With({c: Cible(Self.Text, gNav)}, If(!c.Ok, With({k: RechCle(Self.Text, gNav)}, If(Len(k.Q) < 2, Set(gMsg, c.Msg), If(!IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = k.SiteR)), IfError(With({ks: k.SiteR}, Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 1)); Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 2))); Collect(colIdxLus, {Value: k.SiteR}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); If(IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = "*")), IfError(ClearCollect(colIdxServ, Filter('MIHA - Index de recherche', Nature = "Service")); Collect(colIdxLus, {Value: "*"}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); Set(gRech, k); ClearCollect(colRech, FirstN(Sort(With({w: Filter(Split(k.Q, " "), !IsBlank(Value))}, Filter(If(IsBlank(k.SiteR), colIdxServ, Filter(colIdx, Site = k.SiteR)), CountRows(Filter(w, !(Value in SansAccent(Valeur)))) = 0)), If(Nature = "Service", 0, 1000000) - N), 40)); If(IsEmpty(colRech), Set(gMsg, "Rien trouvé pour « " & k.Q & " »" & If(IsBlank(k.SiteR), " dans les services. Pour chercher aussi dans les noms de locaux, commencez par le site : CHN chambre.", " à " & k.SiteR & ". Essayez un autre mot, ou A +1, CHJ/A/N00/013.")), Set(gMsg, "")))), Clear(colRech); Set(gNav, Patch(gNav, {Pole: c.Pole, Site: c.Site, SiteId: c.SiteId, Bloc: c.Bloc, Etage: c.Etage, Local: c.Local})); Set(gMsg, ""); Reset(pol_txtAller); If(gNav.Metier = "environnement" && IsBlank(c.Bloc), Set(gEnvSite, c.Site); Set(gEnvFiltre, "tout"); Navigate(Scr_EnvCoupe, ScreenTransition.None), gNav.Metier = "environnement", Set(gEnvBuVoulu, c.Site & "/" & c.Bloc & "/" & c.Etage); Set(gEnvLocVouluCode, If(IsBlank(c.Local), "", c.Site & "/" & c.Bloc & "/" & c.Etage & "/" & c.Local)); Navigate(Scr_EnvEtage, ScreenTransition.None), gNav.Metier = "incendie" && IsBlank(c.Bloc), Set(gInc, Patch(gInc, {Filtre: "tout", Bloc: "", Etage: "", Local: 0, Fiche: 0})); Set(gMsg, ""); Navigate(Scr_IncCoupe, ScreenTransition.None), gNav.Metier = "incendie", Set(gInc, Patch(gInc, {Bloc: c.Bloc, Etage: c.Etage, Local: If(IsBlank(c.Local), 0, IfError(Value(c.Local, "en-US"), 0)), Fiche: 0})); Set(gMsg, ""); Navigate(Scr_IncEtage, ScreenTransition.None), IsBlank(c.Bloc) || gNav.Metier <> "locaux", Navigate(Scr_Coupe, ScreenTransition.None), IsBlank(c.Local), Navigate(Scr_Etage, ScreenTransition.None), Navigate(Scr_Local, ScreenTransition.None))))); Set(gCharge, "")
       - pol_imgLoupe:
           Control: Image@2.2.3
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            AccessibleLabel: =" "
             Image: |-
               =IcoSvg("recherche", gPal.HxDiscret, false)
             X: =928
@@ -1015,11 +870,6 @@ Screens:
       - pol_fondTheme:
           Control: Rectangle@2.3.0
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            AccessibleLabel: =" "
             X: =1230
             Y: =8
             Width: =128
@@ -1030,10 +880,6 @@ Screens:
       - pol_imgTheme:
           Control: Image@2.2.3
           Properties:
-            TabIndex: =0
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            AccessibleLabel: =" "
             Image: |-
               =IcoSvg(If(gSombre, "soleil", "theme"), "#FFFFFF", false)
             X: =1242
@@ -1041,15 +887,10 @@ Screens:
             Width: =18
             Height: =18
             ImagePosition: =ImagePosition.Fit
-            DisplayMode: =DisplayMode.Disabled
+            DisplayMode: =DisplayMode.View
       - pol_lblTheme:
           Control: Label@2.5.1
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledColor: =Self.Color
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
             Text: |-
               =If(gSombre, "Thème clair", "Vert sombre")
             X: =1268
@@ -1082,11 +923,6 @@ Screens:
       - pol_rectIndice:
           Control: Rectangle@2.3.0
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            AccessibleLabel: =" "
             X: =918
             Y: =52
             Width: =300
@@ -1099,11 +935,6 @@ Screens:
       - pol_lblIndice:
           Control: Label@2.5.1
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledColor: =Self.Color
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
             Text: |-
               =With({c: Cible(pol_txtAller.Text, gNav), k: RechCle(pol_txtAller.Text, gNav)}, If(c.Ok, "Entrée : " & NomCourt(LookUp(colSites, ID = c.SiteId, 'nom complèt')) & If(IsBlank(c.Bloc), ", coupe du site", " · Bloc " & c.Bloc & " · " & c.Etage & If(IsBlank(c.Local), "", " · local " & c.Local)), Len(k.Q) >= 2, "Entrée : chercher « " & k.Q & " » " & If(IsBlank(k.SiteR), "dans les services de tous les sites", "à " & k.SiteR & ", services et noms de locaux"), c.Msg))
             X: =930
@@ -1113,7 +944,8 @@ Screens:
             Font: |-
               =Font.'Segoe UI'
             Size: =10
-            Color: =If(Cible(pol_txtAller.Text, gNav).Ok || Len(RechCle(pol_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.ChaudTexte)
+            Color: |-
+              =If(Cible(pol_txtAller.Text, gNav).Ok || Len(RechCle(pol_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.Chaud)
             PaddingLeft: =0
             Visible: |-
               =!IsBlank(Trim(pol_txtAller.Text)) && IsEmpty(colRech)
@@ -1121,11 +953,6 @@ Screens:
       - pol_rectRes:
           Control: Rectangle@2.3.0
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            AccessibleLabel: =" "
             X: =838
             Y: =52
             Width: =520
@@ -1137,11 +964,6 @@ Screens:
       - pol_lblResTitre:
           Control: Label@2.5.1
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledColor: =Self.Color
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
             Text: |-
               =CountRows(colRech) & If(CountRows(colRech) >= 40, " premiers", "") & If(CountRows(colRech) > 1, " résultats", " résultat") & " pour « " & gRech.Q & " »" & If(IsBlank(gRech.SiteR), " · services de tous les sites", " · " & gRech.SiteR)
             X: =854
@@ -1182,7 +1004,6 @@ Screens:
           Control: Gallery@2.15.0
           Variant: Vertical
           Properties:
-            TabIndex: =0
             Items: =colRech
             X: =838
             Y: =94
@@ -1200,11 +1021,6 @@ Screens:
             - pol_rectResSep:
                 Control: Rectangle@2.3.0
                 Properties:
-                  TabIndex: =0
-                  DisplayMode: =DisplayMode.Disabled
-                  DisabledFill: =Self.Fill
-                  FocusedBorderThickness: =2
-                  AccessibleLabel: =" "
                   X: =12
                   Y: =0
                   Width: =Parent.TemplateWidth - 24
@@ -1213,11 +1029,6 @@ Screens:
             - pol_lblResV:
                 Control: Label@2.5.1
                 Properties:
-                  TabIndex: =0
-                  DisplayMode: =DisplayMode.Disabled
-                  DisabledColor: =Self.Color
-                  DisabledFill: =Self.Fill
-                  FocusedBorderThickness: =2
                   Text: =ThisItem.Valeur
                   X: =16
                   Y: =4
@@ -1233,11 +1044,6 @@ Screens:
             - pol_lblResT:
                 Control: Label@2.5.1
                 Properties:
-                  TabIndex: =0
-                  DisplayMode: =DisplayMode.Disabled
-                  DisabledColor: =Self.Color
-                  DisabledFill: =Self.Fill
-                  FocusedBorderThickness: =2
                   Text: |-
                     =If(ThisItem.Nature = "Service", "Service", "Nom de local")
                   X: =Parent.TemplateWidth - 120
@@ -1254,11 +1060,6 @@ Screens:
             - pol_lblResL:
                 Control: Label@2.5.1
                 Properties:
-                  TabIndex: =0
-                  DisplayMode: =DisplayMode.Disabled
-                  DisabledColor: =Self.Color
-                  DisabledFill: =Self.Fill
-                  FocusedBorderThickness: =2
                   Text: |-
                     =ThisItem.Site & " · Bloc " & ThisItem.Bloc & " · " & ThisItem.Etage & " (" & EtageHumain(ThisItem.Etage) & ") · " & ThisItem.N & If(ThisItem.N > 1, " locaux", " local") & If(Coalesce(ThisItem.M2, 0) > 0, " · " & NbFr(Round(ThisItem.M2, 0)) & " m²", "")
                   X: =16
@@ -1284,7 +1085,7 @@ Screens:
                   FocusedBorderColor: =gPal.Focus
                   FocusedBorderThickness: =2
                   OnSelect: |-
-                    =If(gNav.Metier = "incendie", With({rr: ThisItem, sx: LookUp(colSites, Nom = ThisItem.Site && Statut.Value = "Actif")}, Set(gMsg, ""); Clear(colRech); Reset(pol_txtAller); Set(gNav, Patch(gNav, {Pole: sx.Pôle.Value, Site: rr.Site, SiteId: sx.ID, Bloc: rr.Bloc, Etage: rr.Etage, Local: ""})); If(IsBlank(rr.Bloc), Set(gInc, Patch(gInc, {Bloc: "", Etage: "", Local: 0, Fiche: 0})); Navigate(Scr_IncCoupe, ScreenTransition.None), Set(gInc, Patch(gInc, {Bloc: rr.Bloc, Etage: rr.Etage, Local: 0, Fiche: 0})); Navigate(Scr_IncEtage, ScreenTransition.None))), If(gNav.Metier = "environnement", With({rr: ThisItem}, Set(gMsg, ""); Clear(colRech); Reset(pol_txtAller); If(IsBlank(rr.Bloc), Set(gEnvSite, rr.Site); Set(gEnvFiltre, "tout"); Navigate(Scr_EnvCoupe, ScreenTransition.None), Set(gEnvBuVoulu, rr.Site & "/" & rr.Bloc & "/" & rr.Etage); Set(gEnvLocVouluCode, ""); Navigate(Scr_EnvEtage, ScreenTransition.None))), With({r: ThisItem, sx: LookUp(colSites, Nom = ThisItem.Site && Statut.Value = "Actif")}, Set(gNav, Patch(gNav, {Metier: "locaux", Pole: sx.Pôle.Value, Site: r.Site, SiteId: sx.ID, Bloc: r.Bloc, Etage: r.Etage, Local: ""})); Set(gFiltre, {Nature: r.Nature, Valeur: r.Valeur}); Set(gMsg, ""); Clear(colRech); Reset(pol_txtAller); Navigate(Scr_Etage, ScreenTransition.None))))
+                    =If(gNav.Metier = "incendie", With({rr: ThisItem, sx: LookUp(colSites, Nom = ThisItem.Site && Statut.Value = "Actif")}, Set(gMsg, ""); Clear(colRech); Reset(pol_txtAller); Set(gNav, Patch(gNav, {Pole: sx.Pôle.Value, Site: rr.Site, SiteId: sx.ID, Bloc: rr.Bloc, Etage: rr.Etage, Local: ""})); If(IsBlank(rr.Bloc), Set(gInc, Patch(gInc, {Filtre: "tout", Bloc: "", Etage: "", Local: 0, Fiche: 0})); Navigate(Scr_IncCoupe, ScreenTransition.None), Set(gInc, Patch(gInc, {Bloc: rr.Bloc, Etage: rr.Etage, Local: 0, Fiche: 0})); Navigate(Scr_IncEtage, ScreenTransition.None))), If(gNav.Metier = "environnement", With({rr: ThisItem}, Set(gMsg, ""); Clear(colRech); Reset(pol_txtAller); If(IsBlank(rr.Bloc), Set(gEnvSite, rr.Site); Set(gEnvFiltre, "tout"); Navigate(Scr_EnvCoupe, ScreenTransition.None), Set(gEnvBuVoulu, rr.Site & "/" & rr.Bloc & "/" & rr.Etage); Set(gEnvLocVouluCode, ""); Navigate(Scr_EnvEtage, ScreenTransition.None))), With({r: ThisItem, sx: LookUp(colSites, Nom = ThisItem.Site && Statut.Value = "Actif")}, Set(gNav, Patch(gNav, {Metier: "locaux", Pole: sx.Pôle.Value, Site: r.Site, SiteId: sx.ID, Bloc: r.Bloc, Etage: r.Etage, Local: ""})); Set(gFiltre, {Nature: r.Nature, Valeur: r.Valeur}); Set(gMsg, ""); Clear(colRech); Reset(pol_txtAller); Navigate(Scr_Etage, ScreenTransition.None))))
                   AccessibleLabel: |-
                     =ThisItem.Valeur & ", " & If(ThisItem.Nature = "Service", "service", "nom de local") & ", " & ThisItem.Site & " bloc " & ThisItem.Bloc & " " & EtageHumain(ThisItem.Etage) & ", " & ThisItem.N & If(ThisItem.N > 1, " locaux", " local") & ". Ouvrir l'étage filtré"
                   TabIndex: =0
@@ -1292,11 +1093,6 @@ Screens:
       - pol_rectRailFond:
           Control: Rectangle@2.3.0
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            AccessibleLabel: =" "
             X: =0
             Y: =56
             Width: =56
@@ -1305,11 +1101,6 @@ Screens:
       - pol_rectRailBord:
           Control: Rectangle@2.3.0
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            AccessibleLabel: =" "
             X: =55
             Y: =56
             Width: =1
@@ -1318,11 +1109,6 @@ Screens:
       - pol_imgRail:
           Control: Image@2.2.3
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            AccessibleLabel: =" "
             Image: |-
               =IcoSvg("menu", gPal.HxEncre2, false)
             X: =17
@@ -1333,11 +1119,6 @@ Screens:
       - pol_rectRailSep1:
           Control: Rectangle@2.3.0
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            AccessibleLabel: =" "
             X: =14
             Y: =116
             Width: =28
@@ -1366,7 +1147,6 @@ Screens:
           Control: Gallery@2.15.0
           Variant: Vertical
           Properties:
-            TabIndex: =0
             Items: =Sort(MenuMetiers, Ordre)
             X: =0
             Y: =120
@@ -1383,11 +1163,6 @@ Screens:
             - pol_rectRailSepG:
                 Control: Rectangle@2.3.0
                 Properties:
-                  TabIndex: =0
-                  DisplayMode: =DisplayMode.Disabled
-                  DisabledFill: =Self.Fill
-                  FocusedBorderThickness: =2
-                  AccessibleLabel: =" "
                   X: =12
                   Y: =0
                   Width: =32
@@ -1397,11 +1172,6 @@ Screens:
             - pol_fondRailM:
                 Control: Rectangle@2.3.0
                 Properties:
-                  TabIndex: =0
-                  DisplayMode: =DisplayMode.Disabled
-                  DisabledFill: =Self.Fill
-                  FocusedBorderThickness: =2
-                  AccessibleLabel: =" "
                   X: =0
                   Y: =0
                   Width: =56
@@ -1410,11 +1180,6 @@ Screens:
             - pol_rectRailBarreM:
                 Control: Rectangle@2.3.0
                 Properties:
-                  TabIndex: =0
-                  DisplayMode: =DisplayMode.Disabled
-                  DisabledFill: =Self.Fill
-                  FocusedBorderThickness: =2
-                  AccessibleLabel: =" "
                   X: =0
                   Y: =0
                   Width: =3
@@ -1423,11 +1188,6 @@ Screens:
             - pol_imgRailM:
                 Control: Image@2.2.3
                 Properties:
-                  TabIndex: =0
-                  DisplayMode: =DisplayMode.Disabled
-                  DisabledFill: =Self.Fill
-                  FocusedBorderThickness: =2
-                  AccessibleLabel: =" "
                   Image: =IcoMetier(ThisItem.Cle, ThisItem.Ico, If(ThisItem.Cle = gNav.Metier, gPal.HxAccentTexte, gPal.HxEncre2), gPal.HxChaud)
                   X: =17
                   Y: =13
@@ -1456,11 +1216,6 @@ Screens:
       - pol_fondRailVoile:
           Control: Rectangle@2.3.0
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            AccessibleLabel: =" "
             X: =232
             Y: =56
             Width: =1134
@@ -1470,11 +1225,6 @@ Screens:
       - pol_rectRailPanneau:
           Control: Rectangle@2.3.0
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            AccessibleLabel: =" "
             X: =0
             Y: =56
             Width: =232
@@ -1484,11 +1234,6 @@ Screens:
       - pol_rectRailPanneauBord:
           Control: Rectangle@2.3.0
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            AccessibleLabel: =" "
             X: =231
             Y: =56
             Width: =1
@@ -1498,8 +1243,6 @@ Screens:
       - pol_rectRailVoile:
           Control: Rectangle@2.3.0
           Properties:
-            FocusedBorderThickness: =2
-            FocusedBorderColor: =gPal.Focus
             X: =232
             Y: =56
             Width: =1134
@@ -1507,7 +1250,7 @@ Screens:
             Fill: =gPal.Transparent
             Visible: =gRail
             OnSelect: =Set(gRail, false)
-            TabIndex: =0
+            TabIndex: =-1
             AccessibleLabel: |-
               ="Fermer le menu"
             HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
@@ -1516,11 +1259,6 @@ Screens:
       - pol_imgRailFermer:
           Control: Image@2.2.3
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            AccessibleLabel: =" "
             Image: |-
               =IcoSvg("reduire", gPal.HxEncre2, false)
             X: =17
@@ -1532,11 +1270,6 @@ Screens:
       - pol_lblRailFermer:
           Control: Label@2.5.1
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledColor: =Self.Color
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
             Text: |-
               ="Réduire le menu"
             X: =53
@@ -1552,11 +1285,6 @@ Screens:
       - pol_rectRailSep2:
           Control: Rectangle@2.3.0
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
-            AccessibleLabel: =" "
             X: =14
             Y: =116
             Width: =204
@@ -1585,7 +1313,6 @@ Screens:
           Control: Gallery@2.15.0
           Variant: Vertical
           Properties:
-            TabIndex: =0
             Items: =Sort(MenuMetiers, Ordre)
             X: =0
             Y: =120
@@ -1603,11 +1330,6 @@ Screens:
             - pol_rectRailSepO:
                 Control: Rectangle@2.3.0
                 Properties:
-                  TabIndex: =0
-                  DisplayMode: =DisplayMode.Disabled
-                  DisabledFill: =Self.Fill
-                  FocusedBorderThickness: =2
-                  AccessibleLabel: =" "
                   X: =14
                   Y: =0
                   Width: =204
@@ -1617,11 +1339,6 @@ Screens:
             - pol_fondRailO:
                 Control: Rectangle@2.3.0
                 Properties:
-                  TabIndex: =0
-                  DisplayMode: =DisplayMode.Disabled
-                  DisabledFill: =Self.Fill
-                  FocusedBorderThickness: =2
-                  AccessibleLabel: =" "
                   X: =0
                   Y: =0
                   Width: =232
@@ -1630,11 +1347,6 @@ Screens:
             - pol_rectRailBarreO:
                 Control: Rectangle@2.3.0
                 Properties:
-                  TabIndex: =0
-                  DisplayMode: =DisplayMode.Disabled
-                  DisabledFill: =Self.Fill
-                  FocusedBorderThickness: =2
-                  AccessibleLabel: =" "
                   X: =0
                   Y: =0
                   Width: =3
@@ -1643,11 +1355,6 @@ Screens:
             - pol_imgRailO:
                 Control: Image@2.2.3
                 Properties:
-                  TabIndex: =0
-                  DisplayMode: =DisplayMode.Disabled
-                  DisabledFill: =Self.Fill
-                  FocusedBorderThickness: =2
-                  AccessibleLabel: =" "
                   Image: =IcoMetier(ThisItem.Cle, ThisItem.Ico, If(ThisItem.Cle = gNav.Metier, gPal.HxAccentTexte, gPal.HxEncre2), gPal.HxChaud)
                   X: =17
                   Y: =13
@@ -1657,11 +1364,6 @@ Screens:
             - pol_lblRailO:
                 Control: Label@2.5.1
                 Properties:
-                  TabIndex: =0
-                  DisplayMode: =DisplayMode.Disabled
-                  DisabledColor: =Self.Color
-                  DisabledFill: =Self.Fill
-                  FocusedBorderThickness: =2
                   Text: =ThisItem.Titre
                   X: =53
                   Y: =0
@@ -1677,11 +1379,6 @@ Screens:
             - pol_rectRailPrep:
                 Control: Rectangle@2.3.0
                 Properties:
-                  TabIndex: =0
-                  DisplayMode: =DisplayMode.Disabled
-                  DisabledFill: =Self.Fill
-                  FocusedBorderThickness: =2
-                  AccessibleLabel: =" "
                   X: =208
                   Y: =21
                   Width: =6
@@ -1709,10 +1406,6 @@ Screens:
       - pol_imgCharge:
           Control: Image@2.2.3
           Properties:
-            TabIndex: =0
-            DisplayMode: =DisplayMode.Disabled
-            DisabledFill: =Self.Fill
-            FocusedBorderThickness: =2
             Image: =ChargeSvg(gCharge, gPal.HxFond, gPal.HxSurface, gPal.HxLigne, gPal.HxAccentTexte, gPal.HxChaud, gPal.HxEncre, gPal.HxEncre2)
             X: =0
             Y: =0
