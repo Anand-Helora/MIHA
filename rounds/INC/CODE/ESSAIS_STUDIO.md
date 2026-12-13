@@ -79,3 +79,23 @@
   - après : accueil et icônes visibles à 1,7 s, chiffres à 3,1 s ; gIncMs = BU 75 ms, Lecture 1 116 ms, Calcul 317 ms, 296 lignes.
   - totaux de la nuit toujours lus via colBU (CHJ : 67 locaux RF sur 2 étages, comme avant).
 - Clic sur l'image de l'extincteur (hors du lien « Choisir un pôle ») : ouvre le choix du pôle.
+
+## INC-2 : modifier et ajouter un extincteur (13/12, accord d'Anand à 21 h 32 : « change les listes et ensuite code l'appli »)
+- Source ajoutée dans Studio : « Helora - Accès applis » (connexion SharePoint existante, site masterplan).
+- Collé : App.Formulas.fr 277d25232a5a96ee (IncCodePropose, IncCodeOk, IncDateOk) ; Scr_IncFiche (nouvel écran, préfixe ifi)
+  70e360c332a65f57 (commit aa6fac6) ; Scr_IncEtage b4b69ddf01ce85b6 ; Scr_IncAccueil 19cb2b373fec8b9a.
+- Scr_Pole, Scr_Site, Scr_IncCoupe : bandeau « Lecture seule : MIHA consulte, n'écrit rien » remplacé par Rechercher > Remplacer
+  (4 occurrences : pol_lblIncLecture, pol_lblLecture, sit_lblLecture, icp_lblLecture) par
+  If(gIncEcrit; "Compte désigné : modification et ajout"; "Lecture seule : modification réservée") & "" ; même texte que le dépôt,
+  écrit autrement (le dépôt a "" & If(...)) : sans effet, repris au prochain collage de ces écrans. Scr_IncTournee non recollé
+  (seul changement : en-tête imprimé sans « · lecture seule »).
+- Vérificateur : Formules 2 avertissements (inchangés, Scr_IncTournee), 0 erreur.
+- Aperçu (sans écriture) : CHJ/A/N08 ; bandeau « Compte désigné : modification et ajout » ; local 009 : « Ajouter un extincteur » ;
+  EXTIN02 : « Modifier la fiche » ; saisie Ok, Expiré Non, contrôle 31/02/2026 -> « À corriger : Dernier contrôle : jj/mm/aaaa, date
+  réelle », bouton « 1 point à corriger » ; 12/12/2026 -> « Relire · 3 changements » ; relecture figée, Avant/Après ; « Revenir à la
+  saisie », « Annuler » -> étage, rien écrit. Ajout : code proposé CHJ/A/08/09/EXTIN04 (numéro suivant du local 009), type et statut
+  à choisir, champs écrits vides listés.
+  Corrigé après l'aperçu (commit aa6fac6) : vide et chaîne vide comptés comme un changement (6 au lieu de 3) ; liste des locaux
+  sur 001 à l'ajout ; « Reprendre le code proposé » montré sans changement de local ; bande « lue le » -> « dernière modification le ».
+- **Enregistré à 22 h 42:42**, non publié. **Aucune écriture dans Helora - Extincteurs** : « Écrire » et « Ajouter » non essayés
+  (essais soumis à l'accord d'Anand, décision 14).
