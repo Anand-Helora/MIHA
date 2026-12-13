@@ -58,7 +58,7 @@ def val(rec, k):
     return nomloc(f'{rec}.Local') if k == 'Local' else f'{rec}.{k}'
 
 
-CHG = 'Filter(Table(' + ', '.join(f'{{K: "{LIB[k]}", A: {val("gIncS0", k)}, B: {val("gIncS", k)}}}' for k in ORDRE) + '), A <> B)'
+CHG = 'Filter(Table(' + ', '.join(f'{{K: "{LIB[k]}", A: {val("gIncS0", k)}, B: {val("gIncS", k)}}}' for k in ORDRE) + '), A & "" <> B & "")'
 ECRIT = 'Filter(Table(' + ', '.join(f'{{K: "{LIB[k]}", A: "", B: {val("gIncS", k)}}}' for k in ORDRE) + '), !IsBlank(B))'
 VIDES = 'Concat(Filter(Table(' + ', '.join(f'{{K: "{LIB[k]}", B: {val("gIncS", k)}}}' for k in ORDRE) + '), IsBlank(B)), K, ", ")'
 LIGNES = f'If({AJOUT}, {ECRIT}, {CHG})'
@@ -158,7 +158,7 @@ def formules(en):
 # ---------------------------------------------------------------- formulaire
 def etiq(k, texte, x, y, w, req=False, fac=False):
     """Libellé d'un champ : nom, « obligatoire », marque « modifié » (modification) ; à droite, « non renseigné » pour un choix vide."""
-    mod = f'If(!{AJOUT} && {val("gIncS0", k)} <> {val("gIncS", k)}, "   ■ modifié", "")' if k in LIB else '""'
+    mod = f'If(!{AJOUT} && {val("gIncS0", k)} & "" <> {val("gIncS", k)} & "", "   ■ modifié", "")' if k in LIB else '""'
     vd = f' & If(IsBlank(gIncS.{k}), " · non renseigné", "")' if fac else ''
     return [{f'{P}_lblE{k}': lbl(f'="{texte}" & {"\" · obligatoire\"" if req else "\"\""}{vd} & {mod}', x, y, w, 20, 10, '=gPal.Encre', Wrap='=false', PaddingLeft='=0')}]
 
@@ -200,19 +200,20 @@ def formulaire():
                                  BorderColor='=gPal.Trait', BorderThickness='=1', PaddingLeft='=10', Wrap='=false')}]
     ch += etiq('Local', 'Local', X2, y[0], CW, True)
     ch += [{f'{P}_ddLoc': C('Classic/DropDown@2.3.1', {
-        'Items': '=' + loc_items, 'Value': '="T"', 'Default': f'=LookUp({loc_items}, N = gIncS0.Local).T', 'X': f'={X2}', 'Y': f'={y[0] + 22}',
+        'Items': '=' + loc_items, 'Value': '="T"', 'Default': f'=LookUp({loc_items}, N = gIncS.Local).T', 'X': f'={X2}', 'Y': f'={y[0] + 22}',
         'Width': f'={CW}', 'Height': '=40', 'Font': B.E.miha.FONT, 'Size': '=11', 'Fill': '=gPal.Fond', 'Color': '=gPal.Encre', 'BorderColor': '=gPal.Bouton',
         'BorderThickness': '=1', 'ChevronBackground': '=gPal.Fond', 'ChevronFill': '=gPal.Encre2', 'SelectionFill': '=gPal.Actif', 'SelectionColor': '=gPal.Encre',
         'HoverFill': '=gPal.Survol', 'PressedFill': '=gPal.Actif', 'DisplayMode': DM, 'DisabledFill': '=gPal.Inactif', 'DisabledColor': '=gPal.Encre',
         'OnChange': f'=Set(gIncS, Patch(gIncS, {{Local: Self.Selected.N}}))', 'AccessibleLabel': '="Local"'})}]
     ch += saisie_txt('Code', 'Code', X1, y[1], CW)
-    ch[-2][f'{P}_lblECode']['Properties']['Text'] = f'="Code · obligatoire" & If(!{AJOUT} && gIncS0.Code <> gIncS.Code, "   ■ modifié", "")'
+    ch[-2][f'{P}_lblECode']['Properties']['Text'] = f'="Code · obligatoire" & If(!{AJOUT} && gIncS0.Code & "" <> gIncS.Code & "", "   ■ modifié", "")'
     note = (f'=If({AJOUT}, "Proposé : " & {PROPOSE} & If({PROPOSE} = gIncS.Code, " (numéro suivant du local).", "."), '
-            f'gIncS.Code = gIncS0.Code, "Code de la fiche ; il ne change que si vous le changez.", "Code changé (avant : " & gIncS0.Code & ").")')
+            f'gIncS.Code & "" = gIncS0.Code & "", "Code de la fiche ; il ne change que si vous le changez.", "Code changé (avant : " & gIncS0.Code & ").")')
     ch += [{f'{P}_lblNoteCode': txt(note, X2, y[1] + 22, CW - 150, 40, 10, '=gPal.Encre2')},
            B.lien(f'{P}_lblReprendre', '="Reprendre le code proposé"', X2 + CW - 146, y[1] + 24, 146,
                   f'=Set(gIncS, Patch(gIncS, {{Code: {PROPOSE}}})); Reset({P}_txtCode)', f'="Remplacer le code par " & {PROPOSE}',
-                  f'={SAISIE} && {PROPOSE} <> gIncS.Code && !IsBlank({PROPOSE})')]
+                  f'={SAISIE} && {PROPOSE} <> gIncS.Code && !IsBlank({PROPOSE}) && ({AJOUT} || gIncS.Local <> gIncS0.Local || '
+                  f'IfError(Value({SEG(4)}, "en-US"), -1) <> gIncS.Local)')]
     pos = [(X1, y[2]), (X2, y[2]), (X1, y[3]), (X2, y[3]), (X1, y[4]), (X2, y[4]), (X1, y[5])]
     for (k, t, fac, o), (x, yy) in zip(CHOIX, pos):
         ch += choix(k, t, x, yy, fac, o)
@@ -279,7 +280,7 @@ def fiche():
     titre = B.titre(P, f'=If({AJOUT}, "Ajouter un extincteur", "Modifier " & gIncS0.Code)',
                     f'=If({AJOUT}, gIncF.BuT & " · local " & Text(Coalesce(gIncS.Local, 0), "000"), gIncS0.Type & " · local " & Text(gIncS0.Local, "000") & " · étage " & gIncF.BuT)',
                     '=IcoSvg("extincteur", gPal.HxEncre, false)')
-    fait = (f'=If({AJOUT}, "Nouvelle fiche dans Helora - Extincteurs", "Fiche " & gIncS0.Code & " lue le " & IncHeure(gIncF.Lu))')
+    fait = (f'=If({AJOUT}, "Nouvelle fiche dans Helora - Extincteurs", "Fiche " & gIncS0.Code & " · dernière modification le " & IncHeure(gIncF.Lu))')
     tech = f'=If({AJOUT}, "rien n\'est choisi à votre place", "MIHA la relit juste avant d\'écrire · photos à changer dans SharePoint")'
     bande = B.bande(P, fait, tech, '!IsBlank(gIncF.Err)')
     for c in bande:
