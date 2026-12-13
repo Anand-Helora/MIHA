@@ -57,7 +57,7 @@ def fiches_local(apres=False):
             if r['code'] == 'EXTIN02': r.update(statut='Ok', expire='Non')
     return rs
 
-NOUVELLE = dict(E2, local=2, code='EXTIN04', type='Poudre', souscat='Standard', statut='Ok', expire='Non', nom_local='sas', modifie='13/12/2026', titre='CHJ/A/08/02/EXTIN04')
+NOUVELLE = dict(E2, local=2, code='EXTIN01', type='Poudre', souscat='Standard', statut='Ok', expire='Non', nom_local='sas', modifie='13/12/2026', titre='CHJ/A/08/02/EXTIN01')
 
 def liste_locaux(mode, sel, apres=False, ajoute=False):
     rs = fiches_local(apres)
@@ -300,11 +300,11 @@ def p_fiche_conflit():
                       formulaire(SAISIE, changes={'statut', 'expire', 'controle'}), col, 'Écriture non faite', 'EXTIN02',
                       'Rien n\'a été écrit : la fiche a changé pendant la saisie', 'fiche relue · vos saisies sont gardées', True)
 
-V_AJ = {'etage': 'A/N08 · 8e étage', 'local': '002 · sas', 'code': 'CHJ/A/08/02/EXTIN04', 'type': None, 'souscat': None, 'statut': None, 'expire': None, 'etat': None,
+V_AJ = {'etage': 'A/N08 · 8e étage', 'local': '002 · sas', 'code': 'CHJ/A/08/02/EXTIN01', 'type': None, 'souscat': None, 'statut': None, 'expire': None, 'etat': None,
         'benor': None, 'cartouche': None, 'controle': '', 'installation': '', 'peremption': '', 'commentaire': '',
-        'code_note': 'Proposé : numéro suivant de l\'étage A/N08 (pris : EXTIN01, 02, 03, local 009). Vous pouvez le changer.'}
+        'code_note': 'Proposé : premier numéro du local 002 (aucune fiche dans ce local). Vous pouvez le changer.'}
 # exemple de saisie complète pour la relecture de l'ajout
-V_AJ_OK = dict(V_AJ, type='Poudre', souscat='Standard', statut='Ok', expire='Non', controle='12/12/2026', code_note='Proposé : numéro suivant de l\'étage A/N08.')
+V_AJ_OK = dict(V_AJ, type='Poudre', souscat='Standard', statut='Ok', expire='Non', controle='12/12/2026', code_note='Proposé : premier numéro du local 002.')
 FAIT_AJ = 'Nouvelle fiche dans Helora - Extincteurs'
 TECH_AJ = f'étage A/N08 lu le {LU} · rien n\'est choisi à votre place'
 REQ_AJ = {'etage', 'local', 'code', 'type', 'statut'}
@@ -348,7 +348,7 @@ def p_fiche_ajout_erreur():
              code_note='Pris par la fiche CO2 du local 009 (Nok, expiré).')
     err = {'code': 'Code déjà pris', 'peremption': '31/02/2027 n\'existe pas'}
     col = (g.titre('Ce qui sera écrit', 'liste') + valeurs_ajout(v, err)
-           + f'<p style="margin: 6px 0 0; display: flex; gap: 8px; font-size: 13px; line-height: 18px; font-weight: 600">{ico("alerte", k["Encre"], 16)}À corriger · 2 : code déjà pris, date impossible (format : question 3).</p>'
+           + f'<p style="margin: 6px 0 0; display: flex; gap: 8px; font-size: 13px; line-height: 18px; font-weight: 600">{ico("alerte", k["Encre"], 16)}À corriger · 2 : code déjà pris, date impossible.</p>'
            + h3('À relire · 2') + a_relire(['Ok avec cartouche illisible : statut et défaut se contredisent ; MIHA ne corrige rien.',
                                              f'Le code porte « 09 », le local choisi est 002. <a href="#" style="color: {k["AccentTexte"]}">Reprendre le code proposé</a>'])
            + bas(g.btn('Relire l\'ajout', '#', False, None, True, w=150), g.btn('Annuler', 'P6_EtageLocal.dc.html', w=100),
@@ -362,7 +362,7 @@ def p_fiche_ajout_relire():
            + valeurs_ajout(V_AJ_OK)
            + f'<p style="margin: 12px 0 0; font-size: 13px; line-height: 18px; color: {k["Encre2"]}">« Ajouter » relit d\'abord les codes de l\'étage dans Helora - Extincteurs. '
              'Si ce code a été pris entre-temps, rien n\'est écrit et votre saisie est gardée. Pendant l\'écriture, le bouton devient « Écriture… » et ne se clique plus.</p>'
-           + bas(g.btn('Ajouter CHJ/A/08/02/EXTIN04', 'P6_LocalAjoute.dc.html', True, None, w=230), g.btn('Revenir à la saisie', 'P6_FicheAjout.dc.html', w=170)))
+           + bas(g.btn('Ajouter CHJ/A/08/02/EXTIN01', 'P6_LocalAjoute.dc.html', True, None, w=230), g.btn('Revenir à la saisie', 'P6_FicheAjout.dc.html', w=170)))
     return page_fiche('Relire avant d\'ajouter (exemple)', 'Ajouter un extincteur', 'relecture : rien n\'est encore écrit',
                       formulaire(V_AJ_OK, 'ajout', fige=True, req=REQ_AJ), col, 'Relecture de l\'ajout', 'Ajout', FAIT_AJ, TECH_AJ)
 
@@ -375,7 +375,7 @@ def p_fiche_deplacer():
     col = (g.titre('Ce qui changera · 1', 'liste') + ligne_chg('Local', '009 · couloir', '011 · couloir vestiaire')
            + f'<p style="margin: 6px 0 0; font-size: 13px; line-height: 18px; color: {k["Encre2"]}">Même étage : la fiche reste rangée à A/N08. Un autre étage la rangerait au nouvel étage.</p>'
            + h3('À relire · 1') + a_relire(['Le code porte « 09 », le local choisi est 011. MIHA ne réécrit pas le code : gardez-le s\'il est écrit sur l\'appareil, '
-                                            'ou reprenez le code proposé (même numéro, seul le local change ; question 13).'])
+                                            'ou reprenez le code proposé (numéro suivant du local 011).'])
            + f'<div style="margin-top: 14px; padding: 10px 12px; border: 1px dashed {k["Bouton"]}; font-size: 13px; line-height: 18px">'
              f'<div style="font-size: 11px; color: {k["Encre2"]}; margin-bottom: 4px">Même avertissement à l\'ouverture d\'une fiche déjà en écart</div>'
              'CHJ/Ch/-1/08/EXTIN02 : le code dit l\'étage -1, la fiche est rangée à CHJ/CH/N03 ; MIHA la montre à N03 et ne corrige rien sans vous.</div>'
@@ -394,7 +394,7 @@ def p_etage_lecture():
 
 def p_local_ajoute():
     return page_etage('Étage CHJ/A/N08, après l\'ajout (exemple)',
-                      pan_local('002', 'sas', 1, msg='CHJ/A/08/02/EXTIN04 ajoutée dans MIHA le 13/12/2026 à 21 h 12 (exemple). Chiffres de l\'étage, de la coupe, du pôle et de l\'accueil refaits.',
+                      pan_local('002', 'sas', 1, msg='CHJ/A/08/02/EXTIN01 ajoutée dans MIHA le 13/12/2026 à 21 h 12 (exemple). Chiffres de l\'étage, de la coupe, du pôle et de l\'accueil refaits.',
                                 fiches=[NOUVELLE]), 'Local 002', mode='tous', sel='002', ajoute=True)
 
 def p_etage_local():
@@ -468,24 +468,23 @@ def main():
             "- Retour à l'étage sans attendre une nouvelle lecture ; les chiffres de l'étage, de la coupe, du pôle et de l'accueil sont refaits. Saisies, heures et dates d'écriture montrées : des exemples."},
         'p6_spec2': {'x': XN, 'y': 2016, 'w': 460, 'size': 's', 'fill': 'teal', 'page': 'p6', 'text':
             "Ajouter :\n- Étage, local et code pré-remplis ; rien d'autre n'est choisi à la place de la personne ; un choix vide s'écrit « non renseigné ». Type et statut obligatoires (question 4).\n"
-            "- Code proposé : numéro suivant de l'étage, pratique relevée sur 56 étages sur 64 (question 2).\n"
-            "- Bloquant : code déjà pris, forme du code ; date impossible, selon le format retenu (question 3). À relire, sans blocage : statut et défauts qui se contredisent, code et local qui ne se correspondent plus.\n"
+            "- Code proposé : numéro suivant du local (réponse d'Anand du 13/12/2026 à 20 h 46) : plus grand numéro du local + 1, EXTIN01 dans un local sans fiche.\n"
+            "- Bloquant : code déjà pris, forme du code ; date impossible (dates au jour près, jj/mm/aaaa : réponse d'Anand). À relire, sans blocage : statut et défauts qui se contredisent, code et local qui ne se correspondent plus.\n"
             "- « À vérifier » est aussi une valeur du type dans la liste ; elle est expliquée dans « Sources et définitions »."},
         'p6_spec3': {'x': XN, 'y': 3024, 'w': 520, 'size': 's', 'fill': 'teal', 'page': 'p6', 'text':
-            "Questions pour Anand (B = bloque le code) :\n"
-            "1. B. Qui sont les personnes désignées (noms, adresses) ? Liste dans l'appli ou dans une liste « MIHA - Paramètres » ? Faut-il aussi réserver à elles le droit d'écrire dans la liste SharePoint ?\n"
-            "2. B. Vous avez répondu « numéro suivant du local » ; les fiches sont numérotées par étage (56 étages sur 64). Lequel retenir ?\n"
-            "3. B. Format des dates (jj/mm/aaaa ?) ; la date « Faite le » de la tournée va-t-elle dans « Date dernier contrôle » ?\n"
+            "Réponses d'Anand (13/12/2026, 20 h 46) : désignés = Anand, le SIPP et la maintenance ; numéro suivant du local ; dates jj/mm/aaaa.\n\n"
+            "Encore ouvert (B = bloque le code) :\n"
+            "1. B. Adresses Helora du SIPP et de la maintenance ; liste dans l'appli ou dans une liste SharePoint ; réserver aussi le droit d'écrire dans la liste ?\n"
+            "3. « Faite le » de la feuille de tournée dans « Date dernier contrôle » ?\n"
             "4. Type et statut obligatoires à l'ajout ?\n"
-            "5. Un appareil retiré : « Disparu », ou une autre valeur ? Un appareil remplacé : même fiche, ou nouvelle fiche ?\n"
+            "5. Un appareil retiré : « Disparu » ou une autre valeur ? Un appareil remplacé : même fiche ou nouvelle fiche ?\n"
             "6. Le code est-il écrit sur l'appareil ?\n"
             "7. Les 2 fiches Ch codées -1 : étage -1 ou N03 ?\n"
             "8. L'historique des versions est-il actif sur la liste ?\n"
-            "9. Accord pour les essais sur une fiche d'essai que vous supprimez ensuite ; la fiche 560 est-elle un vrai appareil disparu ?\n"
+            "9. Accord pour les essais sur une fiche d'essai ; la fiche 560 est-elle un vrai appareil disparu ?\n"
             "10. Ajout à CHJ seulement pour commencer ?\n"
-            "11. Pour reporter une tournée : un bouton « Écrire et passer à la fiche suivante » ?\n"
-            "12. Code des étages N01b et N02b (bloc N) ?\n"
-            "13. Changer de local dans le même étage : garder le numéro (CHJ/A/08/11/EXTIN01) ?"},
+            "11. Un bouton « Écrire et passer à la fiche suivante » pour reporter une tournée ?\n"
+            "12. Code des étages N01b et N02b (bloc N) ?"},
     })
     c['launch'] = {'view': 'canvas', 'page': 'p6'}
     json.dump(c, open(cpath, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

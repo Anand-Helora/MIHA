@@ -24,7 +24,7 @@ d'Anand et ses réponses aux questions (fin du fichier). Les trois tables sont d
    les valeurs par défaut des colonnes Choice, non relevées (A, C) ; elles seront relevées en lecture avant le code.
 6. **Code proposé** (dans le champ, modifiable, raison écrite dessous) : `Site/Bloc/Étage/Local/EXTINnn` ; bloc écrit comme dans les
    codes existants du même bloc (Ad.G, Ch, Cu, Ec), sinon comme la BU, avec « graphie à confirmer » ; étage N0x -> 0x, S-x -> -x ; local
-   au nombre de chiffres des codes de l'étage (3 à A/N00, sinon 2) ; **numéro = plus grand numéro de l'étage + 1** (pratique de 56
+   au nombre de chiffres des codes de l'étage (3 à A/N00, sinon 2) ; **numéro = plus grand numéro du local + 1, EXTIN01 dans un local sans fiche** (réponse d'Anand, 13/12/2026 20 h 46 ; avant : de l'étage) (pratique de 56
    étages sur 64 ; « suivant du local » donnerait des numéros déjà portés : question 2) ; « Numéros pris à l'étage » affiché.
    Bloquant : forme du code fausse, code déjà pris (relu dans la liste juste avant d'écrire) ; date impossible, selon le format retenu (question 3).
 7. **Changer d'étage ou de local** : la BU suit l'étage (jamais saisie) ; le code n'est pas réécrit en silence : avertissement « le code
@@ -77,3 +77,9 @@ Après le contrôle P6 (CONTROLE_P6.md) : 27 défauts, tous traités dans gen_in
 13. Changer de local dans le même étage : garder le numéro (CHJ/A/08/11/EXTIN01) ?
 
 Bloquent le code : 1, 2, 3. Bloque les essais : 9. (L'ancienne question 11, nom de qui a modifié, est tranchée par la décision 10.)
+
+## Réponses d'Anand (13/12/2026, 20 h 46)
+- Question 1 : désignés = Anand, le SIPP et la maintenance (adresses, lieu de la liste et droit SharePoint : encore ouverts).
+- Question 2 : numéro suivant du local.
+- Question 3 : dates au jour près, jj/mm/aaaa (« Faite le » : encore ouvert).
+- Question 13 : tranchée par la question 2 (en changeant de local, code proposé = suivant du nouveau local).
