@@ -99,3 +99,15 @@
   sur 001 à l'ajout ; « Reprendre le code proposé » montré sans changement de local ; bande « lue le » -> « dernière modification le ».
 - **Enregistré à 22 h 42:42**, non publié. **Aucune écriture dans Helora - Extincteurs** : « Écrire » et « Ajouter » non essayés
   (essais soumis à l'accord d'Anand, décision 14).
+
+## INC-2, essais d'écriture (14/12, 05 h 34 à 05 h 41, accord d'Anand)
+- Corrigé avant les essais (commit e5ed6c2) : une date déjà en place et non conforme (« 123 », « 2028 », « 1950 » sur EXTIN03)
+  bloquait toute modification de la fiche ; seule une date changée est maintenant contrôlée. Scr_IncFiche b2f8a247c5dd0b4a collé,
+  **enregistré 05 h 34:52**, non publié.
+- Conflit : fiche changée hors MIHA pendant la relecture -> « Rien n'a été écrit… le 14/12/2026 à 05 h 37 par RECKEM Anand »,
+  colonne Avant relue, saisie gardée. OK.
+- Modification : 1 changement écrit, retour à l'étage sans relire HEL-ISE (locaux lus à 05 h 36 inchangé), message
+  « … modifiée dans MIHA : 1 changement… », fiche à jour dans le volet. Remise à l'identique par MIHA. OK.
+- Ajout : code proposé CHJ/A/08/09/EXTIN04, relecture figée, « Ajouter CHJ/A/08/09/EXTIN04 », retour au local avec « 4 fiches »,
+  message « … ajoutée dans MIHA… ». OK. Fiche effacée ensuite (corbeille).
+- À reprendre : le message de réussite (gMsg) reste affiché en haut à droite quand on rouvre la fiche ; le vider à l'ouverture.

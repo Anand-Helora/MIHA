@@ -249,3 +249,15 @@ Retour arrière : supprimer les 13 colonnes MIHA_* de la liste BU (aucune autre 
   ajouts refusés, rien n'a été créé).
 - Melina : rôles inchangés. Avant d'ajouter une adresse pour MIHA seulement, Melina doit filtrer sur Application contient « Melina ».
 - Retour arrière : titre et description d'avant ; Role obligatoire, défaut User ; supprimer Application, Module, Droit.
+
+## 14/12/2026 05 h 37 à 05 h 41 — essais d'écriture INC-2 dans Helora - Extincteurs (accord d'Anand, 05 h 25 : « oui vas y mais apres efface »)
+- Avant : fiche 560 (CHJ/A/08/09/EXTIN03, fiche d'essai) sauvegardée dans docs/sauvegardes/extincteur_560_avant_essai_20261214.json.
+- 05 h 37:28 (API REST, hors MIHA) : 560, Commentaire réécrit à l'identique pour faire changer « Modifié » -> MIHA a refusé
+  l'écriture suivante (« Rien n'a été écrit : la fiche a été modifiée dans la liste pendant votre saisie… »).
+- 05 h 37:56 (MIHA) : 560, Commentaire « test de commentaires - essai MIHA 14/12 » ; relu : seul le commentaire a changé,
+  dates « 123 », « 2028 », « 1950 », photo et autres colonnes intactes.
+- 05 h 39:06 (MIHA) : 560, Commentaire remis à « test de commentaires ». Toutes les valeurs relues = sauvegarde (seuls Modifié
+  et Modifié par changent ; trois versions de plus dans l'historique).
+- 05 h 40:01 (MIHA) : ajout ID 819 CHJ/A/08/09/EXTIN04, BU CHJ/A/N08, local 9, Poudre, Ok, commentaire d'essai ; les autres
+  colonnes vides (null).
+- 05 h 41 : ID 819 envoyé à la corbeille du site (recycle, récupérable 93 jours) ; liste revenue à 296 éléments.
