@@ -43,6 +43,9 @@ ICONES = {
     'local': ('Local', 'Couche locaux, fiche du local', 'M8 20H4V8h16v12h-8M12 20v-4a4 4 0 0 0-4 4', 'M4 4.5h16M4 3v3M20 3v3', 'Emblemes « locaux »'),
     'plan': ('Plan d\'évacuation', 'Couche plans', 'M3 4h18v16H3zM3 10.5h6.5V4M14.5 20v-5.5H21' + C(6.4, 15.6, 1.4), 'M8.4 15.6h3.6V8.2h4.6M15 6.4l1.8 1.8-1.8 1.8', 'nouvelle'),
     'hydrant': ('Hydrant', 'Dévidoir mural et sa lance, sans donnée réelle', 'M2 2.5v12M2 8.5h1.2' + C(9, 8.5, 5.8) + C(9, 8.5, 1.6) + 'M9 14.3v1.4c0 1.9 1.4 3.3 3.3 3.3M12.3 16.6h2.7v4.4h-2.7zM15 17.2l3 .7v1.8l-3 .7M13.6 16.6v-1.8h2.8', 'M19.8 18.8h3M19.8 17.7l2.6-1.2M19.8 19.9l2.6 1.2', 'nouvelle'),
+    'borne': ('Hydrant extérieur', 'Borne aux abords du site', 'M8.5 21V10h7v11M6.5 21h11M9.2 10V8a2.8 2.8 0 0 1 5.6 0v2M12 4.2v1M10.6 14.2h2.8', 'M8.5 12.6H5.6v3.2h2.9M15.5 12.6h2.9v3.2h-2.9', 'nouvelle'),
+    'pression': ('Test HP', 'Essai de pression du dévidoir', 'M12 21a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM12 6V3.5M10.2 3.5h3.6M6.9 9.6l1.2 1M17.1 9.6l-1.2 1', 'M12 13.5l3.2-3', 'nouvelle'),
+    'acces': ('Accès', 'Dégagement devant l\'appareil', 'M4 20.5h16M6 20.5V6.5h12v14', 'M9.5 13.5h5M12.5 11l2 2.5-2 2.5', 'nouvelle'),
     'centrale': ('Centrale incendie', 'Couche centrales, aucune source', 'M5 3.5h14a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V5A1.5 1.5 0 0 1 5 3.5zM6.5 6.5h11v4.6h-11zM14.4 14.6h3.1M14.4 17.4h3.1', C(8, 15.9, .9) + C(11.2, 15.9, .9), 'nouvelle'),
     'rf': ('Degré RF', 'Résistance au feu du local', 'M12 3.5l7.5 2.75v5.5c0 4.6-3.2 7.6-7.5 8.75-4.3-1.15-7.5-4.15-7.5-8.75v-5.5z', 'M12 16.4c-1.7 0-2.8-1.1-2.8-2.5 0-1.6 1.2-2.4 1.6-4 .9.8 1.3 1.6 1.3 2.5.6-.4.9-1 1-1.8 1.1.9 1.9 2.1 1.9 3.3 0 1.4-1.2 2.5-3 2.5z', 'nouvelle (bouclier de r_securite)'),
     'produits': ('Produits dangereux', 'Colonne et clé du local', 'M12 2.6l9.4 9.4-9.4 9.4L2.6 12z', 'M10.6 8h2.8M11.1 8v3.1L8.9 15.4h6.2L12.9 11.1V8', 'nouvelle'),
@@ -92,11 +95,11 @@ ICONES = {
     'recherche': ('Rechercher', 'Aller à', 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4.5-4.5', '', 'IcoTab « recherche »'),
     'suivant': ('Ouvrir', 'Ligne repliée, lien de liste', 'M9 6l6 6-6 6', '', 'IcoTab « suivant »'),
 }
-GROUPES = [('Couches du module', ['flamme', 'extincteur', 'local', 'plan', 'hydrant', 'centrale', 'rf', 'produits', 'rx']),
+GROUPES = [('Couches du module', ['flamme', 'extincteur', 'local', 'plan', 'hydrant', 'borne', 'centrale', 'rf', 'produits', 'rx']),
            ('Lieux et vues', ['site', 'coupe', 'etage', 'tournee']),
            ('Statuts encodés', ['disparu', 'expire', 'nok', 'ok', 'sans_fiche']),
            ('Agents', ['poudre', 'co2', 'mousse', 'inconnu']),
-           ('Clés de la fiche', ['date', 'photo', 'benor', 'cartouche', 'responsables', 'carte_site']),
+           ('Clés de la fiche', ['date', 'photo', 'benor', 'cartouche', 'pression', 'acces', 'responsables', 'carte_site']),
            ('Sources', ['cadenas', 'liste', 'liste_non_lue', 'flux', 'pdf_plan', 'fichier', 'dossier', 'dossier_vide', 'telecharger', 'lien']),
            ('Actions et repères', ['imprimer', 'tri', 'filtre', 'sources', 'info', 'alerte', 'actualiser', 'recherche', 'suivant'])]
 assert sorted(sum((g for _, g in GROUPES), [])) == sorted(ICONES)
