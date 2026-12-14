@@ -136,3 +136,17 @@
 - Corrigé 1 (3217d49) : le texte du menu Sécurité incendie était coupé (« lot suivant ») ; raccourci en « Extincteurs, modification réservée. … ». App.Formulas recollé (empreinte 5c70a86c…).
 - Corrigé 2 (c63a8df) : « Annuler » et les autres retours de la fiche relisaient les locaux dans HEL-ISE (environ 30 s). Ils posent désormais gIncRetour comme après un enregistrement. Scr_IncFiche recollé (empreinte acf4abec…) ; contrôle : l'heure de lecture des locaux ne bouge plus au retour.
 - Enregistré automatiquement par Studio, non publié.
+
+## 14/12/2026, 15 h 30 - 16 h 25 : lot HYD-1 (couche Hydrants) collé dans Studio
+- Source ajoutée : « Helora - Hydrants » (site masterplan).
+- Collés (commit 343e91c) : App.Formulas (901d4ddc…), Scr_HydAbords (nouveau), Scr_HydFiche (nouveau, 60f9b9fc…), Scr_IncEtage, Scr_IncCoupe,
+  Scr_IncAccueil, Scr_IncFiche, Scr_Pole, Scr_Site.
+- Erreur corrigée en route : la colonne choix « Statut » a le nom interne StatutH ; l'ancienne colonne texte garde le nom interne Statut,
+  que Power Apps choisissait (4 erreurs « . » et Trim dans App.Formulas). Lu et écrit désormais par StatutH.
+- Vérificateur : Formules 0, Performances 10 (« Trop de contrôles » seulement, inchangé).
+- Aperçu, sans écriture : accueil (tuile Hydrants : 2 fiches à CHJ, 1 en défaut, 1 Ok, toutes d'essai) ; Hydrants -> pôles -> pôle hospitalier ->
+  coupe de CHJ (case D/N01 en défaut, fiches d'essai nommées) -> étage D/N01 (2 locaux, tournée cachée) -> fiche HYD01 -> « Modifier la fiche »
+  (statut à choisir signalé) -> Annuler ; abords de CHJ (aucune fiche, état inconnu) -> « Ajouter un hydrant extérieur » (code CHJ/EXT/HYD01) -> Annuler ;
+  retour à l'accueil, tuile Extincteurs : 296 fiches relues, couche extincteurs intacte.
+- Défauts d'affichage relevés, à reprendre : lien « Abords » de la coupe coupé en largeur ; lignes Dates et Commentaire du volet de fiche trop longues.
+- Enregistré par Studio, non publié.
