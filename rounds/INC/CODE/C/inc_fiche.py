@@ -73,7 +73,8 @@ ERREURS = ('Filter(Table('
            '{T: "Local à choisir", C: Coalesce(gIncS.Local, 0) = 0}, '
            '{T: "Type à choisir", C: IsBlank(gIncS.Type)}, '
            '{T: "Statut encodé à choisir", C: IsBlank(gIncS.Statut)}, '
-           + ', '.join(f'{{T: "{LIB[k]} : jj/mm/aaaa, date réelle", C: !IncDateOk(gIncS.{k})}}' for k, _ in TEXTES)
+           # une date déjà en place dans la liste (ex. « 123 », « 2028 ») ne bloque pas : seule une date saisie ou changée est contrôlée
+           + ', '.join(f'{{T: "{LIB[k]} : jj/mm/aaaa, date réelle", C: gIncS.{k} & "" <> gIncS0.{k} & "" && !IncDateOk(gIncS.{k})}}' for k, _ in TEXTES)
            + '), C)')
 NERR = f'CountRows({ERREURS})'
 AVERT = ('Filter(Table('
