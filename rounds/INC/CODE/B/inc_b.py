@@ -334,7 +334,7 @@ def accueil():
 LIRE_ETAGE = f'Set(gIncCle, {CLE} & "/"); ClearCollect(colTmp, Filter(\'HEL-ISE\', StartsWith(Title, gIncCle)))'
 # tournée : les étages du bloc qui ont une fiche, une requête par étage (ForAll rend une table : aucun ForAll qui écrit, P07)
 LIRE_BLOC = (f'Set(gIncCleB, {CLEB}); ClearCollect(colTmp, Ungroup(Filter(ForAll(Distinct(Filter(colIncExt, StartsWith(Bu, gIncCleB)), Bu) As b, '
-             '{T: Filter(\'HEL-ISE\', StartsWith(Title, b.Value & "/"))}), !IsEmpty(T)), T))')
+             '{T: With({p: b.Value & "/"}, Filter(\'HEL-ISE\', StartsWith(Title, p)))}), !IsEmpty(T)), T))')
 
 
 # ================================================================ Scr_IncEtage

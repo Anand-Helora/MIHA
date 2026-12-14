@@ -134,12 +134,12 @@ CASE = ('With({c: v.Code, cb: v.Code & "b", nv: "|" & k.Niveaux & "|"}, '
         '{t: If(nx + na > 0, (nx + na) & " en défaut" & If(nx > 0, ", dont " & LocPluriel(nx, "expiré", "expirés"), ""), "")}, '
         '{t: If(nk > 0, nk & " Ok", "")}, {t: If(ns > 0, LocPluriel(ns, "fiche sans statut", "fiches sans statut"), "")}), !IsBlank(t)), t, " · ")) & '
         'If(ne > 0, " · dont " & If(ned = ne, LocPluriel(ne, "disparu", "disparus"), LocPluriel(ne, "fiche", "fiches")) & " aux valeurs d\'essai", ""))})))')
-SITE_REC = ('With({s: LookUp(colIncSites, Site = site), l: LookUp(colIncSiteLoc, Site = site), t: Sum(colIncCases, Tot)}, '
+SITE_REC = ('With({s: LookUp(colIncSites, Site = site), l: LookUp(colIncSiteLoc, Site = site), t: Sum(gIncCases, Tot)}, '
             '{Tot: Coalesce(s.Tot, 0), Dis: Coalesce(s.Dis, 0), Expi: Coalesce(s.Expi, 0), Aut: Coalesce(s.Aut, 0), Ok: Coalesce(s.Ok, 0), '
             'Sans: Coalesce(s.Sans, 0), Modif: Coalesce(s.Modif, 0), Ess: Coalesce(s.Ess, 0), EssDis: Coalesce(s.EssDis, 0), EssExpi: Coalesce(s.EssExpi, 0), '
             'EssAut: Coalesce(s.EssAut, 0), EssOk: Coalesce(s.EssOk, 0), EssModif: Coalesce(s.EssModif, 0), Cree0: s.Cree0, Cree1: s.Cree1, '
-            'Ctrl: Coalesce(s.Ctrl, 0), Hors: Coalesce(s.Tot, 0) - t, Blocs: CountRows(gIncBlocs), BlocsAvec: CountRows(Filter(colIncBlocs, Tot > 0)), '
-            'EtDis: CountRows(Filter(colIncCases, Dis > 0)), Calc: l.Calc, N: l.N, K: Coalesce(l.K, 0), '
+            'Ctrl: Coalesce(s.Ctrl, 0), Hors: Coalesce(s.Tot, 0) - t, Blocs: CountRows(gIncBlocs), BlocsAvec: CountRows(Filter(gIncBlocsT, Tot > 0)), '
+            'EtDis: CountRows(Filter(gIncCases, Dis > 0)), Calc: l.Calc, N: l.N, K: Coalesce(l.K, 0), '
             'Essais: Concat(Filter(colIncExt, Site = site && Essai), "* " & Bloc & "/" & Etage & " : " & '
             'Switch(Nature, "?", "le disparu", "X", "la fiche en défaut", "V", "la fiche Ok", "la fiche") & " est la fiche aux valeurs d\'essai " & Code & ", comptée. ")})')
 
@@ -219,9 +219,9 @@ FORMULES = [
     '// Coupe d\'un site (écran Scr_IncCoupe) : blocs et étages de colBU (BlocsDe, GeoCoupe, comme les Locaux et l\'Environnement),',
     '// une case par bloc et par niveau entier, résumés lus dans colIncEtages ; calculée une fois par site, jamais par contrôle (leçon 7).',
     'IncCoupe(pole: Text, site: Text): Void = {Set(gIncBlocs, BlocsDe(pole, site)); Set(gIncGeo, GeoCoupe(gIncBlocs)); '
-    'ClearCollect(colIncNiv, ForAll(Sequence(gIncGeo.H0 - gIncGeo.L0 + 1), {Code: CodeEtage(gIncGeo.H0 - Value + 1)})); '
-    f'ClearCollect(colIncCases, Ungroup(Filter(ForAll(colIncNiv As v, {{L: ForAll(gIncBlocs As k, {CASE})}}), !IsEmpty(L)), L)); '
-    'ClearCollect(colIncBlocs, ForAll(gIncBlocs As k, With({m: Filter(colIncCases, Bloc = k.Bloc)}, {Bloc: k.Bloc, Tot: Sum(m, Tot), Verif: Sum(m, Verif)}))); '
+    'Set(gIncNiv, ForAll(Sequence(gIncGeo.H0 - gIncGeo.L0 + 1), {Code: CodeEtage(gIncGeo.H0 - Value + 1)})); '
+    f'Set(gIncCases, Ungroup(Filter(ForAll(gIncNiv As v, {{L: ForAll(gIncBlocs As k, {CASE})}}), !IsEmpty(L)), L)); '
+    'Set(gIncBlocsT, ForAll(gIncBlocs As k, With({m: Filter(gIncCases, Bloc = k.Bloc)}, {Bloc: k.Bloc, Tot: Sum(m, Tot), Verif: Sum(m, Verif)}))); '
     f'Set(gIncSite, {SITE_REC})}};',
 ]
 
@@ -528,9 +528,9 @@ DANS = ('Switch(gInc.Filtre, "dis", ThisItem.Dis > 0, "exp", ThisItem.Expi > 0, 
         '"modif", ThisItem.Modif > 0, true)')
 CHOISI = '!IsBlank(gIncCase.Bloc)'
 S = 'gIncSite'
-PREPARE = ('IncCoupe(gNav.Pole, gNav.Site); Set(gIncCase, LookUp(colIncCases, Dans && Bloc = gInc.Bloc && (Etage = gInc.Etage || Code = gInc.Etage))); '
+PREPARE = ('IncCoupe(gNav.Pole, gNav.Site); Set(gIncCase, LookUp(gIncCases, Dans && Bloc = gInc.Bloc && (Etage = gInc.Etage || Code = gInc.Etage))); '
            'If(!IsBlank(gIncCase.Bloc), Set(gInc, Patch(gInc, {Bloc: gIncCase.Bloc, Etage: gIncCase.Etage})), '
-           'Set(gIncCase, LookUp(colIncCases, Dans && Bloc = gNav.Bloc && (Etage = gNav.Etage || Code = gNav.Etage))); '
+           'Set(gIncCase, LookUp(gIncCases, Dans && Bloc = gNav.Bloc && (Etage = gNav.Etage || Code = gNav.Etage))); '
            'Set(gInc, Patch(gInc, {Bloc: Coalesce(gIncCase.Bloc, ""), Etage: Coalesce(gIncCase.Etage, "")})))')
 
 
@@ -618,16 +618,16 @@ def coupe():
                                 Wrap='=false', PaddingRight='=0', Underline=f'={CHOISI} && ThisItem.Bloc = gInc.Bloc',
                                 Tooltip=f'="Bloc " & ThisItem.Bloc & If({LU}, If(ThisItem.Tot = 0, " : état inconnu, aucune fiche", " : " & '
                                         f'{pl("ThisItem.Tot", "fiche", "fiches")} & ", " & ThisItem.Verif & " à vérifier"), "")')},
-           B23.gal(f'{P}_galCases', '=Filter(colIncCases, Bloc = ThisItem.Bloc)', 0, f'{G}.T0', f'{G}.P', f'CountRows(colIncNiv) * {G}.R', f'{G}.R', tpl,
+           B23.gal(f'{P}_galCases', '=Filter(gIncCases, Bloc = ThisItem.Bloc)', 0, f'{G}.T0', f'{G}.P', f'CountRows(gIncNiv) * {G}.R', f'{G}.R', tpl,
                    ShowScrollbar='=false', AccessibleLabel='="Bloc " & ThisItem.Bloc & ", niveaux du plus haut au plus bas"')]
     return [
         {f'{P}_imgCoupe': img(f'=CoupeSvg(gIncBlocs, {G}, "", "", gSombre)', CX, CY, 986, 460, ImagePosition='=ImagePosition.Fill',
                               AccessibleLabel='="Coupe schématique de " & gNav.Site & ", sans échelle"', Visible=f'={vis}')},
-        B23.gal(f'{P}_galNiv', '=colIncNiv', f'{CX} + {G}.X0 - 50', f'{CY} + {G}.T0', 40, f'CountRows(colIncNiv) * {G}.R', f'{G}.R', niv,
+        B23.gal(f'{P}_galNiv', '=gIncNiv', f'{CX} + {G}.X0 - 50', f'{CY} + {G}.T0', 40, f'CountRows(gIncNiv) * {G}.R', f'{G}.R', niv,
                 ShowScrollbar='=false', AccessibleLabel='="Niveaux, du plus haut au plus bas"', Visible=f'={vis}'),
         # blocs (galerie horizontale) et, dans chacun, la galerie de ses niveaux (imbriquée, comme cou_galTours / cou_galNiv des Locaux) :
         # pas de galerie à renvoi, WrapCount plafonne à 10 dans Studio (rounds/ENV/CODE/REVUE_P2.md, « Suite donnée » ; collage du 13/12)
-        B23.gal(f'{P}_galBlocs', '=colIncBlocs', f'{CX} + {G}.X0', CY, f'Max(1, CountRows(colIncBlocs)) * {G}.P', f'{G}.YN + 14', f'{G}.P', blo,
+        B23.gal(f'{P}_galBlocs', '=gIncBlocsT', f'{CX} + {G}.X0', CY, f'Max(1, CountRows(gIncBlocsT)) * {G}.P', f'{G}.YN + 14', f'{G}.P', blo,
                 horiz=True, ShowScrollbar='=false', AccessibleLabel='="Coupe : blocs par ordre alphabétique, puis leurs niveaux"', Visible=f'={vis}'),
         {f'{P}_lblSol': txt('="sol"', f'{CX} + {G}.X0 + CountRows(gIncBlocs) * {G}.P + 26', f'{CY} + {G}.T0 + ({G}.H0 + 1) * {G}.R - 18', 40, 18, 9,
                             '=gPal.Encre2', Visible=f'={vis}')},
@@ -704,7 +704,7 @@ def panneau():
               f'If(gIncBuEtat <> "lu", "Locaux de l\'étage non lus.", IsBlank({c}.N), "Locaux de l\'étage non comptés.", {c}.N = 0, '
               f'"Aucun local existant compté à l\'étage.", "Locaux existants à l\'étage : " & LocNb({c}.N) & ".")')
     yb = y + 194
-    blo = f'LookUp(colIncBlocs, Bloc = {c}.Bloc)'
+    blo = f'LookUp(gIncBlocsT, Bloc = {c}.Bloc)'
     tour = lambda portee: f'=Set(gInc, Patch(gInc, {{Portee: "{portee}", Page: 1}})); Set(gMsg, ""); Navigate(Scr_IncTournee, ScreenTransition.None)'
     cadre = dict(BorderColor='=If(gPal.Sombre, gPal.Bouton, gPal.Encre2)', BorderThickness='=1', Align='=Align.Center', Wrap='=false',
                  HoverFill=miha.SURVOL, PressedFill=miha.APPUI, TabIndex='=0')

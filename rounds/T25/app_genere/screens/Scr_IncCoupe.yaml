@@ -3,7 +3,7 @@ Screens:
     Properties:
       Fill: =gPal.Fond
       OnVisible: |-
-        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); Set(gDlgMetier, Blank()); Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gCharge, "Lecture des extincteurs…"); IncOuvrir(); IncCoupe(gNav.Pole, gNav.Site); Set(gIncCase, LookUp(colIncCases, Dans && Bloc = gInc.Bloc && (Etage = gInc.Etage || Code = gInc.Etage))); If(!IsBlank(gIncCase.Bloc), Set(gInc, Patch(gInc, {Bloc: gIncCase.Bloc, Etage: gIncCase.Etage})), Set(gIncCase, LookUp(colIncCases, Dans && Bloc = gNav.Bloc && (Etage = gNav.Etage || Code = gNav.Etage))); Set(gInc, Patch(gInc, {Bloc: Coalesce(gIncCase.Bloc, ""), Etage: Coalesce(gIncCase.Etage, "")}))); Set(gCharge, "")
+        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); Set(gDlgMetier, Blank()); Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gCharge, "Lecture des extincteurs…"); IncOuvrir(); IncCoupe(gNav.Pole, gNav.Site); Set(gIncCase, LookUp(gIncCases, Dans && Bloc = gInc.Bloc && (Etage = gInc.Etage || Code = gInc.Etage))); If(!IsBlank(gIncCase.Bloc), Set(gInc, Patch(gInc, {Bloc: gIncCase.Bloc, Etage: gIncCase.Etage})), Set(gIncCase, LookUp(gIncCases, Dans && Bloc = gNav.Bloc && (Etage = gNav.Etage || Code = gNav.Etage))); Set(gInc, Patch(gInc, {Bloc: Coalesce(gIncCase.Bloc, ""), Etage: Coalesce(gIncCase.Etage, "")}))); Set(gCharge, "")
     Children:
       - icp_rectBande:
           Control: Rectangle@2.3.0
@@ -521,11 +521,11 @@ Screens:
           Variant: Vertical
           Properties:
             TabIndex: =0
-            Items: =colIncNiv
+            Items: =gIncNiv
             X: =72 + gIncGeo.X0 - 50
             Y: =180 + gIncGeo.T0
             Width: =40
-            Height: =CountRows(colIncNiv) * gIncGeo.R
+            Height: =CountRows(gIncNiv) * gIncGeo.R
             TemplateSize: =gIncGeo.R
             TemplatePadding: =0
             ShowScrollbar: =false
@@ -565,10 +565,10 @@ Screens:
           Variant: Horizontal
           Properties:
             TabIndex: =0
-            Items: =colIncBlocs
+            Items: =gIncBlocsT
             X: =72 + gIncGeo.X0
             Y: =180
-            Width: =Max(1, CountRows(colIncBlocs)) * gIncGeo.P
+            Width: =Max(1, CountRows(gIncBlocsT)) * gIncGeo.P
             Height: =gIncGeo.YN + 14
             TemplateSize: =gIncGeo.P
             TemplatePadding: =0
@@ -611,11 +611,11 @@ Screens:
                 Variant: Vertical
                 Properties:
                   TabIndex: =0
-                  Items: =Filter(colIncCases, Bloc = ThisItem.Bloc)
+                  Items: =Filter(gIncCases, Bloc = ThisItem.Bloc)
                   X: =0
                   Y: =gIncGeo.T0
                   Width: =gIncGeo.P
-                  Height: =CountRows(colIncNiv) * gIncGeo.R
+                  Height: =CountRows(gIncNiv) * gIncGeo.R
                   TemplateSize: =gIncGeo.R
                   TemplatePadding: =0
                   ShowScrollbar: =false
@@ -1327,7 +1327,7 @@ Screens:
             PaddingLeft: =0
             TabIndex: =0
             Visible: |-
-              =gInc.Etat = "lu" && !IsBlank(gIncCase.Bloc) && LookUp(colIncBlocs, Bloc = gIncCase.Bloc).Tot > 0
+              =gInc.Etat = "lu" && !IsBlank(gIncCase.Bloc) && LookUp(gIncBlocsT, Bloc = gIncCase.Bloc).Tot > 0
       - icp_lblPanTEt:
           Control: Label@2.5.1
           Properties:
@@ -1359,7 +1359,7 @@ Screens:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              ="bloc " & gIncCase.Bloc & " · " & LookUp(colIncBlocs, Bloc = gIncCase.Bloc).Verif
+              ="bloc " & gIncCase.Bloc & " · " & LookUp(gIncBlocsT, Bloc = gIncCase.Bloc).Verif
             X: =1214
             Y: =504
             Width: =118
@@ -1379,14 +1379,14 @@ Screens:
             PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
             TabIndex: =0
             Visible: |-
-              =gInc.Etat = "lu" && !IsBlank(gIncCase.Bloc) && LookUp(colIncBlocs, Bloc = gIncCase.Bloc).Verif > 0
+              =gInc.Etat = "lu" && !IsBlank(gIncCase.Bloc) && LookUp(gIncBlocsT, Bloc = gIncCase.Bloc).Verif > 0
             FocusedBorderThickness: =2
             FocusedBorderColor: =gPal.Focus
       - icp_lblPanTTo:
           Control: Label@2.5.1
           Properties:
             Text: |-
-              ="bloc " & gIncCase.Bloc & ", toutes les fiches · " & LookUp(colIncBlocs, Bloc = gIncCase.Bloc).Tot
+              ="bloc " & gIncCase.Bloc & ", toutes les fiches · " & LookUp(gIncBlocsT, Bloc = gIncCase.Bloc).Tot
             X: =1090
             Y: =546
             Width: =244
@@ -1403,7 +1403,7 @@ Screens:
             HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
             PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
             Visible: |-
-              =gInc.Etat = "lu" && !IsBlank(gIncCase.Bloc) && LookUp(colIncBlocs, Bloc = gIncCase.Bloc).Tot > 0
+              =gInc.Etat = "lu" && !IsBlank(gIncCase.Bloc) && LookUp(gIncBlocsT, Bloc = gIncCase.Bloc).Tot > 0
             FocusedBorderThickness: =2
             FocusedBorderColor: =gPal.Focus
       - icp_lblEtat:
@@ -1451,7 +1451,7 @@ Screens:
             TabIndex: =0
             FocusedBorderColor: =If(gPal.Sombre, gPal.SurAccent, gPal.Blanc)
             OnSelect: |-
-              =Set(gCharge, "Lecture des extincteurs…"); IncCharger(); IncCoupe(gNav.Pole, gNav.Site); Set(gIncCase, LookUp(colIncCases, Dans && Bloc = gInc.Bloc && (Etage = gInc.Etage || Code = gInc.Etage))); If(!IsBlank(gIncCase.Bloc), Set(gInc, Patch(gInc, {Bloc: gIncCase.Bloc, Etage: gIncCase.Etage})), Set(gIncCase, LookUp(colIncCases, Dans && Bloc = gNav.Bloc && (Etage = gNav.Etage || Code = gNav.Etage))); Set(gInc, Patch(gInc, {Bloc: Coalesce(gIncCase.Bloc, ""), Etage: Coalesce(gIncCase.Etage, "")}))); Set(gCharge, "")
+              =Set(gCharge, "Lecture des extincteurs…"); IncCharger(); IncCoupe(gNav.Pole, gNav.Site); Set(gIncCase, LookUp(gIncCases, Dans && Bloc = gInc.Bloc && (Etage = gInc.Etage || Code = gInc.Etage))); If(!IsBlank(gIncCase.Bloc), Set(gInc, Patch(gInc, {Bloc: gIncCase.Bloc, Etage: gIncCase.Etage})), Set(gIncCase, LookUp(gIncCases, Dans && Bloc = gNav.Bloc && (Etage = gNav.Etage || Code = gNav.Etage))); Set(gInc, Patch(gInc, {Bloc: Coalesce(gIncCase.Bloc, ""), Etage: Coalesce(gIncCase.Etage, "")}))); Set(gCharge, "")
             Visible: |-
               =gInc.Etat = "erreur"
             FocusedBorderThickness: =2
@@ -1810,7 +1810,7 @@ Screens:
             AccessibleLabel: |-
               ="Aller à un site, un étage ou un local, ou chercher un service ou un nom de local. Exemples : A +1, A/01/12, CHN reva, CHJ/A/N00/013"
             OnChange: |-
-              =Set(gCharge, "Recherche dans l'index…"); If(IsBlank(Trim(Self.Text)), false, With({c: Cible(Self.Text, gNav)}, If(!c.Ok, With({k: RechCle(Self.Text, gNav)}, If(Len(k.Q) < 2, Set(gMsg, c.Msg), If(!IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = k.SiteR)), IfError(With({ks: k.SiteR}, Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 1)); Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 2))); Collect(colIdxLus, {Value: k.SiteR}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); If(IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = "*")), IfError(ClearCollect(colIdxServ, Filter('MIHA - Index de recherche', Nature = "Service")); Collect(colIdxLus, {Value: "*"}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); Set(gRech, k); ClearCollect(colRech, FirstN(Sort(With({w: Filter(Split(k.Q, " "), !IsBlank(Value))}, Filter(If(IsBlank(k.SiteR), colIdxServ, Filter(colIdx, Site = k.SiteR)), CountRows(Filter(w, !(Value in SansAccent(Valeur)))) = 0)), If(Nature = "Service", 0, 1000000) - N), 40)); If(IsEmpty(colRech), Set(gMsg, "Rien trouvé pour « " & k.Q & " »" & If(IsBlank(k.SiteR), " dans les services. Pour chercher aussi dans les noms de locaux, commencez par le site : CHN chambre.", " à " & k.SiteR & ". Essayez un autre mot, ou A +1, CHJ/A/N00/013.")), Set(gMsg, "")))), Clear(colRech); Set(gNav, Patch(gNav, {Pole: c.Pole, Site: c.Site, SiteId: c.SiteId, Bloc: c.Bloc, Etage: c.Etage, Local: c.Local})); Set(gMsg, ""); Reset(icp_txtAller); If(IsBlank(c.Bloc), Set(gInc, Patch(gInc, {Filtre: "tout", Bloc: "", Etage: "", Local: 0, Fiche: 0})); IncCoupe(gNav.Pole, gNav.Site); Set(gIncCase, LookUp(colIncCases, Dans && Bloc = gInc.Bloc && (Etage = gInc.Etage || Code = gInc.Etage))); If(!IsBlank(gIncCase.Bloc), Set(gInc, Patch(gInc, {Bloc: gIncCase.Bloc, Etage: gIncCase.Etage})), Set(gIncCase, LookUp(colIncCases, Dans && Bloc = gNav.Bloc && (Etage = gNav.Etage || Code = gNav.Etage))); Set(gInc, Patch(gInc, {Bloc: Coalesce(gIncCase.Bloc, ""), Etage: Coalesce(gIncCase.Etage, "")}))), Set(gInc, Patch(gInc, {Filtre: "tout", Bloc: c.Bloc, Etage: c.Etage, Local: If(IsBlank(c.Local), 0, IfError(Value(c.Local, "en-US"), 0)), Fiche: 0})); Navigate(Scr_IncEtage, ScreenTransition.None))))); Set(gCharge, "")
+              =Set(gCharge, "Recherche dans l'index…"); If(IsBlank(Trim(Self.Text)), false, With({c: Cible(Self.Text, gNav)}, If(!c.Ok, With({k: RechCle(Self.Text, gNav)}, If(Len(k.Q) < 2, Set(gMsg, c.Msg), If(!IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = k.SiteR)), IfError(With({ks: k.SiteR}, Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 1)); Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 2))); Collect(colIdxLus, {Value: k.SiteR}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); If(IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = "*")), IfError(ClearCollect(colIdxServ, Filter('MIHA - Index de recherche', Nature = "Service")); Collect(colIdxLus, {Value: "*"}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); Set(gRech, k); ClearCollect(colRech, FirstN(Sort(With({w: Filter(Split(k.Q, " "), !IsBlank(Value))}, Filter(If(IsBlank(k.SiteR), colIdxServ, Filter(colIdx, Site = k.SiteR)), CountRows(Filter(w, !(Value in SansAccent(Valeur)))) = 0)), If(Nature = "Service", 0, 1000000) - N), 40)); If(IsEmpty(colRech), Set(gMsg, "Rien trouvé pour « " & k.Q & " »" & If(IsBlank(k.SiteR), " dans les services. Pour chercher aussi dans les noms de locaux, commencez par le site : CHN chambre.", " à " & k.SiteR & ". Essayez un autre mot, ou A +1, CHJ/A/N00/013.")), Set(gMsg, "")))), Clear(colRech); Set(gNav, Patch(gNav, {Pole: c.Pole, Site: c.Site, SiteId: c.SiteId, Bloc: c.Bloc, Etage: c.Etage, Local: c.Local})); Set(gMsg, ""); Reset(icp_txtAller); If(IsBlank(c.Bloc), Set(gInc, Patch(gInc, {Filtre: "tout", Bloc: "", Etage: "", Local: 0, Fiche: 0})); IncCoupe(gNav.Pole, gNav.Site); Set(gIncCase, LookUp(gIncCases, Dans && Bloc = gInc.Bloc && (Etage = gInc.Etage || Code = gInc.Etage))); If(!IsBlank(gIncCase.Bloc), Set(gInc, Patch(gInc, {Bloc: gIncCase.Bloc, Etage: gIncCase.Etage})), Set(gIncCase, LookUp(gIncCases, Dans && Bloc = gNav.Bloc && (Etage = gNav.Etage || Code = gNav.Etage))); Set(gInc, Patch(gInc, {Bloc: Coalesce(gIncCase.Bloc, ""), Etage: Coalesce(gIncCase.Etage, "")}))), Set(gInc, Patch(gInc, {Filtre: "tout", Bloc: c.Bloc, Etage: c.Etage, Local: If(IsBlank(c.Local), 0, IfError(Value(c.Local, "en-US"), 0)), Fiche: 0})); Navigate(Scr_IncEtage, ScreenTransition.None))))); Set(gCharge, "")
             DelayOutput: =true
       - icp_imgLoupe:
           Control: Image@2.2.3

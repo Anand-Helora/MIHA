@@ -1080,7 +1080,7 @@ Screens:
             PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
             TabIndex: =0
             OnSelect: |-
-              =With({f: LookUp(colIncExt, Id = gInc.Fiche)}, Set(gIncF, {Mode: "modif", Etape: "saisie", Id: f.Id, Lu: f.Modifie, Err: "", Bu: f.BuId, BuT: f.Bu}); Set(gIncS0, {Code: f.Code, Local: f.Local, Type: Coalesce(f.Type, ""), Souscat: Coalesce(f.Souscat, ""), Statut: Coalesce(f.Statut, ""), Expire: Coalesce(f.Expire, ""), Etat: Coalesce(f.Etat, ""), Benor: Coalesce(f.Benor, ""), Cartouche: Coalesce(f.Cartouche, ""), Installation: Coalesce(f.Installation, ""), Peremption: Coalesce(f.Peremption, ""), Controle: Coalesce(f.Controle, ""), Commentaire: Coalesce(f.Commentaire, "")}); Set(gIncS, gIncS0); Navigate(Scr_IncFiche, ScreenTransition.None))
+              =With({f: LookUp(colIncExt, Id = gInc.Fiche)}, Set(gMsg, ""); Set(gIncF, {Mode: "modif", Etape: "saisie", Id: f.Id, Lu: f.Modifie, Err: "", Bu: f.BuId, BuT: f.Bu}); Set(gIncS0, {Code: f.Code, Local: f.Local, Type: Coalesce(f.Type, ""), Souscat: Coalesce(f.Souscat, ""), Statut: Coalesce(f.Statut, ""), Expire: Coalesce(f.Expire, ""), Etat: Coalesce(f.Etat, ""), Benor: Coalesce(f.Benor, ""), Cartouche: Coalesce(f.Cartouche, ""), Installation: Coalesce(f.Installation, ""), Peremption: Coalesce(f.Peremption, ""), Controle: Coalesce(f.Controle, ""), Commentaire: Coalesce(f.Commentaire, "")}); Set(gIncS, gIncS0); Navigate(Scr_IncFiche, ScreenTransition.None))
             Tooltip: |-
               ="Modifier la fiche de cet extincteur (écran à part, relire avant d'écrire)"
             Visible: |-
@@ -1147,7 +1147,7 @@ Screens:
             PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
             TabIndex: =0
             OnSelect: |-
-              =With({b: LookUp(colIncBU, Title = gNav.Site & "/" & gInc.Bloc & "/" & gInc.Etage)}, Set(gIncF, {Mode: "ajout", Etape: "saisie", Id: 0, Lu: Now(), Err: "", Bu: b.Id, BuT: b.Title})); Set(gIncS0, {Code: "", Local: 0, Type: "", Souscat: "", Statut: "", Expire: "", Etat: "", Benor: "", Cartouche: "", Installation: "", Peremption: "", Controle: "", Commentaire: ""}); Set(gIncS, Patch(gIncS0, {Local: gInc.Local, Code: IncCodePropose(gNav.Site, gInc.Bloc, gInc.Etage, gInc.Local)})); Navigate(Scr_IncFiche, ScreenTransition.None)
+              =Set(gMsg, ""); With({b: LookUp(colIncBU, Title = gNav.Site & "/" & gInc.Bloc & "/" & gInc.Etage)}, Set(gIncF, {Mode: "ajout", Etape: "saisie", Id: 0, Lu: Now(), Err: "", Bu: b.Id, BuT: b.Title})); Set(gIncS0, {Code: "", Local: 0, Type: "", Souscat: "", Statut: "", Expire: "", Etat: "", Benor: "", Cartouche: "", Installation: "", Peremption: "", Controle: "", Commentaire: ""}); Set(gIncS, Patch(gIncS0, {Local: gInc.Local, Code: IncCodePropose(gNav.Site, gInc.Bloc, gInc.Etage, gInc.Local)})); Navigate(Scr_IncFiche, ScreenTransition.None)
             Tooltip: |-
               ="Ajouter un extincteur dans ce local (code proposé, rien d'autre n'est choisi à votre place)"
             Visible: |-

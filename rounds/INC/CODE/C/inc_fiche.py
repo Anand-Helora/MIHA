@@ -124,12 +124,12 @@ RELIRE = ('=Set(gIncS, Patch(gIncS, {' + ', '.join(f'{k}: Trim({P}_txt{k}.Text)'
           'Set(gIncF, Patch(gIncF, {Etape: "relire", Err: ""}))')
 
 # ouverture de l'écran, depuis Scr_IncEtage (f : fiche de colIncExt)
-OUVRIR_MODIF = ('Set(gIncF, {Mode: "modif", Etape: "saisie", Id: f.Id, Lu: f.Modifie, Err: "", Bu: f.BuId, BuT: f.Bu}); '
+OUVRIR_MODIF = ('Set(gMsg, ""); Set(gIncF, {Mode: "modif", Etape: "saisie", Id: f.Id, Lu: f.Modifie, Err: "", Bu: f.BuId, BuT: f.Bu}); '
                 'Set(gIncS0, {Code: f.Code, Local: f.Local, Type: Coalesce(f.Type, ""), Souscat: Coalesce(f.Souscat, ""), Statut: Coalesce(f.Statut, ""), '
                 'Expire: Coalesce(f.Expire, ""), Etat: Coalesce(f.Etat, ""), Benor: Coalesce(f.Benor, ""), Cartouche: Coalesce(f.Cartouche, ""), '
                 'Installation: Coalesce(f.Installation, ""), Peremption: Coalesce(f.Peremption, ""), Controle: Coalesce(f.Controle, ""), '
                 'Commentaire: Coalesce(f.Commentaire, "")}); Set(gIncS, gIncS0); Navigate(Scr_IncFiche, ScreenTransition.None)')
-OUVRIR_AJOUT = (f'With({{b: LookUp(colIncBU, Title = {B.CLE})}}, Set(gIncF, {{Mode: "ajout", Etape: "saisie", Id: 0, Lu: Now(), Err: "", Bu: b.Id, BuT: b.Title}})); '
+OUVRIR_AJOUT = (f'Set(gMsg, ""); With({{b: LookUp(colIncBU, Title = {B.CLE})}}, Set(gIncF, {{Mode: "ajout", Etape: "saisie", Id: 0, Lu: Now(), Err: "", Bu: b.Id, BuT: b.Title}})); '
                 'Set(gIncS0, {Code: "", Local: 0, Type: "", Souscat: "", Statut: "", Expire: "", Etat: "", Benor: "", Cartouche: "", Installation: "", '
                 'Peremption: "", Controle: "", Commentaire: ""}); '
                 'Set(gIncS, Patch(gIncS0, {Local: gInc.Local, Code: IncCodePropose(gNav.Site, gInc.Bloc, gInc.Etage, gInc.Local)})); '
