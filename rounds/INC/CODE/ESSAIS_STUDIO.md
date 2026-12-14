@@ -111,3 +111,20 @@
 - Ajout : code proposé CHJ/A/08/09/EXTIN04, relecture figée, « Ajouter CHJ/A/08/09/EXTIN04 », retour au local avec « 4 fiches »,
   message « … ajoutée dans MIHA… ». OK. Fiche effacée ensuite (corbeille).
 - À reprendre : le message de réussite (gMsg) reste affiché en haut à droite quand on rouvre la fiche ; le vider à l'ouverture.
+
+## Vérificateur (14/12, demande d'Anand à 05 h 49 : « le vérificateur d'application me donne des erreurs, corrige les »)
+- Avant : Formules 2 (Scr_IncTournee.OnVisible : « StartsWith ne peut pas être délégué si un nom de champ apparaît comme deuxième
+  argument » + avertissement de délégation), Performances 13 (3 « collection initialisée mais jamais mise à jour » dans App, IncCoupe ;
+  10 « trop de contrôles sur un écran » : Scr_Etage, Scr_Coupe, Scr_Projets, Scr_Historique, Scr_ProjParam, Scr_ProjFile, Scr_ProjAtlas,
+  Scr_ProjPlanning et deux autres, écrans des lots Locaux et Projets).
+- Délégation : ce n'était pas qu'un avertissement, la lecture ne portait que sur les 2 000 premières lignes de HEL-ISE. Un With() ne
+  suffit pas (essayé, commit 7193b46). Fait (0130198) : lecture par égalité sur Title, un local portant une fiche à la fois
+  (Title = BU/nnn ; relevé : 228 sur 233 trouvés, les 5 autres absents de HEL-ISE). Lire tout le bloc d'un coup n'est pas possible :
+  bloc A = 2 401 locaux, au-delà de la limite de lignes.
+- Collections de la coupe : colIncNiv, colIncCases, colIncBlocs -> variables de table gIncNiv, gIncCases, gIncBlocsT.
+- Message de réussite vidé à l'ouverture de la fiche (Set(gMsg, "")).
+- Collé : App.Formulas.fr 59c9f842455ebd5c, Scr_IncCoupe be50943dc7cf2fff, Scr_IncTournee 6a3f5489cd7a95af, Scr_IncEtage
+  17bc8c4c5b3561a9 (les remplacements Studio du 13/12 sur Scr_IncCoupe sont repris par le collage).
+- Après : Formules 0, Performances 10 (les seuls « trop de contrôles », écrans hors incendie). **Enregistré 06 h 25:22**, non publié.
+- Aperçu : étage CHJ/A/N08 ; tournée « bloc A, toutes · 68 » : noms des locaux présents (009 couloir, 034 couloir D, 086 gaine
+  technique (local « Existe = Non »)…), 8 pages ; coupe de CHJ : 296 fiches, compteurs et cases comme avant.
