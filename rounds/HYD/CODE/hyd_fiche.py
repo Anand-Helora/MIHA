@@ -90,10 +90,10 @@ PROPOSE = f'If({EXTF}, HydCodeExt(gNav.Site), HydCodePropose(gNav.Site, gInc.Blo
 # enregistrement écrit (noms affichés de « Helora - Hydrants », rounds/HYD/COLONNES_HYDRANTS.md)
 CH = lambda k: f'If(IsBlank(gHydS.{k}), Blank(), {{Value: gHydS.{k}}})'
 REC = ('{Title: gHydS.Code, Famille: {Value: gHydS.Type}, Local: If(' + EXTF + ', Blank(), gHydS.Local), Emplacement: gHydS.Installation, '
-       f"Statut: {CH('Statut')}, 'Test HP': {CH('Etat')}, 'Diamètre': {CH('Souscat')}, 'Type de borne': {CH('Borne')}, 'Accès': {CH('Cartouche')}, "
+       f"StatutH: {CH('Statut')}, 'Test HP': {CH('Etat')}, 'Diamètre': {CH('Souscat')}, 'Type de borne': {CH('Borne')}, 'Accès': {CH('Cartouche')}, "
        f"Signalisation: {CH('Benor')}, 'Date dernier contrôle': gHydS.Controle, 'Date dernier test HP': gHydS.Peremption, Commentaire: gHydS.Commentaire}}")
 RELU = ("{Code: Trim(src.Title), Local: If(src.Famille.Value = \"Hydrant extérieur\", 0, Coalesce(src.Local, 0)), Type: Coalesce(src.Famille.Value, \"\"), "
-        "Souscat: Coalesce(src.'Diamètre'.Value, \"\"), Statut: Coalesce(src.Statut.Value, \"\"), Etat: Coalesce(src.'Test HP'.Value, \"\"), "
+        "Souscat: Coalesce(src.'Diamètre'.Value, \"\"), Statut: Coalesce(src.StatutH.Value, \"\"), Etat: Coalesce(src.'Test HP'.Value, \"\"), "
         "Cartouche: Coalesce(src.'Accès'.Value, \"\"), Benor: Coalesce(src.Signalisation.Value, \"\"), Borne: Coalesce(src.'Type de borne'.Value, \"\"), "
         "Installation: Coalesce(src.Emplacement, \"\"), Peremption: Coalesce(src.'Date dernier test HP', \"\"), Controle: Coalesce(src.'Date dernier contrôle', \"\"), "
         "Commentaire: Coalesce(src.Commentaire, \"\")}")

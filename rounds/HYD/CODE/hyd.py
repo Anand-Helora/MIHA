@@ -82,7 +82,7 @@ def hydify(texte):
 
 
 # ------------------------------------------------------------------ données
-HYDX = ('ForAll(colHydSrc As s, With({bu: LookUp(colIncBU, Id = s.BU.Id), cd: Trim(s.Title), st: Trim(s.Statut.Value), tp: Trim(s.\'Test HP\'.Value), '
+HYDX = ('ForAll(colHydSrc As s, With({bu: LookUp(colIncBU, Id = s.BU.Id), cd: Trim(s.Title), st: Trim(s.StatutH.Value), tp: Trim(s.\'Test HP\'.Value), '
         'ex: s.Famille.Value = "Hydrant extérieur"}, With({p: Split(cd, "/")}, '
         '{Id: s.ID, Code: cd, BuId: If(ex, Blank(), s.BU.Id), Bu: If(ex, "", Coalesce(bu.Title, s.BU.Value)), '
         'Site: Coalesce(bu.Site, First(p).Value), Bloc: If(ex, "", Coalesce(bu.Bloc, If(CountRows(p) >= 3, Index(p, 2).Value, ""))), '
@@ -122,7 +122,7 @@ FORMULES = [
     'HydResume(): Void = {If(gHydSyn.Etat <> "lu" || IsBlank(gHydSyn.Lu) || DateDiff(gHydSyn.Lu, Now(), TimeUnit.Minutes) >= LocRelireMinutes, '
     'Set(gHydSyn, {Etat: "lecture", Lu: Now(), Tot: 0, Dis: 0, Def: 0, Ok: 0, Ess: 0, Ext: 0, Sites: "", NbSites: 0}); '
     "IfError(ClearCollect(colHydSrc, 'Helora - Hydrants'); "
-    "With({t: ForAll(colHydSrc As s, {N: HydNature(Trim(s.Statut.Value), Trim(s.'Test HP'.Value)), E: Trim(s.Title) in HydFichesEssai, "
+    "With({t: ForAll(colHydSrc As s, {N: HydNature(Trim(s.StatutH.Value), Trim(s.'Test HP'.Value)), E: Trim(s.Title) in HydFichesEssai, "
     'X: s.Famille.Value = "Hydrant extérieur", S: First(Split(Trim(s.Title), "/")).Value})}, '
     'Set(gHydSyn, {Etat: "lu", Lu: Now(), Tot: CountRows(t), Dis: CountIf(t, N = "?"), Def: CountIf(t, N = "X"), Ok: CountIf(t, N = "V"), '
     'Ess: CountIf(t, E), Ext: CountIf(t, X), Sites: Concat(Distinct(t, S), Value, ", "), NbSites: CountRows(Distinct(t, S))})), '
