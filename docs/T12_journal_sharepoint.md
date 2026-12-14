@@ -261,3 +261,23 @@ Retour arrière : supprimer les 13 colonnes MIHA_* de la liste BU (aucune autre 
 - 05 h 40:01 (MIHA) : ajout ID 819 CHJ/A/08/09/EXTIN04, BU CHJ/A/N08, local 9, Poudre, Ok, commentaire d'essai ; les autres
   colonnes vides (null).
 - 05 h 41 : ID 819 envoyé à la corbeille du site (recycle, récupérable 93 jours) ; liste revenue à 296 éléments.
+
+## 14/12/2026, 12 h 50 - 13 h 00 : refonte de HEL-Hydrants en « Helora - Hydrants » (demande et réponses d'Anand du 14/12/2026, 10 h 04 et 12 h 43)
+Sauvegarde avant changement : docs/sauvegardes/hel_hydrants_avant_refonte_20261214.json. Historique des versions actif sur la liste.
+- Liste e4b5fb0e-0cc9-4825-b16d-da16538106e8 renommée « HEL-Hydrants » → « Helora - Hydrants » (adresse /Lists/HELHydrants inchangée).
+- Colonnes texte renommées (nom interne inchangé) : Statut → « Statut (ancien) » ; TestHP → « Test HP (ancien) » ; Commentaires → « Commentaires (ancien) » ;
+  Dateducontr_x00f4_le → « Date dernier contrôle » ; DatedudernierTestHP → « Date dernier test HP ». Aucune colonne supprimée.
+- Colonnes créées : Famille (choix Dévidoir mural / Hydrant extérieur, obligatoire), BU (recherche Helora - Business Units), Local (nombre),
+  Emplacement (texte), StatutH « Statut » (Ok, Nok, Disparu), TestHPH « Test HP » (Ok, Nok, Non fait), Diametre « Diamètre » (DN 19, DN 25, DN 33,
+  DN 80, DN 100, Inconnu), TypeBorne « Type de borne » (Aérienne, Enterrée, Inconnu), Acces « Accès » (Dégagé, Encombré, Inconnu),
+  Signalisation (Lisible, Illisible, Absente), Commentaire (texte long), Photo (image). Aucune valeur par défaut.
+- Reprise des 2 fiches d'essai (réponse : les reprendre) :
+  - ID 1 CHJ/D/01/14/HYD02 : Famille Dévidoir mural, BU CHJ/D/N01 (78), Local 14, Statut Ok, Test HP Ok, Date dernier contrôle « 04-11-26 » → « 04/11/2026 »,
+    Date dernier test HP « 04-11-20 » → vide, ancienne valeur notée dans Commentaire.
+  - ID 2 CHJ/D/01/03/HYD01 : Famille Dévidoir mural, BU 78, Local 3, Statut vide (« HSH » hors liste, noté dans Commentaire), Test HP Nok,
+    Date dernier contrôle → « 04/11/2026 », Commentaire « T'es Juan · … ».
+  - Les colonnes « (ancien) » gardent les valeurs d'origine.
+- Vue « Tous les éléments » : colonnes nouvelles dans l'ordre de la maquette ; colonnes « (ancien) » retirées de la vue.
+- Helora - Accès applis, ID 1 et 2 (Anand) : Module « Extincteurs » → « Extincteurs, Hydrants ».
+- Contrôle par relecture REST : 2 éléments, valeurs conformes.
+Retour arrière : renommer la liste et les 5 colonnes, retirer les 12 colonnes créées, remettre la vue et les 2 dates d'après la sauvegarde.
