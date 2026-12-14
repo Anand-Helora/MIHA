@@ -258,7 +258,7 @@ def colonne():
     prim_fx = f'=If(gIncF.Etape = "relire", Select({P}_btnEcrire), {RELIRE[1:]})'
     sec_txt = '=If(gIncF.Etape = "relire", "Revenir à la saisie", "Annuler")'
     sec_fx = (f'=If(gIncF.Etape = "relire", Set(gIncF, Patch(gIncF, {{Etape: "saisie"}})), Set(gIncF, Patch(gIncF, {{Etape: "saisie", Err: ""}})); '
-              'Navigate(Scr_IncEtage, ScreenTransition.None))')
+              'Set(gIncRetour, true); Navigate(Scr_IncEtage, ScreenTransition.None))')
     return [
         {f'{P}_rectCol': rect(px, py, pw, 578, '=gPal.Surface', BorderColor='=gPal.Trait', BorderThickness='=1')},
         {f'{P}_lblColT': lbl(titre, px + 16, py + 12, 414, 32, 13, '=gPal.Encre', '=FontWeight.Semibold', Role='=TextRole.Heading2', Wrap='=false', Live='=Live.Polite')},
@@ -290,7 +290,7 @@ def fiche():
         if f'{P}_imgLecture' in c:
             c[f'{P}_imgLecture']['Properties']['Image'] = '=' + ico('extincteur', 'gPal.HxEncre')
     garde = [{f'{P}_lblGarde': lbl('="Ce compte n\'est pas désigné pour modifier les extincteurs. Revenez à l\'étage."', 72, 150, 1000, 40, 11, '=gPal.Encre',
-                                   Visible='=!gIncEcrit', OnSelect='=Navigate(Scr_IncEtage, ScreenTransition.None)', TabIndex='=0')}]
+                                   Visible='=!gIncEcrit', OnSelect='=Set(gIncRetour, true); Navigate(Scr_IncEtage, ScreenTransition.None)', TabIndex='=0')}]
     form = formulaire()
     for c in form:
         for nom, ctl in c.items():
@@ -305,7 +305,7 @@ def fiche():
             ctl['Properties']['Visible'] = '=gIncEcrit' if not v else f'=gIncEcrit && ({v[1:]})'
     corps = bande + titre + garde + form + col
     fil = [B.FIL_INC, B.FIL_EXT, B.FIL_POLE, B.FIL_SITE,
-           ('gInc.Bloc & "/" & gInc.Etage', '=Set(gIncF, Patch(gIncF, {Etape: "saisie", Err: ""})); Navigate(Scr_IncEtage, ScreenTransition.None)'),
+           ('gInc.Bloc & "/" & gInc.Etage', '=Set(gIncF, Patch(gIncF, {Etape: "saisie", Err: ""})); Set(gIncRetour, true); Navigate(Scr_IncEtage, ScreenTransition.None)'),
            ('If(gIncF.Mode = "ajout", "Ajout", Last(Split(gIncS0.Code, "/")).Value)', None)]
     prep = (DROIT + '; ' + '; '.join(f'Reset({P}_txt{k})' for k in TXTS) + f'; Reset({P}_ddLoc)')
     return B.ecran('Scr_IncFiche', P, corps, fil, prep, 'true')

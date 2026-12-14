@@ -192,7 +192,8 @@ Screens:
             Color: =gPal.Encre
             PaddingLeft: =0
             Visible: =!gIncEcrit
-            OnSelect: =Navigate(Scr_IncEtage, ScreenTransition.None)
+            OnSelect: |-
+              =Set(gIncRetour, true); Navigate(Scr_IncEtage, ScreenTransition.None)
             TabIndex: =0
             FocusedBorderThickness: =2
             FocusedBorderColor: =gPal.Focus
@@ -1368,7 +1369,7 @@ Screens:
             PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
             TabIndex: =0
             OnSelect: |-
-              =If(gIncF.Etape = "relire", Set(gIncF, Patch(gIncF, {Etape: "saisie"})), Set(gIncF, Patch(gIncF, {Etape: "saisie", Err: ""})); Navigate(Scr_IncEtage, ScreenTransition.None))
+              =If(gIncF.Etape = "relire", Set(gIncF, Patch(gIncF, {Etape: "saisie"})), Set(gIncF, Patch(gIncF, {Etape: "saisie", Err: ""})); Set(gIncRetour, true); Navigate(Scr_IncEtage, ScreenTransition.None))
             Tooltip: =Self.Text
             Visible: |-
               =gIncEcrit && (gIncF.Etape <> "ecriture")
@@ -1807,7 +1808,7 @@ Screens:
             FocusedBorderColor: =gPal.Blanc
             FocusedBorderThickness: =2
             OnSelect: |-
-              =Set(gIncF, Patch(gIncF, {Etape: "saisie", Err: ""})); Navigate(Scr_IncEtage, ScreenTransition.None)
+              =Set(gIncF, Patch(gIncF, {Etape: "saisie", Err: ""})); Set(gIncRetour, true); Navigate(Scr_IncEtage, ScreenTransition.None)
             AccessibleLabel: |-
               ="Revenir à : " & gInc.Bloc & "/" & gInc.Etage
             TabIndex: =0
