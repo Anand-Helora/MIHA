@@ -332,9 +332,12 @@ def accueil():
 # calcul une fois (leçon 7), puis Clear(colTmp). Aucune collection de travail de plus (contrôleur complet, R13b) ; colLocaux de
 # Scr_Etage n'est pas touchée. Lecture refaite à chaque ouverture de l'étage (une requête, index Title).
 LIRE_ETAGE = f'Set(gIncCle, {CLE} & "/"); ClearCollect(colTmp, Filter(\'HEL-ISE\', StartsWith(Title, gIncCle)))'
-# tournée : les étages du bloc qui ont une fiche, une requête par étage (ForAll rend une table : aucun ForAll qui écrit, P07)
-LIRE_BLOC = (f'Set(gIncCleB, {CLEB}); ClearCollect(colTmp, Ungroup(Filter(ForAll(Distinct(Filter(colIncExt, StartsWith(Bu, gIncCleB)), Bu) As b, '
-             '{T: With({p: b.Value & "/"}, Filter(\'HEL-ISE\', StartsWith(Title, p)))}), !IsEmpty(T)), T))')
+# tournée : seulement les locaux qui portent une fiche, une requête par local, par égalité sur Title (indexé).
+# StartsWith(Title, <valeur de ForAll>) n'est pas délégable (vérificateur, 14/12/2026) et le bloc A compte 2 401 locaux, au-delà
+# de la limite de lignes : une seule lecture par préfixe de bloc serait tronquée. Relevé du 14/12 : 228 des 233 locaux portant
+# une fiche ont un Title « BU/nnn » ; les 5 autres n'existent pas dans HEL-ISE (déjà « local absent de HEL-ISE »).
+LIRE_BLOC = (f'Set(gIncCleB, {CLEB}); ClearCollect(colTmp, Ungroup(Filter(ForAll(Distinct(Filter(colIncExt, StartsWith(Bu, gIncCleB)), '
+             'Bu & "/" & Text(Local, "000")) As k, {T: Filter(\'HEL-ISE\', Title = k.Value)}), !IsEmpty(T)), T))')
 
 
 # ================================================================ Scr_IncEtage
