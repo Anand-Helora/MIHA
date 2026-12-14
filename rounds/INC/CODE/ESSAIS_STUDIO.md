@@ -128,3 +128,11 @@
 - Après : Formules 0, Performances 10 (les seuls « trop de contrôles », écrans hors incendie). **Enregistré 06 h 25:22**, non publié.
 - Aperçu : étage CHJ/A/N08 ; tournée « bloc A, toutes · 68 » : noms des locaux présents (009 couloir, 034 couloir D, 086 gaine
   technique (local « Existe = Non »)…), 8 pages ; coupe de CHJ : 296 fiches, compteurs et cases comme avant.
+
+## 14/12/2026, 08 h 30 - 08 h 50 : contrôle « tout est bon »
+
+- Vérificateur après reprise : Formules 0, Performances 10 (seulement « Trop de contrôles », laissés tels quels).
+- Aperçu, sans écriture : accueil (296 fiches, 22 disparus, 150 en défaut, 124 Ok), pôle hospitalier, coupe CHJ, étage A/N08, fiche EXTIN02, « Modifier la fiche » (0 changement) puis « Annuler ».
+- Corrigé 1 (3217d49) : le texte du menu Sécurité incendie était coupé (« lot suivant ») ; raccourci en « Extincteurs, modification réservée. … ». App.Formulas recollé (empreinte 5c70a86c…).
+- Corrigé 2 (c63a8df) : « Annuler » et les autres retours de la fiche relisaient les locaux dans HEL-ISE (environ 30 s). Ils posent désormais gIncRetour comme après un enregistrement. Scr_IncFiche recollé (empreinte acf4abec…) ; contrôle : l'heure de lecture des locaux ne bouge plus au retour.
+- Enregistré automatiquement par Studio, non publié.
