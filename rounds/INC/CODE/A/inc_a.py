@@ -97,7 +97,7 @@ EXT = ('ForAll(colIncSrc As s, With({bu: LookUp(colIncBU, Id = s.BU.Id), p: Spli
        '{Id: s.ID, Code: cd, BuId: s.BU.Id, Bu: Coalesce(bu.Title, s.BU.Value), '
        'Site: Coalesce(bu.Site, First(p).Value), Bloc: Coalesce(bu.Bloc, If(CountRows(p) >= 3, Index(p, 2).Value, "")), '
        'Etage: Coalesce(bu.Etage, If(CountRows(p) >= 3, Index(p, 3).Value, "")), Local: s.Local, '
-       "Type: s.'Type d''extincteur'.Value, Souscat: s.'Sous catégorie'.Value, Statut: st, Expire: xp, Etat: et, Benor: be, Cartouche: ca, "
+       "Type: s.'Type d''extincteur'.Value, Souscat: s.'Sous catégorie'.Value, Statut: st, Expire: xp, Etat: et, Benor: be, Cartouche: ca, Borne: \"\", "
        "Commentaire: s.Commentaire, Cree: s.'Créé', Modifie: s.'Modifié', Nature: IncNature(st), Motif: IncMotif(st, xp, et, be, ca), "
        'MotifEncode: Switch(st, "Disparu", "Disparu", "Ok", "Ok", "Nok", "Nok · " & IncMotif(st, xp, et, be, ca), "statut non renseigné"), '
        "Essai: cd in IncFichesEssai, Installation: s.'Date installation', Peremption: s.'Date de péremption', "
@@ -721,14 +721,18 @@ def panneau():
                                   OnSelect=f'=Set(gNav, Patch(gNav, {{Bloc: {c}.Bloc, Etage: {c}.Etage, Local: ""}})); Set(gInc, Patch(gInc, {{Local: 0, Fiche: 0}})); '
                                            'Set(gMsg, ""); Navigate(Scr_IncEtage, ScreenTransition.None)', Visible=f'={CHOISI}')},
         {f'{P}_lblPanTour': txt('="Tournée à imprimer · fiches à vérifier"', xi, yb + 146, w - 32, 22, 10, '=gPal.Encre2',
-                                Visible=f'={LU} && {CHOISI} && {blo}.Tot > 0')},
+                                Visible=f'={LU} && {CHOISI} && {blo}.Tot > 0 && gIncCouche <> "hyd"')},
         {f'{P}_lblPanTEt': lbl(f'="cet étage · " & {c}.Verif', xi, yb + 170, 118, 36, 10, '=gPal.Encre', OnSelect=tour('etage'), **cadre,
-                               Visible=f'={LU} && {CHOISI} && {c}.Verif > 0')},
+                               Visible=f'={LU} && {CHOISI} && {c}.Verif > 0 && gIncCouche <> "hyd"')},
         {f'{P}_lblPanTBl': lbl(f'="bloc " & {c}.Bloc & " · " & {blo}.Verif', xi + 124, yb + 170, 118, 36, 10, '=gPal.Encre', OnSelect=tour('bloc'), **cadre,
-                               Visible=f'={LU} && {CHOISI} && {blo}.Verif > 0')},
+                               Visible=f'={LU} && {CHOISI} && {blo}.Verif > 0 && gIncCouche <> "hyd"')},
         {f'{P}_lblPanTTo': lbl(f'="bloc " & {c}.Bloc & ", toutes les fiches · " & {blo}.Tot', xi, yb + 212, w - 32, 26, 10, '=gPal.AccentTexte',
                                OnSelect=tour('toutes'), TabIndex='=0', Wrap='=false', HoverFill=miha.SURVOL, PressedFill=miha.APPUI,
-                               Visible=f'={LU} && {CHOISI} && {blo}.Tot > 0')},
+                               Visible=f'={LU} && {CHOISI} && {blo}.Tot > 0 && gIncCouche <> "hyd"')},
+        # couche hyd (lot HYD-1) : hydrants extérieurs du site, hors coupe (page des abords)
+        {f'{P}_lblPanAbords': lbl('="Abords : hydrants extérieurs · " & With({n: CountRows(Filter(colIncExt, Site = gNav.Site && Type = "Hydrant extérieur"))}, '
+                                  'If(n = 0, "aucune fiche", n))', xi, y + h - 52, w - 32, 36, 10, '=gPal.Encre', OnSelect='=Set(gInc, Patch(gInc, {Fiche: 0})); '
+                                  'Set(gMsg, ""); Navigate(Scr_HydAbords, ScreenTransition.None)', **cadre, Visible=f'={LU} && gIncCouche = "hyd"')},
     ]
     return ch
 

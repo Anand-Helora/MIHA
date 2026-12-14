@@ -184,11 +184,22 @@ def assemble(racine: Path) -> Path:
     mfi = importlib.util.module_from_spec(s)
     s.loader.exec_module(mfi)
     en = mfi.formules(en)
+    # Sécurité incendie, lot HYD-1 (rounds/HYD/CODE/hyd.py) : couche Hydrants (formules, écrans Scr_HydAbords et Scr_HydFiche,
+    # textes des écrans communs en couche hyd)
+    sys.path.insert(0, str(racine / 'rounds/INC/CODE/A'))
+    sys.modules.setdefault('inc_a', mi)
+    s = importlib.util.spec_from_file_location('hyd', racine / 'rounds/HYD/CODE/hyd.py')
+    mh = importlib.util.module_from_spec(s)
+    s.loader.exec_module(mh)
+    en = mh.formules(en)
+    for nom, f in mh.ECRANS.items():
+        (app / 'screens' / f'{nom}.yaml').write_text(mh.E.bloc(f()), encoding='utf-8')
+    print('HYD-1 : littéraux passés en couche hyd :', mh.ecrans_communs(str(app)))
     (app / 'App.Formulas.en.pfx').write_text(en, encoding='utf-8')
     (app / 'App.Formulas.fr.pfx').write_text(mi.to_fr(en), encoding='utf-8')
     # Sécurité incendie, table B (rounds/INC/CODE/B/PATCH.md §2, arbitrage 7) : « Sécurité incendie » du rail ouvre Scr_IncAccueil
     for p in sorted((app / 'screens').glob('*.yaml')):
-        if p.stem not in mb.ECRANS:
+        if p.stem not in mb.ECRANS and p.stem not in mh.ECRANS:
             p.write_text(mb.rail_vers_accueil(p.read_text(encoding='utf-8'))[0], encoding='utf-8')
     return app
 

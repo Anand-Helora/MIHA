@@ -186,8 +186,10 @@ def rail(P, ici_accueil=False):
 
 ACCES = "'Helora - Accès applis'"
 # droit d'écrire (lot INC-2) : une fois par session ; liste « Helora - Accès applis », Application MIHA, Droit Écriture, Module Extincteurs
-DROIT = (f'If(IsBlank(gIncEcrit), Set(gIncEcrit, IfError(With({{a: LookUp({ACCES}, Title = Lower(User().Email))}}, '
-         '!IsBlank(a.ID) && a.Active && "MIHA" in a.Application.Value && a.Droit.Value = "Écriture" && "extincteurs" in Lower(Coalesce(a.Module, ""))), false)))')
+DROIT = (f'If(IsBlank(gIncEcrit) || Coalesce(gIncEcritC, "") <> Coalesce(gIncCouche, "ext"), Set(gIncEcritC, Coalesce(gIncCouche, "ext")); '
+         f'Set(gIncEcrit, IfError(With({{a: LookUp({ACCES}, Title = Lower(User().Email))}}, '
+         '!IsBlank(a.ID) && a.Active && "MIHA" in a.Application.Value && a.Droit.Value = "Écriture" && '
+         'If(gIncCouche = "hyd", "hydrants", "extincteurs") in Lower(Coalesce(a.Module, ""))), false)))')
 
 
 def ecran(nom, P, corps, fil, prep, ici=None):
@@ -247,7 +249,7 @@ def accueil():
         {nom.replace('_img', '_rect'): rect(x, y, 22, 20, coul_fond, BorderColor=coul_trait, BorderThickness='=1', Visible=vis)},
         {nom: img(f'=IncSym("{k}", {coul_sym}, 16)', x, y, 22, 20, PaddingTop='=2', PaddingBottom='=2', PaddingLeft='=3', PaddingRight='=3', Visible=vis)}]
     aller = ('=If(' + ERR + ', IncOuvrir(), '
-             'Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None))')
+             'Set(gIncCouche, "ext"); Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None))')
     t0 = tuile(P, 0, 'extincteur', 'Extincteurs', (f'=If({ERR}, "non lus", "lecture en cours")', f'=!({LU})')) + [
         {f'{P}_lblE1': txt(l1, x0 + 18, f'If({LU}, 372, 404)', 274, f'If({LU}, 40, 22)', 10, f'=If({LU}, gPal.Encre, gPal.Encre2)', VerticalAlign='=VerticalAlign.Top')},
         *case(f'{P}_imgED', '?', f'=If({nd} > 0, gPal.ChaudTexte, gPal.Transparent)', '=gPal.Fond', 'gPal.HxSurAccent', x0 + 18, 418, f'={LU} && {nd} > 0'),
@@ -271,24 +273,51 @@ def accueil():
     # pour rester sous le seuil de contrôles de premier niveau de Studio (contrôleur complet, P03 : 84)
     statiques = ('=Table({Cle: "plan", Titre: "Plans d\'évacuation", Etat: "lot suivant", Texte: "Dossiers Évacuation constatés le 12/12/2026, hors MIHA : '
                  'CHN, CHW, Pôle 5 (Péronnes, Régie) ; CHJ : dossier sans plan. MIHA les listera au lot suivant.", Bas: "Pas encore dans MIHA"}, '
-                 '{Cle: "hydrant", Titre: "Hydrants", Etat: "aucune donnée réelle", Texte: "HEL-Hydrants : 2 fiches d\'essai (relevé du 12/12/2026)." & Char(10) & '
-                 '"Dévidoirs et lances : emplacement et type à ajouter à HEL-Hydrants (proposé).", Bas: "Rien à consulter pour l\'instant"}, '
+                 '{Cle: "", Titre: "", Etat: "", Texte: "", Bas: ""}, '   # place de la tuile Hydrants (lot HYD-1), dessinée à part
                  '{Cle: "detecteur", Titre: "Détection incendie", Etat: "section à venir", Texte: "Détecteurs de fumée et centrales incendie : un chantier à part, '
                  'pas encore ouvert.", Bas: "Pas encore créée"})')
     tpl = [
-        {f'{P}_rectS': rect(0, 0, 310, 404, '=gPal.Surface', BorderColor='=gPal.Trait', BorderThickness='=1')},
+        {f'{P}_rectS': rect(0, 0, 310, 404, '=gPal.Surface', BorderColor='=gPal.Trait', BorderThickness='=1', Visible='=!IsBlank(ThisItem.Cle)')},
         {f'{P}_imgS': img('=IncPicto(ThisItem.Cle, gSombre)', 1, 1, 308, 183, Fill='=gPal.Fond', PaddingTop='=28', PaddingBottom='=27', PaddingLeft='=90',
-                          PaddingRight='=90')},
+                          PaddingRight='=90', Visible='=!IsBlank(ThisItem.Cle)')},
         {f'{P}_lblS': lbl('=ThisItem.Titre', 18, 200, 274, 26, 13, '=gPal.Encre', '=FontWeight.Semibold', Role='=TextRole.Heading2', Wrap='=false', TabIndex='=-1')},
         {f'{P}_lblSEtat': lbl('=ThisItem.Etat', 18, 232, 'LargeurTexte(ThisItem.Etat, 10, false) + 40', 24, 10, '=gPal.Encre2', PaddingLeft='=30',
-                              BorderColor='=gPal.Bouton', BorderThickness='=1', Wrap='=false', TabIndex='=-1')},
-        {f'{P}_imgSEtat': img('=' + ico('info'), 26, 236, 16, 16)},
+                              BorderColor='=gPal.Bouton', BorderThickness='=1', Wrap='=false', TabIndex='=-1', Visible='=!IsBlank(ThisItem.Cle)')},
+        {f'{P}_imgSEtat': img('=' + ico('info'), 26, 236, 16, 16, Visible='=!IsBlank(ThisItem.Cle)')},
         {f'{P}_lblSTx': lbl('=ThisItem.Texte', 18, 264, 274, 92, 10, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', TabIndex='=-1')},
         {f'{P}_lblSBas': lbl('=ThisItem.Bas', 18, 366, 274, 26, 10, '=gPal.Encre2', TabIndex='=-1')},
     ]
     t1 = [B23.gal(f'{P}_galTuiles', statiques, 394, 140, 966, 404, 322, tpl, horiz=True,
-                  AccessibleLabel='="Plans d\'évacuation, hydrants, détection incendie : pas encore consultables dans MIHA"')]
-    t2 = t3 = []
+                  AccessibleLabel='="Plans d\'évacuation, détection incendie : pas encore consultables dans MIHA"')]
+    # tuile Hydrants (lot HYD-1) : résumé court (HydResume) ; un clic ouvre la couche hydrants (gIncCouche = "hyd")
+    x2 = 72 + 2 * 322
+    hl = 'gHydSyn.Etat = "lu"'
+    he = 'gHydSyn.Etat = "erreur"'
+    hsit = 'If(gHydSyn.NbSites = 1, "à " & gHydSyn.Sites & " seulement", "dans " & gHydSyn.NbSites & " sites")'
+    h1 = (f'=If({hl}, If(gHydSyn.Tot = 0, "Aucune fiche dans la liste lue", {pl("gHydSyn.Tot", "fiche")} & ", " & {hsit}) & " ; ailleurs, état inconnu", '
+          f'{he}, "La liste des hydrants n\'a pas pu être lue.", "Lecture de la liste des hydrants…")')
+    hvis = f'={hl} && gHydSyn.Tot > 0'
+    hold = ('=If(' + he + ', HydResume(), Set(gIncCouche, "hyd"); Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); '
+            'Navigate(Scr_Pole, ScreenTransition.None))')
+    t2 = tuile(P, 2, 'hydrant', 'Hydrants', (f'=If({he}, "non lus", "lecture en cours")', f'=!({hl})')) + [
+        {f'{P}_lblH1': txt(h1, x2 + 18, f'If({hl}, 372, 404)', 274, f'If({hl}, 40, 22)', 10, f'=If({hl}, gPal.Encre, gPal.Encre2)', VerticalAlign='=VerticalAlign.Top')},
+        *case(f'{P}_imgHD', '?', '=If(gHydSyn.Dis > 0, gPal.ChaudTexte, gPal.Transparent)', '=gPal.Fond', 'gPal.HxSurAccent', x2 + 18, 418, f'={hl} && gHydSyn.Dis > 0'),
+        {f'{P}_lblHX': txt('=If(gHydSyn.Dis > 0, ' + pl('gHydSyn.Dis', 'disparu') + ' & " · ", "") & If(gHydSyn.Def = 0, "aucun en défaut", gHydSyn.Def & " en défaut") & '
+                           '" · " & If(gHydSyn.Ok = 0, "aucun Ok", gHydSyn.Ok & " Ok")', f'If(gHydSyn.Dis > 0, {x2 + 45}, {x2 + 18})', 418, 270, 20, 10, '=gPal.Encre',
+                           Visible=hvis, Wrap='=false')},
+        {f'{P}_lblH2': txt('=If(gHydSyn.Ess > 0, If(gHydSyn.Ess = gHydSyn.Tot, If(gHydSyn.Tot = 1, "fiche d\'essai", "toutes d\'essai"), "dont " & gHydSyn.Ess & " d\'essai") & " · ", "") & '
+                           'If(gHydSyn.Ext = 0, "aucun hydrant extérieur", ' + pl('gHydSyn.Ext', 'hydrant extérieur', 'hydrants extérieurs') + ')', x2 + 18, 444, 274, 20, 10,
+                           '=gPal.Encre2', Visible=hvis, Wrap='=false')},
+        {f'{P}_lblH3': txt(f'=If({hl}, "Dévidoirs par étage ; hydrants extérieurs aux abords du site", {he}, "Un chiffre absent n\'est pas « aucune fiche ».", "")',
+                           x2 + 18, f'If({hl}, 472, 430)', 274, 40, 10, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top')},
+        {f'{P}_lblCta2': txt(f'=If({he}, "Réessayer", "Choisir un pôle")', x2 + 18, 506, 'LargeurTexte(Self.Text, 10, true) + 8', 26, 10, '=gPal.AccentTexte',
+                             '=FontWeight.Semibold', Visible=f'={hl} || {he}', Wrap='=false', PaddingRight='=0')},
+        {f'{P}_imgCta2': img('=' + ico('suivant', 'gPal.HxAccentTexte'), f'{P}_lblCta2.X + {P}_lblCta2.Width + 2', 511, 16, 16, Visible=f'={hl} || {he}')},
+        {f'{P}_btnCta2': bouton(x2, 140, 310, 404, hold,
+                                f'=If({he}, "Hydrants non lus : la lecture de la liste a échoué. Réessayer la lecture", "Hydrants, " & {h1[1:]} & ". '
+                                'Choisir un pôle, puis un site")', Visible=f'={hl} || {he}')},
+    ]
+    t3 = []
     # bande Locaux : totaux de la nuit lus par IncCharger de A (colIncBU, gIncBuEtat ; arbitrage 2, jamais colBU) ; constat daté des fiches de test
     rf = ('With({rf: Filter(colIncBU, Coalesce(RF, 0) > 0), le: Max(colIncBU, Calc), '
           'pd: Sum(colIncBU, Coalesce(PdO, 0)), pdr: Sum(colIncBU, Coalesce(PdR, 0)), rx: Sum(colIncBU, Coalesce(RxO, 0)), rxr: Sum(colIncBU, Coalesce(RxR, 0))}, '
@@ -313,7 +342,7 @@ def accueil():
         {f'{P}_lblLocTx': txt('=' + rf, 247, 588, 920, 58, 10, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', PaddingTop='=0', PaddingBottom='=0')},
         {f'{P}_imgLocL': img('=' + ico('etage', 'gPal.HxAccentTexte'), 1196, 594, 16, 16)},
         {f'{P}_lblLocL': txt('="Choisir un pôle"', 1218, 588, 120, 28, 10, '=gPal.AccentTexte', '=FontWeight.Semibold', Wrap='=false')},
-        {f'{P}_btnLocL': bouton(1188, 586, 152, 32, '=Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None)',
+        {f'{P}_btnLocL': bouton(1188, 586, 152, 32, '=Set(gIncCouche, "ext"); Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None)',
                                 '="Locaux : degré RF, produits dangereux, RX. Choisir un pôle, puis un site, puis un étage"')},
     ]
     note = [{f'{P}_lblNote': txt('="Les icônes se dessinent à l\'ouverture, font un seul tour de leur mouvement, puis restent sur le dessin complet ; '
@@ -323,7 +352,7 @@ def accueil():
     corps = (bande(P, fait, tech, ERR) + titre(P, '="Sécurité incendie"', '="choisissez ce que vous voulez consulter ; le pôle et le site se choisissent ensuite"',
                                                  '=IcoMetier("incendie", "extincteur", gPal.HxEncre, gPal.HxChaud)')
              + t0 + t1 + t2 + t3 + loc + note)
-    prep = 'IncOuvrir()'   # 13/12 (Anand, lenteur) : pas de voile plein écran, l'accueil et ses icônes restent visibles pendant la lecture
+    prep = 'Set(gIncCouche, "ext"); IncOuvrir(); HydResume()'   # HYD-1 : l'accueil lit les extincteurs (couche ext) et le résumé des hydrants ; 13/12 (Anand, lenteur) : pas de voile plein écran, l'accueil et ses icônes restent visibles pendant la lecture
     return ecran('Scr_IncAccueil', P, corps, [('"Sécurité incendie"', None)], prep, 'Navigate(Scr_IncEtage, ScreenTransition.None)')
 
 
@@ -456,6 +485,13 @@ def entete_cols():
             'font-family=\'Segoe UI, sans-serif\' font-size=\'13.3\'>" & ' + ' & '.join(parts) + ' & "</svg>")')
 
 
+def _hyd():
+    import importlib
+    import sys as _s
+    _s.path.insert(0, os.path.join(RACINE, 'rounds', 'HYD', 'CODE'))
+    return importlib.import_module('hyd_fiche')
+
+
 class _FicheC:
     @property
     def OUVRIR_MODIF(self):
@@ -544,6 +580,7 @@ def etage():
     vl = f'={OK_E} && !IsBlank({LOC}.Num)'
     vloc = f'={OK_E} && !IsBlank({LOC}.Num) && !{MODEF}'
     vfic = f'={OK_E} && {MODEF}'
+    vtour = vloc + ' && gIncCouche <> "hyd"'   # feuille des dévidoirs : à part, lot suivant (réponse 8 du 14/12/2026)
     n_l = f'CountRows({FICHES})'
     agent = ('Switch(f.Type, "Poudre", {p}, "CO2", {c}, "Mousse", {m}, "Mousse / CO2", {m}, {i})'
              .format(p=ico('poudre'), c=ico('co2'), m=ico('mousse'), i=ico('inconnu')))
@@ -561,6 +598,18 @@ def etage():
                 'Gris: IsBlank(f.Installation) && IsBlank(f.Peremption) && IsBlank(f.Controle)}, '
                 '{Img: ' + ico('sources') + ', K: "Commentaire", V: Coalesce(f.Commentaire, "non renseigné"), Gris: IsBlank(f.Commentaire)}, '
                 '{Img: ' + ico('photo') + ', K: "Photos", V: "photo et photo Benor non lues par MIHA ; à voir dans SharePoint", Gris: true}))')
+    # couche hyd (lot HYD-1) : champs de colIncExt lus comme les hydrants (rounds/HYD/CODE/hyd.py, correspondance)
+    kv_hyd = ('With({f: ' + FICHE + '}, Table('
+              '{Img: IcoSvg("hydrant", gPal.HxEncre2, false), K: "Famille", V: f.Type & If(IsBlank(f.Souscat), "", " · " & f.Souscat), Gris: false}, '
+              '{Img: If(f.Nature = "V", IncSym("V", gPal.HxEncre2, 16), f.Nature = "X", IncSym("X", gPal.HxEncre2, 16), f.Nature = "?", IncSym("?", gPal.HxEncre2, 16), ""), '
+              'K: "Statut encodé", V: Coalesce(f.Statut, "non renseigné"), Gris: IsBlank(f.Statut)}, '
+              '{Img: "", K: "Test HP", V: Coalesce(f.Etat, "non renseigné"), Gris: IsBlank(f.Etat)}, '
+              '{Img: "", K: "Accès", V: Coalesce(f.Cartouche, "non renseigné"), Gris: IsBlank(f.Cartouche)}, '
+              '{Img: "", K: "Signalisation", V: Coalesce(f.Benor, "non renseignée"), Gris: IsBlank(f.Benor)}, '
+              '{Img: ' + ico('date') + ', K: "Dates", V: "dernier contrôle " & Coalesce(f.Controle, "non renseigné") & " · dernier test HP " & '
+              'Coalesce(f.Peremption, "non renseigné"), Gris: IsBlank(f.Controle) && IsBlank(f.Peremption)}, '
+              '{Img: ' + ico('sources') + ', K: "Commentaire", V: Coalesce(f.Commentaire, "non renseigné"), Gris: IsBlank(f.Commentaire)}, '
+              '{Img: ' + ico('photo') + ', K: "Photo", V: "non lue par MIHA ; à voir dans SharePoint", Gris: true}))')
     kv_local = ('With({l: ' + LOC + '}, Table('
                 '{Img: ' + ico('rf') + ', K: "Degré RF", V: If(IsBlank(l.RF), "non renseigné", "RF " & l.RF), Gris: IsBlank(l.RF)}, '
                 '{Img: ' + ico('produits') + ', K: "Produits dangereux", V: Coalesce(l.PD, "non renseigné"), Gris: IsBlank(l.PD)}, '
@@ -604,26 +653,26 @@ def etage():
                              '", modifiée le " & Text(f.Modifie, "dd/mm/yyyy"), "") & If(f.Essai, " · valeurs d\'essai", "")), '
                              f'{LOC}.Code & If({LOC}.Hors, " · hors des locaux existants", " · local existant"))', px + 68, f'If({MODEF}, {py + 66}, {py + 40})', 362,
                              f'If({MODEF}, 36, 20)', 10, '=gPal.Encre2', VerticalAlign='=VerticalAlign.Top', Visible=vl)},
-        B23.gal(f'{P}_galKv', f'=If({MODEF}, {kv_fiche}, {kv_local})', px + 16, f'If({MODEF}, {py + 108}, {py + 70})', 414, f'If({MODEF}, 306, 102)', 34, kv_tpl,
+        B23.gal(f'{P}_galKv', f'=If({MODEF}, If(gIncCouche = "hyd", {kv_hyd}, {kv_fiche}), {kv_local})', px + 16, f'If({MODEF}, {py + 108}, {py + 70})', 414, f'If({MODEF}, 306, 102)', 34, kv_tpl,
                 AccessibleLabel=f'=If({MODEF}, "Fiche de l\'extincteur", "Degré RF, produits dangereux et RX du local")', Visible=vl, ShowScrollbar='=false'),
         {f'{P}_lblExtT': txt(f'=If(IsEmpty({fe}), "Extincteurs : état inconnu, aucune fiche lue à cet étage", {n_l} = 0, "Extincteurs du local : aucune fiche", '
                              f'"Extincteurs du local · " & {pl(n_l, "fiche")})', px + 16, py + 182, 'If(gIncEcrit, 240, 414)', 28, 11, '=gPal.Encre', '=FontWeight.Semibold',
                              Role='=TextRole.Heading3', Wrap='=false', Visible=vloc)},
         B23.gal(f'{P}_galExt', '=' + tri, px + 16, py + 214, 414, f'Min(266, {n_l} * 38)', 38, ext_tpl, AccessibleLabel='="Extincteurs du local"', Visible=vloc,
                 ShowScrollbar='=true'),
-        {f'{P}_lblTour': txt('="Tournée à imprimer · fiches à vérifier"', px + 16, py + 492, 414, 22, 10, '=gPal.Encre2', Visible=vloc)},
+        {f'{P}_lblTour': txt('="Tournée à imprimer · fiches à vérifier"', px + 16, py + 492, 414, 22, 10, '=gPal.Encre2', Visible=vtour)},
         lien(f'{P}_lblTourE', f'=With({{n: {nav}}}, If(IsEmpty({fe}), "cet étage : aucune fiche lue", n = 0, "cet étage : toutes Ok", "cet étage · " & n))',
-             px + 16, py + 518, 132, f'{tour("etage")}', '="Feuille de tournée de cet étage, fiches à vérifier"', vloc, actif=f'{nav} > 0'),
+             px + 16, py + 518, 132, f'{tour("etage")}', '="Feuille de tournée de cet étage, fiches à vérifier"', vtour, actif=f'{nav} > 0'),
         lien(f'{P}_lblTourB', f'=With({{n: {bloc_n}, t: {bloc_t}}}, If(t = 0, "bloc " & gInc.Bloc & " : aucune fiche", n = 0, "bloc " & gInc.Bloc & " : toutes Ok", "bloc " & gInc.Bloc & " · " & n))', px + 152, py + 518, 128,
-             f'{tour("bloc")}', '="Feuille de tournée du bloc, fiches à vérifier"', vloc, actif=f'{bloc_n} > 0'),
+             f'{tour("bloc")}', '="Feuille de tournée du bloc, fiches à vérifier"', vtour, actif=f'{bloc_n} > 0'),
         lien(f'{P}_lblTourT', f'="bloc " & gInc.Bloc & With({{n: {bloc_t}}}, If(n = 0, " : aucune fiche", ", toutes · " & n))', px + 284, py + 518, 146, f'{tour("toutes")}',
-             '="Feuille de tournée du bloc, toutes les fiches, Ok comprises"', vloc, actif=f'{bloc_t} > 0'),
-        lien(f'{P}_lblModif', '="Modifier la fiche"', px + 16, py + 518, 150, f'=With({{f: {FICHE}}}, ' + FICHE_C.OUVRIR_MODIF + ')',
+             '="Feuille de tournée du bloc, toutes les fiches, Ok comprises"', vtour, actif=f'{bloc_t} > 0'),
+        lien(f'{P}_lblModif', '="Modifier la fiche"', px + 16, py + 518, 150, f'=With({{f: {FICHE}}}, If(gIncCouche = "hyd", ' + _hyd().OUVRIR_MODIF + ', ' + FICHE_C.OUVRIR_MODIF + '))',
              '="Modifier la fiche de cet extincteur (écran à part, relire avant d\'écrire)"', f'{vfic} && gIncEcrit', prim=True),
         lien(f'{P}_lblSP', f'=If(IsBlank({FICHE}.Lien), "Lien SharePoint non lu", "Consulter dans SharePoint (hors MIHA)")', f'If(gIncEcrit, {px + 174}, {px + 16})', py + 518, 256,
              f'=Launch({FICHE}.Lien)', '="Ouvrir la fiche dans SharePoint, dans un nouvel onglet"', vfic,
              actif=f'!IsBlank({FICHE}.Lien)'),
-        lien(f'{P}_lblAjout', '="Ajouter un extincteur"', px + 262, py + 178, 168, '=' + FICHE_C.OUVRIR_AJOUT,
+        lien(f'{P}_lblAjout', '="Ajouter un extincteur"', px + 262, py + 178, 168, '=If(gIncCouche = "hyd", ' + _hyd().OUVRIR_AJOUT + ', ' + FICHE_C.OUVRIR_AJOUT + ')',
              '="Ajouter un extincteur dans ce local (code proposé, rien d\'autre n\'est choisi à votre place)"', f'{vloc} && gIncEcrit && !{LOC}.Hors && !IsBlank(LookUp(colIncBU, Title = {CLE}).Id)'),
     ]
     # état : lecture, panne de la liste ou de HEL-ISE ; l'étiquette relance la lecture (un contrôle, budget de premier niveau)

@@ -3,7 +3,7 @@ Screens:
     Properties:
       Fill: =gPal.Fond
       OnVisible: |-
-        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); Set(gNav, Patch(gNav, {Metier: "incendie"})); If(IsBlank(gIncEcrit), Set(gIncEcrit, IfError(With({a: LookUp('Helora - Accès applis', Title = Lower(User().Email))}, !IsBlank(a.ID) && a.Active && "MIHA" in a.Application.Value && a.Droit.Value = "Écriture" && "extincteurs" in Lower(Coalesce(a.Module, ""))), false))); IncOuvrir()
+        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); Set(gNav, Patch(gNav, {Metier: "incendie"})); If(IsBlank(gIncEcrit) || Coalesce(gIncEcritC, "") <> Coalesce(gIncCouche, "ext"), Set(gIncEcritC, Coalesce(gIncCouche, "ext")); Set(gIncEcrit, IfError(With({a: LookUp('Helora - Accès applis', Title = Lower(User().Email))}, !IsBlank(a.ID) && a.Active && "MIHA" in a.Application.Value && a.Droit.Value = "Écriture" && If(gIncCouche = "hyd", "hydrants", "extincteurs") in Lower(Coalesce(a.Module, ""))), false))); Set(gIncCouche, "ext"); IncOuvrir(); HydResume()
     Children:
       - ina_rectBande:
           Control: Rectangle@2.3.0
@@ -550,7 +550,7 @@ Screens:
           Properties:
             TabIndex: =0
             Items: |-
-              =Table({Cle: "plan", Titre: "Plans d'évacuation", Etat: "lot suivant", Texte: "Dossiers Évacuation constatés le 12/12/2026, hors MIHA : CHN, CHW, Pôle 5 (Péronnes, Régie) ; CHJ : dossier sans plan. MIHA les listera au lot suivant.", Bas: "Pas encore dans MIHA"}, {Cle: "hydrant", Titre: "Hydrants", Etat: "aucune donnée réelle", Texte: "HEL-Hydrants : 2 fiches d'essai (relevé du 12/12/2026)." & Char(10) & "Dévidoirs et lances : emplacement et type à ajouter à HEL-Hydrants (proposé).", Bas: "Rien à consulter pour l'instant"}, {Cle: "detecteur", Titre: "Détection incendie", Etat: "section à venir", Texte: "Détecteurs de fumée et centrales incendie : un chantier à part, pas encore ouvert.", Bas: "Pas encore créée"})
+              =Table({Cle: "plan", Titre: "Plans d'évacuation", Etat: "lot suivant", Texte: "Dossiers Évacuation constatés le 12/12/2026, hors MIHA : CHN, CHW, Pôle 5 (Péronnes, Régie) ; CHJ : dossier sans plan. MIHA les listera au lot suivant.", Bas: "Pas encore dans MIHA"}, {Cle: "", Titre: "", Etat: "", Texte: "", Bas: ""}, {Cle: "detecteur", Titre: "Détection incendie", Etat: "section à venir", Texte: "Détecteurs de fumée et centrales incendie : un chantier à part, pas encore ouvert.", Bas: "Pas encore créée"})
             X: =394
             Y: =140
             Width: =966
@@ -561,7 +561,7 @@ Screens:
             Fill: =gPal.Transparent
             BorderThickness: =0
             AccessibleLabel: |-
-              ="Plans d'évacuation, hydrants, détection incendie : pas encore consultables dans MIHA"
+              ="Plans d'évacuation, détection incendie : pas encore consultables dans MIHA"
           Children:
             - ina_rectS:
                 Control: Rectangle@2.3.0
@@ -578,6 +578,7 @@ Screens:
                   Fill: =gPal.Surface
                   BorderColor: =gPal.Trait
                   BorderThickness: =1
+                  Visible: =!IsBlank(ThisItem.Cle)
             - ina_imgS:
                 Control: Image@2.2.3
                 Properties:
@@ -597,6 +598,7 @@ Screens:
                   PaddingBottom: =27
                   PaddingLeft: =90
                   PaddingRight: =90
+                  Visible: =!IsBlank(ThisItem.Cle)
             - ina_lblS:
                 Control: Label@2.5.1
                 Properties:
@@ -640,6 +642,7 @@ Screens:
                   BorderThickness: =1
                   Wrap: =false
                   TabIndex: =0
+                  Visible: =!IsBlank(ThisItem.Cle)
             - ina_imgSEtat:
                 Control: Image@2.2.3
                 Properties:
@@ -655,6 +658,7 @@ Screens:
                   Width: =16
                   Height: =16
                   ImagePosition: =ImagePosition.Fit
+                  Visible: =!IsBlank(ThisItem.Cle)
             - ina_lblSTx:
                 Control: Label@2.5.1
                 Properties:
@@ -692,6 +696,105 @@ Screens:
                   Color: =gPal.Encre2
                   PaddingLeft: =0
                   TabIndex: =0
+      - ina_rectT2:
+          Control: Rectangle@2.3.0
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
+            X: =716
+            Y: =140
+            Width: =310
+            Height: =404
+            Fill: =gPal.Surface
+            BorderColor: =gPal.Trait
+            BorderThickness: =1
+      - ina_imgT2:
+          Control: Image@2.2.3
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
+            Image: |-
+              =IncPicto("hydrant", gSombre)
+            X: =717
+            Y: =141
+            Width: =308
+            Height: =183
+            ImagePosition: =ImagePosition.Fit
+            Fill: =gPal.Fond
+            PaddingTop: =28
+            PaddingBottom: =27
+            PaddingLeft: =90
+            PaddingRight: =90
+      - ina_lblT2:
+          Control: Label@2.5.1
+          Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              ="Hydrants"
+            X: =734
+            Y: =340
+            Width: =274
+            Height: =26
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =13
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            TabIndex: =0
+            Role: =TextRole.Heading2
+            Wrap: =false
+      - ina_lblEtat2:
+          Control: Label@2.5.1
+          Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            DisabledBorderColor: =Self.BorderColor
+            FocusedBorderThickness: =2
+            Text: |-
+              =If(gHydSyn.Etat = "erreur", "non lus", "lecture en cours")
+            X: =734
+            Y: =372
+            Width: =LargeurTexte(Self.Text, 10, false) + 40
+            Height: =24
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =30
+            TabIndex: =0
+            BorderColor: =gPal.Bouton
+            BorderThickness: =1
+            Visible: |-
+              =!(gHydSyn.Etat = "lu")
+            Wrap: =false
+      - ina_imgEtat2:
+          Control: Image@2.2.3
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
+            Image: |-
+              ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8v.5' stroke='" & gPal.HxEncre2 & "'/></svg>")
+            X: =742
+            Y: =376
+            Width: =16
+            Height: =16
+            ImagePosition: =ImagePosition.Fit
+            Visible: |-
+              =!(gHydSyn.Etat = "lu")
       - ina_btnCta0:
           Control: Rectangle@2.3.0
           Properties:
@@ -705,13 +808,199 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
-              =If(gInc.Etat = "erreur", IncOuvrir(), Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None))
+              =If(gInc.Etat = "erreur", IncOuvrir(), Set(gIncCouche, "ext"); Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None))
             AccessibleLabel: |-
               =If(gInc.Etat = "erreur", "Extincteurs non lus : la lecture de la liste a échoué. Réessayer la lecture", "Extincteurs, " & If(gInc.Etat = "lu", If(IsEmpty(colIncExt), "Aucune fiche dans la liste lue", CountRows(colIncExt) & If(CountRows(colIncExt) > 1, " fiches", " fiche") & ", " & With({s: Distinct(colIncExt, First(Split(Bu, "/")).Value)}, If(CountRows(s) = 1, "à " & First(s).Value & " seulement", "dans " & CountRows(s) & " sites"))) & " ; ailleurs, état inconnu", gInc.Etat = "erreur", "La liste des extincteurs n'a pas pu être lue.", "Lecture de la liste des extincteurs…") & ". Choisir un pôle, puis un site")
             TabIndex: =0
             Visible: |-
               =gInc.Etat = "lu" || gInc.Etat = "erreur"
             BorderThickness: =0
+      - ina_lblH1:
+          Control: Label@2.5.1
+          Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              =If(gHydSyn.Etat = "lu", If(gHydSyn.Tot = 0, "Aucune fiche dans la liste lue", gHydSyn.Tot & If(gHydSyn.Tot > 1, " fiches", " fiche") & ", " & If(gHydSyn.NbSites = 1, "à " & gHydSyn.Sites & " seulement", "dans " & gHydSyn.NbSites & " sites")) & " ; ailleurs, état inconnu", gHydSyn.Etat = "erreur", "La liste des hydrants n'a pas pu être lue.", "Lecture de la liste des hydrants…")
+            X: =734
+            Y: |-
+              =If(gHydSyn.Etat = "lu", 372, 404)
+            Width: =274
+            Height: |-
+              =If(gHydSyn.Etat = "lu", 40, 22)
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: |-
+              =If(gHydSyn.Etat = "lu", gPal.Encre, gPal.Encre2)
+            PaddingLeft: =0
+            TabIndex: =0
+            VerticalAlign: =VerticalAlign.Top
+      - ina_rectHD:
+          Control: Rectangle@2.3.0
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
+            X: =734
+            Y: =418
+            Width: =22
+            Height: =20
+            Fill: =If(gHydSyn.Dis > 0, gPal.ChaudTexte, gPal.Transparent)
+            BorderColor: =gPal.Fond
+            BorderThickness: =1
+            Visible: |-
+              =gHydSyn.Etat = "lu" && gHydSyn.Dis > 0
+      - ina_imgHD:
+          Control: Image@2.2.3
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
+            Image: |-
+              =IncSym("?", gPal.HxSurAccent, 16)
+            X: =734
+            Y: =418
+            Width: =22
+            Height: =20
+            ImagePosition: =ImagePosition.Fit
+            PaddingTop: =2
+            PaddingBottom: =2
+            PaddingLeft: =3
+            PaddingRight: =3
+            Visible: |-
+              =gHydSyn.Etat = "lu" && gHydSyn.Dis > 0
+      - ina_lblHX:
+          Control: Label@2.5.1
+          Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              =If(gHydSyn.Dis > 0, gHydSyn.Dis & If(gHydSyn.Dis > 1, " disparus", " disparu") & " · ", "") & If(gHydSyn.Def = 0, "aucun en défaut", gHydSyn.Def & " en défaut") & " · " & If(gHydSyn.Ok = 0, "aucun Ok", gHydSyn.Ok & " Ok")
+            X: =If(gHydSyn.Dis > 0, 761, 734)
+            Y: =418
+            Width: =270
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre
+            PaddingLeft: =0
+            TabIndex: =0
+            Visible: |-
+              =gHydSyn.Etat = "lu" && gHydSyn.Tot > 0
+            Wrap: =false
+      - ina_lblH2:
+          Control: Label@2.5.1
+          Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              =If(gHydSyn.Ess > 0, If(gHydSyn.Ess = gHydSyn.Tot, If(gHydSyn.Tot = 1, "fiche d'essai", "toutes d'essai"), "dont " & gHydSyn.Ess & " d'essai") & " · ", "") & If(gHydSyn.Ext = 0, "aucun hydrant extérieur", gHydSyn.Ext & If(gHydSyn.Ext > 1, " hydrants extérieurs", " hydrant extérieur"))
+            X: =734
+            Y: =444
+            Width: =274
+            Height: =20
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            TabIndex: =0
+            Visible: |-
+              =gHydSyn.Etat = "lu" && gHydSyn.Tot > 0
+            Wrap: =false
+      - ina_lblH3:
+          Control: Label@2.5.1
+          Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              =If(gHydSyn.Etat = "lu", "Dévidoirs par étage ; hydrants extérieurs aux abords du site", gHydSyn.Etat = "erreur", "Un chiffre absent n'est pas « aucune fiche ».", "")
+            X: =734
+            Y: |-
+              =If(gHydSyn.Etat = "lu", 472, 430)
+            Width: =274
+            Height: =40
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.Encre2
+            PaddingLeft: =0
+            TabIndex: =0
+            VerticalAlign: =VerticalAlign.Top
+      - ina_lblCta2:
+          Control: Label@2.5.1
+          Properties:
+            DisplayMode: =DisplayMode.Disabled
+            DisabledColor: =Self.Color
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            Text: |-
+              =If(gHydSyn.Etat = "erreur", "Réessayer", "Choisir un pôle")
+            X: =734
+            Y: =506
+            Width: =LargeurTexte(Self.Text, 10, true) + 8
+            Height: =26
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =10
+            Color: =gPal.AccentTexte
+            PaddingLeft: =0
+            FontWeight: =FontWeight.Semibold
+            TabIndex: =0
+            Visible: |-
+              =gHydSyn.Etat = "lu" || gHydSyn.Etat = "erreur"
+            Wrap: =false
+            PaddingRight: =0
+      - ina_imgCta2:
+          Control: Image@2.2.3
+          Properties:
+            TabIndex: =0
+            DisplayMode: =DisplayMode.Disabled
+            DisabledFill: =Self.Fill
+            FocusedBorderThickness: =2
+            AccessibleLabel: =" "
+            Image: |-
+              ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M9 6l6 6-6 6' stroke='" & gPal.HxAccentTexte & "'/></svg>")
+            X: =ina_lblCta2.X + ina_lblCta2.Width + 2
+            Y: =511
+            Width: =16
+            Height: =16
+            ImagePosition: =ImagePosition.Fit
+            Visible: |-
+              =gHydSyn.Etat = "lu" || gHydSyn.Etat = "erreur"
+      - ina_btnCta2:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =716
+            Y: =140
+            Width: =310
+            Height: =404
+            Fill: =gPal.Transparent
+            HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+            PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+            FocusedBorderColor: =gPal.Focus
+            FocusedBorderThickness: =2
+            OnSelect: |-
+              =If(gHydSyn.Etat = "erreur", HydResume(), Set(gIncCouche, "hyd"); Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None))
+            AccessibleLabel: |-
+              =If(gHydSyn.Etat = "erreur", "Hydrants non lus : la lecture de la liste a échoué. Réessayer la lecture", "Hydrants, " & If(gHydSyn.Etat = "lu", If(gHydSyn.Tot = 0, "Aucune fiche dans la liste lue", gHydSyn.Tot & If(gHydSyn.Tot > 1, " fiches", " fiche") & ", " & If(gHydSyn.NbSites = 1, "à " & gHydSyn.Sites & " seulement", "dans " & gHydSyn.NbSites & " sites")) & " ; ailleurs, état inconnu", gHydSyn.Etat = "erreur", "La liste des hydrants n'a pas pu être lue.", "Lecture de la liste des hydrants…") & ". Choisir un pôle, puis un site")
+            TabIndex: =0
+            Visible: |-
+              =gHydSyn.Etat = "lu" || gHydSyn.Etat = "erreur"
       - ina_rectLoc:
           Control: Rectangle@2.3.0
           Properties:
@@ -834,7 +1123,7 @@ Screens:
             FocusedBorderColor: =gPal.Focus
             FocusedBorderThickness: =2
             OnSelect: |-
-              =Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None)
+              =Set(gIncCouche, "ext"); Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None)
             AccessibleLabel: |-
               ="Locaux : degré RF, produits dangereux, RX. Choisir un pôle, puis un site, puis un étage"
             TabIndex: =0

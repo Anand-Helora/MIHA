@@ -3,7 +3,7 @@ Screens:
     Properties:
       Fill: =gPal.Fond
       OnVisible: |-
-        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); If(gNav.Metier = "incendie", Set(gCharge, "Lecture des extincteurs…"); IncOuvrir(); Set(gCharge, ""))
+        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); If(gNav.Metier = "incendie", Set(gCharge, If(gIncCouche = "hyd", "Lecture des hydrants…", "Lecture des extincteurs…")); IncOuvrir(); Set(gCharge, ""))
     Children:
       - pol_lblTitre:
           Control: Label@2.5.1
@@ -194,7 +194,7 @@ Screens:
                   DisabledFill: =Self.Fill
                   FocusedBorderThickness: =2
                   Text: |-
-                    =With({p: LookUp(colIncPoles, Pole = ThisItem.Title)}, If(gInc.Etat = "erreur", "extincteurs non lus", !(gInc.Etat = "lu"), "lecture des extincteurs…", Coalesce(p.Tot, 0) = 0, "État inconnu · aucune fiche lue", LocPluriel(p.Tot, "fiche d'extincteur", "fiches d'extincteurs") & ", " & If(p.Avec = 1, If(p.Tot = 1, "à ", "toutes à "), "à ") & p.Noms & If(p.NbSites > p.Avec, " · État inconnu sur " & LocPluriel(p.NbSites - p.Avec, "site", "sites"), "")))
+                    =With({p: LookUp(colIncPoles, Pole = ThisItem.Title)}, If(gInc.Etat = "erreur", If(gIncCouche = "hyd", "hydrants non lus", "extincteurs non lus"), !(gInc.Etat = "lu"), If(gIncCouche = "hyd", "lecture des hydrants…", "lecture des extincteurs…"), Coalesce(p.Tot, 0) = 0, "État inconnu · aucune fiche lue", LocPluriel(p.Tot, If(gIncCouche = "hyd", "fiche d'hydrant", "fiche d'extincteur"), If(gIncCouche = "hyd", "fiches d'hydrants", "fiches d'extincteurs")) & ", " & If(p.Avec = 1, If(p.Tot = 1, "à ", "toutes à "), "à ") & p.Noms & If(p.NbSites > p.Avec, " · État inconnu sur " & LocPluriel(p.NbSites - p.Avec, "site", "sites"), "")))
                   X: =416
                   Y: =38
                   Width: =460
@@ -365,11 +365,11 @@ Screens:
             DisabledFill: =Self.Fill
             FocusedBorderThickness: =2
             Text: |-
-              =If(gInc.Etat = "lu", "Extincteurs : lus le " & IncHeure(gInc.Lu), gInc.Etat = "erreur", "Extincteurs non lus", "Extincteurs : lecture en cours")
+              =If(gInc.Etat = "lu", If(gIncCouche = "hyd", "Hydrants : lus le ", "Extincteurs : lus le ") & IncHeure(gInc.Lu), gInc.Etat = "erreur", If(gIncCouche = "hyd", "Hydrants non lus", "Extincteurs non lus"), If(gIncCouche = "hyd", "Hydrants : lecture en cours", "Extincteurs : lecture en cours"))
             X: =94
             Y: =56
             Width: |-
-              =Min(760, LargeurTexte(If(gInc.Etat = "lu", "Extincteurs : lus le " & IncHeure(gInc.Lu), gInc.Etat = "erreur", "Extincteurs non lus", "Extincteurs : lecture en cours"), 9, true) + 6)
+              =Min(760, LargeurTexte(If(gInc.Etat = "lu", If(gIncCouche = "hyd", "Hydrants : lus le ", "Extincteurs : lus le ") & IncHeure(gInc.Lu), gInc.Etat = "erreur", If(gIncCouche = "hyd", "Hydrants non lus", "Extincteurs non lus"), If(gIncCouche = "hyd", "Hydrants : lecture en cours", "Extincteurs : lecture en cours")), 9, true) + 6)
             Height: =30
             Font: |-
               =Font.'Segoe UI'
@@ -456,7 +456,7 @@ Screens:
             FocusedBorderThickness: =2
             AccessibleLabel: =" "
             Image: |-
-              =IcoSvg("extincteur", gPal.HxEncre2, false)
+              =IcoSvg(If(gIncCouche = "hyd", "hydrant", "extincteur"), gPal.HxEncre2, false)
             X: =604
             Y: =100
             Width: =16
@@ -472,7 +472,7 @@ Screens:
             DisabledFill: =Self.Fill
             FocusedBorderThickness: =2
             Text: |-
-              =If(gInc.Etat = "erreur", "Un pôle sans chiffre n'est pas un pôle sans fiche.", !(gInc.Etat = "lu"), "", gIncSyn.SitesAvec = 0, "Aucun site n'a de fiche d'extincteur", "Fiches d'extincteurs : " & gIncSyn.SitesAvec & " site" & If(gIncSyn.SitesAvec > 1, "s", "") & " sur " & gIncSyn.SitesTot & If(gIncSyn.SitesAvec < gIncSyn.SitesTot, " ; ailleurs, l'état est inconnu", "") & If(gIncSyn.Hors > 0, " · " & LocPluriel(gIncSyn.Hors, "fiche", "fiches") & " hors des sites actifs", ""))
+              =If(gInc.Etat = "erreur", "Un pôle sans chiffre n'est pas un pôle sans fiche.", !(gInc.Etat = "lu"), "", gIncSyn.SitesAvec = 0, If(gIncCouche = "hyd", "Aucun site n'a de fiche d'hydrant", "Aucun site n'a de fiche d'extincteur"), If(gIncCouche = "hyd", "Fiches d'hydrants : ", "Fiches d'extincteurs : ") & gIncSyn.SitesAvec & " site" & If(gIncSyn.SitesAvec > 1, "s", "") & " sur " & gIncSyn.SitesTot & If(gIncSyn.SitesAvec < gIncSyn.SitesTot, " ; ailleurs, l'état est inconnu", "") & If(gIncSyn.Hors > 0, " · " & LocPluriel(gIncSyn.Hors, "fiche", "fiches") & " hors des sites actifs", ""))
             X: =624
             Y: =92
             Width: |-
@@ -509,7 +509,7 @@ Screens:
             HoverFill: =gPal.Accent
             PressedFill: =gPal.Accent
             OnSelect: |-
-              =Set(gCharge, "Lecture des extincteurs…"); IncCharger(); Set(gCharge, "")
+              =Set(gCharge, If(gIncCouche = "hyd", "Lecture des hydrants…", "Lecture des extincteurs…")); IncCharger(); Set(gCharge, "")
             TabIndex: =0
             FocusedBorderColor: =If(gPal.Sombre, gPal.SurAccent, gPal.Blanc)
             Visible: |-
@@ -524,7 +524,7 @@ Screens:
             FocusedBorderThickness: =2
             AccessibleLabel: =" "
             Image: |-
-              =IncPicto("extincteur", gSombre)
+              =IncPicto(If(gIncCouche = "hyd", "hydrant", "extincteur"), gSombre)
             X: =1062
             Y: =208
             Width: =48
@@ -540,7 +540,7 @@ Screens:
             DisabledFill: =Self.Fill
             FocusedBorderThickness: =2
             Text: |-
-              ="Extincteurs"
+              =If(gIncCouche = "hyd", "Hydrants", "Extincteurs")
             X: =1122
             Y: =218
             Width: =220
@@ -562,7 +562,7 @@ Screens:
             DisabledFill: =Self.Fill
             FocusedBorderThickness: =2
             Text: |-
-              =If(gInc.Etat = "erreur", "Les fiches d'extincteurs, par pôle puis par site, sur la coupe des bâtiments. La liste n'est pas lue : MIHA ne montre aucun chiffre tant qu'elle ne l'est pas.", !(gInc.Etat = "lu"), "Les fiches d'extincteurs, par pôle puis par site, sur la coupe des bâtiments.", "Les fiches d'extincteurs, par pôle puis par site, sur la coupe des bâtiments. " & If(IsBlank(gIncSyn.Noms), "Aucun site n'a de fiche : l'état est inconnu partout.", If(gIncSyn.SitesAvec = 1, "Seul " & gIncSyn.Noms & " a des fiches", "Fiches à " & gIncSyn.Noms) & If(gIncSyn.SitesAvec < gIncSyn.SitesTot, " ; ailleurs, l'état est inconnu : aucune fiche n'est encodée.", ".")))
+              =If(gInc.Etat = "erreur", If(gIncCouche = "hyd", "Les fiches d'hydrants, par pôle puis par site, sur la coupe des bâtiments. La liste n'est pas lue : MIHA ne montre aucun chiffre tant qu'elle ne l'est pas.", "Les fiches d'extincteurs, par pôle puis par site, sur la coupe des bâtiments. La liste n'est pas lue : MIHA ne montre aucun chiffre tant qu'elle ne l'est pas."), !(gInc.Etat = "lu"), If(gIncCouche = "hyd", "Les fiches d'hydrants, par pôle puis par site, sur la coupe des bâtiments.", "Les fiches d'extincteurs, par pôle puis par site, sur la coupe des bâtiments."), If(gIncCouche = "hyd", "Les fiches d'hydrants, par pôle puis par site, sur la coupe des bâtiments. ", "Les fiches d'extincteurs, par pôle puis par site, sur la coupe des bâtiments. ") & If(IsBlank(gIncSyn.Noms), "Aucun site n'a de fiche : l'état est inconnu partout.", If(gIncSyn.SitesAvec = 1, "Seul " & gIncSyn.Noms & " a des fiches", "Fiches à " & gIncSyn.Noms) & If(gIncSyn.SitesAvec < gIncSyn.SitesTot, " ; ailleurs, l'état est inconnu : aucune fiche n'est encodée.", ".")))
             X: =1062
             Y: =268
             Width: =284
@@ -970,11 +970,11 @@ Screens:
             DisabledFill: =Self.Fill
             FocusedBorderThickness: =2
             Text: |-
-              ="Extincteurs"
+              =If(gIncCouche = "hyd", "Hydrants", "Extincteurs")
             X: =pol_imgCoteInc.X + 30
             Y: =0
             Width: |-
-              =LargeurTexte("Extincteurs", 11, true) + 8
+              =LargeurTexte(If(gIncCouche = "hyd", "Hydrants", "Extincteurs"), 11, true) + 8
             Height: =56
             Font: |-
               =Font.'Segoe UI'
