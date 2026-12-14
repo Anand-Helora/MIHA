@@ -70,7 +70,7 @@ LIEN_FICHE = 'https://helorabe.sharepoint.com/sites/masterplan/Lists/Helora%20%2
 # ====================================================================== App.Formulas : lignes remplacées
 MENU_AV = ('{Cle: "incendie", Titre: "Sécurité incendie", Ico: "extincteur", Desc: "Extincteurs ; plans d\'évacuation, hydrants et centraux '
            'à venir. En préparation.", Site: true, Pret: false, Groupe: 1, Ordre: 2}')
-MENU_AP = ('{Cle: "incendie", Titre: "Sécurité incendie", Ico: "flamme", Desc: "Extincteurs : consultation, modification par les personnes désignées. Plans d\'évacuation, '
+MENU_AP = ('{Cle: "incendie", Titre: "Sécurité incendie", Ico: "flamme", Desc: "Extincteurs, modification réservée. Plans d\'évacuation, '
            'hydrants et détection : lot suivant.", Site: true, Pret: true, Groupe: 1, Ordre: 2}')
 EMB_AV = '{k: "incendie", d: "M9 21V11a3 3 0 0 1 6 0v10zM12 8V5M10 5h6l1.5 1.5M10 5a3.5 3.5 0 0 0-3.5 3.5V14", a: "M9 15h6"}'
 EMB_AP = '{k: "incendie", d: "' + FLAMME_D + '", a: "' + FLAMME_A + '"}'
