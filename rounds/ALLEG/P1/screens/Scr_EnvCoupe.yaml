@@ -1,0 +1,1727 @@
+Screens:
+  Scr_EnvCoupe:
+    Properties:
+      Fill: =gPal.Fond
+      OnVisible: |-
+        =If(IsBlank(gPal.Fond), Set(gSombre, true); Set(gPal, PalSombre); If(IsBlank(gNav.Metier), Set(gNav, NavVide()))); Set(gRail, false); Set(gNav, Patch(gNav, {Metier: "environnement"})); Set(gCharge, "Lecture des listes Melina…"); If(gEnvEtat <> "pret", Set(gEnvEtat, "lecture"); Set(gEnvErreur, ""); IfError(ClearCollect(colEnvType, Filter('Melina-Type', StartsWith(Title, ""))); ClearCollect(colEnvRout, Filter('Melina-Routing', StartsWith(Title, ""))); ClearCollect(colEnvEtape, Filter('Melina-Routing-Step', StartsWith(Title, ""))); ClearCollect(colEnvProp, Filter('Melina-Propositions', StartsWith(Title, ""))); ClearCollect(colEnvFluxSrc, Filter('Melina-Flow', StartsWith(Title, ""))); ClearCollect(colEnvBUSrc, Filter('Helora - Business Units', StartsWith(Title, ""))); ClearCollect(colEnvBU, ForAll(colEnvBUSrc As b, {Id: b.ID, Title: Trim(b.Title), Pole: Trim(b.Pôle), Site: Trim(b.Site), Bloc: Trim(b.Bloc), Etage: Trim(b.Etage)})); ClearCollect(colEnvFlux, ForAll(Filter(colEnvFluxSrc, Actif) As f, With({bu: LookUp(colEnvBU As b, b.Id = f.'BU d''origine'.Id), ty: LookUp(colEnvType As t, t.ID = f.'Type de déchet'.Id), ci: LookUp(colEnvRout As r, r.ID = f.'Circuit logistique'.Id)}, {BuId: f.'BU d''origine'.Id, BU: Coalesce(bu.Title, f.'BU d''origine'.Value), Site: Coalesce(bu.Site, First(Split(f.'BU d''origine'.Value, "/")).Value), TypeId: f.'Type de déchet'.Id, TypeNom: Coalesce(ty.Title, f.'Type de déchet'.Value), Code: ty.'Code du déchet', Classe: ty.'Classe réglementaire'.Value, PointId: f.'Point de dépôt'.Id, Point: f.'Point de dépôt'.Value, CircId: f.'Circuit logistique'.Id, CircuitType: ci.'Type de déchet'.Value, CircuitCode: ci.'Code du circuit', Autre: !IsBlank(ci.'Type de déchet'.Id) && ci.'Type de déchet'.Id <> f.'Type de déchet'.Id}))); ClearCollect(colEnvSites0, ForAll(GroupBy(colEnvBU, Pole, Site, Lignes) As g, {Pole: g.Pole, Site: g.Site, N: CountRows(g.Lignes), Avec: CountRows(Filter(g.Lignes As l, l.Id in colEnvFlux.BuId))})); ClearCollect(colEnvSites, With({tri: SortByColumns(colEnvSites0, "Pole", SortOrder.Ascending, "N", SortOrder.Descending, "Site", SortOrder.Ascending)}, ForAll(Sequence(CountRows(tri)), With({r: Index(tri, Value)}, {Pole: r.Pole, Site: r.Site, N: r.N, Avec: r.Avec, Rang: CountRows(Filter(FirstN(tri, Value - 1), Pole = r.Pole))})))); ClearCollect(colEnvPoles, SortByColumns(ForAll(GroupBy(colEnvSites, Pole, S) As p, {Pole: p.Pole, NbSites: CountRows(p.S), NbBU: Sum(p.S, N), Avec: Sum(p.S, Avec), Dep: CountRows(Filter(p.S, Avec > 0))}), "Pole")); Set(gEnv, With({att: Filter(colEnvProp, PropStatus.Value = "En attente"), dep: Filter(colEnvSites, Avec > 0), b2: Filter(colEnvFlux, Classe = "B2"), rout: Filter(colEnvRout, Actif)}, {NbSites: CountRows(colEnvSites), SitesDep: CountRows(dep), SitesDepNoms: Concat(dep As d, With({nm: Coalesce(NomCourt(LookUp(colSites, Nom = d.Site && Statut.Value = "Actif", 'nom complèt')), d.Site)}, If(nm = d.Site, nm, nm & " (" & d.Site & ")")), ", "), BuDep: Sum(dep, N), BuAvec: Sum(dep, Avec), NbAff: CountRows(colEnvFlux), HorsDep: CountRows(Filter(colEnvBU As b, b.Site in dep.Site && !IsMatch(b.Etage, "S-\d+|N\d\db?", MatchOptions.Complete))), HorsSans: CountRows(Filter(colEnvBU As b, b.Site in dep.Site && !IsMatch(b.Etage, "S-\d+|N\d\db?", MatchOptions.Complete) && !(b.Id in colEnvFlux.BuId))), NbTypes: CountRows(Distinct(colEnvFlux, TypeId)), NbTypesTot: CountRows(Filter(colEnvType, Actif)), TypesNC: CountRows(Distinct(Filter(colEnvFlux, IsBlank(Classe)), TypeId)), HorsNoms: Concat(Distinct(Filter(colEnvBU As b, b.Site in dep.Site && !IsMatch(b.Etage, "S-\d+|N\d\db?", MatchOptions.Complete)), Etage), Value, ", "), TypesAbsents: Concat(Filter(colEnvType, Actif && !(ID in colEnvFlux.TypeId)), Title, ", "), NbPoints: CountRows(Distinct(colEnvFlux, PointId)), NbProp: CountRows(colEnvProp), NbAtt: CountRows(att), AttMin: First(SortByColumns(att, "CapturedOn", SortOrder.Ascending)).CapturedOn, AttMax: First(SortByColumns(att, "CapturedOn", SortOrder.Descending)).CapturedOn, BuB2: Concat(Distinct(b2, BU), Value, ", "), NbBuB2: CountRows(Distinct(b2, BU)), AffB2Autre: CountRows(Filter(b2, Autre)), PtsMixtes: CountRows(Filter(Distinct(b2, PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && f.Classe <> "B2")))), AffAutreType: CountRows(Filter(colEnvFlux, Autre)), NbCirc: CountRows(rout), CircCode: First(rout).'Code du circuit', CircRev: First(rout).'Numéro de révision', CircStatut: First(rout).'Statut du circuit'.Value, CircType: First(rout).'Type de déchet'.Value, CircDebut: First(rout).'Date de début de validité', CircCtrlLe: First(rout).'Date du contrôle de conformité', CircCtrlEtat: First(rout).'État de conformité'.Value, CircDepart: Coalesce(First(rout).'Point de départ du circuit'.Value, First(rout).'Code du point de départ (historique)'), CircEnl: Coalesce(First(rout).'Zone d''enlèvement'.Value, First(rout).'Code du local d''enlèvement (historique)'), Etapes: CountRows(Filter(colEnvEtape, 'Circuit logistique'.Id = First(rout).ID)), Tronque: Max(CountRows(colEnvBUSrc), CountRows(colEnvFluxSrc), CountRows(colEnvProp), CountRows(colEnvType), CountRows(colEnvRout), CountRows(colEnvEtape)) >= ProjLimiteLignes, Le: Now()})); Set(gEnvLocCle, Blank()); Set(gEnvEtat, "pret"), Set(gEnvErreur, "Les listes Melina n'ont pas pu être lues. Détail : " & FirstError.Message); Set(gEnvEtat, "erreur"))); If(IsBlank(gEnvSite), Set(gEnvSite, First(SortByColumns(colEnvSites, "Avec", SortOrder.Descending, "N", SortOrder.Descending)).Site)); ClearCollect(colEnvCoupe, ForAll(Filter(colEnvBU, Site = gEnvSite && IsMatch(Etage, "S-\d+|N\d\db?", MatchOptions.Complete)) As b, With({f: Filter(colEnvFlux, BuId = b.Id)}, {Id: b.Id, Title: b.Title, Bloc: b.Bloc, Etage: b.Etage, Nb: CountRows(f), B2: !IsEmpty(Filter(f, Classe = "B2"))}))); Set(gEnvBlocs, With({lignes: Filter(colEnvBU, Site = gEnvSite && !IsBlank(RangEtage(Etage)))}, Sort(ForAll(Distinct(lignes, Bloc) As d, With({m: Filter(lignes, Bloc = d.Value)}, {Bloc: d.Value, RangMin: Min(m, RoundDown(RangEtage(Etage), 0)), RangMax: Max(m, RoundDown(RangEtage(Etage), 0)), Niveaux: Concat(Sort(Distinct(m, Etage), RangEtage(Value), SortOrder.Descending), Value, "|")})), Bloc))); Set(gEnvGeo, GeoCoupe(gEnvBlocs)); ClearCollect(colEnvPtsMix, Filter(Distinct(Filter(colEnvFlux, Classe = "B2"), PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && f.Classe <> "B2")))); Set(gEnvC, {Tot: CountRows(colEnvCoupe), B2: CountRows(Filter(colEnvCoupe, B2)), SansB2: CountRows(Filter(colEnvCoupe, Nb > 0 && !B2)), Sans: CountRows(Filter(colEnvCoupe, Nb = 0)), Hors: CountRows(Filter(colEnvBU, Site = gEnvSite)) - CountRows(colEnvCoupe), HorsNoms: Concat(Distinct(Filter(colEnvBU, Site = gEnvSite && !IsMatch(Etage, "S-\d+|N\d\db?", MatchOptions.Complete)), Etage), Value, ", ")}); Set(gEnvBu, LookUp(colEnvCoupe, Id = gEnvSel)); If(IsBlank(gEnvBu.Id), Set(gEnvSel, 0)); With({sx: LookUp(colSites, Nom = gEnvSite && Statut.Value = "Actif")}, If(!IsBlank(sx.ID) && sx.Nom <> gNav.Site, Set(gNav, Patch(gNav, {Pole: sx.Pôle.Value, Site: sx.Nom, SiteId: sx.ID, Bloc: "", Etage: "", Local: ""})))); Set(gCharge, "")
+    Children:
+    - evc_rectBandeau:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =56
+          Y: =56
+          Width: =1310
+          Height: =30
+          Fill: =If(gSombre, RGBA(42, 34, 22, 1), RGBA(253, 241, 226, 1))
+          BorderColor: =gPal.Chaud
+          BorderThickness: =1
+          Visible: =gEnvEtat = "pret"
+    - evc_imgBandeau:
+        Control: Image@2.2.3
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          Image: |-
+            ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='" & gPal.HxChaud & "' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3 2 20h20zM12 10v4M12 17v.5'/></svg>")
+          X: =72
+          Y: =63
+          Width: =16
+          Height: =16
+          ImagePosition: =ImagePosition.Fit
+          Visible: =gEnvEtat = "pret"
+    - evc_lblBandeau:
+        Control: Label@2.5.1
+        Properties:
+          Text: |-
+            =If(EnvDonneesTest, "Données Melina de test (fictives) · ", "Données Melina · ") & gEnv.SitesDep & If(gEnv.SitesDep > 1, " sites renseignés", " site renseigné") & " sur " & gEnv.NbSites & " · lecture seule, lu le " & Text(gEnv.Le, "dd/mm/yyyy hh:mm") & " · relire  ›" & If(gEnv.Tronque, " · attention : une liste atteint la limite de lecture, chiffres peut-être incomplets", "")
+          X: =96
+          Y: =56
+          Width: =1240
+          Height: =30
+          Font: =Font.'Segoe UI'
+          Size: =10
+          Color: =gPal.Encre
+          PaddingLeft: =0
+          Wrap: =false
+          TabIndex: =0
+          HoverFill: =gPal.Survol
+          PressedFill: =gPal.Actif
+          OnSelect: |-
+            =Set(gCharge, "Lecture des listes Melina…"); Set(gEnvEtat, "lecture"); Set(gEnvErreur, ""); IfError(ClearCollect(colEnvType, Filter('Melina-Type', StartsWith(Title, ""))); ClearCollect(colEnvRout, Filter('Melina-Routing', StartsWith(Title, ""))); ClearCollect(colEnvEtape, Filter('Melina-Routing-Step', StartsWith(Title, ""))); ClearCollect(colEnvProp, Filter('Melina-Propositions', StartsWith(Title, ""))); ClearCollect(colEnvFluxSrc, Filter('Melina-Flow', StartsWith(Title, ""))); ClearCollect(colEnvBUSrc, Filter('Helora - Business Units', StartsWith(Title, ""))); ClearCollect(colEnvBU, ForAll(colEnvBUSrc As b, {Id: b.ID, Title: Trim(b.Title), Pole: Trim(b.Pôle), Site: Trim(b.Site), Bloc: Trim(b.Bloc), Etage: Trim(b.Etage)})); ClearCollect(colEnvFlux, ForAll(Filter(colEnvFluxSrc, Actif) As f, With({bu: LookUp(colEnvBU As b, b.Id = f.'BU d''origine'.Id), ty: LookUp(colEnvType As t, t.ID = f.'Type de déchet'.Id), ci: LookUp(colEnvRout As r, r.ID = f.'Circuit logistique'.Id)}, {BuId: f.'BU d''origine'.Id, BU: Coalesce(bu.Title, f.'BU d''origine'.Value), Site: Coalesce(bu.Site, First(Split(f.'BU d''origine'.Value, "/")).Value), TypeId: f.'Type de déchet'.Id, TypeNom: Coalesce(ty.Title, f.'Type de déchet'.Value), Code: ty.'Code du déchet', Classe: ty.'Classe réglementaire'.Value, PointId: f.'Point de dépôt'.Id, Point: f.'Point de dépôt'.Value, CircId: f.'Circuit logistique'.Id, CircuitType: ci.'Type de déchet'.Value, CircuitCode: ci.'Code du circuit', Autre: !IsBlank(ci.'Type de déchet'.Id) && ci.'Type de déchet'.Id <> f.'Type de déchet'.Id}))); ClearCollect(colEnvSites0, ForAll(GroupBy(colEnvBU, Pole, Site, Lignes) As g, {Pole: g.Pole, Site: g.Site, N: CountRows(g.Lignes), Avec: CountRows(Filter(g.Lignes As l, l.Id in colEnvFlux.BuId))})); ClearCollect(colEnvSites, With({tri: SortByColumns(colEnvSites0, "Pole", SortOrder.Ascending, "N", SortOrder.Descending, "Site", SortOrder.Ascending)}, ForAll(Sequence(CountRows(tri)), With({r: Index(tri, Value)}, {Pole: r.Pole, Site: r.Site, N: r.N, Avec: r.Avec, Rang: CountRows(Filter(FirstN(tri, Value - 1), Pole = r.Pole))})))); ClearCollect(colEnvPoles, SortByColumns(ForAll(GroupBy(colEnvSites, Pole, S) As p, {Pole: p.Pole, NbSites: CountRows(p.S), NbBU: Sum(p.S, N), Avec: Sum(p.S, Avec), Dep: CountRows(Filter(p.S, Avec > 0))}), "Pole")); Set(gEnv, With({att: Filter(colEnvProp, PropStatus.Value = "En attente"), dep: Filter(colEnvSites, Avec > 0), b2: Filter(colEnvFlux, Classe = "B2"), rout: Filter(colEnvRout, Actif)}, {NbSites: CountRows(colEnvSites), SitesDep: CountRows(dep), SitesDepNoms: Concat(dep As d, With({nm: Coalesce(NomCourt(LookUp(colSites, Nom = d.Site && Statut.Value = "Actif", 'nom complèt')), d.Site)}, If(nm = d.Site, nm, nm & " (" & d.Site & ")")), ", "), BuDep: Sum(dep, N), BuAvec: Sum(dep, Avec), NbAff: CountRows(colEnvFlux), HorsDep: CountRows(Filter(colEnvBU As b, b.Site in dep.Site && !IsMatch(b.Etage, "S-\d+|N\d\db?", MatchOptions.Complete))), HorsSans: CountRows(Filter(colEnvBU As b, b.Site in dep.Site && !IsMatch(b.Etage, "S-\d+|N\d\db?", MatchOptions.Complete) && !(b.Id in colEnvFlux.BuId))), NbTypes: CountRows(Distinct(colEnvFlux, TypeId)), NbTypesTot: CountRows(Filter(colEnvType, Actif)), TypesNC: CountRows(Distinct(Filter(colEnvFlux, IsBlank(Classe)), TypeId)), HorsNoms: Concat(Distinct(Filter(colEnvBU As b, b.Site in dep.Site && !IsMatch(b.Etage, "S-\d+|N\d\db?", MatchOptions.Complete)), Etage), Value, ", "), TypesAbsents: Concat(Filter(colEnvType, Actif && !(ID in colEnvFlux.TypeId)), Title, ", "), NbPoints: CountRows(Distinct(colEnvFlux, PointId)), NbProp: CountRows(colEnvProp), NbAtt: CountRows(att), AttMin: First(SortByColumns(att, "CapturedOn", SortOrder.Ascending)).CapturedOn, AttMax: First(SortByColumns(att, "CapturedOn", SortOrder.Descending)).CapturedOn, BuB2: Concat(Distinct(b2, BU), Value, ", "), NbBuB2: CountRows(Distinct(b2, BU)), AffB2Autre: CountRows(Filter(b2, Autre)), PtsMixtes: CountRows(Filter(Distinct(b2, PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && f.Classe <> "B2")))), AffAutreType: CountRows(Filter(colEnvFlux, Autre)), NbCirc: CountRows(rout), CircCode: First(rout).'Code du circuit', CircRev: First(rout).'Numéro de révision', CircStatut: First(rout).'Statut du circuit'.Value, CircType: First(rout).'Type de déchet'.Value, CircDebut: First(rout).'Date de début de validité', CircCtrlLe: First(rout).'Date du contrôle de conformité', CircCtrlEtat: First(rout).'État de conformité'.Value, CircDepart: Coalesce(First(rout).'Point de départ du circuit'.Value, First(rout).'Code du point de départ (historique)'), CircEnl: Coalesce(First(rout).'Zone d''enlèvement'.Value, First(rout).'Code du local d''enlèvement (historique)'), Etapes: CountRows(Filter(colEnvEtape, 'Circuit logistique'.Id = First(rout).ID)), Tronque: Max(CountRows(colEnvBUSrc), CountRows(colEnvFluxSrc), CountRows(colEnvProp), CountRows(colEnvType), CountRows(colEnvRout), CountRows(colEnvEtape)) >= ProjLimiteLignes, Le: Now()})); Set(gEnvLocCle, Blank()); Set(gEnvEtat, "pret"), Set(gEnvErreur, "Les listes Melina n'ont pas pu être lues. Détail : " & FirstError.Message); Set(gEnvEtat, "erreur")); If(IsBlank(gEnvSite), Set(gEnvSite, First(SortByColumns(colEnvSites, "Avec", SortOrder.Descending, "N", SortOrder.Descending)).Site)); ClearCollect(colEnvCoupe, ForAll(Filter(colEnvBU, Site = gEnvSite && IsMatch(Etage, "S-\d+|N\d\db?", MatchOptions.Complete)) As b, With({f: Filter(colEnvFlux, BuId = b.Id)}, {Id: b.Id, Title: b.Title, Bloc: b.Bloc, Etage: b.Etage, Nb: CountRows(f), B2: !IsEmpty(Filter(f, Classe = "B2"))}))); Set(gEnvBlocs, With({lignes: Filter(colEnvBU, Site = gEnvSite && !IsBlank(RangEtage(Etage)))}, Sort(ForAll(Distinct(lignes, Bloc) As d, With({m: Filter(lignes, Bloc = d.Value)}, {Bloc: d.Value, RangMin: Min(m, RoundDown(RangEtage(Etage), 0)), RangMax: Max(m, RoundDown(RangEtage(Etage), 0)), Niveaux: Concat(Sort(Distinct(m, Etage), RangEtage(Value), SortOrder.Descending), Value, "|")})), Bloc))); Set(gEnvGeo, GeoCoupe(gEnvBlocs)); ClearCollect(colEnvPtsMix, Filter(Distinct(Filter(colEnvFlux, Classe = "B2"), PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && f.Classe <> "B2")))); Set(gEnvC, {Tot: CountRows(colEnvCoupe), B2: CountRows(Filter(colEnvCoupe, B2)), SansB2: CountRows(Filter(colEnvCoupe, Nb > 0 && !B2)), Sans: CountRows(Filter(colEnvCoupe, Nb = 0)), Hors: CountRows(Filter(colEnvBU, Site = gEnvSite)) - CountRows(colEnvCoupe), HorsNoms: Concat(Distinct(Filter(colEnvBU, Site = gEnvSite && !IsMatch(Etage, "S-\d+|N\d\db?", MatchOptions.Complete)), Etage), Value, ", ")}); Set(gEnvBu, LookUp(colEnvCoupe, Id = gEnvSel)); If(IsBlank(gEnvBu.Id), Set(gEnvSel, 0)); With({sx: LookUp(colSites, Nom = gEnvSite && Statut.Value = "Actif")}, If(!IsBlank(sx.ID) && sx.Nom <> gNav.Site, Set(gNav, Patch(gNav, {Pole: sx.Pôle.Value, Site: sx.Nom, SiteId: sx.ID, Bloc: "", Etage: "", Local: ""})))); Set(gCharge, "")
+          Tooltip: ="Relire maintenant les listes Melina et Helora - Business Units"
+          Visible: =gEnvEtat = "pret"
+          FocusedBorderThickness: =2
+          FocusedBorderColor: =gPal.Focus
+    - evc_lblTitre:
+        Control: Label@2.5.1
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: |-
+            ="Coupe de " & With({nm: Coalesce(NomCourt(LookUp(colSites, Nom = gEnvSite && Statut.Value = "Actif", 'nom complèt')), gEnvSite)}, If(nm = gEnvSite, nm, nm & " (" & gEnvSite & ")")) & " · vue environnement"
+          X: =72
+          Y: =92
+          Width: =760
+          Height: =34
+          Font: =Font.'Segoe UI'
+          Size: =18
+          Color: =gPal.Encre
+          PaddingLeft: =0
+          FontWeight: =FontWeight.Semibold
+          Role: =TextRole.Heading1
+          Wrap: =false
+    - evc_lblSous:
+        Control: Label@2.5.1
+        Properties:
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: '="Coupe sans échelle, blocs par ordre alphabétique (une BU = un étage). Cliquez une case : ses flux s''ouvrent à droite."'
+          X: =72
+          Y: =124
+          Width: =900
+          Height: =20
+          Font: =Font.'Segoe UI'
+          Size: =10
+          Color: =gPal.Encre2
+          PaddingLeft: =0
+          TabIndex: =0
+    - evc_lblMelina:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Ouvrir Melina"
+          X: =1214
+          Y: =96
+          Width: =136
+          Height: =28
+          Font: =Font.'Segoe UI'
+          Size: =11
+          Color: =gPal.AccentTexte
+          PaddingLeft: =0
+          Underline: =true
+          Visible: =gEnvEtat = "pret"
+          OnSelect: =Launch("https://apps.powerapps.com/play/e/default-c05b1ea9-1362-43c8-b571-dd0326f7914a/a/074167e9-f619-486e-a9ff-d823e29c4aa4?tenantId=c05b1ea9-1362-43c8-b571-dd0326f7914a", {}, LaunchTarget.New)
+          TabIndex: =0
+          Tooltip: ="Ouvrir l'accueil de Melina dans un nouvel onglet"
+          FocusedBorderThickness: =2
+          FocusedBorderColor: =gPal.Focus
+    - evc_lblF_tout:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Toutes les BU (" & gEnvC.Tot & ")"
+          X: =72
+          Y: =148
+          Width: =150
+          Height: =32
+          Font: =Font.'Segoe UI'
+          Size: =10
+          Color: =gPal.Encre
+          PaddingLeft: =0
+          FontWeight: =If((IsBlank(gEnvFiltre) || gEnvFiltre = "tout"), FontWeight.Semibold, FontWeight.Normal)
+          Align: =Align.Center
+          Wrap: =false
+          Fill: =If((IsBlank(gEnvFiltre) || gEnvFiltre = "tout"), gPal.Selection, gPal.Transparent)
+          BorderColor: =If((IsBlank(gEnvFiltre) || gEnvFiltre = "tout"), gPal.AccentTexte, gPal.TraitFort)
+          BorderThickness: =1
+          Visible: =gEnvEtat = "pret"
+          HoverFill: =gPal.Survol
+          PressedFill: =gPal.Actif
+          OnSelect: =Set(gEnvFiltre, "tout")
+          TabIndex: =0
+          FocusedBorderColor: =gPal.Focus
+          FocusedBorderThickness: =2
+          Tooltip: '="Filtre : " & "Toutes les BU (" & gEnvC.Tot & ")" & If((IsBlank(gEnvFiltre) || gEnvFiltre = "tout"), ", actif", "")'
+    - evc_lblF_b2:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Avec B2 (" & gEnvC.B2 & ")"
+          X: =226
+          Y: =148
+          Width: =116
+          Height: =32
+          Font: =Font.'Segoe UI'
+          Size: =10
+          Color: =gPal.Encre
+          PaddingLeft: =0
+          FontWeight: =If(gEnvFiltre = "b2", FontWeight.Semibold, FontWeight.Normal)
+          Align: =Align.Center
+          Wrap: =false
+          Fill: =If(gEnvFiltre = "b2", gPal.Selection, gPal.Transparent)
+          BorderColor: =If(gEnvFiltre = "b2", gPal.AccentTexte, gPal.TraitFort)
+          BorderThickness: =1
+          Visible: =gEnvEtat = "pret"
+          HoverFill: =gPal.Survol
+          PressedFill: =gPal.Actif
+          OnSelect: =Set(gEnvFiltre, "b2")
+          TabIndex: =0
+          FocusedBorderColor: =gPal.Focus
+          FocusedBorderThickness: =2
+          Tooltip: '="Filtre : " & "Avec B2 (" & gEnvC.B2 & ")" & If(gEnvFiltre = "b2", ", actif", "")'
+    - evc_lblF_sansb2:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Avec flux, aucun B2 (" & gEnvC.SansB2 & ")"
+          X: =346
+          Y: =148
+          Width: =180
+          Height: =32
+          Font: =Font.'Segoe UI'
+          Size: =10
+          Color: =gPal.Encre
+          PaddingLeft: =0
+          FontWeight: =If(gEnvFiltre = "sansb2", FontWeight.Semibold, FontWeight.Normal)
+          Align: =Align.Center
+          Wrap: =false
+          Fill: =If(gEnvFiltre = "sansb2", gPal.Selection, gPal.Transparent)
+          BorderColor: =If(gEnvFiltre = "sansb2", gPal.AccentTexte, gPal.TraitFort)
+          BorderThickness: =1
+          Visible: =gEnvEtat = "pret"
+          HoverFill: =gPal.Survol
+          PressedFill: =gPal.Actif
+          OnSelect: =Set(gEnvFiltre, "sansb2")
+          TabIndex: =0
+          FocusedBorderColor: =gPal.Focus
+          FocusedBorderThickness: =2
+          Tooltip: '="Filtre : " & "Avec flux, aucun B2 (" & gEnvC.SansB2 & ")" & If(gEnvFiltre = "sansb2", ", actif", "")'
+    - evc_lblF_sans:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Sans flux (" & gEnvC.Sans & ")"
+          X: =530
+          Y: =148
+          Width: =130
+          Height: =32
+          Font: =Font.'Segoe UI'
+          Size: =10
+          Color: =gPal.Encre
+          PaddingLeft: =0
+          FontWeight: =If(gEnvFiltre = "sans", FontWeight.Semibold, FontWeight.Normal)
+          Align: =Align.Center
+          Wrap: =false
+          Fill: =If(gEnvFiltre = "sans", gPal.Selection, gPal.Transparent)
+          BorderColor: =If(gEnvFiltre = "sans", gPal.AccentTexte, gPal.TraitFort)
+          BorderThickness: =1
+          Visible: =gEnvEtat = "pret"
+          HoverFill: =gPal.Survol
+          PressedFill: =gPal.Actif
+          OnSelect: =Set(gEnvFiltre, "sans")
+          TabIndex: =0
+          FocusedBorderColor: =gPal.Focus
+          FocusedBorderThickness: =2
+          Tooltip: '="Filtre : " & "Sans flux (" & gEnvC.Sans & ")" & If(gEnvFiltre = "sans", ", actif", "")'
+    - evc_lblSite:
+        Control: Label@2.5.1
+        Properties:
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: ="Site"
+          X: =772
+          Y: =148
+          Width: =36
+          Height: =32
+          Font: =Font.'Segoe UI'
+          Size: =10
+          Color: =gPal.Encre2
+          PaddingLeft: =0
+          TabIndex: =0
+          Visible: =gEnvEtat = "pret"
+    - evc_ddSite:
+        Control: Classic/DropDown@2.3.1
+        Properties:
+          Items: '=ForAll(SortByColumns(colEnvSites, "Avec", SortOrder.Descending, "N", SortOrder.Descending) As s, {Value: s.Site & " · " & s.Avec & " BU avec flux sur " & s.N, Site: s.Site})'
+          Default: =LookUp(colEnvSites, Site = gEnvSite).Site & " · " & LookUp(colEnvSites, Site = gEnvSite).Avec & " BU avec flux sur " & LookUp(colEnvSites, Site = gEnvSite).N
+          X: =812
+          Y: =148
+          Width: =250
+          Height: =32
+          Font: =Font.'Segoe UI'
+          Size: =10
+          Fill: =gPal.Fond
+          Color: =gPal.Encre
+          BorderColor: =If(gPal.Sombre, gPal.Bouton, gPal.Encre2)
+          BorderThickness: =1
+          ChevronBackground: =gPal.Fond
+          ChevronFill: =gPal.Encre
+          HoverFill: =gPal.Survol
+          SelectionFill: =gPal.Actif
+          PressedFill: =gPal.Actif
+          AccessibleLabel: ="Site"
+          OnChange: |-
+            =Set(gEnvSite, Self.Selected.Site); ClearCollect(colEnvCoupe, ForAll(Filter(colEnvBU, Site = gEnvSite && IsMatch(Etage, "S-\d+|N\d\db?", MatchOptions.Complete)) As b, With({f: Filter(colEnvFlux, BuId = b.Id)}, {Id: b.Id, Title: b.Title, Bloc: b.Bloc, Etage: b.Etage, Nb: CountRows(f), B2: !IsEmpty(Filter(f, Classe = "B2"))}))); Set(gEnvBlocs, With({lignes: Filter(colEnvBU, Site = gEnvSite && !IsBlank(RangEtage(Etage)))}, Sort(ForAll(Distinct(lignes, Bloc) As d, With({m: Filter(lignes, Bloc = d.Value)}, {Bloc: d.Value, RangMin: Min(m, RoundDown(RangEtage(Etage), 0)), RangMax: Max(m, RoundDown(RangEtage(Etage), 0)), Niveaux: Concat(Sort(Distinct(m, Etage), RangEtage(Value), SortOrder.Descending), Value, "|")})), Bloc))); Set(gEnvGeo, GeoCoupe(gEnvBlocs)); ClearCollect(colEnvPtsMix, Filter(Distinct(Filter(colEnvFlux, Classe = "B2"), PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && f.Classe <> "B2")))); Set(gEnvC, {Tot: CountRows(colEnvCoupe), B2: CountRows(Filter(colEnvCoupe, B2)), SansB2: CountRows(Filter(colEnvCoupe, Nb > 0 && !B2)), Sans: CountRows(Filter(colEnvCoupe, Nb = 0)), Hors: CountRows(Filter(colEnvBU, Site = gEnvSite)) - CountRows(colEnvCoupe), HorsNoms: Concat(Distinct(Filter(colEnvBU, Site = gEnvSite && !IsMatch(Etage, "S-\d+|N\d\db?", MatchOptions.Complete)), Etage), Value, ", ")}); Set(gEnvBu, LookUp(colEnvCoupe, Id = gEnvSel)); If(IsBlank(gEnvBu.Id), Set(gEnvSel, 0)); With({sx: LookUp(colSites, Nom = gEnvSite && Statut.Value = "Actif")}, If(!IsBlank(sx.ID) && sx.Nom <> gNav.Site, Set(gNav, Patch(gNav, {Pole: sx.Pôle.Value, Site: sx.Nom, SiteId: sx.ID, Bloc: "", Etage: "", Local: ""}))))
+          Visible: =gEnvEtat = "pret"
+    - evc_imgCoupe:
+        Control: Image@2.2.3
+        Properties:
+          Image: =CoupeSvg(gEnvBlocs, gEnvGeo, "", "", gSombre)
+          X: =72
+          Y: =186
+          Width: =986
+          Height: =460
+          ImagePosition: =ImagePosition.Fill
+          DisabledFill: =Self.Fill
+          AccessibleLabel: ="Coupe schématique de " & gEnvSite
+          DisplayMode: =DisplayMode.Disabled
+          Visible: =gEnvEtat = "pret" && CountRows(gEnvBlocs) > 0
+    - evc_galBlocs:
+        Control: Gallery@2.15.0
+        Variant: Horizontal
+        Properties:
+          TabIndex: =0
+          Items: =gEnvBlocs
+          X: =72 + gEnvGeo.X0
+          Y: =186
+          Width: =Max(1, CountRows(gEnvBlocs)) * gEnvGeo.P
+          Height: =gEnvGeo.YN + 22
+          TemplateSize: =gEnvGeo.P
+          TemplatePadding: =0
+          ShowScrollbar: =false
+          Fill: =gPal.Transparent
+          BorderThickness: =0
+          AccessibleLabel: '="Coupe de " & gEnvSite & " : blocs par ordre alphabétique"'
+          Visible: =gEnvEtat = "pret" && CountRows(gEnvBlocs) > 0
+        Children:
+        - evc_lblBloc:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.Bloc
+              X: =0
+              Y: =gEnvGeo.YN
+              Width: =gEnvGeo.P
+              Height: =20
+              Font: =Font.'Segoe UI'
+              Size: =9
+              Color: =gPal.Encre
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Align: =Align.Center
+              Wrap: =false
+        - evc_galNiv:
+            Control: Gallery@2.15.0
+            Variant: Vertical
+            Properties:
+              TabIndex: =0
+              Items: |-
+                =With({t: ThisItem}, ForAll(Sequence(gEnvGeo.H0 - gEnvGeo.L0 + 1), With({c: CodeEtage(gEnvGeo.H0 - Value + 1)}, With({m: LookUp(colEnvCoupe, Bloc = t.Bloc && Etage = c), b: LookUp(colEnvCoupe, Bloc = t.Bloc && Etage = c & "b")}, {Code: c, Id: Coalesce(m.Id, 0), Titre: m.Title, Nb: Coalesce(m.Nb, 0), B2: Coalesce(m.B2, false), IdB: Coalesce(b.Id, 0), TitreB: b.Title, NbB: Coalesce(b.Nb, 0), B2B: Coalesce(b.B2, false)}))))
+              X: =0
+              Y: =gEnvGeo.T0
+              Width: =gEnvGeo.P
+              Height: =(gEnvGeo.H0 - gEnvGeo.L0 + 1) * gEnvGeo.R
+              TemplateSize: =gEnvGeo.R
+              TemplatePadding: =0
+              ShowScrollbar: =false
+              Fill: =gPal.Transparent
+              BorderThickness: =0
+              AccessibleLabel: ="Bloc " & ThisItem.Bloc & ", niveaux du plus haut au plus bas"
+            Children:
+            - evc_lblCaseB:
+                Control: Label@2.5.1
+                Properties:
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledColor: =Self.Color
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
+                  Text: =ThisItem.Code & "b"
+                  X: =3
+                  Y: =1
+                  Width: =gEnvGeo.P - 6
+                  Height: =RoundDown(gEnvGeo.R / 2, 0) - 2
+                  Font: =Font.'Segoe UI'
+                  Size: =7
+                  Color: |-
+                    =If(!(Switch(gEnvFiltre, "b2", ThisItem.B2B, "sansb2", ThisItem.NbB > 0 && !ThisItem.B2B, "sans", ThisItem.NbB = 0, true)) || ThisItem.NbB = 0, gPal.Encre2, ThisItem.B2B, RGBA(26, 18, 6, 1), gPal.Encre)
+                  PaddingLeft: =0
+                  FontWeight: =If(ThisItem.NbB > 0, FontWeight.Semibold, FontWeight.Normal)
+                  Align: =Align.Center
+                  Wrap: =false
+                  Visible: =ThisItem.IdB > 0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  Fill: |-
+                    =If(!(Switch(gEnvFiltre, "b2", ThisItem.B2B, "sansb2", ThisItem.NbB > 0 && !ThisItem.B2B, "sans", ThisItem.NbB = 0, true)), If(gSombre, RGBA(10, 21, 23, 0.72), RGBA(240, 244, 244, 0.72)), ThisItem.B2B, gPal.Chaud, ThisItem.NbB > 0, gPal.Selection, gPal.Transparent)
+                  BorderColor: |-
+                    =If(ThisItem.IdB = gEnvSel, gPal.Chaud, (Switch(gEnvFiltre, "b2", ThisItem.B2B, "sansb2", ThisItem.NbB > 0 && !ThisItem.B2B, "sans", ThisItem.NbB = 0, true)) && (ThisItem.NbB > 0 || gEnvFiltre = "sans"), gPal.AccentTexte, gPal.Transparent)
+                  BorderThickness: =If(ThisItem.IdB = gEnvSel, 2, 1)
+                  TabIndex: =0
+            - evc_btnCaseB:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =3
+                  Y: =1
+                  Width: =gEnvGeo.P - 6
+                  Height: =RoundDown(gEnvGeo.R / 2, 0) - 2
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: =Set(gEnvSel, ThisItem.IdB); Set(gEnvBu, LookUp(colEnvCoupe, Id = ThisItem.IdB))
+                  AccessibleLabel: |-
+                    =ThisItem.TitreB & ", " & If(ThisItem.NbB = 0, "aucune affectation", ThisItem.NbB & If(ThisItem.NbB > 1, " affectations", " affectation")) & If(ThisItem.B2B, ", dont B2", "") & If(ThisItem.IdB = gEnvSel, ", choisie", "")
+                  TabIndex: =0
+                  Tooltip: =ThisItem.TitreB & " · " & If(ThisItem.NbB = 0, "aucune affectation", ThisItem.NbB & If(ThisItem.NbB > 1, " affectations", " affectation")) & If(ThisItem.B2B, ", dont B2", "")
+                  Visible: =ThisItem.IdB > 0
+            - evc_lblCase:
+                Control: Label@2.5.1
+                Properties:
+                  DisplayMode: =DisplayMode.Disabled
+                  DisabledColor: =Self.Color
+                  DisabledFill: =Self.Fill
+                  FocusedBorderThickness: =2
+                  Text: =ThisItem.Code
+                  X: =3
+                  Y: =If(ThisItem.IdB > 0, RoundDown(gEnvGeo.R / 2, 0), 0) + 1
+                  Width: =gEnvGeo.P - 6
+                  Height: =If(ThisItem.IdB > 0, gEnvGeo.R - RoundDown(gEnvGeo.R / 2, 0), gEnvGeo.R) - 2
+                  Font: =Font.'Segoe UI'
+                  Size: =9
+                  Color: =If(!(Switch(gEnvFiltre, "b2", ThisItem.B2, "sansb2", ThisItem.Nb > 0 && !ThisItem.B2, "sans", ThisItem.Nb = 0, true)) || ThisItem.Nb = 0, gPal.Encre2, ThisItem.B2, RGBA(26, 18, 6, 1), gPal.Encre)
+                  PaddingLeft: =0
+                  FontWeight: =If(ThisItem.Nb > 0, FontWeight.Semibold, FontWeight.Normal)
+                  Align: =Align.Center
+                  Wrap: =false
+                  Visible: =ThisItem.Id > 0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  Fill: |-
+                    =If(!(Switch(gEnvFiltre, "b2", ThisItem.B2, "sansb2", ThisItem.Nb > 0 && !ThisItem.B2, "sans", ThisItem.Nb = 0, true)), If(gSombre, RGBA(10, 21, 23, 0.72), RGBA(240, 244, 244, 0.72)), ThisItem.B2, gPal.Chaud, ThisItem.Nb > 0, gPal.Selection, gPal.Transparent)
+                  BorderColor: |-
+                    =If(ThisItem.Id = gEnvSel, gPal.Chaud, (Switch(gEnvFiltre, "b2", ThisItem.B2, "sansb2", ThisItem.Nb > 0 && !ThisItem.B2, "sans", ThisItem.Nb = 0, true)) && (ThisItem.Nb > 0 || gEnvFiltre = "sans"), gPal.AccentTexte, gPal.Transparent)
+                  BorderThickness: =If(ThisItem.Id = gEnvSel, 2, 1)
+                  TabIndex: =0
+            - evc_btnCase:
+                Control: Rectangle@2.3.0
+                Properties:
+                  X: =3
+                  Y: =If(ThisItem.IdB > 0, RoundDown(gEnvGeo.R / 2, 0), 0) + 1
+                  Width: =gEnvGeo.P - 6
+                  Height: =If(ThisItem.IdB > 0, gEnvGeo.R - RoundDown(gEnvGeo.R / 2, 0), gEnvGeo.R) - 2
+                  Fill: =gPal.Transparent
+                  HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+                  PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+                  FocusedBorderColor: =gPal.Focus
+                  FocusedBorderThickness: =2
+                  OnSelect: =Set(gEnvSel, ThisItem.Id); Set(gEnvBu, LookUp(colEnvCoupe, Id = ThisItem.Id))
+                  AccessibleLabel: |-
+                    =ThisItem.Titre & ", " & If(ThisItem.Nb = 0, "aucune affectation", ThisItem.Nb & If(ThisItem.Nb > 1, " affectations", " affectation")) & If(ThisItem.B2, ", dont B2", "") & If(ThisItem.Id = gEnvSel, ", choisie", "")
+                  TabIndex: =0
+                  Tooltip: =ThisItem.Titre & " · " & If(ThisItem.Nb = 0, "aucune affectation", ThisItem.Nb & If(ThisItem.Nb > 1, " affectations", " affectation")) & If(ThisItem.B2, ", dont B2", "")
+                  Visible: =ThisItem.Id > 0
+    - evc_imgLegende:
+        Control: Image@2.2.3
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Image: |-
+            ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='700' height='20' viewBox='0 0 700 20' font-family='Segoe UI, sans-serif'>" & "<rect x='0.5' y='4.5' width='17' height='11' fill='" & gPal.HxChaud & "'/>" & "<text x='24' y='14' font-size='11' fill='" & gPal.HxEncre2 & "'>flux B2 (AGW 30/06/1994, art. 1, 6°)</text>" & "<rect x='230.5' y='4.5' width='17' height='11' fill='" & gPal.HxSelection & "' stroke='" & gPal.HxAccentTexte & "'/>" & "<text x='254' y='14' font-size='11' fill='" & gPal.HxEncre2 & "'>au moins un flux</text>" & "<text x='370' y='14' font-size='10' fill='" & gPal.HxEncre2 & "'>sans couleur : aucun flux · affectations : dans le volet</text>" & "</svg>")
+          X: =88
+          Y: =652
+          Width: =700
+          Height: =20
+          ImagePosition: =ImagePosition.Fit
+          AccessibleLabel: '="Légende : orange, flux B2 ; couleur de sélection, au moins un flux ; sans couleur, aucun flux ; chaque case porte son code d''étage, ses affectations sont dans le volet"'
+          Visible: =gEnvEtat = "pret"
+    - evc_lblHors:
+        Control: Label@2.5.1
+        Properties:
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: =If(gEnvC.Hors > 0, gEnvC.Hors & " BU hors coupe (étage " & gEnvC.HorsNoms & ")", "")
+          X: =802
+          Y: =650
+          Width: =260
+          Height: =24
+          Font: =Font.'Segoe UI'
+          Size: =9
+          Color: =gPal.Encre2
+          PaddingLeft: =0
+          TabIndex: =0
+          Align: =Align.Right
+          Visible: =gEnvEtat = "pret"
+    - evc_lblVide:
+        Control: Label@2.5.1
+        Properties:
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: '="Aucune BU avec un code d''étage pour ce site : pas de coupe."'
+          X: =88
+          Y: =226
+          Width: =600
+          Height: =24
+          Font: =Font.'Segoe UI'
+          Size: =11
+          Color: =gPal.Encre2
+          PaddingLeft: =0
+          TabIndex: =0
+          Visible: =gEnvEtat = "pret" && CountRows(gEnvBlocs) = 0
+    - evc_rectVolet:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =1074
+          Y: =152
+          Width: =276
+          Height: =524
+          Fill: =gPal.Surface
+          BorderColor: =gPal.Trait
+          BorderThickness: =1
+          Visible: =gEnvEtat = "pret"
+    - evc_lblChoisir:
+        Control: Label@2.5.1
+        Properties:
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: ="Choisissez une BU sur la coupe pour voir ses flux, ses points de dépôt et ses propositions en attente."
+          X: =1090
+          Y: =168
+          Width: =244
+          Height: =60
+          Font: =Font.'Segoe UI'
+          Size: =10
+          Color: =gPal.Encre2
+          PaddingLeft: =0
+          TabIndex: =0
+          VerticalAlign: =VerticalAlign.Top
+          Visible: =gEnvEtat = "pret" && gEnvSel = 0
+    - evc_lblBu:
+        Control: Label@2.5.1
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: =gEnvBu.Title
+          X: =1090
+          Y: =164
+          Width: =244
+          Height: =26
+          Font: =Font.'Segoe UI'
+          Size: =13
+          Color: =gPal.Encre
+          PaddingLeft: =0
+          FontWeight: =FontWeight.Semibold
+          Role: =TextRole.Heading2
+          Wrap: =false
+          Visible: =gEnvEtat = "pret" && gEnvSel > 0
+    - evc_lblBuRes:
+        Control: Label@2.5.1
+        Properties:
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: |-
+            =gEnvBu.Nb & If(gEnvBu.Nb > 1, " affectations", " affectation") & " · " & If(gEnvBu.Nb = 0, "aucun point de dépôt", Concat(Distinct(Filter(colEnvFlux, BuId = gEnvSel), Point), Value, ", ")) & " · " & CountRows(Filter(colEnvProp, BUID = gEnvSel && PropStatus.Value = "En attente")) & If(CountRows(Filter(colEnvProp, BUID = gEnvSel && PropStatus.Value = "En attente")) > 1, " propositions en attente", " proposition en attente")
+          X: =1090
+          Y: =192
+          Width: =244
+          Height: =34
+          Font: =Font.'Segoe UI'
+          Size: =9
+          Color: =gPal.Encre2
+          PaddingLeft: =0
+          TabIndex: =0
+          VerticalAlign: =VerticalAlign.Top
+          Visible: =gEnvEtat = "pret" && gEnvSel > 0
+    - evc_galFlux:
+        Control: Gallery@2.15.0
+        Variant: Vertical
+        Properties:
+          TabIndex: =0
+          Items: =SortByColumns(Filter(colEnvFlux, BuId = gEnvSel), "TypeNom")
+          X: =1090
+          Y: =234
+          Width: =244
+          Height: =230
+          TemplateSize: =42
+          TemplatePadding: =0
+          ShowScrollbar: =true
+          Fill: =gPal.Transparent
+          BorderThickness: =0
+          AccessibleLabel: ="Flux de la BU " & gEnvBu.Title
+          Visible: =gEnvEtat = "pret" && gEnvSel > 0
+        Children:
+        - evc_lblFxType:
+            Control: Label@2.5.1
+            Properties:
+              Text: =ThisItem.TypeNom
+              X: =0
+              Y: =2
+              Width: =190
+              Height: =18
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =gPal.AccentTexte
+              PaddingLeft: =0
+              Wrap: =false
+              Underline: =true
+              TabIndex: =0
+              OnSelect: =Set(gEnvType, ThisItem.TypeId); Navigate(Scr_EnvFicheFlux, ScreenTransition.None)
+              HoverFill: =gPal.Survol
+              PressedFill: =gPal.Actif
+              Tooltip: ="Fiche du flux " & ThisItem.TypeNom
+              FocusedBorderThickness: =2
+              FocusedBorderColor: =gPal.Focus
+        - evc_lblFxClasse:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              FocusedBorderThickness: =2
+              FocusedBorderColor: =gPal.Focus
+              Text: =Coalesce(ThisItem.Classe, "n.c.")
+              X: =196
+              Y: =3
+              Width: =46
+              Height: =16
+              Font: =Font.'Segoe UI'
+              Size: =8
+              Color: =If(ThisItem.Classe = "B2", gPal.SurAccent, gPal.Encre2)
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Align: =Align.Center
+              Fill: =If(ThisItem.Classe = "B2", gPal.Chaud, gPal.Transparent)
+              BorderColor: =gPal.TraitFort
+              BorderThickness: =If(ThisItem.Classe = "B2", 0, 1)
+              Tooltip: |-
+                =If(ThisItem.Classe = "B2", "Classe B2 (AGW 30/06/1994, art. 1, 6°)", IsBlank(ThisItem.Classe), "Non classé dans Melina-Type", ThisItem.Classe = "Hors AGW 1994", "Hors AGW 1994 (autre régime, à vérifier)", "Classe " & ThisItem.Classe)
+        - evc_lblFxPoint:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: '="point " & ThisItem.Point & If(ThisItem.Autre, " · à vérifier : circuit " & ThisItem.CircuitType, "")'
+              X: =0
+              Y: =20
+              Width: =244
+              Height: =16
+              Font: =Font.'Segoe UI'
+              Size: =8
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Wrap: =false
+    - evc_lblStMix:
+        Control: Label@2.5.1
+        Properties:
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: '="Information · un point de dépôt de cette BU reçoit du B2 et d''autres flux : contenants séparés à vérifier sur place (AGW art. 3 et 4)."'
+          X: =1090
+          Y: =468
+          Width: =244
+          Height: =60
+          Font: =Font.'Segoe UI'
+          Size: =9
+          Color: =gPal.Encre
+          PaddingLeft: =0
+          TabIndex: =0
+          VerticalAlign: =VerticalAlign.Top
+          Visible: =gEnvEtat = "pret" && gEnvSel > 0 && !IsEmpty(Filter(Filter(colEnvFlux, BuId = gEnvSel), PointId in colEnvPtsMix.Value))
+    - evc_lblStCirc:
+        Control: Label@2.5.1
+        Properties:
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: |-
+            ="À vérifier dans Melina par son propriétaire · " & With({n: CountRows(Filter(Filter(colEnvFlux, BuId = gEnvSel), Autre))}, n & If(n > 1, " affectations", " affectation")) & " sur un circuit d'un autre type"
+          X: =1090
+          Y: =534
+          Width: =244
+          Height: =52
+          Font: =Font.'Segoe UI'
+          Size: =9
+          Color: =gPal.Encre
+          PaddingLeft: =0
+          TabIndex: =0
+          VerticalAlign: =VerticalAlign.Top
+          Visible: =gEnvEtat = "pret" && gEnvSel > 0 && !IsEmpty(Filter(Filter(colEnvFlux, BuId = gEnvSel), Autre))
+    - evc_lblStSans:
+        Control: Label@2.5.1
+        Properties:
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: ="Aucun flux renseigné dans Melina pour cette BU."
+          X: =1090
+          Y: =234
+          Width: =244
+          Height: =24
+          Font: =Font.'Segoe UI'
+          Size: =10
+          Color: =gPal.Encre2
+          PaddingLeft: =0
+          TabIndex: =0
+          Visible: =gEnvEtat = "pret" && gEnvSel > 0 && gEnvBu.Nb = 0
+    - evc_lblFicheBu:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Fiche de la BU"
+          X: =1090
+          Y: =594
+          Width: =110
+          Height: =28
+          Font: =Font.'Segoe UI'
+          Size: =11
+          Color: =gPal.AccentTexte
+          PaddingLeft: =0
+          FontWeight: =FontWeight.Semibold
+          Underline: =true
+          OnSelect: =Navigate(Scr_EnvFicheBU, ScreenTransition.None)
+          TabIndex: =0
+          Tooltip: ="Fiche de la BU " & gEnvBu.Title
+          Visible: =gEnvEtat = "pret" && gEnvSel > 0
+          FocusedBorderThickness: =2
+          FocusedBorderColor: =gPal.Focus
+    - evc_lblEtageBu:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Locaux de l'étage"
+          X: =1208
+          Y: =594
+          Width: =130
+          Height: =28
+          Font: =Font.'Segoe UI'
+          Size: =11
+          Color: =gPal.AccentTexte
+          PaddingLeft: =0
+          FontWeight: =FontWeight.Semibold
+          Underline: =true
+          OnSelect: =Navigate(Scr_EnvEtage, ScreenTransition.None)
+          TabIndex: =0
+          Tooltip: ="Locaux de l'étage " & gEnvBu.Title
+          Visible: =gEnvEtat = "pret" && gEnvSel > 0
+          FocusedBorderThickness: =2
+          FocusedBorderColor: =gPal.Focus
+    - evc_lblMelinaBu:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Ouvrir Melina"
+          X: =1090
+          Y: =630
+          Width: =200
+          Height: =28
+          Font: =Font.'Segoe UI'
+          Size: =11
+          Color: =gPal.AccentTexte
+          PaddingLeft: =0
+          Underline: =true
+          OnSelect: =Launch("https://apps.powerapps.com/play/e/default-c05b1ea9-1362-43c8-b571-dd0326f7914a/a/074167e9-f619-486e-a9ff-d823e29c4aa4?tenantId=c05b1ea9-1362-43c8-b571-dd0326f7914a", {}, LaunchTarget.New)
+          TabIndex: =0
+          Tooltip: ="Ouvrir l'accueil de Melina dans un nouvel onglet"
+          Visible: =gEnvEtat = "pret" && gEnvSel > 0
+          FocusedBorderThickness: =2
+          FocusedBorderColor: =gPal.Focus
+    - evc_lblPied:
+        Control: Label@2.5.1
+        Properties:
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: '="Sources : Helora - Business Units (blocs et étages), Melina-Flow, Melina-Type (classe ; « n.c. » = non classé), Melina-Routing, Melina-Propositions. MIHA n''écrit rien dans Melina."'
+          X: =72
+          Y: =690
+          Width: =1278
+          Height: =20
+          Font: =Font.'Segoe UI'
+          Size: =9
+          Color: =gPal.Encre2
+          PaddingLeft: =0
+          TabIndex: =0
+          Visible: =gEnvEtat = "pret"
+    - evc_lblEtat:
+        Control: Label@2.5.1
+        Properties:
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: =If(gEnvEtat = "erreur", gEnvErreur, "Lecture des listes Melina…")
+          X: =72
+          Y: =160
+          Width: =900
+          Height: =60
+          Font: =Font.'Segoe UI'
+          Size: =11
+          Color: =gPal.Encre
+          PaddingLeft: =0
+          TabIndex: =0
+          Visible: =!(gEnvEtat = "pret")
+          Live: =Live.Polite
+    - evc_lblReessayer:
+        Control: Label@2.5.1
+        Properties:
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: ="Réessayer"
+          X: =72
+          Y: =226
+          Width: =140
+          Height: =36
+          Font: =Font.'Segoe UI'
+          Size: =11
+          Color: =gPal.AccentTexte
+          PaddingLeft: =0
+          TabIndex: =0
+          Underline: =true
+          Visible: =gEnvEtat = "erreur"
+    - evc_btnReessayer:
+        Control: Rectangle@2.3.0
+        Properties:
+          X: =72
+          Y: =226
+          Width: =140
+          Height: =36
+          Fill: =gPal.Transparent
+          HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+          PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+          FocusedBorderColor: =gPal.Focus
+          FocusedBorderThickness: =2
+          OnSelect: |-
+            =Set(gCharge, "Lecture des listes Melina…"); Set(gEnvEtat, "lecture"); Set(gEnvErreur, ""); IfError(ClearCollect(colEnvType, Filter('Melina-Type', StartsWith(Title, ""))); ClearCollect(colEnvRout, Filter('Melina-Routing', StartsWith(Title, ""))); ClearCollect(colEnvEtape, Filter('Melina-Routing-Step', StartsWith(Title, ""))); ClearCollect(colEnvProp, Filter('Melina-Propositions', StartsWith(Title, ""))); ClearCollect(colEnvFluxSrc, Filter('Melina-Flow', StartsWith(Title, ""))); ClearCollect(colEnvBUSrc, Filter('Helora - Business Units', StartsWith(Title, ""))); ClearCollect(colEnvBU, ForAll(colEnvBUSrc As b, {Id: b.ID, Title: Trim(b.Title), Pole: Trim(b.Pôle), Site: Trim(b.Site), Bloc: Trim(b.Bloc), Etage: Trim(b.Etage)})); ClearCollect(colEnvFlux, ForAll(Filter(colEnvFluxSrc, Actif) As f, With({bu: LookUp(colEnvBU As b, b.Id = f.'BU d''origine'.Id), ty: LookUp(colEnvType As t, t.ID = f.'Type de déchet'.Id), ci: LookUp(colEnvRout As r, r.ID = f.'Circuit logistique'.Id)}, {BuId: f.'BU d''origine'.Id, BU: Coalesce(bu.Title, f.'BU d''origine'.Value), Site: Coalesce(bu.Site, First(Split(f.'BU d''origine'.Value, "/")).Value), TypeId: f.'Type de déchet'.Id, TypeNom: Coalesce(ty.Title, f.'Type de déchet'.Value), Code: ty.'Code du déchet', Classe: ty.'Classe réglementaire'.Value, PointId: f.'Point de dépôt'.Id, Point: f.'Point de dépôt'.Value, CircId: f.'Circuit logistique'.Id, CircuitType: ci.'Type de déchet'.Value, CircuitCode: ci.'Code du circuit', Autre: !IsBlank(ci.'Type de déchet'.Id) && ci.'Type de déchet'.Id <> f.'Type de déchet'.Id}))); ClearCollect(colEnvSites0, ForAll(GroupBy(colEnvBU, Pole, Site, Lignes) As g, {Pole: g.Pole, Site: g.Site, N: CountRows(g.Lignes), Avec: CountRows(Filter(g.Lignes As l, l.Id in colEnvFlux.BuId))})); ClearCollect(colEnvSites, With({tri: SortByColumns(colEnvSites0, "Pole", SortOrder.Ascending, "N", SortOrder.Descending, "Site", SortOrder.Ascending)}, ForAll(Sequence(CountRows(tri)), With({r: Index(tri, Value)}, {Pole: r.Pole, Site: r.Site, N: r.N, Avec: r.Avec, Rang: CountRows(Filter(FirstN(tri, Value - 1), Pole = r.Pole))})))); ClearCollect(colEnvPoles, SortByColumns(ForAll(GroupBy(colEnvSites, Pole, S) As p, {Pole: p.Pole, NbSites: CountRows(p.S), NbBU: Sum(p.S, N), Avec: Sum(p.S, Avec), Dep: CountRows(Filter(p.S, Avec > 0))}), "Pole")); Set(gEnv, With({att: Filter(colEnvProp, PropStatus.Value = "En attente"), dep: Filter(colEnvSites, Avec > 0), b2: Filter(colEnvFlux, Classe = "B2"), rout: Filter(colEnvRout, Actif)}, {NbSites: CountRows(colEnvSites), SitesDep: CountRows(dep), SitesDepNoms: Concat(dep As d, With({nm: Coalesce(NomCourt(LookUp(colSites, Nom = d.Site && Statut.Value = "Actif", 'nom complèt')), d.Site)}, If(nm = d.Site, nm, nm & " (" & d.Site & ")")), ", "), BuDep: Sum(dep, N), BuAvec: Sum(dep, Avec), NbAff: CountRows(colEnvFlux), HorsDep: CountRows(Filter(colEnvBU As b, b.Site in dep.Site && !IsMatch(b.Etage, "S-\d+|N\d\db?", MatchOptions.Complete))), HorsSans: CountRows(Filter(colEnvBU As b, b.Site in dep.Site && !IsMatch(b.Etage, "S-\d+|N\d\db?", MatchOptions.Complete) && !(b.Id in colEnvFlux.BuId))), NbTypes: CountRows(Distinct(colEnvFlux, TypeId)), NbTypesTot: CountRows(Filter(colEnvType, Actif)), TypesNC: CountRows(Distinct(Filter(colEnvFlux, IsBlank(Classe)), TypeId)), HorsNoms: Concat(Distinct(Filter(colEnvBU As b, b.Site in dep.Site && !IsMatch(b.Etage, "S-\d+|N\d\db?", MatchOptions.Complete)), Etage), Value, ", "), TypesAbsents: Concat(Filter(colEnvType, Actif && !(ID in colEnvFlux.TypeId)), Title, ", "), NbPoints: CountRows(Distinct(colEnvFlux, PointId)), NbProp: CountRows(colEnvProp), NbAtt: CountRows(att), AttMin: First(SortByColumns(att, "CapturedOn", SortOrder.Ascending)).CapturedOn, AttMax: First(SortByColumns(att, "CapturedOn", SortOrder.Descending)).CapturedOn, BuB2: Concat(Distinct(b2, BU), Value, ", "), NbBuB2: CountRows(Distinct(b2, BU)), AffB2Autre: CountRows(Filter(b2, Autre)), PtsMixtes: CountRows(Filter(Distinct(b2, PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && f.Classe <> "B2")))), AffAutreType: CountRows(Filter(colEnvFlux, Autre)), NbCirc: CountRows(rout), CircCode: First(rout).'Code du circuit', CircRev: First(rout).'Numéro de révision', CircStatut: First(rout).'Statut du circuit'.Value, CircType: First(rout).'Type de déchet'.Value, CircDebut: First(rout).'Date de début de validité', CircCtrlLe: First(rout).'Date du contrôle de conformité', CircCtrlEtat: First(rout).'État de conformité'.Value, CircDepart: Coalesce(First(rout).'Point de départ du circuit'.Value, First(rout).'Code du point de départ (historique)'), CircEnl: Coalesce(First(rout).'Zone d''enlèvement'.Value, First(rout).'Code du local d''enlèvement (historique)'), Etapes: CountRows(Filter(colEnvEtape, 'Circuit logistique'.Id = First(rout).ID)), Tronque: Max(CountRows(colEnvBUSrc), CountRows(colEnvFluxSrc), CountRows(colEnvProp), CountRows(colEnvType), CountRows(colEnvRout), CountRows(colEnvEtape)) >= ProjLimiteLignes, Le: Now()})); Set(gEnvLocCle, Blank()); Set(gEnvEtat, "pret"), Set(gEnvErreur, "Les listes Melina n'ont pas pu être lues. Détail : " & FirstError.Message); Set(gEnvEtat, "erreur")); If(IsBlank(gEnvSite), Set(gEnvSite, First(SortByColumns(colEnvSites, "Avec", SortOrder.Descending, "N", SortOrder.Descending)).Site)); ClearCollect(colEnvCoupe, ForAll(Filter(colEnvBU, Site = gEnvSite && IsMatch(Etage, "S-\d+|N\d\db?", MatchOptions.Complete)) As b, With({f: Filter(colEnvFlux, BuId = b.Id)}, {Id: b.Id, Title: b.Title, Bloc: b.Bloc, Etage: b.Etage, Nb: CountRows(f), B2: !IsEmpty(Filter(f, Classe = "B2"))}))); Set(gEnvBlocs, With({lignes: Filter(colEnvBU, Site = gEnvSite && !IsBlank(RangEtage(Etage)))}, Sort(ForAll(Distinct(lignes, Bloc) As d, With({m: Filter(lignes, Bloc = d.Value)}, {Bloc: d.Value, RangMin: Min(m, RoundDown(RangEtage(Etage), 0)), RangMax: Max(m, RoundDown(RangEtage(Etage), 0)), Niveaux: Concat(Sort(Distinct(m, Etage), RangEtage(Value), SortOrder.Descending), Value, "|")})), Bloc))); Set(gEnvGeo, GeoCoupe(gEnvBlocs)); ClearCollect(colEnvPtsMix, Filter(Distinct(Filter(colEnvFlux, Classe = "B2"), PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && f.Classe <> "B2")))); Set(gEnvC, {Tot: CountRows(colEnvCoupe), B2: CountRows(Filter(colEnvCoupe, B2)), SansB2: CountRows(Filter(colEnvCoupe, Nb > 0 && !B2)), Sans: CountRows(Filter(colEnvCoupe, Nb = 0)), Hors: CountRows(Filter(colEnvBU, Site = gEnvSite)) - CountRows(colEnvCoupe), HorsNoms: Concat(Distinct(Filter(colEnvBU, Site = gEnvSite && !IsMatch(Etage, "S-\d+|N\d\db?", MatchOptions.Complete)), Etage), Value, ", ")}); Set(gEnvBu, LookUp(colEnvCoupe, Id = gEnvSel)); If(IsBlank(gEnvBu.Id), Set(gEnvSel, 0)); With({sx: LookUp(colSites, Nom = gEnvSite && Statut.Value = "Actif")}, If(!IsBlank(sx.ID) && sx.Nom <> gNav.Site, Set(gNav, Patch(gNav, {Pole: sx.Pôle.Value, Site: sx.Nom, SiteId: sx.ID, Bloc: "", Etage: "", Local: ""})))); Set(gCharge, "")
+          AccessibleLabel: ="Réessayer la lecture"
+          TabIndex: =0
+          Visible: =gEnvEtat = "erreur"
+    - evc_rectMsg:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =1366 - 32 - 520
+          Y: =92
+          Width: =520
+          Height: =56
+          Fill: =gPal.Surface
+          BorderColor: =gPal.TraitFort
+          BorderThickness: =1
+          Visible: =!IsBlank(gMsg)
+    - evc_lblMsg:
+        Control: Label@2.5.1
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: =gMsg
+          X: =1366 - 32 - 506
+          Y: =98
+          Width: =420
+          Height: =44
+          Font: =Font.'Segoe UI'
+          Size: =10
+          Color: =gPal.Encre
+          PaddingLeft: =0
+          Visible: =!IsBlank(gMsg)
+          Live: =Live.Polite
+          VerticalAlign: =VerticalAlign.Middle
+    - evc_lblMsgFermer:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Fermer"
+          X: =1366 - 32 - 74
+          Y: =98
+          Width: =60
+          Height: =44
+          Font: =Font.'Segoe UI'
+          Size: =10
+          Color: =gPal.AccentTexte
+          PaddingLeft: =0
+          Visible: =!IsBlank(gMsg)
+          Underline: =true
+          OnSelect: =Set(gMsg, "")
+          TabIndex: =0
+          Align: =Align.Right
+          FocusedBorderThickness: =2
+          FocusedBorderColor: =gPal.Focus
+    - evc_rectEntete:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =0
+          Y: =0
+          Width: =1366
+          Height: =56
+          Fill: =gPal.Marque
+    - evc_imgSigle:
+        Control: Image@2.2.3
+        Properties:
+          TabIndex: =0
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          Image: =SigleImg
+          X: =20
+          Y: =16
+          Width: =30
+          Height: =24
+          ImagePosition: =ImagePosition.Fit
+          DisplayMode: =DisplayMode.Disabled
+    - evc_lblApp:
+        Control: Label@2.5.1
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: =Appli.Nom
+          X: =58
+          Y: =0
+          Width: =66
+          Height: =56
+          Font: =Font.'Segoe UI'
+          Size: =15
+          Color: =gPal.Blanc
+          PaddingLeft: =0
+          FontWeight: =FontWeight.Semibold
+    - evc_rectMarqueSep:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =132
+          Y: =16
+          Width: =1
+          Height: =24
+          Fill: =RGBA(255, 255, 255, 0.25)
+    - evc_imgMetier:
+        Control: Image@2.2.3
+        Properties:
+          TabIndex: =0
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Image: =IcoMetier("environnement", "environnement", "#FFFFFF", gPal.HxChaudSurMarque)
+          X: =146
+          Y: =14
+          Width: =28
+          Height: =28
+          ImagePosition: =ImagePosition.Fit
+          AccessibleLabel: =" "
+          DisplayMode: =DisplayMode.Disabled
+    - evc_lblFil0:
+        Control: Label@2.5.1
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: ="Environnement"
+          X: =184
+          Y: =0
+          Width: =Min(280, LargeurTexte("Environnement", 11, false) + 8)
+          Height: =56
+          Font: =Font.'Segoe UI'
+          Size: =11
+          Color: =gPal.SurMarque
+          PaddingLeft: =0
+          Wrap: =false
+          PaddingRight: =0
+    - evc_btnMarque:
+        Control: Rectangle@2.3.0
+        Properties:
+          X: =8
+          Y: =8
+          Width: =118
+          Height: =40
+          Fill: =gPal.Transparent
+          HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+          PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+          FocusedBorderColor: =gPal.Blanc
+          FocusedBorderThickness: =2
+          OnSelect: =Navigate(Scr_Garde, ScreenTransition.Fade)
+          AccessibleLabel: =Appli.Nom & ", page de garde"
+          TabIndex: =0
+          BorderThickness: =0
+    - evc_imgCote1:
+        Control: Image@2.2.3
+        Properties:
+          TabIndex: =0
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          Image: =CoteImg
+          X: =evc_lblFil0.X + evc_lblFil0.Width + 2
+          Y: =23
+          Width: =22
+          Height: =10
+          ImagePosition: =ImagePosition.Fit
+          DisplayMode: =DisplayMode.Disabled
+    - evc_btnFil0:
+        Control: Rectangle@2.3.0
+        Properties:
+          X: =evc_lblFil0.X - 4
+          Y: =10
+          Width: =evc_lblFil0.Width + 8
+          Height: =36
+          Fill: =gPal.Transparent
+          HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+          PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+          FocusedBorderColor: =gPal.Blanc
+          FocusedBorderThickness: =2
+          OnSelect: '=Set(gNav, Patch(gNav, {Metier: "environnement"})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None)'
+          AccessibleLabel: '="Revenir à : " & "Environnement"'
+          TabIndex: =0
+          BorderThickness: =0
+    - evc_lblFil1:
+        Control: Label@2.5.1
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: ="Tableau de bord"
+          X: =evc_imgCote1.X + 30
+          Y: =0
+          Width: =Min(280, LargeurTexte("Tableau de bord", 11, false) + 8)
+          Height: =56
+          Font: =Font.'Segoe UI'
+          Size: =11
+          Color: =gPal.SurMarque
+          PaddingLeft: =0
+          Wrap: =false
+          PaddingRight: =0
+    - evc_imgCote2:
+        Control: Image@2.2.3
+        Properties:
+          TabIndex: =0
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          Image: =CoteImg
+          X: =evc_lblFil1.X + evc_lblFil1.Width + 2
+          Y: =23
+          Width: =22
+          Height: =10
+          ImagePosition: =ImagePosition.Fit
+          DisplayMode: =DisplayMode.Disabled
+    - evc_btnFil1:
+        Control: Rectangle@2.3.0
+        Properties:
+          X: =evc_lblFil1.X - 4
+          Y: =10
+          Width: =evc_lblFil1.Width + 8
+          Height: =36
+          Fill: =gPal.Transparent
+          HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+          PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+          FocusedBorderColor: =gPal.Blanc
+          FocusedBorderThickness: =2
+          OnSelect: =Set(gMsg, ""); Navigate(Scr_EnvTdb, ScreenTransition.None)
+          AccessibleLabel: '="Revenir à : " & "Tableau de bord"'
+          TabIndex: =0
+          BorderThickness: =0
+    - evc_lblFil2:
+        Control: Label@2.5.1
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: ="Coupe · " & gEnvSite
+          X: =evc_imgCote2.X + 30
+          Y: =0
+          Width: =Min(280, LargeurTexte("Coupe · " & gEnvSite, 11, true) + 8)
+          Height: =56
+          Font: =Font.'Segoe UI'
+          Size: =11
+          Color: =gPal.Blanc
+          PaddingLeft: =0
+          FontWeight: =FontWeight.Semibold
+          Wrap: =false
+          PaddingRight: =0
+    - evc_txtAller:
+        Control: Classic/TextInput@2.3.2
+        Properties:
+          X: =918
+          Y: =10
+          Width: =300
+          Height: =36
+          Default: =""
+          HintText: '="Aller à : A +1, CHN reva, CHJ/A/N00/013"'
+          Font: =Font.'Segoe UI'
+          Size: =11
+          Fill: =gPal.Champ
+          Color: =gPal.ChampTexte
+          BorderColor: =gPal.Champ
+          BorderThickness: =0
+          FocusedBorderColor: =gPal.Blanc
+          FocusedBorderThickness: =2
+          PaddingLeft: =36
+          AccessibleLabel: '="Aller à un site, un étage ou un local, ou chercher un service ou un nom de local. Exemples : A +1, A/01/12, CHN reva, CHJ/A/N00/013"'
+          OnChange: |-
+            =Set(gCharge, "Recherche dans l'index…"); If(IsBlank(Trim(Self.Text)), false, With({c: Cible(Self.Text, gNav)}, If(!c.Ok, With({k: RechCle(Self.Text, gNav)}, If(Len(k.Q) < 2, Set(gMsg, c.Msg), If(!IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = k.SiteR)), IfError(With({ks: k.SiteR}, Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 1)); Collect(colIdx, Filter('MIHA - Index de recherche', Site = ks && Lot = 2))); Collect(colIdxLus, {Value: k.SiteR}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); If(IsBlank(k.SiteR) && IsBlank(LookUp(colIdxLus, Value = "*")), IfError(ClearCollect(colIdxServ, Filter('MIHA - Index de recherche', Nature = "Service")); Collect(colIdxLus, {Value: "*"}); true, Set(gMsg, "L'index de recherche n'a pas pu être lu."))); Set(gRech, k); ClearCollect(colRech, FirstN(Sort(With({w: Filter(Split(k.Q, " "), !IsBlank(Value))}, Filter(If(IsBlank(k.SiteR), colIdxServ, Filter(colIdx, Site = k.SiteR)), CountRows(Filter(w, !(Value in SansAccent(Valeur)))) = 0)), If(Nature = "Service", 0, 1000000) - N), 40)); If(IsEmpty(colRech), Set(gMsg, "Rien trouvé pour « " & k.Q & " »" & If(IsBlank(k.SiteR), " dans les services. Pour chercher aussi dans les noms de locaux, commencez par le site : CHN chambre.", " à " & k.SiteR & ". Essayez un autre mot, ou A +1, CHJ/A/N00/013.")), Set(gMsg, "")))), Clear(colRech); Set(gNav, Patch(gNav, {Pole: c.Pole, Site: c.Site, SiteId: c.SiteId, Bloc: c.Bloc, Etage: c.Etage, Local: c.Local})); Set(gMsg, ""); Reset(evc_txtAller); If(gNav.Metier = "environnement" && IsBlank(c.Bloc), Set(gEnvSite, c.Site); Set(gEnvFiltre, "tout"); ClearCollect(colEnvCoupe, ForAll(Filter(colEnvBU, Site = gEnvSite && IsMatch(Etage, "S-\d+|N\d\db?", MatchOptions.Complete)) As b, With({f: Filter(colEnvFlux, BuId = b.Id)}, {Id: b.Id, Title: b.Title, Bloc: b.Bloc, Etage: b.Etage, Nb: CountRows(f), B2: !IsEmpty(Filter(f, Classe = "B2"))}))); Set(gEnvBlocs, With({lignes: Filter(colEnvBU, Site = gEnvSite && !IsBlank(RangEtage(Etage)))}, Sort(ForAll(Distinct(lignes, Bloc) As d, With({m: Filter(lignes, Bloc = d.Value)}, {Bloc: d.Value, RangMin: Min(m, RoundDown(RangEtage(Etage), 0)), RangMax: Max(m, RoundDown(RangEtage(Etage), 0)), Niveaux: Concat(Sort(Distinct(m, Etage), RangEtage(Value), SortOrder.Descending), Value, "|")})), Bloc))); Set(gEnvGeo, GeoCoupe(gEnvBlocs)); ClearCollect(colEnvPtsMix, Filter(Distinct(Filter(colEnvFlux, Classe = "B2"), PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && f.Classe <> "B2")))); Set(gEnvC, {Tot: CountRows(colEnvCoupe), B2: CountRows(Filter(colEnvCoupe, B2)), SansB2: CountRows(Filter(colEnvCoupe, Nb > 0 && !B2)), Sans: CountRows(Filter(colEnvCoupe, Nb = 0)), Hors: CountRows(Filter(colEnvBU, Site = gEnvSite)) - CountRows(colEnvCoupe), HorsNoms: Concat(Distinct(Filter(colEnvBU, Site = gEnvSite && !IsMatch(Etage, "S-\d+|N\d\db?", MatchOptions.Complete)), Etage), Value, ", ")}); Set(gEnvBu, LookUp(colEnvCoupe, Id = gEnvSel)); If(IsBlank(gEnvBu.Id), Set(gEnvSel, 0)); With({sx: LookUp(colSites, Nom = gEnvSite && Statut.Value = "Actif")}, If(!IsBlank(sx.ID) && sx.Nom <> gNav.Site, Set(gNav, Patch(gNav, {Pole: sx.Pôle.Value, Site: sx.Nom, SiteId: sx.ID, Bloc: "", Etage: "", Local: ""})))), gNav.Metier = "environnement", Set(gEnvBuVoulu, c.Site & "/" & c.Bloc & "/" & c.Etage); Set(gEnvLocVouluCode, If(IsBlank(c.Local), "", c.Site & "/" & c.Bloc & "/" & c.Etage & "/" & c.Local)); Navigate(Scr_EnvEtage, ScreenTransition.None), IsBlank(c.Bloc) || gNav.Metier <> "locaux", Navigate(Scr_Coupe, ScreenTransition.None), IsBlank(c.Local), Navigate(Scr_Etage, ScreenTransition.None), Navigate(Scr_Local, ScreenTransition.None))))); Set(gCharge, "")
+    - evc_imgLoupe:
+        Control: Image@2.2.3
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          Image: =IcoSvg("recherche", gPal.HxDiscret, false)
+          X: =928
+          Y: =19
+          Width: =18
+          Height: =18
+          ImagePosition: =ImagePosition.Fit
+    - evc_fondTheme:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =1230
+          Y: =8
+          Width: =128
+          Height: =40
+          Fill: =gPal.Transparent
+          BorderColor: =RGBA(255, 255, 255, 0.35)
+          BorderThickness: =1
+    - evc_imgTheme:
+        Control: Image@2.2.3
+        Properties:
+          TabIndex: =0
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          Image: =IcoSvg(If(gSombre, "soleil", "theme"), "#FFFFFF", false)
+          X: =1242
+          Y: =19
+          Width: =18
+          Height: =18
+          ImagePosition: =ImagePosition.Fit
+          DisplayMode: =DisplayMode.Disabled
+    - evc_lblTheme:
+        Control: Label@2.5.1
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: =If(gSombre, "Thème clair", "Vert sombre")
+          X: =1268
+          Y: =8
+          Width: =86
+          Height: =40
+          Font: =Font.'Segoe UI'
+          Size: =11
+          Color: =gPal.Blanc
+          PaddingLeft: =0
+    - evc_btnTheme:
+        Control: Rectangle@2.3.0
+        Properties:
+          X: =1230
+          Y: =8
+          Width: =128
+          Height: =40
+          Fill: =gPal.Transparent
+          HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+          PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+          FocusedBorderColor: =gPal.Blanc
+          FocusedBorderThickness: =2
+          OnSelect: =Set(gSombre, !gSombre); Set(gPal, If(gSombre, PalSombre, PalClair))
+          AccessibleLabel: =If(gSombre, "Thème vert sombre actif. Passer au thème clair", "Thème clair actif. Passer au thème vert sombre")
+          TabIndex: =0
+          BorderThickness: =0
+    - evc_rectIndice:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =918
+          Y: =52
+          Width: =300
+          Height: =34
+          Fill: =gPal.Surface
+          BorderColor: =gPal.TraitFort
+          BorderThickness: =1
+          Visible: =!IsBlank(Trim(evc_txtAller.Text)) && IsEmpty(colRech)
+    - evc_lblIndice:
+        Control: Label@2.5.1
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: |-
+            =With({c: Cible(evc_txtAller.Text, gNav), k: RechCle(evc_txtAller.Text, gNav)}, If(c.Ok, "Entrée : " & NomCourt(LookUp(colSites, ID = c.SiteId, 'nom complèt')) & If(IsBlank(c.Bloc), ", coupe du site", " · Bloc " & c.Bloc & " · " & c.Etage & If(IsBlank(c.Local), "", " · local " & c.Local)), Len(k.Q) >= 2, "Entrée : chercher « " & k.Q & " » " & If(IsBlank(k.SiteR), "dans les services de tous les sites", "à " & k.SiteR & ", services et noms de locaux"), c.Msg))
+          X: =930
+          Y: =52
+          Width: =284
+          Height: =34
+          Font: =Font.'Segoe UI'
+          Size: =10
+          Color: =If(Cible(evc_txtAller.Text, gNav).Ok || Len(RechCle(evc_txtAller.Text, gNav).Q) >= 2, gPal.Encre, gPal.ChaudTexte)
+          PaddingLeft: =0
+          Visible: =!IsBlank(Trim(evc_txtAller.Text)) && IsEmpty(colRech)
+          Live: =Live.Polite
+    - evc_rectRes:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =838
+          Y: =52
+          Width: =520
+          Height: =Min(8, CountRows(colRech)) * 46 + 44
+          Fill: =gPal.Surface
+          BorderColor: =gPal.TraitFort
+          BorderThickness: =1
+          Visible: =!IsEmpty(colRech)
+    - evc_lblResTitre:
+        Control: Label@2.5.1
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: |-
+            =CountRows(colRech) & If(CountRows(colRech) >= 40, " premiers", "") & If(CountRows(colRech) > 1, " résultats", " résultat") & " pour « " & gRech.Q & " »" & If(IsBlank(gRech.SiteR), " · services de tous les sites", " · " & gRech.SiteR)
+          X: =854
+          Y: =52
+          Width: =410
+          Height: =40
+          Font: =Font.'Segoe UI'
+          Size: =11
+          Color: =gPal.Encre
+          PaddingLeft: =0
+          FontWeight: =FontWeight.Semibold
+          Visible: =!IsEmpty(colRech)
+          Wrap: =false
+          Live: =Live.Polite
+    - evc_lblResFermer:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Fermer"
+          X: =1272
+          Y: =52
+          Width: =70
+          Height: =40
+          Font: =Font.'Segoe UI'
+          Size: =11
+          Color: =gPal.AccentTexte
+          PaddingLeft: =0
+          Underline: =true
+          Align: =Align.Right
+          Visible: =!IsEmpty(colRech)
+          OnSelect: =Clear(colRech)
+          TabIndex: =0
+          FocusedBorderThickness: =2
+          FocusedBorderColor: =gPal.Focus
+    - evc_galRes:
+        Control: Gallery@2.15.0
+        Variant: Vertical
+        Properties:
+          TabIndex: =0
+          Items: =colRech
+          X: =838
+          Y: =94
+          Width: =520
+          Height: =Min(8, CountRows(colRech)) * 46
+          TemplateSize: =46
+          TemplatePadding: =0
+          ShowScrollbar: =true
+          Fill: =gPal.Transparent
+          BorderThickness: =0
+          Visible: =!IsEmpty(colRech)
+          AccessibleLabel: ="Résultats de la recherche"
+        Children:
+        - evc_rectResSep:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =12
+              Y: =0
+              Width: =Parent.TemplateWidth - 24
+              Height: =1
+              Fill: =gPal.Trait
+        - evc_lblResV:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.Valeur
+              X: =16
+              Y: =4
+              Width: =Parent.TemplateWidth - 140
+              Height: =22
+              Font: =Font.'Segoe UI'
+              Size: =12
+              Color: =gPal.Encre
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Wrap: =false
+        - evc_lblResT:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =If(ThisItem.Nature = "Service", "Service", "Nom de local")
+              X: =Parent.TemplateWidth - 120
+              Y: =4
+              Width: =104
+              Height: =22
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =If(ThisItem.Nature = "Service", gPal.AccentTexte, gPal.Encre2)
+              PaddingLeft: =0
+              Align: =Align.Right
+        - evc_lblResL:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: |-
+                =ThisItem.Site & " · Bloc " & ThisItem.Bloc & " · " & ThisItem.Etage & " (" & EtageHumain(ThisItem.Etage) & ") · " & ThisItem.N & If(ThisItem.N > 1, " locaux", " local") & If(Coalesce(ThisItem.M2, 0) > 0, " · " & NbFr(Round(ThisItem.M2, 0)) & " m²", "")
+              X: =16
+              Y: =24
+              Width: =Parent.TemplateWidth - 32
+              Height: =20
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Wrap: =false
+        - evc_btnRes:
+            Control: Rectangle@2.3.0
+            Properties:
+              X: =0
+              Y: =0
+              Width: =Parent.TemplateWidth
+              Height: =46
+              Fill: =gPal.Transparent
+              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+              FocusedBorderColor: =gPal.Focus
+              FocusedBorderThickness: =2
+              OnSelect: |-
+                =If(gNav.Metier = "environnement", With({rr: ThisItem}, Set(gMsg, ""); Clear(colRech); Reset(evc_txtAller); Set(gCharge, "Lecture de l'étage…"); If(IsBlank(rr.Bloc), Set(gEnvSite, rr.Site); Set(gEnvFiltre, "tout"); ClearCollect(colEnvCoupe, ForAll(Filter(colEnvBU, Site = gEnvSite && IsMatch(Etage, "S-\d+|N\d\db?", MatchOptions.Complete)) As b, With({f: Filter(colEnvFlux, BuId = b.Id)}, {Id: b.Id, Title: b.Title, Bloc: b.Bloc, Etage: b.Etage, Nb: CountRows(f), B2: !IsEmpty(Filter(f, Classe = "B2"))}))); Set(gEnvBlocs, With({lignes: Filter(colEnvBU, Site = gEnvSite && !IsBlank(RangEtage(Etage)))}, Sort(ForAll(Distinct(lignes, Bloc) As d, With({m: Filter(lignes, Bloc = d.Value)}, {Bloc: d.Value, RangMin: Min(m, RoundDown(RangEtage(Etage), 0)), RangMax: Max(m, RoundDown(RangEtage(Etage), 0)), Niveaux: Concat(Sort(Distinct(m, Etage), RangEtage(Value), SortOrder.Descending), Value, "|")})), Bloc))); Set(gEnvGeo, GeoCoupe(gEnvBlocs)); ClearCollect(colEnvPtsMix, Filter(Distinct(Filter(colEnvFlux, Classe = "B2"), PointId) As p, !IsEmpty(Filter(colEnvFlux As f, f.PointId = p.Value && f.Classe <> "B2")))); Set(gEnvC, {Tot: CountRows(colEnvCoupe), B2: CountRows(Filter(colEnvCoupe, B2)), SansB2: CountRows(Filter(colEnvCoupe, Nb > 0 && !B2)), Sans: CountRows(Filter(colEnvCoupe, Nb = 0)), Hors: CountRows(Filter(colEnvBU, Site = gEnvSite)) - CountRows(colEnvCoupe), HorsNoms: Concat(Distinct(Filter(colEnvBU, Site = gEnvSite && !IsMatch(Etage, "S-\d+|N\d\db?", MatchOptions.Complete)), Etage), Value, ", ")}); Set(gEnvBu, LookUp(colEnvCoupe, Id = gEnvSel)); If(IsBlank(gEnvBu.Id), Set(gEnvSel, 0)); With({sx: LookUp(colSites, Nom = gEnvSite && Statut.Value = "Actif")}, If(!IsBlank(sx.ID) && sx.Nom <> gNav.Site, Set(gNav, Patch(gNav, {Pole: sx.Pôle.Value, Site: sx.Nom, SiteId: sx.ID, Bloc: "", Etage: "", Local: ""})))), Set(gEnvBuVoulu, rr.Site & "/" & rr.Bloc & "/" & rr.Etage); Set(gEnvLocVouluCode, ""); Navigate(Scr_EnvEtage, ScreenTransition.None)); Set(gCharge, "")), With({r: ThisItem, sx: LookUp(colSites, Nom = ThisItem.Site && Statut.Value = "Actif")}, Set(gNav, Patch(gNav, {Metier: "locaux", Pole: sx.Pôle.Value, Site: r.Site, SiteId: sx.ID, Bloc: r.Bloc, Etage: r.Etage, Local: ""})); Set(gFiltre, {Nature: r.Nature, Valeur: r.Valeur}); Set(gMsg, ""); Clear(colRech); Reset(evc_txtAller); Navigate(Scr_Etage, ScreenTransition.None)))
+              AccessibleLabel: |-
+                =ThisItem.Valeur & ", " & If(ThisItem.Nature = "Service", "service", "nom de local") & ", " & ThisItem.Site & " bloc " & ThisItem.Bloc & " " & EtageHumain(ThisItem.Etage) & ", " & ThisItem.N & If(ThisItem.N > 1, " locaux", " local") & ". Ouvrir l'étage filtré"
+              TabIndex: =0
+              BorderThickness: =0
+    - evc_rectRailFond:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =0
+          Y: =56
+          Width: =56
+          Height: =712
+          Fill: =gPal.Surface
+    - evc_rectRailBord:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =55
+          Y: =56
+          Width: =1
+          Height: =712
+          Fill: =gPal.Trait
+    - evc_imgRail:
+        Control: Image@2.2.3
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          Image: =IcoSvg("menu", gPal.HxEncre2, false)
+          X: =17
+          Y: =77
+          Width: =22
+          Height: =22
+          ImagePosition: =ImagePosition.Fit
+    - evc_rectRailSep1:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =14
+          Y: =116
+          Width: =28
+          Height: =1
+          Fill: =gPal.Trait
+    - evc_btnRail:
+        Control: Rectangle@2.3.0
+        Properties:
+          X: =0
+          Y: =64
+          Width: =56
+          Height: =48
+          Fill: =gPal.Transparent
+          HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+          PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+          FocusedBorderColor: =gPal.Focus
+          FocusedBorderThickness: =2
+          OnSelect: =Set(gRail, true)
+          AccessibleLabel: ="Ouvrir le menu"
+          TabIndex: =0
+          Tooltip: ="Ouvrir le menu"
+          BorderThickness: =0
+    - evc_fondRailVoile:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =232
+          Y: =56
+          Width: =1134
+          Height: =712
+          Fill: =gPal.Scrim
+          Visible: =gRail
+    - evc_rectRailPanneau:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =0
+          Y: =56
+          Width: =232
+          Height: =712
+          Fill: =gPal.Surface
+          Visible: =gRail
+    - evc_rectRailPanneauBord:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =231
+          Y: =56
+          Width: =1
+          Height: =712
+          Fill: =gPal.TraitFort
+          Visible: =gRail
+    - evc_rectRailVoile:
+        Control: Rectangle@2.3.0
+        Properties:
+          FocusedBorderThickness: =2
+          FocusedBorderColor: =gPal.Focus
+          X: =232
+          Y: =56
+          Width: =1134
+          Height: =712
+          Fill: =gPal.Transparent
+          Visible: =gRail
+          OnSelect: =Set(gRail, false)
+          TabIndex: =0
+          AccessibleLabel: ="Fermer le menu"
+          HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+          PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+          BorderThickness: =0
+    - evc_imgRailFermer:
+        Control: Image@2.2.3
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          Image: =IcoSvg("reduire", gPal.HxEncre2, false)
+          X: =17
+          Y: =77
+          Width: =22
+          Height: =22
+          ImagePosition: =ImagePosition.Fit
+          Visible: =gRail
+    - evc_lblRailFermer:
+        Control: Label@2.5.1
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: ="Réduire le menu"
+          X: =53
+          Y: =64
+          Width: =170
+          Height: =48
+          Font: =Font.'Segoe UI'
+          Size: =11
+          Color: =gPal.Encre2
+          PaddingLeft: =0
+          Visible: =gRail
+    - evc_rectRailSep2:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =14
+          Y: =116
+          Width: =204
+          Height: =1
+          Fill: =gPal.Trait
+          Visible: =gRail
+    - evc_btnRailFermer:
+        Control: Rectangle@2.3.0
+        Properties:
+          X: =0
+          Y: =64
+          Width: =232
+          Height: =48
+          Fill: =gPal.Transparent
+          HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+          PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+          FocusedBorderColor: =gPal.Focus
+          FocusedBorderThickness: =2
+          OnSelect: =Set(gRail, false)
+          AccessibleLabel: ="Réduire le menu"
+          TabIndex: =0
+          Visible: =gRail
+          BorderThickness: =0
+    - evc_galRail:
+        Control: Gallery@2.15.0
+        Variant: Vertical
+        Properties:
+          TabIndex: =0
+          Items: =Sort(MenuMetiers, Ordre)
+          X: =0
+          Y: =120
+          Width: =If(gRail, 232, 56)
+          Height: =384
+          TemplateSize: =48
+          TemplatePadding: =0
+          ShowScrollbar: =false
+          Fill: =gPal.Transparent
+          BorderThickness: =0
+          AccessibleLabel: ="Menu des métiers"
+        Children:
+        - evc_rectRailSepG:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =If(gRail, 14, 12)
+              Y: =0
+              Width: =If(gRail, 204, 32)
+              Height: =1
+              Fill: =gPal.Trait
+              Visible: =ThisItem.Ordre = 7
+        - evc_fondRailM:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =0
+              Y: =0
+              Width: =If(gRail, 232, 56)
+              Height: =48
+              Fill: =If(ThisItem.Cle = gNav.Metier, gPal.Actif, gPal.Transparent)
+        - evc_rectRailBarreM:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =0
+              Y: =0
+              Width: =3
+              Height: =48
+              Fill: =If(ThisItem.Cle = gNav.Metier, gPal.AccentTexte, gPal.Transparent)
+        - evc_imgRailM:
+            Control: Image@2.2.3
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              Image: =IcoMetier(ThisItem.Cle, ThisItem.Ico, If(ThisItem.Cle = gNav.Metier, gPal.HxAccentTexte, gPal.HxEncre2), gPal.HxChaud)
+              X: =17
+              Y: =13
+              Width: =22
+              Height: =22
+              ImagePosition: =ImagePosition.Fit
+        - evc_lblRailO:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.Titre
+              X: =53
+              Y: =0
+              Width: =150
+              Height: =48
+              Font: =Font.'Segoe UI'
+              Size: =11
+              Color: =If(ThisItem.Cle = gNav.Metier, gPal.Encre, gPal.Encre)
+              PaddingLeft: =0
+              FontWeight: =If(ThisItem.Cle = gNav.Metier, FontWeight.Semibold, FontWeight.Normal)
+              Wrap: =false
+              Visible: =gRail
+        - evc_rectRailPrep:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =208
+              Y: =21
+              Width: =6
+              Height: =6
+              Fill: =gPal.Chaud
+              Visible: =gRail && !ThisItem.Pret
+        - evc_btnRailM:
+            Control: Rectangle@2.3.0
+            Properties:
+              X: =0
+              Y: =0
+              Width: =If(gRail, 232, 56)
+              Height: =48
+              Fill: =gPal.Transparent
+              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+              FocusedBorderColor: =gPal.Focus
+              FocusedBorderThickness: =2
+              OnSelect: |-
+                =Set(gRail, false); If(ThisItem.Cle = "projets", Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None), ThisItem.Cle = gNav.Metier, false, ThisItem.Cle = "incendie" && ThisItem.Pret, Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); Navigate(Scr_IncAccueil, ScreenTransition.None), !ThisItem.Site, Set(gMsg, ThisItem.Titre & " s'ouvrira directement, sans choix de pôle ni de site. En préparation."), Set(gNav, Patch(gNav, {Metier: ThisItem.Cle})); Set(gMsg, ""); Navigate(Scr_Pole, ScreenTransition.None))
+              AccessibleLabel: =ThisItem.Titre & If(ThisItem.Cle = gNav.Metier, ", métier actuel", If(ThisItem.Pret, "", ", en préparation"))
+              TabIndex: =0
+              Tooltip: =If(gRail, "", ThisItem.Titre)
+              BorderThickness: =0
+    - evc_imgCharge:
+        Control: Image@2.2.3
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Image: =ChargeSvg(gCharge, gPal.HxFond, gPal.HxSurface, gPal.HxLigne, gPal.HxAccentTexte, gPal.HxChaud, gPal.HxEncre, gPal.HxEncre2)
+          X: =0
+          Y: =0
+          Width: =1366
+          Height: =768
+          ImagePosition: =ImagePosition.Fill
+          Visible: =!IsBlank(gCharge)
+          OnSelect: =false
+          AccessibleLabel: =gCharge & ", merci de patienter"
+    - evc_tmrCharge:
+        Control: Timer@2.1.0
+        Properties:
+          Duration: =60000
+          Start: =!IsBlank(gCharge)
+          AutoStart: =false
+          Repeat: =false
+          OnTimerEnd: =Set(gCharge, "")
+          Visible: =false
+          X: =0
+          Y: =0
+          Width: =1
+          Height: =1
