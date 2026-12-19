@@ -312,7 +312,7 @@ def galerie_composant(enfants, cle):
                 if re.search(r'\b(Self|Parent|Select)\b', code) or any(re.search(re.escape(x) + r'\b', code) for x in propres):
                     raise ValueError('comportement lié au modèle')
                 e = 'On' + (c.get('_nom') or 'Galerie') + k[2:]
-                if dans_modele:
+                if dans_modele and 'ThisItem' in code:
                     code = code.replace('ThisItem', var)
                     c['Properties'][k] = f'=Set({var}, ThisItem); {cmp}.{e}()'
                 else:

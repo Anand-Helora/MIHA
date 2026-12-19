@@ -35,3 +35,13 @@ chaque étape.
 - Étape 2 (Cmp_Rail) collée : Scr_Historique sous 300 ; Scr_Coupe 402 -> 361.
 - Étape 3 préparée : Cmp_Res et Cmp_ProjRes (panneaux de résultats de recherche), OnSelect restés dans l'écran
   (événements de l'instance).
+
+## Fin de passe (19/12/2026)
+
+- Collés dans Studio avec l'étape 4 (galeries en composants) : Scr_Coupe, Scr_ProjParam, Scr_ProjPlanning, Scr_LocauxTB, Scr_Projets.
+- Composants manquants recollés : Cmp_LtbGalVer, Cmp_PrjGalMontants, Cmp_PrjGalVuMont. Component1 (ancre de collage, vide) supprimé.
+- Self.AllItems sur une instance de composant : remplacé par Self.NbLignes (cou_cCarte, pla_cPerim, ltb) ou par un comptage direct des données (prm_cGroupes, prj_cJournal) — corrigé dans allege.py.
+- Variable gPrjGalMontantsItem inutilisée : l'événement ne lit pas ThisItem, le Set est retiré (allege.py ne pose plus la variable dans ce cas).
+- Vérificateur : Formules « Aucune erreur détectée », Performances 0 avertissement (plus aucun « Trop de contrôles sur un écran »).
+- Enregistré (Ctrl+S), non publié.
+- Écart connu : Scr_EnvCoupe dans Studio = version étape 1b collée plus tôt ; le fichier P1 actuel en diffère (rail en composant) sans effet sur le score (< 300 dans les deux cas).
