@@ -2026,6 +2026,47 @@ Screens:
           TabIndex: =0
           Visible: =gRail
           BorderThickness: =0
+    - prm_fondRailM:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =0
+          Y: =120 + 48 * (LookUp(MenuMetiers, Cle = gNav.Metier, Ordre) - 1)
+          Width: =If(gRail, 232, 56)
+          Height: =48
+          Fill: =gPal.Actif
+          Visible: =!IsBlank(LookUp(MenuMetiers, Cle = gNav.Metier, Ordre))
+    - prm_rectRailBarreM:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =0
+          Y: =120 + 48 * (LookUp(MenuMetiers, Cle = gNav.Metier, Ordre) - 1)
+          Width: =3
+          Height: =48
+          Fill: =gPal.AccentTexte
+          Visible: =!IsBlank(LookUp(MenuMetiers, Cle = gNav.Metier, Ordre))
+    - prm_rectRailSepG:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =If(gRail, 14, 12)
+          Y: =120 + 48 * 6
+          Width: =If(gRail, 204, 32)
+          Height: =1
+          Fill: =gPal.Trait
     - prm_galRail:
         Control: Gallery@2.15.0
         Variant: Vertical
@@ -2043,46 +2084,6 @@ Screens:
           BorderThickness: =0
           AccessibleLabel: ="Menu des métiers"
         Children:
-        - prm_rectRailSepG:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =If(gRail, 14, 12)
-              Y: =0
-              Width: =If(gRail, 204, 32)
-              Height: =1
-              Fill: =gPal.Trait
-              Visible: =ThisItem.Ordre = 7
-        - prm_fondRailM:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =0
-              Y: =0
-              Width: =If(gRail, 232, 56)
-              Height: =48
-              Fill: =If(ThisItem.Cle = "projets", gPal.Actif, gPal.Transparent)
-        - prm_rectRailBarreM:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =0
-              Y: =0
-              Width: =3
-              Height: =48
-              Fill: =If(ThisItem.Cle = "projets", gPal.AccentTexte, gPal.Transparent)
         - prm_imgRailM:
             Control: Image@2.2.3
             Properties:

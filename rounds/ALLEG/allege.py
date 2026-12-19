@@ -64,10 +64,22 @@ def un_rail(enfants):
     g = copy.deepcopy(go)
     g['Properties'].pop('Visible', None)
     g['Properties']['Width'] = '=If(gRail, 232, 56)'
-    g['Children'] = [{f'{P}_rectRailSepG': sep}, {f'{P}_fondRailM': fond}, {f'{P}_rectRailBarreM': barre},
-                     {f'{P}_imgRailM': image}, {f'{P}_lblRailO': lbl}, {f'{P}_rectRailPrep': prep},
+    g['Children'] = [{f'{P}_imgRailM': image}, {f'{P}_lblRailO': lbl}, {f'{P}_rectRailPrep': prep},
                      {f'{P}_btnRailM': btn}]
-    enfants[i_o] = {f'{P}_galRail': g}
+    # Étape 1b : le fond et la barre du métier actuel, et le séparateur avant le 7e métier, sortent du modèle :
+    # un seul exemplaire à l'écran, à la hauteur de la ligne (même rendu, moins de contrôles répétés).
+    y0 = g['Properties']['Y'].lstrip('=')
+    ordre = 'LookUp(MenuMetiers, Cle = gNav.Metier, Ordre)'
+    y_actif = f'={y0} + 48 * ({ordre} - 1)'
+    vis_actif = f'=!IsBlank({ordre})'
+    for c in (fond, barre):
+        c['Properties'].update(Y=y_actif, Visible=vis_actif)
+    fond['Properties']['Fill'] = '=gPal.Actif'
+    barre['Properties']['Fill'] = '=gPal.AccentTexte'
+    sep['Properties'].update(Y=f'={y0} + 48 * 6')   # MenuMetiers : Ordre 1 à 8, contigus
+    sep['Properties'].pop('Visible', None)
+    enfants[i_o:i_o + 1] = [{f'{P}_fondRailM': fond}, {f'{P}_rectRailBarreM': barre}, {f'{P}_rectRailSepG': sep},
+                            {f'{P}_galRail': g}]
     del enfants[i_m]
     return True
 
