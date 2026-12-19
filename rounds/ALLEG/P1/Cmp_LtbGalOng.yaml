@@ -1,0 +1,82 @@
+ComponentDefinitions:
+  Cmp_LtbGalOng:
+    DefinitionType: CanvasComponent
+    AccessAppScope: true
+    CustomProperties:
+      OnBtnOngSelect:
+        PropertyKind: Event
+        DisplayName: OnBtnOngSelect
+        Description: OnBtnOngSelect
+        ReturnType: None
+        Default: =false
+    Properties:
+      Width: =620
+      Height: =32
+      Fill: =RGBA(0, 0, 0, 0)
+    Children:
+    - ltbgalong_galOng:
+        Control: Gallery@2.15.0
+        Variant: Horizontal
+        Properties:
+          TabIndex: =0
+          Items: =Sort(Filter(LtbOnglets, Niv = LtbNiveau()), Ordre)
+          TemplateSize: =120
+          TemplatePadding: =0
+          ShowScrollbar: =false
+          Fill: =gPal.Transparent
+          BorderThickness: =0
+          AccessibleLabel: ="Onglets du panneau"
+          X: =0
+          Y: =0
+          Width: =Cmp_LtbGalOng.Width
+          Height: =Cmp_LtbGalOng.Height
+        Children:
+        - ltbgalong_lblOng:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.Lib
+              X: =0
+              Y: =0
+              Width: =120
+              Height: =32
+              Font: =Font.'Segoe UI'
+              Size: =11
+              Color: =If(gLtbVue = ThisItem.Cle, gPal.Encre, gPal.Encre2)
+              PaddingLeft: =0
+              FontWeight: =If(gLtbVue = ThisItem.Cle, FontWeight.Semibold, FontWeight.Normal)
+              Align: =Align.Center
+              Wrap: =false
+              PaddingRight: =0
+        - ltbgalong_rectOng:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =10
+              Y: =30
+              Width: =100
+              Height: =2
+              Fill: =If(gLtbVue = ThisItem.Cle, gPal.AccentTexte, gPal.Transparent)
+        - ltbgalong_btnOng:
+            Control: Rectangle@2.3.0
+            Properties:
+              X: =0
+              Y: =0
+              Width: =120
+              Height: =32
+              Fill: =gPal.Transparent
+              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+              FocusedBorderColor: =gPal.Focus
+              FocusedBorderThickness: =2
+              OnSelect: =Set(gLtbGalOngItem, ThisItem); Cmp_LtbGalOng.OnBtnOngSelect()
+              AccessibleLabel: ="Onglet " & ThisItem.Lib & If(gLtbVue = ThisItem.Cle, ", affiché", "")
+              TabIndex: =0

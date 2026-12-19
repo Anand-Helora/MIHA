@@ -1,0 +1,222 @@
+ComponentDefinitions:
+  Cmp_PrjGalJournal:
+    DefinitionType: CanvasComponent
+    AccessAppScope: true
+    CustomProperties:
+      Fictif:
+        PropertyKind: Input
+        DisplayName: Fictif
+        Description: locFictif
+        DataType: Boolean
+        Default: =false
+      Projet:
+        PropertyKind: Input
+        DisplayName: Projet
+        Description: locProjet
+        DataType: Text
+        Default: =""
+    Properties:
+      Width: =754
+      Height: =224
+      Fill: =RGBA(0, 0, 0, 0)
+    Children:
+    - prjgaljournal_galJournal:
+        Control: Gallery@2.15.0
+        Variant: Vertical
+        Properties:
+          Items: |-
+            =With({j: Filter(colProjJournal, ProjetId = LookUp(colProj, Num = Cmp_PrjGalJournal.Projet).ID && (Cmp_PrjGalJournal.Fictif || !Fictif))}, With({g: Sort(ForAll(Distinct(j, If(IsBlank(MiseAJour), "ligne-" & ID, MiseAJour)) As k, With({m: Filter(j, If(IsBlank(MiseAJour), "ligne-" & ID, MiseAJour) = k.Value)}, {Cle: k.Value, Le: Max(m, Le), N: CountRows(m), Fictif: CountIf(m, Fictif) > 0, Nature: First(m).Nature, Par: First(m).Par, DateFichier: First(m).DateFichier, DateEvt: First(m).DateEvt, Fichier: First(m).Fichier, Motif: First(m).Motif, MiseAJour: First(m).MiseAJour})), Le, SortOrder.Descending)}, Ungroup(ForAll(g As b, {G: Ungroup(Table({L: Table({Entete: true, Cle: b.Cle, Le: b.Le, N: b.N, Fictif: b.Fictif, Nature: b.Nature, Par: b.Par, DateFichier: b.DateFichier, DateEvt: b.DateEvt, Fichier: b.Fichier, Motif: b.Motif, MiseAJour: b.MiseAJour, Champ: "", Avant: "", Apres: ""})}, {L: ForAll(Filter(j, If(IsBlank(MiseAJour), "ligne-" & ID, MiseAJour) = b.Cle) As x, {Entete: false, Cle: b.Cle, Le: x.Le, N: 0, Fictif: x.Fictif, Nature: x.Nature, Par: x.Par, DateFichier: x.DateFichier, DateEvt: x.DateEvt, Fichier: x.Fichier, Motif: x.Motif, MiseAJour: x.MiseAJour, Champ: x.Champ, Avant: x.Avant, Apres: x.Apres})}), L)}), G)))
+          TemplateSize: =44
+          TemplatePadding: =0
+          ShowScrollbar: =true
+          Fill: =gPal.Transparent
+          BorderThickness: =0
+          TabIndex: =0
+          AccessibleLabel: ="Journal des modifications du projet"
+          X: =0
+          Y: =0
+          Width: =Cmp_PrjGalJournal.Width
+          Height: =Cmp_PrjGalJournal.Height
+        Children:
+        - prjgaljournal_rectJoEnt:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =0
+              Y: =0
+              Width: =754
+              Height: =44
+              Fill: =gPal.Inactif
+              Visible: =ThisItem.Entete
+        - prjgaljournal_lblJoEnt:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: |-
+                =If(ThisItem.Fictif, "Ligne fictive · fichier du " & ProjDate(ThisItem.DateFichier), If(IsBlank(ThisItem.MiseAJour), "Modification du ", "Mise à jour du ") & Text(ThisItem.Le, "dd/mm/yyyy à hh:mm")) & " · " & ThisItem.N & If(ThisItem.N > 1, " changements", " changement")
+              X: =10
+              Y: =2
+              Width: =470
+              Height: =22
+              Font: =Font.'Segoe UI'
+              Size: =11
+              Color: =gPal.Encre
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Wrap: =false
+              Visible: =ThisItem.Entete
+        - prjgaljournal_rectJoFic:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: |-
+                =LargeurTexte(If(ThisItem.Fictif, "Ligne fictive · fichier du " & ProjDate(ThisItem.DateFichier), If(IsBlank(ThisItem.MiseAJour), "Modification du ", "Mise à jour du ") & Text(ThisItem.Le, "dd/mm/yyyy à hh:mm")) & " · " & ThisItem.N & If(ThisItem.N > 1, " changements", " changement"), 11, true) + 22
+              Y: =5
+              Width: =52
+              Height: =16
+              Fill: =gPal.Transparent
+              BorderColor: =gPal.Chaud
+              BorderThickness: =1
+              Visible: =ThisItem.Entete && ThisItem.Fictif
+        - prjgaljournal_lblJoFic:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: ="FICTIF"
+              X: |-
+                =LargeurTexte(If(ThisItem.Fictif, "Ligne fictive · fichier du " & ProjDate(ThisItem.DateFichier), If(IsBlank(ThisItem.MiseAJour), "Modification du ", "Mise à jour du ") & Text(ThisItem.Le, "dd/mm/yyyy à hh:mm")) & " · " & ThisItem.N & If(ThisItem.N > 1, " changements", " changement"), 11, true) + 22
+              Y: =5
+              Width: =52
+              Height: =16
+              Font: =Font.'Segoe UI'
+              Size: =8
+              Color: =gPal.ChaudTexte
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Align: =Align.Center
+              PaddingTop: =0
+              PaddingBottom: =0
+              PaddingRight: =0
+              Visible: =ThisItem.Entete && ThisItem.Fictif
+        - prjgaljournal_lblJoEnt2:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              FocusedBorderThickness: =2
+              FocusedBorderColor: =gPal.Focus
+              Text: |-
+                ="Nature : " & Coalesce(ThisItem.Nature, "non renseignée") & " · " & Coalesce(ThisItem.Par, "auteur non relevé") & If(IsBlank(ThisItem.Fichier), "", " · " & ThisItem.Fichier) & If(IsBlank(ThisItem.DateFichier) || ThisItem.Fictif, "", " du " & Text(ThisItem.DateFichier, "dd/mm/yyyy")) & If(IsBlank(ThisItem.DateEvt), "", " · événement du " & Text(ThisItem.DateEvt, "dd/mm/yyyy"))
+              X: =10
+              Y: =23
+              Width: =560
+              Height: =18
+              Font: =Font.'Segoe UI'
+              Size: =9
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Wrap: =false
+              Visible: =ThisItem.Entete
+              Tooltip: =Self.Text
+        - prjgaljournal_imgJoJus:
+            Control: Image@2.2.3
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              Image: =IcoSvg("trombone", gPal.HxEncre2, false)
+              X: =586
+              Y: =14
+              Width: =14
+              Height: =14
+              ImagePosition: =ImagePosition.Fit
+              Visible: =ThisItem.Entete
+        - prjgaljournal_lblJoJus:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: '=If(ThisItem.Fictif, "sans justificatif", With({x: If(IsBlank(ThisItem.MiseAJour), Blank(), LookUp(colProjJustif, MiseAJour = ThisItem.MiseAJour))}, If(IsBlank(x), "sans justificatif", x.Nom)))'
+              X: =604
+              Y: =2
+              Width: =146
+              Height: =40
+              Font: =Font.'Segoe UI'
+              Size: =9
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Italic: =true
+              Wrap: =false
+              PaddingRight: =0
+              Visible: =ThisItem.Entete
+        - prjgaljournal_lblJoChg:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: '=Coalesce(ThisItem.Champ, "champ non relevé") & " : " & ProjValJournal(ThisItem.Champ, ThisItem.Avant) & " → " & ProjValJournal(ThisItem.Champ, ThisItem.Apres)'
+              X: =10
+              Y: =2
+              Width: =730
+              Height: =22
+              Font: =Font.'Segoe UI'
+              Size: =11
+              Color: =gPal.Encre
+              PaddingLeft: =0
+              Wrap: =false
+              Visible: =!ThisItem.Entete
+        - prjgaljournal_lblJoMotif:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              FocusedBorderThickness: =2
+              FocusedBorderColor: =gPal.Focus
+              Text: =Coalesce(ThisItem.Motif, "motif non relevé") & If(ThisItem.Fictif, " · exclue de tout calcul", "")
+              X: =10
+              Y: =23
+              Width: =730
+              Height: =18
+              Font: =Font.'Segoe UI'
+              Size: =9
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Italic: =true
+              Wrap: =false
+              Visible: =!ThisItem.Entete
+              Tooltip: =ThisItem.Motif
+        - prjgaljournal_rectJoSep:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =0
+              Y: =43
+              Width: =754
+              Height: =1
+              Fill: =gPal.Ligne

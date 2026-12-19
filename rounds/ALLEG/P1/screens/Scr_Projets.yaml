@@ -874,295 +874,18 @@ Screens:
           Tooltip: ="Changer la colonne comparée"
           Visible: =IsBlank(gProj.Regle)
           BorderThickness: =0
-    - prj_galTab:
-        Control: Gallery@2.15.0
-        Variant: Vertical
+    - prj_cTab:
+        Control: CanvasComponent
+        ComponentName: Cmp_PrjGalTab
         Properties:
-          Items: |-
-            =With({t: Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))}, ForAll(ProjTableau As l, With({s: Filter(t, Switch(l.Type, "bassin", Bassin = l.Code, "site", Site = l.Code, true))}, {Type: l.Type, Code: l.Code, Nom: l.Nom, Retrait: l.Retrait, Sous: Switch(l.Type, "bassin", CountRows(Filter(ProjSites, Bassin = l.Code)) & " hôpitaux", "total", CountRows(ProjSites) & " hôpitaux et entités", ProjSiteSous(l.Code)), N: CountRows(s), Budget: ProjSomme(s, "Budget"), NBudget: ProjNb(s, "Budget"), Mes: If(If(gProj.Regle = "A", "engage", gProj.Regle = "B", "ecart", locMesure) = "ecart", ProjEcart(s), ProjTaux(s, Switch(If(gProj.Regle = "A", "engage", gProj.Regle = "B", "ecart", locMesure), "facture", "Facture", "ecart", "Estim", "Engage"))), NComp: ProjNbComp(s, Switch(If(gProj.Regle = "A", "engage", gProj.Regle = "B", "ecart", locMesure), "facture", "Facture", "ecart", "Estim", "Engage")), Marques: If(l.Type = "site" && IsBlank(gProj.Regle), ProjMarques(s), ""), Base: If(If(gProj.Regle = "A", "engage", gProj.Regle = "B", "ecart", locMesure) = "ecart", "écart net " & ProjEurSigne(ProjEcart(s)) & " sur " & ProjNbComp(s, "Estim") & " projets comparables, budget " & ProjMontant(ProjBase(s, "Estim")), ProjPct(ProjTaux(s, Switch(If(gProj.Regle = "A", "engage", gProj.Regle = "B", "ecart", locMesure), "facture", "Facture", "ecart", "Estim", "Engage"))) & " · " & ProjBaseTexte(s, Switch(If(gProj.Regle = "A", "engage", gProj.Regle = "B", "ecart", locMesure), "facture", "Facture", "ecart", "Estim", "Engage")))})))
           X: =72
           Y: =201
           Width: =472
           Height: =528
-          TemplateSize: =44
-          TemplatePadding: =0
-          ShowScrollbar: =false
-          Fill: =gPal.Transparent
-          BorderThickness: =0
-          AccessibleLabel: '="Hôpitaux et bassins : nombre de projets, budget, colonne comparée"'
-          TabIndex: =0
-        Children:
-        - prj_rectTabFond:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =0
-              Y: =0
-              Width: =472
-              Height: =44
-              Fill: =If(ThisItem.Type = "site", gPal.Transparent, gPal.Inactif)
-        - prj_fondTab:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =0
-              Y: =0
-              Width: =472
-              Height: =44
-              Fill: |-
-                =If(IsBlank(locProjet) && ((ThisItem.Type = "site" && ThisItem.Code = gProj.Site) || (ThisItem.Type = "bassin" && ThisItem.Code = gProj.Bassin) || (ThisItem.Type = "total" && IsBlank(gProj.Site) && IsBlank(gProj.Bassin))), gPal.Selection, gPal.Transparent)
-        - prj_rectTabBarre:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =0
-              Y: =0
-              Width: =3
-              Height: =44
-              Fill: |-
-                =If(IsBlank(locProjet) && ((ThisItem.Type = "site" && ThisItem.Code = gProj.Site) || (ThisItem.Type = "bassin" && ThisItem.Code = gProj.Bassin) || (ThisItem.Type = "total" && IsBlank(gProj.Site) && IsBlank(gProj.Bassin))) || (!IsBlank(locProjet) && ThisItem.Type = "site" && ThisItem.Code = LookUp(colProj, Num = locProjet).Site), gPal.AccentTexte, gPal.Transparent)
-        - prj_rectTabLigne:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =0
-              Y: =If(ThisItem.Type = "total", 0, 43)
-              Width: =472
-              Height: =1
-              Fill: =If(ThisItem.Type = "total", gPal.TraitFort, gPal.Ligne)
-        - prj_lblTabNom:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.Nom
-              X: =If(ThisItem.Retrait, 30, 16)
-              Y: =2
-              Width: =172
-              Height: =22
-              Font: =Font.'Segoe UI'
-              Size: =11
-              Color: =If(ThisItem.N = 0 && gProjEtat = "pret", gPal.Encre2, gPal.Encre)
-              PaddingLeft: =0
-              FontWeight: =If(ThisItem.Type = "site", FontWeight.Normal, FontWeight.Semibold)
-              Wrap: =false
-              PaddingRight: =0
-        - prj_lblTabSous:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =If((!IsBlank(locProjet) && ThisItem.Type = "site" && ThisItem.Code = LookUp(colProj, Num = locProjet).Site), ThisItem.Code & " · projet ouvert", ThisItem.Sous)
-              X: =If(ThisItem.Retrait, 30, 16)
-              Y: =22
-              Width: =150
-              Height: =18
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Wrap: =false
-              PaddingRight: =0
-        - prj_lblTabMarq:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.Marques
-              X: =If(ThisItem.Retrait, 30, 16) + RoundUp(LargeurTexte(ThisItem.Nom, 11, false) * 1.15, 0) + 10
-              Y: =2
-              Width: =Max(24, 206 - (If(ThisItem.Retrait, 30, 16) + RoundUp(LargeurTexte(ThisItem.Nom, 11, false) * 1.15, 0) + 10))
-              Height: =22
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Alerte
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Wrap: =false
-              PaddingRight: =0
-              Visible: =gProjEtat = "pret" && !IsBlank(ThisItem.Marques)
-        - prj_lblTabN:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =If(gProjEtat = "pret", Text(ThisItem.N), gProjEtat = "erreur", "—", "…")
-              X: =186
-              Y: =0
-              Width: =48
-              Height: =44
-              Font: =Font.'Segoe UI'
-              Size: =13
-              Color: =If(ThisItem.N = 0, gPal.Encre2, gPal.Encre)
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-        - prj_lblTabBudget:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =If(gProjEtat = "erreur", "—", !(gProjEtat = "pret"), "…", ProjCourt(ThisItem.Budget))
-              X: =236
-              Y: =2
-              Width: =110
-              Height: =22
-              Font: =Font.'Segoe UI'
-              Size: =11
-              Color: =If(IsBlank(ThisItem.Budget), gPal.Encre2, gPal.Encre)
-              PaddingLeft: =0
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-              Italic: =IsBlank(ThisItem.Budget)
-              Visible: =!(gProj.Regle in ["C", "D"])
-        - prj_lblTabBudgetN:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =If(gProjEtat = "pret", ThisItem.NBudget & "/" & ThisItem.N, "")
-              X: =236
-              Y: =22
-              Width: =110
-              Height: =18
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-              Visible: =!(gProj.Regle in ["C", "D"])
-        - prj_rectTabJauge:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =356
-              Y: =13
-              Width: =36
-              Height: =4
-              Fill: =gPal.Trait
-              Visible: =gProjEtat = "pret" && If(gProj.Regle = "A", "engage", gProj.Regle = "B", "ecart", locMesure) <> "ecart" && !IsBlank(ThisItem.Mes) && !(gProj.Regle in ["C", "D"])
-        - prj_rectTabJaugeV:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =356
-              Y: =13
-              Width: =Min(36, RoundDown(36 * Coalesce(ThisItem.Mes, 0), 0))
-              Height: =4
-              Fill: =gPal.Encre2
-              Visible: =gProjEtat = "pret" && If(gProj.Regle = "A", "engage", gProj.Regle = "B", "ecart", locMesure) <> "ecart" && !IsBlank(ThisItem.Mes) && !(gProj.Regle in ["C", "D"])
-        - prj_lblTabMes:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =If(gProjEtat = "erreur", "—", !(gProjEtat = "pret"), "…", If(gProj.Regle = "A", "engage", gProj.Regle = "B", "ecart", locMesure) <> "ecart", ProjPct(ThisItem.Mes), ProjSigne(ThisItem.Mes))
-              X: =If(If(gProj.Regle = "A", "engage", gProj.Regle = "B", "ecart", locMesure) <> "ecart" && !IsBlank(ThisItem.Mes), 394, 350)
-              Y: =2
-              Width: =If(If(gProj.Regle = "A", "engage", gProj.Regle = "B", "ecart", locMesure) <> "ecart" && !IsBlank(ThisItem.Mes), 72, 116)
-              Height: =22
-              Font: =Font.'Segoe UI'
-              Size: =11
-              Color: =If(IsBlank(ThisItem.Mes), gPal.Encre2, gPal.Encre)
-              PaddingLeft: =0
-              FontWeight: =If(IsBlank(ThisItem.Mes), FontWeight.Normal, FontWeight.Semibold)
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-              Italic: =IsBlank(ThisItem.Mes)
-              Visible: =!(gProj.Regle in ["C", "D"])
-        - prj_lblTabMesN:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =If(!(gProjEtat = "pret"), "", ThisItem.NComp = 0, "0 comparable", "sur " & ThisItem.NComp)
-              X: =350
-              Y: =22
-              Width: =116
-              Height: =18
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-              Visible: =!(gProj.Regle in ["C", "D"])
-        - prj_btnTab:
-            Control: Rectangle@2.3.0
-            Properties:
-              X: =0
-              Y: =0
-              Width: =472
-              Height: =44
-              Fill: =gPal.Transparent
-              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-              FocusedBorderColor: =gPal.Focus
-              FocusedBorderThickness: =2
-              OnSelect: |-
-                =If(ThisItem.Type = "total", Set(gProj, Patch(gProj, {Site: "", Bassin: ""})), ThisItem.Type = "bassin", Set(gProj, Patch(gProj, {Site: "", Bassin: If(gProj.Bassin = ThisItem.Code && IsBlank(locProjet), "", ThisItem.Code)})), Set(gProj, Patch(gProj, {Bassin: "", Site: If(gProj.Site = ThisItem.Code && IsBlank(locProjet), "", ThisItem.Code)}))); UpdateContext({locProjet: "", locMsg: "", locRetour: ""})
-              AccessibleLabel: |-
-                =ThisItem.Nom & ", " & ThisItem.N & If(ThisItem.N > 1, " projets", " projet") & If(IsBlank(gProj.Regle), "", " au point " & gProj.Regle) & ". Budget TVAC " & ProjMontant(ThisItem.Budget) & ", " & ProjCouv(ThisItem.NBudget, ThisItem.N) & ". " & ThisItem.Base & If(IsBlank(ThisItem.Marques), "", ". Points d'attention : " & ThisItem.Marques) & If(IsBlank(locProjet) && ((ThisItem.Type = "site" && ThisItem.Code = gProj.Site) || (ThisItem.Type = "bassin" && ThisItem.Code = gProj.Bassin) || (ThisItem.Type = "total" && IsBlank(gProj.Site) && IsBlank(gProj.Bassin))), ". Affiché à droite", "")
-              TabIndex: =0
-              DisplayMode: =If(gProjEtat = "pret", DisplayMode.Edit, DisplayMode.Disabled)
-              Tooltip: |-
-                =ThisItem.Nom & ", " & ThisItem.N & If(ThisItem.N > 1, " projets", " projet") & If(IsBlank(gProj.Regle), "", " au point " & gProj.Regle) & ". Budget TVAC " & ProjMontant(ThisItem.Budget) & ", " & ProjCouv(ThisItem.NBudget, ThisItem.N) & ". " & ThisItem.Base & If(IsBlank(ThisItem.Marques), "", ". Points d'attention : " & ThisItem.Marques)
-              BorderThickness: =0
+          Mesure: =locMesure
+          Projet: =locProjet
+          OnBtnTabSelect: |-
+            =If(gPrjGalTabItem.Type = "total", Set(gProj, Patch(gProj, {Site: "", Bassin: ""})), gPrjGalTabItem.Type = "bassin", Set(gProj, Patch(gProj, {Site: "", Bassin: If(gProj.Bassin = gPrjGalTabItem.Code && IsBlank(locProjet), "", gPrjGalTabItem.Code)})), Set(gProj, Patch(gProj, {Bassin: "", Site: If(gProj.Site = gPrjGalTabItem.Code && IsBlank(locProjet), "", gPrjGalTabItem.Code)}))); UpdateContext({locProjet: "", locMsg: "", locRetour: ""})
     - prj_lblTabPied:
         Control: Label@2.5.1
         Properties:
@@ -1437,165 +1160,16 @@ Screens:
           Wrap: =false
           Visible: =gProjEtat = "pret" && IsBlank(locProjet) && IsBlank(gProj.Site) && IsBlank(gProj.Bassin) && IsBlank(gProj.Regle) && !IsBlank(gProjParamErreur)
           Tooltip: =gProjParamErreur
-    - prj_galRegles:
-        Control: Gallery@2.15.0
-        Variant: Vertical
+    - prj_cRegles:
+        Control: CanvasComponent
+        ComponentName: Cmp_PrjGalRegles
         Properties:
-          Items: |-
-            =With({t: Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Phase) || Phase = gProj.Phase))}, ForAll(ProjRegles As r, {Lettre: r.Lettre, Titre: r.Titre, Ok: ProjRegleOk(r.Lettre), N: CountIf(t, ProjRegle(r.Lettre, ThisRecord)), Texte: ProjRegleTexte(r.Lettre)}))
           X: =578
           Y: =254
           Width: =754
           Height: =160
-          TemplateSize: =40
-          TemplatePadding: =0
-          ShowScrollbar: =false
-          Fill: =gPal.Transparent
-          BorderThickness: =0
           Visible: =gProjEtat = "pret" && IsBlank(locProjet) && IsBlank(gProj.Site) && IsBlank(gProj.Bassin) && IsBlank(gProj.Regle)
-          TabIndex: =0
-          AccessibleLabel: ="Points d'attention A à D"
-        Children:
-        - prj_rectGrA:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =0
-              Y: =39
-              Width: =754
-              Height: =1
-              Fill: =gPal.Ligne
-        - prj_rectGrAL:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =0
-              Y: =9
-              Width: =22
-              Height: =22
-              Fill: =gPal.Transparent
-              BorderColor: =If(ThisItem.Ok && ThisItem.N > 0, gPal.Alerte, gPal.Encre2)
-              BorderThickness: =1
-        - prj_lblGrAL:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.Lettre
-              X: =0
-              Y: =9
-              Width: =22
-              Height: =22
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =If(ThisItem.Ok && ThisItem.N > 0, gPal.Alerte, gPal.Encre)
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Align: =Align.Center
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-        - prj_lblGrAN:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.Titre
-              X: =34
-              Y: =2
-              Width: =560
-              Height: =20
-              Font: =Font.'Segoe UI'
-              Size: =11
-              Color: =gPal.Encre
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Wrap: =false
-        - prj_lblGrAD:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: '=If(ThisItem.Ok, ThisItem.Texte, "non calculé : réglage illisible ou absent dans « MIHA - Paramètres »")'
-              X: =34
-              Y: =21
-              Width: =580
-              Height: =18
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =If(ThisItem.Ok, gPal.Encre2, gPal.Danger)
-              PaddingLeft: =0
-              Wrap: =false
-        - prj_lblGrAC:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =If(ThisItem.Ok, Text(ThisItem.N), "non calculé")
-              X: =600
-              Y: =0
-              Width: =132
-              Height: =40
-              Font: =Font.'Segoe UI'
-              Size: =If(ThisItem.Ok, 15, 10)
-              Color: =If(ThisItem.Ok, gPal.Encre, gPal.Danger)
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-        - prj_imgGrA:
-            Control: Image@2.2.3
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              Image: =IcoSvg("suivant", gPal.HxEncre2, false)
-              X: =738
-              Y: =13
-              Width: =14
-              Height: =14
-              ImagePosition: =ImagePosition.Fit
-              Visible: =ThisItem.Ok
-        - prj_btnGrA:
-            Control: Rectangle@2.3.0
-            Properties:
-              X: =0
-              Y: =0
-              Width: =754
-              Height: =40
-              Fill: =gPal.Transparent
-              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-              FocusedBorderColor: =gPal.Focus
-              FocusedBorderThickness: =2
-              OnSelect: '=Set(gProj, Patch(gProj, {Regle: ThisItem.Lettre, Site: "", Bassin: ""}))'
-              AccessibleLabel: |-
-                ="Point d'attention " & ThisItem.Lettre & ", " & ThisItem.Titre & " : " & If(ThisItem.Ok, ThisItem.N & " projets. " & ThisItem.Texte & ". Voir la liste et la répartition par hôpital", "non calculé, réglage illisible ou absent")
-              TabIndex: =0
-              DisplayMode: =If(ThisItem.Ok, DisplayMode.Edit, DisplayMode.Disabled)
+          OnBtnGrASelect: '=Set(gProj, Patch(gProj, {Regle: gPrjGalReglesItem.Lettre, Site: "", Bassin: ""}))'
     - prj_lblGrMT:
         Control: Label@2.5.1
         Properties:
@@ -1694,180 +1268,16 @@ Screens:
           PaddingLeft: =0
           Wrap: =false
           Visible: =gProjEtat = "pret" && IsBlank(locProjet) && IsBlank(gProj.Site) && IsBlank(gProj.Bassin) && IsBlank(gProj.Regle)
-    - prj_galMontants:
-        Control: Gallery@2.15.0
-        Variant: Vertical
+    - prj_cMontants:
+        Control: CanvasComponent
+        ComponentName: Cmp_PrjGalMontants
         Properties:
-          Items: |-
-            =With({t: Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Phase) || Phase = gProj.Phase))}, ForAll(Table({k: "Budget", Lib: "Budget TVAC"}, {k: "Estim", Lib: "Estimation revue"}, {k: "Engage", Lib: "Engagé"}, {k: "Facture", Lib: "Facturé"}) As m, {Lib: m.Lib, Somme: ProjSomme(t, m.k), N: ProjNb(t, m.k), Total: CountRows(t), R1: Switch(m.k, "Budget", If(ProjNb(t, "Budget") = 0, "aucun projet n'a de budget", ProjNb(t, "Budget") = CountRows(t), "sur les " & CountRows(t) & " projets", "sur " & ProjNb(t, "Budget") & " des " & CountRows(t) & " projets · " & (CountRows(t) - ProjNb(t, "Budget")) & " sans budget"), "Estim", If(ProjNbComp(t, "Estim") = 0, "écart non calculable", "écart net " & ProjSigne(ProjEcart(t)) & " · " & ProjPctSigne(ProjEcart(t) / ProjBase(t, "Estim")) & " de leur budget"), If(ProjNbComp(t, m.k) = 0, "non calculable", ProjPct(ProjTaux(t, m.k)) & " du budget")), R2: Switch(m.k, "Budget", "", "Estim", If(ProjNbComp(t, "Estim") = 0, "aucun projet n'a une estimation et un budget > 0 €", ProjNbComp(t, "Estim") & " projets, budget " & ProjCourt(ProjBase(t, "Estim")) & " · " & ProjNbHausse(t) & If(ProjNbHausse(t) > 1, " hausses ", " hausse ") & ProjSigne(ProjHausse(t)) & " · " & ProjNbBaisse(t) & If(ProjNbBaisse(t) > 1, " baisses ", " baisse ") & ProjSigne(ProjBaisse(t))), ProjBaseTexte(t, m.k)), X: Switch(m.k, "Budget", ProjMontant(ProjSomme(t, "Budget")), "Estim", "écart net " & ProjEurSigne(ProjEcart(t)) & " ; hausses " & ProjEurSigne(ProjHausse(t)) & " ; baisses " & ProjEurSigne(ProjBaisse(t)) & " ; budget des comparables " & ProjMontant(ProjBase(t, "Estim")), ProjMontant(ProjSommeComp(t, m.k)) & " sur " & ProjMontant(ProjBase(t, m.k)) & " de budget")}))
           X: =578
           Y: =464
           Width: =754
           Height: =176
-          TemplateSize: =44
-          TemplatePadding: =0
-          ShowScrollbar: =false
-          Fill: =gPal.Transparent
-          BorderThickness: =0
           Visible: =gProjEtat = "pret" && IsBlank(locProjet) && IsBlank(gProj.Site) && IsBlank(gProj.Bassin) && IsBlank(gProj.Regle)
-          TabIndex: =0
-          AccessibleLabel: '="Montants TVAC : somme, couverture, rapport au budget et sa base"'
-        Children:
-        - prj_rectGrM:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =0
-              Y: =43
-              Width: =754
-              Height: =1
-              Fill: =gPal.Ligne
-        - prj_lblGrML:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.Lib
-              X: =0
-              Y: =0
-              Width: =128
-              Height: =44
-              Font: =Font.'Segoe UI'
-              Size: =11
-              Color: =gPal.Encre
-              PaddingLeft: =0
-              Wrap: =false
-              PaddingRight: =0
-        - prj_lblGrMV:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              FocusedBorderThickness: =2
-              FocusedBorderColor: =gPal.Focus
-              Text: =ProjCourt(ThisItem.Somme)
-              X: =128
-              Y: =0
-              Width: =96
-              Height: =44
-              Font: =Font.'Segoe UI'
-              Size: =11
-              Color: =If(IsBlank(ThisItem.Somme), gPal.Encre2, gPal.Encre)
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-              Italic: =IsBlank(ThisItem.Somme)
-              Tooltip: =ProjMontant(ThisItem.Somme)
-        - prj_rectGrMP:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =236
-              Y: =20
-              Width: =36
-              Height: =4
-              Fill: =gPal.Trait
-        - prj_rectGrMB:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =236
-              Y: =20
-              Width: =RoundDown(36 * ThisItem.N / Max(ThisItem.Total, 1), 0)
-              Height: =4
-              Fill: =gPal.AccentTexte
-        - prj_lblGrMN:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.N & "/" & ThisItem.Total
-              X: =278
-              Y: =0
-              Width: =54
-              Height: =44
-              Font: =Font.'Segoe UI'
-              Size: =10
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Wrap: =false
-              PaddingRight: =0
-        - prj_lblGrMR1:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              FocusedBorderThickness: =2
-              FocusedBorderColor: =gPal.Focus
-              Text: =ThisItem.R1
-              X: =336
-              Y: =If(IsBlank(ThisItem.R2), 11, 3)
-              Width: =418
-              Height: =22
-              Font: =Font.'Segoe UI'
-              Size: =11
-              Color: =gPal.Encre
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Wrap: =false
-              PaddingRight: =0
-              Tooltip: =ThisItem.X
-        - prj_lblGrMR2:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              FocusedBorderThickness: =2
-              FocusedBorderColor: =gPal.Focus
-              Text: =ThisItem.R2
-              X: =336
-              Y: =23
-              Width: =418
-              Height: =18
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-              Tooltip: =ThisItem.X
-              Visible: =!IsBlank(ThisItem.R2)
-        - prj_btnGrMEcarts:
-            Control: Rectangle@2.3.0
-            Properties:
-              X: =336
-              Y: =23
-              Width: =418
-              Height: =18
-              Fill: =gPal.Transparent
-              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-              FocusedBorderColor: =gPal.Focus
-              FocusedBorderThickness: =2
-              OnSelect: '=Set(gProj, Patch(gProj, {Vue: "file"})); Navigate(Scr_ProjFile, ScreenTransition.None, {locFilOnglet: "ecart", locFilEcarts: true})'
-              AccessibleLabel: '="Voir dans la File les écarts calculables, hausses et baisses : " & ThisItem.R2'
-              TabIndex: =0
-              Tooltip: ="Voir les écarts calculables (hausses et baisses) dans la File"
-              Visible: =gProjEtat = "pret" && ThisItem.Lib = "Estimation revue" && !IsBlank(ThisItem.R2)
+          OnBtnGrMEcartsSelect: '=Set(gProj, Patch(gProj, {Vue: "file"})); Navigate(Scr_ProjFile, ScreenTransition.None, {locFilOnglet: "ecart", locFilEcarts: true})'
     - prj_lblGrHorsT:
         Control: Label@2.5.1
         Properties:
@@ -1929,108 +1339,16 @@ Screens:
           AccessibleLabel: '="Voir la file : File de travail, onglet Budget à encoder"'
           TabIndex: =0
           Visible: =gProjEtat = "pret" && IsBlank(locProjet) && IsBlank(gProj.Site) && IsBlank(gProj.Bassin) && IsBlank(gProj.Regle)
-    - prj_galPhases:
-        Control: Gallery@2.15.0
-        Variant: Horizontal
+    - prj_cPhases:
+        Control: CanvasComponent
+        ComponentName: Cmp_PrjGalPhases
         Properties:
-          Items: '=ForAll(Filter(ProjPhases, Rang <= 4) As ph, {Nom: ph.Nom, N: CountIf(colProj, Phase = ph.Nom)})'
           X: =578
           Y: =668
           Width: =754
           Height: =30
-          TemplateSize: =188
-          TemplatePadding: =0
-          ShowScrollbar: =false
-          Fill: =gPal.Transparent
-          BorderThickness: =0
           Visible: =gProjEtat = "pret" && IsBlank(locProjet) && IsBlank(gProj.Site) && IsBlank(gProj.Bassin) && IsBlank(gProj.Regle)
-          TabIndex: =0
-          AccessibleLabel: '="Projets en cours par phase : cliquer pour filtrer"'
-        Children:
-        - prj_rectGrPh:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =0
-              Y: =0
-              Width: =182
-              Height: =30
-              Fill: =If(gProj.Phase = ThisItem.Nom, gPal.Selection, gPal.Transparent)
-              BorderColor: =If(gProj.Phase = ThisItem.Nom, gPal.AccentTexte, gPal.Trait)
-              BorderThickness: =1
-        - prj_imgGrPh:
-            Control: Image@2.2.3
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Image: =ProjCransSvg(ThisItem.Nom, gPal.HxAccentTexte, gPal.HxTraitFort)
-              X: =10
-              Y: =11
-              Width: =37
-              Height: =8
-              ImagePosition: =ImagePosition.Fit
-              AccessibleLabel: =ProjCransTexte(ThisItem.Nom)
-        - prj_lblGrPhN:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =Text(ThisItem.N)
-              X: =50
-              Y: =0
-              Width: =24
-              Height: =30
-              Font: =Font.'Segoe UI'
-              Size: =12
-              Color: =gPal.Encre
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-        - prj_lblGrPhL:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.Nom
-              X: =80
-              Y: =0
-              Width: =102
-              Height: =30
-              Font: =Font.'Segoe UI'
-              Size: =10
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Wrap: =false
-              PaddingRight: =0
-        - prj_btnGrPh:
-            Control: Rectangle@2.3.0
-            Properties:
-              X: =0
-              Y: =0
-              Width: =182
-              Height: =30
-              Fill: =gPal.Transparent
-              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-              FocusedBorderColor: =gPal.Focus
-              FocusedBorderThickness: =2
-              OnSelect: '=Set(gProj, Patch(gProj, {Phase: If(gProj.Phase = ThisItem.Nom, "", ThisItem.Nom)}))'
-              AccessibleLabel: '=ThisItem.Nom & " : " & ThisItem.N & " projets. " & If(gProj.Phase = ThisItem.Nom, "Retirer le filtre de phase", "Filtrer sur cette phase")'
-              TabIndex: =0
+          OnBtnGrPhSelect: '=Set(gProj, Patch(gProj, {Phase: If(gProj.Phase = gPrjGalPhasesItem.Nom, "", gPrjGalPhasesItem.Nom)}))'
     - prj_lblGrMethode:
         Control: Label@2.5.1
         Properties:
@@ -2525,268 +1843,17 @@ Screens:
           Height: =1
           Fill: =gPal.Trait
           Visible: =gProjEtat = "pret" && IsBlank(locProjet) && !(IsBlank(gProj.Site) && IsBlank(gProj.Bassin) && IsBlank(gProj.Regle))
-    - prj_galListe:
-        Control: Gallery@2.15.0
-        Variant: Vertical
+    - prj_cListe:
+        Control: CanvasComponent
+        ComponentName: Cmp_PrjGalListe
         Properties:
-          Items: |-
-            =With({t: Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))}, If(IsBlank(gProj.Regle), Ungroup(ForAll(Filter(ProjPhases, Rang <= 4 && CountIf(t, Phase = Nom) > 0) As ph, {G: Ungroup(Table({L: Table({Entete: true, Rang: ph.Rang, Phase: ph.Nom, N: CountIf(t, Phase = ph.Nom), ID: 0, Num: "", Intitule: "", Site: "", C1: "", C1Vide: false, C2: "", C2Vide: false, C3: "", Vide2: false, Sig: ""})}, {L: ForAll(Filter(ProjOrdre(t), Phase = ph.Nom) As p, {Entete: false, Rang: ProjPhaseRang(p.Phase), Phase: p.Phase, N: 0, ID: p.ID, Num: p.Num, Intitule: p.Intitule, Site: p.Site, C1: If(gProj.Regle = "D", Coalesce(p.FM, "non renseigné"), ProjMontant(p.Budget)), C1Vide: If(gProj.Regle = "D", IsBlank(p.FM), IsBlank(p.Budget)), C2: Switch(gProj.Regle, "A", ProjMontant(p.Engage), "B", ProjMontant(p.Estim), "C", ProjRegleMotif("C", p), "D", ProjRegleMotif("D", p), ProjMontant(Switch(locMesure, "facture", p.Facture, "ecart", p.Estim, p.Engage))), C2Vide: Switch(gProj.Regle, "A", IsBlank(p.Engage), "B", IsBlank(p.Estim), "C", false, "D", IsBlank(p.SuiviAu), IsBlank(Switch(locMesure, "facture", p.Facture, "ecart", p.Estim, p.Engage))), C3: Switch(gProj.Regle, "A", ProjEcartTexte(p.Engage, p.Budget), "B", ProjEcartTexte(p.Estim, p.Budget), ""), Vide2: IsBlank(gProj.Regle) && IsBlank(p.Budget) && IsBlank(Switch(locMesure, "facture", p.Facture, "ecart", p.Estim, p.Engage)), Sig: ProjSignaux(p)})}), L)}), G), ForAll(ProjOrdreRegle(t, gProj.Regle) As p, {Entete: false, Rang: ProjPhaseRang(p.Phase), Phase: p.Phase, N: 0, ID: p.ID, Num: p.Num, Intitule: p.Intitule, Site: p.Site, C1: If(gProj.Regle = "D", Coalesce(p.FM, "non renseigné"), ProjMontant(p.Budget)), C1Vide: If(gProj.Regle = "D", IsBlank(p.FM), IsBlank(p.Budget)), C2: Switch(gProj.Regle, "A", ProjMontant(p.Engage), "B", ProjMontant(p.Estim), "C", ProjRegleMotif("C", p), "D", ProjRegleMotif("D", p), ProjMontant(Switch(locMesure, "facture", p.Facture, "ecart", p.Estim, p.Engage))), C2Vide: Switch(gProj.Regle, "A", IsBlank(p.Engage), "B", IsBlank(p.Estim), "C", false, "D", IsBlank(p.SuiviAu), IsBlank(Switch(locMesure, "facture", p.Facture, "ecart", p.Estim, p.Engage))), C3: Switch(gProj.Regle, "A", ProjEcartTexte(p.Engage, p.Budget), "B", ProjEcartTexte(p.Estim, p.Budget), ""), Vide2: IsBlank(gProj.Regle) && IsBlank(p.Budget) && IsBlank(Switch(locMesure, "facture", p.Facture, "ecart", p.Estim, p.Engage)), Sig: ProjSignaux(p)})))
           X: =560
           Y: =317
           Width: =790
           Height: =433
-          TemplateSize: =36
-          TemplatePadding: =0
-          ShowScrollbar: =true
-          Fill: =gPal.Transparent
-          BorderThickness: =0
           Visible: =gProjEtat = "pret" && IsBlank(locProjet) && !(IsBlank(gProj.Site) && IsBlank(gProj.Bassin) && IsBlank(gProj.Regle))
-          TabIndex: =0
-          AccessibleLabel: ="Projets de " & ProjPorteeNom(gProj.Site, gProj.Bassin, gProj.Regle) & If(IsBlank(gProj.Regle), ", groupés par phase", ", triés par ampleur")
-        Children:
-        - prj_rectLiEnt:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =0
-              Y: =0
-              Width: =790
-              Height: =36
-              Fill: =gPal.Inactif
-              Visible: =ThisItem.Entete
-        - prj_rectLiLigne:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =0
-              Y: =35
-              Width: =790
-              Height: =1
-              Fill: =gPal.Ligne
-        - prj_imgLiCrans:
-            Control: Image@2.2.3
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Image: =ProjCransSvg(ThisItem.Phase, gPal.HxAccentTexte, gPal.HxTraitFort)
-              X: =16
-              Y: =14
-              Width: =37
-              Height: =8
-              ImagePosition: =ImagePosition.Fit
-              AccessibleLabel: =ProjCransTexte(ThisItem.Phase)
-        - prj_lblLiEnt:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.Phase & "   " & ThisItem.N & If(ThisItem.N > 1, " projets", " projet")
-              X: =60
-              Y: =0
-              Width: =400
-              Height: =36
-              Font: =Font.'Segoe UI'
-              Size: =11
-              Color: =gPal.Encre
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Wrap: =false
-              Visible: =ThisItem.Entete
-        - prj_lblLiNum:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.Num
-              X: =60
-              Y: =0
-              Width: =52
-              Height: =36
-              Font: =Font.'Segoe UI'
-              Size: =10
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Wrap: =false
-              PaddingRight: =0
-              Visible: =!ThisItem.Entete
-        - prj_lblLiSite:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.Site
-              X: =114
-              Y: =0
-              Width: =40
-              Height: =36
-              Font: =Font.'Segoe UI'
-              Size: =10
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Wrap: =false
-              PaddingRight: =0
-              Visible: =!ThisItem.Entete && IsBlank(gProj.Site)
-        - prj_lblLiInt:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              FocusedBorderThickness: =2
-              FocusedBorderColor: =gPal.Focus
-              Text: =CoupeTexte(ThisItem.Intitule, 10, RoundDown(2 * (If(ThisItem.Vide2, 506, If(IsBlank(gProj.Regle), 540, 344) - 4) - If(IsBlank(gProj.Site), 156, 114) - 5) * 0.8 / 1.15, 0))
-              X: =If(IsBlank(gProj.Site), 156, 114)
-              Y: =0
-              Width: =If(ThisItem.Vide2, 506, If(IsBlank(gProj.Regle), 540, 344) - 4) - If(IsBlank(gProj.Site), 156, 114)
-              Height: =36
-              Font: =Font.'Segoe UI'
-              Size: =10
-              Color: =gPal.Encre
-              PaddingLeft: =0
-              Visible: =!ThisItem.Entete
-              Tooltip: =ThisItem.Intitule
-              PaddingTop: =0
-              PaddingBottom: =0
-              VerticalAlign: =VerticalAlign.Middle
-        - prj_lblLiC1:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              FocusedBorderThickness: =2
-              FocusedBorderColor: =gPal.Focus
-              Text: =ThisItem.C1
-              X: =If(IsBlank(gProj.Regle), 540, 344)
-              Y: =0
-              Width: =If(IsBlank(gProj.Regle), 92, 96)
-              Height: =36
-              Font: =Font.'Segoe UI'
-              Size: =10
-              Color: =If(ThisItem.C1Vide, gPal.Encre2, gPal.Encre)
-              PaddingLeft: =0
-              Italic: =ThisItem.C1Vide
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-              Visible: =!ThisItem.Entete && !ThisItem.Vide2
-              Tooltip: =ThisItem.C1
-        - prj_lblLiC2:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              FocusedBorderThickness: =2
-              FocusedBorderColor: =gPal.Focus
-              Text: =ThisItem.C2
-              X: =If(IsBlank(gProj.Regle), 634, 444)
-              Y: =0
-              Width: =If(IsBlank(gProj.Regle), 94, gProj.Regle in ["C", "D"], 292, 96)
-              Height: =36
-              Font: =Font.'Segoe UI'
-              Size: =If(gProj.Regle in ["C", "D"], 9, 10)
-              Color: =If(ThisItem.C2Vide, gPal.Encre2, gPal.Encre)
-              PaddingLeft: =If(gProj.Regle in ["C", "D"], 12, 0)
-              Italic: =ThisItem.C2Vide
-              Align: =If(gProj.Regle in ["C", "D"], Align.Left, Align.Right)
-              Wrap: =false
-              PaddingRight: =0
-              Visible: =!ThisItem.Entete && !ThisItem.Vide2
-              Tooltip: =ThisItem.C2
-        - prj_lblLiVide2:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =Switch(locMesure, "facture", "budget et facturé non renseignés", "ecart", "budget et estimation non renseignés", "budget et engagé non renseignés")
-              X: =510
-              Y: =0
-              Width: =218
-              Height: =36
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Italic: =true
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-              Visible: =ThisItem.Vide2
-        - prj_lblLiC3:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              FocusedBorderThickness: =2
-              FocusedBorderColor: =gPal.Focus
-              Text: =ThisItem.C3
-              X: =544
-              Y: =0
-              Width: =192
-              Height: =36
-              Font: =Font.'Segoe UI'
-              Size: =10
-              Color: =gPal.Encre
-              PaddingLeft: =0
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-              Visible: =!ThisItem.Entete && gProj.Regle in ["A", "B"]
-              Tooltip: =ThisItem.C3
-        - prj_lblLiSig:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              FocusedBorderThickness: =2
-              FocusedBorderColor: =gPal.Focus
-              Text: =ThisItem.Sig
-              X: =742
-              Y: =0
-              Width: =46
-              Height: =36
-              Font: =Font.'Segoe UI'
-              Size: =10
-              Color: =gPal.Alerte
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Wrap: =false
-              PaddingRight: =0
-              Visible: =!ThisItem.Entete
-              Tooltip: '=Concat(Split(ThisItem.Sig, " "), If(IsBlank(Value), "", Value & " : " & ProjRegleTitre(Value)), " ; ")'
-        - prj_btnLiLigne:
-            Control: Rectangle@2.3.0
-            Properties:
-              X: =0
-              Y: =0
-              Width: =790
-              Height: =36
-              Fill: =gPal.Transparent
-              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-              FocusedBorderColor: =gPal.Focus
-              FocusedBorderThickness: =2
-              OnSelect: '=UpdateContext({locProjet: ThisItem.Num, locOnglet: "dates", locRetour: "", locMsg: "", locFictif: false}); ProjOuvrir(ThisItem.ID)'
-              AccessibleLabel: |-
-                ="Projet " & ThisItem.Num & ", " & ThisItem.Intitule & ", " & ThisItem.Phase & ", " & If(ThisItem.Vide2, Switch(locMesure, "facture", "budget et facturé non renseignés", "ecart", "budget et estimation non renseignés", "budget et engagé non renseignés"), Switch(gProj.Regle, "D", "N° FM", "Budget TVAC") & " " & ThisItem.C1 & ", " & Switch(gProj.Regle, "A", "Engagé", "B", "Estimation revue", "C", "Motif", "D", "Suivi budgétaire", Switch(locMesure, "facture", "Facturé", "ecart", "Estimation revue", "Engagé")) & " " & ThisItem.C2) & If(IsBlank(ThisItem.C3), "", ", " & Switch(gProj.Regle, "A", "Engagé − budget", "B", "Écart (% du budget)", "") & " " & ThisItem.C3) & If(IsBlank(ThisItem.Sig), "", ", points " & ThisItem.Sig) & ". Ouvrir la vue projet"
-              TabIndex: =0
-              Visible: =!ThisItem.Entete
-              BorderThickness: =0
+          Mesure: =locMesure
+          OnBtnLiLigneSelect: '=UpdateContext({locProjet: gPrjGalListeItem.Num, locOnglet: "dates", locRetour: "", locMsg: "", locFictif: false}); ProjOuvrir(gPrjGalListeItem.ID)'
     - prj_lblLiVide:
         Control: Label@2.5.1
         Properties:
@@ -3174,76 +2241,16 @@ Screens:
           BorderColor: =gPal.Trait
           BorderThickness: =1
           Visible: =gProjEtat = "pret" && !IsBlank(locProjet) && !IsBlank(LookUp(colProj, Num = locProjet).Num)
-    - prj_galVuMont:
-        Control: Gallery@2.15.0
-        Variant: Horizontal
+    - prj_cVuMont:
+        Control: CanvasComponent
+        ComponentName: Cmp_PrjGalVuMont
         Properties:
-          TabIndex: =0
-          Items: '=With({p: LookUp(colProj, Num = locProjet)}, Table({Lib: "Budget TVAC", V: p.Budget}, {Lib: "Estimation revue", V: p.Estim}, {Lib: "Engagé", V: p.Engage}, {Lib: "Facturé", V: p.Facture}))'
           X: =578
           Y: =288
           Width: =754
           Height: =62
-          TemplateSize: =188
-          TemplatePadding: =0
-          ShowScrollbar: =false
-          Fill: =gPal.Transparent
-          BorderThickness: =0
           Visible: =gProjEtat = "pret" && !IsBlank(locProjet) && !IsBlank(LookUp(colProj, Num = locProjet).Num)
-          AccessibleLabel: ="Montants TVAC du projet"
-        Children:
-        - prj_rectVuMS:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =0
-              Y: =0
-              Width: =1
-              Height: =62
-              Fill: =gPal.Trait
-              Visible: =ThisItem.Lib <> "Budget TVAC"
-        - prj_lblVuML:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.Lib
-              X: =12
-              Y: =6
-              Width: =168
-              Height: =18
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Wrap: =false
-        - prj_lblVuMV:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              FocusedBorderThickness: =2
-              FocusedBorderColor: =gPal.Focus
-              Text: =ProjEurExact(ThisItem.V)
-              X: =12
-              Y: =26
-              Width: =168
-              Height: =28
-              Font: =Font.'Segoe UI'
-              Size: =14
-              Color: =If(IsBlank(ThisItem.V), gPal.Encre2, gPal.Encre)
-              PaddingLeft: =0
-              FontWeight: =If(IsBlank(ThisItem.V), FontWeight.Normal, FontWeight.Semibold)
-              Italic: =IsBlank(ThisItem.V)
-              Wrap: =false
-              PaddingRight: =0
-              Tooltip: '=ThisItem.Lib & " : " & ProjEurExact(ThisItem.V)'
+          Projet: =locProjet
     - prj_lblVuRap:
         Control: Label@2.5.1
         Properties:
@@ -3555,207 +2562,17 @@ Screens:
           TabIndex: =0
           Visible: |-
             =gProjEtat = "pret" && !IsBlank(locProjet) && !IsBlank(LookUp(colProj, Num = locProjet).Num) && locOnglet = "journal" && CountIf(colProjJournal, ProjetId = LookUp(colProj, Num = locProjet).ID && Fictif) > 0
-    - prj_galJournal:
-        Control: Gallery@2.15.0
-        Variant: Vertical
+    - prj_cJournal:
+        Control: CanvasComponent
+        ComponentName: Cmp_PrjGalJournal
         Properties:
-          Items: |-
-            =With({j: Filter(colProjJournal, ProjetId = LookUp(colProj, Num = locProjet).ID && (locFictif || !Fictif))}, With({g: Sort(ForAll(Distinct(j, If(IsBlank(MiseAJour), "ligne-" & ID, MiseAJour)) As k, With({m: Filter(j, If(IsBlank(MiseAJour), "ligne-" & ID, MiseAJour) = k.Value)}, {Cle: k.Value, Le: Max(m, Le), N: CountRows(m), Fictif: CountIf(m, Fictif) > 0, Nature: First(m).Nature, Par: First(m).Par, DateFichier: First(m).DateFichier, DateEvt: First(m).DateEvt, Fichier: First(m).Fichier, Motif: First(m).Motif, MiseAJour: First(m).MiseAJour})), Le, SortOrder.Descending)}, Ungroup(ForAll(g As b, {G: Ungroup(Table({L: Table({Entete: true, Cle: b.Cle, Le: b.Le, N: b.N, Fictif: b.Fictif, Nature: b.Nature, Par: b.Par, DateFichier: b.DateFichier, DateEvt: b.DateEvt, Fichier: b.Fichier, Motif: b.Motif, MiseAJour: b.MiseAJour, Champ: "", Avant: "", Apres: ""})}, {L: ForAll(Filter(j, If(IsBlank(MiseAJour), "ligne-" & ID, MiseAJour) = b.Cle) As x, {Entete: false, Cle: b.Cle, Le: x.Le, N: 0, Fictif: x.Fictif, Nature: x.Nature, Par: x.Par, DateFichier: x.DateFichier, DateEvt: x.DateEvt, Fichier: x.Fichier, Motif: x.Motif, MiseAJour: x.MiseAJour, Champ: x.Champ, Avant: x.Avant, Apres: x.Apres})}), L)}), G)))
           X: =578
           Y: =438
           Width: =754
           Height: =224
-          TemplateSize: =44
-          TemplatePadding: =0
-          ShowScrollbar: =true
-          Fill: =gPal.Transparent
-          BorderThickness: =0
-          TabIndex: =0
-          AccessibleLabel: ="Journal des modifications du projet"
           Visible: =gProjEtat = "pret" && !IsBlank(locProjet) && !IsBlank(LookUp(colProj, Num = locProjet).Num) && locOnglet = "journal" && CountRows(Self.AllItems) > 0
-        Children:
-        - prj_rectJoEnt:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =0
-              Y: =0
-              Width: =754
-              Height: =44
-              Fill: =gPal.Inactif
-              Visible: =ThisItem.Entete
-        - prj_lblJoEnt:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: |-
-                =If(ThisItem.Fictif, "Ligne fictive · fichier du " & ProjDate(ThisItem.DateFichier), If(IsBlank(ThisItem.MiseAJour), "Modification du ", "Mise à jour du ") & Text(ThisItem.Le, "dd/mm/yyyy à hh:mm")) & " · " & ThisItem.N & If(ThisItem.N > 1, " changements", " changement")
-              X: =10
-              Y: =2
-              Width: =470
-              Height: =22
-              Font: =Font.'Segoe UI'
-              Size: =11
-              Color: =gPal.Encre
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Wrap: =false
-              Visible: =ThisItem.Entete
-        - prj_rectJoFic:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: |-
-                =LargeurTexte(If(ThisItem.Fictif, "Ligne fictive · fichier du " & ProjDate(ThisItem.DateFichier), If(IsBlank(ThisItem.MiseAJour), "Modification du ", "Mise à jour du ") & Text(ThisItem.Le, "dd/mm/yyyy à hh:mm")) & " · " & ThisItem.N & If(ThisItem.N > 1, " changements", " changement"), 11, true) + 22
-              Y: =5
-              Width: =52
-              Height: =16
-              Fill: =gPal.Transparent
-              BorderColor: =gPal.Chaud
-              BorderThickness: =1
-              Visible: =ThisItem.Entete && ThisItem.Fictif
-        - prj_lblJoFic:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: ="FICTIF"
-              X: |-
-                =LargeurTexte(If(ThisItem.Fictif, "Ligne fictive · fichier du " & ProjDate(ThisItem.DateFichier), If(IsBlank(ThisItem.MiseAJour), "Modification du ", "Mise à jour du ") & Text(ThisItem.Le, "dd/mm/yyyy à hh:mm")) & " · " & ThisItem.N & If(ThisItem.N > 1, " changements", " changement"), 11, true) + 22
-              Y: =5
-              Width: =52
-              Height: =16
-              Font: =Font.'Segoe UI'
-              Size: =8
-              Color: =gPal.ChaudTexte
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Align: =Align.Center
-              PaddingTop: =0
-              PaddingBottom: =0
-              PaddingRight: =0
-              Visible: =ThisItem.Entete && ThisItem.Fictif
-        - prj_lblJoEnt2:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              FocusedBorderThickness: =2
-              FocusedBorderColor: =gPal.Focus
-              Text: |-
-                ="Nature : " & Coalesce(ThisItem.Nature, "non renseignée") & " · " & Coalesce(ThisItem.Par, "auteur non relevé") & If(IsBlank(ThisItem.Fichier), "", " · " & ThisItem.Fichier) & If(IsBlank(ThisItem.DateFichier) || ThisItem.Fictif, "", " du " & Text(ThisItem.DateFichier, "dd/mm/yyyy")) & If(IsBlank(ThisItem.DateEvt), "", " · événement du " & Text(ThisItem.DateEvt, "dd/mm/yyyy"))
-              X: =10
-              Y: =23
-              Width: =560
-              Height: =18
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Wrap: =false
-              Visible: =ThisItem.Entete
-              Tooltip: =Self.Text
-        - prj_imgJoJus:
-            Control: Image@2.2.3
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              Image: =IcoSvg("trombone", gPal.HxEncre2, false)
-              X: =586
-              Y: =14
-              Width: =14
-              Height: =14
-              ImagePosition: =ImagePosition.Fit
-              Visible: =ThisItem.Entete
-        - prj_lblJoJus:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: '=If(ThisItem.Fictif, "sans justificatif", With({x: If(IsBlank(ThisItem.MiseAJour), Blank(), LookUp(colProjJustif, MiseAJour = ThisItem.MiseAJour))}, If(IsBlank(x), "sans justificatif", x.Nom)))'
-              X: =604
-              Y: =2
-              Width: =146
-              Height: =40
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Italic: =true
-              Wrap: =false
-              PaddingRight: =0
-              Visible: =ThisItem.Entete
-        - prj_lblJoChg:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: '=Coalesce(ThisItem.Champ, "champ non relevé") & " : " & ProjValJournal(ThisItem.Champ, ThisItem.Avant) & " → " & ProjValJournal(ThisItem.Champ, ThisItem.Apres)'
-              X: =10
-              Y: =2
-              Width: =730
-              Height: =22
-              Font: =Font.'Segoe UI'
-              Size: =11
-              Color: =gPal.Encre
-              PaddingLeft: =0
-              Wrap: =false
-              Visible: =!ThisItem.Entete
-        - prj_lblJoMotif:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              FocusedBorderThickness: =2
-              FocusedBorderColor: =gPal.Focus
-              Text: =Coalesce(ThisItem.Motif, "motif non relevé") & If(ThisItem.Fictif, " · exclue de tout calcul", "")
-              X: =10
-              Y: =23
-              Width: =730
-              Height: =18
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Italic: =true
-              Wrap: =false
-              Visible: =!ThisItem.Entete
-              Tooltip: =ThisItem.Motif
-        - prj_rectJoSep:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =0
-              Y: =43
-              Width: =754
-              Height: =1
-              Fill: =gPal.Ligne
+          Fictif: =locFictif
+          Projet: =locProjet
     - prj_imgJoVide:
         Control: Image@2.2.3
         Properties:
@@ -3792,105 +2609,17 @@ Screens:
             =gProjEtat = "pret" && !IsBlank(locProjet) && !IsBlank(LookUp(colProj, Num = locProjet).Num) && locOnglet = "journal" && (CountIf(colProjJournal, ProjetId = LookUp(colProj, Num = locProjet).ID && !Fictif) = 0 && !locFictif || CountIf(colProjJournal, ProjetId = LookUp(colProj, Num = locProjet).ID && !Fictif) + CountIf(colProjJournal, ProjetId = LookUp(colProj, Num = locProjet).ID && Fictif) = 0)
           Tooltip: |-
             ="Chaque mise à jour s'inscrira ici, en un bloc « Mise à jour du jj/mm/aaaa à hh:mm · n changements » : sa nature, son auteur, son motif, ses changements (avant → après) et son justificatif. Une ligne fictive est exclue de tout calcul."
-    - prj_galJustif:
-        Control: Gallery@2.15.0
-        Variant: Vertical
+    - prj_cJustif:
+        Control: CanvasComponent
+        ComponentName: Cmp_PrjGalJustif
         Properties:
-          Items: =SortByColumns(Filter(colProjJustif, ProjetId = LookUp(colProj, Num = locProjet).ID), "Le", SortOrder.Descending)
           X: =578
           Y: =438
           Width: =754
           Height: =224
-          TemplateSize: =44
-          TemplatePadding: =0
-          ShowScrollbar: =true
-          Fill: =gPal.Transparent
-          BorderThickness: =0
-          TabIndex: =0
-          AccessibleLabel: ="Justificatifs du projet"
           Visible: =gProjEtat = "pret" && !IsBlank(locProjet) && !IsBlank(LookUp(colProj, Num = locProjet).Num) && locOnglet = "justif" && CountIf(colProjJustif, ProjetId = LookUp(colProj, Num = locProjet).ID) > 0
-        Children:
-        - prj_imgJuFic:
-            Control: Image@2.2.3
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              Image: =IcoSvg("fichier", gPal.HxAccentTexte, false)
-              X: =8
-              Y: =12
-              Width: =18
-              Height: =18
-              ImagePosition: =ImagePosition.Fit
-        - prj_lblJuNom:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =Coalesce(ThisItem.Titre, ThisItem.Nom)
-              X: =34
-              Y: =2
-              Width: =520
-              Height: =22
-              Font: =Font.'Segoe UI'
-              Size: =11
-              Color: =gPal.AccentTexte
-              PaddingLeft: =0
-              Underline: =true
-              Wrap: =false
-        - prj_lblJuMeta:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              FocusedBorderThickness: =2
-              FocusedBorderColor: =gPal.Focus
-              Text: |-
-                =ThisItem.Nom & " · déposé le " & Text(ThisItem.Le, "dd/mm/yyyy") & If(IsBlank(ThisItem.MiseAJour), " · rattaché au projet", " · rattaché à une mise à jour") & If(IsBlank(ThisItem.Desc), "", " · " & ThisItem.Desc)
-              X: =34
-              Y: =23
-              Width: =700
-              Height: =18
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Wrap: =false
-              Tooltip: =ThisItem.Desc
-        - prj_rectJuSep:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =0
-              Y: =43
-              Width: =754
-              Height: =1
-              Fill: =gPal.Ligne
-        - prj_btnJu:
-            Control: Rectangle@2.3.0
-            Properties:
-              X: =0
-              Y: =0
-              Width: =754
-              Height: =44
-              Fill: =gPal.Transparent
-              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-              FocusedBorderColor: =gPal.Focus
-              FocusedBorderThickness: =2
-              OnSelect: =Launch(ThisItem.Lien)
-              AccessibleLabel: ="Ouvrir le justificatif " & ThisItem.Nom
-              TabIndex: =0
-              Visible: =!IsBlank(ThisItem.Lien)
-              BorderThickness: =0
+          Projet: =locProjet
+          OnBtnJuSelect: =Launch(gPrjGalJustifItem.Lien)
     - prj_imgJuVide:
         Control: Image@2.2.3
         Properties:
@@ -3947,76 +2676,16 @@ Screens:
           VerticalAlign: =VerticalAlign.Top
           PaddingTop: =0
           Visible: =gProjEtat = "pret" && !IsBlank(locProjet) && !IsBlank(LookUp(colProj, Num = locProjet).Num) && locOnglet = "justif" && CountIf(colProjJustif, ProjetId = LookUp(colProj, Num = locProjet).ID) = 0
-    - prj_galDates:
-        Control: Gallery@2.15.0
-        Variant: Vertical
+    - prj_cDates:
+        Control: CanvasComponent
+        ComponentName: Cmp_PrjGalDates
         Properties:
-          TabIndex: =0
-          Items: |-
-            =With({p: LookUp(colProj, Num = locProjet)}, Table({Lib: "Début", Val: ProjDate(p.Debut), Alerte: false, Fort: true}, {Lib: "Fin", Val: ProjDate(p.Fin), Alerte: ProjFinDepassee(p) || ProjDatesKo(p), Fort: true}, {Lib: "Échéance", Val: If(ProjDatesKo(p), "Fin avant le début : dates à vérifier (point C)", ProjFinDepassee(p), "Fin dépassée : date à vérifier, ce n'est pas forcément un retard", IsBlank(p.Debut) && IsBlank(p.Fin), "Sans dates : compté dans le planning, jamais dessiné", IsBlank(p.Fin), "Fin non renseignée", !ProjEnCours(p.Phase), "Projet " & Lower(p.Phase), "Fin à venir"), Alerte: ProjFinDepassee(p) || ProjDatesKo(p), Fort: false}, {Lib: "Suivi budgétaire au", Val: If(IsBlank(p.SuiviAu), "aucun suivi budgétaire", Text(p.SuiviAu, "dd/mm/yyyy")), Alerte: false, Fort: false}, {Lib: "Source du suivi", Val: Coalesce(p.Source, "non renseignée"), Alerte: false, Fort: false}, {Lib: "Mise à jour dans MIHA", Val: With({r: Filter(colProjJournal, ProjetId = p.ID && !Fictif)}, If(IsEmpty(r), "aucune", "dernière le " & Text(Max(r, Le), "dd/mm/yyyy à hh:mm"))), Alerte: false, Fort: false}))
           X: =578
           Y: =442
           Width: =754
           Height: =180
-          TemplateSize: =30
-          TemplatePadding: =0
-          ShowScrollbar: =false
-          Fill: =gPal.Transparent
-          BorderThickness: =0
           Visible: =gProjEtat = "pret" && !IsBlank(locProjet) && !IsBlank(LookUp(colProj, Num = locProjet).Num) && locOnglet = "dates"
-          AccessibleLabel: ="Dates et suivi du projet"
-        Children:
-        - prj_lblDaL:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.Lib
-              X: =0
-              Y: =0
-              Width: =170
-              Height: =28
-              Font: =Font.'Segoe UI'
-              Size: =10
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Wrap: =false
-        - prj_imgDaAlerte:
-            Control: Image@2.2.3
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              Image: =IcoSvg("alerte", gPal.HxDanger, false)
-              X: =172
-              Y: =6
-              Width: =16
-              Height: =16
-              ImagePosition: =ImagePosition.Fit
-              Visible: =ThisItem.Alerte && !ThisItem.Fort
-        - prj_lblDaV:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              FocusedBorderThickness: =2
-              FocusedBorderColor: =gPal.Focus
-              Text: =ThisItem.Val
-              X: =If(ThisItem.Alerte && !ThisItem.Fort, 194, 172)
-              Y: =0
-              Width: =If(ThisItem.Alerte && !ThisItem.Fort, 560, 582)
-              Height: =28
-              Font: =Font.'Segoe UI'
-              Size: =11
-              Color: =If(ThisItem.Alerte, gPal.Danger, gPal.Encre)
-              PaddingLeft: =0
-              FontWeight: =If(ThisItem.Fort, FontWeight.Semibold, FontWeight.Normal)
-              Wrap: =false
-              Tooltip: =ThisItem.Val
+          Projet: =locProjet
     - prj_lblDaNote:
         Control: Label@2.5.1
         Properties:
@@ -4674,119 +3343,24 @@ Screens:
           Y: =0
           Width: =1
           Height: =1
-    - prj_rectMsg:
-        Control: Rectangle@2.3.0
+    - prj_msg:
+        Control: CanvasComponent
+        ComponentName: Cmp_Msg
         Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
-          X: =1366 - 32 - 520
+          X: =814
           Y: =128
           Width: =520
           Height: =56
-          Fill: =gPal.Surface
-          BorderColor: =gPal.TraitFort
-          BorderThickness: =1
           Visible: =!IsBlank(gMsg)
-    - prj_lblMsg:
-        Control: Label@2.5.1
+          OnLblMsgFermer: =Set(gMsg, "")
+    - prj_marque:
+        Control: CanvasComponent
+        ComponentName: Cmp_Marque
         Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledColor: =Self.Color
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          Text: =gMsg
-          X: =1366 - 32 - 506
-          Y: =134
-          Width: =420
-          Height: =44
-          Font: =Font.'Segoe UI'
-          Size: =10
-          Color: =gPal.Encre
-          PaddingLeft: =0
-          Visible: =!IsBlank(gMsg)
-          Live: =Live.Polite
-          VerticalAlign: =VerticalAlign.Middle
-    - prj_lblMsgFermer:
-        Control: Label@2.5.1
-        Properties:
-          Text: ="Fermer"
-          X: =1366 - 32 - 74
-          Y: =134
-          Width: =60
-          Height: =44
-          Font: =Font.'Segoe UI'
-          Size: =10
-          Color: =gPal.AccentTexte
-          PaddingLeft: =0
-          Visible: =!IsBlank(gMsg)
-          Underline: =true
-          OnSelect: =Set(gMsg, "")
-          TabIndex: =0
-          Align: =Align.Right
-          FocusedBorderThickness: =2
-          FocusedBorderColor: =gPal.Focus
-    - prj_rectEntete:
-        Control: Rectangle@2.3.0
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
           X: =0
           Y: =0
           Width: =1366
           Height: =56
-          Fill: =gPal.Marque
-    - prj_imgSigle:
-        Control: Image@2.2.3
-        Properties:
-          TabIndex: =0
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
-          Image: =SigleImg
-          X: =20
-          Y: =16
-          Width: =30
-          Height: =24
-          ImagePosition: =ImagePosition.Fit
-          DisplayMode: =DisplayMode.Disabled
-    - prj_lblApp:
-        Control: Label@2.5.1
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledColor: =Self.Color
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          Text: =Appli.Nom
-          X: =58
-          Y: =0
-          Width: =66
-          Height: =56
-          Font: =Font.'Segoe UI'
-          Size: =15
-          Color: =gPal.Blanc
-          PaddingLeft: =0
-          FontWeight: =FontWeight.Semibold
-    - prj_rectMarqueSep:
-        Control: Rectangle@2.3.0
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
-          X: =132
-          Y: =16
-          Width: =1
-          Height: =24
-          Fill: =RGBA(255, 255, 255, 0.25)
     - prj_imgMetier:
         Control: Image@2.2.3
         Properties:
@@ -4973,68 +3547,15 @@ Screens:
           Width: =18
           Height: =18
           ImagePosition: =ImagePosition.Fit
-    - prj_fondTheme:
-        Control: Rectangle@2.3.0
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
-          X: =1230
-          Y: =8
-          Width: =128
-          Height: =40
-          Fill: =gPal.Transparent
-          BorderColor: =RGBA(255, 255, 255, 0.35)
-          BorderThickness: =1
-    - prj_imgTheme:
-        Control: Image@2.2.3
-        Properties:
-          TabIndex: =0
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
-          Image: =IcoSvg(If(gSombre, "soleil", "theme"), "#FFFFFF", false)
-          X: =1242
-          Y: =19
-          Width: =18
-          Height: =18
-          ImagePosition: =ImagePosition.Fit
-          DisplayMode: =DisplayMode.Disabled
-    - prj_lblTheme:
-        Control: Label@2.5.1
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledColor: =Self.Color
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          Text: =If(gSombre, "Thème clair", "Vert sombre")
-          X: =1268
-          Y: =8
-          Width: =86
-          Height: =40
-          Font: =Font.'Segoe UI'
-          Size: =11
-          Color: =gPal.Blanc
-          PaddingLeft: =0
-    - prj_btnTheme:
-        Control: Rectangle@2.3.0
+    - prj_theme:
+        Control: CanvasComponent
+        ComponentName: Cmp_Theme
         Properties:
           X: =1230
           Y: =8
           Width: =128
           Height: =40
-          Fill: =gPal.Transparent
-          HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-          PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-          FocusedBorderColor: =gPal.Blanc
-          FocusedBorderThickness: =2
-          OnSelect: =Set(gSombre, !gSombre); Set(gPal, If(gSombre, PalSombre, PalClair))
-          AccessibleLabel: =If(gSombre, "Thème vert sombre actif. Passer au thème clair", "Thème clair actif. Passer au thème vert sombre")
-          TabIndex: =0
-          BorderThickness: =0
+          OnBtnTheme: =Set(gSombre, !gSombre); Set(gPal, If(gSombre, PalSombre, PalClair))
     - prj_rectIndice:
         Control: Rectangle@2.3.0
         Properties:

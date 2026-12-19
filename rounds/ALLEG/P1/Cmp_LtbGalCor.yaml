@@ -1,0 +1,201 @@
+ComponentDefinitions:
+  Cmp_LtbGalCor:
+    DefinitionType: CanvasComponent
+    AccessAppScope: true
+    CustomProperties:
+      OnBtnCorSelect:
+        PropertyKind: Event
+        DisplayName: OnBtnCorSelect
+        Description: OnBtnCorSelect
+        ReturnType: None
+        Default: =false
+      NbLignes:
+        PropertyKind: Output
+        DisplayName: NbLignes
+        Description: Lignes de la galerie
+        DataType: Number
+    Properties:
+      Width: =788
+      Height: =303
+      Fill: =RGBA(0, 0, 0, 0)
+      NbLignes: =ltbgalcor_galCor.AllItemsCount
+    Children:
+    - ltbgalcor_galCor:
+        Control: Gallery@2.15.0
+        Variant: Vertical
+        Properties:
+          TabIndex: =0
+          Items: '=With({t: If(LtbNiveau() = "groupe", LocBlocsACorriger(), LocACorriger(gLocNav.Site, gLocNav.Bloc))}, With({m: Max(t, N - NSurf)}, AddColumns(t, Mx, Max(m, 1), Loc, ThisRecord)))'
+          TemplateSize: =40
+          TemplatePadding: =0
+          ShowScrollbar: =true
+          Fill: =gPal.Transparent
+          BorderThickness: =0
+          AccessibleLabel: ="Où compléter d'abord, triés par locaux sans surface, avec le chantier"
+          X: =0
+          Y: =0
+          Width: =Cmp_LtbGalCor.Width
+          Height: =Cmp_LtbGalCor.Height
+        Children:
+        - ltbgalcor_rectCorLigne:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =16
+              Y: =39
+              Width: =756
+              Height: =1
+              Fill: =gPal.Ligne
+        - ltbgalcor_lblCorLieu:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: |-
+                =Switch(ThisItem.Niveau, "bloc", If(LtbNiveau() = "groupe", LocSite(ThisItem.Site).Nom & " · bloc " & ThisItem.Bloc, "Bloc " & ThisItem.Bloc), "etage", ThisItem.Etage & If(IsBlank(ThisItem.Rang), "", " · " & EtageHumain(ThisItem.Etage)), ThisItem.Nom)
+              X: =16
+              Y: =2
+              Width: =230
+              Height: =20
+              Font: =Font.'Segoe UI'
+              Size: =11
+              Color: =gPal.Encre
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Wrap: =false
+              PaddingRight: =0
+              PaddingTop: =0
+              PaddingBottom: =0
+        - ltbgalcor_lblCorChantier:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =LocChantier(ThisItem.Loc)
+              X: =16
+              Y: =21
+              Width: =230
+              Height: =16
+              Font: =Font.'Segoe UI'
+              Size: =9
+              Color: =If(ThisItem.Unif > 0, gPal.Alerte, gPal.Encre2)
+              PaddingLeft: =0
+              Wrap: =false
+              PaddingRight: =0
+              PaddingTop: =0
+              PaddingBottom: =0
+        - ltbgalcor_lblCorN:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =LocNb(ThisItem.N)
+              X: =250
+              Y: =0
+              Width: =60
+              Height: =40
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Align: =Align.Right
+              Wrap: =false
+              PaddingRight: =0
+        - ltbgalcor_lblCorSS:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =LocNb(ThisItem.N - ThisItem.NSurf)
+              X: =314
+              Y: =0
+              Width: =70
+              Height: =40
+              Font: =Font.'Segoe UI'
+              Size: =11
+              Color: =gPal.Encre
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Align: =Align.Right
+              Wrap: =false
+              PaddingRight: =0
+        - ltbgalcor_rectCorB:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =394
+              Y: =18
+              Width: =RoundDown(160 * (ThisItem.N - ThisItem.NSurf) / Max(ThisItem.Mx, 1), 0)
+              Height: =4
+              Fill: =gPal.AccentTexte
+              Visible: =ThisItem.N - ThisItem.NSurf > 0
+        - ltbgalcor_lblCorCh:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =LocNb(ThisItem.CA - ThisItem.CR)
+              X: =562
+              Y: =0
+              Width: =104
+              Height: =40
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =gPal.Encre
+              PaddingLeft: =0
+              Align: =Align.Right
+              Wrap: =false
+              PaddingRight: =0
+        - ltbgalcor_imgCorSuite:
+            Control: Image@2.2.3
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              Image: =IcoSvg("suivant", gPal.HxEncre2, false)
+              X: =758
+              Y: =13
+              Width: =14
+              Height: =14
+              ImagePosition: =ImagePosition.Fit
+        - ltbgalcor_btnCor:
+            Control: Rectangle@2.3.0
+            Properties:
+              X: =0
+              Y: =0
+              Width: =788
+              Height: =40
+              Fill: =gPal.Transparent
+              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+              FocusedBorderColor: =gPal.Focus
+              FocusedBorderThickness: =2
+              OnSelect: =Set(gLtbGalCorItem, ThisItem); Cmp_LtbGalCor.OnBtnCorSelect()
+              AccessibleLabel: |-
+                =Switch(ThisItem.Niveau, "bloc", If(LtbNiveau() = "groupe", LocSite(ThisItem.Site).Nom & " · bloc " & ThisItem.Bloc, "Bloc " & ThisItem.Bloc), "etage", ThisItem.Etage & If(IsBlank(ThisItem.Rang), "", " · " & EtageHumain(ThisItem.Etage)), ThisItem.Nom) & ", " & LocNb(ThisItem.N) & " locaux, " & LocNb(ThisItem.N - ThisItem.NSurf) & " sans surface, " & LocNb(ThisItem.CA - ThisItem.CR) & " champs à renseigner" & If(IsBlank(LocChantier(ThisItem.Loc)), "", ", à faire : " & LocChantier(ThisItem.Loc)) & ". " & Switch(ThisItem.Niveau, "site", "Voir le site", "bloc", "Voir ses étages à corriger", "Ouvrir l'étage")
+              TabIndex: =0

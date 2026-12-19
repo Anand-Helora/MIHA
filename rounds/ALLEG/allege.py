@@ -20,6 +20,16 @@ SRC = RACINE / 'rounds/T25/app_genere/screens'
 DST = Path(__file__).resolve().parent / 'P1/screens'
 ETAPE2 = True
 ETAPE3 = True
+ENTETE_ECRANS = ['Scr_Coupe', 'Scr_ProjParam', 'Scr_ProjPlanning', 'Scr_LocauxTB', 'Scr_Projets']
+GALERIES = {   # étape 4 : galeries mises en composant, par écran
+    'Scr_Coupe': ['galAcces', 'galCarte'],
+    'Scr_ProjParam': ['galGroupes'],
+    'Scr_ProjPlanning': ['galTuiles', 'galSans', 'galPerim'],
+    'Scr_LocauxTB': ['galSites', 'galKpi', 'galOng', 'galLieux', 'galRisq', 'galCorCh', 'galCor', 'galServ', 'galChg',
+                     'galVer', 'galRE'],
+    'Scr_Projets': ['galTab', 'galRegles', 'galMontants', 'galPhases', 'galListe', 'galVuMont', 'galJournal',
+                    'galJustif', 'galDates'],
+}
 ECRANS = ['Scr_Etage', 'Scr_Coupe', 'Scr_Projets', 'Scr_Historique', 'Scr_ProjParam', 'Scr_ProjFile',
           'Scr_ProjAtlas', 'Scr_ProjPlanning', 'Scr_LocauxTB', 'Scr_EnvCoupe']
 
@@ -149,8 +159,22 @@ def rail_composant(enfants):
     return definition, choix
 
 
+def _num(v):
+    """Valeur d'une position écrite en arithmétique simple (« =1366 - 32 - 520 »)."""
+    t = str(v).lstrip('=').strip()
+    if not re.fullmatch(r'[0-9 +\-*/().]+', t):
+        raise ValueError(f'position non numérique : {v}')
+    return int(round(eval(t)))
+
+
 PANNEAUX = {   # composant : (contrôles du bloc, rectangle de référence, variable de la ligne cliquée)
     'Cmp_Res': (['rectRes', 'lblResTitre', 'lblResFermer', 'galRes'], 'rectRes', 'gResItem'),
+    'Cmp_Dlg': (['dlgVoileFond', 'dlgPanneau', 'dlgImg', 'dlgTitre', 'dlgTexte', 'dlgVoile', 'dlgResterFond', 'dlgResterT',
+                 'dlgRester', 'dlgSiteFond', 'dlgSiteT', 'dlgSite', 'dlgAnnulerFond', 'dlgAnnulerT', 'dlgAnnuler'],
+                'dlgVoileFond', 'gDlgItem'),
+    'Cmp_Marque': (['rectEntete', 'imgSigle', 'lblApp', 'rectMarqueSep'], 'rectEntete', 'gMarqueItem'),
+    'Cmp_Theme': (['fondTheme', 'imgTheme', 'lblTheme', 'btnTheme'], 'fondTheme', 'gThemeItem'),
+    'Cmp_Msg': (['rectMsg', 'lblMsg', 'lblMsgFermer'], 'rectMsg', 'gMsgItem'),
     'Cmp_ProjRes': (['rectProjRes', 'lblProjResT', 'lblProjResFermer', 'galProjRes'], 'rectProjRes', 'gProjResItem'),
 }
 
@@ -167,7 +191,7 @@ def panneau_composant(enfants, cmp):
         return None
     bloc = enfants[idx[0]:idx[-1] + 1]
     r = bloc[cles.index(ref)][f'{P}_{ref}']['Properties']
-    x0, y0 = int(r['X'].lstrip('=')), int(r['Y'].lstrip('='))
+    x0, y0 = _num(r['X']), _num(r['Y'])
     evts, enf_cmp = {}, []
     def evenements(liste, dans_gal):
         for it in liste:
@@ -190,8 +214,7 @@ def panneau_composant(enfants, cmp):
             x = {nom(x): yaml.safe_load(t0.replace(f'{P}_txtAller.Text', f'{cmp}.Texte'))}
         c = _renomme(x[nom(x)], P)
         for k, d in (('X', x0), ('Y', y0)):
-            v = c['Properties'][k].lstrip('=')
-            c['Properties'][k] = f'={int(v) - d}'
+            c['Properties'][k] = f'={_num(c["Properties"][k]) - d}'
         enf_cmp.append({nom(x).replace(f'{P}_', 'rl_').replace('rl_', cmp[4:].lower() + '_'): c})
     # préfixe propre au composant
     t = yaml.dump(enf_cmp, allow_unicode=True, sort_keys=False, width=100000).replace('rl_', cmp[4:].lower() + '_')
@@ -207,13 +230,138 @@ def panneau_composant(enfants, cmp):
         'Properties': {'Width': '=' + r['Width'].lstrip('='), 'Height': '=' + r['Height'].lstrip('='),
                        'Fill': '=RGBA(0, 0, 0, 0)'},
         'Children': enf_cmp}}}
-    props = {'X': f'={x0}', 'Y': f'={y0}', 'Width': r['Width'], 'Height': r['Height'], 'Visible': r['Visible']}
+    props = {'X': f'={x0}', 'Y': f'={y0}', 'Width': r['Width'], 'Height': r['Height']}
+    if 'Visible' in r:
+        props['Visible'] = r['Visible']
     if texte:
         props['Texte'] = f'={P}_txtAller.Text'
     props.update({e: '=' + code for e, code in evts.items()})
     enfants[idx[0]:idx[-1] + 1] = [{f'{P}_{cmp[4:].lower()}': {'Control': 'CanvasComponent', 'ComponentName': cmp,
                                                               'Properties': props}}]
     return definition
+
+
+# --------------------------------------------------------------------------- étape 4 : galeries en composants
+_TOUT = None
+
+
+def _texte_appli():
+    global _TOUT
+    if _TOUT is None:
+        import glob
+        _TOUT = ''.join(open(f, encoding='utf-8').read() for f in glob.glob(str(SRC / '*.yaml')))
+    return _TOUT
+
+
+TYPES_FORCES = {'locMesure': 'Text', 'locPrmGroupe': 'Text'}   # relevés à la main (affectations et colParam.Groupe)
+
+
+def type_loc(loc):
+    """Type d'une variable de contexte d'après ses affectations ou ses comparaisons dans l'appli (None si inconnu)."""
+    if loc in TYPES_FORCES:
+        return TYPES_FORCES[loc]
+    t = _texte_appli()
+    for v in re.findall(loc + r'\s*:\s*([^,}\n]+)', t) + re.findall(loc + r'\s*(?:=|<>)\s*([^,)\n&|]+)', t):
+        v = v.strip()
+        if v.startswith('"'):
+            return 'Text'
+        if v in ('true', 'false'):
+            return 'Boolean'
+        if re.fullmatch(r'-?\d+(\.\d+)?', v):
+            return 'Number'
+    return None
+
+
+DEFAUT = {'Text': '=""', 'Boolean': '=false', 'Number': '=0'}
+
+
+def galerie_composant(enfants, cle):
+    """Une galerie (et son modèle) devient une instance de composant. Refus (None) si elle dépend d'un contrôle de
+    l'écran, d'une variable de contexte de type inconnu, ou si un comportement utilise Self, Parent ou Select."""
+    noms = [nom(x) for x in enfants]
+    P = noms[0].split('_')[0]
+    n = f'{P}_{cle}'
+    if n not in noms:
+        return None, 'absente'
+    i = noms.index(n)
+    g = enfants[i][n]
+    t = yaml.dump(g, allow_unicode=True, sort_keys=False, width=100000)
+    propres = set(re.findall(r'- (' + P + r'_\w+):', t)) | {n}
+    ext = set(re.findall(P + r'_\w+', t)) - propres
+    if ext:
+        return None, f'dépend de {sorted(ext)}'
+    reste = yaml.dump(enfants[:i] + enfants[i + 1:], allow_unicode=True, width=100000)
+    nb = re.escape(n) + r'\.AllItemsCount\b'
+    if any(re.search(re.escape(x) + r'\b', re.sub(nb, '', reste)) for x in propres):
+        return None, 'référencée ailleurs dans l écran'
+    compte_lignes = bool(re.search(nb, reste))
+    cmp = 'Cmp_' + P.capitalize() + cle[0].upper() + cle[1:]
+    pre = (P + cle).lower() + '_'
+    var = 'g' + cmp[4:] + 'Item'
+    evts = {}
+    def comportements(c, dans_modele):
+        for k, v in list((c.get('Properties') or {}).items()):
+            if k.startswith('On') and not k == 'OnReset':
+                code = str(v).lstrip('=')
+                if re.search(r'\b(Self|Parent|Select)\b', code) or any(re.search(re.escape(x) + r'\b', code) for x in propres):
+                    raise ValueError('comportement lié au modèle')
+                e = 'On' + (c.get('_nom') or 'Galerie') + k[2:]
+                if dans_modele:
+                    code = code.replace('ThisItem', var)
+                    c['Properties'][k] = f'=Set({var}, ThisItem); {cmp}.{e}()'
+                else:
+                    c['Properties'][k] = f'={cmp}.{e}()'
+                evts[e] = code
+        for it in c.get('Children') or []:
+            nn = nom(it)
+            it[nn]['_nom'] = nn.split('_', 1)[1][0].upper() + nn.split('_', 1)[1][1:]
+            comportements(it[nn], True)
+            it[nn].pop('_nom')
+    gc = yaml.safe_load(t)
+    try:
+        comportements(gc, False)
+    except ValueError as e:
+        return None, str(e)
+    pr = gc['Properties']
+    inst = {k: pr.pop(k) for k in ('X', 'Y', 'Width', 'Height', 'Visible') if k in pr}
+    t2 = yaml.dump(gc, allow_unicode=True, sort_keys=False, width=100000)
+    locs = sorted(set(re.findall(r'\bloc[A-Z]\w*', t2)))
+    types = {l: type_loc(l) for l in locs}
+    if any(v is None for v in types.values()):
+        return None, f'type inconnu {[l for l, v in types.items() if v is None]}'
+    for l in locs:
+        t2 = re.sub(r'\b' + l + r'\b', f'{cmp}.{l[3:]}', t2)
+    t2 = t2.replace(P + '_', pre)
+    gc = yaml.safe_load(t2)
+    gc['Properties'].update(X='=0', Y='=0', Width=f'={cmp}.Width', Height=f'={cmp}.Height')
+    def _dim(v, d):
+        try:
+            return _num(v)
+        except Exception:
+            return d
+    cp = {e: {'PropertyKind': 'Event', 'DisplayName': e, 'Description': e, 'ReturnType': 'None', 'Default': '=false'}
+          for e in evts}
+    if compte_lignes:
+        cp['NbLignes'] = {'PropertyKind': 'Output', 'DisplayName': 'NbLignes', 'Description': 'Lignes de la galerie',
+                          'DataType': 'Number'}
+    for l, ty in types.items():
+        cp[l[3:]] = {'PropertyKind': 'Input', 'DisplayName': l[3:], 'Description': l, 'DataType': ty, 'Default': DEFAUT[ty]}
+    definition = {'ComponentDefinitions': {cmp: {
+        'DefinitionType': 'CanvasComponent', 'AccessAppScope': True, 'CustomProperties': cp,
+        'Properties': {'Width': f'={_dim(inst.get("Width"), 400)}', 'Height': f'={_dim(inst.get("Height"), 300)}',
+                       'Fill': '=RGBA(0, 0, 0, 0)', **({'NbLignes': f'={pre}{cle}.AllItemsCount'} if compte_lignes else {})},
+        'Children': [{pre + cle: gc}]}}}
+    props = dict(inst)
+    props.update({l[3:]: '=' + l for l in locs})
+    props.update({e: '=' + code for e, code in evts.items()})
+    enfants[i] = {f'{P}_c{cle[3:]}': {'Control': 'CanvasComponent', 'ComponentName': cmp, 'Properties': props}}
+    if compte_lignes:
+        for j, it in enumerate(enfants):
+            if j != i:
+                tj = yaml.dump(it, allow_unicode=True, sort_keys=False, width=100000)
+                if re.search(nb, tj):
+                    enfants[j] = yaml.safe_load(re.sub(nb, f'{P}_c{cle[3:]}.NbLignes', tj))
+    return definition, cmp
 
 
 def compte(enfants):
@@ -229,9 +377,16 @@ def main(ecrans):
         ok = un_rail(enf)
         if ETAPE3:
             for cmp in PANNEAUX:
+                if cmp in ('Cmp_Marque', 'Cmp_Theme', 'Cmp_Msg') and s not in ENTETE_ECRANS:
+                    continue
                 d = panneau_composant(enf, cmp)
                 if d:
                     (DST.parent / f'{cmp}.yaml').write_text(yaml.dump(d, allow_unicode=True, sort_keys=False, width=100000), encoding='utf-8')
+        for cle in GALERIES.get(s, []):
+            d, info = galerie_composant(enf, cle)
+            print(f'  {s} {cle}: {info}')
+            if d:
+                (DST.parent / f'{info}.yaml').write_text(yaml.dump(d, allow_unicode=True, sort_keys=False, width=100000), encoding='utf-8')
         if ETAPE2:
             d, _ = rail_composant(enf)
             if d:

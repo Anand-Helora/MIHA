@@ -1,0 +1,282 @@
+ComponentDefinitions:
+  Cmp_LtbGalSites:
+    DefinitionType: CanvasComponent
+    AccessAppScope: true
+    CustomProperties:
+      OnBtnSiteSelect:
+        PropertyKind: Event
+        DisplayName: OnBtnSiteSelect
+        Description: OnBtnSiteSelect
+        ReturnType: None
+        Default: =false
+      NbLignes:
+        PropertyKind: Output
+        DisplayName: NbLignes
+        Description: Lignes de la galerie
+        DataType: Number
+    Properties:
+      Width: =472
+      Height: =300
+      Fill: =RGBA(0, 0, 0, 0)
+      NbLignes: =ltbgalsites_galSites.AllItemsCount
+    Children:
+    - ltbgalsites_galSites:
+        Control: Gallery@2.15.0
+        Variant: Vertical
+        Properties:
+          TabIndex: =0
+          Items: =LocSitesAvec("")
+          TemplateSize: =48
+          TemplatePadding: =0
+          ShowScrollbar: =false
+          Fill: =gPal.Transparent
+          BorderThickness: =0
+          AccessibleLabel: ="Sites avec des locaux existants, du plus grand au plus petit"
+          X: =0
+          Y: =0
+          Width: =Cmp_LtbGalSites.Width
+          Height: =Cmp_LtbGalSites.Height
+        Children:
+        - ltbgalsites_rectSiteFond:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =0
+              Y: =0
+              Width: =472
+              Height: =48
+              Fill: =If(gLocNav.Site = ThisItem.Site, gPal.Selection, gPal.Transparent)
+        - ltbgalsites_rectSiteBarre:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =0
+              Y: =0
+              Width: =3
+              Height: =48
+              Fill: =If(gLocNav.Site = ThisItem.Site, gPal.AccentTexte, gPal.Transparent)
+        - ltbgalsites_rectSiteLigne:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =0
+              Y: =47
+              Width: =472
+              Height: =1
+              Fill: =gPal.Ligne
+        - ltbgalsites_lblSiteNom:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.Nom
+              X: =16
+              Y: =4
+              Width: =130
+              Height: =22
+              Font: =Font.'Segoe UI'
+              Size: =11
+              Color: =gPal.Encre
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Wrap: =false
+              PaddingRight: =0
+        - ltbgalsites_lblSiteSous:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.Site & If(ThisItem.SiteId = 0, " · hors Liste des sites", IsBlank(ThisItem.Ville), "", " · " & ThisItem.Ville)
+              X: =16
+              Y: =25
+              Width: =130
+              Height: =18
+              Font: =Font.'Segoe UI'
+              Size: =9
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Wrap: =false
+              PaddingRight: =0
+        - ltbgalsites_lblSiteN:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              FocusedBorderThickness: =2
+              FocusedBorderColor: =gPal.Focus
+              Text: =If(LocNonCalc(ThisItem) && ThisItem.N = 0, "non calculé", LocNb(ThisItem.N))
+              X: =106
+              Y: =2
+              Width: =100
+              Height: =24
+              Font: =Font.'Segoe UI'
+              Size: =If(LocNonCalc(ThisItem) && ThisItem.N = 0, 9, 13)
+              Color: =If(LocNonCalc(ThisItem), gPal.Alerte, gPal.Encre)
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Align: =Align.Right
+              Wrap: =false
+              PaddingRight: =0
+              Tooltip: =LocCalcPortee(ThisItem)
+        - ltbgalsites_lblSiteBlocs:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.NbBlocsAvec & If(ThisItem.NbBlocsAvec > 1, " blocs", " bloc")
+              X: =146
+              Y: =25
+              Width: =60
+              Height: =18
+              Font: =Font.'Segoe UI'
+              Size: =9
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Align: =Align.Right
+              Wrap: =false
+              PaddingRight: =0
+        - ltbgalsites_lblSiteM2:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =LocSurface(ThisItem)
+              X: =210
+              Y: =4
+              Width: =142
+              Height: =22
+              Font: =Font.'Segoe UI'
+              Size: =If(ThisItem.NSurf = 0, 9, 11)
+              Color: =If(ThisItem.NSurf = 0, gPal.Encre2, gPal.Encre)
+              PaddingLeft: =0
+              Align: =Align.Right
+              Wrap: =false
+              PaddingRight: =0
+              Italic: =ThisItem.NSurf = 0
+        - ltbgalsites_lblSiteM2N:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =LocFraction(ThisItem.NSurf, ThisItem.N)
+              X: =210
+              Y: =25
+              Width: =142
+              Height: =18
+              Font: =Font.'Segoe UI'
+              Size: =9
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Align: =Align.Right
+              Wrap: =false
+              PaddingRight: =0
+        - ltbgalsites_rectSiteJ:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =358
+              Y: =15
+              Width: =30
+              Height: =4
+              Fill: =gPal.Trait
+              Visible: =ThisItem.CA > 0
+        - ltbgalsites_rectSiteJV:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =358
+              Y: =15
+              Width: =RoundDown(30 * ThisItem.CR / Max(ThisItem.CA, 1), 0)
+              Height: =4
+              Fill: =gPal.AccentTexte
+              Visible: =ThisItem.CA > 0
+        - ltbgalsites_lblSitePct:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =LocRemplissage(ThisItem)
+              X: =388
+              Y: =4
+              Width: =68
+              Height: =22
+              Font: =Font.'Segoe UI'
+              Size: =If(ThisItem.CA = 0 || LocNonCalc(ThisItem) && ThisItem.CR = 0, 9, 11)
+              Color: =If(ThisItem.CA = 0 || LocNonCalc(ThisItem) && ThisItem.CR = 0, gPal.Encre2, gPal.Encre)
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Align: =Align.Right
+              Wrap: =false
+              PaddingRight: =0
+        - ltbgalsites_lblSitePctN:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =LocFraction(ThisItem.CR, ThisItem.CA)
+              X: =356
+              Y: =25
+              Width: =100
+              Height: =18
+              Font: =Font.'Segoe UI'
+              Size: =9
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Align: =Align.Right
+              Wrap: =false
+              PaddingRight: =0
+        - ltbgalsites_btnSite:
+            Control: Rectangle@2.3.0
+            Properties:
+              X: =0
+              Y: =0
+              Width: =472
+              Height: =48
+              Fill: =gPal.Transparent
+              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+              FocusedBorderColor: =gPal.Focus
+              FocusedBorderThickness: =2
+              OnSelect: =Set(gLtbGalSitesItem, ThisItem); Cmp_LtbGalSites.OnBtnSiteSelect()
+              AccessibleLabel: =LocLibelle(ThisItem) & If(gLocNav.Site = ThisItem.Site, ", affiché à droite", "")
+              TabIndex: =0

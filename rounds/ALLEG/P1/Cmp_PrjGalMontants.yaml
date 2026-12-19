@@ -1,0 +1,189 @@
+ComponentDefinitions:
+  Cmp_PrjGalMontants:
+    DefinitionType: CanvasComponent
+    AccessAppScope: true
+    CustomProperties:
+      OnBtnGrMEcartsSelect:
+        PropertyKind: Event
+        DisplayName: OnBtnGrMEcartsSelect
+        Description: OnBtnGrMEcartsSelect
+        ReturnType: None
+        Default: =false
+    Properties:
+      Width: =754
+      Height: =176
+      Fill: =RGBA(0, 0, 0, 0)
+    Children:
+    - prjgalmontants_galMontants:
+        Control: Gallery@2.15.0
+        Variant: Vertical
+        Properties:
+          Items: |-
+            =With({t: Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Phase) || Phase = gProj.Phase))}, ForAll(Table({k: "Budget", Lib: "Budget TVAC"}, {k: "Estim", Lib: "Estimation revue"}, {k: "Engage", Lib: "Engagé"}, {k: "Facture", Lib: "Facturé"}) As m, {Lib: m.Lib, Somme: ProjSomme(t, m.k), N: ProjNb(t, m.k), Total: CountRows(t), R1: Switch(m.k, "Budget", If(ProjNb(t, "Budget") = 0, "aucun projet n'a de budget", ProjNb(t, "Budget") = CountRows(t), "sur les " & CountRows(t) & " projets", "sur " & ProjNb(t, "Budget") & " des " & CountRows(t) & " projets · " & (CountRows(t) - ProjNb(t, "Budget")) & " sans budget"), "Estim", If(ProjNbComp(t, "Estim") = 0, "écart non calculable", "écart net " & ProjSigne(ProjEcart(t)) & " · " & ProjPctSigne(ProjEcart(t) / ProjBase(t, "Estim")) & " de leur budget"), If(ProjNbComp(t, m.k) = 0, "non calculable", ProjPct(ProjTaux(t, m.k)) & " du budget")), R2: Switch(m.k, "Budget", "", "Estim", If(ProjNbComp(t, "Estim") = 0, "aucun projet n'a une estimation et un budget > 0 €", ProjNbComp(t, "Estim") & " projets, budget " & ProjCourt(ProjBase(t, "Estim")) & " · " & ProjNbHausse(t) & If(ProjNbHausse(t) > 1, " hausses ", " hausse ") & ProjSigne(ProjHausse(t)) & " · " & ProjNbBaisse(t) & If(ProjNbBaisse(t) > 1, " baisses ", " baisse ") & ProjSigne(ProjBaisse(t))), ProjBaseTexte(t, m.k)), X: Switch(m.k, "Budget", ProjMontant(ProjSomme(t, "Budget")), "Estim", "écart net " & ProjEurSigne(ProjEcart(t)) & " ; hausses " & ProjEurSigne(ProjHausse(t)) & " ; baisses " & ProjEurSigne(ProjBaisse(t)) & " ; budget des comparables " & ProjMontant(ProjBase(t, "Estim")), ProjMontant(ProjSommeComp(t, m.k)) & " sur " & ProjMontant(ProjBase(t, m.k)) & " de budget")}))
+          TemplateSize: =44
+          TemplatePadding: =0
+          ShowScrollbar: =false
+          Fill: =gPal.Transparent
+          BorderThickness: =0
+          TabIndex: =0
+          AccessibleLabel: '="Montants TVAC : somme, couverture, rapport au budget et sa base"'
+          X: =0
+          Y: =0
+          Width: =Cmp_PrjGalMontants.Width
+          Height: =Cmp_PrjGalMontants.Height
+        Children:
+        - prjgalmontants_rectGrM:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =0
+              Y: =43
+              Width: =754
+              Height: =1
+              Fill: =gPal.Ligne
+        - prjgalmontants_lblGrML:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.Lib
+              X: =0
+              Y: =0
+              Width: =128
+              Height: =44
+              Font: =Font.'Segoe UI'
+              Size: =11
+              Color: =gPal.Encre
+              PaddingLeft: =0
+              Wrap: =false
+              PaddingRight: =0
+        - prjgalmontants_lblGrMV:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              FocusedBorderThickness: =2
+              FocusedBorderColor: =gPal.Focus
+              Text: =ProjCourt(ThisItem.Somme)
+              X: =128
+              Y: =0
+              Width: =96
+              Height: =44
+              Font: =Font.'Segoe UI'
+              Size: =11
+              Color: =If(IsBlank(ThisItem.Somme), gPal.Encre2, gPal.Encre)
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Align: =Align.Right
+              Wrap: =false
+              PaddingRight: =0
+              Italic: =IsBlank(ThisItem.Somme)
+              Tooltip: =ProjMontant(ThisItem.Somme)
+        - prjgalmontants_rectGrMP:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =236
+              Y: =20
+              Width: =36
+              Height: =4
+              Fill: =gPal.Trait
+        - prjgalmontants_rectGrMB:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =236
+              Y: =20
+              Width: =RoundDown(36 * ThisItem.N / Max(ThisItem.Total, 1), 0)
+              Height: =4
+              Fill: =gPal.AccentTexte
+        - prjgalmontants_lblGrMN:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.N & "/" & ThisItem.Total
+              X: =278
+              Y: =0
+              Width: =54
+              Height: =44
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Wrap: =false
+              PaddingRight: =0
+        - prjgalmontants_lblGrMR1:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              FocusedBorderThickness: =2
+              FocusedBorderColor: =gPal.Focus
+              Text: =ThisItem.R1
+              X: =336
+              Y: =If(IsBlank(ThisItem.R2), 11, 3)
+              Width: =418
+              Height: =22
+              Font: =Font.'Segoe UI'
+              Size: =11
+              Color: =gPal.Encre
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Wrap: =false
+              PaddingRight: =0
+              Tooltip: =ThisItem.X
+        - prjgalmontants_lblGrMR2:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              FocusedBorderThickness: =2
+              FocusedBorderColor: =gPal.Focus
+              Text: =ThisItem.R2
+              X: =336
+              Y: =23
+              Width: =418
+              Height: =18
+              Font: =Font.'Segoe UI'
+              Size: =9
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Wrap: =false
+              PaddingRight: =0
+              PaddingTop: =0
+              PaddingBottom: =0
+              Tooltip: =ThisItem.X
+              Visible: =!IsBlank(ThisItem.R2)
+        - prjgalmontants_btnGrMEcarts:
+            Control: Rectangle@2.3.0
+            Properties:
+              X: =336
+              Y: =23
+              Width: =418
+              Height: =18
+              Fill: =gPal.Transparent
+              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+              FocusedBorderColor: =gPal.Focus
+              FocusedBorderThickness: =2
+              OnSelect: =Set(gPrjGalMontantsItem, ThisItem); Cmp_PrjGalMontants.OnBtnGrMEcartsSelect()
+              AccessibleLabel: '="Voir dans la File les écarts calculables, hausses et baisses : " & ThisItem.R2'
+              TabIndex: =0
+              Tooltip: ="Voir les écarts calculables (hausses et baisses) dans la File"
+              Visible: =gProjEtat = "pret" && ThisItem.Lib = "Estimation revue" && !IsBlank(ThisItem.R2)

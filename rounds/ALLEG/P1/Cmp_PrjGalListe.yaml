@@ -1,0 +1,283 @@
+ComponentDefinitions:
+  Cmp_PrjGalListe:
+    DefinitionType: CanvasComponent
+    AccessAppScope: true
+    CustomProperties:
+      OnBtnLiLigneSelect:
+        PropertyKind: Event
+        DisplayName: OnBtnLiLigneSelect
+        Description: OnBtnLiLigneSelect
+        ReturnType: None
+        Default: =false
+      Mesure:
+        PropertyKind: Input
+        DisplayName: Mesure
+        Description: locMesure
+        DataType: Text
+        Default: =""
+    Properties:
+      Width: =790
+      Height: =433
+      Fill: =RGBA(0, 0, 0, 0)
+    Children:
+    - prjgalliste_galListe:
+        Control: Gallery@2.15.0
+        Variant: Vertical
+        Properties:
+          Items: |-
+            =With({t: Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)))}, If(IsBlank(gProj.Regle), Ungroup(ForAll(Filter(ProjPhases, Rang <= 4 && CountIf(t, Phase = Nom) > 0) As ph, {G: Ungroup(Table({L: Table({Entete: true, Rang: ph.Rang, Phase: ph.Nom, N: CountIf(t, Phase = ph.Nom), ID: 0, Num: "", Intitule: "", Site: "", C1: "", C1Vide: false, C2: "", C2Vide: false, C3: "", Vide2: false, Sig: ""})}, {L: ForAll(Filter(ProjOrdre(t), Phase = ph.Nom) As p, {Entete: false, Rang: ProjPhaseRang(p.Phase), Phase: p.Phase, N: 0, ID: p.ID, Num: p.Num, Intitule: p.Intitule, Site: p.Site, C1: If(gProj.Regle = "D", Coalesce(p.FM, "non renseigné"), ProjMontant(p.Budget)), C1Vide: If(gProj.Regle = "D", IsBlank(p.FM), IsBlank(p.Budget)), C2: Switch(gProj.Regle, "A", ProjMontant(p.Engage), "B", ProjMontant(p.Estim), "C", ProjRegleMotif("C", p), "D", ProjRegleMotif("D", p), ProjMontant(Switch(Cmp_PrjGalListe.Mesure, "facture", p.Facture, "ecart", p.Estim, p.Engage))), C2Vide: Switch(gProj.Regle, "A", IsBlank(p.Engage), "B", IsBlank(p.Estim), "C", false, "D", IsBlank(p.SuiviAu), IsBlank(Switch(Cmp_PrjGalListe.Mesure, "facture", p.Facture, "ecart", p.Estim, p.Engage))), C3: Switch(gProj.Regle, "A", ProjEcartTexte(p.Engage, p.Budget), "B", ProjEcartTexte(p.Estim, p.Budget), ""), Vide2: IsBlank(gProj.Regle) && IsBlank(p.Budget) && IsBlank(Switch(Cmp_PrjGalListe.Mesure, "facture", p.Facture, "ecart", p.Estim, p.Engage)), Sig: ProjSignaux(p)})}), L)}), G), ForAll(ProjOrdreRegle(t, gProj.Regle) As p, {Entete: false, Rang: ProjPhaseRang(p.Phase), Phase: p.Phase, N: 0, ID: p.ID, Num: p.Num, Intitule: p.Intitule, Site: p.Site, C1: If(gProj.Regle = "D", Coalesce(p.FM, "non renseigné"), ProjMontant(p.Budget)), C1Vide: If(gProj.Regle = "D", IsBlank(p.FM), IsBlank(p.Budget)), C2: Switch(gProj.Regle, "A", ProjMontant(p.Engage), "B", ProjMontant(p.Estim), "C", ProjRegleMotif("C", p), "D", ProjRegleMotif("D", p), ProjMontant(Switch(Cmp_PrjGalListe.Mesure, "facture", p.Facture, "ecart", p.Estim, p.Engage))), C2Vide: Switch(gProj.Regle, "A", IsBlank(p.Engage), "B", IsBlank(p.Estim), "C", false, "D", IsBlank(p.SuiviAu), IsBlank(Switch(Cmp_PrjGalListe.Mesure, "facture", p.Facture, "ecart", p.Estim, p.Engage))), C3: Switch(gProj.Regle, "A", ProjEcartTexte(p.Engage, p.Budget), "B", ProjEcartTexte(p.Estim, p.Budget), ""), Vide2: IsBlank(gProj.Regle) && IsBlank(p.Budget) && IsBlank(Switch(Cmp_PrjGalListe.Mesure, "facture", p.Facture, "ecart", p.Estim, p.Engage)), Sig: ProjSignaux(p)})))
+          TemplateSize: =36
+          TemplatePadding: =0
+          ShowScrollbar: =true
+          Fill: =gPal.Transparent
+          BorderThickness: =0
+          TabIndex: =0
+          AccessibleLabel: ="Projets de " & ProjPorteeNom(gProj.Site, gProj.Bassin, gProj.Regle) & If(IsBlank(gProj.Regle), ", groupés par phase", ", triés par ampleur")
+          X: =0
+          Y: =0
+          Width: =Cmp_PrjGalListe.Width
+          Height: =Cmp_PrjGalListe.Height
+        Children:
+        - prjgalliste_rectLiEnt:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =0
+              Y: =0
+              Width: =790
+              Height: =36
+              Fill: =gPal.Inactif
+              Visible: =ThisItem.Entete
+        - prjgalliste_rectLiLigne:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =0
+              Y: =35
+              Width: =790
+              Height: =1
+              Fill: =gPal.Ligne
+        - prjgalliste_imgLiCrans:
+            Control: Image@2.2.3
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Image: =ProjCransSvg(ThisItem.Phase, gPal.HxAccentTexte, gPal.HxTraitFort)
+              X: =16
+              Y: =14
+              Width: =37
+              Height: =8
+              ImagePosition: =ImagePosition.Fit
+              AccessibleLabel: =ProjCransTexte(ThisItem.Phase)
+        - prjgalliste_lblLiEnt:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.Phase & "   " & ThisItem.N & If(ThisItem.N > 1, " projets", " projet")
+              X: =60
+              Y: =0
+              Width: =400
+              Height: =36
+              Font: =Font.'Segoe UI'
+              Size: =11
+              Color: =gPal.Encre
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Wrap: =false
+              Visible: =ThisItem.Entete
+        - prjgalliste_lblLiNum:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.Num
+              X: =60
+              Y: =0
+              Width: =52
+              Height: =36
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Wrap: =false
+              PaddingRight: =0
+              Visible: =!ThisItem.Entete
+        - prjgalliste_lblLiSite:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.Site
+              X: =114
+              Y: =0
+              Width: =40
+              Height: =36
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Wrap: =false
+              PaddingRight: =0
+              Visible: =!ThisItem.Entete && IsBlank(gProj.Site)
+        - prjgalliste_lblLiInt:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              FocusedBorderThickness: =2
+              FocusedBorderColor: =gPal.Focus
+              Text: =CoupeTexte(ThisItem.Intitule, 10, RoundDown(2 * (If(ThisItem.Vide2, 506, If(IsBlank(gProj.Regle), 540, 344) - 4) - If(IsBlank(gProj.Site), 156, 114) - 5) * 0.8 / 1.15, 0))
+              X: =If(IsBlank(gProj.Site), 156, 114)
+              Y: =0
+              Width: =If(ThisItem.Vide2, 506, If(IsBlank(gProj.Regle), 540, 344) - 4) - If(IsBlank(gProj.Site), 156, 114)
+              Height: =36
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =gPal.Encre
+              PaddingLeft: =0
+              Visible: =!ThisItem.Entete
+              Tooltip: =ThisItem.Intitule
+              PaddingTop: =0
+              PaddingBottom: =0
+              VerticalAlign: =VerticalAlign.Middle
+        - prjgalliste_lblLiC1:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              FocusedBorderThickness: =2
+              FocusedBorderColor: =gPal.Focus
+              Text: =ThisItem.C1
+              X: =If(IsBlank(gProj.Regle), 540, 344)
+              Y: =0
+              Width: =If(IsBlank(gProj.Regle), 92, 96)
+              Height: =36
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =If(ThisItem.C1Vide, gPal.Encre2, gPal.Encre)
+              PaddingLeft: =0
+              Italic: =ThisItem.C1Vide
+              Align: =Align.Right
+              Wrap: =false
+              PaddingRight: =0
+              Visible: =!ThisItem.Entete && !ThisItem.Vide2
+              Tooltip: =ThisItem.C1
+        - prjgalliste_lblLiC2:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              FocusedBorderThickness: =2
+              FocusedBorderColor: =gPal.Focus
+              Text: =ThisItem.C2
+              X: =If(IsBlank(gProj.Regle), 634, 444)
+              Y: =0
+              Width: =If(IsBlank(gProj.Regle), 94, gProj.Regle in ["C", "D"], 292, 96)
+              Height: =36
+              Font: =Font.'Segoe UI'
+              Size: =If(gProj.Regle in ["C", "D"], 9, 10)
+              Color: =If(ThisItem.C2Vide, gPal.Encre2, gPal.Encre)
+              PaddingLeft: =If(gProj.Regle in ["C", "D"], 12, 0)
+              Italic: =ThisItem.C2Vide
+              Align: =If(gProj.Regle in ["C", "D"], Align.Left, Align.Right)
+              Wrap: =false
+              PaddingRight: =0
+              Visible: =!ThisItem.Entete && !ThisItem.Vide2
+              Tooltip: =ThisItem.C2
+        - prjgalliste_lblLiVide2:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =Switch(Cmp_PrjGalListe.Mesure, "facture", "budget et facturé non renseignés", "ecart", "budget et estimation non renseignés", "budget et engagé non renseignés")
+              X: =510
+              Y: =0
+              Width: =218
+              Height: =36
+              Font: =Font.'Segoe UI'
+              Size: =9
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Italic: =true
+              Align: =Align.Right
+              Wrap: =false
+              PaddingRight: =0
+              Visible: =ThisItem.Vide2
+        - prjgalliste_lblLiC3:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              FocusedBorderThickness: =2
+              FocusedBorderColor: =gPal.Focus
+              Text: =ThisItem.C3
+              X: =544
+              Y: =0
+              Width: =192
+              Height: =36
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =gPal.Encre
+              PaddingLeft: =0
+              Align: =Align.Right
+              Wrap: =false
+              PaddingRight: =0
+              Visible: =!ThisItem.Entete && gProj.Regle in ["A", "B"]
+              Tooltip: =ThisItem.C3
+        - prjgalliste_lblLiSig:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              FocusedBorderThickness: =2
+              FocusedBorderColor: =gPal.Focus
+              Text: =ThisItem.Sig
+              X: =742
+              Y: =0
+              Width: =46
+              Height: =36
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =gPal.Alerte
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Wrap: =false
+              PaddingRight: =0
+              Visible: =!ThisItem.Entete
+              Tooltip: '=Concat(Split(ThisItem.Sig, " "), If(IsBlank(Value), "", Value & " : " & ProjRegleTitre(Value)), " ; ")'
+        - prjgalliste_btnLiLigne:
+            Control: Rectangle@2.3.0
+            Properties:
+              X: =0
+              Y: =0
+              Width: =790
+              Height: =36
+              Fill: =gPal.Transparent
+              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+              FocusedBorderColor: =gPal.Focus
+              FocusedBorderThickness: =2
+              OnSelect: =Set(gPrjGalListeItem, ThisItem); Cmp_PrjGalListe.OnBtnLiLigneSelect()
+              AccessibleLabel: |-
+                ="Projet " & ThisItem.Num & ", " & ThisItem.Intitule & ", " & ThisItem.Phase & ", " & If(ThisItem.Vide2, Switch(Cmp_PrjGalListe.Mesure, "facture", "budget et facturé non renseignés", "ecart", "budget et estimation non renseignés", "budget et engagé non renseignés"), Switch(gProj.Regle, "D", "N° FM", "Budget TVAC") & " " & ThisItem.C1 & ", " & Switch(gProj.Regle, "A", "Engagé", "B", "Estimation revue", "C", "Motif", "D", "Suivi budgétaire", Switch(Cmp_PrjGalListe.Mesure, "facture", "Facturé", "ecart", "Estimation revue", "Engagé")) & " " & ThisItem.C2) & If(IsBlank(ThisItem.C3), "", ", " & Switch(gProj.Regle, "A", "Engagé − budget", "B", "Écart (% du budget)", "") & " " & ThisItem.C3) & If(IsBlank(ThisItem.Sig), "", ", points " & ThisItem.Sig) & ". Ouvrir la vue projet"
+              TabIndex: =0
+              Visible: =!ThisItem.Entete
+              BorderThickness: =0

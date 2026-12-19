@@ -433,267 +433,16 @@ Screens:
           Width: =472
           Height: =1
           Fill: =gPal.Trait
-    - ltb_galSites:
-        Control: Gallery@2.15.0
-        Variant: Vertical
+    - ltb_cSites:
+        Control: CanvasComponent
+        ComponentName: Cmp_LtbGalSites
         Properties:
-          TabIndex: =0
-          Items: =LocSitesAvec("")
           X: =72
           Y: =173
           Width: =472
           Height: =Min(CountRows(Self.AllItems), 8) * 48
-          TemplateSize: =48
-          TemplatePadding: =0
-          ShowScrollbar: =false
-          Fill: =gPal.Transparent
-          BorderThickness: =0
           Visible: =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais"
-          AccessibleLabel: ="Sites avec des locaux existants, du plus grand au plus petit"
-        Children:
-        - ltb_rectSiteFond:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =0
-              Y: =0
-              Width: =472
-              Height: =48
-              Fill: =If(gLocNav.Site = ThisItem.Site, gPal.Selection, gPal.Transparent)
-        - ltb_rectSiteBarre:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =0
-              Y: =0
-              Width: =3
-              Height: =48
-              Fill: =If(gLocNav.Site = ThisItem.Site, gPal.AccentTexte, gPal.Transparent)
-        - ltb_rectSiteLigne:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =0
-              Y: =47
-              Width: =472
-              Height: =1
-              Fill: =gPal.Ligne
-        - ltb_lblSiteNom:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.Nom
-              X: =16
-              Y: =4
-              Width: =130
-              Height: =22
-              Font: =Font.'Segoe UI'
-              Size: =11
-              Color: =gPal.Encre
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Wrap: =false
-              PaddingRight: =0
-        - ltb_lblSiteSous:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.Site & If(ThisItem.SiteId = 0, " · hors Liste des sites", IsBlank(ThisItem.Ville), "", " · " & ThisItem.Ville)
-              X: =16
-              Y: =25
-              Width: =130
-              Height: =18
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Wrap: =false
-              PaddingRight: =0
-        - ltb_lblSiteN:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              FocusedBorderThickness: =2
-              FocusedBorderColor: =gPal.Focus
-              Text: =If(LocNonCalc(ThisItem) && ThisItem.N = 0, "non calculé", LocNb(ThisItem.N))
-              X: =106
-              Y: =2
-              Width: =100
-              Height: =24
-              Font: =Font.'Segoe UI'
-              Size: =If(LocNonCalc(ThisItem) && ThisItem.N = 0, 9, 13)
-              Color: =If(LocNonCalc(ThisItem), gPal.Alerte, gPal.Encre)
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-              Tooltip: =LocCalcPortee(ThisItem)
-        - ltb_lblSiteBlocs:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.NbBlocsAvec & If(ThisItem.NbBlocsAvec > 1, " blocs", " bloc")
-              X: =146
-              Y: =25
-              Width: =60
-              Height: =18
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-        - ltb_lblSiteM2:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =LocSurface(ThisItem)
-              X: =210
-              Y: =4
-              Width: =142
-              Height: =22
-              Font: =Font.'Segoe UI'
-              Size: =If(ThisItem.NSurf = 0, 9, 11)
-              Color: =If(ThisItem.NSurf = 0, gPal.Encre2, gPal.Encre)
-              PaddingLeft: =0
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-              Italic: =ThisItem.NSurf = 0
-        - ltb_lblSiteM2N:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =LocFraction(ThisItem.NSurf, ThisItem.N)
-              X: =210
-              Y: =25
-              Width: =142
-              Height: =18
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-        - ltb_rectSiteJ:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =358
-              Y: =15
-              Width: =30
-              Height: =4
-              Fill: =gPal.Trait
-              Visible: =ThisItem.CA > 0
-        - ltb_rectSiteJV:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =358
-              Y: =15
-              Width: =RoundDown(30 * ThisItem.CR / Max(ThisItem.CA, 1), 0)
-              Height: =4
-              Fill: =gPal.AccentTexte
-              Visible: =ThisItem.CA > 0
-        - ltb_lblSitePct:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =LocRemplissage(ThisItem)
-              X: =388
-              Y: =4
-              Width: =68
-              Height: =22
-              Font: =Font.'Segoe UI'
-              Size: =If(ThisItem.CA = 0 || LocNonCalc(ThisItem) && ThisItem.CR = 0, 9, 11)
-              Color: =If(ThisItem.CA = 0 || LocNonCalc(ThisItem) && ThisItem.CR = 0, gPal.Encre2, gPal.Encre)
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-        - ltb_lblSitePctN:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =LocFraction(ThisItem.CR, ThisItem.CA)
-              X: =356
-              Y: =25
-              Width: =100
-              Height: =18
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-        - ltb_btnSite:
-            Control: Rectangle@2.3.0
-            Properties:
-              X: =0
-              Y: =0
-              Width: =472
-              Height: =48
-              Fill: =gPal.Transparent
-              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-              FocusedBorderColor: =gPal.Focus
-              FocusedBorderThickness: =2
-              OnSelect: '=Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: ""})); Set(gLtbVue, LtbVueDe("site", gLtbVue)); UpdateContext({locLtbPanneau: ""})'
-              AccessibleLabel: =LocLibelle(ThisItem) & If(gLocNav.Site = ThisItem.Site, ", affiché à droite", "")
-              TabIndex: =0
+          OnBtnSiteSelect: '=Set(gLocNav, Patch(gLocNav, {Site: gLtbGalSitesItem.Site, Bloc: ""})); Set(gLtbVue, LtbVueDe("site", gLtbVue)); UpdateContext({locLtbPanneau: ""})'
     - ltb_rectSansFond:
         Control: Rectangle@2.3.0
         Properties:
@@ -703,7 +452,7 @@ Screens:
           FocusedBorderThickness: =2
           AccessibleLabel: =" "
           X: =73
-          Y: =173 + ltb_galSites.AllItemsCount * 48
+          Y: =173 + ltb_cSites.NbLignes * 48
           Width: =470
           Height: =40
           Fill: =gPal.Inactif
@@ -718,7 +467,7 @@ Screens:
           FocusedBorderThickness: =2
           Text: =CountRows(LocSitesSans("")) & " sites sans local existant"
           X: =88
-          Y: =173 + ltb_galSites.AllItemsCount * 48
+          Y: =173 + ltb_cSites.NbLignes * 48
           Width: =300
           Height: =22
           Font: =Font.'Segoe UI'
@@ -738,7 +487,7 @@ Screens:
           FocusedBorderThickness: =2
           Text: ="aucun local existant dans l'inventaire"
           X: =88
-          Y: =173 + ltb_galSites.AllItemsCount * 48 + 20
+          Y: =173 + ltb_cSites.NbLignes * 48 + 20
           Width: =340
           Height: =18
           Font: =Font.'Segoe UI'
@@ -757,7 +506,7 @@ Screens:
           FocusedBorderThickness: =2
           Text: =If(locLtbSans, "Masquer", "Afficher")
           X: =448
-          Y: =173 + ltb_galSites.AllItemsCount * 48
+          Y: =173 + ltb_cSites.NbLignes * 48
           Width: =80
           Height: =40
           Font: =Font.'Segoe UI'
@@ -773,7 +522,7 @@ Screens:
         Control: Rectangle@2.3.0
         Properties:
           X: =73
-          Y: =173 + ltb_galSites.AllItemsCount * 48
+          Y: =173 + ltb_cSites.NbLignes * 48
           Width: =470
           Height: =40
           Fill: =gPal.Transparent
@@ -792,9 +541,9 @@ Screens:
           TabIndex: =0
           Items: =LocSitesSans("")
           X: =73
-          Y: =173 + ltb_galSites.AllItemsCount * 48 + 40
+          Y: =173 + ltb_cSites.NbLignes * 48 + 40
           Width: =470
-          Height: =Max(0, 703 - (173 + ltb_galSites.AllItemsCount * 48 + 40))
+          Height: =Max(0, 703 - (173 + ltb_cSites.NbLignes * 48 + 40))
           TemplateSize: =30
           TemplatePadding: =0
           ShowScrollbar: =true
@@ -880,7 +629,7 @@ Screens:
           FocusedBorderThickness: =2
           Text: =LocPerimetre()
           X: =88
-          Y: =173 + ltb_galSites.AllItemsCount * 48 + 48
+          Y: =173 + ltb_cSites.NbLignes * 48 + 48
           Width: =440
           Height: =40
           Font: =Font.'Segoe UI'
@@ -1319,98 +1068,15 @@ Screens:
           Height: =1
           Fill: =gPal.Trait
           Visible: =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais"
-    - ltb_galKpi:
-        Control: Gallery@2.15.0
-        Variant: Horizontal
+    - ltb_cKpi:
+        Control: CanvasComponent
+        ComponentName: Cmp_LtbGalKpi
         Properties:
-          TabIndex: =0
-          Items: |-
-            =With({a: LocPortee(), e: LocCalcEtat()}, Table({L: "Locaux existants", V: LocNb(a.N), D: Switch(a.Niveau, "groupe", "dans " & a.NbSitesAvec & " sites · " & a.NbBlocsAvec & " blocs", "site", If(a.N = 0, LocPluriel(a.NbBlocs, "bloc", "blocs") & " · " & LocPluriel(a.NbEtages, "étage", "étages") & " sans local", LocPluriel(a.NbBlocsAvec, "bloc", "blocs") & " · " & LocPluriel(a.NbEtagesAvec, "étage", "étages") & " avec des locaux"), LocPluriel(a.NbEtages, "étage", "étages") & If(a.NbEtagesAvec < a.NbEtages, " · " & a.NbEtagesAvec & " avec des locaux", "")), Vide: a.N = 0, Al: false, Tip: ""}, {L: "Surface connue", V: If(a.NSurf = 0, LocSurface(a), LocM2(a.M2)), D: LocSurfaceCouv(a), Vide: a.NSurf = 0, Al: false, Tip: ""}, {L: "Remplissage des fiches", V: LocRemplissage(a), D: Substitute(Substitute(LocRemplCouv(a), " réponses à confirmer", " à confirmer"), " · ", Char(10)), Vide: a.CA = 0, Al: a.Unif > 0, Tip: Concat(LocChamps(a), Annonce, Char(10))}, {L: "Calcul des totaux", V: If(IsBlank(a.CalcMax), "jamais calculé", Text(a.CalcMax, "dd/mm/yyyy")), D: If((gLocEtat = "erreur" && gLocGarde), "lus à " & Text(gLocLu, "hh:mm") & " · relecture impossible", If(IsBlank(a.CalcMax), "", "à " & Text(a.CalcMax, "hh:mm") & " · ") & If(!IsBlank(LocCalcPortee(a)), If(LocNonCalc(a), LocPluriel(a.NonCalc, "étage non calculé", "étages non calculés"), "calcul plus ancien ici"), Switch(e, "ok", "calcul de la nuit", "manque", "calcul manquant", "relire", "lecture à relire", "ecart", "dates mêlées", "aucune date"))), Vide: IsBlank(a.CalcMax), Al: e <> "ok" || !IsBlank(LocCalcPortee(a)) || (gLocEtat = "erreur" && gLocGarde), Tip: ""}))
           X: =561
           Y: =201
           Width: =788
           Height: =74
-          TemplateSize: =197
-          TemplatePadding: =0
-          ShowScrollbar: =false
-          Fill: =gPal.Transparent
-          BorderThickness: =0
           Visible: =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais"
-          AccessibleLabel: ="Chiffres de la portée affichée"
-        Children:
-        - ltb_rectKpiSep:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =0
-              Y: =10
-              Width: =1
-              Height: =54
-              Fill: =gPal.Trait
-        - ltb_lblKpiL:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.L
-              X: =16
-              Y: =5
-              Width: =176
-              Height: =16
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Wrap: =false
-              PaddingTop: =0
-              PaddingBottom: =0
-        - ltb_lblKpiV:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              FocusedBorderThickness: =2
-              FocusedBorderColor: =gPal.Focus
-              Text: =ThisItem.V
-              X: =16
-              Y: =20
-              Width: =178
-              Height: =24
-              Font: =Font.'Segoe UI'
-              Size: =If(ThisItem.Vide, 11, 15)
-              Color: =If(ThisItem.Vide || (gLocEtat = "erreur" && gLocGarde), gPal.Encre2, gPal.Encre)
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Wrap: =false
-              PaddingTop: =0
-              PaddingBottom: =0
-              Italic: =ThisItem.Vide
-              Tooltip: =ThisItem.Tip
-        - ltb_lblKpiD:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              FocusedBorderThickness: =2
-              FocusedBorderColor: =gPal.Focus
-              Text: =ThisItem.D
-              X: =16
-              Y: =44
-              Width: =178
-              Height: =30
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =If(ThisItem.Al, gPal.Alerte, gPal.Encre2)
-              PaddingLeft: =0
-              VerticalAlign: =VerticalAlign.Top
-              PaddingTop: =0
-              PaddingBottom: =0
-              Tooltip: =ThisItem.Tip
     - ltb_rectKpiB:
         Control: Rectangle@2.3.0
         Properties:
@@ -1425,74 +1091,17 @@ Screens:
           Height: =1
           Fill: =gPal.Trait
           Visible: =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais"
-    - ltb_galOng:
-        Control: Gallery@2.15.0
-        Variant: Horizontal
+    - ltb_cOng:
+        Control: CanvasComponent
+        ComponentName: Cmp_LtbGalOng
         Properties:
-          TabIndex: =0
-          Items: =Sort(Filter(LtbOnglets, Niv = LtbNiveau()), Ordre)
           X: =570
           Y: =281
           Width: =620
           Height: =32
-          TemplateSize: =120
-          TemplatePadding: =0
-          ShowScrollbar: =false
-          Fill: =gPal.Transparent
-          BorderThickness: =0
           Visible: =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && !LtbSiteVide()
-          AccessibleLabel: ="Onglets du panneau"
-        Children:
-        - ltb_lblOng:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.Lib
-              X: =0
-              Y: =0
-              Width: =120
-              Height: =32
-              Font: =Font.'Segoe UI'
-              Size: =11
-              Color: =If(gLtbVue = ThisItem.Cle, gPal.Encre, gPal.Encre2)
-              PaddingLeft: =0
-              FontWeight: =If(gLtbVue = ThisItem.Cle, FontWeight.Semibold, FontWeight.Normal)
-              Align: =Align.Center
-              Wrap: =false
-              PaddingRight: =0
-        - ltb_rectOng:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =10
-              Y: =30
-              Width: =100
-              Height: =2
-              Fill: =If(gLtbVue = ThisItem.Cle, gPal.AccentTexte, gPal.Transparent)
-        - ltb_btnOng:
-            Control: Rectangle@2.3.0
-            Properties:
-              X: =0
-              Y: =0
-              Width: =120
-              Height: =32
-              Fill: =gPal.Transparent
-              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-              FocusedBorderColor: =gPal.Focus
-              FocusedBorderThickness: =2
-              OnSelect: |-
-                =Set(gLtbVue, ThisItem.Cle); UpdateContext({locLtbPanneau: ""}); If(gLtbVue = "services" && gLocIdxEtat <> "pret", Set(gCharge, "Lecture de l'index des services…"); LocServicesCharger(); Set(gCharge, ""))
-              AccessibleLabel: ="Onglet " & ThisItem.Lib & If(gLtbVue = ThisItem.Cle, ", affiché", "")
-              TabIndex: =0
+          OnBtnOngSelect: |-
+            =Set(gLtbVue, gLtbGalOngItem.Cle); UpdateContext({locLtbPanneau: ""}); If(gLtbVue = "services" && gLocIdxEtat <> "pret", Set(gCharge, "Lecture de l'index des services…"); LocServicesCharger(); Set(gCharge, ""))
     - ltb_rectOngSep:
         Control: Rectangle@2.3.0
         Properties:
@@ -1697,479 +1306,19 @@ Screens:
           Height: =1
           Fill: =gPal.Ligne
           Visible: =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "lieux"
-    - ltb_galLieux:
-        Control: Gallery@2.15.0
-        Variant: Vertical
+    - ltb_cLieux:
+        Control: CanvasComponent
+        ComponentName: Cmp_LtbGalLieux
         Properties:
-          TabIndex: =0
-          Items: |-
-            =AddColumns(Switch(LtbNiveau(), "groupe", LocSitesAvec(""), "site", LocBlocs(gLocNav.Site), LocEtages(gLocNav.Site, gLocNav.Bloc)), Loc, ThisRecord, Am, LocRisque(ThisRecord, "amiante"), Pd, LocRisque(ThisRecord, "dangereux"), Rx, LocRisque(ThisRecord, "rx"), Rf, LocRF(ThisRecord))
           X: =561
           Y: =351
           Width: =788
           Height: =343 - If(LtbNiveau() = "site" && !IsEmpty(Filter(colLocDefauts, Site = gLocNav.Site && !IsBlank(Le))), 52, 0)
-          TemplateSize: =40
-          TemplatePadding: =0
-          ShowScrollbar: =true
-          Fill: =gPal.Transparent
-          BorderThickness: =0
           Visible: =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "lieux"
-          AccessibleLabel: '=Switch(LtbNiveau(), "groupe", "Sites", "site", "Blocs du site", "Étages du bloc") & " : locaux, surface, remplissage, risques"'
-        Children:
-        - ltb_rectLieuLigne:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =0
-              Y: =39
-              Width: =788
-              Height: =1
-              Fill: =gPal.Ligne
-        - ltb_lblLieu1:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =If(ThisItem.Niveau = "site", ThisItem.Site, ThisItem.Nom)
-              X: =16
-              Y: =2
-              Width: =90
-              Height: =20
-              Font: =Font.'Segoe UI'
-              Size: =11
-              Color: =gPal.Encre
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-        - ltb_lblLieu2:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =Switch(ThisItem.Niveau, "site", ThisItem.Nom, "bloc", ThisItem.NbEtages & If(ThisItem.NbEtages > 1, " étages", " étage"), If(IsBlank(ThisItem.Rang), "niveau illisible", EtageHumain(ThisItem.Etage)))
-              X: =16
-              Y: =21
-              Width: =90
-              Height: =16
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-        - ltb_lblLieuN:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              FocusedBorderThickness: =2
-              FocusedBorderColor: =gPal.Focus
-              Text: =If(LocNonCalc(ThisItem.Loc) && ThisItem.N = 0, "non calculé", LocNb(ThisItem.N))
-              X: =78
-              Y: =2
-              Width: =74
-              Height: =20
-              Font: =Font.'Segoe UI'
-              Size: =If(LocNonCalc(ThisItem.Loc) && ThisItem.N = 0, 9, 10)
-              Color: =If(LocNonCalc(ThisItem.Loc), gPal.Alerte, ThisItem.N = 0, gPal.Encre2, gPal.Encre)
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-              Tooltip: =LocCalcPortee(ThisItem.Loc)
-        - ltb_lblLieuM2:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =Substitute(LocSurface(ThisItem.Loc), "surface non renseignée", "non renseignée")
-              X: =156
-              Y: =2
-              Width: =130
-              Height: =20
-              Font: =Font.'Segoe UI'
-              Size: =If(ThisItem.NSurf = 0, 9, 10)
-              Color: =If(ThisItem.NSurf = 0, gPal.Encre2, gPal.Encre)
-              PaddingLeft: =0
-              Italic: =ThisItem.NSurf = 0
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-        - ltb_lblLieuM2N:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =If(ThisItem.N = 0, "", LocFraction(ThisItem.NSurf, ThisItem.N))
-              X: =156
-              Y: =21
-              Width: =130
-              Height: =16
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-        - ltb_lblLieuPct:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              FocusedBorderThickness: =2
-              FocusedBorderColor: =gPal.Focus
-              Text: =LocRemplissage(ThisItem.Loc)
-              X: =288
-              Y: =If(ThisItem.Unif > 0, 2, 0)
-              Width: =74
-              Height: =If(ThisItem.Unif > 0, 20, 40)
-              Font: =Font.'Segoe UI'
-              Size: =If(ThisItem.CA = 0, 9, 10)
-              Color: =If(ThisItem.CA = 0 || ThisItem.CR = 0, gPal.Encre2, gPal.Encre)
-              PaddingLeft: =0
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-              Tooltip: =LocRemplCouv(ThisItem.Loc)
-        - ltb_lblLieuPctC:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              FocusedBorderThickness: =2
-              FocusedBorderColor: =gPal.Focus
-              Text: ="à confirmer"
-              X: =288
-              Y: =21
-              Width: =74
-              Height: =16
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Alerte
-              PaddingLeft: =0
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-              Visible: =ThisItem.Unif > 0
-              Tooltip: =LocRemplCouv(ThisItem.Loc)
-        - ltb_imgLieuAm:
-            Control: Image@2.2.3
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              Image: =IcoSvg("alerte", gPal.HxAlerte, false)
-              X: =366
-              Y: =5
-              Width: =13
-              Height: =13
-              ImagePosition: =ImagePosition.Fit
-              Visible: =ThisItem.Am.Etat = "oui"
-        - ltb_lblLieuAm:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              FocusedBorderThickness: =2
-              FocusedBorderColor: =gPal.Focus
-              Text: =First(Split(Substitute(ThisItem.Am.Cellule, " à confirmer", ""), " · ")).Value
-              X: =382
-              Y: =2
-              Width: =72
-              Height: =20
-              Font: =Font.'Segoe UI'
-              Size: =If(ThisItem.Am.Etat = "noncalc", 9, 10)
-              Color: =If(ThisItem.Am.Etat in ["vide", "sansobjet", "aucun", "noncalc"], gPal.Encre2, gPal.Encre)
-              PaddingLeft: =0
-              FontWeight: =If(ThisItem.Am.Etat = "oui", FontWeight.Semibold, FontWeight.Normal)
-              Italic: =ThisItem.Am.Etat in ["vide", "sansobjet", "aucun", "noncalc"]
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-              Tooltip: =ThisItem.Am.Detail
-        - ltb_lblLieuAmC:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              FocusedBorderThickness: =2
-              FocusedBorderColor: =gPal.Focus
-              Text: =If(ThisItem.Am.RepNet > 0, "+ " & LocNb(ThisItem.Am.AConf) & " ", "") & "à confirmer"
-              X: =382
-              Y: =21
-              Width: =72
-              Height: =16
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Alerte
-              PaddingLeft: =0
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-              Visible: =ThisItem.Am.AConf > 0
-              Tooltip: =ThisItem.Am.Detail
-        - ltb_imgLieuPd:
-            Control: Image@2.2.3
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              Image: =IcoSvg("alerte", gPal.HxAlerte, false)
-              X: =458
-              Y: =5
-              Width: =13
-              Height: =13
-              ImagePosition: =ImagePosition.Fit
-              Visible: =ThisItem.Pd.Etat = "oui"
-        - ltb_lblLieuPd:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              FocusedBorderThickness: =2
-              FocusedBorderColor: =gPal.Focus
-              Text: =First(Split(Substitute(ThisItem.Pd.Cellule, " à confirmer", ""), " · ")).Value
-              X: =474
-              Y: =2
-              Width: =72
-              Height: =20
-              Font: =Font.'Segoe UI'
-              Size: =If(ThisItem.Pd.Etat = "noncalc", 9, 10)
-              Color: =If(ThisItem.Pd.Etat in ["vide", "sansobjet", "aucun", "noncalc"], gPal.Encre2, gPal.Encre)
-              PaddingLeft: =0
-              FontWeight: =If(ThisItem.Pd.Etat = "oui", FontWeight.Semibold, FontWeight.Normal)
-              Italic: =ThisItem.Pd.Etat in ["vide", "sansobjet", "aucun", "noncalc"]
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-              Tooltip: =ThisItem.Pd.Detail
-        - ltb_lblLieuPdC:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              FocusedBorderThickness: =2
-              FocusedBorderColor: =gPal.Focus
-              Text: =If(ThisItem.Pd.RepNet > 0, "+ " & LocNb(ThisItem.Pd.AConf) & " ", "") & "à confirmer"
-              X: =474
-              Y: =21
-              Width: =72
-              Height: =16
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Alerte
-              PaddingLeft: =0
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-              Visible: =ThisItem.Pd.AConf > 0
-              Tooltip: =ThisItem.Pd.Detail
-        - ltb_imgLieuRx:
-            Control: Image@2.2.3
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              Image: =IcoSvg("alerte", gPal.HxAlerte, false)
-              X: =550
-              Y: =5
-              Width: =13
-              Height: =13
-              ImagePosition: =ImagePosition.Fit
-              Visible: =ThisItem.Rx.Etat = "oui"
-        - ltb_lblLieuRx:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              FocusedBorderThickness: =2
-              FocusedBorderColor: =gPal.Focus
-              Text: =First(Split(Substitute(ThisItem.Rx.Cellule, " à confirmer", ""), " · ")).Value
-              X: =566
-              Y: =2
-              Width: =70
-              Height: =20
-              Font: =Font.'Segoe UI'
-              Size: =If(ThisItem.Rx.Etat = "noncalc", 9, 10)
-              Color: =If(ThisItem.Rx.Etat in ["vide", "sansobjet", "aucun", "noncalc"], gPal.Encre2, gPal.Encre)
-              PaddingLeft: =0
-              FontWeight: =If(ThisItem.Rx.Etat = "oui", FontWeight.Semibold, FontWeight.Normal)
-              Italic: =ThisItem.Rx.Etat in ["vide", "sansobjet", "aucun", "noncalc"]
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-              Tooltip: =ThisItem.Rx.Detail
-        - ltb_lblLieuRxC:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              FocusedBorderThickness: =2
-              FocusedBorderColor: =gPal.Focus
-              Text: =If(ThisItem.Rx.RepNet > 0, "+ " & LocNb(ThisItem.Rx.AConf) & " ", "") & "à confirmer"
-              X: =566
-              Y: =21
-              Width: =70
-              Height: =16
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Alerte
-              PaddingLeft: =0
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-              Visible: =ThisItem.Rx.AConf > 0
-              Tooltip: =ThisItem.Rx.Detail
-        - ltb_lblLieuRf:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              FocusedBorderThickness: =2
-              FocusedBorderColor: =gPal.Focus
-              Text: =First(Split(Substitute(ThisItem.Rf.Cellule, " à confirmer", ""), " · ")).Value
-              X: =640
-              Y: =2
-              Width: =80
-              Height: =20
-              Font: =Font.'Segoe UI'
-              Size: =If(ThisItem.Rf.Etat = "noncalc", 9, 10)
-              Color: =If(ThisItem.Rf.Etat in ["vide", "sansobjet", "aucun", "noncalc"], gPal.Encre2, gPal.Encre)
-              PaddingLeft: =0
-              FontWeight: =If(ThisItem.Rf.Etat = "oui", FontWeight.Semibold, FontWeight.Normal)
-              Italic: =ThisItem.Rf.Etat in ["vide", "sansobjet", "aucun", "noncalc"]
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-              Tooltip: =ThisItem.Rf.Detail
-        - ltb_lblLieuRfC:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              FocusedBorderThickness: =2
-              FocusedBorderColor: =gPal.Focus
-              Text: =If(ThisItem.Rf.RepNet > 0, "+ " & LocNb(ThisItem.Rf.AConf) & " ", "") & "à confirmer"
-              X: =640
-              Y: =21
-              Width: =80
-              Height: =16
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Alerte
-              PaddingLeft: =0
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-              Visible: =ThisItem.Rf.AConf > 0
-              Tooltip: =ThisItem.Rf.Detail
-        - ltb_lblLieuEt:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: ="Coupe"
-              X: =726
-              Y: =0
-              Width: =46
-              Height: =40
-              Font: =Font.'Segoe UI'
-              Size: =10
-              Color: =gPal.AccentTexte
-              PaddingLeft: =0
-              Underline: =true
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-              Visible: =ThisItem.Niveau = "bloc"
-        - ltb_imgLieuSuite:
-            Control: Image@2.2.3
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              Image: =IcoSvg("suivant", gPal.HxEncre2, false)
-              X: =758
-              Y: =13
-              Width: =14
-              Height: =14
-              ImagePosition: =ImagePosition.Fit
-              Visible: =ThisItem.Niveau <> "bloc"
-        - ltb_btnLieu:
-            Control: Rectangle@2.3.0
-            Properties:
-              X: =0
-              Y: =0
-              Width: =If(ThisItem.Niveau = "bloc", 718, 788)
-              Height: =40
-              Fill: =gPal.Transparent
-              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-              FocusedBorderColor: =gPal.Focus
-              FocusedBorderThickness: =2
-              OnSelect: |-
-                =Switch(ThisItem.Niveau, "site", Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: ""})); Set(gLtbVue, LtbVueDe("site", gLtbVue)); UpdateContext({locLtbPanneau: ""}), "bloc", Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: ThisItem.Bloc})); Set(gLtbVue, LtbVueDe("bloc", gLtbVue)); UpdateContext({locLtbPanneau: ""}), "etage", Set(gNav, Patch(gNav, {Metier: "locaux", Pole: ThisItem.Pole, Site: ThisItem.Site, SiteId: LocSite(ThisItem.Site).SiteId, Bloc: ThisItem.Bloc, Etage: ThisItem.Etage, Local: ""})); Set(gMsg, ""); Navigate(Scr_Etage, ScreenTransition.None))
-              AccessibleLabel: |-
-                =LocLibelle(ThisItem.Loc) & ". " & ThisItem.Am.Annonce & ". " & ThisItem.Pd.Annonce & ". " & ThisItem.Rx.Annonce & ". " & ThisItem.Rf.Annonce & ". " & Switch(ThisItem.Niveau, "site", "Voir ses blocs", "bloc", "Voir ses étages", "Ouvrir l'étage")
-              TabIndex: =0
-        - ltb_btnLieuEt:
-            Control: Rectangle@2.3.0
-            Properties:
-              X: =722
-              Y: =4
-              Width: =54
-              Height: =32
-              Fill: =gPal.Transparent
-              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-              FocusedBorderColor: =gPal.Focus
-              FocusedBorderThickness: =2
-              OnSelect: |-
-                =With({b: LookUp(BlocsDe(ThisItem.Pole, ThisItem.Site), Bloc = ThisItem.Bloc)}, Set(gNav, Patch(gNav, {Metier: "locaux", Pole: ThisItem.Pole, Site: ThisItem.Site, SiteId: ThisItem.SiteId, Bloc: ThisItem.Bloc, Etage: If(IsBlank(b), "", b.RangMin <= 0 && b.RangMax >= 0, "N00", CodeEtage(b.RangMax)), Local: ""})); Set(gMsg, ""); Set(gLtbDepuisTB, true); Navigate(Scr_Coupe, ScreenTransition.None))
-              AccessibleLabel: ="Ouvrir la coupe du site, bloc " & ThisItem.Bloc & " choisi"
-              TabIndex: =0
-              Visible: =ThisItem.Niveau = "bloc"
+          OnBtnLieuSelect: |-
+            =Switch(gLtbGalLieuxItem.Niveau, "site", Set(gLocNav, Patch(gLocNav, {Site: gLtbGalLieuxItem.Site, Bloc: ""})); Set(gLtbVue, LtbVueDe("site", gLtbVue)); UpdateContext({locLtbPanneau: ""}), "bloc", Set(gLocNav, Patch(gLocNav, {Site: gLtbGalLieuxItem.Site, Bloc: gLtbGalLieuxItem.Bloc})); Set(gLtbVue, LtbVueDe("bloc", gLtbVue)); UpdateContext({locLtbPanneau: ""}), "etage", Set(gNav, Patch(gNav, {Metier: "locaux", Pole: gLtbGalLieuxItem.Pole, Site: gLtbGalLieuxItem.Site, SiteId: LocSite(gLtbGalLieuxItem.Site).SiteId, Bloc: gLtbGalLieuxItem.Bloc, Etage: gLtbGalLieuxItem.Etage, Local: ""})); Set(gMsg, ""); Navigate(Scr_Etage, ScreenTransition.None))
+          OnBtnLieuEtSelect: |-
+            =With({b: LookUp(BlocsDe(gLtbGalLieuxItem.Pole, gLtbGalLieuxItem.Site), Bloc = gLtbGalLieuxItem.Bloc)}, Set(gNav, Patch(gNav, {Metier: "locaux", Pole: gLtbGalLieuxItem.Pole, Site: gLtbGalLieuxItem.Site, SiteId: gLtbGalLieuxItem.SiteId, Bloc: gLtbGalLieuxItem.Bloc, Etage: If(IsBlank(b), "", b.RangMin <= 0 && b.RangMax >= 0, "N00", CodeEtage(b.RangMax)), Local: ""})); Set(gMsg, ""); Set(gLtbDepuisTB, true); Navigate(Scr_Coupe, ScreenTransition.None))
     - ltb_imgConst:
         Control: Image@2.2.3
         Properties:
@@ -2334,233 +1483,16 @@ Screens:
           TabIndex: =0
           Visible: |-
             =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "risques" && !IsBlank(LocSecuDepuis(Coalesce(gLocNav.Site, "")))
-    - ltb_galRisq:
-        Control: Gallery@2.15.0
-        Variant: Vertical
+    - ltb_cRisq:
+        Control: CanvasComponent
+        ComponentName: Cmp_LtbGalRisq
         Properties:
-          TabIndex: =0
-          Items: '=With({a: LocPortee()}, Table(LocRisque(a, "amiante"), LocRisque(a, "dangereux"), LocRisque(a, "rx"), LocRF(a)))'
           X: =561
           Y: =344 + If(!IsBlank(LocSecuDepuis(Coalesce(gLocNav.Site, ""))), 24, 0)
           Width: =788
           Height: =248
-          TemplateSize: =62
-          TemplatePadding: =0
-          ShowScrollbar: =false
-          Fill: =gPal.Transparent
-          BorderThickness: =0
           Visible: =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "risques"
-          AccessibleLabel: '="Risques : Oui, Non et non renseigné, puis protection incendie à part. Clic : les étages concernés"'
-        Children:
-        - ltb_rectRisqLigne:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =16
-              Y: =61
-              Width: =756
-              Height: =1
-              Fill: =gPal.Ligne
-        - ltb_imgRisq:
-            Control: Image@2.2.3
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              Image: =IcoSvg(If(ThisItem.Cle = "rf", "bouclier", "alerte"), If(ThisItem.Etat = "oui", gPal.HxAlerte, gPal.HxEncre2), false)
-              X: =16
-              Y: =10
-              Width: =18
-              Height: =18
-              ImagePosition: =ImagePosition.Fit
-        - ltb_lblRisqT:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.Titre & If(ThisItem.Cle = "rf", " · une protection, pas un danger", "")
-              X: =44
-              Y: =4
-              Width: =410
-              Height: =22
-              Font: =Font.'Segoe UI'
-              Size: =11
-              Color: =gPal.Encre
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Wrap: =false
-              PaddingRight: =0
-        - ltb_lblRisqD:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.Detail
-              X: =44
-              Y: =28
-              Width: =420
-              Height: =18
-              Font: =Font.'Segoe UI'
-              Size: =10
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-        - ltb_lblRisqC:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: |-
-                =If(ThisItem.Etat = "vide", "aucune réponse", ThisItem.Cle <> "rf" && ThisItem.RepNet > 0, LocNb(ThisItem.Oui) & " Oui sur " & LocPluriel(ThisItem.RepNet, "réponse", "réponses"), First(Split(ThisItem.Cellule, " · ")).Value)
-              X: =470
-              Y: =2
-              Width: =278
-              Height: =28
-              Font: =Font.'Segoe UI'
-              Size: =15
-              Color: =If(ThisItem.Etat in ["vide", "sansobjet", "aucun", "noncalc"], gPal.Encre2, ThisItem.RepNet = 0 && ThisItem.AConf > 0, gPal.Alerte, gPal.Encre)
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-              Italic: =ThisItem.Etat in ["vide", "sansobjet", "aucun", "noncalc"]
-        - ltb_lblRisqAC:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =If(" · " in ThisItem.Cellule, Last(Split(ThisItem.Cellule, " · ")).Value, "")
-              X: =470
-              Y: =29
-              Width: =278
-              Height: =16
-              Font: =Font.'Segoe UI'
-              Size: =10
-              Color: =gPal.Alerte
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-        - ltb_rectRisqP:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =470
-              Y: =52
-              Width: =120
-              Height: =4
-              Fill: =gPal.Trait
-              Visible: =!(ThisItem.Cle = "rf") && ThisItem.N > 0
-        - ltb_rectRisqB:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =470
-              Y: =52
-              Width: =If(ThisItem.RepNet > 0, Max(2, RoundDown(120 * ThisItem.RepNet / Max(ThisItem.N, 1), 0)), 0)
-              Height: =4
-              Fill: =gPal.AccentTexte
-              Visible: =!(ThisItem.Cle = "rf") && ThisItem.RepNet > 0
-        - ltb_rectRisqBC:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =470 + If(ThisItem.RepNet > 0, If(ThisItem.RepNet > 0, Max(2, RoundDown(120 * ThisItem.RepNet / Max(ThisItem.N, 1), 0)), 0) + 2, 0)
-              Y: =52
-              Width: =Max(2, RoundDown(120 * ThisItem.AConf / Max(ThisItem.N, 1), 0))
-              Height: =4
-              Fill: =gPal.Alerte
-              Visible: =!(ThisItem.Cle = "rf") && ThisItem.AConf > 0
-        - ltb_lblRisqN:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =If(ThisItem.RepNet = 0 && ThisItem.AConf > 0, LocFraction(ThisItem.AConf, ThisItem.N) & " à confirmer", First(Split(ThisItem.Couv, " · ")).Value)
-              X: =If(ThisItem.Cle = "rf", 470, 598)
-              Y: =46
-              Width: =If(ThisItem.Cle = "rf", 278, 150)
-              Height: =16
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-        - ltb_imgRisqSuite:
-            Control: Image@2.2.3
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              Image: =IcoSvg("suivant", gPal.HxEncre2, false)
-              X: =758
-              Y: =24
-              Width: =14
-              Height: =14
-              ImagePosition: =ImagePosition.Fit
-              Visible: =ThisItem.Oui > 0
-        - ltb_btnRisq:
-            Control: Rectangle@2.3.0
-            Properties:
-              X: =0
-              Y: =0
-              Width: =788
-              Height: =62
-              Fill: =gPal.Transparent
-              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-              FocusedBorderColor: =gPal.Focus
-              FocusedBorderThickness: =2
-              OnSelect: '=UpdateContext({locLtbPanneau: "risque", locLtbRisque: ThisItem.Cle})'
-              AccessibleLabel: =ThisItem.Annonce & If(ThisItem.Oui > 0, ". Voir les étages concernés", "")
-              TabIndex: =0
-              DisplayMode: =If(ThisItem.Oui > 0, DisplayMode.Edit, DisplayMode.View)
+          OnBtnRisqSelect: '=UpdateContext({locLtbPanneau: "risque", locLtbRisque: gLtbGalRisqItem.Cle})'
     - ltb_lblRisqPhrase:
         Control: Label@2.5.1
         Properties:
@@ -2681,79 +1613,15 @@ Screens:
           PaddingTop: =0
           PaddingBottom: =0
           Visible: =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "corriger"
-    - ltb_galCorCh:
-        Control: Gallery@2.15.0
-        Variant: Horizontal
+    - ltb_cCorCh:
+        Control: CanvasComponent
+        ComponentName: Cmp_LtbGalCorCh
         Properties:
-          TabIndex: =0
-          Items: =Sort(LocChamps(LocPortee()), Ordre)
           X: =578
           Y: =342
           Width: =754
           Height: =44
-          TemplateSize: =150
-          TemplatePadding: =0
-          ShowScrollbar: =false
-          Fill: =gPal.Transparent
-          BorderThickness: =0
           Visible: =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "corriger"
-          AccessibleLabel: ="Remplissage champ par champ"
-        Children:
-        - ltb_rectCorChSep:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =0
-              Y: =6
-              Width: =1
-              Height: =32
-              Fill: =gPal.Trait
-        - ltb_lblCorChL:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.Champ
-              X: =10
-              Y: =2
-              Width: =140
-              Height: =16
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Wrap: =false
-              PaddingTop: =0
-              PaddingBottom: =0
-              PaddingRight: =0
-        - ltb_lblCorChV:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              FocusedBorderThickness: =2
-              FocusedBorderColor: =gPal.Focus
-              Text: =ThisItem.Pct
-              X: =10
-              Y: =18
-              Width: =140
-              Height: =24
-              Font: =Font.'Segoe UI'
-              Size: =13
-              Color: =gPal.Encre
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Wrap: =false
-              PaddingTop: =0
-              PaddingBottom: =0
-              PaddingRight: =0
-              Tooltip: =ThisItem.Annonce
     - ltb_lblCHLieu:
         Control: Label@2.5.1
         Properties:
@@ -2856,187 +1724,17 @@ Screens:
           Height: =1
           Fill: =gPal.Ligne
           Visible: =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "corriger"
-    - ltb_galCor:
-        Control: Gallery@2.15.0
-        Variant: Vertical
+    - ltb_cCor:
+        Control: CanvasComponent
+        ComponentName: Cmp_LtbGalCor
         Properties:
-          TabIndex: =0
-          Items: '=With({t: If(LtbNiveau() = "groupe", LocBlocsACorriger(), LocACorriger(gLocNav.Site, gLocNav.Bloc))}, With({m: Max(t, N - NSurf)}, AddColumns(t, Mx, Max(m, 1), Loc, ThisRecord)))'
           X: =561
           Y: =423
           Width: =788
           Height: =303
-          TemplateSize: =40
-          TemplatePadding: =0
-          ShowScrollbar: =true
-          Fill: =gPal.Transparent
-          BorderThickness: =0
           Visible: =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "corriger"
-          AccessibleLabel: ="Où compléter d'abord, triés par locaux sans surface, avec le chantier"
-        Children:
-        - ltb_rectCorLigne:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =16
-              Y: =39
-              Width: =756
-              Height: =1
-              Fill: =gPal.Ligne
-        - ltb_lblCorLieu:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: |-
-                =Switch(ThisItem.Niveau, "bloc", If(LtbNiveau() = "groupe", LocSite(ThisItem.Site).Nom & " · bloc " & ThisItem.Bloc, "Bloc " & ThisItem.Bloc), "etage", ThisItem.Etage & If(IsBlank(ThisItem.Rang), "", " · " & EtageHumain(ThisItem.Etage)), ThisItem.Nom)
-              X: =16
-              Y: =2
-              Width: =230
-              Height: =20
-              Font: =Font.'Segoe UI'
-              Size: =11
-              Color: =gPal.Encre
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-        - ltb_lblCorChantier:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =LocChantier(ThisItem.Loc)
-              X: =16
-              Y: =21
-              Width: =230
-              Height: =16
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =If(ThisItem.Unif > 0, gPal.Alerte, gPal.Encre2)
-              PaddingLeft: =0
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-        - ltb_lblCorN:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =LocNb(ThisItem.N)
-              X: =250
-              Y: =0
-              Width: =60
-              Height: =40
-              Font: =Font.'Segoe UI'
-              Size: =10
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-        - ltb_lblCorSS:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =LocNb(ThisItem.N - ThisItem.NSurf)
-              X: =314
-              Y: =0
-              Width: =70
-              Height: =40
-              Font: =Font.'Segoe UI'
-              Size: =11
-              Color: =gPal.Encre
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-        - ltb_rectCorB:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =394
-              Y: =18
-              Width: =RoundDown(160 * (ThisItem.N - ThisItem.NSurf) / Max(ThisItem.Mx, 1), 0)
-              Height: =4
-              Fill: =gPal.AccentTexte
-              Visible: =ThisItem.N - ThisItem.NSurf > 0
-        - ltb_lblCorCh:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =LocNb(ThisItem.CA - ThisItem.CR)
-              X: =562
-              Y: =0
-              Width: =104
-              Height: =40
-              Font: =Font.'Segoe UI'
-              Size: =10
-              Color: =gPal.Encre
-              PaddingLeft: =0
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-        - ltb_imgCorSuite:
-            Control: Image@2.2.3
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              Image: =IcoSvg("suivant", gPal.HxEncre2, false)
-              X: =758
-              Y: =13
-              Width: =14
-              Height: =14
-              ImagePosition: =ImagePosition.Fit
-        - ltb_btnCor:
-            Control: Rectangle@2.3.0
-            Properties:
-              X: =0
-              Y: =0
-              Width: =788
-              Height: =40
-              Fill: =gPal.Transparent
-              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-              FocusedBorderColor: =gPal.Focus
-              FocusedBorderThickness: =2
-              OnSelect: |-
-                =Switch(ThisItem.Niveau, "site", Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: ""})); Set(gLtbVue, LtbVueDe("site", gLtbVue)); UpdateContext({locLtbPanneau: ""}), "bloc", Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: ThisItem.Bloc})); Set(gLtbVue, LtbVueDe("bloc", gLtbVue)); UpdateContext({locLtbPanneau: ""}), Set(gNav, Patch(gNav, {Metier: "locaux", Pole: ThisItem.Pole, Site: ThisItem.Site, SiteId: LocSite(ThisItem.Site).SiteId, Bloc: ThisItem.Bloc, Etage: ThisItem.Etage, Local: ""})); Set(gMsg, ""); Navigate(Scr_Etage, ScreenTransition.None))
-              AccessibleLabel: |-
-                =Switch(ThisItem.Niveau, "bloc", If(LtbNiveau() = "groupe", LocSite(ThisItem.Site).Nom & " · bloc " & ThisItem.Bloc, "Bloc " & ThisItem.Bloc), "etage", ThisItem.Etage & If(IsBlank(ThisItem.Rang), "", " · " & EtageHumain(ThisItem.Etage)), ThisItem.Nom) & ", " & LocNb(ThisItem.N) & " locaux, " & LocNb(ThisItem.N - ThisItem.NSurf) & " sans surface, " & LocNb(ThisItem.CA - ThisItem.CR) & " champs à renseigner" & If(IsBlank(LocChantier(ThisItem.Loc)), "", ", à faire : " & LocChantier(ThisItem.Loc)) & ". " & Switch(ThisItem.Niveau, "site", "Voir le site", "bloc", "Voir ses étages à corriger", "Ouvrir l'étage")
-              TabIndex: =0
+          OnBtnCorSelect: |-
+            =Switch(gLtbGalCorItem.Niveau, "site", Set(gLocNav, Patch(gLocNav, {Site: gLtbGalCorItem.Site, Bloc: ""})); Set(gLtbVue, LtbVueDe("site", gLtbVue)); UpdateContext({locLtbPanneau: ""}), "bloc", Set(gLocNav, Patch(gLocNav, {Site: gLtbGalCorItem.Site, Bloc: gLtbGalCorItem.Bloc})); Set(gLtbVue, LtbVueDe("bloc", gLtbVue)); UpdateContext({locLtbPanneau: ""}), Set(gNav, Patch(gNav, {Metier: "locaux", Pole: gLtbGalCorItem.Pole, Site: gLtbGalCorItem.Site, SiteId: LocSite(gLtbGalCorItem.Site).SiteId, Bloc: gLtbGalCorItem.Bloc, Etage: gLtbGalCorItem.Etage, Local: ""})); Set(gMsg, ""); Navigate(Scr_Etage, ScreenTransition.None))
     - ltb_lblCorPied:
         Control: Label@2.5.1
         Properties:
@@ -3046,7 +1744,7 @@ Screens:
           DisabledFill: =Self.Fill
           FocusedBorderThickness: =2
           Text: |-
-            =With({n: ltb_galCor.AllItemsCount}, Switch(LtbNiveau(), "groupe", LocPluriel(n, "bloc", "blocs") & " avec des locaux sans surface, les plus nombreux d'abord", "site", LocPluriel(n, "bloc", "blocs") & " avec des locaux, triés par locaux sans surface", LocPluriel(n, "étage", "étages") & " avec des locaux, triés par locaux sans surface") & If(n * 40 > 303, " ; faire défiler", "") & ". Clic : " & If(LtbNiveau() = "bloc", "l'écran de l'étage.", "ses étages à corriger."))
+            =With({n: ltb_cCor.NbLignes}, Switch(LtbNiveau(), "groupe", LocPluriel(n, "bloc", "blocs") & " avec des locaux sans surface, les plus nombreux d'abord", "site", LocPluriel(n, "bloc", "blocs") & " avec des locaux, triés par locaux sans surface", LocPluriel(n, "étage", "étages") & " avec des locaux, triés par locaux sans surface") & If(n * 40 > 303, " ; faire défiler", "") & ". Clic : " & If(LtbNiveau() = "bloc", "l'écran de l'étage.", "ses étages à corriger."))
           X: =578
           Y: =730
           Width: =754
@@ -3197,137 +1895,16 @@ Screens:
           Height: =1
           Fill: =gPal.Ligne
           Visible: =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "services"
-    - ltb_galServ:
-        Control: Gallery@2.15.0
-        Variant: Vertical
+    - ltb_cServ:
+        Control: CanvasComponent
+        ComponentName: Cmp_LtbGalServ
         Properties:
-          TabIndex: =0
-          Items: '=With({t: LocServices(gLocNav.Site)}, With({m: Max(t, M2)}, AddColumns(t, Mx, Max(Coalesce(m, 0), 1))))'
           X: =561
           Y: =379
           Width: =788
           Height: =323
-          TemplateSize: =30
-          TemplatePadding: =0
-          ShowScrollbar: =true
-          Fill: =gPal.Transparent
-          BorderThickness: =0
           Visible: |-
             =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "services" && !(LocServicesRappro(gLocNav.Site).Etat in ["nonlu", "erreur"])
-          AccessibleLabel: ="Surfaces par service, libellés tels qu'encodés, du plus grand au plus petit"
-        Children:
-        - ltb_rectServLigne:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =16
-              Y: =29
-              Width: =756
-              Height: =1
-              Fill: =gPal.Ligne
-        - ltb_lblServNom:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.Service
-              X: =16
-              Y: =0
-              Width: =300
-              Height: =30
-              Font: =Font.'Segoe UI'
-              Size: =10
-              Color: =gPal.Encre
-              PaddingLeft: =0
-              Wrap: =false
-              PaddingRight: =0
-        - ltb_lblServEt:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =LocPluriel(ThisItem.NbEtages, "étage", "étages")
-              X: =320
-              Y: =0
-              Width: =66
-              Height: =30
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-        - ltb_lblServM2:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =LocM2(ThisItem.M2)
-              X: =390
-              Y: =0
-              Width: =100
-              Height: =30
-              Font: =Font.'Segoe UI'
-              Size: =10
-              Color: =gPal.Encre
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-        - ltb_rectServCote:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =500
-              Y: =14
-              Width: =Max(3, RoundDown(250 * ThisItem.M2 / Max(ThisItem.Mx, 1), 0))
-              Height: =2
-              Fill: =gPal.AccentTexte
-        - ltb_rectServA1:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =500
-              Y: =10
-              Width: =1
-              Height: =10
-              Fill: =gPal.AccentTexte
-        - ltb_rectServA2:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =500 + Max(3, RoundDown(250 * ThisItem.M2 / Max(ThisItem.Mx, 1), 0)) - 1
-              Y: =10
-              Width: =1
-              Height: =10
-              Fill: =gPal.AccentTexte
     - ltb_lblServPied:
         Control: Label@2.5.1
         Properties:
@@ -3424,171 +2001,17 @@ Screens:
           Height: =1
           Fill: =gPal.Ligne
           Visible: =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "changements"
-    - ltb_galChg:
-        Control: Gallery@2.15.0
-        Variant: Vertical
+    - ltb_cChg:
+        Control: CanvasComponent
+        ComponentName: Cmp_LtbGalChg
         Properties:
-          TabIndex: =0
-          Items: =LocChangements(Coalesce(gLocNav.Site, ""), Coalesce(gLocNav.Bloc, ""))
           X: =561
           Y: =391
           Width: =788
           Height: =331
-          TemplateSize: =44
-          TemplatePadding: =0
-          ShowScrollbar: =true
-          Fill: =gPal.Transparent
-          BorderThickness: =0
           Visible: =(gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && locLtbPanneau = "" && !LtbSiteVide() && gLtbVue = "changements" && !(gLocJourEtat <> "pret")
-          AccessibleLabel: ="Changements enregistrés par MIHA depuis le calcul, sécurité d'abord"
-        Children:
-        - ltb_rectChgLigne:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =16
-              Y: =43
-              Width: =756
-              Height: =1
-              Fill: =gPal.Ligne
-        - ltb_imgChg:
-            Control: Image@2.2.3
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              Image: =IcoSvg("alerte", gPal.HxAlerte, false)
-              X: =16
-              Y: =5
-              Width: =14
-              Height: =14
-              ImagePosition: =ImagePosition.Fit
-              Visible: =ThisItem.Securite
-        - ltb_lblChg1:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.Local & " · " & ThisItem.Champ & If(ThisItem.Securite, " · sécurité ou existence", "")
-              X: =36
-              Y: =2
-              Width: =520
-              Height: =20
-              Font: =Font.'Segoe UI'
-              Size: =11
-              Color: =gPal.Encre
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-        - ltb_lblChgLe:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =Text(ThisItem.Le, "dd/mm/yyyy hh:mm")
-              X: =560
-              Y: =2
-              Width: =182
-              Height: =20
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-        - ltb_lblChg2:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =Coalesce(ThisItem.Avant, "vide") & " → " & Coalesce(ThisItem.Apres, "vide") & If(IsBlank(ThisItem.Motif), "", " · " & ThisItem.Motif) & If(IsBlank(ThisItem.Par), "", " · " & ThisItem.Par)
-              X: =36
-              Y: =22
-              Width: =520
-              Height: =18
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-        - ltb_lblChgDep:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: ="pas encore compté"
-              X: =560
-              Y: =22
-              Width: =182
-              Height: =18
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Alerte
-              PaddingLeft: =0
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-              Visible: =ThisItem.Depuis
-        - ltb_imgChgSuite:
-            Control: Image@2.2.3
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              Image: =IcoSvg("suivant", gPal.HxEncre2, false)
-              X: =758
-              Y: =15
-              Width: =14
-              Height: =14
-              ImagePosition: =ImagePosition.Fit
-        - ltb_btnChg:
-            Control: Rectangle@2.3.0
-            Properties:
-              X: =0
-              Y: =0
-              Width: =788
-              Height: =44
-              Fill: =gPal.Transparent
-              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-              FocusedBorderColor: =gPal.Focus
-              FocusedBorderThickness: =2
-              OnSelect: |-
-                =Set(gNav, Patch(gNav, {Metier: "locaux", Pole: LocSite(ThisItem.Site).Pole, Site: ThisItem.Site, SiteId: LocSite(ThisItem.Site).SiteId, Bloc: ThisItem.Bloc, Etage: ThisItem.Etage, Local: ""})); Set(gMsg, ""); Navigate(Scr_Etage, ScreenTransition.None)
-              AccessibleLabel: |-
-                =ThisItem.Local & ", " & ThisItem.Champ & " : " & Coalesce(ThisItem.Avant, "vide") & " devient " & Coalesce(ThisItem.Apres, "vide") & ", le " & Text(ThisItem.Le, "dd/mm/yyyy") & If(IsBlank(ThisItem.Par), "", ", par " & ThisItem.Par) & If(ThisItem.Depuis, ", pas encore compté dans les totaux", "") & ". Ouvrir l'étage"
-              TabIndex: =0
+          OnBtnChgSelect: |-
+            =Set(gNav, Patch(gNav, {Metier: "locaux", Pole: LocSite(gLtbGalChgItem.Site).Pole, Site: gLtbGalChgItem.Site, SiteId: LocSite(gLtbGalChgItem.Site).SiteId, Bloc: gLtbGalChgItem.Bloc, Etage: gLtbGalChgItem.Etage, Local: ""})); Set(gMsg, ""); Navigate(Scr_Etage, ScreenTransition.None)
     - ltb_lblChgPied:
         Control: Label@2.5.1
         Properties:
@@ -3873,174 +2296,17 @@ Screens:
           Height: =1
           Fill: =gPal.Trait
           Visible: =locLtbPanneau = "verifier" || locLtbPanneau = "methode" || locLtbPanneau = "risque"
-    - ltb_galVer:
-        Control: Gallery@2.15.0
-        Variant: Vertical
+    - ltb_cVer:
+        Control: CanvasComponent
+        ComponentName: Cmp_LtbGalVer
         Properties:
-          TabIndex: =0
-          Items: =Sort(Filter(colLocDefauts, IsBlank(gLocNav.Site) || IsBlank(Site) || Site = gLocNav.Site), Ordre)
           X: =561
           Y: =201
           Width: =788
           Height: =550
-          TemplateSize: =110
-          TemplatePadding: =0
-          ShowScrollbar: =true
-          Fill: =gPal.Transparent
-          BorderThickness: =0
           Visible: =locLtbPanneau = "verifier" && (gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde))
-          AccessibleLabel: ="Données à vérifier"
-        Children:
-        - ltb_rectVerLigne:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =16
-              Y: =109
-              Width: =756
-              Height: =1
-              Fill: =gPal.Ligne
-        - ltb_lblVerFam:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.Famille
-              X: =16
-              Y: =4
-              Width: =110
-              Height: =20
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Wrap: =false
-              PaddingRight: =0
-        - ltb_lblVerLe:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =If(IsBlank(ThisItem.Le), "d'après les totaux de la nuit", "constat du " & Text(ThisItem.Le, "dd/mm/yyyy"))
-              X: =16
-              Y: =24
-              Width: =110
-              Height: =36
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              VerticalAlign: =VerticalAlign.Top
-              PaddingTop: =0
-              PaddingRight: =0
-        - ltb_lblVerTx:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.Texte
-              X: =132
-              Y: =4
-              Width: =520
-              Height: =66
-              Font: =Font.'Segoe UI'
-              Size: =10
-              Color: =gPal.Encre
-              PaddingLeft: =0
-              VerticalAlign: =VerticalAlign.Top
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-        - ltb_lblVerAff:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: '=If(IsBlank(ThisItem.Affiche), "", "L''écran affiche : " & ThisItem.Affiche)'
-              X: =132
-              Y: =78
-              Width: =600
-              Height: =30
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Visible: =false
-              VerticalAlign: =VerticalAlign.Top
-              PaddingTop: =0
-              PaddingBottom: =0
-              PaddingRight: =0
-        - ltb_lblVerNb:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =If(IsBlank(ThisItem.Nb), "", LocNb(ThisItem.Nb))
-              X: =660
-              Y: =2
-              Width: =90
-              Height: =26
-              Font: =Font.'Segoe UI'
-              Size: =13
-              Color: =gPal.Encre
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Align: =Align.Right
-              Wrap: =false
-              PaddingRight: =0
-        - ltb_imgVerSuite:
-            Control: Image@2.2.3
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              Image: =IcoSvg("suivant", gPal.HxEncre2, false)
-              X: =758
-              Y: =9
-              Width: =14
-              Height: =14
-              ImagePosition: =ImagePosition.Fit
-              Visible: =!IsBlank(ThisItem.Site)
-        - ltb_btnVer:
-            Control: Rectangle@2.3.0
-            Properties:
-              X: =0
-              Y: =0
-              Width: =788
-              Height: =110
-              Fill: =gPal.Transparent
-              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-              FocusedBorderColor: =gPal.Focus
-              FocusedBorderThickness: =2
-              OnSelect: |-
-                =If(IsBlank(ThisItem.Site), false, Set(gLocNav, Patch(gLocNav, {Site: ThisItem.Site, Bloc: Coalesce(ThisItem.Bloc, "")})); Set(gLtbVue, If(ThisItem.Famille = "sécurité", "risques", !IsBlank(ThisItem.Le), "lieux", "corriger")); UpdateContext({locLtbPanneau: ""}))
-              AccessibleLabel: |-
-                =ThisItem.Famille & " : " & ThisItem.Texte & If(IsBlank(ThisItem.Site), "", ". Ouvrir " & ThisItem.Site & If(IsBlank(ThisItem.Bloc), "", " bloc " & ThisItem.Bloc) & ", onglet " & If(ThisItem.Famille = "sécurité", "Risques", !IsBlank(ThisItem.Le), "Blocs", "À corriger"))
-              TabIndex: =0
-              DisplayMode: =If(IsBlank(ThisItem.Site), DisplayMode.View, DisplayMode.Edit)
+          OnBtnVerSelect: |-
+            =If(IsBlank(gLtbGalVerItem.Site), false, Set(gLocNav, Patch(gLocNav, {Site: gLtbGalVerItem.Site, Bloc: Coalesce(gLtbGalVerItem.Bloc, "")})); Set(gLtbVue, If(gLtbGalVerItem.Famille = "sécurité", "risques", !IsBlank(gLtbGalVerItem.Le), "lieux", "corriger")); UpdateContext({locLtbPanneau: ""}))
     - ltb_lblMet:
         Control: Label@2.5.1
         Properties:
@@ -4062,155 +2328,18 @@ Screens:
           PaddingTop: =0
           Overflow: =Overflow.Scroll
           Visible: =locLtbPanneau = "methode"
-    - ltb_galRE:
-        Control: Gallery@2.15.0
-        Variant: Vertical
+    - ltb_cRE:
+        Control: CanvasComponent
+        ComponentName: Cmp_LtbGalRE
         Properties:
-          TabIndex: =0
-          Items: |-
-            =With({t: Filter(LocEtagesAvec(locLtbRisque, true), (IsBlank(gLocNav.Site) || Site = gLocNav.Site) && (IsBlank(gLocNav.Bloc) || Bloc = gLocNav.Bloc))}, AddColumns(Sort(t, Switch(locLtbRisque, "amiante", AmO, "dangereux", PdO, "rx", RxO, RF), SortOrder.Descending), K, LocRisque(ThisRecord, locLtbRisque)))
           X: =561
           Y: =201
           Width: =788
           Height: =516
-          TemplateSize: =40
-          TemplatePadding: =0
-          ShowScrollbar: =true
-          Fill: =gPal.Transparent
-          BorderThickness: =0
           Visible: =locLtbPanneau = "risque" && (gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais"
-          AccessibleLabel: |-
-            =LookUp(LocRisquesDef, Cle = locLtbRisque, Titre) & " · " & Switch(LtbNiveau(), "groupe", "tout le groupe", "site", LocSite(gLocNav.Site).Nom, LocSite(gLocNav.Site).Nom & " · bloc " & gLocNav.Bloc) & " : étages concernés"
-        Children:
-        - ltb_rectRELigne:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =16
-              Y: =39
-              Width: =756
-              Height: =1
-              Fill: =gPal.Ligne
-        - ltb_lblRELieu:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.Site & " · bloc " & ThisItem.Bloc & " · " & ThisItem.Etage
-              X: =16
-              Y: =2
-              Width: =300
-              Height: =20
-              Font: =Font.'Segoe UI'
-              Size: =11
-              Color: =gPal.Encre
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-        - ltb_lblRELieu2:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =If(IsBlank(ThisItem.Rang), "niveau illisible", EtageHumain(ThisItem.Etage)) & " · " & LocPluriel(ThisItem.N, "local existant", "locaux existants")
-              X: =16
-              Y: =21
-              Width: =300
-              Height: =16
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-        - ltb_lblREC:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.K.Cellule
-              X: =330
-              Y: =2
-              Width: =418
-              Height: =20
-              Font: =Font.'Segoe UI'
-              Size: =11
-              Color: =gPal.Encre
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-        - ltb_lblRED:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.K.Detail
-              X: =330
-              Y: =21
-              Width: =418
-              Height: =16
-              Font: =Font.'Segoe UI'
-              Size: =9
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Wrap: =false
-              PaddingRight: =0
-              PaddingTop: =0
-              PaddingBottom: =0
-        - ltb_imgRESuite:
-            Control: Image@2.2.3
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              Image: =IcoSvg("suivant", gPal.HxEncre2, false)
-              X: =758
-              Y: =13
-              Width: =14
-              Height: =14
-              ImagePosition: =ImagePosition.Fit
-        - ltb_btnRE:
-            Control: Rectangle@2.3.0
-            Properties:
-              X: =0
-              Y: =0
-              Width: =788
-              Height: =40
-              Fill: =gPal.Transparent
-              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-              FocusedBorderColor: =gPal.Focus
-              FocusedBorderThickness: =2
-              OnSelect: |-
-                =Set(gNav, Patch(gNav, {Metier: "locaux", Pole: ThisItem.Pole, Site: ThisItem.Site, SiteId: LocSite(ThisItem.Site).SiteId, Bloc: ThisItem.Bloc, Etage: ThisItem.Etage, Local: ""})); Set(gMsg, ""); Navigate(Scr_Etage, ScreenTransition.None)
-              AccessibleLabel: =ThisItem.Site & " · bloc " & ThisItem.Bloc & " · " & ThisItem.Etage & ", " & ThisItem.K.Annonce & ". Ouvrir l'étage"
-              TabIndex: =0
+          LtbRisque: =locLtbRisque
+          OnBtnRESelect: |-
+            =Set(gNav, Patch(gNav, {Metier: "locaux", Pole: gLtbGalREItem.Pole, Site: gLtbGalREItem.Site, SiteId: LocSite(gLtbGalREItem.Site).SiteId, Bloc: gLtbGalREItem.Bloc, Etage: gLtbGalREItem.Etage, Local: ""})); Set(gMsg, ""); Navigate(Scr_Etage, ScreenTransition.None)
     - ltb_lblREVide:
         Control: Label@2.5.1
         Properties:
@@ -4230,7 +2359,7 @@ Screens:
           PaddingLeft: =0
           Italic: =true
           Wrap: =false
-          Visible: =locLtbPanneau = "risque" && (gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && ltb_galRE.AllItemsCount = 0
+          Visible: =locLtbPanneau = "risque" && (gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais" && ltb_cRE.NbLignes = 0
     - ltb_lblREPied:
         Control: Label@2.5.1
         Properties:
@@ -4239,7 +2368,7 @@ Screens:
           DisabledColor: =Self.Color
           DisabledFill: =Self.Fill
           FocusedBorderThickness: =2
-          Text: =LocPluriel(ltb_galRE.AllItemsCount, "étage", "étages") & " · un total par étage ; les locaux eux-mêmes sont sur l'écran de chaque étage."
+          Text: =LocPluriel(ltb_cRE.NbLignes, "étage", "étages") & " · un total par étage ; les locaux eux-mêmes sont sur l'écran de chaque étage."
           X: =578
           Y: =726
           Width: =754
@@ -4252,119 +2381,24 @@ Screens:
           PaddingTop: =0
           PaddingBottom: =0
           Visible: =locLtbPanneau = "risque" && (gLocEtat = "pret" || (gLocEtat = "erreur" && gLocGarde)) && LocCalcEtat() <> "jamais"
-    - ltb_rectMsg:
-        Control: Rectangle@2.3.0
+    - ltb_msg:
+        Control: CanvasComponent
+        ComponentName: Cmp_Msg
         Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
-          X: =1366 - 32 - 520
+          X: =814
           Y: =128
           Width: =520
           Height: =56
-          Fill: =gPal.Surface
-          BorderColor: =gPal.TraitFort
-          BorderThickness: =1
           Visible: =!IsBlank(gMsg)
-    - ltb_lblMsg:
-        Control: Label@2.5.1
+          OnLblMsgFermer: =Set(gMsg, "")
+    - ltb_marque:
+        Control: CanvasComponent
+        ComponentName: Cmp_Marque
         Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledColor: =Self.Color
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          Text: =gMsg
-          X: =1366 - 32 - 506
-          Y: =134
-          Width: =420
-          Height: =44
-          Font: =Font.'Segoe UI'
-          Size: =10
-          Color: =gPal.Encre
-          PaddingLeft: =0
-          Visible: =!IsBlank(gMsg)
-          Live: =Live.Polite
-          VerticalAlign: =VerticalAlign.Middle
-    - ltb_lblMsgFermer:
-        Control: Label@2.5.1
-        Properties:
-          Text: ="Fermer"
-          X: =1366 - 32 - 74
-          Y: =134
-          Width: =60
-          Height: =44
-          Font: =Font.'Segoe UI'
-          Size: =10
-          Color: =gPal.AccentTexte
-          PaddingLeft: =0
-          Visible: =!IsBlank(gMsg)
-          Underline: =true
-          OnSelect: =Set(gMsg, "")
-          TabIndex: =0
-          Align: =Align.Right
-          FocusedBorderThickness: =2
-          FocusedBorderColor: =gPal.Focus
-    - ltb_rectEntete:
-        Control: Rectangle@2.3.0
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
           X: =0
           Y: =0
           Width: =1366
           Height: =56
-          Fill: =gPal.Marque
-    - ltb_imgSigle:
-        Control: Image@2.2.3
-        Properties:
-          TabIndex: =0
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
-          Image: =SigleImg
-          X: =20
-          Y: =16
-          Width: =30
-          Height: =24
-          ImagePosition: =ImagePosition.Fit
-          DisplayMode: =DisplayMode.Disabled
-    - ltb_lblApp:
-        Control: Label@2.5.1
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledColor: =Self.Color
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          Text: =Appli.Nom
-          X: =58
-          Y: =0
-          Width: =66
-          Height: =56
-          Font: =Font.'Segoe UI'
-          Size: =15
-          Color: =gPal.Blanc
-          PaddingLeft: =0
-          FontWeight: =FontWeight.Semibold
-    - ltb_rectMarqueSep:
-        Control: Rectangle@2.3.0
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
-          X: =132
-          Y: =16
-          Width: =1
-          Height: =24
-          Fill: =RGBA(255, 255, 255, 0.25)
     - ltb_imgMetier:
         Control: Image@2.2.3
         Properties:
@@ -4548,68 +2582,15 @@ Screens:
           Width: =18
           Height: =18
           ImagePosition: =ImagePosition.Fit
-    - ltb_fondTheme:
-        Control: Rectangle@2.3.0
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
-          X: =1230
-          Y: =8
-          Width: =128
-          Height: =40
-          Fill: =gPal.Transparent
-          BorderColor: =RGBA(255, 255, 255, 0.35)
-          BorderThickness: =1
-    - ltb_imgTheme:
-        Control: Image@2.2.3
-        Properties:
-          TabIndex: =0
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
-          Image: =IcoSvg(If(gSombre, "soleil", "theme"), "#FFFFFF", false)
-          X: =1242
-          Y: =19
-          Width: =18
-          Height: =18
-          ImagePosition: =ImagePosition.Fit
-          DisplayMode: =DisplayMode.Disabled
-    - ltb_lblTheme:
-        Control: Label@2.5.1
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledColor: =Self.Color
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          Text: =If(gSombre, "Thème clair", "Vert sombre")
-          X: =1268
-          Y: =8
-          Width: =86
-          Height: =40
-          Font: =Font.'Segoe UI'
-          Size: =11
-          Color: =gPal.Blanc
-          PaddingLeft: =0
-    - ltb_btnTheme:
-        Control: Rectangle@2.3.0
+    - ltb_theme:
+        Control: CanvasComponent
+        ComponentName: Cmp_Theme
         Properties:
           X: =1230
           Y: =8
           Width: =128
           Height: =40
-          Fill: =gPal.Transparent
-          HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-          PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-          FocusedBorderColor: =gPal.Blanc
-          FocusedBorderThickness: =2
-          OnSelect: =Set(gSombre, !gSombre); Set(gPal, If(gSombre, PalSombre, PalClair))
-          AccessibleLabel: =If(gSombre, "Thème vert sombre actif. Passer au thème clair", "Thème clair actif. Passer au thème vert sombre")
-          TabIndex: =0
-          BorderThickness: =0
+          OnBtnTheme: =Set(gSombre, !gSombre); Set(gPal, If(gSombre, PalSombre, PalClair))
     - ltb_rectIndice:
         Control: Rectangle@2.3.0
         Properties:

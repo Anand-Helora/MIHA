@@ -1,0 +1,120 @@
+ComponentDefinitions:
+  Cmp_PrmGalGroupes:
+    DefinitionType: CanvasComponent
+    AccessAppScope: true
+    CustomProperties:
+      OnBtnGroupeSelect:
+        PropertyKind: Event
+        DisplayName: OnBtnGroupeSelect
+        Description: OnBtnGroupeSelect
+        ReturnType: None
+        Default: =false
+      PrmGroupe:
+        PropertyKind: Input
+        DisplayName: PrmGroupe
+        Description: locPrmGroupe
+        DataType: Text
+        Default: =""
+    Properties:
+      Width: =236
+      Height: =300
+      Fill: =RGBA(0, 0, 0, 0)
+    Children:
+    - prmgalgroupes_galGroupes:
+        Control: Gallery@2.15.0
+        Variant: Vertical
+        Properties:
+          TabIndex: =0
+          Items: |-
+            =SortByColumns(ForAll(Distinct(colParam, Groupe) As g, {Groupe: g.Value, Lib: If(IsBlank(g.Value), "Sans groupe", g.Value), N: CountIf(colParam, Groupe = g.Value), O: Coalesce(LookUp(ParamGroupes, Nom = g.Value, Ordre), 99)}), "O", SortOrder.Ascending, "Lib", SortOrder.Ascending)
+          TemplateSize: =44
+          TemplatePadding: =0
+          ShowScrollbar: =false
+          Fill: =gPal.Transparent
+          BorderThickness: =0
+          AccessibleLabel: ="Groupes de réglages"
+          X: =0
+          Y: =0
+          Width: =Cmp_PrmGalGroupes.Width
+          Height: =Cmp_PrmGalGroupes.Height
+        Children:
+        - prmgalgroupes_fondGroupe:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =0
+              Y: =0
+              Width: =236
+              Height: =44
+              Fill: =If(Cmp_PrmGalGroupes.PrmGroupe = ThisItem.Groupe, gPal.Actif, gPal.Transparent)
+        - prmgalgroupes_rectGroupeBarre:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =0
+              Y: =0
+              Width: =3
+              Height: =44
+              Fill: =If(Cmp_PrmGalGroupes.PrmGroupe = ThisItem.Groupe, gPal.AccentTexte, gPal.Transparent)
+        - prmgalgroupes_lblGroupe:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.Lib
+              X: =16
+              Y: =0
+              Width: =176
+              Height: =44
+              Font: =Font.'Segoe UI'
+              Size: =11
+              Color: =gPal.Encre
+              PaddingLeft: =0
+              FontWeight: =If(Cmp_PrmGalGroupes.PrmGroupe = ThisItem.Groupe, FontWeight.Semibold, FontWeight.Normal)
+              Wrap: =false
+        - prmgalgroupes_lblGroupeN:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.N
+              X: =192
+              Y: =0
+              Width: =28
+              Height: =44
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Align: =Align.Right
+              PaddingRight: =0
+        - prmgalgroupes_btnGroupe:
+            Control: Rectangle@2.3.0
+            Properties:
+              X: =0
+              Y: =0
+              Width: =236
+              Height: =44
+              Fill: =gPal.Transparent
+              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+              FocusedBorderColor: =gPal.Focus
+              FocusedBorderThickness: =2
+              OnSelect: =Set(gPrmGalGroupesItem, ThisItem); Cmp_PrmGalGroupes.OnBtnGroupeSelect()
+              AccessibleLabel: =ThisItem.Lib & ", " & ThisItem.N & If(ThisItem.N > 1, " réglages", " réglage") & If(Cmp_PrmGalGroupes.PrmGroupe = ThisItem.Groupe, ", affiché", "")
+              TabIndex: =0
+              BorderThickness: =0

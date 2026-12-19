@@ -1,0 +1,292 @@
+ComponentDefinitions:
+  Cmp_Dlg:
+    DefinitionType: CanvasComponent
+    AccessAppScope: true
+    CustomProperties:
+      OnDlgVoile:
+        PropertyKind: Event
+        DisplayName: OnDlgVoile
+        Description: OnDlgVoile
+        ReturnType: None
+        Default: =false
+      OnDlgRester:
+        PropertyKind: Event
+        DisplayName: OnDlgRester
+        Description: OnDlgRester
+        ReturnType: None
+        Default: =false
+      OnDlgSite:
+        PropertyKind: Event
+        DisplayName: OnDlgSite
+        Description: OnDlgSite
+        ReturnType: None
+        Default: =false
+      OnDlgAnnuler:
+        PropertyKind: Event
+        DisplayName: OnDlgAnnuler
+        Description: OnDlgAnnuler
+        ReturnType: None
+        Default: =false
+    Properties:
+      Width: =1366
+      Height: =768
+      Fill: =RGBA(0, 0, 0, 0)
+    Children:
+    - dlg_dlgVoileFond:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =0
+          Y: =0
+          Width: =1366
+          Height: =768
+          Fill: =gPal.Scrim
+          Visible: =!IsBlank(gDlgMetier)
+    - dlg_dlgPanneau:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =383
+          Y: =236
+          Width: =600
+          Height: =228
+          Fill: =gPal.Surface
+          BorderColor: =gPal.TraitFort
+          BorderThickness: =1
+          Visible: =!IsBlank(gDlgMetier)
+    - dlg_dlgImg:
+        Control: Image@2.2.3
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          Image: =IcoMetier(gDlgMetier, LookUp(MenuMetiers, Cle = gDlgMetier).Ico, gPal.HxEncre, gPal.HxChaud)
+          X: =407
+          Y: =262
+          Width: =32
+          Height: =32
+          ImagePosition: =ImagePosition.Fit
+          Visible: =!IsBlank(gDlgMetier)
+    - dlg_dlgTitre:
+        Control: Label@2.5.1
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: '="Passer à : " & LookUp(MenuMetiers, Cle = gDlgMetier).Titre'
+          X: =451
+          Y: =258
+          Width: =500
+          Height: =40
+          Font: =Font.'Segoe UI'
+          Size: =15
+          Color: =gPal.Encre
+          PaddingLeft: =0
+          FontWeight: =FontWeight.Semibold
+          Visible: =!IsBlank(gDlgMetier)
+          Role: =TextRole.Heading2
+    - dlg_dlgTexte:
+        Control: Label@2.5.1
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: |-
+            ="Vous êtes sur " & NomCourt(LookUp(colSites, ID = gNav.SiteId, 'nom complèt')) & If(IsBlank(gNav.Bloc), "", ", bloc " & gNav.Bloc & ", " & Lower(EtageHumain(gNav.Etage))) & " (" & gNav.Site & If(IsBlank(gNav.Bloc), "", "/" & gNav.Bloc & "/" & gNav.Etage) & "). Restez sur cette BU pour voir le nouveau métier au même endroit, ou revenez au choix du site."
+          X: =407
+          Y: =306
+          Width: =552
+          Height: =66
+          Font: =Font.'Segoe UI'
+          Size: =11
+          Color: =gPal.Encre
+          PaddingLeft: =0
+          Visible: =!IsBlank(gDlgMetier)
+          VerticalAlign: =VerticalAlign.Top
+          Live: =Live.Assertive
+    - dlg_dlgVoile:
+        Control: Rectangle@2.3.0
+        Properties:
+          FocusedBorderThickness: =2
+          FocusedBorderColor: =gPal.Focus
+          X: =0
+          Y: =0
+          Width: =1366
+          Height: =768
+          Fill: =gPal.Transparent
+          Visible: =!IsBlank(gDlgMetier)
+          OnSelect: =Cmp_Dlg.OnDlgVoile()
+          TabIndex: =0
+          AccessibleLabel: ="Annuler"
+          HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+          PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+          BorderThickness: =0
+    - dlg_dlgResterFond:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =407
+          Y: =392
+          Width: =232
+          Height: =48
+          Fill: =gPal.AccentTexte
+          Visible: =!IsBlank(gDlgMetier)
+    - dlg_dlgResterT:
+        Control: Label@2.5.1
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: ="Rester sur " & gNav.Site & If(IsBlank(gNav.Bloc), "", "/" & gNav.Bloc & "/" & gNav.Etage)
+          X: =407
+          Y: =392
+          Width: =232
+          Height: =48
+          Font: =Font.'Segoe UI'
+          Size: =11
+          Color: =gPal.SurAccent
+          PaddingLeft: =0
+          FontWeight: =FontWeight.Semibold
+          Align: =Align.Center
+          Visible: =!IsBlank(gDlgMetier)
+    - dlg_dlgRester:
+        Control: Rectangle@2.3.0
+        Properties:
+          X: =407
+          Y: =392
+          Width: =232
+          Height: =48
+          Fill: =gPal.Transparent
+          HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+          PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+          FocusedBorderColor: =If(gPal.Sombre, gPal.SurAccent, gPal.Blanc)
+          FocusedBorderThickness: =2
+          OnSelect: =Cmp_Dlg.OnDlgRester()
+          AccessibleLabel: ="Rester sur " & gNav.Site & If(IsBlank(gNav.Bloc), "", "/" & gNav.Bloc & "/" & gNav.Etage)
+          TabIndex: =0
+          Visible: =!IsBlank(gDlgMetier)
+          BorderThickness: =0
+    - dlg_dlgSiteFond:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =651
+          Y: =392
+          Width: =196
+          Height: =48
+          Fill: =gPal.Transparent
+          BorderColor: =gPal.Bouton
+          BorderThickness: =1
+          Visible: =!IsBlank(gDlgMetier)
+    - dlg_dlgSiteT:
+        Control: Label@2.5.1
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: ="Choisir un autre site"
+          X: =651
+          Y: =392
+          Width: =196
+          Height: =48
+          Font: =Font.'Segoe UI'
+          Size: =11
+          Color: =gPal.Encre
+          PaddingLeft: =0
+          Align: =Align.Center
+          Visible: =!IsBlank(gDlgMetier)
+    - dlg_dlgSite:
+        Control: Rectangle@2.3.0
+        Properties:
+          X: =651
+          Y: =392
+          Width: =196
+          Height: =48
+          Fill: =gPal.Transparent
+          HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+          PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+          FocusedBorderColor: =gPal.Focus
+          FocusedBorderThickness: =2
+          OnSelect: =Cmp_Dlg.OnDlgSite()
+          AccessibleLabel: ="Choisir un autre site"
+          TabIndex: =0
+          BorderThickness: =0
+          Visible: =!IsBlank(gDlgMetier)
+    - dlg_dlgAnnulerFond:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =859
+          Y: =392
+          Width: =100
+          Height: =48
+          Fill: =gPal.Transparent
+          BorderColor: =gPal.Bouton
+          BorderThickness: =1
+          Visible: =!IsBlank(gDlgMetier)
+    - dlg_dlgAnnulerT:
+        Control: Label@2.5.1
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: ="Annuler"
+          X: =859
+          Y: =392
+          Width: =100
+          Height: =48
+          Font: =Font.'Segoe UI'
+          Size: =11
+          Color: =gPal.Encre
+          PaddingLeft: =0
+          Align: =Align.Center
+          Visible: =!IsBlank(gDlgMetier)
+    - dlg_dlgAnnuler:
+        Control: Rectangle@2.3.0
+        Properties:
+          X: =859
+          Y: =392
+          Width: =100
+          Height: =48
+          Fill: =gPal.Transparent
+          HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+          PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+          FocusedBorderColor: =gPal.Focus
+          FocusedBorderThickness: =2
+          OnSelect: =Cmp_Dlg.OnDlgAnnuler()
+          AccessibleLabel: ="Annuler"
+          TabIndex: =0
+          BorderThickness: =0
+          Visible: =!IsBlank(gDlgMetier)

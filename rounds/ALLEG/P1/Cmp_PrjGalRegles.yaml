@@ -1,0 +1,174 @@
+ComponentDefinitions:
+  Cmp_PrjGalRegles:
+    DefinitionType: CanvasComponent
+    AccessAppScope: true
+    CustomProperties:
+      OnBtnGrASelect:
+        PropertyKind: Event
+        DisplayName: OnBtnGrASelect
+        Description: OnBtnGrASelect
+        ReturnType: None
+        Default: =false
+    Properties:
+      Width: =754
+      Height: =160
+      Fill: =RGBA(0, 0, 0, 0)
+    Children:
+    - prjgalregles_galRegles:
+        Control: Gallery@2.15.0
+        Variant: Vertical
+        Properties:
+          Items: |-
+            =With({t: Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Phase) || Phase = gProj.Phase))}, ForAll(ProjRegles As r, {Lettre: r.Lettre, Titre: r.Titre, Ok: ProjRegleOk(r.Lettre), N: CountIf(t, ProjRegle(r.Lettre, ThisRecord)), Texte: ProjRegleTexte(r.Lettre)}))
+          TemplateSize: =40
+          TemplatePadding: =0
+          ShowScrollbar: =false
+          Fill: =gPal.Transparent
+          BorderThickness: =0
+          TabIndex: =0
+          AccessibleLabel: ="Points d'attention A à D"
+          X: =0
+          Y: =0
+          Width: =Cmp_PrjGalRegles.Width
+          Height: =Cmp_PrjGalRegles.Height
+        Children:
+        - prjgalregles_rectGrA:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =0
+              Y: =39
+              Width: =754
+              Height: =1
+              Fill: =gPal.Ligne
+        - prjgalregles_rectGrAL:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =0
+              Y: =9
+              Width: =22
+              Height: =22
+              Fill: =gPal.Transparent
+              BorderColor: =If(ThisItem.Ok && ThisItem.N > 0, gPal.Alerte, gPal.Encre2)
+              BorderThickness: =1
+        - prjgalregles_lblGrAL:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.Lettre
+              X: =0
+              Y: =9
+              Width: =22
+              Height: =22
+              Font: =Font.'Segoe UI'
+              Size: =9
+              Color: =If(ThisItem.Ok && ThisItem.N > 0, gPal.Alerte, gPal.Encre)
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Align: =Align.Center
+              PaddingRight: =0
+              PaddingTop: =0
+              PaddingBottom: =0
+        - prjgalregles_lblGrAN:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.Titre
+              X: =34
+              Y: =2
+              Width: =560
+              Height: =20
+              Font: =Font.'Segoe UI'
+              Size: =11
+              Color: =gPal.Encre
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Wrap: =false
+        - prjgalregles_lblGrAD:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: '=If(ThisItem.Ok, ThisItem.Texte, "non calculé : réglage illisible ou absent dans « MIHA - Paramètres »")'
+              X: =34
+              Y: =21
+              Width: =580
+              Height: =18
+              Font: =Font.'Segoe UI'
+              Size: =9
+              Color: =If(ThisItem.Ok, gPal.Encre2, gPal.Danger)
+              PaddingLeft: =0
+              Wrap: =false
+        - prjgalregles_lblGrAC:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =If(ThisItem.Ok, Text(ThisItem.N), "non calculé")
+              X: =600
+              Y: =0
+              Width: =132
+              Height: =40
+              Font: =Font.'Segoe UI'
+              Size: =If(ThisItem.Ok, 15, 10)
+              Color: =If(ThisItem.Ok, gPal.Encre, gPal.Danger)
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Align: =Align.Right
+              Wrap: =false
+              PaddingRight: =0
+        - prjgalregles_imgGrA:
+            Control: Image@2.2.3
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              Image: =IcoSvg("suivant", gPal.HxEncre2, false)
+              X: =738
+              Y: =13
+              Width: =14
+              Height: =14
+              ImagePosition: =ImagePosition.Fit
+              Visible: =ThisItem.Ok
+        - prjgalregles_btnGrA:
+            Control: Rectangle@2.3.0
+            Properties:
+              X: =0
+              Y: =0
+              Width: =754
+              Height: =40
+              Fill: =gPal.Transparent
+              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+              FocusedBorderColor: =gPal.Focus
+              FocusedBorderThickness: =2
+              OnSelect: =Set(gPrjGalReglesItem, ThisItem); Cmp_PrjGalRegles.OnBtnGrASelect()
+              AccessibleLabel: |-
+                ="Point d'attention " & ThisItem.Lettre & ", " & ThisItem.Titre & " : " & If(ThisItem.Ok, ThisItem.N & " projets. " & ThisItem.Texte & ". Voir la liste et la répartition par hôpital", "non calculé, réglage illisible ou absent")
+              TabIndex: =0
+              DisplayMode: =If(ThisItem.Ok, DisplayMode.Edit, DisplayMode.Disabled)

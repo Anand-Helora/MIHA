@@ -1,0 +1,108 @@
+ComponentDefinitions:
+  Cmp_PlaGalPerim:
+    DefinitionType: CanvasComponent
+    AccessAppScope: true
+    CustomProperties:
+      OnBtnPerimLSelect:
+        PropertyKind: Event
+        DisplayName: OnBtnPerimLSelect
+        Description: OnBtnPerimLSelect
+        ReturnType: None
+        Default: =false
+      NbLignes:
+        PropertyKind: Output
+        DisplayName: NbLignes
+        Description: Lignes de la galerie
+        DataType: Number
+    Properties:
+      Width: =260
+      Height: =300
+      Fill: =RGBA(0, 0, 0, 0)
+      NbLignes: =plagalperim_galPerim.AllItemsCount
+    Children:
+    - plagalperim_galPerim:
+        Control: Gallery@2.15.0
+        Variant: Vertical
+        Properties:
+          Items: |-
+            =With({b: Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord))), nc: (!IsBlank(gProj.Regle) && !ProjRegleOk(gProj.Regle))}, Ungroup(Table({T: Table({Site: "", Bassin: "", Lib: LookUp(ProjTableau, Type = "total", Nom), N: If(nc, "n. c.", "" & CountRows(b)), Niv: 0})}, {T: ForAll(Filter(ProjTableau, Type <> "total") As l, {Site: If(l.Type = "site", l.Code, ""), Bassin: If(l.Type = "bassin", l.Code, ""), Lib: If(l.Type = "site", PlaSite(l.Code), l.Nom), N: If(nc, "n. c.", "" & If(l.Type = "site", CountIf(b, Site = l.Code), CountIf(b, Bassin = l.Code))), Niv: If(l.Retrait, 1, 0)})}), T))
+          TemplateSize: =30
+          TemplatePadding: =0
+          ShowScrollbar: =false
+          Fill: =gPal.Transparent
+          BorderThickness: =0
+          TabIndex: =0
+          AccessibleLabel: ="Choisir un hôpital ou un bassin"
+          X: =0
+          Y: =0
+          Width: =Cmp_PlaGalPerim.Width
+          Height: =Cmp_PlaGalPerim.Height
+        Children:
+        - plagalperim_lblPerimL:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.Lib
+              X: =12 + ThisItem.Niv * 14
+              Y: =0
+              Width: =180
+              Height: =30
+              Font: =Font.'Segoe UI'
+              Size: =11
+              Color: =gPal.Encre
+              PaddingLeft: =0
+              FontWeight: =If(Coalesce(gProj.Site, "") = ThisItem.Site && Coalesce(gProj.Bassin, "") = ThisItem.Bassin, FontWeight.Semibold, FontWeight.Normal)
+              Wrap: =false
+        - plagalperim_lblPerimN:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              FocusedBorderThickness: =2
+              FocusedBorderColor: =gPal.Focus
+              Text: =ThisItem.N
+              X: =200
+              Y: =0
+              Width: =48
+              Height: =30
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Align: =Align.Right
+              PaddingRight: =0
+              Tooltip: =If(ThisItem.N = "n. c.", "non calculé", "")
+        - plagalperim_rectPerimBarre:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =0
+              Y: =0
+              Width: =3
+              Height: =30
+              Fill: =gPal.AccentTexte
+              Visible: =Coalesce(gProj.Site, "") = ThisItem.Site && Coalesce(gProj.Bassin, "") = ThisItem.Bassin
+        - plagalperim_btnPerimL:
+            Control: Rectangle@2.3.0
+            Properties:
+              X: =0
+              Y: =0
+              Width: =260
+              Height: =30
+              Fill: =gPal.Transparent
+              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+              FocusedBorderColor: =gPal.Focus
+              FocusedBorderThickness: =2
+              OnSelect: =Set(gPlaGalPerimItem, ThisItem); Cmp_PlaGalPerim.OnBtnPerimLSelect()
+              AccessibleLabel: |-
+                =ThisItem.Lib & ", " & Substitute(ThisItem.N, "n. c.", "non calculé") & " projets en cours" & If(Coalesce(gProj.Site, "") = ThisItem.Site && Coalesce(gProj.Bassin, "") = ThisItem.Bassin, ", choix actuel", "")
+              TabIndex: =0
+              BorderThickness: =0

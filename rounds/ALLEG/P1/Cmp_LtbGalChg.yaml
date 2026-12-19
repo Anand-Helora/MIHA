@@ -1,0 +1,179 @@
+ComponentDefinitions:
+  Cmp_LtbGalChg:
+    DefinitionType: CanvasComponent
+    AccessAppScope: true
+    CustomProperties:
+      OnBtnChgSelect:
+        PropertyKind: Event
+        DisplayName: OnBtnChgSelect
+        Description: OnBtnChgSelect
+        ReturnType: None
+        Default: =false
+    Properties:
+      Width: =788
+      Height: =331
+      Fill: =RGBA(0, 0, 0, 0)
+    Children:
+    - ltbgalchg_galChg:
+        Control: Gallery@2.15.0
+        Variant: Vertical
+        Properties:
+          TabIndex: =0
+          Items: =LocChangements(Coalesce(gLocNav.Site, ""), Coalesce(gLocNav.Bloc, ""))
+          TemplateSize: =44
+          TemplatePadding: =0
+          ShowScrollbar: =true
+          Fill: =gPal.Transparent
+          BorderThickness: =0
+          AccessibleLabel: ="Changements enregistrés par MIHA depuis le calcul, sécurité d'abord"
+          X: =0
+          Y: =0
+          Width: =Cmp_LtbGalChg.Width
+          Height: =Cmp_LtbGalChg.Height
+        Children:
+        - ltbgalchg_rectChgLigne:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =16
+              Y: =43
+              Width: =756
+              Height: =1
+              Fill: =gPal.Ligne
+        - ltbgalchg_imgChg:
+            Control: Image@2.2.3
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              Image: =IcoSvg("alerte", gPal.HxAlerte, false)
+              X: =16
+              Y: =5
+              Width: =14
+              Height: =14
+              ImagePosition: =ImagePosition.Fit
+              Visible: =ThisItem.Securite
+        - ltbgalchg_lblChg1:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.Local & " · " & ThisItem.Champ & If(ThisItem.Securite, " · sécurité ou existence", "")
+              X: =36
+              Y: =2
+              Width: =520
+              Height: =20
+              Font: =Font.'Segoe UI'
+              Size: =11
+              Color: =gPal.Encre
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Wrap: =false
+              PaddingRight: =0
+              PaddingTop: =0
+              PaddingBottom: =0
+        - ltbgalchg_lblChgLe:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =Text(ThisItem.Le, "dd/mm/yyyy hh:mm")
+              X: =560
+              Y: =2
+              Width: =182
+              Height: =20
+              Font: =Font.'Segoe UI'
+              Size: =9
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Align: =Align.Right
+              Wrap: =false
+              PaddingRight: =0
+              PaddingTop: =0
+              PaddingBottom: =0
+        - ltbgalchg_lblChg2:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =Coalesce(ThisItem.Avant, "vide") & " → " & Coalesce(ThisItem.Apres, "vide") & If(IsBlank(ThisItem.Motif), "", " · " & ThisItem.Motif) & If(IsBlank(ThisItem.Par), "", " · " & ThisItem.Par)
+              X: =36
+              Y: =22
+              Width: =520
+              Height: =18
+              Font: =Font.'Segoe UI'
+              Size: =9
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Wrap: =false
+              PaddingRight: =0
+              PaddingTop: =0
+              PaddingBottom: =0
+        - ltbgalchg_lblChgDep:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: ="pas encore compté"
+              X: =560
+              Y: =22
+              Width: =182
+              Height: =18
+              Font: =Font.'Segoe UI'
+              Size: =9
+              Color: =gPal.Alerte
+              PaddingLeft: =0
+              Align: =Align.Right
+              Wrap: =false
+              PaddingRight: =0
+              PaddingTop: =0
+              PaddingBottom: =0
+              Visible: =ThisItem.Depuis
+        - ltbgalchg_imgChgSuite:
+            Control: Image@2.2.3
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              Image: =IcoSvg("suivant", gPal.HxEncre2, false)
+              X: =758
+              Y: =15
+              Width: =14
+              Height: =14
+              ImagePosition: =ImagePosition.Fit
+        - ltbgalchg_btnChg:
+            Control: Rectangle@2.3.0
+            Properties:
+              X: =0
+              Y: =0
+              Width: =788
+              Height: =44
+              Fill: =gPal.Transparent
+              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+              FocusedBorderColor: =gPal.Focus
+              FocusedBorderThickness: =2
+              OnSelect: =Set(gLtbGalChgItem, ThisItem); Cmp_LtbGalChg.OnBtnChgSelect()
+              AccessibleLabel: |-
+                =ThisItem.Local & ", " & ThisItem.Champ & " : " & Coalesce(ThisItem.Avant, "vide") & " devient " & Coalesce(ThisItem.Apres, "vide") & ", le " & Text(ThisItem.Le, "dd/mm/yyyy") & If(IsBlank(ThisItem.Par), "", ", par " & ThisItem.Par) & If(ThisItem.Depuis, ", pas encore compté dans les totaux", "") & ". Ouvrir l'étage"
+              TabIndex: =0

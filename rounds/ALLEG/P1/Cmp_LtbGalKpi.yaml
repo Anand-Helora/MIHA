@@ -1,0 +1,101 @@
+ComponentDefinitions:
+  Cmp_LtbGalKpi:
+    DefinitionType: CanvasComponent
+    AccessAppScope: true
+    CustomProperties: {}
+    Properties:
+      Width: =788
+      Height: =74
+      Fill: =RGBA(0, 0, 0, 0)
+    Children:
+    - ltbgalkpi_galKpi:
+        Control: Gallery@2.15.0
+        Variant: Horizontal
+        Properties:
+          TabIndex: =0
+          Items: |-
+            =With({a: LocPortee(), e: LocCalcEtat()}, Table({L: "Locaux existants", V: LocNb(a.N), D: Switch(a.Niveau, "groupe", "dans " & a.NbSitesAvec & " sites · " & a.NbBlocsAvec & " blocs", "site", If(a.N = 0, LocPluriel(a.NbBlocs, "bloc", "blocs") & " · " & LocPluriel(a.NbEtages, "étage", "étages") & " sans local", LocPluriel(a.NbBlocsAvec, "bloc", "blocs") & " · " & LocPluriel(a.NbEtagesAvec, "étage", "étages") & " avec des locaux"), LocPluriel(a.NbEtages, "étage", "étages") & If(a.NbEtagesAvec < a.NbEtages, " · " & a.NbEtagesAvec & " avec des locaux", "")), Vide: a.N = 0, Al: false, Tip: ""}, {L: "Surface connue", V: If(a.NSurf = 0, LocSurface(a), LocM2(a.M2)), D: LocSurfaceCouv(a), Vide: a.NSurf = 0, Al: false, Tip: ""}, {L: "Remplissage des fiches", V: LocRemplissage(a), D: Substitute(Substitute(LocRemplCouv(a), " réponses à confirmer", " à confirmer"), " · ", Char(10)), Vide: a.CA = 0, Al: a.Unif > 0, Tip: Concat(LocChamps(a), Annonce, Char(10))}, {L: "Calcul des totaux", V: If(IsBlank(a.CalcMax), "jamais calculé", Text(a.CalcMax, "dd/mm/yyyy")), D: If((gLocEtat = "erreur" && gLocGarde), "lus à " & Text(gLocLu, "hh:mm") & " · relecture impossible", If(IsBlank(a.CalcMax), "", "à " & Text(a.CalcMax, "hh:mm") & " · ") & If(!IsBlank(LocCalcPortee(a)), If(LocNonCalc(a), LocPluriel(a.NonCalc, "étage non calculé", "étages non calculés"), "calcul plus ancien ici"), Switch(e, "ok", "calcul de la nuit", "manque", "calcul manquant", "relire", "lecture à relire", "ecart", "dates mêlées", "aucune date"))), Vide: IsBlank(a.CalcMax), Al: e <> "ok" || !IsBlank(LocCalcPortee(a)) || (gLocEtat = "erreur" && gLocGarde), Tip: ""}))
+          TemplateSize: =197
+          TemplatePadding: =0
+          ShowScrollbar: =false
+          Fill: =gPal.Transparent
+          BorderThickness: =0
+          AccessibleLabel: ="Chiffres de la portée affichée"
+          X: =0
+          Y: =0
+          Width: =Cmp_LtbGalKpi.Width
+          Height: =Cmp_LtbGalKpi.Height
+        Children:
+        - ltbgalkpi_rectKpiSep:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =0
+              Y: =10
+              Width: =1
+              Height: =54
+              Fill: =gPal.Trait
+        - ltbgalkpi_lblKpiL:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.L
+              X: =16
+              Y: =5
+              Width: =176
+              Height: =16
+              Font: =Font.'Segoe UI'
+              Size: =9
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Wrap: =false
+              PaddingTop: =0
+              PaddingBottom: =0
+        - ltbgalkpi_lblKpiV:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              FocusedBorderThickness: =2
+              FocusedBorderColor: =gPal.Focus
+              Text: =ThisItem.V
+              X: =16
+              Y: =20
+              Width: =178
+              Height: =24
+              Font: =Font.'Segoe UI'
+              Size: =If(ThisItem.Vide, 11, 15)
+              Color: =If(ThisItem.Vide || (gLocEtat = "erreur" && gLocGarde), gPal.Encre2, gPal.Encre)
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Wrap: =false
+              PaddingTop: =0
+              PaddingBottom: =0
+              Italic: =ThisItem.Vide
+              Tooltip: =ThisItem.Tip
+        - ltbgalkpi_lblKpiD:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              FocusedBorderThickness: =2
+              FocusedBorderColor: =gPal.Focus
+              Text: =ThisItem.D
+              X: =16
+              Y: =44
+              Width: =178
+              Height: =30
+              Font: =Font.'Segoe UI'
+              Size: =9
+              Color: =If(ThisItem.Al, gPal.Alerte, gPal.Encre2)
+              PaddingLeft: =0
+              VerticalAlign: =VerticalAlign.Top
+              PaddingTop: =0
+              PaddingBottom: =0
+              Tooltip: =ThisItem.Tip

@@ -1,0 +1,175 @@
+ComponentDefinitions:
+  Cmp_LtbGalRE:
+    DefinitionType: CanvasComponent
+    AccessAppScope: true
+    CustomProperties:
+      OnBtnRESelect:
+        PropertyKind: Event
+        DisplayName: OnBtnRESelect
+        Description: OnBtnRESelect
+        ReturnType: None
+        Default: =false
+      NbLignes:
+        PropertyKind: Output
+        DisplayName: NbLignes
+        Description: Lignes de la galerie
+        DataType: Number
+      LtbRisque:
+        PropertyKind: Input
+        DisplayName: LtbRisque
+        Description: locLtbRisque
+        DataType: Text
+        Default: =""
+    Properties:
+      Width: =788
+      Height: =516
+      Fill: =RGBA(0, 0, 0, 0)
+      NbLignes: =ltbgalre_galRE.AllItemsCount
+    Children:
+    - ltbgalre_galRE:
+        Control: Gallery@2.15.0
+        Variant: Vertical
+        Properties:
+          TabIndex: =0
+          Items: |-
+            =With({t: Filter(LocEtagesAvec(Cmp_LtbGalRE.LtbRisque, true), (IsBlank(gLocNav.Site) || Site = gLocNav.Site) && (IsBlank(gLocNav.Bloc) || Bloc = gLocNav.Bloc))}, AddColumns(Sort(t, Switch(Cmp_LtbGalRE.LtbRisque, "amiante", AmO, "dangereux", PdO, "rx", RxO, RF), SortOrder.Descending), K, LocRisque(ThisRecord, Cmp_LtbGalRE.LtbRisque)))
+          TemplateSize: =40
+          TemplatePadding: =0
+          ShowScrollbar: =true
+          Fill: =gPal.Transparent
+          BorderThickness: =0
+          AccessibleLabel: |-
+            =LookUp(LocRisquesDef, Cle = Cmp_LtbGalRE.LtbRisque, Titre) & " · " & Switch(LtbNiveau(), "groupe", "tout le groupe", "site", LocSite(gLocNav.Site).Nom, LocSite(gLocNav.Site).Nom & " · bloc " & gLocNav.Bloc) & " : étages concernés"
+          X: =0
+          Y: =0
+          Width: =Cmp_LtbGalRE.Width
+          Height: =Cmp_LtbGalRE.Height
+        Children:
+        - ltbgalre_rectRELigne:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =16
+              Y: =39
+              Width: =756
+              Height: =1
+              Fill: =gPal.Ligne
+        - ltbgalre_lblRELieu:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.Site & " · bloc " & ThisItem.Bloc & " · " & ThisItem.Etage
+              X: =16
+              Y: =2
+              Width: =300
+              Height: =20
+              Font: =Font.'Segoe UI'
+              Size: =11
+              Color: =gPal.Encre
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Wrap: =false
+              PaddingRight: =0
+              PaddingTop: =0
+              PaddingBottom: =0
+        - ltbgalre_lblRELieu2:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =If(IsBlank(ThisItem.Rang), "niveau illisible", EtageHumain(ThisItem.Etage)) & " · " & LocPluriel(ThisItem.N, "local existant", "locaux existants")
+              X: =16
+              Y: =21
+              Width: =300
+              Height: =16
+              Font: =Font.'Segoe UI'
+              Size: =9
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Wrap: =false
+              PaddingRight: =0
+              PaddingTop: =0
+              PaddingBottom: =0
+        - ltbgalre_lblREC:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.K.Cellule
+              X: =330
+              Y: =2
+              Width: =418
+              Height: =20
+              Font: =Font.'Segoe UI'
+              Size: =11
+              Color: =gPal.Encre
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Wrap: =false
+              PaddingRight: =0
+              PaddingTop: =0
+              PaddingBottom: =0
+        - ltbgalre_lblRED:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.K.Detail
+              X: =330
+              Y: =21
+              Width: =418
+              Height: =16
+              Font: =Font.'Segoe UI'
+              Size: =9
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Wrap: =false
+              PaddingRight: =0
+              PaddingTop: =0
+              PaddingBottom: =0
+        - ltbgalre_imgRESuite:
+            Control: Image@2.2.3
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              Image: =IcoSvg("suivant", gPal.HxEncre2, false)
+              X: =758
+              Y: =13
+              Width: =14
+              Height: =14
+              ImagePosition: =ImagePosition.Fit
+        - ltbgalre_btnRE:
+            Control: Rectangle@2.3.0
+            Properties:
+              X: =0
+              Y: =0
+              Width: =788
+              Height: =40
+              Fill: =gPal.Transparent
+              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+              FocusedBorderColor: =gPal.Focus
+              FocusedBorderThickness: =2
+              OnSelect: =Set(gLtbGalREItem, ThisItem); Cmp_LtbGalRE.OnBtnRESelect()
+              AccessibleLabel: =ThisItem.Site & " · bloc " & ThisItem.Bloc & " · " & ThisItem.Etage & ", " & ThisItem.K.Annonce & ". Ouvrir l'étage"
+              TabIndex: =0

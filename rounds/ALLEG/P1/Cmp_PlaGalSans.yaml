@@ -1,0 +1,228 @@
+ComponentDefinitions:
+  Cmp_PlaGalSans:
+    DefinitionType: CanvasComponent
+    AccessAppScope: true
+    CustomProperties:
+      OnBtnSansSelect:
+        PropertyKind: Event
+        DisplayName: OnBtnSansSelect
+        Description: OnBtnSansSelect
+        ReturnType: None
+        Default: =false
+      OnBtnPoserSansSelect:
+        PropertyKind: Event
+        DisplayName: OnBtnPoserSansSelect
+        Description: OnBtnPoserSansSelect
+        ReturnType: None
+        Default: =false
+      PlaClo:
+        PropertyKind: Input
+        DisplayName: PlaClo
+        Description: locPlaClo
+        DataType: Boolean
+        Default: =false
+    Properties:
+      Width: =1278
+      Height: =448
+      Fill: =RGBA(0, 0, 0, 0)
+    Children:
+    - plagalsans_galSans:
+        Control: Gallery@2.15.0
+        Variant: Vertical
+        Properties:
+          TabIndex: =0
+          Items: |-
+            =If(Cmp_PlaGalSans.PlaClo, SortByColumns(Filter(colProj, Phase = "Clôturé" && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin)), "Fin", SortOrder.Descending, "Num", SortOrder.Ascending), With({t: ProjOrdre(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)) && IsBlank(Debut)))}, Filter(Ungroup(Table({T: Ungroup(ForAll(SortByColumns(ProjSites, "Ordre", SortOrder.Ascending) As h, {T: Filter(t, Site = h.Code)}), T)}, {T: Filter(t, !(Site in ProjSites.Code))}), T), !IsBlank(Num))))
+          TemplateSize: =36
+          TemplatePadding: =0
+          ShowScrollbar: =true
+          Fill: =gPal.Transparent
+          BorderThickness: =0
+          AccessibleLabel: =If(Cmp_PlaGalSans.PlaClo, "Projets clôturés", "Projets en cours sans Début du projet")
+          X: =0
+          Y: =0
+          Width: =Cmp_PlaGalSans.Width
+          Height: =Cmp_PlaGalSans.Height
+        Children:
+        - plagalsans_lblSansNum:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.Num
+              X: =16
+              Y: =0
+              Width: =55
+              Height: =36
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Wrap: =false
+              PaddingRight: =0
+        - plagalsans_lblSansIntitule:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =CoupeTexte(ThisItem.Intitule, 10, 338)
+              X: =71
+              Y: =0
+              Width: =238
+              Height: =36
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =gPal.Encre
+              PaddingLeft: =0
+              PaddingTop: =0
+              PaddingBottom: =0
+        - plagalsans_lblSansHopital:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =If(IsBlank(ThisItem.Site), "non renseigné", PlaSite(ThisItem.Site))
+              X: =319
+              Y: =0
+              Width: =104
+              Height: =36
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Italic: =IsBlank(ThisItem.Site)
+              Wrap: =false
+        - plagalsans_imgCranSans:
+            Control: Image@2.2.3
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Image: =ProjCransSvg(ThisItem.Phase, If(Cmp_PlaGalSans.PlaClo, gPal.HxEncre2, gPal.HxAccentTexte), gPal.HxTraitFort)
+              X: =427
+              Y: =14
+              Width: =37
+              Height: =8
+              ImagePosition: =ImagePosition.Fit
+              AccessibleLabel: =ProjCransTexte(ThisItem.Phase)
+        - plagalsans_lblSansPhase:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.Phase
+              X: =468
+              Y: =0
+              Width: =104
+              Height: =36
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =gPal.Encre
+              PaddingLeft: =0
+              Wrap: =false
+        - plagalsans_lblSansSuivi:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =If(Cmp_PlaGalSans.PlaClo, ProjDate(ThisItem.Fin), IsBlank(ThisItem.SuiviAu), "aucun suivi budgétaire", "au " & ProjDate(ThisItem.SuiviAu))
+              X: =578
+              Y: =0
+              Width: =150
+              Height: =36
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =If(If(Cmp_PlaGalSans.PlaClo, IsBlank(ThisItem.Fin), IsBlank(ThisItem.SuiviAu)), gPal.Encre2, gPal.Encre)
+              PaddingLeft: =0
+              Italic: =If(Cmp_PlaGalSans.PlaClo, IsBlank(ThisItem.Fin), IsBlank(ThisItem.SuiviAu))
+              Wrap: =false
+        - plagalsans_lblSansFM:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =If(IsBlank(ThisItem.FM), "non renseigné", ProjFmProvisoire(ThisItem.FM), ThisItem.FM & " · provisoire", ThisItem.FM)
+              X: =728
+              Y: =0
+              Width: =220
+              Height: =36
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =If(ProjFmProvisoire(ThisItem.FM), gPal.Encre2, gPal.Encre)
+              PaddingLeft: =0
+              Italic: =IsBlank(ThisItem.FM)
+              Wrap: =false
+        - plagalsans_lblPoserSans:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: ="Poser les dates"
+              X: =1112
+              Y: =0
+              Width: =140
+              Height: =36
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =gPal.AccentTexte
+              PaddingLeft: =0
+              Underline: =true
+              Align: =Align.Right
+              Wrap: =false
+              PaddingRight: =0
+              Visible: =gProjDroit && !Cmp_PlaGalSans.PlaClo
+        - plagalsans_btnSans:
+            Control: Rectangle@2.3.0
+            Properties:
+              X: =0
+              Y: =0
+              Width: =1262
+              Height: =36
+              Fill: =gPal.Transparent
+              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+              FocusedBorderColor: =gPal.Focus
+              FocusedBorderThickness: =2
+              OnSelect: =Set(gPlaGalSansItem, ThisItem); Cmp_PlaGalSans.OnBtnSansSelect()
+              AccessibleLabel: |-
+                ="Projet " & ThisItem.Num & ", " & ThisItem.Intitule & If(Cmp_PlaGalSans.PlaClo, ", clôturé, fin du projet " & ProjDate(ThisItem.Fin), ", sans Début du projet") & ". Ouvrir la vue projet, onglet Dates et suivi"
+              TabIndex: =0
+              BorderThickness: =0
+        - plagalsans_btnPoserSans:
+            Control: Rectangle@2.3.0
+            Properties:
+              X: =1112
+              Y: =0
+              Width: =140
+              Height: =36
+              Fill: =gPal.Transparent
+              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+              FocusedBorderColor: =gPal.Focus
+              FocusedBorderThickness: =2
+              OnSelect: =Set(gPlaGalSansItem, ThisItem); Cmp_PlaGalSans.OnBtnPoserSansSelect()
+              AccessibleLabel: '="Poser les dates du projet " & ThisItem.Num & " : mise à jour, nature Dates du projet"'
+              TabIndex: =0
+              Visible: =gProjDroit && !Cmp_PlaGalSans.PlaClo

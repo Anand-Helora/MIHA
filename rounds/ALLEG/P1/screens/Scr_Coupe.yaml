@@ -487,109 +487,17 @@ Screens:
           Color: =gPal.Encre2
           PaddingLeft: =0
           Visible: =!IsBlank(gNav.Bloc)
-    - cou_galAcces:
-        Control: Gallery@2.15.0
-        Variant: Vertical
+    - cou_cAcces:
+        Control: CanvasComponent
+        ComponentName: Cmp_CouGalAcces
         Properties:
-          TabIndex: =0
-          Items: |-
-            =If(gNav.Metier = "locaux", Table({k: "locaux", t: "Locaux", sub: With({e: LookUp(colEtagesLus, Cle = gNav.Site & "/" & gNav.Bloc & "/" & gNav.Etage & "/")}, If(IsBlank(e), "liste de l'étage", e.N & If(e.N > 1, " locaux", " local"))), pret: true}, {k: "services", t: "Services", sub: "m² et locaux", pret: true}), Table({k: "metier", t: If(gNav.Metier = "incendie", "Incendie", LookUp(MenuMetiers, Cle = gNav.Metier).Titre), sub: If(gNav.Metier = "environnement", "points de dépôt", "en préparation"), pret: gNav.Metier = "environnement"}, {k: "locaux", t: "Locaux", sub: With({e: LookUp(colEtagesLus, Cle = gNav.Site & "/" & gNav.Bloc & "/" & gNav.Etage & "/")}, If(IsBlank(e), "liste de l'étage", e.N & If(e.N > 1, " locaux", " local"))), pret: true}))
           X: =1062
           Y: =122
           Width: =294
           Height: =52
-          TemplateSize: =52
-          TemplatePadding: =0
-          WrapCount: =2
-          ShowScrollbar: =false
-          Fill: =gPal.Transparent
-          BorderThickness: =0
           Visible: =!IsBlank(gNav.Bloc)
-          AccessibleLabel: ="Accès à l'étage"
-        Children:
-        - cou_fondAcces:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =0
-              Y: =0
-              Width: =Parent.TemplateWidth - 6
-              Height: =52
-              Fill: =gPal.Transparent
-              BorderColor: =gPal.Bouton
-              BorderThickness: =1
-        - cou_lblAccesT:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.t
-              X: =10
-              Y: =7
-              Width: =Parent.TemplateWidth - 34
-              Height: =22
-              Font: =Font.'Segoe UI'
-              Size: =11
-              Color: =gPal.Encre
-              PaddingLeft: =0
-              FontWeight: =FontWeight.Semibold
-              Wrap: =false
-        - cou_lblAccesS:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.sub
-              X: =10
-              Y: =28
-              Width: =Parent.TemplateWidth - 34
-              Height: =18
-              Font: =Font.'Segoe UI'
-              Size: =10
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Wrap: =false
-        - cou_imgAcces:
-            Control: Image@2.2.3
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              Image: =IcoSvg("suivant", If(ThisItem.pret, gPal.HxAccentTexte, gPal.HxDiscret), false)
-              X: =Parent.TemplateWidth - 26
-              Y: =18
-              Width: =16
-              Height: =16
-              ImagePosition: =ImagePosition.Fit
-        - cou_btnAcces:
-            Control: Rectangle@2.3.0
-            Properties:
-              X: =0
-              Y: =0
-              Width: =Parent.TemplateWidth - 6
-              Height: =52
-              Fill: =gPal.Transparent
-              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-              FocusedBorderColor: =gPal.Focus
-              FocusedBorderThickness: =2
-              OnSelect: |-
-                =If(ThisItem.k = "metier" && gNav.Metier = "environnement", Set(gMsg, ""); Set(gEnvBuVoulu, gNav.Site & "/" & gNav.Bloc & "/" & gNav.Etage); Set(gEnvLocVouluCode, ""); Navigate(Scr_EnvEtage, ScreenTransition.None), ThisItem.pret, Set(gEtageMode, ThisItem.k); Navigate(Scr_Etage, ScreenTransition.None), Set(gMsg, ThisItem.t & " à l'étage " & gNav.Etage & " du bloc " & gNav.Bloc & " : en préparation."))
-              AccessibleLabel: =ThisItem.t & " de l'étage " & gNav.Etage & " du bloc " & gNav.Bloc & ", " & ThisItem.sub
-              TabIndex: =0
-              BorderThickness: =0
+          OnBtnAccesSelect: |-
+            =If(gCouGalAccesItem.k = "metier" && gNav.Metier = "environnement", Set(gMsg, ""); Set(gEnvBuVoulu, gNav.Site & "/" & gNav.Bloc & "/" & gNav.Etage); Set(gEnvLocVouluCode, ""); Navigate(Scr_EnvEtage, ScreenTransition.None), gCouGalAccesItem.pret, Set(gEtageMode, gCouGalAccesItem.k); Navigate(Scr_Etage, ScreenTransition.None), Set(gMsg, gCouGalAccesItem.t & " à l'étage " & gNav.Etage & " du bloc " & gNav.Bloc & " : en préparation."))
     - cou_rectBande:
         Control: Rectangle@2.3.0
         Properties:
@@ -845,7 +753,7 @@ Screens:
           X: =498
           Y: =128
           Width: =520
-          Height: =Min(620, 92 + cou_galCarte.AllItemsCount * 28)
+          Height: =Min(620, 92 + cou_cCarte.NbLignes * 28)
           Fill: =gPal.Surface
           BorderColor: =gPal.TraitFort
           BorderThickness: =1
@@ -910,74 +818,15 @@ Screens:
           TabIndex: =0
           FocusedBorderThickness: =2
           FocusedBorderColor: =gPal.Focus
-    - cou_galCarte:
-        Control: Gallery@2.15.0
-        Variant: Vertical
+    - cou_cCarte:
+        Control: CanvasComponent
+        ComponentName: Cmp_CouGalCarte
         Properties:
-          TabIndex: =0
-          Items: |-
-            =With({s: gCarte}, Filter(Table({l: "Code site", v: s.'Code Site' & If(IsBlank(s.'Numero Site'), "", " · n° " & s.'Numero Site'), sep: true}, {l: "Catégorie", v: s.Catégorie.Value, sep: false}, {l: "Pôle", v: LookUp(colPoles, Title = gNav.Pole, Description), sep: false}, {l: "Statut", v: s.Statut.Value, sep: false}, {l: "Lieu-dit", v: s.Lieu_dit, sep: false}, {l: "Site parent", v: s.'Site Parent'.Value, sep: false}, {l: "Adresse", v: s.rue, sep: true}, {l: "Localité", v: Trim(s.CP & " " & s.ville) & If(IsBlank(s.pays), "", ", " & s.pays), sep: false}, {l: "Responsable de site", v: Concat(s.'Responsable de Site', DisplayName, ", "), sep: true}, {l: "Prévention", v: s.'Responsable Prévention'.DisplayName, sep: false}, {l: "Maintenance", v: s.'Responsable Maintenance'.DisplayName, sep: false}, {l: "Sécurité", v: s.'Responsable Sécurité'.DisplayName, sep: false}, {l: "Signalisation", v: s.'Référent Signalisation'.DisplayName, sep: false}, {l: "BIM", v: Concat(s.'Responsable BIM', DisplayName, ", "), sep: false}, {l: "Pharmacie", v: s.Pharmacie, sep: true}, {l: "Dispatching maintenance", v: s.'Dispatching Maintenance'.Value, sep: false}, {l: "Évacuation", v: If(IsBlank(s.'Statut Evac'.Value), "", s.'Statut Evac'.Value & If(IsBlank(s.'Date statut Evac'), "", ", depuis le " & Text(s.'Date statut Evac', "d mmmm yyyy"))), sep: true}), !(l = "Site parent" && IsBlank(v))))
           X: =518
           Y: =212
           Width: =480
           Height: =Min(520, CountRows(Self.AllItems) * 28)
-          TemplateSize: =28
-          TemplatePadding: =0
-          ShowScrollbar: =false
-          Fill: =gPal.Transparent
-          BorderThickness: =0
           Visible: =locCarte
-          AccessibleLabel: ="Carte d'identité du site"
-        Children:
-        - cou_rectCarteSep:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =0
-              Y: =0
-              Width: =480
-              Height: =1
-              Fill: =gPal.Trait
-              Visible: =ThisItem.sep
-        - cou_lblCarteL:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.l
-              X: =0
-              Y: =4
-              Width: =172
-              Height: =22
-              Font: =Font.'Segoe UI'
-              Size: =10
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-        - cou_lblCarteV:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =Coalesce(ThisItem.v, "Non renseigné")
-              X: =178
-              Y: =4
-              Width: =302
-              Height: =22
-              Font: =Font.'Segoe UI'
-              Size: =11
-              Color: =If(IsBlank(ThisItem.v), gPal.Encre2, gPal.Encre)
-              PaddingLeft: =0
-              Wrap: =false
     - cou_btnVoir:
         Control: Label@2.5.1
         Properties:
@@ -995,119 +844,24 @@ Screens:
           PaddingLeft: =0
           OnSelect: |-
             =Set(gCharge, "Lecture de la coupe du site…"); If(gBlocsCle <> gNav.Pole & "/" & gNav.Site & "/" & CountRows(colBU), Set(gBlocs, BlocsDe(gNav.Pole, gNav.Site)); Set(gBlocsCle, gNav.Pole & "/" & gNav.Site & "/" & CountRows(colBU))); UpdateContext({locGeo: GeoCoupe(gBlocs), locCarte: false}); If(CountRows(gBlocs) = 0, Set(gT2, Now()); Set(gCarte, LookUp('Liste des sites', ID = gNav.SiteId)); Set(gMsCarte, DateDiff(gT2, Now(), TimeUnit.Milliseconds)); Trace("MIHA mesure : carte du site", TraceSeverity.Information, {ms: gMsCarte}); UpdateContext({locCarte: true})); Set(gCharge, "")
-    - cou_rectMsg:
-        Control: Rectangle@2.3.0
+    - cou_msg:
+        Control: CanvasComponent
+        ComponentName: Cmp_Msg
         Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
-          X: =1366 - 32 - 520
+          X: =814
           Y: =128
           Width: =520
           Height: =56
-          Fill: =gPal.Surface
-          BorderColor: =gPal.TraitFort
-          BorderThickness: =1
           Visible: =!IsBlank(gMsg)
-    - cou_lblMsg:
-        Control: Label@2.5.1
+          OnLblMsgFermer: =Set(gMsg, "")
+    - cou_marque:
+        Control: CanvasComponent
+        ComponentName: Cmp_Marque
         Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledColor: =Self.Color
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          Text: =gMsg
-          X: =1366 - 32 - 506
-          Y: =134
-          Width: =420
-          Height: =44
-          Font: =Font.'Segoe UI'
-          Size: =10
-          Color: =gPal.Encre
-          PaddingLeft: =0
-          Visible: =!IsBlank(gMsg)
-          Live: =Live.Polite
-          VerticalAlign: =VerticalAlign.Middle
-    - cou_lblMsgFermer:
-        Control: Label@2.5.1
-        Properties:
-          Text: ="Fermer"
-          X: =1366 - 32 - 74
-          Y: =134
-          Width: =60
-          Height: =44
-          Font: =Font.'Segoe UI'
-          Size: =10
-          Color: =gPal.AccentTexte
-          PaddingLeft: =0
-          Visible: =!IsBlank(gMsg)
-          Underline: =true
-          OnSelect: =Set(gMsg, "")
-          TabIndex: =0
-          Align: =Align.Right
-          FocusedBorderThickness: =2
-          FocusedBorderColor: =gPal.Focus
-    - cou_rectEntete:
-        Control: Rectangle@2.3.0
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
           X: =0
           Y: =0
           Width: =1366
           Height: =56
-          Fill: =gPal.Marque
-    - cou_imgSigle:
-        Control: Image@2.2.3
-        Properties:
-          TabIndex: =0
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
-          Image: =SigleImg
-          X: =20
-          Y: =16
-          Width: =30
-          Height: =24
-          ImagePosition: =ImagePosition.Fit
-          DisplayMode: =DisplayMode.Disabled
-    - cou_lblApp:
-        Control: Label@2.5.1
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledColor: =Self.Color
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          Text: =Appli.Nom
-          X: =58
-          Y: =0
-          Width: =66
-          Height: =56
-          Font: =Font.'Segoe UI'
-          Size: =15
-          Color: =gPal.Blanc
-          PaddingLeft: =0
-          FontWeight: =FontWeight.Semibold
-    - cou_rectMarqueSep:
-        Control: Rectangle@2.3.0
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
-          X: =132
-          Y: =16
-          Width: =1
-          Height: =24
-          Fill: =RGBA(255, 255, 255, 0.25)
     - cou_imgMetier:
         Control: Image@2.2.3
         Properties:
@@ -1291,68 +1045,15 @@ Screens:
           Width: =18
           Height: =18
           ImagePosition: =ImagePosition.Fit
-    - cou_fondTheme:
-        Control: Rectangle@2.3.0
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
-          X: =1230
-          Y: =8
-          Width: =128
-          Height: =40
-          Fill: =gPal.Transparent
-          BorderColor: =RGBA(255, 255, 255, 0.35)
-          BorderThickness: =1
-    - cou_imgTheme:
-        Control: Image@2.2.3
-        Properties:
-          TabIndex: =0
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
-          Image: =IcoSvg(If(gSombre, "soleil", "theme"), "#FFFFFF", false)
-          X: =1242
-          Y: =19
-          Width: =18
-          Height: =18
-          ImagePosition: =ImagePosition.Fit
-          DisplayMode: =DisplayMode.Disabled
-    - cou_lblTheme:
-        Control: Label@2.5.1
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledColor: =Self.Color
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          Text: =If(gSombre, "Thème clair", "Vert sombre")
-          X: =1268
-          Y: =8
-          Width: =86
-          Height: =40
-          Font: =Font.'Segoe UI'
-          Size: =11
-          Color: =gPal.Blanc
-          PaddingLeft: =0
-    - cou_btnTheme:
-        Control: Rectangle@2.3.0
+    - cou_theme:
+        Control: CanvasComponent
+        ComponentName: Cmp_Theme
         Properties:
           X: =1230
           Y: =8
           Width: =128
           Height: =40
-          Fill: =gPal.Transparent
-          HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-          PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-          FocusedBorderColor: =gPal.Blanc
-          FocusedBorderThickness: =2
-          OnSelect: =Set(gSombre, !gSombre); Set(gPal, If(gSombre, PalSombre, PalClair))
-          AccessibleLabel: =If(gSombre, "Thème vert sombre actif. Passer au thème clair", "Thème clair actif. Passer au thème vert sombre")
-          TabIndex: =0
-          BorderThickness: =0
+          OnBtnTheme: =Set(gSombre, !gSombre); Set(gPal, If(gSombre, PalSombre, PalClair))
     - cou_rectIndice:
         Control: Rectangle@2.3.0
         Properties:
@@ -1413,264 +1114,19 @@ Screens:
           Mot: ="métier"
           OnChoix: |-
             =Set(gRail, false); If(gRailItem.Cle = "tdblocaux", Set(gMsg, ""); Navigate(Scr_LocauxTB, ScreenTransition.None), gRailItem.Cle = "projets", Set(gMsg, ""); Navigate(Scr_Projets, ScreenTransition.None), gRailItem.Cle = gNav.Metier, false, gRailItem.Cle = "incendie" && gRailItem.Pret, Set(gNav, Patch(gNav, {Metier: "incendie"})); Set(gMsg, ""); Navigate(Scr_IncAccueil, ScreenTransition.None), !gRailItem.Site, Set(gMsg, gRailItem.Titre & " s'ouvrira directement, sans choix de pôle ni de site. En préparation."), IsBlank(gNav.Site), Set(gNav, Patch(gNav, {Metier: gRailItem.Cle})); Set(gMsg, ""), Set(gDlgMetier, gRailItem.Cle))
-    - cou_dlgVoileFond:
-        Control: Rectangle@2.3.0
+    - cou_dlg:
+        Control: CanvasComponent
+        ComponentName: Cmp_Dlg
         Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
           X: =0
           Y: =0
           Width: =1366
           Height: =768
-          Fill: =gPal.Scrim
           Visible: =!IsBlank(gDlgMetier)
-    - cou_dlgPanneau:
-        Control: Rectangle@2.3.0
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
-          X: =383
-          Y: =236
-          Width: =600
-          Height: =228
-          Fill: =gPal.Surface
-          BorderColor: =gPal.TraitFort
-          BorderThickness: =1
-          Visible: =!IsBlank(gDlgMetier)
-    - cou_dlgImg:
-        Control: Image@2.2.3
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
-          Image: =IcoMetier(gDlgMetier, LookUp(MenuMetiers, Cle = gDlgMetier).Ico, gPal.HxEncre, gPal.HxChaud)
-          X: =407
-          Y: =262
-          Width: =32
-          Height: =32
-          ImagePosition: =ImagePosition.Fit
-          Visible: =!IsBlank(gDlgMetier)
-    - cou_dlgTitre:
-        Control: Label@2.5.1
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledColor: =Self.Color
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          Text: '="Passer à : " & LookUp(MenuMetiers, Cle = gDlgMetier).Titre'
-          X: =451
-          Y: =258
-          Width: =500
-          Height: =40
-          Font: =Font.'Segoe UI'
-          Size: =15
-          Color: =gPal.Encre
-          PaddingLeft: =0
-          FontWeight: =FontWeight.Semibold
-          Visible: =!IsBlank(gDlgMetier)
-          Role: =TextRole.Heading2
-    - cou_dlgTexte:
-        Control: Label@2.5.1
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledColor: =Self.Color
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          Text: |-
-            ="Vous êtes sur " & NomCourt(LookUp(colSites, ID = gNav.SiteId, 'nom complèt')) & If(IsBlank(gNav.Bloc), "", ", bloc " & gNav.Bloc & ", " & Lower(EtageHumain(gNav.Etage))) & " (" & gNav.Site & If(IsBlank(gNav.Bloc), "", "/" & gNav.Bloc & "/" & gNav.Etage) & "). Restez sur cette BU pour voir le nouveau métier au même endroit, ou revenez au choix du site."
-          X: =407
-          Y: =306
-          Width: =552
-          Height: =66
-          Font: =Font.'Segoe UI'
-          Size: =11
-          Color: =gPal.Encre
-          PaddingLeft: =0
-          Visible: =!IsBlank(gDlgMetier)
-          VerticalAlign: =VerticalAlign.Top
-          Live: =Live.Assertive
-    - cou_dlgVoile:
-        Control: Rectangle@2.3.0
-        Properties:
-          FocusedBorderThickness: =2
-          FocusedBorderColor: =gPal.Focus
-          X: =0
-          Y: =0
-          Width: =1366
-          Height: =768
-          Fill: =gPal.Transparent
-          Visible: =!IsBlank(gDlgMetier)
-          OnSelect: =Set(gDlgMetier, Blank())
-          TabIndex: =0
-          AccessibleLabel: ="Annuler"
-          HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-          PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-          BorderThickness: =0
-    - cou_dlgResterFond:
-        Control: Rectangle@2.3.0
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
-          X: =407
-          Y: =392
-          Width: =232
-          Height: =48
-          Fill: =gPal.AccentTexte
-          Visible: =!IsBlank(gDlgMetier)
-    - cou_dlgResterT:
-        Control: Label@2.5.1
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledColor: =Self.Color
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          Text: ="Rester sur " & gNav.Site & If(IsBlank(gNav.Bloc), "", "/" & gNav.Bloc & "/" & gNav.Etage)
-          X: =407
-          Y: =392
-          Width: =232
-          Height: =48
-          Font: =Font.'Segoe UI'
-          Size: =11
-          Color: =gPal.SurAccent
-          PaddingLeft: =0
-          FontWeight: =FontWeight.Semibold
-          Align: =Align.Center
-          Visible: =!IsBlank(gDlgMetier)
-    - cou_dlgRester:
-        Control: Rectangle@2.3.0
-        Properties:
-          X: =407
-          Y: =392
-          Width: =232
-          Height: =48
-          Fill: =gPal.Transparent
-          HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-          PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-          FocusedBorderColor: =If(gPal.Sombre, gPal.SurAccent, gPal.Blanc)
-          FocusedBorderThickness: =2
-          OnSelect: '=Set(gNav, Patch(gNav, {Metier: gDlgMetier})); Set(gDlgMetier, Blank()); false'
-          AccessibleLabel: ="Rester sur " & gNav.Site & If(IsBlank(gNav.Bloc), "", "/" & gNav.Bloc & "/" & gNav.Etage)
-          TabIndex: =0
-          Visible: =!IsBlank(gDlgMetier)
-          BorderThickness: =0
-    - cou_dlgSiteFond:
-        Control: Rectangle@2.3.0
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
-          X: =651
-          Y: =392
-          Width: =196
-          Height: =48
-          Fill: =gPal.Transparent
-          BorderColor: =gPal.Bouton
-          BorderThickness: =1
-          Visible: =!IsBlank(gDlgMetier)
-    - cou_dlgSiteT:
-        Control: Label@2.5.1
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledColor: =Self.Color
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          Text: ="Choisir un autre site"
-          X: =651
-          Y: =392
-          Width: =196
-          Height: =48
-          Font: =Font.'Segoe UI'
-          Size: =11
-          Color: =gPal.Encre
-          PaddingLeft: =0
-          Align: =Align.Center
-          Visible: =!IsBlank(gDlgMetier)
-    - cou_dlgSite:
-        Control: Rectangle@2.3.0
-        Properties:
-          X: =651
-          Y: =392
-          Width: =196
-          Height: =48
-          Fill: =gPal.Transparent
-          HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-          PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-          FocusedBorderColor: =gPal.Focus
-          FocusedBorderThickness: =2
-          OnSelect: '=Set(gNav, Patch(gNav, {Metier: gDlgMetier, Site: "", SiteId: 0, Bloc: "", Etage: "", Local: ""})); Set(gDlgMetier, Blank()); Navigate(Scr_Site, ScreenTransition.None)'
-          AccessibleLabel: ="Choisir un autre site"
-          TabIndex: =0
-          BorderThickness: =0
-          Visible: =!IsBlank(gDlgMetier)
-    - cou_dlgAnnulerFond:
-        Control: Rectangle@2.3.0
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
-          X: =859
-          Y: =392
-          Width: =100
-          Height: =48
-          Fill: =gPal.Transparent
-          BorderColor: =gPal.Bouton
-          BorderThickness: =1
-          Visible: =!IsBlank(gDlgMetier)
-    - cou_dlgAnnulerT:
-        Control: Label@2.5.1
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledColor: =Self.Color
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          Text: ="Annuler"
-          X: =859
-          Y: =392
-          Width: =100
-          Height: =48
-          Font: =Font.'Segoe UI'
-          Size: =11
-          Color: =gPal.Encre
-          PaddingLeft: =0
-          Align: =Align.Center
-          Visible: =!IsBlank(gDlgMetier)
-    - cou_dlgAnnuler:
-        Control: Rectangle@2.3.0
-        Properties:
-          X: =859
-          Y: =392
-          Width: =100
-          Height: =48
-          Fill: =gPal.Transparent
-          HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-          PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-          FocusedBorderColor: =gPal.Focus
-          FocusedBorderThickness: =2
-          OnSelect: =Set(gDlgMetier, Blank())
-          AccessibleLabel: ="Annuler"
-          TabIndex: =0
-          BorderThickness: =0
-          Visible: =!IsBlank(gDlgMetier)
+          OnDlgVoile: =Set(gDlgMetier, Blank())
+          OnDlgRester: '=Set(gNav, Patch(gNav, {Metier: gDlgMetier})); Set(gDlgMetier, Blank()); false'
+          OnDlgSite: '=Set(gNav, Patch(gNav, {Metier: gDlgMetier, Site: "", SiteId: 0, Bloc: "", Etage: "", Local: ""})); Set(gDlgMetier, Blank()); Navigate(Scr_Site, ScreenTransition.None)'
+          OnDlgAnnuler: =Set(gDlgMetier, Blank())
     - cou_imgCharge:
         Control: Image@2.2.3
         Properties:

@@ -1,0 +1,120 @@
+ComponentDefinitions:
+  Cmp_PrjGalJustif:
+    DefinitionType: CanvasComponent
+    AccessAppScope: true
+    CustomProperties:
+      OnBtnJuSelect:
+        PropertyKind: Event
+        DisplayName: OnBtnJuSelect
+        Description: OnBtnJuSelect
+        ReturnType: None
+        Default: =false
+      Projet:
+        PropertyKind: Input
+        DisplayName: Projet
+        Description: locProjet
+        DataType: Text
+        Default: =""
+    Properties:
+      Width: =754
+      Height: =224
+      Fill: =RGBA(0, 0, 0, 0)
+    Children:
+    - prjgaljustif_galJustif:
+        Control: Gallery@2.15.0
+        Variant: Vertical
+        Properties:
+          Items: =SortByColumns(Filter(colProjJustif, ProjetId = LookUp(colProj, Num = Cmp_PrjGalJustif.Projet).ID), "Le", SortOrder.Descending)
+          TemplateSize: =44
+          TemplatePadding: =0
+          ShowScrollbar: =true
+          Fill: =gPal.Transparent
+          BorderThickness: =0
+          TabIndex: =0
+          AccessibleLabel: ="Justificatifs du projet"
+          X: =0
+          Y: =0
+          Width: =Cmp_PrjGalJustif.Width
+          Height: =Cmp_PrjGalJustif.Height
+        Children:
+        - prjgaljustif_imgJuFic:
+            Control: Image@2.2.3
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              Image: =IcoSvg("fichier", gPal.HxAccentTexte, false)
+              X: =8
+              Y: =12
+              Width: =18
+              Height: =18
+              ImagePosition: =ImagePosition.Fit
+        - prjgaljustif_lblJuNom:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =Coalesce(ThisItem.Titre, ThisItem.Nom)
+              X: =34
+              Y: =2
+              Width: =520
+              Height: =22
+              Font: =Font.'Segoe UI'
+              Size: =11
+              Color: =gPal.AccentTexte
+              PaddingLeft: =0
+              Underline: =true
+              Wrap: =false
+        - prjgaljustif_lblJuMeta:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              FocusedBorderThickness: =2
+              FocusedBorderColor: =gPal.Focus
+              Text: |-
+                =ThisItem.Nom & " · déposé le " & Text(ThisItem.Le, "dd/mm/yyyy") & If(IsBlank(ThisItem.MiseAJour), " · rattaché au projet", " · rattaché à une mise à jour") & If(IsBlank(ThisItem.Desc), "", " · " & ThisItem.Desc)
+              X: =34
+              Y: =23
+              Width: =700
+              Height: =18
+              Font: =Font.'Segoe UI'
+              Size: =9
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Wrap: =false
+              Tooltip: =ThisItem.Desc
+        - prjgaljustif_rectJuSep:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =0
+              Y: =43
+              Width: =754
+              Height: =1
+              Fill: =gPal.Ligne
+        - prjgaljustif_btnJu:
+            Control: Rectangle@2.3.0
+            Properties:
+              X: =0
+              Y: =0
+              Width: =754
+              Height: =44
+              Fill: =gPal.Transparent
+              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+              FocusedBorderColor: =gPal.Focus
+              FocusedBorderThickness: =2
+              OnSelect: =Set(gPrjGalJustifItem, ThisItem); Cmp_PrjGalJustif.OnBtnJuSelect()
+              AccessibleLabel: ="Ouvrir le justificatif " & ThisItem.Nom
+              TabIndex: =0
+              Visible: =!IsBlank(ThisItem.Lien)
+              BorderThickness: =0

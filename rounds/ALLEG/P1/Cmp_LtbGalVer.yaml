@@ -1,0 +1,182 @@
+ComponentDefinitions:
+  Cmp_LtbGalVer:
+    DefinitionType: CanvasComponent
+    AccessAppScope: true
+    CustomProperties:
+      OnBtnVerSelect:
+        PropertyKind: Event
+        DisplayName: OnBtnVerSelect
+        Description: OnBtnVerSelect
+        ReturnType: None
+        Default: =false
+    Properties:
+      Width: =788
+      Height: =550
+      Fill: =RGBA(0, 0, 0, 0)
+    Children:
+    - ltbgalver_galVer:
+        Control: Gallery@2.15.0
+        Variant: Vertical
+        Properties:
+          TabIndex: =0
+          Items: =Sort(Filter(colLocDefauts, IsBlank(gLocNav.Site) || IsBlank(Site) || Site = gLocNav.Site), Ordre)
+          TemplateSize: =110
+          TemplatePadding: =0
+          ShowScrollbar: =true
+          Fill: =gPal.Transparent
+          BorderThickness: =0
+          AccessibleLabel: ="Données à vérifier"
+          X: =0
+          Y: =0
+          Width: =Cmp_LtbGalVer.Width
+          Height: =Cmp_LtbGalVer.Height
+        Children:
+        - ltbgalver_rectVerLigne:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =16
+              Y: =109
+              Width: =756
+              Height: =1
+              Fill: =gPal.Ligne
+        - ltbgalver_lblVerFam:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.Famille
+              X: =16
+              Y: =4
+              Width: =110
+              Height: =20
+              Font: =Font.'Segoe UI'
+              Size: =9
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Wrap: =false
+              PaddingRight: =0
+        - ltbgalver_lblVerLe:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =If(IsBlank(ThisItem.Le), "d'après les totaux de la nuit", "constat du " & Text(ThisItem.Le, "dd/mm/yyyy"))
+              X: =16
+              Y: =24
+              Width: =110
+              Height: =36
+              Font: =Font.'Segoe UI'
+              Size: =9
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              VerticalAlign: =VerticalAlign.Top
+              PaddingTop: =0
+              PaddingRight: =0
+        - ltbgalver_lblVerTx:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.Texte
+              X: =132
+              Y: =4
+              Width: =520
+              Height: =66
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =gPal.Encre
+              PaddingLeft: =0
+              VerticalAlign: =VerticalAlign.Top
+              PaddingRight: =0
+              PaddingTop: =0
+              PaddingBottom: =0
+        - ltbgalver_lblVerAff:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: '=If(IsBlank(ThisItem.Affiche), "", "L''écran affiche : " & ThisItem.Affiche)'
+              X: =132
+              Y: =78
+              Width: =600
+              Height: =30
+              Font: =Font.'Segoe UI'
+              Size: =9
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Visible: =false
+              VerticalAlign: =VerticalAlign.Top
+              PaddingTop: =0
+              PaddingBottom: =0
+              PaddingRight: =0
+        - ltbgalver_lblVerNb:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =If(IsBlank(ThisItem.Nb), "", LocNb(ThisItem.Nb))
+              X: =660
+              Y: =2
+              Width: =90
+              Height: =26
+              Font: =Font.'Segoe UI'
+              Size: =13
+              Color: =gPal.Encre
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Align: =Align.Right
+              Wrap: =false
+              PaddingRight: =0
+        - ltbgalver_imgVerSuite:
+            Control: Image@2.2.3
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              Image: =IcoSvg("suivant", gPal.HxEncre2, false)
+              X: =758
+              Y: =9
+              Width: =14
+              Height: =14
+              ImagePosition: =ImagePosition.Fit
+              Visible: =!IsBlank(ThisItem.Site)
+        - ltbgalver_btnVer:
+            Control: Rectangle@2.3.0
+            Properties:
+              X: =0
+              Y: =0
+              Width: =788
+              Height: =110
+              Fill: =gPal.Transparent
+              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+              FocusedBorderColor: =gPal.Focus
+              FocusedBorderThickness: =2
+              OnSelect: =Set(gLtbGalVerItem, ThisItem); Cmp_LtbGalVer.OnBtnVerSelect()
+              AccessibleLabel: |-
+                =ThisItem.Famille & " : " & ThisItem.Texte & If(IsBlank(ThisItem.Site), "", ". Ouvrir " & ThisItem.Site & If(IsBlank(ThisItem.Bloc), "", " bloc " & ThisItem.Bloc) & ", onglet " & If(ThisItem.Famille = "sécurité", "Risques", !IsBlank(ThisItem.Le), "Blocs", "À corriger"))
+              TabIndex: =0
+              DisplayMode: =If(IsBlank(ThisItem.Site), DisplayMode.View, DisplayMode.Edit)

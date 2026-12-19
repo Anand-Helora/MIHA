@@ -1,0 +1,117 @@
+ComponentDefinitions:
+  Cmp_PrjGalPhases:
+    DefinitionType: CanvasComponent
+    AccessAppScope: true
+    CustomProperties:
+      OnBtnGrPhSelect:
+        PropertyKind: Event
+        DisplayName: OnBtnGrPhSelect
+        Description: OnBtnGrPhSelect
+        ReturnType: None
+        Default: =false
+    Properties:
+      Width: =754
+      Height: =30
+      Fill: =RGBA(0, 0, 0, 0)
+    Children:
+    - prjgalphases_galPhases:
+        Control: Gallery@2.15.0
+        Variant: Horizontal
+        Properties:
+          Items: '=ForAll(Filter(ProjPhases, Rang <= 4) As ph, {Nom: ph.Nom, N: CountIf(colProj, Phase = ph.Nom)})'
+          TemplateSize: =188
+          TemplatePadding: =0
+          ShowScrollbar: =false
+          Fill: =gPal.Transparent
+          BorderThickness: =0
+          TabIndex: =0
+          AccessibleLabel: '="Projets en cours par phase : cliquer pour filtrer"'
+          X: =0
+          Y: =0
+          Width: =Cmp_PrjGalPhases.Width
+          Height: =Cmp_PrjGalPhases.Height
+        Children:
+        - prjgalphases_rectGrPh:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =0
+              Y: =0
+              Width: =182
+              Height: =30
+              Fill: =If(gProj.Phase = ThisItem.Nom, gPal.Selection, gPal.Transparent)
+              BorderColor: =If(gProj.Phase = ThisItem.Nom, gPal.AccentTexte, gPal.Trait)
+              BorderThickness: =1
+        - prjgalphases_imgGrPh:
+            Control: Image@2.2.3
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Image: =ProjCransSvg(ThisItem.Nom, gPal.HxAccentTexte, gPal.HxTraitFort)
+              X: =10
+              Y: =11
+              Width: =37
+              Height: =8
+              ImagePosition: =ImagePosition.Fit
+              AccessibleLabel: =ProjCransTexte(ThisItem.Nom)
+        - prjgalphases_lblGrPhN:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =Text(ThisItem.N)
+              X: =50
+              Y: =0
+              Width: =24
+              Height: =30
+              Font: =Font.'Segoe UI'
+              Size: =12
+              Color: =gPal.Encre
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Align: =Align.Right
+              Wrap: =false
+              PaddingRight: =0
+        - prjgalphases_lblGrPhL:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.Nom
+              X: =80
+              Y: =0
+              Width: =102
+              Height: =30
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Wrap: =false
+              PaddingRight: =0
+        - prjgalphases_btnGrPh:
+            Control: Rectangle@2.3.0
+            Properties:
+              X: =0
+              Y: =0
+              Width: =182
+              Height: =30
+              Fill: =gPal.Transparent
+              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+              FocusedBorderColor: =gPal.Focus
+              FocusedBorderThickness: =2
+              OnSelect: =Set(gPrjGalPhasesItem, ThisItem); Cmp_PrjGalPhases.OnBtnGrPhSelect()
+              AccessibleLabel: '=ThisItem.Nom & " : " & ThisItem.N & " projets. " & If(gProj.Phase = ThisItem.Nom, "Retirer le filtre de phase", "Filtrer sur cette phase")'
+              TabIndex: =0

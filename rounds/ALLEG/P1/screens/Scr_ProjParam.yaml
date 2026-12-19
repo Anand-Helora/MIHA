@@ -122,105 +122,17 @@ Screens:
           Width: =1310
           Height: =1
           Fill: =gPal.Trait
-    - prm_galGroupes:
-        Control: Gallery@2.15.0
-        Variant: Vertical
+    - prm_cGroupes:
+        Control: CanvasComponent
+        ComponentName: Cmp_PrmGalGroupes
         Properties:
-          TabIndex: =0
-          Items: |-
-            =SortByColumns(ForAll(Distinct(colParam, Groupe) As g, {Groupe: g.Value, Lib: If(IsBlank(g.Value), "Sans groupe", g.Value), N: CountIf(colParam, Groupe = g.Value), O: Coalesce(LookUp(ParamGroupes, Nom = g.Value, Ordre), 99)}), "O", SortOrder.Ascending, "Lib", SortOrder.Ascending)
           X: =72
           Y: =140
           Width: =236
           Height: =CountRows(Self.AllItems) * 44
-          TemplateSize: =44
-          TemplatePadding: =0
-          ShowScrollbar: =false
-          Fill: =gPal.Transparent
-          BorderThickness: =0
           Visible: =locPrmEtat = "lu" && !IsEmpty(colParam)
-          AccessibleLabel: ="Groupes de réglages"
-        Children:
-        - prm_fondGroupe:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =0
-              Y: =0
-              Width: =236
-              Height: =44
-              Fill: =If(locPrmGroupe = ThisItem.Groupe, gPal.Actif, gPal.Transparent)
-        - prm_rectGroupeBarre:
-            Control: Rectangle@2.3.0
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              AccessibleLabel: =" "
-              X: =0
-              Y: =0
-              Width: =3
-              Height: =44
-              Fill: =If(locPrmGroupe = ThisItem.Groupe, gPal.AccentTexte, gPal.Transparent)
-        - prm_lblGroupe:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.Lib
-              X: =16
-              Y: =0
-              Width: =176
-              Height: =44
-              Font: =Font.'Segoe UI'
-              Size: =11
-              Color: =gPal.Encre
-              PaddingLeft: =0
-              FontWeight: =If(locPrmGroupe = ThisItem.Groupe, FontWeight.Semibold, FontWeight.Normal)
-              Wrap: =false
-        - prm_lblGroupeN:
-            Control: Label@2.5.1
-            Properties:
-              TabIndex: =0
-              DisplayMode: =DisplayMode.Disabled
-              DisabledColor: =Self.Color
-              DisabledFill: =Self.Fill
-              FocusedBorderThickness: =2
-              Text: =ThisItem.N
-              X: =192
-              Y: =0
-              Width: =28
-              Height: =44
-              Font: =Font.'Segoe UI'
-              Size: =10
-              Color: =gPal.Encre2
-              PaddingLeft: =0
-              Align: =Align.Right
-              PaddingRight: =0
-        - prm_btnGroupe:
-            Control: Rectangle@2.3.0
-            Properties:
-              X: =0
-              Y: =0
-              Width: =236
-              Height: =44
-              Fill: =gPal.Transparent
-              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-              FocusedBorderColor: =gPal.Focus
-              FocusedBorderThickness: =2
-              OnSelect: '=UpdateContext({locPrmGroupe: ThisItem.Groupe, locPrmEdit: 0, locPrmMsg: ""})'
-              AccessibleLabel: =ThisItem.Lib & ", " & ThisItem.N & If(ThisItem.N > 1, " réglages", " réglage") & If(locPrmGroupe = ThisItem.Groupe, ", affiché", "")
-              TabIndex: =0
-              BorderThickness: =0
+          PrmGroupe: =locPrmGroupe
+          OnBtnGroupeSelect: '=UpdateContext({locPrmGroupe: gPrmGalGroupesItem.Groupe, locPrmEdit: 0, locPrmMsg: ""})'
     - prm_rectCentre:
         Control: Rectangle@2.3.0
         Properties:
@@ -1326,119 +1238,24 @@ Screens:
           PaddingLeft: =0
           OnSelect: |-
             =Set(gCharge, "Lecture des paramètres du module…"); UpdateContext({locPrmEtat: "lecture", locPrmEdit: 0, locPrmMsg: ""}); IfError(ClearCollect(colParamSrc, Filter('MIHA - Paramètres', Module.Value = "Projets")); ClearCollect(colParam, ForAll(colParamSrc As s, With({t: LookUp(ParamTextes, Cle = s.Title), ty: s.'Type'.Value}, With({o: If(ty = "Oui/Non", "Oui;Non", Coalesce(t.Options, ""))}, {Id: s.ID, Cle: s.Title, Lib: Coalesce(t.Lib, Substitute(s.Title, "Projets.", "")), Desc: If(IsBlank(t.Cle), "Réglage sans libellé dans MIHA. ", "") & Coalesce(s.Description, ""), Valeur: s.Valeur, Defaut: s.'Valeur par défaut', Typ: ty, Unite: s.'Unité', Groupe: Coalesce(s.Groupe.Value, ""), Modif: Coalesce(s.Modifiable, false), Options: o, Vide: Coalesce(t.Vide, "vide"), Zero: Coalesce(t.Zero, ""), Ordre: Coalesce(t.Ordre, 99), Edit: Coalesce(s.Modifiable, false) && (ty = "Pourcentage" || ty = "Nombre" || ty = "Texte" || ((ty = "Oui/Non" || ty = "Choix") && !IsBlank(o))), Note: If(!Coalesce(s.Modifiable, false), If(ty = "Texte", "fixé dans la liste", "règle fixe"), !(ty = "Pourcentage" || ty = "Nombre" || ty = "Texte" || ty = "Oui/Non" || ty = "Choix"), "type inconnu", IsBlank(o) && ty = "Choix", "choix sans options", ""), NoteAide: If(!Coalesce(s.Modifiable, false), If(ty = "Texte", "Renseigné dans la liste SharePoint par l'administrateur de MIHA : non modifiable ici.", "Non modifiable dans la liste : règle fixe."), !(ty = "Pourcentage" || ty = "Nombre" || ty = "Texte" || ty = "Oui/Non" || ty = "Choix"), "Type « " & ty & " » inconnu de MIHA : lecture seule.", IsBlank(o) && ty = "Choix", "Options de ce choix non définies dans MIHA (ParamTextes) : lecture seule.", ""), Aff: ParamAffiche(ty, s.Valeur, s.'Unité', Coalesce(t.Vide, "vide"), Coalesce(t.Zero, "")), AffDef: ParamAffiche(ty, s.'Valeur par défaut', s.'Unité', Coalesce(t.Vide, "vide"), Coalesce(t.Zero, "")), Le: s.'Modifié', Par: s.'Modifié par'.DisplayName, Histo: ParamVersions & s.ID})))); Clear(colParamSrc); UpdateContext({locPrmEtat: "lu", locPrmQuand: Now(), locPrmDroit: IfError(DataSourceInfo('MIHA - Paramètres', DataSourceInfo.EditPermission), false), locPrmGroupe: If(CountIf(colParam, Groupe = locPrmGroupe) > 0, locPrmGroupe, First(SortByColumns(ForAll(Distinct(colParam, Groupe) As g, {Groupe: g.Value, Lib: If(IsBlank(g.Value), "Sans groupe", g.Value), N: CountIf(colParam, Groupe = g.Value), O: Coalesce(LookUp(ParamGroupes, Nom = g.Value, Ordre), 99)}), "O", SortOrder.Ascending, "Lib", SortOrder.Ascending)).Groupe)}); true, Clear(colParamSrc); Clear(colParam); UpdateContext({locPrmEtat: "erreur", locPrmErreur: FirstError.Message}); false); Set(gCharge, "")
-    - prm_rectMsg:
-        Control: Rectangle@2.3.0
+    - prm_msg:
+        Control: CanvasComponent
+        ComponentName: Cmp_Msg
         Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
-          X: =1366 - 32 - 520
+          X: =814
           Y: =72
           Width: =520
           Height: =56
-          Fill: =gPal.Surface
-          BorderColor: =gPal.TraitFort
-          BorderThickness: =1
           Visible: =!IsBlank(gMsg)
-    - prm_lblMsg:
-        Control: Label@2.5.1
+          OnLblMsgFermer: =Set(gMsg, "")
+    - prm_marque:
+        Control: CanvasComponent
+        ComponentName: Cmp_Marque
         Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledColor: =Self.Color
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          Text: =gMsg
-          X: =1366 - 32 - 506
-          Y: =78
-          Width: =420
-          Height: =44
-          Font: =Font.'Segoe UI'
-          Size: =10
-          Color: =gPal.Encre
-          PaddingLeft: =0
-          Visible: =!IsBlank(gMsg)
-          Live: =Live.Polite
-          VerticalAlign: =VerticalAlign.Middle
-    - prm_lblMsgFermer:
-        Control: Label@2.5.1
-        Properties:
-          Text: ="Fermer"
-          X: =1366 - 32 - 74
-          Y: =78
-          Width: =60
-          Height: =44
-          Font: =Font.'Segoe UI'
-          Size: =10
-          Color: =gPal.AccentTexte
-          PaddingLeft: =0
-          Visible: =!IsBlank(gMsg)
-          Underline: =true
-          OnSelect: =Set(gMsg, "")
-          TabIndex: =0
-          Align: =Align.Right
-          FocusedBorderThickness: =2
-          FocusedBorderColor: =gPal.Focus
-    - prm_rectEntete:
-        Control: Rectangle@2.3.0
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
           X: =0
           Y: =0
           Width: =1366
           Height: =56
-          Fill: =gPal.Marque
-    - prm_imgSigle:
-        Control: Image@2.2.3
-        Properties:
-          TabIndex: =0
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
-          Image: =SigleImg
-          X: =20
-          Y: =16
-          Width: =30
-          Height: =24
-          ImagePosition: =ImagePosition.Fit
-          DisplayMode: =DisplayMode.Disabled
-    - prm_lblApp:
-        Control: Label@2.5.1
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledColor: =Self.Color
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          Text: =Appli.Nom
-          X: =58
-          Y: =0
-          Width: =66
-          Height: =56
-          Font: =Font.'Segoe UI'
-          Size: =15
-          Color: =gPal.Blanc
-          PaddingLeft: =0
-          FontWeight: =FontWeight.Semibold
-    - prm_rectMarqueSep:
-        Control: Rectangle@2.3.0
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
-          X: =132
-          Y: =16
-          Width: =1
-          Height: =24
-          Fill: =RGBA(255, 255, 255, 0.25)
     - prm_imgMetier:
         Control: Image@2.2.3
         Properties:
@@ -1573,68 +1390,15 @@ Screens:
           Width: =18
           Height: =18
           ImagePosition: =ImagePosition.Fit
-    - prm_fondTheme:
-        Control: Rectangle@2.3.0
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
-          X: =1230
-          Y: =8
-          Width: =128
-          Height: =40
-          Fill: =gPal.Transparent
-          BorderColor: =RGBA(255, 255, 255, 0.35)
-          BorderThickness: =1
-    - prm_imgTheme:
-        Control: Image@2.2.3
-        Properties:
-          TabIndex: =0
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          AccessibleLabel: =" "
-          Image: =IcoSvg(If(gSombre, "soleil", "theme"), "#FFFFFF", false)
-          X: =1242
-          Y: =19
-          Width: =18
-          Height: =18
-          ImagePosition: =ImagePosition.Fit
-          DisplayMode: =DisplayMode.Disabled
-    - prm_lblTheme:
-        Control: Label@2.5.1
-        Properties:
-          TabIndex: =0
-          DisplayMode: =DisplayMode.Disabled
-          DisabledColor: =Self.Color
-          DisabledFill: =Self.Fill
-          FocusedBorderThickness: =2
-          Text: =If(gSombre, "Thème clair", "Vert sombre")
-          X: =1268
-          Y: =8
-          Width: =86
-          Height: =40
-          Font: =Font.'Segoe UI'
-          Size: =11
-          Color: =gPal.Blanc
-          PaddingLeft: =0
-    - prm_btnTheme:
-        Control: Rectangle@2.3.0
+    - prm_theme:
+        Control: CanvasComponent
+        ComponentName: Cmp_Theme
         Properties:
           X: =1230
           Y: =8
           Width: =128
           Height: =40
-          Fill: =gPal.Transparent
-          HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
-          PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
-          FocusedBorderColor: =gPal.Blanc
-          FocusedBorderThickness: =2
-          OnSelect: =Set(gSombre, !gSombre); Set(gPal, If(gSombre, PalSombre, PalClair))
-          AccessibleLabel: =If(gSombre, "Thème vert sombre actif. Passer au thème clair", "Thème clair actif. Passer au thème vert sombre")
-          TabIndex: =0
-          BorderThickness: =0
+          OnBtnTheme: =Set(gSombre, !gSombre); Set(gPal, If(gSombre, PalSombre, PalClair))
     - prm_rectIndice:
         Control: Rectangle@2.3.0
         Properties:

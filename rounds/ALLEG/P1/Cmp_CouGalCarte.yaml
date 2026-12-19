@@ -1,0 +1,83 @@
+ComponentDefinitions:
+  Cmp_CouGalCarte:
+    DefinitionType: CanvasComponent
+    AccessAppScope: true
+    CustomProperties:
+      NbLignes:
+        PropertyKind: Output
+        DisplayName: NbLignes
+        Description: Lignes de la galerie
+        DataType: Number
+    Properties:
+      Width: =480
+      Height: =300
+      Fill: =RGBA(0, 0, 0, 0)
+      NbLignes: =cougalcarte_galCarte.AllItemsCount
+    Children:
+    - cougalcarte_galCarte:
+        Control: Gallery@2.15.0
+        Variant: Vertical
+        Properties:
+          TabIndex: =0
+          Items: |-
+            =With({s: gCarte}, Filter(Table({l: "Code site", v: s.'Code Site' & If(IsBlank(s.'Numero Site'), "", " · n° " & s.'Numero Site'), sep: true}, {l: "Catégorie", v: s.Catégorie.Value, sep: false}, {l: "Pôle", v: LookUp(colPoles, Title = gNav.Pole, Description), sep: false}, {l: "Statut", v: s.Statut.Value, sep: false}, {l: "Lieu-dit", v: s.Lieu_dit, sep: false}, {l: "Site parent", v: s.'Site Parent'.Value, sep: false}, {l: "Adresse", v: s.rue, sep: true}, {l: "Localité", v: Trim(s.CP & " " & s.ville) & If(IsBlank(s.pays), "", ", " & s.pays), sep: false}, {l: "Responsable de site", v: Concat(s.'Responsable de Site', DisplayName, ", "), sep: true}, {l: "Prévention", v: s.'Responsable Prévention'.DisplayName, sep: false}, {l: "Maintenance", v: s.'Responsable Maintenance'.DisplayName, sep: false}, {l: "Sécurité", v: s.'Responsable Sécurité'.DisplayName, sep: false}, {l: "Signalisation", v: s.'Référent Signalisation'.DisplayName, sep: false}, {l: "BIM", v: Concat(s.'Responsable BIM', DisplayName, ", "), sep: false}, {l: "Pharmacie", v: s.Pharmacie, sep: true}, {l: "Dispatching maintenance", v: s.'Dispatching Maintenance'.Value, sep: false}, {l: "Évacuation", v: If(IsBlank(s.'Statut Evac'.Value), "", s.'Statut Evac'.Value & If(IsBlank(s.'Date statut Evac'), "", ", depuis le " & Text(s.'Date statut Evac', "d mmmm yyyy"))), sep: true}), !(l = "Site parent" && IsBlank(v))))
+          TemplateSize: =28
+          TemplatePadding: =0
+          ShowScrollbar: =false
+          Fill: =gPal.Transparent
+          BorderThickness: =0
+          AccessibleLabel: ="Carte d'identité du site"
+          X: =0
+          Y: =0
+          Width: =Cmp_CouGalCarte.Width
+          Height: =Cmp_CouGalCarte.Height
+        Children:
+        - cougalcarte_rectCarteSep:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =0
+              Y: =0
+              Width: =480
+              Height: =1
+              Fill: =gPal.Trait
+              Visible: =ThisItem.sep
+        - cougalcarte_lblCarteL:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.l
+              X: =0
+              Y: =4
+              Width: =172
+              Height: =22
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+        - cougalcarte_lblCarteV:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =Coalesce(ThisItem.v, "Non renseigné")
+              X: =178
+              Y: =4
+              Width: =302
+              Height: =22
+              Font: =Font.'Segoe UI'
+              Size: =11
+              Color: =If(IsBlank(ThisItem.v), gPal.Encre2, gPal.Encre)
+              PaddingLeft: =0
+              Wrap: =false

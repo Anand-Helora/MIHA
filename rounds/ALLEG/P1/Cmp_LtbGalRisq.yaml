@@ -1,0 +1,242 @@
+ComponentDefinitions:
+  Cmp_LtbGalRisq:
+    DefinitionType: CanvasComponent
+    AccessAppScope: true
+    CustomProperties:
+      OnBtnRisqSelect:
+        PropertyKind: Event
+        DisplayName: OnBtnRisqSelect
+        Description: OnBtnRisqSelect
+        ReturnType: None
+        Default: =false
+    Properties:
+      Width: =788
+      Height: =248
+      Fill: =RGBA(0, 0, 0, 0)
+    Children:
+    - ltbgalrisq_galRisq:
+        Control: Gallery@2.15.0
+        Variant: Vertical
+        Properties:
+          TabIndex: =0
+          Items: '=With({a: LocPortee()}, Table(LocRisque(a, "amiante"), LocRisque(a, "dangereux"), LocRisque(a, "rx"), LocRF(a)))'
+          TemplateSize: =62
+          TemplatePadding: =0
+          ShowScrollbar: =false
+          Fill: =gPal.Transparent
+          BorderThickness: =0
+          AccessibleLabel: '="Risques : Oui, Non et non renseigné, puis protection incendie à part. Clic : les étages concernés"'
+          X: =0
+          Y: =0
+          Width: =Cmp_LtbGalRisq.Width
+          Height: =Cmp_LtbGalRisq.Height
+        Children:
+        - ltbgalrisq_rectRisqLigne:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =16
+              Y: =61
+              Width: =756
+              Height: =1
+              Fill: =gPal.Ligne
+        - ltbgalrisq_imgRisq:
+            Control: Image@2.2.3
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              Image: =IcoSvg(If(ThisItem.Cle = "rf", "bouclier", "alerte"), If(ThisItem.Etat = "oui", gPal.HxAlerte, gPal.HxEncre2), false)
+              X: =16
+              Y: =10
+              Width: =18
+              Height: =18
+              ImagePosition: =ImagePosition.Fit
+        - ltbgalrisq_lblRisqT:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.Titre & If(ThisItem.Cle = "rf", " · une protection, pas un danger", "")
+              X: =44
+              Y: =4
+              Width: =410
+              Height: =22
+              Font: =Font.'Segoe UI'
+              Size: =11
+              Color: =gPal.Encre
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Wrap: =false
+              PaddingRight: =0
+        - ltbgalrisq_lblRisqD:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.Detail
+              X: =44
+              Y: =28
+              Width: =420
+              Height: =18
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Wrap: =false
+              PaddingRight: =0
+              PaddingTop: =0
+              PaddingBottom: =0
+        - ltbgalrisq_lblRisqC:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: |-
+                =If(ThisItem.Etat = "vide", "aucune réponse", ThisItem.Cle <> "rf" && ThisItem.RepNet > 0, LocNb(ThisItem.Oui) & " Oui sur " & LocPluriel(ThisItem.RepNet, "réponse", "réponses"), First(Split(ThisItem.Cellule, " · ")).Value)
+              X: =470
+              Y: =2
+              Width: =278
+              Height: =28
+              Font: =Font.'Segoe UI'
+              Size: =15
+              Color: =If(ThisItem.Etat in ["vide", "sansobjet", "aucun", "noncalc"], gPal.Encre2, ThisItem.RepNet = 0 && ThisItem.AConf > 0, gPal.Alerte, gPal.Encre)
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Align: =Align.Right
+              Wrap: =false
+              PaddingRight: =0
+              Italic: =ThisItem.Etat in ["vide", "sansobjet", "aucun", "noncalc"]
+        - ltbgalrisq_lblRisqAC:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =If(" · " in ThisItem.Cellule, Last(Split(ThisItem.Cellule, " · ")).Value, "")
+              X: =470
+              Y: =29
+              Width: =278
+              Height: =16
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =gPal.Alerte
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Align: =Align.Right
+              Wrap: =false
+              PaddingRight: =0
+              PaddingTop: =0
+              PaddingBottom: =0
+        - ltbgalrisq_rectRisqP:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =470
+              Y: =52
+              Width: =120
+              Height: =4
+              Fill: =gPal.Trait
+              Visible: =!(ThisItem.Cle = "rf") && ThisItem.N > 0
+        - ltbgalrisq_rectRisqB:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =470
+              Y: =52
+              Width: =If(ThisItem.RepNet > 0, Max(2, RoundDown(120 * ThisItem.RepNet / Max(ThisItem.N, 1), 0)), 0)
+              Height: =4
+              Fill: =gPal.AccentTexte
+              Visible: =!(ThisItem.Cle = "rf") && ThisItem.RepNet > 0
+        - ltbgalrisq_rectRisqBC:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =470 + If(ThisItem.RepNet > 0, If(ThisItem.RepNet > 0, Max(2, RoundDown(120 * ThisItem.RepNet / Max(ThisItem.N, 1), 0)), 0) + 2, 0)
+              Y: =52
+              Width: =Max(2, RoundDown(120 * ThisItem.AConf / Max(ThisItem.N, 1), 0))
+              Height: =4
+              Fill: =gPal.Alerte
+              Visible: =!(ThisItem.Cle = "rf") && ThisItem.AConf > 0
+        - ltbgalrisq_lblRisqN:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =If(ThisItem.RepNet = 0 && ThisItem.AConf > 0, LocFraction(ThisItem.AConf, ThisItem.N) & " à confirmer", First(Split(ThisItem.Couv, " · ")).Value)
+              X: =If(ThisItem.Cle = "rf", 470, 598)
+              Y: =46
+              Width: =If(ThisItem.Cle = "rf", 278, 150)
+              Height: =16
+              Font: =Font.'Segoe UI'
+              Size: =9
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Align: =Align.Right
+              Wrap: =false
+              PaddingRight: =0
+              PaddingTop: =0
+              PaddingBottom: =0
+        - ltbgalrisq_imgRisqSuite:
+            Control: Image@2.2.3
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              Image: =IcoSvg("suivant", gPal.HxEncre2, false)
+              X: =758
+              Y: =24
+              Width: =14
+              Height: =14
+              ImagePosition: =ImagePosition.Fit
+              Visible: =ThisItem.Oui > 0
+        - ltbgalrisq_btnRisq:
+            Control: Rectangle@2.3.0
+            Properties:
+              X: =0
+              Y: =0
+              Width: =788
+              Height: =62
+              Fill: =gPal.Transparent
+              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+              FocusedBorderColor: =gPal.Focus
+              FocusedBorderThickness: =2
+              OnSelect: =Set(gLtbGalRisqItem, ThisItem); Cmp_LtbGalRisq.OnBtnRisqSelect()
+              AccessibleLabel: =ThisItem.Annonce & If(ThisItem.Oui > 0, ". Voir les étages concernés", "")
+              TabIndex: =0
+              DisplayMode: =If(ThisItem.Oui > 0, DisplayMode.Edit, DisplayMode.View)

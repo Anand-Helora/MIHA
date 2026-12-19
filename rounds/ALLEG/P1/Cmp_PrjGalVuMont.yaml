@@ -1,0 +1,86 @@
+ComponentDefinitions:
+  Cmp_PrjGalVuMont:
+    DefinitionType: CanvasComponent
+    AccessAppScope: true
+    CustomProperties:
+      Projet:
+        PropertyKind: Input
+        DisplayName: Projet
+        Description: locProjet
+        DataType: Text
+        Default: =""
+    Properties:
+      Width: =754
+      Height: =62
+      Fill: =RGBA(0, 0, 0, 0)
+    Children:
+    - prjgalvumont_galVuMont:
+        Control: Gallery@2.15.0
+        Variant: Horizontal
+        Properties:
+          TabIndex: =0
+          Items: |-
+            =With({p: LookUp(colProj, Num = Cmp_PrjGalVuMont.Projet)}, Table({Lib: "Budget TVAC", V: p.Budget}, {Lib: "Estimation revue", V: p.Estim}, {Lib: "Engagé", V: p.Engage}, {Lib: "Facturé", V: p.Facture}))
+          TemplateSize: =188
+          TemplatePadding: =0
+          ShowScrollbar: =false
+          Fill: =gPal.Transparent
+          BorderThickness: =0
+          AccessibleLabel: ="Montants TVAC du projet"
+          X: =0
+          Y: =0
+          Width: =Cmp_PrjGalVuMont.Width
+          Height: =Cmp_PrjGalVuMont.Height
+        Children:
+        - prjgalvumont_rectVuMS:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =0
+              Y: =0
+              Width: =1
+              Height: =62
+              Fill: =gPal.Trait
+              Visible: =ThisItem.Lib <> "Budget TVAC"
+        - prjgalvumont_lblVuML:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.Lib
+              X: =12
+              Y: =6
+              Width: =168
+              Height: =18
+              Font: =Font.'Segoe UI'
+              Size: =9
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Wrap: =false
+        - prjgalvumont_lblVuMV:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              FocusedBorderThickness: =2
+              FocusedBorderColor: =gPal.Focus
+              Text: =ProjEurExact(ThisItem.V)
+              X: =12
+              Y: =26
+              Width: =168
+              Height: =28
+              Font: =Font.'Segoe UI'
+              Size: =14
+              Color: =If(IsBlank(ThisItem.V), gPal.Encre2, gPal.Encre)
+              PaddingLeft: =0
+              FontWeight: =If(IsBlank(ThisItem.V), FontWeight.Normal, FontWeight.Semibold)
+              Italic: =IsBlank(ThisItem.V)
+              Wrap: =false
+              PaddingRight: =0
+              Tooltip: '=ThisItem.Lib & " : " & ProjEurExact(ThisItem.V)'

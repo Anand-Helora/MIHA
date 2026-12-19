@@ -1,0 +1,85 @@
+ComponentDefinitions:
+  Cmp_PrjGalDates:
+    DefinitionType: CanvasComponent
+    AccessAppScope: true
+    CustomProperties:
+      Projet:
+        PropertyKind: Input
+        DisplayName: Projet
+        Description: locProjet
+        DataType: Text
+        Default: =""
+    Properties:
+      Width: =754
+      Height: =180
+      Fill: =RGBA(0, 0, 0, 0)
+    Children:
+    - prjgaldates_galDates:
+        Control: Gallery@2.15.0
+        Variant: Vertical
+        Properties:
+          TabIndex: =0
+          Items: |-
+            =With({p: LookUp(colProj, Num = Cmp_PrjGalDates.Projet)}, Table({Lib: "Début", Val: ProjDate(p.Debut), Alerte: false, Fort: true}, {Lib: "Fin", Val: ProjDate(p.Fin), Alerte: ProjFinDepassee(p) || ProjDatesKo(p), Fort: true}, {Lib: "Échéance", Val: If(ProjDatesKo(p), "Fin avant le début : dates à vérifier (point C)", ProjFinDepassee(p), "Fin dépassée : date à vérifier, ce n'est pas forcément un retard", IsBlank(p.Debut) && IsBlank(p.Fin), "Sans dates : compté dans le planning, jamais dessiné", IsBlank(p.Fin), "Fin non renseignée", !ProjEnCours(p.Phase), "Projet " & Lower(p.Phase), "Fin à venir"), Alerte: ProjFinDepassee(p) || ProjDatesKo(p), Fort: false}, {Lib: "Suivi budgétaire au", Val: If(IsBlank(p.SuiviAu), "aucun suivi budgétaire", Text(p.SuiviAu, "dd/mm/yyyy")), Alerte: false, Fort: false}, {Lib: "Source du suivi", Val: Coalesce(p.Source, "non renseignée"), Alerte: false, Fort: false}, {Lib: "Mise à jour dans MIHA", Val: With({r: Filter(colProjJournal, ProjetId = p.ID && !Fictif)}, If(IsEmpty(r), "aucune", "dernière le " & Text(Max(r, Le), "dd/mm/yyyy à hh:mm"))), Alerte: false, Fort: false}))
+          TemplateSize: =30
+          TemplatePadding: =0
+          ShowScrollbar: =false
+          Fill: =gPal.Transparent
+          BorderThickness: =0
+          AccessibleLabel: ="Dates et suivi du projet"
+          X: =0
+          Y: =0
+          Width: =Cmp_PrjGalDates.Width
+          Height: =Cmp_PrjGalDates.Height
+        Children:
+        - prjgaldates_lblDaL:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.Lib
+              X: =0
+              Y: =0
+              Width: =170
+              Height: =28
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Wrap: =false
+        - prjgaldates_imgDaAlerte:
+            Control: Image@2.2.3
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              Image: =IcoSvg("alerte", gPal.HxDanger, false)
+              X: =172
+              Y: =6
+              Width: =16
+              Height: =16
+              ImagePosition: =ImagePosition.Fit
+              Visible: =ThisItem.Alerte && !ThisItem.Fort
+        - prjgaldates_lblDaV:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              FocusedBorderThickness: =2
+              FocusedBorderColor: =gPal.Focus
+              Text: =ThisItem.Val
+              X: =If(ThisItem.Alerte && !ThisItem.Fort, 194, 172)
+              Y: =0
+              Width: =If(ThisItem.Alerte && !ThisItem.Fort, 560, 582)
+              Height: =28
+              Font: =Font.'Segoe UI'
+              Size: =11
+              Color: =If(ThisItem.Alerte, gPal.Danger, gPal.Encre)
+              PaddingLeft: =0
+              FontWeight: =If(ThisItem.Fort, FontWeight.Semibold, FontWeight.Normal)
+              Wrap: =false
+              Tooltip: =ThisItem.Val

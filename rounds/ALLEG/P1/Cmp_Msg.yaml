@@ -1,0 +1,71 @@
+ComponentDefinitions:
+  Cmp_Msg:
+    DefinitionType: CanvasComponent
+    AccessAppScope: true
+    CustomProperties:
+      OnLblMsgFermer:
+        PropertyKind: Event
+        DisplayName: OnLblMsgFermer
+        Description: OnLblMsgFermer
+        ReturnType: None
+        Default: =false
+    Properties:
+      Width: =520
+      Height: =56
+      Fill: =RGBA(0, 0, 0, 0)
+    Children:
+    - msg_rectMsg:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =0
+          Y: =0
+          Width: =520
+          Height: =56
+          Fill: =gPal.Surface
+          BorderColor: =gPal.TraitFort
+          BorderThickness: =1
+          Visible: =!IsBlank(gMsg)
+    - msg_lblMsg:
+        Control: Label@2.5.1
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: =gMsg
+          X: =14
+          Y: =6
+          Width: =420
+          Height: =44
+          Font: =Font.'Segoe UI'
+          Size: =10
+          Color: =gPal.Encre
+          PaddingLeft: =0
+          Visible: =!IsBlank(gMsg)
+          Live: =Live.Polite
+          VerticalAlign: =VerticalAlign.Middle
+    - msg_lblMsgFermer:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Fermer"
+          X: =446
+          Y: =6
+          Width: =60
+          Height: =44
+          Font: =Font.'Segoe UI'
+          Size: =10
+          Color: =gPal.AccentTexte
+          PaddingLeft: =0
+          Visible: =!IsBlank(gMsg)
+          Underline: =true
+          OnSelect: =Cmp_Msg.OnLblMsgFermer()
+          TabIndex: =0
+          Align: =Align.Right
+          FocusedBorderThickness: =2
+          FocusedBorderColor: =gPal.Focus

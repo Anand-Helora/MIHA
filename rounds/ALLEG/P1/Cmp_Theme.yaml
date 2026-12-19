@@ -1,0 +1,78 @@
+ComponentDefinitions:
+  Cmp_Theme:
+    DefinitionType: CanvasComponent
+    AccessAppScope: true
+    CustomProperties:
+      OnBtnTheme:
+        PropertyKind: Event
+        DisplayName: OnBtnTheme
+        Description: OnBtnTheme
+        ReturnType: None
+        Default: =false
+    Properties:
+      Width: =128
+      Height: =40
+      Fill: =RGBA(0, 0, 0, 0)
+    Children:
+    - theme_fondTheme:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =0
+          Y: =0
+          Width: =128
+          Height: =40
+          Fill: =gPal.Transparent
+          BorderColor: =RGBA(255, 255, 255, 0.35)
+          BorderThickness: =1
+    - theme_imgTheme:
+        Control: Image@2.2.3
+        Properties:
+          TabIndex: =0
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          Image: =IcoSvg(If(gSombre, "soleil", "theme"), "#FFFFFF", false)
+          X: =12
+          Y: =11
+          Width: =18
+          Height: =18
+          ImagePosition: =ImagePosition.Fit
+          DisplayMode: =DisplayMode.Disabled
+    - theme_lblTheme:
+        Control: Label@2.5.1
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: =If(gSombre, "Thème clair", "Vert sombre")
+          X: =38
+          Y: =0
+          Width: =86
+          Height: =40
+          Font: =Font.'Segoe UI'
+          Size: =11
+          Color: =gPal.Blanc
+          PaddingLeft: =0
+    - theme_btnTheme:
+        Control: Rectangle@2.3.0
+        Properties:
+          X: =0
+          Y: =0
+          Width: =128
+          Height: =40
+          Fill: =gPal.Transparent
+          HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+          PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+          FocusedBorderColor: =gPal.Blanc
+          FocusedBorderThickness: =2
+          OnSelect: =Cmp_Theme.OnBtnTheme()
+          AccessibleLabel: =If(gSombre, "Thème vert sombre actif. Passer au thème clair", "Thème clair actif. Passer au thème vert sombre")
+          TabIndex: =0
+          BorderThickness: =0

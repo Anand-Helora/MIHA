@@ -1,0 +1,185 @@
+ComponentDefinitions:
+  Cmp_PlaGalTuiles:
+    DefinitionType: CanvasComponent
+    AccessAppScope: true
+    CustomProperties:
+      OnBtnTuileSelect:
+        PropertyKind: Event
+        DisplayName: OnBtnTuileSelect
+        Description: OnBtnTuileSelect
+        ReturnType: None
+        Default: =false
+      PlaClo:
+        PropertyKind: Input
+        DisplayName: PlaClo
+        Description: locPlaClo
+        DataType: Boolean
+        Default: =false
+      PlaEch:
+        PropertyKind: Input
+        DisplayName: PlaEch
+        Description: locPlaEch
+        DataType: Number
+        Default: =0
+      PlaVue:
+        PropertyKind: Input
+        DisplayName: PlaVue
+        Description: locPlaVue
+        DataType: Text
+        Default: =""
+    Properties:
+      Width: =1276
+      Height: =56
+      Fill: =RGBA(0, 0, 0, 0)
+    Children:
+    - plagaltuiles_galTuiles:
+        Control: Gallery@2.15.0
+        Variant: Horizontal
+        Properties:
+          TabIndex: =0
+          Items: |-
+            =With({auj: Today(), mc: PlaParamMois("Projets.ClotureRecenteMois")}, With({b: ForAll(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)) && !IsBlank(Debut)) As p, {K: PlaEchGroupe(PlaEchCle(p.Debut, p.Fin, auj))})}, SortByColumns(Filter(Ungroup(Table({T: ForAll(Table({K: 1}, {K: 10}, {K: 11}, {K: 12}, {K: 13}, {K: 99998}) As k, {K: k.K, O: k.K, N: CountRows(Filter(b, K = k.K)), S: 0, D: 0})}, {T: Table({K: 999999, O: 99998.5, N: CountRows(Filter(colProj, ProjEnCours(Phase) && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin) && (IsBlank(gProj.Phase) || Phase = gProj.Phase) && (IsBlank(gProj.Regle) || ProjRegle(gProj.Regle, ThisRecord)) && IsBlank(Debut))), S: 0, D: 0})}, {T: Filter(Table({K: 99999, O: 99999, N: If(IsBlank(mc), Blank(), CountRows(Filter(Filter(colProj, Phase = "Clôturé" && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin)), !IsBlank(Fin) && Fin >= DateAdd(auj, -mc, TimeUnit.Months)))), S: CountRows(Filter(colProj, Phase = "Clôturé" && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin))), D: CountRows(Filter(Filter(colProj, Phase = "Clôturé" && (IsBlank(gProj.Site) || Site = gProj.Site) && (IsBlank(gProj.Bassin) || Bassin = gProj.Bassin)), !IsBlank(Fin)))}), IsBlank(gProj.Phase) && IsBlank(gProj.Regle))}), T), !IsBlank(K)), "O", SortOrder.Ascending)))
+          TemplateSize: =Min(210, RoundDown(1276 / Max(1, CountRows(Self.AllItems)), 0))
+          TemplatePadding: =0
+          ShowScrollbar: =false
+          Fill: =gPal.Transparent
+          BorderThickness: =0
+          AccessibleLabel: '="Échéances : cliquer une case pour n''afficher que ses projets"'
+          X: =0
+          Y: =0
+          Width: =Cmp_PlaGalTuiles.Width
+          Height: =Cmp_PlaGalTuiles.Height
+        Children:
+        - plagaltuiles_fondTuile:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =0
+              Y: =0
+              Width: =Parent.TemplateWidth - 1
+              Height: =56
+              Fill: |-
+                =If(If(ThisItem.K = 999999, Cmp_PlaGalTuiles.PlaVue = "sans" && !Cmp_PlaGalTuiles.PlaClo, ThisItem.K = 99999, Cmp_PlaGalTuiles.PlaVue = "sans" && Cmp_PlaGalTuiles.PlaClo, Cmp_PlaGalTuiles.PlaVue <> "sans" && Cmp_PlaGalTuiles.PlaEch = ThisItem.K), gPal.Actif, gPal.Transparent)
+        - plagaltuiles_rectTuileSep:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =Parent.TemplateWidth - 1
+              Y: =10
+              Width: =1
+              Height: =36
+              Fill: =gPal.Trait
+        - plagaltuiles_imgTuile:
+            Control: Image@2.2.3
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              Image: =IcoSvg("alerte", gPal.HxDanger, false)
+              X: =12
+              Y: =9
+              Width: =14
+              Height: =14
+              ImagePosition: =ImagePosition.Fit
+              Visible: =ThisItem.K = 1
+        - plagaltuiles_lblTuile:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              FocusedBorderThickness: =2
+              FocusedBorderColor: =gPal.Focus
+              Text: =PlaEchCourt(ThisItem.K, Today())
+              X: =If(ThisItem.K = 1, 30, 12)
+              Y: =4
+              Width: =Parent.TemplateWidth - If(ThisItem.K = 1, 32, 14)
+              Height: =22
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =If(ThisItem.K = 1, gPal.Danger, gPal.Encre2)
+              PaddingLeft: =0
+              Wrap: =false
+              PaddingRight: =0
+              Tooltip: =PlaEchLib(ThisItem.K, Today())
+        - plagaltuiles_lblTuileN:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =If(IsBlank(ThisItem.N), "n. c.", "" & ThisItem.N)
+              X: =12
+              Y: =24
+              Width: =LargeurTexte(If(IsBlank(ThisItem.N), "n. c.", "" & ThisItem.N), 15, true) + 8
+              Height: =30
+              Font: =Font.'Segoe UI'
+              Size: =15
+              Color: =gPal.Encre
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Wrap: =false
+              PaddingRight: =0
+        - plagaltuiles_lblTuileS:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: |-
+                =Switch(ThisItem.K, 1, "à vérifier", 999999, "non dessinés", 99999, If(IsBlank(ThisItem.N) && !IsBlank(gProjParamErreur), "paramètres non lus", IsBlank(ThisItem.N), "réglage illisible", ThisItem.S = 0, "aucun clôturé", PlaPluriel(ThisItem.S, "clôturé", "clôturés") & ", " & PlaPluriel(ThisItem.D, "daté", "datés")), "")
+              X: =18 + LargeurTexte(If(IsBlank(ThisItem.N), "n. c.", "" & ThisItem.N), 15, true)
+              Y: =28
+              Width: =Parent.TemplateWidth - 24 - LargeurTexte(If(IsBlank(ThisItem.N), "n. c.", "" & ThisItem.N), 15, true)
+              Height: =24
+              Font: =Font.'Segoe UI'
+              Size: =9
+              Color: =If(ThisItem.K = 1, gPal.Danger, gPal.Encre2)
+              PaddingLeft: =0
+              Wrap: =false
+              PaddingRight: =0
+        - plagaltuiles_rectTuileSel:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =0
+              Y: =54
+              Width: =Parent.TemplateWidth - 1
+              Height: =2
+              Fill: =gPal.AccentTexte
+              Visible: |-
+                =If(ThisItem.K = 999999, Cmp_PlaGalTuiles.PlaVue = "sans" && !Cmp_PlaGalTuiles.PlaClo, ThisItem.K = 99999, Cmp_PlaGalTuiles.PlaVue = "sans" && Cmp_PlaGalTuiles.PlaClo, Cmp_PlaGalTuiles.PlaVue <> "sans" && Cmp_PlaGalTuiles.PlaEch = ThisItem.K)
+        - plagaltuiles_btnTuile:
+            Control: Rectangle@2.3.0
+            Properties:
+              X: =0
+              Y: =0
+              Width: =Parent.TemplateWidth - 1
+              Height: =56
+              Fill: =gPal.Transparent
+              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+              FocusedBorderColor: =gPal.Focus
+              FocusedBorderThickness: =2
+              OnSelect: =Set(gPlaGalTuilesItem, ThisItem); Cmp_PlaGalTuiles.OnBtnTuileSelect()
+              AccessibleLabel: |-
+                =PlaEchCourt(ThisItem.K, Today()) & ", " & Substitute(If(IsBlank(ThisItem.N), "n. c.", "" & ThisItem.N), "n. c.", "non calculé") & " " & Switch(ThisItem.K, 1, "à vérifier", 999999, "non dessinés", 99999, If(IsBlank(ThisItem.N) && !IsBlank(gProjParamErreur), "paramètres non lus", IsBlank(ThisItem.N), "réglage illisible", ThisItem.S = 0, "aucun clôturé", PlaPluriel(ThisItem.S, "clôturé", "clôturés") & ", " & PlaPluriel(ThisItem.D, "daté", "datés")), "") & If(If(ThisItem.K = 999999, Cmp_PlaGalTuiles.PlaVue = "sans" && !Cmp_PlaGalTuiles.PlaClo, ThisItem.K = 99999, Cmp_PlaGalTuiles.PlaVue = "sans" && Cmp_PlaGalTuiles.PlaClo, Cmp_PlaGalTuiles.PlaVue <> "sans" && Cmp_PlaGalTuiles.PlaEch = ThisItem.K), ", filtre actif : cliquer pour le retirer", ThisItem.K >= 99999, ", cliquer pour afficher la liste", ", cliquer pour n'afficher que cette case")
+              TabIndex: =0
+              Tooltip: '=If(IsBlank(ThisItem.N), PlaEchLib(ThisItem.K, Today()) & " : non calculé", "")'
+              BorderThickness: =0
