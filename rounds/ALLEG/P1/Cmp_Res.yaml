@@ -1,0 +1,183 @@
+ComponentDefinitions:
+  Cmp_Res:
+    DefinitionType: CanvasComponent
+    AccessAppScope: true
+    CustomProperties:
+      OnLblResFermer:
+        PropertyKind: Event
+        DisplayName: OnLblResFermer
+        Description: OnLblResFermer
+        ReturnType: None
+        Default: =false
+      OnBtnRes:
+        PropertyKind: Event
+        DisplayName: OnBtnRes
+        Description: OnBtnRes
+        ReturnType: None
+        Default: =false
+    Properties:
+      Width: =520
+      Height: =Min(8, CountRows(colRech)) * 46 + 44
+      Fill: =RGBA(0, 0, 0, 0)
+    Children:
+    - res_rectRes:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =0
+          Y: =0
+          Width: =520
+          Height: =Min(8, CountRows(colRech)) * 46 + 44
+          Fill: =gPal.Surface
+          BorderColor: =gPal.TraitFort
+          BorderThickness: =1
+          Visible: =!IsEmpty(colRech)
+    - res_lblResTitre:
+        Control: Label@2.5.1
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: |-
+            =CountRows(colRech) & If(CountRows(colRech) >= 40, " premiers", "") & If(CountRows(colRech) > 1, " résultats", " résultat") & " pour « " & gRech.Q & " »" & If(IsBlank(gRech.SiteR), " · services de tous les sites", " · " & gRech.SiteR)
+          X: =16
+          Y: =0
+          Width: =410
+          Height: =40
+          Font: =Font.'Segoe UI'
+          Size: =11
+          Color: =gPal.Encre
+          PaddingLeft: =0
+          FontWeight: =FontWeight.Semibold
+          Visible: =!IsEmpty(colRech)
+          Wrap: =false
+          Live: =Live.Polite
+    - res_lblResFermer:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Fermer"
+          X: =434
+          Y: =0
+          Width: =70
+          Height: =40
+          Font: =Font.'Segoe UI'
+          Size: =11
+          Color: =gPal.AccentTexte
+          PaddingLeft: =0
+          Underline: =true
+          Align: =Align.Right
+          Visible: =!IsEmpty(colRech)
+          OnSelect: =Cmp_Res.OnLblResFermer()
+          TabIndex: =0
+          FocusedBorderThickness: =2
+          FocusedBorderColor: =gPal.Focus
+    - res_galRes:
+        Control: Gallery@2.15.0
+        Variant: Vertical
+        Properties:
+          TabIndex: =0
+          Items: =colRech
+          X: =0
+          Y: =42
+          Width: =520
+          Height: =Min(8, CountRows(colRech)) * 46
+          TemplateSize: =46
+          TemplatePadding: =0
+          ShowScrollbar: =true
+          Fill: =gPal.Transparent
+          BorderThickness: =0
+          Visible: =!IsEmpty(colRech)
+          AccessibleLabel: ="Résultats de la recherche"
+        Children:
+        - res_rectResSep:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =12
+              Y: =0
+              Width: =Parent.TemplateWidth - 24
+              Height: =1
+              Fill: =gPal.Trait
+        - res_lblResV:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.Valeur
+              X: =16
+              Y: =4
+              Width: =Parent.TemplateWidth - 140
+              Height: =22
+              Font: =Font.'Segoe UI'
+              Size: =12
+              Color: =gPal.Encre
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Wrap: =false
+        - res_lblResT:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =If(ThisItem.Nature = "Service", "Service", "Nom de local")
+              X: =Parent.TemplateWidth - 120
+              Y: =4
+              Width: =104
+              Height: =22
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =If(ThisItem.Nature = "Service", gPal.AccentTexte, gPal.Encre2)
+              PaddingLeft: =0
+              Align: =Align.Right
+        - res_lblResL:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: |-
+                =ThisItem.Site & " · Bloc " & ThisItem.Bloc & " · " & ThisItem.Etage & " (" & EtageHumain(ThisItem.Etage) & ") · " & ThisItem.N & If(ThisItem.N > 1, " locaux", " local") & If(Coalesce(ThisItem.M2, 0) > 0, " · " & NbFr(Round(ThisItem.M2, 0)) & " m²", "")
+              X: =16
+              Y: =24
+              Width: =Parent.TemplateWidth - 32
+              Height: =20
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Wrap: =false
+        - res_btnRes:
+            Control: Rectangle@2.3.0
+            Properties:
+              X: =0
+              Y: =0
+              Width: =Parent.TemplateWidth
+              Height: =46
+              Fill: =gPal.Transparent
+              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+              FocusedBorderColor: =gPal.Focus
+              FocusedBorderThickness: =2
+              OnSelect: =Set(gResItem, ThisItem); Cmp_Res.OnBtnRes()
+              AccessibleLabel: |-
+                =ThisItem.Valeur & ", " & If(ThisItem.Nature = "Service", "service", "nom de local") & ", " & ThisItem.Site & " bloc " & ThisItem.Bloc & " " & EtageHumain(ThisItem.Etage) & ", " & ThisItem.N & If(ThisItem.N > 1, " locaux", " local") & ". Ouvrir l'étage filtré"
+              TabIndex: =0
+              BorderThickness: =0

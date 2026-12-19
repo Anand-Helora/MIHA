@@ -27,3 +27,11 @@ chaque étape.
 - Étape 1b (fond, barre du métier actuel et séparateur hors du modèle de la galerie) collée : Scr_EnvCoupe sous 300,
   plus signalé. Vérificateur : 9 avertissements (les 9 autres écrans), aucune erreur de formule. Enregistré (Ctrl+S), pas publié.
 - Constat : un contrôle dans le modèle d'une galerie coûte environ 5 à 10 points, un contrôle hors galerie environ 1 à 2.
+- Rail unique (étapes 1+1b) collé sur Scr_Historique (358 -> 315) et Scr_Coupe (445 -> 402).
+- Composants : un composant se colle dans l'onglet Composants en sélectionnant un composant existant puis Ctrl+V
+  (YAML « ComponentDefinitions », AccessAppScope: true) ; l'accès à l'appli (variables globales, collections,
+  formules nommées, Navigate) fonctionne dans le composant. Instance dans un écran : Control: CanvasComponent,
+  ComponentName: <nom>.
+- Étape 2 (Cmp_Rail) collée : Scr_Historique sous 300 ; Scr_Coupe 402 -> 361.
+- Étape 3 préparée : Cmp_Res et Cmp_ProjRes (panneaux de résultats de recherche), OnSelect restés dans l'écran
+  (événements de l'instance).

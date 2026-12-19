@@ -1,0 +1,161 @@
+ComponentDefinitions:
+  Cmp_ProjRes:
+    DefinitionType: CanvasComponent
+    AccessAppScope: true
+    CustomProperties:
+      OnLblProjResFermer:
+        PropertyKind: Event
+        DisplayName: OnLblProjResFermer
+        Description: OnLblProjResFermer
+        ReturnType: None
+        Default: =false
+      OnBtnProjRes:
+        PropertyKind: Event
+        DisplayName: OnBtnProjRes
+        Description: OnBtnProjRes
+        ReturnType: None
+        Default: =false
+    Properties:
+      Width: =520
+      Height: =Min(8, CountRows(colProjRech)) * 46 + 44
+      Fill: =RGBA(0, 0, 0, 0)
+    Children:
+    - projres_rectProjRes:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =0
+          Y: =0
+          Width: =520
+          Height: =Min(8, CountRows(colProjRech)) * 46 + 44
+          Fill: =gPal.Surface
+          BorderColor: =gPal.TraitFort
+          BorderThickness: =1
+          Visible: =!IsEmpty(colProjRech)
+    - projres_lblProjResT:
+        Control: Label@2.5.1
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: =CountRows(colProjRech) & If(CountRows(colProjRech) >= 40, " premiers projets", " projets") & " pour « " & Trim(projres_txtAller.Text) & " »"
+          X: =16
+          Y: =0
+          Width: =410
+          Height: =40
+          Font: =Font.'Segoe UI'
+          Size: =11
+          Color: =gPal.Encre
+          PaddingLeft: =0
+          FontWeight: =FontWeight.Semibold
+          Visible: =!IsEmpty(colProjRech)
+          Wrap: =false
+          Live: =Live.Polite
+    - projres_lblProjResFermer:
+        Control: Label@2.5.1
+        Properties:
+          Text: ="Fermer"
+          X: =434
+          Y: =0
+          Width: =70
+          Height: =40
+          Font: =Font.'Segoe UI'
+          Size: =11
+          Color: =gPal.AccentTexte
+          PaddingLeft: =0
+          Underline: =true
+          Align: =Align.Right
+          Visible: =!IsEmpty(colProjRech)
+          OnSelect: =Cmp_ProjRes.OnLblProjResFermer()
+          TabIndex: =0
+          FocusedBorderThickness: =2
+          FocusedBorderColor: =gPal.Focus
+    - projres_galProjRes:
+        Control: Gallery@2.15.0
+        Variant: Vertical
+        Properties:
+          Items: =colProjRech
+          X: =0
+          Y: =42
+          Width: =520
+          Height: =Min(8, CountRows(colProjRech)) * 46
+          TemplateSize: =46
+          TemplatePadding: =0
+          ShowScrollbar: =true
+          Fill: =gPal.Transparent
+          BorderThickness: =0
+          Visible: =!IsEmpty(colProjRech)
+          TabIndex: =0
+          AccessibleLabel: ="Projets trouvés"
+        Children:
+        - projres_rectProjResSep:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =12
+              Y: =0
+              Width: =Parent.TemplateWidth - 24
+              Height: =1
+              Fill: =gPal.Trait
+        - projres_lblProjResV:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.Num & " · " & ThisItem.Intitule
+              X: =16
+              Y: =4
+              Width: =Parent.TemplateWidth - 32
+              Height: =22
+              Font: =Font.'Segoe UI'
+              Size: =12
+              Color: =gPal.Encre
+              PaddingLeft: =0
+              FontWeight: =FontWeight.Semibold
+              Wrap: =false
+        - projres_lblProjResL:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ProjSiteNom(ThisItem.Site) & " · " & ThisItem.Phase & If(ProjEnCours(ThisItem.Phase), "", " (hors projets en cours)") & " · N° FM " & Coalesce(ThisItem.FM, "non renseigné")
+              X: =16
+              Y: =24
+              Width: =Parent.TemplateWidth - 32
+              Height: =20
+              Font: =Font.'Segoe UI'
+              Size: =10
+              Color: =gPal.Encre2
+              PaddingLeft: =0
+              Wrap: =false
+        - projres_btnProjRes:
+            Control: Rectangle@2.3.0
+            Properties:
+              X: =0
+              Y: =0
+              Width: =Parent.TemplateWidth
+              Height: =46
+              Fill: =gPal.Transparent
+              HoverFill: =gPal.Voile
+              PressedFill: =gPal.VoileAppui
+              FocusedBorderColor: =gPal.Focus
+              FocusedBorderThickness: =2
+              OnSelect: =Set(gProjResItem, ThisItem); Cmp_ProjRes.OnBtnProjRes()
+              AccessibleLabel: ="Projet " & ThisItem.Num & ", " & ThisItem.Intitule & ", " & ProjSiteNom(ThisItem.Site) & ", " & ThisItem.Phase & ". Ouvrir la vue du projet"
+              TabIndex: =0

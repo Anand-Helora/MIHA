@@ -1,0 +1,344 @@
+ComponentDefinitions:
+  Cmp_Rail:
+    DefinitionType: CanvasComponent
+    AccessAppScope: true
+    CustomProperties:
+      Actif:
+        PropertyKind: Input
+        DisplayName: Actif
+        Description: Cle du metier ou module actuel
+        DataType: Text
+        Default: =gNav.Metier
+      Mot:
+        PropertyKind: Input
+        DisplayName: Mot
+        Description: metier ou module
+        DataType: Text
+        Default: ="métier"
+      OnChoix:
+        PropertyKind: Event
+        DisplayName: OnChoix
+        Description: Choix d un metier dans le menu (gRailItem = ligne choisie)
+        ReturnType: None
+        Default: =false
+    Properties:
+      Width: =1366
+      Height: =712
+      Fill: =RGBA(0, 0, 0, 0)
+    Children:
+    - rl_rectRailFond:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =0
+          Y: =0
+          Width: =56
+          Height: =712
+          Fill: =gPal.Surface
+    - rl_rectRailBord:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =55
+          Y: =0
+          Width: =1
+          Height: =712
+          Fill: =gPal.Trait
+    - rl_imgRail:
+        Control: Image@2.2.3
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          Image: =IcoSvg("menu", gPal.HxEncre2, false)
+          X: =17
+          Y: =21
+          Width: =22
+          Height: =22
+          ImagePosition: =ImagePosition.Fit
+    - rl_rectRailSep1:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =14
+          Y: =60
+          Width: =28
+          Height: =1
+          Fill: =gPal.Trait
+    - rl_btnRail:
+        Control: Rectangle@2.3.0
+        Properties:
+          X: =0
+          Y: =8
+          Width: =56
+          Height: =48
+          Fill: =gPal.Transparent
+          HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+          PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+          FocusedBorderColor: =gPal.Focus
+          FocusedBorderThickness: =2
+          OnSelect: =Set(gRail, true)
+          AccessibleLabel: ="Ouvrir le menu"
+          TabIndex: =0
+          Tooltip: ="Ouvrir le menu"
+          BorderThickness: =0
+    - rl_fondRailVoile:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =232
+          Y: =0
+          Width: =1134
+          Height: =712
+          Fill: =gPal.Scrim
+          Visible: =gRail
+    - rl_rectRailPanneau:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =0
+          Y: =0
+          Width: =232
+          Height: =712
+          Fill: =gPal.Surface
+          Visible: =gRail
+    - rl_rectRailPanneauBord:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =231
+          Y: =0
+          Width: =1
+          Height: =712
+          Fill: =gPal.TraitFort
+          Visible: =gRail
+    - rl_rectRailVoile:
+        Control: Rectangle@2.3.0
+        Properties:
+          FocusedBorderThickness: =2
+          FocusedBorderColor: =gPal.Focus
+          X: =232
+          Y: =0
+          Width: =1134
+          Height: =712
+          Fill: =gPal.Transparent
+          Visible: =gRail
+          OnSelect: =Set(gRail, false)
+          TabIndex: =0
+          AccessibleLabel: ="Fermer le menu"
+          HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+          PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+          BorderThickness: =0
+    - rl_imgRailFermer:
+        Control: Image@2.2.3
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          Image: =IcoSvg("reduire", gPal.HxEncre2, false)
+          X: =17
+          Y: =21
+          Width: =22
+          Height: =22
+          ImagePosition: =ImagePosition.Fit
+          Visible: =gRail
+    - rl_lblRailFermer:
+        Control: Label@2.5.1
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledColor: =Self.Color
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          Text: ="Réduire le menu"
+          X: =53
+          Y: =8
+          Width: =170
+          Height: =48
+          Font: =Font.'Segoe UI'
+          Size: =11
+          Color: =gPal.Encre2
+          PaddingLeft: =0
+          Visible: =gRail
+    - rl_rectRailSep2:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =14
+          Y: =60
+          Width: =204
+          Height: =1
+          Fill: =gPal.Trait
+          Visible: =gRail
+    - rl_btnRailFermer:
+        Control: Rectangle@2.3.0
+        Properties:
+          X: =0
+          Y: =8
+          Width: =232
+          Height: =48
+          Fill: =gPal.Transparent
+          HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+          PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+          FocusedBorderColor: =gPal.Focus
+          FocusedBorderThickness: =2
+          OnSelect: =Set(gRail, false)
+          AccessibleLabel: ="Réduire le menu"
+          TabIndex: =0
+          Visible: =gRail
+          BorderThickness: =0
+    - rl_fondRailM:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =0
+          Y: =120 + 48 * (LookUp(MenuMetiers, Cle = Cmp_Rail.Actif, Ordre) - 1) - 56
+          Width: =If(gRail, 232, 56)
+          Height: =48
+          Fill: =gPal.Actif
+          Visible: =!IsBlank(LookUp(MenuMetiers, Cle = Cmp_Rail.Actif, Ordre))
+    - rl_rectRailBarreM:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =0
+          Y: =120 + 48 * (LookUp(MenuMetiers, Cle = Cmp_Rail.Actif, Ordre) - 1) - 56
+          Width: =3
+          Height: =48
+          Fill: =gPal.AccentTexte
+          Visible: =!IsBlank(LookUp(MenuMetiers, Cle = Cmp_Rail.Actif, Ordre))
+    - rl_rectRailSepG:
+        Control: Rectangle@2.3.0
+        Properties:
+          TabIndex: =0
+          DisplayMode: =DisplayMode.Disabled
+          DisabledFill: =Self.Fill
+          FocusedBorderThickness: =2
+          AccessibleLabel: =" "
+          X: =If(gRail, 14, 12)
+          Y: =120 + 48 * 6 - 56
+          Width: =If(gRail, 204, 32)
+          Height: =1
+          Fill: =gPal.Trait
+    - rl_galRail:
+        Control: Gallery@2.15.0
+        Variant: Vertical
+        Properties:
+          TabIndex: =0
+          Items: =Sort(MenuMetiers, Ordre)
+          X: =0
+          Y: =64
+          Width: =If(gRail, 232, 56)
+          Height: =384
+          TemplateSize: =48
+          TemplatePadding: =0
+          ShowScrollbar: =false
+          Fill: =gPal.Transparent
+          BorderThickness: =0
+          AccessibleLabel: ="Menu des métiers"
+        Children:
+        - rl_imgRailM:
+            Control: Image@2.2.3
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              Image: =IcoMetier(ThisItem.Cle, ThisItem.Ico, If(ThisItem.Cle = Cmp_Rail.Actif, gPal.HxAccentTexte, gPal.HxEncre2), gPal.HxChaud)
+              X: =17
+              Y: =13
+              Width: =22
+              Height: =22
+              ImagePosition: =ImagePosition.Fit
+        - rl_lblRailO:
+            Control: Label@2.5.1
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledColor: =Self.Color
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              Text: =ThisItem.Titre
+              X: =53
+              Y: =0
+              Width: =150
+              Height: =48
+              Font: =Font.'Segoe UI'
+              Size: =11
+              Color: =If(ThisItem.Cle = Cmp_Rail.Actif, gPal.Encre, gPal.Encre)
+              PaddingLeft: =0
+              FontWeight: =If(ThisItem.Cle = Cmp_Rail.Actif, FontWeight.Semibold, FontWeight.Normal)
+              Wrap: =false
+              Visible: =gRail
+        - rl_rectRailPrep:
+            Control: Rectangle@2.3.0
+            Properties:
+              TabIndex: =0
+              DisplayMode: =DisplayMode.Disabled
+              DisabledFill: =Self.Fill
+              FocusedBorderThickness: =2
+              AccessibleLabel: =" "
+              X: =208
+              Y: =21
+              Width: =6
+              Height: =6
+              Fill: =gPal.Chaud
+              Visible: =gRail && !ThisItem.Pret
+        - rl_btnRailM:
+            Control: Rectangle@2.3.0
+            Properties:
+              X: =0
+              Y: =0
+              Width: =If(gRail, 232, 56)
+              Height: =48
+              Fill: =gPal.Transparent
+              HoverFill: =If(gSombre, RGBA(255, 255, 255, 0.06), RGBA(0, 40, 40, 0.06))
+              PressedFill: =If(gSombre, RGBA(255, 255, 255, 0.12), RGBA(0, 40, 40, 0.12))
+              FocusedBorderColor: =gPal.Focus
+              FocusedBorderThickness: =2
+              OnSelect: =Set(gRailItem, ThisItem); Cmp_Rail.OnChoix()
+              AccessibleLabel: =ThisItem.Titre & If(ThisItem.Cle = Cmp_Rail.Actif, ", " & Cmp_Rail.Mot & " actuel", If(ThisItem.Pret, "", ", en préparation"))
+              TabIndex: =0
+              Tooltip: =If(gRail, "", ThisItem.Titre)
+              BorderThickness: =0
