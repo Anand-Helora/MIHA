@@ -35,3 +35,7 @@ Rail (ouvrir/fermer), onglets du tableau de bord, groupes des paramètres, galer
 - m : le message « 1 influence écrite » reste affiché en passant à l'étage.
 - m : projet 000000, l'en-tête du journal dit 10 h 45 et le message vert dit 10 h 46 pour la même mise à jour.
 - m : Changer l'utilisation est l'écriture la plus lente (40 à 50 s pour un local).
+
+## Réparations (19/12, 11 h 30)
+- Heure de mise à jour projet : le message vert et l'en-tête du journal prennent tous deux l'heure du lot (début de l'enregistrement) ; corrigé dans Studio (pmj_btnEnregistrer, Cmp_PrjGalJournal : lblJoEnt.Text, rectJoFic.X, lblJoFic.X) et dans les sources. Vérificateur : 0 erreur, 0 avertissement. Enregistré, non publié.
+- Non réparé ici : liste « Aller à » non rafraîchie avant Entrée (visibilité à changer sur 34 écrans) ; message « influence écrite » qui reste (bandeau global gMsg fermé à la main, choix de conception) ; lenteur de Changer l'utilisation (relecture complète de l'étage avant et après écriture, contrôle de concurrence).

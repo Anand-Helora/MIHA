@@ -3993,7 +3993,7 @@ Screens:
                   DisabledFill: =Self.Fill
                   FocusedBorderThickness: =2
                   Text: |-
-                    =If(ThisItem.Fictif, "Ligne fictive · fichier du " & ProjDate(ThisItem.DateFichier), If(IsBlank(ThisItem.MiseAJour), "Modification du ", "Mise à jour du ") & Text(ThisItem.Le, "dd/mm/yyyy à hh:mm")) & " · " & ThisItem.N & If(ThisItem.N > 1, " changements", " changement")
+                    =If(ThisItem.Fictif, "Ligne fictive · fichier du " & ProjDate(ThisItem.DateFichier), If(IsBlank(ThisItem.MiseAJour), "Modification du ", "Mise à jour du ") & If(IsBlank(ThisItem.MiseAJour) || Len(ThisItem.MiseAJour) <> 19, Text(ThisItem.Le, "dd/mm/yyyy à hh:mm"), Mid(ThisItem.MiseAJour, 7, 2) & "/" & Mid(ThisItem.MiseAJour, 5, 2) & "/" & Left(ThisItem.MiseAJour, 4) & " à " & Mid(ThisItem.MiseAJour, 10, 2) & ":" & Mid(ThisItem.MiseAJour, 12, 2))) & " · " & ThisItem.N & If(ThisItem.N > 1, " changements", " changement")
                   X: =10
                   Y: =2
                   Width: =470
@@ -4015,7 +4015,7 @@ Screens:
                   FocusedBorderThickness: =2
                   AccessibleLabel: =" "
                   X: |-
-                    =LargeurTexte(If(ThisItem.Fictif, "Ligne fictive · fichier du " & ProjDate(ThisItem.DateFichier), If(IsBlank(ThisItem.MiseAJour), "Modification du ", "Mise à jour du ") & Text(ThisItem.Le, "dd/mm/yyyy à hh:mm")) & " · " & ThisItem.N & If(ThisItem.N > 1, " changements", " changement"), 11, true) + 22
+                    =LargeurTexte(If(ThisItem.Fictif, "Ligne fictive · fichier du " & ProjDate(ThisItem.DateFichier), If(IsBlank(ThisItem.MiseAJour), "Modification du ", "Mise à jour du ") & If(IsBlank(ThisItem.MiseAJour) || Len(ThisItem.MiseAJour) <> 19, Text(ThisItem.Le, "dd/mm/yyyy à hh:mm"), Mid(ThisItem.MiseAJour, 7, 2) & "/" & Mid(ThisItem.MiseAJour, 5, 2) & "/" & Left(ThisItem.MiseAJour, 4) & " à " & Mid(ThisItem.MiseAJour, 10, 2) & ":" & Mid(ThisItem.MiseAJour, 12, 2))) & " · " & ThisItem.N & If(ThisItem.N > 1, " changements", " changement"), 11, true) + 22
                   Y: =5
                   Width: =52
                   Height: =16
@@ -4035,7 +4035,7 @@ Screens:
                   Text: |-
                     ="FICTIF"
                   X: |-
-                    =LargeurTexte(If(ThisItem.Fictif, "Ligne fictive · fichier du " & ProjDate(ThisItem.DateFichier), If(IsBlank(ThisItem.MiseAJour), "Modification du ", "Mise à jour du ") & Text(ThisItem.Le, "dd/mm/yyyy à hh:mm")) & " · " & ThisItem.N & If(ThisItem.N > 1, " changements", " changement"), 11, true) + 22
+                    =LargeurTexte(If(ThisItem.Fictif, "Ligne fictive · fichier du " & ProjDate(ThisItem.DateFichier), If(IsBlank(ThisItem.MiseAJour), "Modification du ", "Mise à jour du ") & If(IsBlank(ThisItem.MiseAJour) || Len(ThisItem.MiseAJour) <> 19, Text(ThisItem.Le, "dd/mm/yyyy à hh:mm"), Mid(ThisItem.MiseAJour, 7, 2) & "/" & Mid(ThisItem.MiseAJour, 5, 2) & "/" & Left(ThisItem.MiseAJour, 4) & " à " & Mid(ThisItem.MiseAJour, 10, 2) & ":" & Mid(ThisItem.MiseAJour, 12, 2))) & " · " & ThisItem.N & If(ThisItem.N > 1, " changements", " changement"), 11, true) + 22
                   Y: =5
                   Width: =52
                   Height: =16
