@@ -275,6 +275,12 @@ def type_loc(loc):
 DEFAUT = {'Text': '=""', 'Boolean': '=false', 'Number': '=0'}
 
 
+COMPTE_DIRECT = {
+    ('prm', 'galGroupes'): 'CountRows(Distinct(colParam, Groupe))',
+    ('prj', 'galJournal'): 'CountRows(Filter(colProjJournal, ProjetId = LookUp(colProj, Num = locProjet).ID && (locFictif || !Fictif)))',
+}
+
+
 def galerie_composant(enfants, cle):
     """Une galerie (et son modèle) devient une instance de composant. Refus (None) si elle dépend d'un contrôle de
     l'écran, d'une variable de contexte de type inconnu, ou si un comportement utilise Self, Parent ou Select."""
@@ -324,6 +330,12 @@ def galerie_composant(enfants, cle):
         return None, str(e)
     pr = gc['Properties']
     inst = {k: pr.pop(k) for k in ('X', 'Y', 'Width', 'Height', 'Visible') if k in pr}
+    # Self.AllItems sur l'instance : sans sortie NbLignes ajoutée aux composants déjà collés, on recalcule
+    # le nombre de lignes depuis les données (même résultat) ; sinon sortie NbLignes.
+    if (P, cle) in COMPTE_DIRECT:
+        inst = {k: (v.replace('CountRows(Self.AllItems)', COMPTE_DIRECT[(P, cle)]) if isinstance(v, str) else v)
+                for k, v in inst.items()}
+    compte_lignes = compte_lignes or any('Self.AllItems' in str(v) for v in inst.values())
     t2 = yaml.dump(gc, allow_unicode=True, sort_keys=False, width=100000)
     locs = sorted(set(re.findall(r'\bloc[A-Z]\w*', t2)))
     types = {l: type_loc(l) for l in locs}
@@ -351,7 +363,8 @@ def galerie_composant(enfants, cle):
         'Properties': {'Width': f'={_dim(inst.get("Width"), 400)}', 'Height': f'={_dim(inst.get("Height"), 300)}',
                        'Fill': '=RGBA(0, 0, 0, 0)', **({'NbLignes': f'={pre}{cle}.AllItemsCount'} if compte_lignes else {})},
         'Children': [{pre + cle: gc}]}}}
-    props = dict(inst)
+    props = {k: (re.sub(r'CountRows\(Self\.AllItems\)', 'Self.NbLignes', v) if isinstance(v, str) else v)
+             for k, v in inst.items()}
     props.update({l[3:]: '=' + l for l in locs})
     props.update({e: '=' + code for e, code in evts.items()})
     enfants[i] = {f'{P}_c{cle[3:]}': {'Control': 'CanvasComponent', 'ComponentName': cmp, 'Properties': props}}

@@ -2570,7 +2570,8 @@ Screens:
           Y: =438
           Width: =754
           Height: =224
-          Visible: =gProjEtat = "pret" && !IsBlank(locProjet) && !IsBlank(LookUp(colProj, Num = locProjet).Num) && locOnglet = "journal" && CountRows(Self.AllItems) > 0
+          Visible: |-
+            =gProjEtat = "pret" && !IsBlank(locProjet) && !IsBlank(LookUp(colProj, Num = locProjet).Num) && locOnglet = "journal" && CountRows(Filter(colProjJournal, ProjetId = LookUp(colProj, Num = locProjet).ID && (locFictif || !Fictif))) > 0
           Fictif: =locFictif
           Projet: =locProjet
     - prj_imgJoVide:
