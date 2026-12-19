@@ -637,7 +637,7 @@ Screens:
             FocusedBorderColor: =If(gPal.Sombre, gPal.SurAccent, gPal.Blanc)
             FocusedBorderThickness: =2
             OnSelect: |-
-              =Set(gCharge, "Écriture dans SharePoint…"); If(locConfirm, Select(uti_btnGo), UpdateContext({locConfirm: true})); Set(gCharge, "")
+              =Set(gCharge, "Écriture dans SharePoint…"); If(!IsEmpty(Filter(uti_galUtil.AllItems, IsBlank(Trim(uti_txtNom.Text)) || IsBlank(Trim(uti_txtServ.Text)))), Set(gMsg, "Nom et service ne peuvent pas être vides : complétez chaque ligne avant d'écrire."); UpdateContext({locConfirm: false}), locConfirm, Select(uti_btnGo), UpdateContext({locConfirm: true})); Set(gCharge, "")
             AccessibleLabel: |-
               =If(locConfirm, "Confirmer : écrire dans HEL-ISE, Heloise et le journal", "Relire et écrire")
             TabIndex: =0

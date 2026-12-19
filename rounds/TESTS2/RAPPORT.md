@@ -39,3 +39,25 @@ Rail (ouvrir/fermer), onglets du tableau de bord, groupes des paramètres, galer
 ## Réparations (19/12, 11 h 30)
 - Heure de mise à jour projet : le message vert et l'en-tête du journal prennent tous deux l'heure du lot (début de l'enregistrement) ; corrigé dans Studio (pmj_btnEnregistrer, Cmp_PrjGalJournal : lblJoEnt.Text, rectJoFic.X, lblJoFic.X) et dans les sources. Vérificateur : 0 erreur, 0 avertissement. Enregistré, non publié.
 - Non réparé ici : liste « Aller à » non rafraîchie avant Entrée (visibilité à changer sur 34 écrans) ; message « influence écrite » qui reste (bandeau global gMsg fermé à la main, choix de conception) ; lenteur de Changer l'utilisation (relecture complète de l'étage avant et après écriture, contrôle de concurrence).
+
+# Deuxième passe : tests complets et tentative de plantage — 19/12/2026, 11 h 35 à 12 h 05
+
+## Ce qui a résisté (aucun plantage)
+- Recherche « Aller à » : guillemets, apostrophes, %, <>, « ' or 1=1 », code de local inexistant, étage +999 : message « Rien trouvé », pas d'erreur.
+- Fiche du local : texte avec guillemets, balises, émoji, point-virgule écrit et relu sans souci ; double et triple clic sur « Écrire » : une seule écriture ; clic sur le menu et Échap pendant l'écriture : écriture complète, pas de demi-état.
+- Mettre à jour un projet : date 31/02, début 45/13, budget négatif, « abc », 1e20 : tous refusés avec un message clair.
+- Paramètres : seuil -50 % refusé (entre 0 et 100 %).
+- Clics rapides sur 7 modules du menu puis bascule de thème deux fois : l'appli suit.
+- Temps : étage relu en 10,5 à 25,6 s selon le moment.
+
+## Failles trouvées et réparées (Studio + sources, enregistré, non publié)
+- Fiche du local : 2,5 lits, -3 fauteuils acceptés, et une surface « -1e308 » devenait 0 sans avertissement. Désormais : nombre positif, au plus 100 000, entier pour personnes, lits, fauteuils ; sinon message « Nombre non valable … » (loc_btnAction.OnSelect). Vérifié en aperçu.
+- Changer l'utilisation : un nom ou un service vidé passait jusqu'à la confirmation (le local aurait perdu son nom). Désormais refusé avec le message « Nom et service ne peuvent pas être vides » (uti_btnEcrire.OnSelect). Vérifié en aperçu.
+
+## Restent (mineurs, non réparés)
+- Mettre à jour un projet : une fin au 01/01/1900 est acceptée (pas de borne de vraisemblance sur les dates).
+- Changer l'utilisation : sans raison, le bouton est inactif mais rien ne dit pourquoi en dehors du libellé « Raison (obligatoire) ».
+- Après des clics rapides sur le menu, « Revenir » de Changer l'utilisation a ramené à Sécurité incendie (le dernier module ouvert) au lieu de l'étage.
+
+## Nettoyage
+- Écritures de test : 2 (Département vers un texte piégé puis retour à vide). Local 002 identique à avant le test ; lignes 52 et 53 du journal des locaux mises à la corbeille.
