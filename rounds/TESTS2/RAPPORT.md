@@ -61,3 +61,18 @@ Rail (ouvrir/fermer), onglets du tableau de bord, groupes des paramètres, galer
 
 ## Nettoyage
 - Écritures de test : 2 (Département vers un texte piégé puis retour à vide). Local 002 identique à avant le test ; lignes 52 et 53 du journal des locaux mises à la corbeille.
+
+# Troisième passe : tout corriger — 19/12/2026, 12 h 25 à 13 h 30
+
+Toutes les corrections sont dans Studio (enregistré, non publié) et dans les sources (rounds/T25/app_genere, rounds/ALLEG/P1). Vérificateur : 0 erreur, 0 avertissement.
+
+| Défaut | Correction | Vérifié en aperçu |
+| --- | --- | --- |
+| Recherche « Aller à » : ancienne liste affichée en tapant un nouveau terme | Cliquer dans la case vide la liste (OnSelect = Clear(colRech) ou Clear(colProjRech)) sur les 34 écrans | oui : la liste disparaît, l'aide montre le nouveau terme |
+| Bandeau « influence écrite » qui suit jusqu'à l'étage | L'étage efface le bandeau à l'ouverture (Scr_Etage.OnVisible) ; la fiche du local le garde, pour voir le résultat d'une écriture | oui : retour à l'étage sans bandeau |
+| Changer l'utilisation : bouton grisé sans explication si pas de raison | Bouton actif ; sans raison, message « Raison obligatoire … » | oui |
+| Changer l'utilisation : « Revenir » pouvait mener ailleurs (Back) | « Revenir » ramène toujours à l'étage | oui |
+| Changer l'utilisation lente (40 à 50 s) | Relecture limitée aux locaux choisis avant et après écriture, au lieu de tout l'étage | oui : environ 20 s, demande M0069 puis retour M0070 |
+| Projet : date au 01/01/1900 acceptée | Dates refusées hors 1990-2100 (ProjErreurSaisie) | oui : « hors de la période 1990-2100 » |
+
+Écritures de test : local 002 TEST -> TEST2 -> TEST ; valeurs identiques à avant ; journal 54 et 55, demandes M0069 et M0070 et leurs détails mis à la corbeille.
