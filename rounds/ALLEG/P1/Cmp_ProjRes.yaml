@@ -15,6 +15,12 @@ ComponentDefinitions:
         Description: OnBtnProjRes
         ReturnType: None
         Default: =false
+      Texte:
+        PropertyKind: Input
+        DisplayName: Texte
+        Description: Texte de la zone Aller
+        DataType: Text
+        Default: =""
     Properties:
       Width: =520
       Height: =Min(8, CountRows(colProjRech)) * 46 + 44
@@ -44,7 +50,7 @@ ComponentDefinitions:
           DisabledColor: =Self.Color
           DisabledFill: =Self.Fill
           FocusedBorderThickness: =2
-          Text: =CountRows(colProjRech) & If(CountRows(colProjRech) >= 40, " premiers projets", " projets") & " pour « " & Trim(projres_txtAller.Text) & " »"
+          Text: =CountRows(colProjRech) & If(CountRows(colProjRech) >= 40, " premiers projets", " projets") & " pour « " & Trim(Cmp_ProjRes.Texte) & " »"
           X: =16
           Y: =0
           Width: =410

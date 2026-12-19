@@ -174,7 +174,7 @@ def panneau_composant(enfants, cmp):
             n = nom(it); c = it[n]; pr = c['Properties']
             if 'OnSelect' in pr:
                 e = 'On' + n.split('_', 1)[1][0].upper() + n.split('_', 1)[1][1:]
-                code = pr['OnSelect'].lstrip('=')
+                code = pr['OnSelect'].lstrip('=').replace(cmp[4:].lower() + '_', f'{P}_')   # code de l'écran
                 if dans_gal:
                     code = code.replace('ThisItem', var)
                     pr['OnSelect'] = f'=Set({var}, ThisItem); {cmp}.{e}()'
@@ -182,7 +182,12 @@ def panneau_composant(enfants, cmp):
                     pr['OnSelect'] = f'={cmp}.{e}()'
                 evts[e] = code
             evenements(c.get('Children') or [], dans_gal or 'Gallery' in c.get('Control', ''))
+    texte = False
     for x in bloc:
+        t0 = yaml.dump(x[nom(x)], allow_unicode=True, sort_keys=False, width=100000)
+        if f'{P}_txtAller.Text' in t0:
+            texte = True
+            x = {nom(x): yaml.safe_load(t0.replace(f'{P}_txtAller.Text', f'{cmp}.Texte'))}
         c = _renomme(x[nom(x)], P)
         for k, d in (('X', x0), ('Y', y0)):
             v = c['Properties'][k].lstrip('=')
@@ -194,12 +199,17 @@ def panneau_composant(enfants, cmp):
     evenements(enf_cmp, False)
     cp = {e: {'PropertyKind': 'Event', 'DisplayName': e, 'Description': e, 'ReturnType': 'None', 'Default': '=false'}
           for e in evts}
+    if texte:
+        cp['Texte'] = {'PropertyKind': 'Input', 'DisplayName': 'Texte', 'Description': 'Texte de la zone Aller',
+                       'DataType': 'Text', 'Default': '=""'}
     definition = {'ComponentDefinitions': {cmp: {
         'DefinitionType': 'CanvasComponent', 'AccessAppScope': True, 'CustomProperties': cp,
         'Properties': {'Width': '=' + r['Width'].lstrip('='), 'Height': '=' + r['Height'].lstrip('='),
                        'Fill': '=RGBA(0, 0, 0, 0)'},
         'Children': enf_cmp}}}
     props = {'X': f'={x0}', 'Y': f'={y0}', 'Width': r['Width'], 'Height': r['Height'], 'Visible': r['Visible']}
+    if texte:
+        props['Texte'] = f'={P}_txtAller.Text'
     props.update({e: '=' + code for e, code in evts.items()})
     enfants[idx[0]:idx[-1] + 1] = [{f'{P}_{cmp[4:].lower()}': {'Control': 'CanvasComponent', 'ComponentName': cmp,
                                                               'Properties': props}}]

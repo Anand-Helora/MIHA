@@ -3028,7 +3028,7 @@ Screens:
           Visible: =!IsEmpty(colRech)
           OnLblResFermer: =Clear(colRech)
           OnBtnRes: |-
-            =With({r: gResItem, sx: LookUp(colSites, Nom = gResItem.Site && Statut.Value = "Actif")}, Set(gNav, Patch(gNav, {Metier: "locaux", Pole: sx.Pôle.Value, Site: r.Site, SiteId: sx.ID, Bloc: r.Bloc, Etage: r.Etage, Local: ""})); Set(gFiltre, {Nature: r.Nature, Valeur: r.Valeur}); Set(gMsg, ""); Clear(colRech); Reset(res_txtAller); Navigate(Scr_Etage, ScreenTransition.None))
+            =With({r: gResItem, sx: LookUp(colSites, Nom = gResItem.Site && Statut.Value = "Actif")}, Set(gNav, Patch(gNav, {Metier: "locaux", Pole: sx.Pôle.Value, Site: r.Site, SiteId: sx.ID, Bloc: r.Bloc, Etage: r.Etage, Local: ""})); Set(gFiltre, {Nature: r.Nature, Valeur: r.Valeur}); Set(gMsg, ""); Clear(colRech); Reset(pla_txtAller); Navigate(Scr_Etage, ScreenTransition.None))
     - pla_projres:
         Control: CanvasComponent
         ComponentName: Cmp_ProjRes
@@ -3038,9 +3038,10 @@ Screens:
           Width: =520
           Height: =Min(8, CountRows(colProjRech)) * 46 + 44
           Visible: =!IsEmpty(colProjRech)
+          Texte: =pla_txtAller.Text
           OnLblProjResFermer: =Clear(colProjRech)
           OnBtnProjRes: |-
-            =With({p: gProjResItem}, Clear(colProjRech); Reset(projres_txtAller); Navigate(Scr_Projets, ScreenTransition.None, {locProjet: p.Num, locRetour: "planning", locOnglet: "dates", locMsg: "", locMsgErr: false}))
+            =With({p: gProjResItem}, Clear(colProjRech); Reset(pla_txtAller); Navigate(Scr_Projets, ScreenTransition.None, {locProjet: p.Num, locRetour: "planning", locOnglet: "dates", locMsg: "", locMsgErr: false}))
     - pla_cmpRail:
         Control: CanvasComponent
         ComponentName: Cmp_Rail
